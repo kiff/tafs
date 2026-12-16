@@ -195656,6 +195656,269 @@
         }
       }
     },
+    "chrome.pair_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُقرَن Chrome من هاتفك. افتح tafs على هاتفك، ثم الحساب › Chrome › إقران Chrome، واتبع الخطوات هناك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome telefondan cütləşdirilir. tafs-ı telefonunuzda açın, sonra: Hesab › Chrome › Chrome cütləşdirin, və oradakı addımları izləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome се сдвоява от телефона. Отворете tafs на телефона, след това Акаунт › Chrome › Сдвояване на Chrome и следвайте стъпките."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome জোড়া লাগানো হয় ফোন থেকে। আপনার ফোনে tafs খুলুন, তারপর অ্যাকাউন্ট › Chrome › একটি Chrome জোড়া লাগান, এবং সেখানের ধাপগুলো অনুসরণ করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els Chrome s'aparellen des del telèfon. Obre tafs al telèfon, i després Compte › Chrome › Aparella un Chrome, i segueix els passos."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome se páruje v telefonu. Otevřete tafs v telefonu a pak Účet › Chrome › Spárovat Chrome a postupujte podle kroků."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome wird über dein Telefon gekoppelt. Öffne tafs auf deinem Telefon, dann Konto › Chrome › Chrome koppeln, und folge dort den Schritten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los Chrome se vinculan desde tu teléfono. Abre tafs en tu teléfono, y luego Cuenta › Chrome › Vincular un Chrome, y sigue los pasos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome seotakse telefonist. Ava tafs oma telefonis, siis Konto › Chrome › Seo Chrome, ja järgi seal olevaid samme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Chrome s'associe depuis votre téléphone. Ouvrez tafs sur votre téléphone, puis Compte › Chrome › Associer un Chrome, et suivez les étapes."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צימוד Chrome נעשה מהטלפון. יש לפתוח את tafs בטלפון, ואז חשבון › Chrome › צימוד Chrome, ולפעול לפי השלבים שם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome फ़ोन से जोड़ा जाता है। अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें, और वहाँ दिए गए चरणों का पालन करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome se uparuje na telefonu. Otvorite tafs na telefonu, zatim Račun › Chrome › Uparite Chrome i slijedite korake."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Chrome-ot a telefonodról párosíthatod. Nyisd meg a tafst a telefonodon, majd: Fiók › Chrome › Chrome párosítása, és kövesd a lépéseket."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-ը զուգակցվում է հեռախոսից։ Բացեք tafs-ը ձեր հեռախոսում, ապա՝ Հաշիվ › Chrome › Զուգակցեք Chrome, և հետևեք այնտեղի քայլերին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome dipasangkan dari ponsel. Buka tafs di ponsel Anda, lalu Akun › Chrome › Pasangkan Chrome, dan ikuti langkah-langkahnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I Chrome si associano dal telefono. Apri tafs sul telefono, poi Account › Chrome › Associa un Chrome, e segui i passaggi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeのペアリングはスマートフォンで行います。スマートフォンでtafsを開き、「アカウント › Chrome › Chromeをペアリング」へ進んで、表示される手順に従ってください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ტელეფონიდან წყვილდება. გახსენით tafs ტელეფონზე, შემდეგ: ანგარიში › Chrome › დააწყვილეთ Chrome, და მიჰყევით იქ მოცემულ ნაბიჯებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ត្រូវបានផ្គូផ្គងពីទូរសព្ទ។ សូមបើក tafs នៅលើទូរសព្ទរបស់អ្នក រួចចូលទៅ គណនី › Chrome › ផ្គូផ្គង Chrome ហើយធ្វើតាមជំហាននៅទីនោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 페어링은 휴대전화에서 합니다. 휴대전화에서 tafs를 열고 계정 › Chrome › Chrome 페어링으로 이동한 뒤 안내에 따르세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ຈັບຄູ່ຈາກໂທລະສັບ. ໃຫ້ເປີດ tafs ໃນໂທລະສັບຂອງທ່ານ, ແລ້ວໄປທີ່ ບັນຊີ › Chrome › ຈັບຄູ່ Chrome ແລະ ເຮັດຕາມຂັ້ນຕອນຢູ່ທີ່ນັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome susiejama telefone. Atidarykite tafs telefone, tada Paskyra › Chrome › Susieti Chrome, ir atlikite ten nurodytus veiksmus."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome savieno pārī no tālruņa. Atver tafs savā tālrunī, tad Konts › Chrome › Savienot Chrome pārī, un izpildi tur norādītās darbības."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome се спарува од телефонот. Отвори го tafs на телефонот, потоа Сметка › Chrome › Спари Chrome, и следи ги чекорите таму."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-ыг утаснаасаа хослуулна. Утсан дээрээ tafs-ийг нээгээд Бүртгэл › Chrome › Chrome хослуулах руу орж, тэнд байгаа алхмуудыг дагана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome फोनबाट जोडिन्छ। आफ्नो फोनमा tafs खोल्नुहोस्, त्यसपछि खाता › Chrome › Chrome जोड्नुहोस्, र त्यहाँका चरणहरू पालना गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een Chrome koppel je via je telefoon. Open tafs op je telefoon, dan Account › Chrome › Een Chrome koppelen, en volg daar de stappen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome wiąże się z poziomu telefonu. Otwórz tafs na telefonie, a potem Konto › Chrome › Powiąż Chrome i wykonaj podane kroki."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Chrome associam-se a partir do telemóvel. Abra o tafs no telemóvel e, depois, Conta › Chrome › Associar um Chrome, e siga os passos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Chrome são associados pelo celular. Abra o tafs no celular e, depois, Conta › Chrome › Associar um Chrome, e siga os passos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome se asociază de pe telefon. Deschideți tafs pe telefon, apoi Cont › Chrome › Asociați un Chrome și urmați pașii."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome sa páruje v telefóne. Otvorte tafs v telefóne a potom Účet › Chrome › Spárovať Chrome a postupujte podľa krokov."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome seznanite v telefonu. Odprite tafs v telefonu, nato Račun › Chrome › Seznani Chrome, in sledite korakom."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome çiftohet nga telefoni. Hapni tafs në telefon, pastaj Llogaria › Chrome › Çiftoni një Chrome, dhe ndiqni hapat."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome se uparuje na telefonu. Otvorite tafs na telefonu, zatim Nalog › Chrome › Uparite Chrome i pratite korake."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การจับคู่ Chrome ทำจากโทรศัพท์ เปิด tafs บนโทรศัพท์ของคุณ แล้วไปที่ บัญชี › Chrome › จับคู่ Chrome และทำตามขั้นตอนที่นั่น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome telefondan goşalanýar. tafs-y telefonyňyzda açyň, soňra: Hasap › Chrome › Chrome goşalaň, we ol ýerdäki ädimleri ýerine ýetiriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome eşleştirmesi telefondan yapılır. tafs'ı telefonunuzda açın, ardından: Hesap › Chrome › Chrome eşleştir, ve oradaki adımları izleyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome فون سے جوڑا جاتا ہے۔ اپنے فون پر tafs کھولیں، پھر اکاؤنٹ › Chrome › Chrome جوڑیں، اور وہاں دیے گئے مراحل پر عمل کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome được ghép đôi từ điện thoại. Hãy mở tafs trên điện thoại, rồi vào Tài khoản › Chrome › Ghép đôi một Chrome, và làm theo các bước ở đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 須在手機上配對。請在手機上開啟 tafs，前往「帳號 › Chrome › 配對 Chrome」，並依照該處的步驟操作。"
+          }
+        }
+      }
+    },
     "chrome.pair_prompt": {
       "extractionState": "manual",
       "localizations": {

@@ -801,6 +801,7 @@
     <string name="chrome_pair_match_yes">Այո, ցույց է տալիս</string>
     <string name="chrome_pair_no_code_read">Տեսախցիկը կոդ չկարդաց։ Սկանավորեք կրկին կամ փոխարենը մուտքագրեք կոդը։</string>
     <string name="chrome_pair_not_started">Զուգակցումը չկարողացավ սկսվել․ %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome-ը զուգակցվում է հեռախոսից։ Բացեք tafs-ը ձեր հեռախոսում, ապա՝ Հաշիվ › Chrome › Զուգակցեք Chrome, և հետևեք այնտեղի քայլերին։</string>
     <string name="chrome_pair_prompt">Զուգակցեք %1$s-ը ձեր tafs-ի հետ</string>
     <string name="chrome_pair_proof_failed">Այս կոդը չի ստեղծել այնպիսի Chrome, որը կարող եք զուգակցել։ Ոչինչ չզուգակցվեց։</string>
     <string name="chrome_pair_scan_body">Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը, ապա տեսախցիկն ուղղեք նրա կոդին։</string>

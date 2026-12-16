@@ -801,6 +801,7 @@
     <string name="chrome_pair_match_yes">Evet, gösteriyor</string>
     <string name="chrome_pair_no_code_read">Kamera kod okumadı. Yeniden tarayın veya bunun yerine kodu yazın.</string>
     <string name="chrome_pair_not_started">Eşleştirme başlatılamadı: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome eşleştirmesi telefondan yapılır. tafs\'ı telefonunuzda açın, ardından: Hesap › Chrome › Chrome eşleştir, ve oradaki adımları izleyin.</string>
     <string name="chrome_pair_prompt">%1$s adlı tarayıcıyı tafs\'larınızla eşleştirin</string>
     <string name="chrome_pair_proof_failed">Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi.</string>
     <string name="chrome_pair_scan_body">Chrome\'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun.</string>

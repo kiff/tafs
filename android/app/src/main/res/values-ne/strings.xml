@@ -801,6 +801,7 @@
     <string name="chrome_pair_match_yes">हो, देखाउँछ</string>
     <string name="chrome_pair_no_code_read">क्यामेराले कुनै कोड पढेन। फेरि स्क्यान गर्नुहोस्, वा बरु कोड टाइप गर्नुहोस्।</string>
     <string name="chrome_pair_not_started">जोड्न सुरु गर्न सकिएन: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome फोनबाट जोडिन्छ। आफ्नो फोनमा tafs खोल्नुहोस्, त्यसपछि खाता › Chrome › Chrome जोड्नुहोस्, र त्यहाँका चरणहरू पालना गर्नुहोस्।</string>
     <string name="chrome_pair_prompt">%1$s लाई तपाईंका taf हरूसँग जोड्नुहोस्</string>
     <string name="chrome_pair_proof_failed">यो कोड तपाईंले जोड्न सक्ने Chrome ले बनाएको होइन। केही जोडिएन।</string>
     <string name="chrome_pair_scan_body">आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्, अनि क्यामेरा यसको कोडतिर फर्काउनुहोस्।</string>

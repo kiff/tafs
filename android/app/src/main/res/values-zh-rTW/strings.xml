@@ -767,6 +767,7 @@
     <string name="chrome_pair_match_yes">是，有顯示</string>
     <string name="chrome_pair_no_code_read">相機未讀取到代碼。請重新掃描，或改為輸入代碼。</string>
     <string name="chrome_pair_not_started">無法開始配對：%1$s</string>
+    <string name="chrome_pair_on_phone">Chrome 須在手機上配對。請在手機上開啟 tafs，前往「帳號 › Chrome › 配對 Chrome」，並依照該處的步驟操作。</string>
     <string name="chrome_pair_prompt">將 %1$s 與您的 tafs 配對</string>
     <string name="chrome_pair_proof_failed">這個代碼不是由您可配對的 Chrome 產生。未配對任何項目。</string>
     <string name="chrome_pair_scan_body">在您的 Chrome 中開啟 tafs 側邊面板，再將相機對準其中的代碼。</string>

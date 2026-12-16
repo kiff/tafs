@@ -801,6 +801,7 @@
     <string name="chrome_pair_match_yes">Po, e shfaq</string>
     <string name="chrome_pair_no_code_read">Kamera nuk lexoi asnjë kod. Skanoni përsëri ose shkruani kodin në vend të tij.</string>
     <string name="chrome_pair_not_started">Çiftimi nuk nisi dot: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome çiftohet nga telefoni. Hapni tafs në telefon, pastaj Llogaria › Chrome › Çiftoni një Chrome, dhe ndiqni hapat.</string>
     <string name="chrome_pair_prompt">Çiftoni %1$s me tafs-in tuaj</string>
     <string name="chrome_pair_proof_failed">Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua.</string>
     <string name="chrome_pair_scan_body">Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij.</string>

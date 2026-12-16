@@ -869,6 +869,7 @@
     <string name="chrome_pair_match_yes">Da, prikazuje</string>
     <string name="chrome_pair_no_code_read">Kamera ni prebrala kode. Skenirajte znova ali namesto tega vpišite kodo.</string>
     <string name="chrome_pair_not_started">Seznanjanja ni bilo mogoče začeti: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome seznanite v telefonu. Odprite tafs v telefonu, nato Račun › Chrome › Seznani Chrome, in sledite korakom.</string>
     <string name="chrome_pair_prompt">Seznani %1$s z vašimi tafi</string>
     <string name="chrome_pair_proof_failed">Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno.</string>
     <string name="chrome_pair_scan_body">V svojem Chromu odprite stransko ploščo tafs, nato usmerite kamero v njeno kodo.</string>

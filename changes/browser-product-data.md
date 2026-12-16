@@ -1,0 +1,1 @@
+- **Coach:** a browser taf that reports products with their prices reads each product with the plain product read first, from the shop's own catalog where it publishes one (every variant, in one read), and with the browser's product read only when that read gives none (`a-browser-taf@36`).

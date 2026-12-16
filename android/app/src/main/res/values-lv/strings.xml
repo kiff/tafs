@@ -835,6 +835,7 @@
     <string name="chrome_pair_match_yes">Jā, rāda</string>
     <string name="chrome_pair_no_code_read">Kamera nenolasīja kodu. Skenē vēlreiz vai ieraksti kodu.</string>
     <string name="chrome_pair_not_started">Neizdevās sākt savienošanu pārī: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome savieno pārī no tālruņa. Atver tafs savā tālrunī, tad Konts › Chrome › Savienot Chrome pārī, un izpildi tur norādītās darbības.</string>
     <string name="chrome_pair_prompt">Savienot %1$s pārī ar taviem taf</string>
     <string name="chrome_pair_proof_failed">Šo kodu neizveidoja Chrome, ko vari savienot pārī. Nekas netika savienots pārī.</string>
     <string name="chrome_pair_scan_body">Savā Chrome atver tafs sānu paneli un pavērs kameru pret tā kodu.</string>

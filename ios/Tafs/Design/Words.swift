@@ -1513,6 +1513,8 @@ enum Words {
         static var pairNoCodeRead: String { Words.line("chrome.pair_no_code_read") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
+        /// Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there.
+        static var pairOnPhone: String { Words.line("chrome.pair_on_phone") }
         /// Pair {name} with your tafs
         static func pairPrompt(name: String) -> String { Words.line("chrome.pair_prompt", name) }
         /// This code wasn't made by a Chrome you can pair. Nothing was paired.

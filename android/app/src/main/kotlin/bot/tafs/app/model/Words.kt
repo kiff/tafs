@@ -819,6 +819,7 @@ object Words {
     val pairMatchYes: String get() = Res.s(R.string.chrome_pair_match_yes)
     val pairNoCodeRead: String get() = Res.s(R.string.chrome_pair_no_code_read)
     fun pairNotStarted(why: String): String = Res.s(R.string.chrome_pair_not_started, why)
+    val pairOnPhone: String get() = Res.s(R.string.chrome_pair_on_phone)
     fun pairPrompt(name: String): String = Res.s(R.string.chrome_pair_prompt, name)
     val pairProofFailed: String get() = Res.s(R.string.chrome_pair_proof_failed)
     val pairScanBody: String get() = Res.s(R.string.chrome_pair_scan_body)
