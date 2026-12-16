@@ -132,7 +132,7 @@ class DoorGreetingPanelTest {
   // tafs cloud refuses markup in a greeting, so an opening with <, > or & is never sent behind the fingerprint: Save stays off,
   // with tafs cloud's reason under the field when it serves one, and nothing of the app's own when it doesn't.
   @Test fun anOpeningWithMarkupCantBeSavedAndSaysWhyInTafsCloudsWords() {
-    for (bad in listOf("Call <b>us</b>", "Tom & Jerry's shop", "a > b")) {
+    for (bad in listOf("Call <b>us</b>", "Tom & Jerry's shop", "a > b", "Hi {business}", "a } b")) {
       assertTrue(bad, bot.tafs.app.kiff.greetingHasMarkup(bad))
     }
     show(door(markup = true))

@@ -1571,7 +1571,7 @@ English in its place, and the app adds no words of its own but **Save**.
   `{"greeting": {"opening", "language"}}`, those exact bytes, behind the fingerprint in tafs cloud's `on_prompt` words
   (`AppModel.setDoorGreeting`); a closed prompt sends nothing. The door tafs cloud answers replaces the one shown; a
   refusal (no brand name, a language not offered yet) is shown in tafs cloud's words, and the greeting stays as it was.
-- An opening with markup (`<`, `>` or `&`, which tafs cloud refuses) is never sent: Save stays off
+- An opening with `<`, `>`, `&`, `{` or `}` (which tafs cloud refuses) is never sent: Save stays off
   (`greetingHasMarkup`), with tafs cloud's `markup` words under the field when it serves them, and nothing of the app's own
   when it doesn't.
 - While a greeting is set, tafs cloud's `clear` words go back to the line's own greeting with `{"greeting": null}`, a tap,
