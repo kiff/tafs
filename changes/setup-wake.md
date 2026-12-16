@@ -1,0 +1,1 @@
+- **Coach:** a job that starts when something happens (a form answered, a mail come in) is set up with what wakes it, the app's event or a check, or Coach says first that it works only when asked in its chat. See [docs/coach.md](docs/coach.md).

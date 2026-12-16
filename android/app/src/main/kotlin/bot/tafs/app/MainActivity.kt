@@ -880,8 +880,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       setResults = model::setResults,
       loadSetup = model::loadTafSetup,
       loadActivity = model::loadActivityPage,
-      // Activity's sections aren't read yet: tafs cloud doesn't serve their route, so the case list is the record until it does
-      // (then: loadSection = model::loadActivitySection).
+      // Activity's record reads tafs cloud's sections; where it serves none yet (404), the case list is the record.
+      loadSection = model::loadActivitySection,
       loadRuns = model::loadRunPage,
       loadAllMemory = model::loadAllMemory,
       answerCard = model::answerTafCard,

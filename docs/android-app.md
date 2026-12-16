@@ -1127,9 +1127,12 @@ The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the s
 happened, with no buttons. For whoever manages it, it's drawn to take tafs cloud's sections (`RecordSections`): its cases,
 then senders its door doesn't know, each under tafs cloud's title and grouped by the served day, 20 rows a page, the next
 read as a section's end comes into view under one quiet "Loading…" row (one read at a time; each row once, as its newest
-read has it, `ActivitySection.join`; a failed read says why with Try again). **Not read yet:** tafs cloud doesn't serve
-`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, so the app doesn't ask, and the case list below is the record until
-it does (`MainActivity` wires `loadSection` then). A row is
+read has it, `ActivitySection.join`; a failed read says why with Try again). A section stops paging, with no loader,
+when its next cursor is one it has already read a page for (sent back as given, or come round again), so it never shows
+Loading forever or reads without end; a page with no rows draws nothing, its loader included (`RecordPagingTest`). The app reads
+`GET /v1/tafs/{id}/activity/sections/{cases | unknown}` by the taf's tafs cloud id, with each section's own cursor
+(`AppModel.loadActivitySection`, `ActivitySectionReadTest`); a 404 is no section, so the case list below stays the record
+until tafs cloud serves them. A row is
 its title (a case's handle, else its subject), the subject beside a handle, its state as a chip (`line`), where it came
 from (`source_line`) and its time; a tap opens its case or its door (`ActivityRecordScreenshot` draws it in English and
 Arabic). A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's
