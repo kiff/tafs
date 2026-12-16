@@ -283309,7 +283309,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%1$@» não foi concluído. %2$@"
+            "value": "“%1$@” não foi concluído. %2$@"
           }
         },
         "ro": {
@@ -283572,7 +283572,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%1$@» não foi concluído: não foi confirmado."
+            "value": "“%1$@” não foi concluído: não foi confirmado."
           }
         },
         "ro": {
@@ -360853,7 +360853,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revogar «%1$@»"
+            "value": "Revogar “%1$@”"
           }
         },
         "ro": {
@@ -361116,7 +361116,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revogar «%1$@»?"
+            "value": "Revogar “%1$@”?"
           }
         },
         "ro": {
@@ -377966,7 +377966,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ escreveu sobre «%2$@». Nada foi feito."
+            "value": "%1$@ escreveu sobre “%2$@”. Nada foi feito."
           }
         },
         "ro": {
@@ -379018,7 +379018,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não há aqui nenhum app chamado «%1$@»."
+            "value": "Ainda não há aqui nenhum app chamado “%1$@”."
           }
         },
         "ro": {
@@ -427945,7 +427945,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excluir «%1$@» agora?"
+            "value": "Excluir “%1$@” agora?"
           }
         },
         "ro": {
@@ -514499,7 +514499,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando um taf precisa de você, espera em «Precisa de você» e, se tiver um, no relógio. Aprova com Face ID ou Touch ID, ou recusa."
+            "value": "Quando um taf precisa de você, espera em “Precisa de você” e, se tiver um, no relógio. Aprova com Face ID ou Touch ID, ou recusa."
           }
         },
         "ro": {
@@ -514762,7 +514762,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando um taf precisa de você, espera em «Precisa de você» e, se tiver um, no relógio. Aprova com a impressão digital ou o rosto, ou recusa."
+            "value": "Quando um taf precisa de você, espera em “Precisa de você” e, se tiver um, no relógio. Aprova com a impressão digital ou o rosto, ou recusa."
           }
         },
         "ro": {
@@ -515025,7 +515025,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando um taf precisa de você, espera em «Precisa de você». Aprova no celular, ou neste computador, se tiver entrado nele com uma chave de acesso ou chave de segurança, ou recusa."
+            "value": "Quando um taf precisa de você, espera em “Precisa de você”. Aprova no celular, ou neste computador, se tiver entrado nele com uma chave de acesso ou chave de segurança, ou recusa."
           }
         },
         "ro": {
@@ -515288,7 +515288,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando um taf precisa de você, espera em «Precisa de você». Aprova com Touch ID ou no celular, ou recusa."
+            "value": "Quando um taf precisa de você, espera em “Precisa de você”. Aprova com Touch ID ou no celular, ou recusa."
           }
         },
         "ro": {
@@ -644371,7 +644371,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Enviar as 3» abre três aprovações, uma após a outra."
+            "value": "“Enviar as 3” abre três aprovações, uma após a outra."
           }
         },
         "ro": {
@@ -667057,7 +667057,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Encomendas atrasadas» não rodou às 07:00: o login na transportadora precisa de você."
+            "value": "“Encomendas atrasadas” não rodou às 07:00: o login na transportadora precisa de você."
           }
         },
         "ro": {
