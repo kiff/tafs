@@ -7191,3 +7191,32 @@ describe("a door set to reply on its own, and the writer's own ids", () => {
     expect(held[0].concerns).toEqual(["it carries what looks like a file or folder id"]);
   });
 });
+
+describe("a door reply's log line", () => {
+  it("logs each door reply's outcome, held or sent, with no address, subject or text", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const lines = () => log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"event":"door_reply"')).map((l) => JSON.parse(l) as Record<string, unknown>);
+      const held = world();
+      await emailDoor(held);
+      // A run that didn't finish holds its writer's message for the owner: the reply's outcome is "held".
+      await emailHook(held, mail(held, { subject: "My invoice", text: "Where is my invoice?" }));
+      const run = held.agents.runs[0]!;
+      await finish(held, run, "Your invoice is on its way.", "ERROR");
+      expect(lines()).toEqual([{ event: "door_reply", tenant: expect.any(String), taf: REFUNDS, run: run.id, door: expect.any(String), by: "taf", status: "held" }]);
+      log.mockClear();
+      const sent = world();
+      await emailDoor(sent);
+      await emailHook(sent, mail(sent, {}));
+      const r2 = sent.agents.runs[0]!;
+      await finish(sent, r2, "Refunded.");
+      expect(sent.outbox).toHaveLength(1);
+      expect(lines()).toEqual([expect.objectContaining({ event: "door_reply", taf: REFUNDS, run: r2.id, by: "taf", status: "sent" })]);
+      // Nothing that names who wrote, or what was said.
+      const all = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"door_reply"')).join("\n") + JSON.stringify(lines());
+      for (const s of ["ana@acme.example", "refunds@tafs.example", "Order 4471", "My invoice", "Where is my invoice", "Your invoice is on its way", "Refunded."]) expect(all).not.toContain(s);
+    } finally {
+      log.mockRestore();
+    }
+  });
+});

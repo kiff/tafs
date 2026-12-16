@@ -790,8 +790,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   let retry = false;
   let sent: Sent | undefined;
   // The chat's stamp for the door's reply, written as soon as it's settled, not after the other places.
-  const stamp = (x: Sent) => update<{ sent: Sent[] }>(store, doorKeys.sent(tenant, reply.taf),
-    (read) => ({ sent: [x, ...(read?.sent ?? [])].slice(0, 100) }), addDays(ctx.now, DOOR.threadDays));
+  const stamp = (x: Sent, concerns: Concern[] = []) => (logReply(tenant, reply.taf, x, "taf", concerns), update<{ sent: Sent[] }>(store, doorKeys.sent(tenant, reply.taf),
+    (read) => ({ sent: [x, ...(read?.sent ?? [])].slice(0, 100) }), addDays(ctx.now, DOOR.threadDays)));
   for (const place of taf ? placesOf(taf) : ["door_reply" as const]) {
     if (done.has(place)) continue;
     if (place === "door_reply") {
@@ -860,7 +860,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...reason,
           ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}),
           ...(partial ? { partial: true as const } : {}) });
-        await stamp({ ...base, status: "held" });
+        await stamp({ ...base, status: "held" }, concerns);
         await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(whoOf(reply.name, reply.to), taf.name), `reply-${ref}`, "knock");
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text, concerns);
         for (const p of placesOf(taf)) done.add(p);
@@ -1272,8 +1272,8 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   const cfg = await ctx.doors.config();
   const door = (await doorsOf(store, owner.tenant, taf.id)).find((d) => d.id === held.reply.door);
   const app = door && appOf(cfg, door.app);
-  const stamp = (x: Sent) => update<{ sent: Sent[] }>(store, doorKeys.sent(owner.tenant, taf.id),
-    (read) => ({ sent: [x, ...(read?.sent ?? []).filter((s) => !(s.run === run && s.status === "held"))].slice(0, 100) }), addDays(ctx.now, DOOR.threadDays));
+  const stamp = (x: Sent) => (logReply(owner.tenant, taf.id, x, "owner"), update<{ sent: Sent[] }>(store, doorKeys.sent(owner.tenant, taf.id),
+    (read) => ({ sent: [x, ...(read?.sent ?? []).filter((s) => !(s.run === run && s.status === "held"))].slice(0, 100) }), addDays(ctx.now, DOOR.threadDays)));
   const base = { run, door: held.reply.door, app: door?.app ?? "", at: ctx.now.toISOString() };
   let state: Sent["status"];
   if (action === "discard") {
@@ -1527,6 +1527,17 @@ export function heldDraft(held: HeldReply, writesFor: string | undefined): strin
 type ReplyBy = "taf" | "owner";
 
 /** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
+/**
+ * One log line per door reply's outcome, so "was it sent, held or not sent?" is answerable from tafs cloud's log: the
+ * run, the door, who sent it, the status, and a held reply's concern codes. Never an address, a subject, a body or a
+ * reason's words (the chat's stamp keeps those).
+ */
+function logReply(tenant: string, taf: string, x: Sent, by: ReplyBy, concerns: Concern[] = []) {
+  console.log(JSON.stringify({ event: "door_reply", tenant, taf, run: x.run, door: x.door, by, status: x.status,
+    ...(x.waits ? { waits: true } : {}), ...(x.unrecorded ? { unrecorded: true } : {}),
+    ...(concerns.length ? { concerns: [...new Set(concerns.map((c) => c.code))] } : {}) }));
+}
+
 async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
   const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
   if (out.sent.status === "sent" && reply.case) {
