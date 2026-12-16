@@ -32,4 +32,13 @@ final class CardLinesTests: XCTestCase {
         XCTAssertEqual(try draft(#""not a list""#).mayDo?.isEmpty, true)
         XCTAssertEqual(try draft("[]").mayDo?.isEmpty, true)
     }
+
+    func testADraftDrawnByItsLinesAloneCountsAsDrawnAtItsVersionAndNoneDrawnNever() throws {
+        var d = try draft(#"[{"group":"goes_ahead","category":"read","words":"Read product pages"}]"#)
+        XCTAssertTrue(d.lines.isEmpty, "no Cards: only KIFF's lines are drawn")
+        XCTAssertTrue(AppModel.cardDrawn(d, shownDraft: "v1"))
+        XCTAssertFalse(AppModel.cardDrawn(d, shownDraft: "v2"), "another version than the one shown")
+        d.mayDo = KIFFClient.AgentDraft.MayDoLines([])
+        XCTAssertFalse(AppModel.cardDrawn(d, shownDraft: "v1"), "nothing drawn")
+    }
 }

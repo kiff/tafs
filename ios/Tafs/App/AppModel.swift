@@ -11793,10 +11793,11 @@ final class AppModel: ObservableObject {
     }
 
     /// Whether Coach's card drew the Card it would sign: the draft was read, the card shows its
-    /// lines (limits and all, the same `lines` the card draws, so none means nothing drawn), and
-    /// it's at the version shown.
+    /// lines (KIFF's lines by category when it serves them, else the Cards' own `lines`, limits and all: none means
+    /// nothing drawn), and it's at the version shown.
     nonisolated static func cardDrawn(_ draft: KIFFClient.AgentDraft?, shownDraft: String?) -> Bool {
-        guard let draft, let shownDraft, !draft.lines.isEmpty, draft.noTools != true else { return false }
+        guard let draft, let shownDraft, draft.noTools != true,
+              !(draft.mayDo?.isEmpty ?? true) || !draft.lines.isEmpty else { return false }
         return draft.version == shownDraft
     }
 
