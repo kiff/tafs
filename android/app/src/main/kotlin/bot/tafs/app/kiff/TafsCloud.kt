@@ -1267,6 +1267,10 @@ class TafsCloud(
   suspend fun setDoorAnswers(path: String, body: ByteArray, signature: String?): Door =
     door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap()))))
 
+  /** A phone door's greeting: set signed ([doorGreetingBody]), or cleared unsigned ([GREETING_CLEAR_BODY]). Answers the door. */
+  suspend fun setDoorGreeting(path: String, body: ByteArray, signature: String?): Door =
+    door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap()))))
+
   /** Opening a paused `api` door again re-admits its caller, so it's signed, as a new key is. */
   suspend fun reopenApiDoor(path: String, signature: String): Door =
     door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, REOPEN_BODY, mapOf("KIFF-Device-Signature" to signature)))))
