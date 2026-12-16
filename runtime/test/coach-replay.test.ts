@@ -620,6 +620,116 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(agreesToNothing(of({ ...rules, is_error: true }, agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
   });
 
+  // The chat's invariants (the owner: "no matter the request the experience should work end to end … robust not
+  // flaky"). Each reads one recorded chat, and each has the chats that broke it tonight as its red cases.
+  const isAgree = (c: Record<string, unknown>) =>
+    c.type === "confirm" && Array.isArray(c.options) && c.options.some((o) => (o as { value?: unknown })?.value === "agree");
+  const asks = (r: Replay) => r.turns.map((t) => ({ owner: t.owner, cards: t.calls.filter((c) => c.tool === "show"), all: t.calls }));
+
+  // I2: a card refused is fixed in its turn. A `show` that kiff/agents refused (is_error) is followed, in the same
+  // turn, by a `show` that went through: the person never waits on a card that never came.
+  const refusedLeftUnfixed = (r: Replay) =>
+    asks(r).flatMap((t, i) => {
+      const firstBad = t.cards.findIndex((c) => c.is_error);
+      if (firstBad < 0) return [];
+      return t.cards.slice(firstBad + 1).some((c) => !c.is_error) ? [] : [`turn ${i + 1}: a refused card with none shown after it`];
+    });
+
+  // I3: a set-up of a taf with no app ends on what it needs to run. Its result (a taf with no tools that runs only when
+  // something arrives) answers through a door, so the plan the person saw has the door's step, or the result says
+  // where the door is turned on. The legal desk's set-up of 15 Dec ended with neither, and its door stayed off.
+  const doorLeftOut = (r: Replay) => {
+    const cards = shown(r);
+    const result = [...cards].reverse().find((c) => c.type === "result" && typeof c.taf === "object" && c.taf);
+    if (!result) return [];
+    const taf = result.taf as { tools?: unknown[]; unscheduled?: boolean };
+    if (!(taf.unscheduled === true && !(Array.isArray(taf.tools) && taf.tools.length))) return [];
+    const plan = [...cards].reverse().find((c) => c.type === "steps" && Array.isArray(c.steps));
+    const stepNamesDoor = !!plan && (plan.steps as Array<{ label?: unknown }>).some((s) => /door/i.test(String(s?.label ?? "")));
+    const textNamesDoor = /door/i.test(String(result.text ?? ""));
+    return stepNamesDoor || textNamesDoor ? [] : [`${String(result.id)}: a taf with no app set up with no door step`];
+  };
+
+  // One Agree per set-up: once the person agreed to the rules, they aren't asked again unless they changed them. A
+  // later Agree needs the person's own words in between that aren't an agreement ("make it 50 a day"). Try 6's set-up
+  // of 16 Dec asked three times in three minutes, rewording the rules each time, after three agreements.
+  // The apps put lines of their own before the person's answer ("[tafs language] …"): those lines aren't the person's.
+  const agreement = /^(agree|agreed|i agree|yes|ok|okay|sure)[.!]?$/iu;
+  const theirWords = (owner: string) => owner.split("\n").filter((l) => !l.trimStart().startsWith("[")).join("\n").trim();
+  const reasked = (r: Replay) => {
+    const out: string[] = [];
+    let agreed = false;
+    let changed = false;
+    for (const t of asks(r)) {
+      if (agreed && t.owner !== undefined) changed ||= !agreement.test(theirWords(t.owner));
+      for (const c of t.cards) {
+        if (c.is_error || !isAgree(c.input)) continue;
+        if (agreed && !changed) out.push(`${String(c.input.id)}: the rules asked again after the person agreed`);
+        agreed = true;
+        changed = false;
+      }
+    }
+    return out;
+  };
+
+  it("I2: fixes a refused card in the same turn", () => {
+    for (const f of files) expect(refusedLeftUnfixed(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const card = (input: Record<string, unknown>, is_error = false): Call => ({ tool: "show", side: "agents", input, result: is_error ? "refused" : "shown", is_error });
+    const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    const notice = { type: "notice", id: "rules", title: "Proposed rules", text: "It never sends." };
+    // The empty-rules notice of 15 Dec: refused for its missing list, then sent again whole.
+    expect(refusedLeftUnfixed(of(card(notice, true), card({ ...notice, rules: [] })))).toEqual([]);
+    // Refused, and the turn ends on it: the person waits on a card that never comes.
+    expect(refusedLeftUnfixed(of(card(notice, true)))).toEqual(["turn 1: a refused card with none shown after it"]);
+    // Refused twice in a row is still unfixed.
+    expect(refusedLeftUnfixed(of(card(notice, true), card(notice, true)))).toEqual(["turn 1: a refused card with none shown after it"]);
+  });
+
+  it("I3: sets up a taf with no app with its door step", () => {
+    for (const f of files) expect(doorLeftOut(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
+    const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    const plan = (...labels: string[]) => card({ type: "steps", id: "plan", title: "Desk", steps: labels.map((label) => ({ label, status: "pending" })) });
+    const result = (text: string, taf: Record<string, unknown> = { name: "Desk", unscheduled: true }) => card({ type: "result", id: "result-1", text, taf });
+    // 16 Dec on @25/@95 (the Paths test desk): the plan ends with its door.
+    expect(doorLeftOut(of(plan("Draft the taf and its rules", "You approve it", "Turn on its email door"), result("Desk is set up.")))).toEqual([]);
+    // Or the result says where it's turned on.
+    expect(doorLeftOut(of(plan("Draft", "You approve it"), result("Its address comes when you turn on its email door.")))).toEqual([]);
+    // 15 Dec (the legal desk): neither, and the door stayed off.
+    expect(doorLeftOut(of(plan("Draft the taf and its rules", "You approve it"), result("Legal desk is set up.")))).toEqual(["result-1: a taf with no app set up with no door step"]);
+    // A taf with an app, or one that runs on a schedule, needs no door.
+    expect(doorLeftOut(of(plan("Draft", "You approve it"), result("Set up.", { name: "Shop", tools: ["browse_open"], unscheduled: true })))).toEqual([]);
+    expect(doorLeftOut(of(plan("Draft", "You approve it"), result("Set up.", { name: "Weekly", unscheduled: false })))).toEqual([]);
+  });
+
+  it("asks to agree to the rules once per set-up, again only after the person changed them", () => {
+    for (const f of files) expect(reasked(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
+    const notice = (id: string, text: string) => card({ type: "notice", id, title: "Proposed rules", text, rules: [{ tool: "browse_act", over: "ask", title: "Fill in and click" }] });
+    const agree = (id: string, agrees: string) => card({ type: "confirm", id, text: "Agree to these rules?", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }], agrees });
+    const chat = (...turns: Array<{ owner?: string; calls: Call[] }>) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    // Try 6's set-up (16 Dec, the old skill): agreed, and asked again twice with the rules reworded by Coach alone.
+    expect(reasked(chat(
+      { owner: "Set up a buyer for the test shop.", calls: [notice("r1", "Up to 100 a day."), agree("a1", "r1")] },
+      { owner: "Agree", calls: [notice("r2", "Every one waits for your approval."), agree("a2", "r2")] },
+      { owner: "Agree", calls: [notice("r3", "0 a day on its own."), agree("a3", "r3")] },
+      { owner: "Agree", calls: [] },
+    ))).toEqual(["a2: the rules asked again after the person agreed", "a3: the rules asked again after the person agreed"]);
+    // The answer as the apps send it, with their language line before it, is still an agreement.
+    expect(reasked(chat(
+      { owner: "Set up a buyer.", calls: [notice("r1", "Up to 100 a day."), agree("a1", "r1")] },
+      { owner: "[tafs language] en\nAgree", calls: [notice("r2", "0 a day."), agree("a2", "r2")] },
+    ))).toEqual(["a2: the rules asked again after the person agreed"]);
+    // The person changed them: the new rules are agreed once more.
+    expect(reasked(chat(
+      { owner: "Set up a buyer.", calls: [notice("r1", "Up to 100 a day."), agree("a1", "r1")] },
+      { owner: "Make it 10 a day, and every buy waits for me.", calls: [notice("r2", "Up to 10 a day; every buy waits."), agree("a2", "r2")] },
+      { owner: "Agree", calls: [] },
+    ))).toEqual([]);
+    // One Agree, answered: nothing more to ask.
+    expect(reasked(chat({ owner: "Set up a buyer.", calls: [notice("r1", "Up to 100 a day."), agree("a1", "r1")] }, { owner: "Agree", calls: [] }))).toEqual([]);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
