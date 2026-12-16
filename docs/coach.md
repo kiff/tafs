@@ -307,7 +307,12 @@ then shows its plan. Then, each step behind the owner's yes:
    Every schedule checks first: each firing makes that read without the model, and the
    AI runs only when it lists something new, so a quiet schedule costs nothing. `first:
    "all"` makes the first check hand the queue already there. Once the owner approves the Card and
-   nothing else waits, Coach shows the result that turn (`set-up-a-taf@17`): until the result hands
+   nothing else waits, Coach shows the result that turn (`set-up-a-taf@17`). A door taf's rules come from what
+   could go wrong with it (who could be harmed, what could leak, what could commit the business, which deadlines
+   apply), never from a count; its plan ends with "Turn on its email door", with "Who may write to it?" asked in the
+   same flow, and its result names the door's address and who may write, never that the door is on until tafs shows
+   it on; a desk that never sends is never offered replies by themselves (`set-up-a-taf@25`). The ways question
+   offers all four ways, always (`draft-the-card@95`). Until the result hands
    the taf over, its draft is confirmed and unclaimed, which is never a reason to stop; only after a
    failed result does that state mean the taf didn't start. Before the result, Coach
    sizes the job (`set-up-a-taf@6`): it makes the check's read once itself, with its

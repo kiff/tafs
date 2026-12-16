@@ -203,7 +203,9 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 4,365 (@93), 15 Dec: a pay's ways are asked where its limits are first asked (try 4 after the
       // Upgrade asked the limits from the rules step and never reached "Ways first"): 11 tokens more. 4,375 (@94), try 5:
       // this skill alone asks a pay's questions, how they pay first, and its purchase grant and rule name the ways first.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2435, "connect-an-app": 2520, "draft-the-card": 4375, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
+      // set-up-a-taf: 2620 from @25, for a door taf's rules from what could go wrong (never a count) and its set-up
+      // ending with its door, who may write asked in the same flow (a desk whose door was never turned on, 16 Dec).
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4375, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -1090,7 +1092,8 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A taf with no app (it works only from its door, such as replying to email): no planque request.");
     expect(body).toContain("Draft it with submit {agent_id, label, no_tools: true, cards: []}, after its rules, then show its approval with the draft alone, no grant.");
-    expect(body).toContain("Its door and whether its replies go by themselves are the owner's, on its doors in tafs: say so, never that they're on.");
+    expect(body).toContain("Its door is the owner's to turn on, on its doors in tafs");
+    expect(body).toContain("Never say the door is on until tafs shows it on.");
   });
 
   // 30 Nov, a test purchase: a taf the owner asks in its chat, which pays at checkouts in the hosted browser, had no

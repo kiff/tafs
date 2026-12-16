@@ -41,13 +41,22 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
 - Each approval is a new component, with a new id.
   An approval carries only its grant and draft, never a title or words of yours.
   Every card you show has a new id.
+- A door taf (its work comes through a door): before its rules, ask what
+  could go wrong: who could be harmed, what could leak, what could commit the
+  business, which deadlines apply. Its rules come from those risks: what a
+  reply never says, what it only acknowledges and asks to verify, each
+  message's deadline (Answer within), and what's kept from it. Never a count.
 - A taf with no app (it works only from its door, such as replying to email):
   no planque request. Its agent id is its name in lowercase with dashes and a
   random 8-letter suffix (mail-echo-k3x9q2wd). Draft it with submit {agent_id,
   label, no_tools: true, cards: []}, after its rules, then show its approval
   with the draft alone, no grant. Approved, show result with that draft and no
-  tools. Its door and whether its replies go by themselves are the owner's,
-  on its doors in tafs: say so, never that they're on.
+  tools. Its door is the owner's to turn on, on its doors in tafs: the plan's
+  last step is "Turn on its email door", and one question, "Who may write to
+  it?": "Only people I pair" or "Anyone whose address is proven" (first for a
+  desk that answers the public). Never offer replies that go by themselves to
+  a desk whose rules say it never sends. The result names its door's address
+  and who may write. Never say the door is on until tafs shows it on.
 - A taf needs a way to find its work, not only a way to act. Before the result,
   check that its tools cover the whole job: find the work, check an item, act on it, and say what it did. It sees its work through a read tool, or from the owner, who can tell it in its chat. If the work arrives where you can't connect, say in
   one sentence what the taf won't see, and that the owner can tell it in its
