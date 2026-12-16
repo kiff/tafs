@@ -506,6 +506,15 @@
     <string name="card_card_got_room_call_needed">Cardul său a primit spațiul de care avea nevoie acest apel, până se resetează totalul</string>
     <string name="card_card_not_issued">"Cardul nu a fost emis. "</string>
     <string name="card_card_revoked">Card revocat</string>
+    <string name="card_category_change">Schimbarea unui lucru</string>
+    <string name="card_category_closed">Schimbare, trimitere sau date care ies</string>
+    <string name="card_category_data_out">Date care ies</string>
+    <string name="card_category_identity">Conectare sau identitate</string>
+    <string name="card_category_money">Bani</string>
+    <string name="card_category_read">Citire sau navigare, inclusiv pagini de rezultate</string>
+    <string name="card_category_search">Căutare în caseta site-ului sau filtrare</string>
+    <string name="card_category_send">Trimitere sau publicare</string>
+    <string name="card_category_unclear">Neclar</string>
     <string name="card_check_always_asks">%1$s: vă întreabă mereu</string>
     <string name="card_check_never_allowed">%1$s: niciodată permis</string>
     <string name="card_check_not_on_card">Nu este pe Cardul acestui taf</string>

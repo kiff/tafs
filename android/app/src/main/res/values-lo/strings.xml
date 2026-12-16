@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card ຂອງມັນໄດ້ພື້ນທີ່ທີ່ການໂທນີ້ຕ້ອງການ ຈົນກວ່າຍອດລວມນັ້ນຕັ້ງໃໝ່</string>
     <string name="card_card_not_issued">"Card ບໍ່ໄດ້ຖືກອອກ. "</string>
     <string name="card_card_revoked">ຖອນ Card ແລ້ວ</string>
+    <string name="card_category_change">ປ່ຽນແປງບາງຢ່າງ</string>
+    <string name="card_category_closed">ປ່ຽນແປງ, ສົ່ງ ຫຼື ຂໍ້ມູນອອກໄປພາຍນອກ</string>
+    <string name="card_category_data_out">ຂໍ້ມູນອອກໄປພາຍນອກ</string>
+    <string name="card_category_identity">ເຂົ້າສູ່ລະບົບ ຫຼື ຕົວຕົນ</string>
+    <string name="card_category_money">ເງິນ</string>
+    <string name="card_category_read">ອ່ານ ຫຼື ໄປຫາໜ້າ ລວມທັງໜ້າຜົນການຄົ້ນຫາ</string>
+    <string name="card_category_search">ຄົ້ນຫາໃນຊ່ອງຂອງເວັບໄຊ ຫຼື ກັ່ນຕອງ</string>
+    <string name="card_category_send">ສົ່ງ ຫຼື ເຜີຍແຜ່</string>
+    <string name="card_category_unclear">ບໍ່ຊັດເຈນ</string>
     <string name="card_check_always_asks">%1$s: ຖາມທ່ານສະເໝີ</string>
     <string name="card_check_never_allowed">%1$s: ບໍ່ອະນຸຍາດເດັດຂາດ</string>
     <string name="card_check_not_on_card">ບໍ່ຢູ່ໃນ Card ຂອງ taf ນີ້</string>

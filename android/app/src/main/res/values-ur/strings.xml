@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">اس کے Card کو اس کال کے لیے ضروری جگہ مل گئی، اس کل کے ری سیٹ ہونے تک</string>
     <string name="card_card_not_issued">"Card جاری نہیں ہوا۔ "</string>
     <string name="card_card_revoked">Card منسوخ ہوا</string>
+    <string name="card_category_change">کچھ بدلنا</string>
+    <string name="card_category_closed">بدلنا، بھیجنا یا ڈیٹا کا باہر جانا</string>
+    <string name="card_category_data_out">ڈیٹا کا باہر جانا</string>
+    <string name="card_category_identity">سائن اِن یا شناخت</string>
+    <string name="card_category_money">پیسہ</string>
+    <string name="card_category_read">پڑھنا یا نیویگیٹ کرنا، نتائج کے صفحات سمیت</string>
+    <string name="card_category_search">سائٹ کے باکس میں تلاش کرنا، یا فلٹر کرنا</string>
+    <string name="card_category_send">بھیجنا یا شائع کرنا</string>
+    <string name="card_category_unclear">غیر واضح</string>
     <string name="card_check_always_asks">%1$s: ہمیشہ آپ سے پوچھتا ہے</string>
     <string name="card_check_never_allowed">%1$s: کبھی اجازت نہیں</string>
     <string name="card_check_not_on_card">اس taf کے Card میں نہیں</string>

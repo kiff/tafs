@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Selle Card sai ruumi, mida see päring vajas, kuni see kogusumma lähtestub</string>
     <string name="card_card_not_issued">"Cardi ei väljastatud. "</string>
     <string name="card_card_revoked">Card tühistatud</string>
+    <string name="card_category_change">Millegi muutmine</string>
+    <string name="card_category_closed">Muutmine, saatmine või andmete väljaminek</string>
+    <string name="card_category_data_out">Andmete väljaminek</string>
+    <string name="card_category_identity">Sisselogimine või identiteet</string>
+    <string name="card_category_money">Raha</string>
+    <string name="card_category_read">Lugemine või liikumine, ka tulemuste lehed</string>
+    <string name="card_category_search">Otsing saidi otsingukastis või filtreerimine</string>
+    <string name="card_category_send">Saatmine või avaldamine</string>
+    <string name="card_category_unclear">Ebaselge</string>
     <string name="card_check_always_asks">%1$s: küsib alati sinult</string>
     <string name="card_check_never_allowed">%1$s: pole kunagi lubatud</string>
     <string name="card_check_not_on_card">Pole selle tafi Cardil</string>

@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card của nó đã có đủ chỗ cho lượt gọi này, cho đến khi tổng đó được đặt lại</string>
     <string name="card_card_not_issued">"Card chưa được cấp. "</string>
     <string name="card_card_revoked">Card đã bị thu hồi</string>
+    <string name="card_category_change">Thay đổi gì đó</string>
+    <string name="card_category_closed">Thay đổi, gửi hoặc dữ liệu ra ngoài</string>
+    <string name="card_category_data_out">Dữ liệu ra ngoài</string>
+    <string name="card_category_identity">Đăng nhập hoặc danh tính</string>
+    <string name="card_category_money">Tiền</string>
+    <string name="card_category_read">Đọc hoặc điều hướng, kể cả trang kết quả</string>
+    <string name="card_category_search">Tìm kiếm trong ô của trang web, hoặc lọc</string>
+    <string name="card_category_send">Gửi hoặc đăng</string>
+    <string name="card_category_unclear">Không rõ</string>
     <string name="card_check_always_asks">%1$s: luôn hỏi bạn</string>
     <string name="card_check_never_allowed">%1$s: không bao giờ được phép</string>
     <string name="card_check_not_on_card">Không có trong Card của taf này</string>

@@ -521,6 +521,15 @@
     <string name="card_card_got_room_call_needed">Jo Card gavo šiai užklausai reikiamą rezervą, kol ta bendra suma bus atnaujinta</string>
     <string name="card_card_not_issued">"Card neišduota. "</string>
     <string name="card_card_revoked">Card atšaukta</string>
+    <string name="card_category_change">Ko nors keitimas</string>
+    <string name="card_category_closed">Keitimas, siuntimas ar duomenų išėjimas į išorę</string>
+    <string name="card_category_data_out">Duomenys išeina į išorę</string>
+    <string name="card_category_identity">Prisijungimas ar tapatybė</string>
+    <string name="card_category_money">Pinigai</string>
+    <string name="card_category_read">Skaitymas ar naršymas, įskaitant rezultatų puslapius</string>
+    <string name="card_category_search">Paieška svetainės laukelyje ar filtravimas</string>
+    <string name="card_category_send">Siuntimas ar skelbimas</string>
+    <string name="card_category_unclear">Neaišku</string>
     <string name="card_check_always_asks">%1$s: visada klausia jūsų</string>
     <string name="card_check_never_allowed">%1$s: niekada neleidžiama</string>
     <string name="card_check_not_on_card">Neįtraukta į šio taf Card</string>
