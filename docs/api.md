@@ -102,7 +102,7 @@ An account deleted from the app, or a state that doesn't match, is 409. A state 
 - `erase` needs `erasing` with the window ended, and erases as the app's delete does, finishing from part-way when asked again.
 
 An account deleted from the app, or a state that doesn't match, is 409. A state that can't be read is 503, and nothing is done. |
-| `GET /v1/halt` | a person | The whole account's halt, as KIFF and kiff/agents hold it, and `held_count`: the doors' mail and app events kept meanwhile, which run first, oldest first, once it's resumed (Halt all's sheet and Resume say so) |
+| `GET /v1/halt` | a person | The whole account's halt, as KIFF and kiff/agents hold it, and `held_count`: the doors' mail and app events kept meanwhile, which run first, oldest first, once it's resumed; `sheet`, Halt all's ⓘ sheet (`{title, sections: [{heading, text}]}`), and `held_line`, Resume's line when anything waits, in tafs cloud's words, where the language has them (not on a taf's own halt) |
 | `POST /v1/halt` | `cards.manage` | Halt every taf, in KIFF and kiff/agents at once ([approvals.md](approvals.md#halting)) |
 | `DELETE /v1/halt` | `cards.manage` | Resume kiff/agents, once KIFF says it runs again (409 until the phone resumed it in KIFF) |
 | `POST /v1/coach/drive` | a person | Start their drive for one request: `{session, task, component?}`, signed with the approval key (`KIFF-Device-Signature`, or a computer's `KIFF-Passkey-Assertion`, [computer-passkeys.md](computer-passkeys.md)); KIFF must say `key: "critical"` outside any window, else 403 `critical_key_required`. With `component`, Coach's drive card is answered `approved: the drive is on`. Answers `{drive: {id, session, task, started}}` ([drive.md](drive.md)) |
