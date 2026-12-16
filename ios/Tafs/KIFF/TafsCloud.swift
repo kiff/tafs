@@ -1046,9 +1046,11 @@ final class TafsCloud {
         let account: Bool
         /// How many runs this halt stopped.
         let stopped: Int?
+        /// Halt all's ⓘ sheet, in tafs cloud's words (`GET /v1/halt` `sheet`); none in a language without its words.
+        var sheet: SwitchSheet? = nil
 
         enum CodingKeys: String, CodingKey {
-            case state, runtime, kiff, planque, account, stopped
+            case state, runtime, kiff, planque, account, stopped, sheet
             case haltedAt = "halted_at"
         }
 
@@ -3771,3 +3773,19 @@ final class TafsCloud {
 /// Equal when its values are, as the file-level `LenientItem` is, so a type that holds one (an approval's
 /// `Ask`, with its key hint) keeps its own `Equatable`.
 extension TafsCloud.LenientItem: Equatable where T: Equatable {}
+
+extension TafsCloud.Halt {
+    /// Read leniently in one place: a `sheet` that isn't whole is none, and never fails the halt's read. (In an extension,
+    /// so the memberwise init `Halt.running` uses stays.)
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        state = try c.decode(State.self, forKey: .state)
+        haltedAt = try c.decodeIfPresent(Date.self, forKey: .haltedAt)
+        runtime = try c.decode(Bool.self, forKey: .runtime)
+        kiff = try c.decode(Bool.self, forKey: .kiff)
+        planque = try c.decode(Bool.self, forKey: .planque)
+        account = try c.decode(Bool.self, forKey: .account)
+        stopped = try c.decodeIfPresent(Int.self, forKey: .stopped)
+        sheet = c.switchSheet(forKey: .sheet)
+    }
+}
