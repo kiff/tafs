@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Da, îl afișează",
   "chrome.pair_no_code_read": "Camera nu a citit niciun cod. Scanați din nou sau introduceți codul.",
   "chrome.pair_not_started": "Asocierea nu a putut porni: {why}",
+  "chrome.pair_on_phone": "Chrome se asociază de pe telefon. Deschideți tafs pe telefon, apoi Cont › Chrome › Asociați un Chrome și urmați pașii.",
   "chrome.pair_prompt": "Asociați {name} cu tafurile dvs.",
   "chrome.pair_proof_failed": "Acest cod nu a fost creat de un Chrome pe care îl puteți asocia. Nu s-a asociat nimic.",
   "chrome.pair_scan_body": "Deschideți panoul lateral tafs în Chrome, apoi îndreptați camera spre codul lui.",

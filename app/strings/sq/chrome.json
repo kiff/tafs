@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Po, e shfaq",
   "chrome.pair_no_code_read": "Kamera nuk lexoi asnjë kod. Skanoni përsëri ose shkruani kodin në vend të tij.",
   "chrome.pair_not_started": "Çiftimi nuk nisi dot: {why}",
+  "chrome.pair_on_phone": "Chrome çiftohet nga telefoni. Hapni tafs në telefon, pastaj Llogaria › Chrome › Çiftoni një Chrome, dhe ndiqni hapat.",
   "chrome.pair_prompt": "Çiftoni {name} me tafs-in tuaj",
   "chrome.pair_proof_failed": "Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua.",
   "chrome.pair_scan_body": "Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij.",

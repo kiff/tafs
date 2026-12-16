@@ -1,0 +1,1 @@
+- **tafs cloud:** a second signed report of an approval already settled answers what settled it, never a 404, and Coach isn't told twice. See [docs/coach.md](docs/coach.md).

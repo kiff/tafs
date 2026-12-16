@@ -1,0 +1,30 @@
+În fiecare zi se adună aceleași sarcini. Un tichet lăsat peste noapte devine un client supărat. Un potențial client care așteaptă o zi cumpără în altă parte. Un colet întârziat despre care nu spune nimeni nimic devine o cerere de rambursare.
+
+Cu tafs, predați aceste sarcini. Descrieți-i lui Coach sarcina în cuvintele dumneavoastră sau alegeți una gata făcută. Coach, asistentul AI din tafs, vă conectează aplicațiile și construiește un taf: un agent AI, sau coleg AI, care face acea sarcină în fiecare zi, ca să vă petreceți timpul cu munca ce vă place cu adevărat.
+
+DE CE ÎL PUTEȚI LĂSA
+Fiecare taf lucrează în limitele unui Card pe care îl semnați: ce face singur, ce vă întreabă mai întâi și ce nu face niciodată. Fiecare acțiune este verificată de KIFF în raport cu Cardul său, în afara AI-ului, înainte să ajungă la aplicațiile dumneavoastră. Niciun truc prin e-mail și niciun prompt ingenios nu îl pot împinge dincolo de limitele dumneavoastră. Orice acțiune mare așteaptă „da”-ul dumneavoastră, cu Face ID sau Touch ID. Lipsa unui răspuns înseamnă nu.
+
+SARCINI PE CARE LE PUTEȚI PREDA DE AZI
+• Niciun tichet nu așteaptă: confirmă fiecare tichet de asistență în aceeași zi și vă transmite tot ce promite bani.
+• Nu mai pierdeți clienți potențiali din cauza unui răspuns lent: transformă fiecare formular nou completat într-o oportunitate și trimite un prim răspuns în decurs de o oră.
+• Anunțați clienții înainte să întrebe: îi avertizează când un colet întârzie. Retrimiterile așteaptă „da”-ul dumneavoastră.
+• Păstrați clienții care renunță: oferă ce permite Cardul dumneavoastră, iar orice în plus vă așteaptă pe dumneavoastră.
+Urmează și altele: răspunsuri la întrebări despre comenzi din magazinul dumneavoastră, aplicații pentru colegii noi și retragerea lor celor care pleacă, rezervări și chitanțe. Fiecare limită o puteți schimba.
+
+CE VEDEȚI
+• Vă așteaptă: ce așteaptă „da”-ul dumneavoastră.
+• Jurnal: tot ce au făcut tafurile dumneavoastră, cele mai noi primele, cu o chitanță pentru fiecare acțiune care a trecut.
+• Conversație: întrebați un taf ce a făcut sau spuneți-i ce să facă altfel și urmăriți-i munca pe măsură ce lucrează.
+• Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
+
+NOUTĂȚI ÎN 1.3.4
+• Ce gestionează un taf: după ce tafs cloud activează acest lucru pentru contul dumneavoastră, un rând din chatul unui taf spune la ce lucrează și cum s-a încheiat o rulare care nu a spus nimic, și deschide toată lista, câte 20.
+• Un computer adăugat de pe acest dispozitiv îi cere să aprobe ce nu poate aproba singur, iar acest dispozitiv arată exact ce semnați.
+• Descărcați datele mele arată Gata chiar și când dimensiunea fișierului nu se cunoaște încă.
+
+NOUTĂȚI ÎN 1.3.3
+• Vorbiți redă un ton scurt când începe să asculte și atingeri ușoare cât timp taful lucrează.
+• La aprobarea unei configurări, un instrument pe care KIFF nu îl cunoaște e marcat „necunoscut”. Dacă aplicația lui îl marchează doar pentru citire, puteți spune „Doar citește”.
+• Cu CarPlay, atingerea unui taf pornește acum apelul lui chiar dacă mașina a deschis tafs. Dacă nu se poate, ecranul mașinii spune de ce.
+• Descărcați datele mele anunță dacă sesiunea se încheie în timpul pregătirii și numește fișierul după ziua cererii.

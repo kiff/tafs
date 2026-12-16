@@ -4,6 +4,7 @@ import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from
 import { LABEL_COLORS } from "./labels.js";
 import type { CardInForce } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
+import { phoneLinesOn } from "./doors/phone-connect.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -95,6 +96,18 @@ export const TOOLS: ToolDef[] = [
     properties: { taf: TAF, action: { type: "string", enum: ["pause", "resume"] } },
     required: ["taf", "action"],
     description: "Pauses a taf's schedule, or resumes it. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+  },
+  {
+    name: "taf_phone_line", line: "Propose a phone number for a taf",
+    properties: {
+      taf: TAF,
+      country: { type: "string", description: "The number's country, as the owner asked: CO (Colombia) or EC (Ecuador)." },
+      type: { type: "string", description: "local, or toll_free (Colombia only)." },
+    },
+    required: ["taf", "country", "type"],
+    description: "Proposes a phone number as a taf's phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
+      "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
+      "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
   {
     name: "taf_door_api", line: "Draft a door from another application",
@@ -316,6 +329,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
   { id: "coach-taf-door", actions: ["taf_door_api"], limit: 20, asks: false },
+  // A proposal makes nothing: the number is claimed only by the taf, on its own Card, asked every time.
+  { id: "coach-taf-phone", actions: ["taf_phone_line"], limit: 20, asks: false },
   // A dial draft makes a version and runs nothing: installing it is held above.
   { id: "coach-taf-dial", actions: ["taf_dial"], limit: 20, asks: false },
   // A drive is the person's approval of one request; each look and step goes through KIFF all the same.
@@ -352,7 +367,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
   { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
-  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
+  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api", "taf_phone_line"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
 
@@ -386,7 +401,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -409,7 +424,8 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
-      tools: g.tools.map((t) => {
+      // Only the tools this account is offered (coachOffers): never a row for one it isn't given.
+      tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
         return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
@@ -443,6 +459,21 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
 }
 
 /**
+ * Which of Coach's tools an account is offered: every one, but the phone line's only where phone lines are offered to it
+ * (TAFS_PHONE_TENANTS, phoneLinesOn), as every other phone path reads it. Counted among Coach's tools everywhere, it put
+ * every account without phone lines back at "Give Coach its tools" (the Play review account, 16 Dec).
+ */
+export function coachOffers(tenant: string | undefined): (tool: string) => boolean {
+  const phone = phoneLinesOn(tenant);
+  return (tool) => tool !== "taf_phone_line" || phone;
+}
+
+/** Coach's Cards an account is offered: those whose every action is a tool it's offered (`coachOffers`). */
+export function coachCardsOffered(offered: (tool: string) => boolean): typeof COACH_CARDS {
+  return COACH_CARDS.filter((c) => c.actions.every(offered));
+}
+
+/**
  * What giving Coach its tools still needs, from the account's connections: the tools to connect, or
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
@@ -450,11 +481,12 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
  * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
  * isn't the tool's, is connected again here, replacing it: `replace` names those.
  */
-export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missing: ToolDef[]; replace: string[]; taken?: string } {
+export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered: (tool: string) => boolean = () => true): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
   const missing: ToolDef[] = [];
   const replace: string[] = [];
   for (const t of TOOLS) {
+    if (!offered(t.name)) continue;
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
@@ -508,13 +540,13 @@ export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInFo
  * The draft of Coach's Cards (KIFF's POST /v1/me/agent-drafts), labelled "Coach", for Coach's KIFF
  * agent: the phone signs and sends it as it is, and a signed submit is the owner's one confirmation.
  */
-export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>): { agent_id: string; label: string; cards: unknown[] } {
+export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, offered: (tool: string) => boolean = () => true): { agent_id: string; label: string; cards: unknown[] } {
   return {
     agent_id: agentID,
     label: "Coach",
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
-    cards: COACH_CARDS.filter((c) => !only || only.has(c.id)).map((c) => ({
+    cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
       id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
     })),

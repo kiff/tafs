@@ -33,8 +33,9 @@ extension TafsCloud {
         /// The next page's cursor; nil on the last page.
         let next: String?
 
-        static let maxLimit = 50
-        static let defaultLimit = 30
+        /// Every list pages at 20: tafs cloud serves 1–20, and 20 when none is asked.
+        static let maxLimit = 20
+        static let defaultLimit = 20
 
         /// tafs cloud's page, read leniently: a group with no title or no row it can draw isn't drawn, and a row is read as
         /// the chat's rows are (`Handling.One`). Nil for a body that isn't a page.
@@ -53,7 +54,7 @@ extension TafsCloud {
             return HandlingPage(sections: sections, next: next)
         }
 
-        /// The route for a page: the first with no cursor, then each `next`, escaped as a query value; `limit` kept to 1–50.
+        /// The route for a page: the first with no cursor, then each `next`, escaped as a query value; `limit` kept to 1–20.
         static func path(taf: String, cursor: String?, limit: Int = defaultLimit) -> String {
             var query = CharacterSet.urlQueryAllowed
             query.remove(charactersIn: "&=+?#")
@@ -90,13 +91,24 @@ extension TafsCloud {
         /// The line as tafs cloud writes it; nil when it sends none.
         var line: String? = nil
 
-        /// The count from a conversation read; nil when tafs cloud sends none, or one that isn't a count.
+        /// The count from a conversation read; nil when tafs cloud sends none, or one that isn't a count. Read with the
+        /// decoder, not JSONSerialization, whose bridging takes a `true` for 1.
         static func read(_ body: Data) -> HandlingCount? {
-            guard let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
-                  let count = object["handling_count"] as? [String: Any],
-                  let open = count["open"] as? Int, let needYou = count["need_you"] as? Int,
-                  open >= 0, needYou >= 0, needYou <= open else { return nil }
-            return HandlingCount(open: open, needYou: needYou, line: Handling.shown(count["line"] as? String))
+            struct Body: Decodable { let handling_count: Count? }
+            struct Count: Decodable {
+                let open: Int, need_you: Int, line: String?
+                enum CodingKeys: String, CodingKey { case open, need_you, line }
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    open = try c.decode(Int.self, forKey: .open)
+                    need_you = try c.decode(Int.self, forKey: .need_you)
+                    // A line that isn't words is no line; the count stands.
+                    line = (try? c.decodeIfPresent(String.self, forKey: .line)) ?? nil
+                }
+            }
+            guard let count = (try? JSONDecoder().decode(Body.self, from: body))?.handling_count,
+                  count.open >= 0, count.need_you >= 0, count.need_you <= count.open else { return nil }
+            return HandlingCount(open: count.open, needYou: count.need_you, line: Handling.shown(count.line))
         }
     }
 

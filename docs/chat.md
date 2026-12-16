@@ -730,6 +730,9 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   shows the answer, the card says it's on its way; the run that goes on is followed on its
   stream to its end, which reads the thread again, so Coach's next words show in the open
   view. A card that doesn't wait any more (409) is read again as it is.
+  A card Coach sends again under the same id, with other words or options (showing an id again
+  replaces the card in place), waits for its own answer: Android draws it open again, never as
+  the earlier one's answer on its way (`AppModel.took`, `readThread`).
   Each type takes its own answer: confirm, one of its options' values; questions,
   `{"<question>": {"value"} | {"values"} | {"own"}}`; approval, `declined` from the phone, and
   otherwise what tafs cloud decided ([coach.md](coach.md#approving-tafs-cloud-decides)): `approved`
@@ -1248,7 +1251,11 @@ same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, 
   own words only: a case's door ("From email", `chat.handling.case_from`, only once `door` is served) or "A scheduled run"
   (`chat.handling.run`, since a schedule has no name that is words in every language), and when it last moved; `more`
   shows as "N more" (`chat.handling.more`). On the Mac and Android a case's row opens the case; on the iPhone and iPad a
-  row opens nothing yet; a run's opens nothing anywhere. A row with no id, no line or an unknown kind is left out, and the
+  row opens nothing yet. On Android a run's row opens what its `open` names: the run's own steps over the taf's Activity,
+  or, for a run waiting on the person, Needs you, where its answer is (at the top: Android doesn't scroll to `hold`'s card
+  yet). Elsewhere a run's row opens nothing. A row whose target names another taf, or a screen the build doesn't know,
+  opens nothing and draws no chevron. On Android a read of the page that fails says why with Try again (the head again when
+  none was read, else the next page) (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an unknown kind is left out, and the
   rest still draw; a list that can't be read is none. Direction marks are dropped from what's shown, and a line of only
   marks is none. On the Mac and Android the block is capped in height and scrolls on its own, so the thread stays in
   view; on the iPhone and iPad it's the thread's first item and scrolls with it. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it, and drops all of them on an account change.

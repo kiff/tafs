@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A knock at a taf's door waits for the owner (docs/doors.md): tafs cloud counts the taf in Needs you, so Needs you lists it, as
- * iOS does, and the row opens the taf on Activity, where the knock is answered. The count is Home's, per door; the app adds them.
+ * iOS does, and the row opens the taf at its doors in Setup, where the knock is answered. The count is Home's, per door; the app adds them.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -78,5 +78,15 @@ class NeedsYouKnocksTest {
     val knocked = taf("""[{"app":"email","knocks":1}]""")
     draw(AppState(mode = Mode.sample, tafs = listOf(knocked)), null)
     compose.onAllNodesWithTag("knocked-${knocked.id}").assertCountEquals(0)
+  }
+
+  // A knock is answered at the taf's doors, which are in Setup's Starts when: both ways to a knock (Needs you's row and a door's
+  // alert) ask for that page, not Setup's overview, where the knocks are a tap further.
+  @Test fun aKnockOpensTheTafsDoorsWhereItsAnswered() {
+    val main = java.io.File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
+    org.junit.Assert.assertEquals(2, Regex("""model\.open\(AppRoute\.TafSetupStartsWhen, mapOf\("taf" to id\)\)""").findAll(main).count())
+    val setup = java.io.File("src/main/kotlin/bot/tafs/app/views/SetupViews.kt").readText()
+    val sheet = setup.substringAfter("internal fun StartsWhenSheet(").substringBefore("internal fun ResultsSheet(")
+    org.junit.Assert.assertTrue("the knocks are on the Starts when page", sheet.contains("KnocksPanel(taf, state, actions.doors)"))
   }
 }

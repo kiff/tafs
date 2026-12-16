@@ -860,6 +860,7 @@
     <string name="chrome_pair_match_yes">Ano, zobrazuje</string>
     <string name="chrome_pair_no_code_read">Fotoaparát nenačetl žádný kód. Naskenujte ho znovu, nebo zadejte kód ručně.</string>
     <string name="chrome_pair_not_started">Párování se nepodařilo spustit: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome se páruje v telefonu. Otevřete tafs v telefonu a pak Účet › Chrome › Spárovat Chrome a postupujte podle kroků.</string>
     <string name="chrome_pair_prompt">Spárovat %1$s s vašimi tafy</string>
     <string name="chrome_pair_proof_failed">Tento kód nevytvořil Chrome, který můžete spárovat. Nic se nespárovalo.</string>
     <string name="chrome_pair_scan_body">Ve svém Chromu otevřete boční panel tafs a namiřte fotoaparát na jeho kód.</string>

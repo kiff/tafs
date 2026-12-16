@@ -39,9 +39,11 @@ export const ptBR: Words = {
   switch_stopped: "Ao instalar esta versão, parou o que esperava pela sua resposta: a chamada retida foi retirada e a mensagem não foi executada. Você pode enviá-la de novo.",
   push_installed_unattended_body: "Foi o Coach que a instalou: só mudaram as instruções, com os mesmos Cards. Você pode voltar atrás por 24 horas, a menos que ela ou os Cards dela mudem antes.",
   go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `A partir da versão ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `A partir da versão ${n}: ${missing.length === 1 ? `sem a alteração da versão ${missing[0]}` : `sem as alterações das versões ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Seu passo",
   your_step_skip: "Pular",
-  your_step_reminder: (what: string) => `Seu passo ainda está aguardando: ${what}`,
   your_step_line: (what: string) => `Seu passo: ${what}`,
   your_turn_title: (site: string) => `É a sua vez em ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,
@@ -137,7 +139,7 @@ export const ptBR: Words = {
   approval_items_not_ready: "Este Card deixaria o taf guardar itens, mas as ferramentas de itens da sua conta ainda não estão prontas. Nada foi aprovado.",
   approval_item_cards: "Os Cards de itens deste rascunho não são como a tafs cloud os dá. Nada foi aprovado. O Coach volta a redigi-lo.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma conexão sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
-  approval_money_lookups: (tool: string) => `Neste rascunho, «${tool}» não está em um Card próprio que pede sua confirmação antes de cada consulta de pagamento. Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_money_lookups: (tool: string) => `Neste rascunho, «${tool}» não está em um Card próprio para consultar pagamentos dentro da tarefa. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_kind_lowered: (tool: string) => `Este Card deixaria «${tool}» perguntar menos do que o KIFF indica. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_registered_name: (asked: string, given: string) => `Este Card nomeia «${asked}», mas a conexão dá essa ferramenta ao taf como «${given}». Nada foi aprovado. O Coach volta a redigi-lo.`,
@@ -405,6 +407,12 @@ export const ptBR: Words = {
   unanswered_event: (name) => `Um evento de ${name} ficou sem resposta: seus tafs esperavam por créditos.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: seus tafs esperavam por créditos.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "evento ficou" : "eventos ficaram") : form === "one" ? "mensagem ficou" : "mensagens ficaram"} sem resposta enquanto o taf ou a conta estava bloqueado`,
+  unanswered_door_halted: (who, door) => `Uma mensagem de ${who} por ${door} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_event_halted: (name) => `Um evento de ${name} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: o taf ou a conta estava bloqueado.`,
   handed_waiting: (name) => `Passado a ${name} · esperando por você`,
   handoff_already_acted: "já tinha agido: verifique sua página antes de enviar novamente",
   handoff_maybe_acted: "pode já ter agido: verifique sua página antes de enviar novamente",
@@ -655,4 +663,16 @@ export const ptBR: Words = {
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Sugiro uma linha telefônica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, depois ${rate} por minuto. Escolha:`,
   coach_phone_nothing_bought: "Nada é comprado até você aprovar o Card.",
   coach_phone_add_credits: (creditsMonth, balance) => `Para ter esta linha, você precisa adicionar créditos. Necessário: ${creditsMonth}. Você tem: ${balance}.`,
+  // The phone claim's step, in Brazil's own words ("você", "ligações").
+  ct_taf_phone_line: "Propor um número de telefone para um taf",
+  cts_taf_phone_line: "Propor um número de telefone",
+  cts_taf_phone_line_does: "Escolhe um número livre para a porta de telefone de um taf e o guarda por 30 minutos. Não reserva nem cobra nada: você mesmo precisa aprovar a linha e a reserva.",
+  cts_taf_phone_line_why: "Uma proposta é o que você vai aprovar.",
+  pl_title: (taf) => `Dar um número de telefone para ${taf}`,
+  pl_intro: (credits) => `Este número custa ${credits} créditos por mês depois de reservado. A reserva pede sua confirmação antes, e nada é cobrado até ela ser concluída.`,
+  pl_notice: "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Confirme que você vai publicar esse aviso antes de divulgar o número.",
+  pl_confirm: "Vou publicar este aviso",
+  pl_claim_button: "Reservar este número",
+  pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
+  pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
 };

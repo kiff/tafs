@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { cardsFromRules, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, saysEveryCallAsks, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { cardsFromRules, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, saysEveryCallAsks, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -26,8 +26,8 @@ const RULES: Record<string, AgreedRule[]> = {
 
 const readsCard = { id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "list_charges" }, { action: "read_charge" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] };
 const limitsCard = (day: Record<string, unknown> = { quantity: "sum(amount)", limit: 20000, window: "calendar_day" }) => ({ id: `${AGENT}-limits`, subject: AGENT, domain: "gateway",
-  grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [day], on_exceed: "refuse" });
-const holdCard = (grant: Record<string, unknown>, aggregates: unknown[]) => ({ id: `${AGENT}-hold`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", ...grant }], aggregates, on_exceed: "owner" });
+  grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [day], on_exceed: "refuse" });
+const holdCard = (grant: Record<string, unknown>, aggregates: unknown[]) => ({ id: `${AGENT}-hold`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }], ...grant }], aggregates, on_exceed: "owner" });
 const cap = (max: number) => ({ per_action_max: [{ quantity: "sum(amount)", max }] });
 const kiffsCount = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
 
@@ -47,10 +47,10 @@ const DRAFTS: Array<{ seq: number; rules: string; cards: unknown[]; answered: st
 ];
 
 const REFUSED: MoneyCard = { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway",
-  grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }],
+  grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }],
   aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }], on_exceed: "refuse" };
 const HELD: MoneyCard = { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway",
-  grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }],
+  grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }],
   aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], on_exceed: "owner" };
 
 /**
@@ -123,8 +123,8 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     const split: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, ...reads];
     const got = cardsFromRules([stripe], split, AGENT)[0]!;
     expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [
-      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund" }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
-      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
+      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }] }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
+      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
     ] });
     const cards = [readsCard, ...("cards" in got ? got.cards : [])];
     expect(rulesMismatch([stripe], cards, split)).toBeUndefined();
@@ -208,7 +208,7 @@ describe("a draft's money Cards are the built ones, compared on what limits them
   });
 
   it("any other figure, a stricter one too, is another Card: the person signs what they agreed", () => {
-    off([REFUSED, { ...HELD, grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 4000 }] }] }]);
+    off([REFUSED, { ...HELD, grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 4000 }] }] }]);
     off([{ ...REFUSED, aggregates: [{ quantity: "sum(amount)", limit: 10000, window: "calendar_day" }] }, HELD]);
     off([REFUSED, { ...HELD, aggregates: [...HELD.aggregates, { quantity: "sum(amount)", limit: 1, window: "rolling_1h" }] }]);
   });
@@ -253,9 +253,9 @@ describe("a held Card may carry the refused Card's cap on each call (rulesMismat
   });
 
   it("with no refusing Card carrying it, or at another figure, it is still the refused figure on a held Card", () => {
-    const refusedNoCap = { ...REFUSED, grants: [{ action: "create_refund" }] };
+    const refusedNoCap = { ...REFUSED, grants: [{ action: "create_refund", opens: [{ class: "money" }] }] };
     expect(rulesMismatch([stripe], [readsCard, refusedNoCap, HELD], RULES.rules1)?.kind).toBe("mixed");
-    const lower = { ...HELD, grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 4000 }] }] };
+    const lower = { ...HELD, grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 4000 }] }] };
     expect(rulesMismatch([stripe], [readsCard, REFUSED, lower], RULES.rules1)?.kind).toBe("mixed");
   });
 });
@@ -402,8 +402,8 @@ describe("words that say every call asks hold the rule to a count of 0 a day tha
     expect(saysEveryCallAsks(said)).toBe(false);
     const got = cardsFromRules([stripe], run2, AGENT, said)[0]!;
     expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [
-      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund" }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
-      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
+      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }] }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
+      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
     ] });
     const cards = [readsCard, ...("cards" in got ? got.cards : [])];
     expect(moneyCardsOff([stripe], cards, run2, AGENT, said)).toBeUndefined();
@@ -478,11 +478,53 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     // On a grant, where KIFF never writes it, it's a term like any other, and refused.
     const onGrant = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, kinds_said: "create_refund: read" })) }));
     expect(moneyCardsOff([stripe], [shown(readsCard), ...onGrant], agreed, AGENT)).toMatchObject({ action: "create_refund" });
-    // Only the marks are set aside: a term beside them, an opening or a kind on the money grant, still differs.
-    for (const term of [{ opens: [{ class: "money" }] }, { kind: "irreversible" }]) {
+    // Only the marks are set aside: a term beside them, an opening other than money's alone, or a kind on the money grant,
+    // still differs.
+    for (const term of [{ opens: [{ class: "delete" }] }, { opens: [{ class: "money" }, { class: "irreversible" }] }, { opens: [] }, { kind: "irreversible" }]) {
       const cards = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, ...term })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT), JSON.stringify(term)).toMatchObject({ action: "create_refund" });
     }
+  });
+
+  // Since kiff/cloud#656 and #664, KIFF's draft read also writes what it does with each grant's calls, for the apps' "may
+  // do" row (gate, gate_why, gate_else, gate_when, gate_from, gate_limit). Read as terms, they refused every money draft as money_cards,
+  // the prescribed Cards included: the Eval's Setup chat over the refunds taf (agents run 49720116756) looped on it.
+  it("the Cards a refusal prescribes pass as KIFF shows them with each grant's gate", () => {
+    const gated = (c: MoneyCard) => {
+      const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
+      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe",
+        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard" })) };
+    };
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
+    // Each alone, too: a gate field KIFF writes is never a term.
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"]) {
+      const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
+    }
+    // Only where KIFF writes them: on the Card itself, a gate is a term like any other, and refused.
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+  });
+
+  it("a grant field neither read nor set aside is named, never set aside: the next one KIFF adds shows by name", () => {
+    const gated = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, gate: "limits", tool_class: "money" })) }));
+    expect(unreadGrantFields(gated)).toEqual([]);
+    // `opens` is read (a money write's grant opens money, as the built Cards do), so it's never named.
+    const next = gated.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, may_do: "asks", widens: true })) }));
+    expect(unreadGrantFields(next)).toEqual(["may_do", "widens"]);
+    // Still refused: a field the check doesn't read is never let through, whatever it's called.
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+  });
+
+  it("the names it logs are a short list, whatever the draft holds: at most 10, each cut to 40 characters", () => {
+    // The draft's keys are the model's, so 50 long ones still make one short line.
+    const keys = Array.from({ length: 50 }, (_, i) => `field_${String(i).padStart(2, "0")}_${"x".repeat(100)}`);
+    const wide = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...Object.fromEntries(keys.map((k) => [k, 1])) })) }));
+    const names = unreadGrantFields(wide);
+    expect(names).toHaveLength(10);
+    expect(names.every((n) => n.length <= 40)).toBe(true);
+    expect(names[0]).toBe(keys[0].slice(0, 40));
+    // Still refused, every one of the 50.
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...wide], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
   it("a revision's Card, shown beside the one it revises, passes on its own terms", () => {

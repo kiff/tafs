@@ -53,6 +53,30 @@ class HaltTest {
     return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false, scope = scope).also { it.restore() }
   }
 
+  // MARK: Halt all's words from tafs cloud
+
+  /**
+   * The account's halt read carries Halt all's ⓘ sheet and Resume's held line, in tafs cloud's words (`sheet`, `held_line`), kept
+   * apart from AppState. A sheet that isn't whole is none and takes nothing else with it; a read without them draws none.
+   * Plant: reading the account's halt with `halted` again (no words kept) fails it.
+   */
+  @Test fun theAccountsHaltReadKeepsHaltAllsSheetAndResumesHeldLineInTafsCloudsWords() = runTest {
+    reads()
+    val m = model()
+    transport.answer("GET /v1/halt", 200, """{"halt":{"state":"halted","runtime":true,"kiff":true,"planque":true,"account":true},"held_count":2,"sheet":{"title":"Halt all","sections":[{"heading":"What it does","text":"Every taf stops at once."},{"heading":"What waits","text":"Mail to a door waits."}]},"held_line":"2 messages that came in run first, oldest first."}""")
+    transport.answer("GET /v1/halt", 200, """{"halt":{"state":"running"},"held_count":0,"sheet":{"title":"Halt all","sections":["not a section"]}}""")
+    m.refreshHalt(null)
+    val words = m.haltWords.value
+    assertEquals("Halt all", words.sheet?.title)
+    assertEquals(listOf("What it does", "What waits"), words.sheet?.sections?.map { it.heading })
+    assertEquals("2 messages that came in run first, oldest first.", words.heldLine)
+    assertTrue(m.state.value.haltOf(null).halted)
+    m.refreshHalt(null)
+    assertNull("a sheet that isn't whole is none", m.haltWords.value.sheet)
+    assertNull("no held line: none drawn", m.haltWords.value.heldLine)
+    assertTrue("the halt itself still reads", m.state.value.haltOf(null).running)
+  }
+
   // MARK: Halting
 
   @Test fun haltingATafAsksTafsCloudWithNoConfirmationAndShowsWhereItStands() = runTest {
@@ -207,6 +231,23 @@ class HaltTest {
     assertTrue(m.resumeHalt(null))
     assertEquals(listOf("Resume all your tafs"), auth.asked)
     assertTrue(transport.requestsTo("POST /v1/resume").single().headers.containsKey("KIFF-Device-Signature"))
+  }
+
+  @Test fun resumingEveryTafLeavesNoTafDrawnHaltedByTheAccountAndNoFailure() = runTest {
+    reads()
+    // The account is halted, and a taf's own read says so too: halted because the account is.
+    transport.answer("GET /v1/tafs/taf_1/halt", 200, halt("halted", runtime = true, kiff = true, planque = true, account = true))
+    val m = model()
+    m.refreshHalt("refunds-1")
+    assertTrue(m.state.value.haltOf("refunds-1").halted)
+    // Every step of Resume all is accepted: KIFF, then tafs cloud, then the taf reads as running again.
+    transport.answer("POST /v1/resume", 200, "{}")
+    transport.answer("DELETE /v1/halt", 200, halt("running"))
+    transport.answer("GET /v1/tafs/taf_1/halt", 200, halt("running"))
+    assertTrue(m.resumeHalt(null))
+    assertNull("a resume every service accepted shows no failure", m.state.value.haltError)
+    assertTrue(m.state.value.haltOf(null).running)
+    assertTrue("a taf halted only by the account isn't still drawn halted", m.state.value.haltOf("refunds-1").running)
   }
 
   @Test fun aResumeConfirmationUnansweredAfterTenSecondsIsCancelledSaysSoAndSendsNothing() = runTest {

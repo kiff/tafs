@@ -14,16 +14,16 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
-import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
+import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
-import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
 import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
-import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, memoryAccounts, memoryCoach, memoryDoorStore, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
 import { contract } from "./contract.js";
 import { AI_CONSENT_VERSION, consentPauseOf } from "../src/cloud/consent.js";
@@ -38,37 +38,6 @@ const MAXTAF = "taf-bbbb0000000000000000";
 const EMAIL_SECRET = `whsec_${Buffer.from("email webhook secret, test only").toString("base64")}`;
 const WA_SECRET = "whatsapp app secret, test only";
 const PLANQUE_SECRET = "planque handoff secret, test only";
-
-function memoryDoorStore(now: () => Date): DoorStore & { held: Map<string, { value: unknown; until?: number }> } {
-  const held = new Map<string, { value: unknown; until?: number }>();
-  const live = (k: string) => {
-    const v = held.get(k);
-    return v && (v.until === undefined || v.until > now().getTime()) ? v : undefined;
-  };
-  return {
-    held,
-    async get(k) { return structuredClone(live(k)?.value); },
-    async put(k, value, at) { held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) }); },
-    async create(k, value, at) {
-      if (live(k)) return false;
-      held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async remove(k) { held.delete(k); },
-    async swap(k, prev, next, at) {
-      const now = live(k);
-      if (prev === undefined ? now !== undefined : JSON.stringify(now?.value) !== JSON.stringify(prev)) return false;
-      held.set(k, { value: structuredClone(next), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async bump(k, max, at) {
-      const n = (live(k)?.value as number | undefined) ?? 0;
-      if (n >= max) return false;
-      held.set(k, { value: n + 1, until: at.getTime() });
-      return true;
-    },
-  };
-}
 
 function memorySecrets(): DoorSecrets & { held: Map<string, string> } {
   const held = new Map<string, string>();
@@ -90,11 +59,18 @@ function world() {
   const secrets = memorySecrets();
   const inbox = new Map<string, ReceivedEmail>();
   const outbox: OutgoingEmail[] = [];
+  // The calls chutchut's phone door filed, by call id, as its provider read gives them (GET /calls/{id}).
+  const calls = new Map<string, ReceivedCall>();
   const email: EmailProvider = {
     async received(id) {
       const e = inbox.get(id);
       if (!e) throw new Error("no such email");
       return e;
+    },
+    async call(id) {
+      const c = calls.get(id);
+      if (!c) throw new Error("no such call");
+      return c;
     },
     async send(e) {
       // The provider sends once per idempotency key.
@@ -125,7 +101,7 @@ function world() {
   ];
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
   return {
-    agents, tafs, store, secrets, inbox, outbox, waSent, config, pushed, devices,
+    agents, tafs, store, secrets, inbox, calls, outbox, waSent, config, pushed, devices,
     /** Set: the account's deletion was accepted, and nothing of it may run. */
     deleting: false,
     /** Set: the AI-data consent is required, kept in this store (consent.ts). */
@@ -340,7 +316,7 @@ describe("the email door", () => {
 
   it("a paired sender's email starts a run in the taf's chat, and the answer goes back in the same thread", async () => {
     const w = world();
-    await emailDoor(w);
+    const door = await emailDoor(w);
     await pairBen(w);
     const id = mail(w, { from: BEN, attachments: 2, messageID: "<m1@mail.acme.example>", references: "<m0@mail.acme.example>" });
     const r = await emailHook(w, id);
@@ -351,7 +327,14 @@ describe("the email door", () => {
     // The sender is outside: no error, code, tool or id goes back to them.
     expect(input.text).toContain("answer with the one line TAFS_CANT_DO followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of folder, sheet, file, link, info, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing; write plain text, with no Markdown");
     // The owner's marker for an answer that leaves part for a person, which the writer never sees (support@ gate 2).
-    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner]");
+    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner");
+    // One conversation, one item: the run is told its case's key.
+    expect(input.text).toMatch(/; if you keep an item for this conversation, its key is c-[A-Za-z0-9_-]{22}: create it once, and when that key is taken, update the item it names\]/);
+    // That key is the case's: this door, this writer and the thread's root, so a follow-up in the thread gets the same one
+    // and another thread its own.
+    const key = caseIDOf(door.id, "ben@partner.example", "<m0@mail.acme.example>");
+    expect(input.text).toContain(`its key is ${key}:`);
+    expect(caseIDOf(door.id, "ben@partner.example", "<m9@mail.acme.example>")).not.toBe(key);
     expect(input.text).toContain("Please refund order 4471");
     expect(input.text).toContain("only its text was read");
 
@@ -2176,10 +2159,10 @@ describe("while the account's tafs wait for credits", () => {
     }
     // Refused: the first two hold the taf's later one behind it; the third says it unanswered, and the next runs.
     for (let i = 0; i < 2; i++) {
-      w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+      w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
       expect(await sweepHeld(depsOf(w))).toEqual([]);
     }
-    w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+    w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
     expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 1, unanswered: 1, waiting: false }]);
     expect(started(w)).toHaveLength(1);
     expect(started(w)[0]).toContain("Good one.");
@@ -4275,10 +4258,11 @@ describe("a door that answers any proven sender", () => {
     const w = world();
     await emailDoor(w, "ask");
     const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
-    expect(en.proven_senders).toEqual({ title: "Answers any proven address",
+    // Each also carries its ⓘ sheet (a door's switch sheets, below).
+    expect(en.proven_senders).toMatchObject({ title: "Answers any proven address",
       line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
       on_prompt: "Let this taf answer anyone whose address is proven" });
-    expect(en.replies).toEqual({ title: "Sends its replies by itself",
+    expect(en.replies).toMatchObject({ title: "Sends its replies by itself",
       line: "Replies to your paired senders go out without waiting for you, up to 20 a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.", on_prompt: "Let this taf send its replies by itself" });
     const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
     expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
@@ -6885,5 +6869,490 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// The legal desk's first round (a door taf that drafts for the owner): a useful answer it can only partly give read as a
+// failure, one mail kept two items, and the owner's note was in the writer's language. The door's words now say each.
+describe("a door's words, for a taf that drafts for the owner", () => {
+  const email = () => APPS.find((a) => a.id === "email")!;
+  const arrival = (threadKey = "<t1@partner.example>") => ({ route: "email:refunds@tafs.example", from: "ben@partner.example", id: "m1", at: "", text: "hi", attachments: 0, thread: {}, threadKey }) as never;
+  it("answers what it usefully can and leaves the rest for a person, saying can't do only when nothing it writes would help", () => {
+    const text = doorMessage(email(), arrival(), "hi", [], true, true);
+    expect(text).toContain("if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line TAFS_FOR_OWNER; only when nothing you could write would help them, answer with the one line TAFS_CANT_DO");
+    // The can't-do line itself is as before.
+    expect(text).toContain(`${CANT_DO} followed by why, no_app (the app it needs isn't connected)`);
+  });
+  it("keeps one item for one conversation: its key is the case's, so a second message updates it", () => {
+    // The key is the case's id, made from the door, the writer and the thread's root, so a follow-up has the same one.
+    const key = caseIDOf("email", "ben@partner.example", "<t1@partner.example>");
+    const one = doorMessage(email(), arrival(), "hi", [], true, true, key);
+    expect(one).toContain(`if you keep an item for this conversation, its key is ${key}: create it once, and when that key is taken, update the item it names`);
+    expect(caseIDOf("email", "ben@partner.example", "<t1@partner.example>")).toBe(key);
+    expect(caseIDOf("email", "ben@partner.example", "<t2@partner.example>")).not.toBe(key);
+    // No key given, no item line.
+    expect(doorMessage(email(), arrival(), "hi", [], true, true)).not.toContain("if you keep an item");
+  });
+  it("writes the note to the owner in the owner's language, never the writer's", () => {
+    expect(doorMessage(email(), arrival(), "hi", [], true, true)).toContain("one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's");
+  });
+});
+
+// Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
+// starts as it does, what could go wrong, and when to use it, with the taf's name and the door's own limits.
+describe("a door's switch sheets", () => {
+  it("serves the sheets only in a language that has their words, never English in a partial language's place", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const words = async (lang: string) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": lang } })).body.doors[0].words;
+    const de = await words("de");
+    expect(de.pair_sheet.title).not.toBe("Pair someone");
+    expect(de.proven_senders.sheet).toBeDefined();
+    for (const lang of ["az", "el", "hi"]) {
+      const v = await words(lang);
+      expect(v.pair_sheet, lang).toBeUndefined();
+      expect(v.proven_senders?.sheet, lang).toBeUndefined();
+      expect(v.replies?.sheet, lang).toBeUndefined();
+    }
+    // Halt all's sheet and Resume's line, the same.
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 9." }))).body.outcome).toBeDefined();
+    const haltIn = async (lang: string) => (await send(w, "GET", "/v1/halt", { token: "ana", headers: { "Accept-Language": lang } })).body;
+    expect((await haltIn("de")).sheet).toBeDefined();
+    const az = await haltIn("az");
+    expect(az.sheet).toBeUndefined();
+    expect(az.held_line).toBeUndefined();
+  });
+
+  it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const view = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
+    const name = w.tafs.held.get(`t_acme#${REFUNDS}`)!.name;
+    expect(view.proven_senders.sheet).toEqual({ title: "Answers any proven address", sections: [
+      { heading: "What it does", text: `Mail from someone you haven't paired can start ${name}, if the door proves the mail really comes from that address. Up to 3 a day from one address, and 30 a day in all. Anything else waits for you under Unknown senders, and nothing runs.` },
+      { heading: "Why it starts off", text: `${name} acts for you. A stranger who can start it can ask it for what it does.` },
+      { heading: "What could go wrong", text: `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${name} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.` },
+      { heading: "When to turn it on", text: "For a desk that answers the public, when its Card can't move money or send by itself." },
+    ] });
+    expect(view.replies.sheet).toEqual({ title: "Sends its replies by itself", sections: [
+      { heading: "What it does", text: "A reply to someone you paired goes out without waiting for you, up to 20 a day. Replies to anyone else, and any past 20, always wait for you." },
+      { heading: "Why it starts off", text: `What ${name} writes goes out in your name. Off, you read every reply before it leaves.` },
+      { heading: "What could go wrong", text: "A wrong reply reaches someone you paired before you see it." },
+      { heading: "When to turn it on", text: `For routine answers to people you trust, once ${name}'s drafts have been right for a while.` },
+    ] });
+    expect(view.pair_sheet).toEqual({ title: "Pair someone", sections: [
+      { heading: "What it does", text: `That person's mail starts ${name} as yours does, when the door proves it's from them. You and everyone you pair share 20 starts a day. Replies to them wait for you unless "Sends its replies by itself" is on.` },
+      { heading: "Why no one is paired at first", text: `Anyone you pair can give ${name} work in your name, within its Card.` },
+      { heading: "What could go wrong", text: `Anyone who can send from that address can start ${name}. Pair one person, not a shared inbox or a list.` },
+      { heading: "When to pair", text: `A colleague or client you'd let ask ${name} directly.` },
+    ] });
+  });
+});
+
+// Halt all said "Work that was waiting stays waiting", but a door's mail while halted was refused (kiff/agents' 409
+// `halted`), answered 502, and left to the mail service's retries: past them, lost. It's kept as mail that waits for
+// credits is, and starts once the taf or the account is resumed, a proven sender's too.
+describe("a door's mail while its taf or its account is halted", () => {
+  const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+  const DOOR_PATH = `/v1/tafs/${REFUNDS}/doors/email`;
+  const answersProven = async (w: World) => {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: DOOR_PATH, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...SIGNED }, body: JSON.stringify({ proven_senders: true }) }, deps);
+    expect(r.statusCode).toBe(200);
+  };
+  const started = (w: World) => w.agents.runs.filter((r) => r.agent === REFUNDS).reverse()
+    .map((r) => (w.agents.events.get(r.session)![0]!.body as { text: string }).text);
+
+  it("keeps a paired sender's and a proven sender's mail, sends nothing back, and starts both in order once resumed", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answersProven(w);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "First: refund order 1." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 60_000));
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Second: where is my invoice?" }))).body).toEqual({ outcome: "held" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    expect(w.outbox).toHaveLength(0);
+    expect(w.pushed).toHaveLength(0);
+    // Still halted: the sweep starts nothing, and a halt is never counted as a try, however long it lasts.
+    for (let i = 1; i <= 5; i++) {
+      w.at(new Date(NOW.getTime() + i * 3600_000));
+      expect(await sweepHeld(depsOf(w))).toEqual([]);
+    }
+    // Resumed: both start, in the order they came, the proven sender's too.
+    w.agents.halts.delete("t_acme|");
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 2, unanswered: 0, waiting: false }]);
+    const texts = started(w);
+    expect(texts).toHaveLength(2);
+    expect(texts[0]).toContain("First: refund order 1.");
+    expect(texts[1]).toContain("Second: where is my invoice?");
+    expect(await sweepHeld(depsOf(w))).toEqual([]);
+  });
+
+  it("says how many kept messages run first once it's resumed, beside the halt, for the account and for one taf", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    const none = (await send(w, "GET", "/v1/halt", { token: "ana" })).body;
+    expect(none.held_count).toBe(0);
+    // Nothing waiting: no line, the sheet alone.
+    expect(none.held_line).toBeUndefined();
+    expect(none.sheet.title).toBe("Halt all");
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Halt all's sheet and Resume's line, in tafs cloud's words: the account's, never a taf's.
+    const all = (await send(w, "GET", "/v1/halt", { token: "ana" })).body;
+    expect(all.sheet).toEqual({ title: "Halt all", sections: [
+      { heading: "What it does", text: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume." },
+      { heading: "What waits", text: expect.stringContaining("close its door before you resume") },
+      { heading: "When to use it", text: expect.stringContaining("Pause every start") },
+    ] });
+    expect(all.held_line).toBe("2 messages wait: they run as soon as you resume, oldest first.");
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.sheet).toBeUndefined();
+    // Past its 48 hours an item won't run, only be said unanswered: it isn't counted, even before the sweep.
+    w.at(new Date(NOW.getTime() + 48 * 3600_000 + 1000));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.at(NOW);
+    // Resumed: they ran, and none is kept.
+    w.agents.halts.delete("t_acme|");
+    await sweepHeld(depsOf(w));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+  });
+
+  it("starts nothing at the resume for a kept proven sender's mail that reads spoofed or automatic", async () => {
+    for (const mark of [{ spoofed: true }, { auto: true }]) {
+      const w = world();
+      await emailDoor(w, "ask");
+      await answersProven(w);
+      w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+      expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Where is my invoice?" }))).body).toEqual({ outcome: "held" });
+      // The kept arrival, as it would read had the mail been marked: only the replay's own check stands in the way.
+      for (const [k, v] of w.store.held) {
+        const item = v.value as { arrival?: Record<string, unknown> } | undefined;
+        if (item?.arrival && typeof item.arrival === "object") w.store.held.set(k, { ...v, value: { ...item, arrival: { ...item.arrival, ...mark } } });
+      }
+      w.agents.halts.delete("t_acme|");
+      await sweepHeld(depsOf(w));
+      expect(w.agents.runs.filter((r) => r.agent === REFUNDS), JSON.stringify(mark)).toHaveLength(0);
+    }
+  });
+
+  it("a taf's own halt keeps its mail; past 48 hours it's said unanswered while halted", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    w.agents.halts.set(`t_acme|${REFUNDS}`, { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 2." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 48 * 3600_000));
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 1, waiting: false }]);
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    // Said as it was: halted, never "waited for credits".
+    expect(w.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body)).toEqual(["A message by email from Ben went unanswered while halted."]);
+    const knob = await send(w, "GET", `/v1/tafs/${REFUNDS}/knob`, { token: "ana" });
+    expect((knob.body.wakes as Array<{ kind: string; words: string }>).find((s) => s.kind === "door")!.words).toMatch(/ · 1 message went unanswered while halted$/);
+  });
+});
+
+// A phone number is a taf's door (design: the phone door): chutchut files a caller's voicemail and tells tafs cloud by
+// its signed call.received webhook, with the call's id alone. tafs cloud reads the call (its door, the caller's last 4
+// digits, the transcript), and the desk taf takes it as a case "By phone", whoever called, within the door's day. The
+// full number never reaches tafs cloud.
+describe("a phone door's call", () => {
+  const NUMBER = "+5716011234";
+  function callHook(w: World, callID: string, opts: { secret?: string } = {}) {
+    const raw = JSON.stringify({ type: "call.received", created_at: NOW.toISOString(), data: { call_id: callID } });
+    const id = `msg_${callID}`;
+    const ts = String(Math.floor(w.now().getTime() / 1000));
+    const key = Buffer.from((opts.secret ?? EMAIL_SECRET).slice("whsec_".length), "base64");
+    const sig = createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+    return send(w, "POST", "/v1/doors/call", { raw, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
+  }
+  let c = 0;
+  function call(w: World, opts: { door?: string; transcript?: string; heard?: boolean; language?: string; caller?: string } = {}) {
+    const id = `3f1c2a4e-0000-4000-8000-${String(++c).padStart(12, "0")}`;
+    w.calls.set(id, parseCall({ object: "call", id, door: opts.door ?? NUMBER, caller_last4: opts.caller ?? "4567", created_at: w.now().toISOString(), seconds: 42,
+      heard: opts.heard ?? true, transcript: opts.transcript ?? "Hola, quiero saber qué datos míos tienen.", ...(opts.language ? { language: opts.language } : { language: "es" }) }));
+    return id;
+  }
+  // A phone door is made by a number's claim (the relay); here, as that claim leaves it.
+  async function phoneDoor(w: World) {
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
+    await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
+  }
+
+  it("files a call as a case by phone and starts the taf on its transcript, whoever called, never with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    const id = call(w);
+    expect((await callHook(w, id)).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("Hola, quiero saber qué datos míos tienen.");
+    expect(input).toContain("4567");
+    const cases = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ source_line?: string }>;
+    expect(cases[0]).toMatchObject({ source_line: "By phone" });
+    // The same call again starts nothing.
+    expect((await callHook(w, id)).body).toEqual({ outcome: "seen" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(1);
+  });
+
+  it("refuses an unsigned call, ignores a number that's no door, and starts nothing for a call no one could hear", async () => {
+    const w = world();
+    await phoneDoor(w);
+    expect((await callHook(w, call(w), { secret: "whsec_" + Buffer.from("not-the-secret").toString("base64") })).status).toBe(401);
+    expect((await callHook(w, call(w, { door: "+593200000000" }))).body).toEqual({ outcome: "unknown" });
+    expect((await callHook(w, call(w, { heard: false, transcript: "" }))).body).toEqual({ outcome: "empty" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
+  it("rests past its day's calls: call 21 starts nothing and never knocks with the voicemail's words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    // The day's calls are used, as 20 calls leave them.
+    await w.store.put(doorKeys.day("t_acme", REFUNDS, "phone", NOW.toISOString().slice(0, 10), "calls"), DOOR.callsPerDay);
+    expect((await callHook(w, call(w, { transcript: "Mi número de cuenta es 12345678." }))).body).toEqual({ outcome: "resting" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ text: string; rest?: string; dropped?: number }>;
+    expect(knocks).toEqual([expect.objectContaining({ text: "", rest: "others", dropped: 1 })]);
+    expect(JSON.stringify(knocks)).not.toContain("12345678");
+  });
+
+  it("keeps only a caller's last 4 digits, even when the provider answers with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    expect((await callHook(w, call(w, { caller: "+57 300 123 4567" }))).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("4567");
+    const cases = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" });
+    const kase = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${(cases.body.cases as Array<{ id: string }>)[0]!.id}`, { token: "ana" });
+    for (const seen of [input, JSON.stringify(cases.body), JSON.stringify(kase.body)]) {
+      expect(seen).not.toMatch(/300\s?123|3001234|57\s?300/);
+    }
+    expect(parseCall({ caller_last4: "+57 300 123 4567" }).callerLast4).toBe("4567");
+  });
+
+  it("answers a signed call naming no call id it could read as ignored, so it isn't sent again", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const res = await callHook(w, "not/a call id");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ignored: true });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
+  it("isn't offered as a door to add: a number comes only with its claim", async () => {
+    const w = world();
+    const offered = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.apps as Array<{ id: string }>;
+    expect(offered.map((o) => o.id)).toContain("email");
+    expect(offered.map((o) => o.id)).not.toContain("phone");
+    // Nor added by hand.
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "phone" } })).status).toBe(400);
+  });
+});
+
+describe("a door set to reply on its own, and the writer's own ids", () => {
+  // S7 on the desk test account (16 Dec): the writer asked for a refund by their charge's id, and the taf's true answer
+  // quoted it back. Their own id is no concern, so it goes on its own; an id they never sent still holds it.
+  it("sends a reply quoting the writer's own id on its own, and holds one with an id they didn't send", async () => {
+    const theirs = "ch_3QaBcDeFgHiJkLmN1oPqRsTu";
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: `Please refund charge ${theirs}, it was charged twice.` }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    // Only a digest of their id is kept beside the reply owed, never the id.
+    const kept = [...w.store.held.values()].map((v) => v.value as { given?: string[] }).filter((v) => v && Array.isArray(v.given));
+    expect(kept).toHaveLength(1);
+    expect(JSON.stringify(kept[0]!.given)).not.toContain(theirs.slice(3));
+    // Their mail quoted under the answer reads the same: a quote of their own words adds no concern.
+    await finish(w, run, `I've refunded €150.00 for charge ${theirs}. The refund succeeded.\n\n> Please refund charge ${theirs}, it was charged twice.`);
+    expect(w.outbox).toHaveLength(1);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies).toHaveLength(0);
+
+    const other = world();
+    await emailDoor(other, "auto");
+    await pairBen(other);
+    await emailHook(other, mail(other, { from: BEN, text: `Please refund charge ${theirs}, it was charged twice.` }));
+    const second = other.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(other, second, `Refunded: ${theirs}. I also filed it as 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms.`);
+    expect(other.outbox).toHaveLength(0);
+    const held = (await send(other, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+    expect(held[0].concerns).toEqual(["it carries what looks like a file or folder id"]);
+  });
+});
+
+// Tafs Live through a door: the owner writing by their own door while a run of theirs works in the taf. It goes to that
+// run, read at its next step, as a message typed in the app's chat does; its answer still goes back by the door.
+describe("the owner writing by a door while a run of theirs works (doors/steer.ts)", () => {
+  const CHAT_REF = `${Buffer.from("t_acme").toString("base64url")}.chatref0`;
+  const steerOn = (w: World, tenants?: string[]) => { w.config.ownerSteer = { on: true, ...(tenants ? { tenants } : {}) }; };
+  /** The owner's own chat run at work in the taf, as the app's chat starts it. */
+  const atWork = (w: World) => w.agents.api.startRun("t_acme", REFUNDS, "Compare the three suppliers' pen prices", { requester: { kind: "member", id: "u_ana" }, live: true });
+  /** The run at work ends with its answer, and kiff/agents' note comes with the app chat's own ref, never the door's. */
+  async function ends(w: World, run: Run, answer: string, status: "COMPLETED" | "CANCELLED" = "COMPLETED") {
+    w.agents.say(run, answer);
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    (r as { status: string }).status = status;
+    if (status === "COMPLETED") (r as { output?: string }).output = answer;
+    return send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status, ref: CHAT_REF } });
+  }
+  const steered = (w: World, run: Run) => w.agents.runs.find((x) => x.id === run.id)!.steering ?? [];
+
+  it("goes to the run at work, starts no run, and that run's answer goes back by email once it read it", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    w.agents.calls.length = 0;
+    const r = await emailHook(w, mail(w, { messageID: "<own-steer@mail.acme.example>", text: "Only those delivering by Friday." }));
+    expect(r.body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    expect(w.agents.calls).toContain(`steerRun ${REFUNDS} ${chat.id}`);
+    const [m] = steered(w, chat);
+    expect(m!.text).toContain("this is the account's owner, writing from their own sign-in");
+    expect(m!.text).toContain("Only those delivering by Friday.");
+    // Their chat shows it as their words, waiting for the run's next step, without the door's line.
+    const thread = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(thread.body.steering).toMatchObject({ run: chat.id, untaken: [{ text: "Only those delivering by Friday." }] });
+    // Read at its next step, then the run ends.
+    m!.taken = true;
+    await ends(w, chat, "Two of the three deliver by Friday: the cheapest is 2.40 a pen.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]).toMatchObject({ to: "ana@acme.example", subject: "Re: Order 4471" });
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday");
+    // The note again, or the next message's sweep, sends nothing twice.
+    await ends(w, chat, "Two of the three deliver by Friday: the cheapest is 2.40 a pen.");
+    await emailHook(w, mail(w, { from: "Ben <ben@buyer.example>", messageID: "<knock@mail.buyer.example>" }));
+    expect(w.outbox).toHaveLength(1);
+  });
+
+  it("a run that ended without reading it: the message starts its own run in the owner's chat, answered by email", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-late@mail.acme.example>", text: "Only those delivering by Friday." }));
+    expect(steered(w, chat)).toHaveLength(1);
+    w.agents.calls.length = 0;
+    // Never taken: the run ended before its next step.
+    await ends(w, chat, "Here are the three suppliers.");
+    expect(w.outbox).toEqual([]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+    const own = w.agents.runs[0]!;
+    expect(own.id).not.toBe(chat.id);
+    expect(own.requester).toEqual({ kind: "member", id: "u_ana" });
+    expect((w.agents.events.get(own.session)!.at(-1)!.body as { text: string }).text).toContain("Only those delivering by Friday.");
+    await finish(w, own, "Two of the three deliver by Friday.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday.");
+    expect(w.outbox[0]!.text).not.toContain("Here are the three suppliers.");
+  });
+
+  it("a run the owner stopped before it read it sends nothing, and starts nothing", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-stop@mail.acme.example>", text: "Only those delivering by Friday." }));
+    w.agents.calls.length = 0;
+    await ends(w, chat, "", "CANCELLED");
+    expect(w.outbox).toEqual([]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
+  it("is off unless switched on, and on only for the accounts the list names", async () => {
+    for (const set of [undefined, ["t_other"]] as const) {
+      const w = world();
+      await emailDoor(w);
+      if (set) steerOn(w, [...set]);
+      const chat = await atWork(w);
+      w.agents.calls.length = 0;
+      await emailHook(w, mail(w, { messageID: `<own-off-${set ? "list" : "none"}@mail.acme.example>` }));
+      expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+      expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+      expect(steered(w, chat)).toEqual([]);
+    }
+    const w = world();
+    await emailDoor(w);
+    steerOn(w, ["t_acme"]);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-on-list@mail.acme.example>" }));
+    expect(steered(w, chat)).toHaveLength(1);
+  });
+
+  it("a writer's message never steers the owner's run, paired or not: it stays its own run", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await pairBen(w);
+    const chat = await atWork(w);
+    w.agents.calls.length = 0;
+    expect((await emailHook(w, mail(w, { from: BEN, messageID: "<ben-steer@mail.acme.example>", text: "Only those delivering by Friday." }))).body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+    expect(steered(w, chat)).toEqual([]);
+    expect(w.agents.runs[0]!.requester?.kind).toBe("door");
+  });
+
+  it("with nothing of the owner's at work, or only a run paused for them, it starts its own run as before", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    // Another member's run at work is never theirs to write to.
+    await w.agents.api.startRun("t_acme", REFUNDS, "Max's own work", { requester: { kind: "member", id: "u_max" } });
+    const paused = await atWork(w);
+    w.agents.ask(paused, { type: "confirm", id: "which", options: [{ value: "a", label: "A" }] });
+    w.agents.calls.length = 0;
+    await emailHook(w, mail(w, { messageID: "<own-nothing@mail.acme.example>" }));
+    expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+  });
+
+  it("a kiff/agents that keeps no key on the message: the run's answer still goes back by email", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-nokey@mail.acme.example>", text: "Only those delivering by Friday." }));
+    const [m] = steered(w, chat);
+    delete m!.key;
+    m!.taken = true;
+    await ends(w, chat, "Two of the three deliver by Friday.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday.");
+  });
+
+  it("a write kiff/agents fails outright leaves nothing owed, so the provider's next try runs it", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await atWork(w);
+    w.agents.fail.set("steerRun", new AgentsError(502, "kiff/agents is down"));
+    const r = await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }));
+    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(((await w.store.get(doorKeys.pending("t_acme", REFUNDS))) as { refs?: string[] } | undefined)?.refs ?? []).toEqual([]);
+    // The provider sends it again: this time it's written to the run.
+    expect((await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
+  });
+
+  it("a run that ended between the read and the write: the message starts its own run", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await atWork(w);
+    w.agents.fail.set("steerRun", new AgentsError(409, "the run has ended, or was asked to stop", undefined, "run_ended"));
+    w.agents.calls.length = 0;
+    expect((await emailHook(w, mail(w, { messageID: "<own-race@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
   });
 });

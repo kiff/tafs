@@ -126,7 +126,13 @@ export interface AgentDefinition {
   gateway: string;
   /** Names the agent's KIFF key in the tenant's secrets; never the key. */
   key_ref: string;
-  keep: Record<EventKind, KeepRule> & { kept_read?: KeepRule };
+  keep: Record<EventKind, KeepRule> & { kept_read?: KeepRule; call_trace?: KeepRule };
+  /**
+   * What each call's kept trace holds (kiff/agents' `call_trace`, kept only under its keep rule): the tools whose input
+   * and result are kept as they were, and those whose input alone is; any other keeps its field names and its result's
+   * size. kiff/agents masks addresses, numbers and secret shapes in whatever is kept.
+   */
+  trace?: { whole?: string[]; inputs?: string[] };
   max_cost_micro_usd: number;
   max_turns?: number;
   history: number;
@@ -276,7 +282,8 @@ export interface Run {
   resumes?: number;
   cancel_requested?: boolean;
   /** What the owner wrote to the run while it went (kiff/agents#102), each marked once the run took it. */
-  steering?: Array<{ text: string; at: string; taken?: boolean }>;
+  /** `key`: the dedup key it was written with, if any (kiff/agents keeps it), so tafs cloud can tell its own message apart. */
+  steering?: Array<{ text: string; at: string; taken?: boolean; key?: string }>;
   /** Who asked for it; none for a job's run. */
   requester?: Requester;
   /** The run opened its session: a requester's live chat had gone quiet, or none was asked for. */

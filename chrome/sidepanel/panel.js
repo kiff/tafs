@@ -15,6 +15,10 @@ import { hostShown } from "../src/linkhost.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 import { openServed, askServed, sayServed } from "../src/served.js";
 import { steerRun, afterSteer, settled } from "../src/steer.js";
+import { installTrace } from "../src/trace.js";
+
+// Every request from the panel to our own services carries a fresh trace, and no other carries one (trace.js).
+installTrace();
 
 // The words' language: the catalog served, which is English for a language the extension doesn't ship (direction.js).
 const WORDS = wordsLanguage(chrome.i18n.getMessage);

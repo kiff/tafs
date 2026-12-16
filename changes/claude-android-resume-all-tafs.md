@@ -1,0 +1,1 @@
+- **Android:** after Resume all, a taf that was halted only because the account was no longer stays drawn halted: each is read again from tafs cloud. See [docs/android-app.md](docs/android-app.md).

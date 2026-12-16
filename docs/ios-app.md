@@ -2073,6 +2073,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   The open submission's items are read with `include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion`, since App
   Store Connect sends an item's target only when it's named there. An item whose target doesn't come back counts as another
   item and stops the run.
+- **`withdraw` puts a newer build in place of a version waiting for review,** as Remove from Review and a rename do in the
+  console, with no web sign-in. App Store Connect keeps one open version per platform. It takes `version` (the one in review)
+  and `rename_to` (the one it becomes, later than it, not yet made), and writes nothing unless the version is
+  `WAITING_FOR_REVIEW` and the one submission waiting for review holds it alone. It then cancels that submission, reads the
+  version back until it's `DEVELOPER_REJECTED` (12 reads at most), renames it and reads the name back. `prepare` and
+  `submit` take a `DEVELOPER_REJECTED` version as they take a new one, so `prepare` with the new build and `submit` follow.
+  The cancel can't be undone: the version waits at the back of App Review's queue once it's submitted again.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.

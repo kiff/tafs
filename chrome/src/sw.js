@@ -25,6 +25,10 @@ import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
 import { askNoSaleOf, goOnAfterUseOf } from "./choices.js";
 import { keptSealKey } from "./seal.js";
+import { installTrace } from "./trace.js";
+
+// Every request from here to our own services carries a fresh trace, and no other carries one (trace.js).
+installTrace();
 
 const WAKE = "tafs-wake";
 

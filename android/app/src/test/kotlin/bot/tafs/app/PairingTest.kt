@@ -365,6 +365,34 @@ class PairingTest {
     assertEquals(before + 1 + AppModel.PAIR_FOLLOW_TRIES, transport.requestsTo("GET /v1/me/devices").size)
   }
 
+  /**
+   * Scanning a computer that's already this account's device (KIFF's `already_paired`, design §2b, the owner's OPPO test: "if
+   * I've already given the access, that's a bug"): a success that changes nothing. The phone says so, in its own words, and
+   * reads Devices once, with no follow: no new device is coming.
+   */
+  @Test fun aComputerThatsAlreadyPairedIsSaidSoAndNothingIsFollowed() = runTest {
+    transport.answer("POST /v1/me/pairings", 200, """{"status":"already_paired","device":{"id":"dev_2","name":"tafs on this Mac"}}""")
+    val m = model(scope = backgroundScope)
+    m.refreshDevices()
+    val before = transport.requestsTo("GET /v1/me/devices").size
+    m.addDevice { qrText() }
+    runCurrent()
+    m.confirmPairing()
+    advanceTimeBy(AppModel.PAIR_FOLLOW_MS * (AppModel.PAIR_FOLLOW_TRIES + 5))
+    assertEquals(bot.tafs.app.model.Words.Pair.alreadyConnected, m.state.value.pairLine)
+    assertNull(m.state.value.devicesError)
+    assertEquals("read once, never followed", before + 1, transport.requestsTo("GET /v1/me/devices").size)
+  }
+
+  @Test fun kiffsAlreadyPairedAnswerIsReadAsItsOwnOutcome() {
+    val p = bot.tafs.app.kiff.Pairing.read("""{"status":"already_paired","device":{"id":"dev_2","name":"tafs on this Mac"}}""".toByteArray())
+    assertTrue(p.alreadyPaired)
+    assertEquals("dev_2", p.device?.id)
+    val fresh = bot.tafs.app.kiff.Pairing.read("""{"pairing":{"id":"pair_1","code":"K7Q2MX","expires":"2026-11-14T18:05:00Z"}}""".toByteArray())
+    assertFalse(fresh.alreadyPaired)
+    assertEquals("K7Q2MX", fresh.code)
+  }
+
   @Test fun aQrThatIsntAPairingLeavesALineThatStays() = runTest {
     val m = model(scope = backgroundScope)
     m.addDevice { "https://kiff.dev/tafs" }

@@ -826,6 +826,7 @@
     <string name="chrome_pair_match_yes">Da, îl afișează</string>
     <string name="chrome_pair_no_code_read">Camera nu a citit niciun cod. Scanați din nou sau introduceți codul.</string>
     <string name="chrome_pair_not_started">Asocierea nu a putut porni: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome se asociază de pe telefon. Deschideți tafs pe telefon, apoi Cont › Chrome › Asociați un Chrome și urmați pașii.</string>
     <string name="chrome_pair_prompt">Asociați %1$s cu tafurile dvs.</string>
     <string name="chrome_pair_proof_failed">Acest cod nu a fost creat de un Chrome pe care îl puteți asocia. Nu s-a asociat nimic.</string>
     <string name="chrome_pair_scan_body">Deschideți panoul lateral tafs în Chrome, apoi îndreptați camera spre codul lui.</string>

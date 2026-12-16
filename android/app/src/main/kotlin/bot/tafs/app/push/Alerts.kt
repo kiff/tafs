@@ -273,8 +273,8 @@ object AlertPayload {
     return Alert.Action(usage(at), label)
   }
 
-  /** Whether a destination opens its taf on Activity: a door's knock does, as the knocks are answered there. */
-  fun opensActivity(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
+  /** Whether a destination opens its taf at its doors (Setup): a door's knock does, as the knocks are answered there. */
+  fun opensDoor(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
 
   /**
    * The channel an alert goes on: a held call's stays Needs you's (its sound as its `level` says); else Your brief's alert goes on

@@ -28,7 +28,6 @@ export const en = {
   your_step_done: "Done",
   your_step_skip: "Skip it",
   your_step_open: (vendor: string) => `Open in ${vendor}`,
-  your_step_reminder: (what: string) => `Your step is still waiting: ${what}`,
   your_step_line: (what: string) => `Your step: ${what}`,
   // "Your turn" in the hosted browser: a step its taf handed to the owner, done in the live view (hands.ts).
   your_turn_title: (site: string) => `Your turn on ${site}`,
@@ -187,7 +186,7 @@ export const en = {
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
-  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own that asks you before each payment lookup. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -553,6 +552,9 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `From version ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
   // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
   version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
   version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
@@ -819,6 +821,12 @@ export const en = {
   // Two or more at once, in one push: either count can be 0, never both.
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered: your tafs waited for credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "event" : "message"}${form === "one" ? "" : "s"} went unanswered while halted`,
+  unanswered_door_halted: (who: string, door: string) => `A message by ${door} from ${who} went unanswered while halted.`,
+  unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
@@ -1100,6 +1108,42 @@ export const en = {
   door_replies_title: "Sends its replies by itself",
   door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
+  // Each door switch's ⓘ sheet (doors.ts switchSheet): its headings, then each section, with the taf's name and the
+  // door's own limits. Every line says what the code does, nothing more.
+  sheet_heading_does: "What it does",
+  sheet_heading_why_off: "Why it starts off",
+  sheet_heading_risk: "What could go wrong",
+  sheet_heading_safe: "When to turn it on",
+  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Mail from someone you haven't paired can start ${taf}, if the door proves the mail really comes from that address. Up to ${perSender} a day from one address, and ${perDay} a day in all. Anything else waits for you under Unknown senders, and nothing runs.`,
+  sheet_proven_why_off: (taf: string) => `${taf} acts for you. A stranger who can start it can ask it for what it does.`,
+  sheet_proven_risk: (taf: string) => `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${taf} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.`,
+  sheet_proven_safe: "For a desk that answers the public, when its Card can't move money or send by itself.",
+  sheet_replies_does: (n: number) => `A reply to someone you paired goes out without waiting for you, up to ${n} a day. Replies to anyone else, and any past ${n}, always wait for you.`,
+  sheet_replies_why_off: (taf: string) => `What ${taf} writes goes out in your name. Off, you read every reply before it leaves.`,
+  sheet_replies_risk: "A wrong reply reaches someone you paired before you see it.",
+  sheet_replies_safe: (taf: string) => `For routine answers to people you trust, once ${taf}'s drafts have been right for a while.`,
+  sheet_pair_title: "Pair someone",
+  sheet_pair_heading_why_off: "Why no one is paired at first",
+  sheet_pair_heading_safe: "When to pair",
+  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Replies to them wait for you unless "${replies}" is on.`,
+  sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
+  sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
+  sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
+  // Pause every start's sheet, beside its button on Starts when (knob.ts pause_sheet).
+  sheet_pause_title: "Pause every start",
+  sheet_pause_heading_not_stop: "What it doesn't stop",
+  sheet_pause_heading_safe: "When to use it",
+  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later.`,
+  sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
+  sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
+  // Halt all's ⓘ sheet (E) and Resume's held count: what waits while halted runs on its own once resumed, oldest first (tafs#3513).
+  sheet_halt_title: "Halt all",
+  sheet_halt_heading_waits: "What waits",
+  sheet_halt_heading_safe: "When to use it",
+  sheet_halt_does: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume.",
+  sheet_halt_waits: "Mail to their doors and app events wait, up to 48 hours. When you resume, they run on their own, oldest first. To keep a door's mail from running, close its door before you resume.",
+  sheet_halt_safe: "When a taf does what it shouldn't and everything has to stop now. To stop one taf starting on its own, use Pause every start.",
+  sheet_halt_resume_held: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 message waits: it runs as soon as you resume." : `${n} messages wait: they run as soon as you resume, oldest first.`),
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,
@@ -1193,6 +1237,7 @@ export const en = {
   ct_taf_pause: "Pause or resume a taf's schedule",
   ct_taf_results: "Set where a taf's results go",
   ct_taf_door_api: "Draft a door from another application",
+  ct_taf_phone_line: "Propose a phone number for a taf",
   ct_taf_dial: "Draft a change to a taf",
   ct_taf_estimate: "Say what a taf will likely use",
   ct_taf_offering: "Read the plans and packs on sale",
@@ -1257,6 +1302,16 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
+  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
+  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
+  pl_title: (taf: string) => `Give ${taf} a phone number`,
+  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
+  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
+  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
+  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
+  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
+  pl_confirm: "I'll publish this notice",
+  pl_claim_button: "Get this number",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1317,6 +1372,9 @@ export const en = {
   cts_taf_door_api: "Draft a door for an application",
   cts_taf_door_api_does: "Write a door through which your company's own software hands a taf work. Nothing is made from a draft: you approve the door yourself.",
   cts_taf_door_api_why: "A draft is what you'd approve.",
+  cts_taf_phone_line: "Propose a phone number",
+  cts_taf_phone_line_does: "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself.",
+  cts_taf_phone_line_why: "A proposal is what you'd approve.",
   cts_taf_estimate: "Estimate a taf's credits",
   cts_taf_estimate_does: "Say what a taf will likely use in a month, from records, before you approve it. It calls no app.",
   cts_taf_estimate_why: "It reads your tafs' runs and your plan.",
