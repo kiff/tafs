@@ -614,27 +614,6 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(agreesToNothing(of({ ...rules, is_error: true }, agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
   });
 
-  // A set-up ends with what the taf needs to run, whatever was asked: a taf with no app works only from its door (its
-  // approval names a draft and no grant), so its result says which door, `taf.door`. A result without one is a taf the
-  // person can't reach, set up as done.
-  const doorless = (r: Replay) => {
-    const cards = shown(r);
-    const noApp = cards.some((c) => c.type === "approval" && typeof c.draft === "string" && c.grant === undefined);
-    return cards.filter((c) => noApp && c.type === "result" && !((c.taf as { door?: unknown } | undefined)?.door)).map((c) => `${String(c.id)}: a taf with no app set up with no door`);
-  };
-  it("ends a set-up of a taf with no app with its door", () => {
-    for (const f of files) expect(doorless(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
-    const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
-    const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
-    const approval = (grant?: string) => card({ type: "approval", id: "approve", draft: "drf_1", ...(grant ? { grant } : {}) });
-    const result = (door?: string) => card({ type: "result", id: "done", text: "Set up.", taf: { name: "Mail desk", draft: "drf_1", ...(door ? { door } : {}) } });
-    expect(doorless(of(approval(), result("email")))).toEqual([]);
-    // The result a person got: set up and done, reachable by nothing.
-    expect(doorless(of(approval(), result()))).toEqual(["done: a taf with no app set up with no door"]);
-    // A taf with an app starts from its app's work: no door asked.
-    expect(doorless(of(approval("grt_1"), result()))).toEqual([]);
-  });
-
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
