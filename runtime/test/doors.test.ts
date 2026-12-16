@@ -16,14 +16,14 @@ import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
-import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
 import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
-import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, memoryAccounts, memoryCoach, memoryDoorStore, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
 import { contract } from "./contract.js";
 import { AI_CONSENT_VERSION, consentPauseOf } from "../src/cloud/consent.js";
@@ -38,37 +38,6 @@ const MAXTAF = "taf-bbbb0000000000000000";
 const EMAIL_SECRET = `whsec_${Buffer.from("email webhook secret, test only").toString("base64")}`;
 const WA_SECRET = "whatsapp app secret, test only";
 const PLANQUE_SECRET = "planque handoff secret, test only";
-
-function memoryDoorStore(now: () => Date): DoorStore & { held: Map<string, { value: unknown; until?: number }> } {
-  const held = new Map<string, { value: unknown; until?: number }>();
-  const live = (k: string) => {
-    const v = held.get(k);
-    return v && (v.until === undefined || v.until > now().getTime()) ? v : undefined;
-  };
-  return {
-    held,
-    async get(k) { return structuredClone(live(k)?.value); },
-    async put(k, value, at) { held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) }); },
-    async create(k, value, at) {
-      if (live(k)) return false;
-      held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async remove(k) { held.delete(k); },
-    async swap(k, prev, next, at) {
-      const now = live(k);
-      if (prev === undefined ? now !== undefined : JSON.stringify(now?.value) !== JSON.stringify(prev)) return false;
-      held.set(k, { value: structuredClone(next), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async bump(k, max, at) {
-      const n = (live(k)?.value as number | undefined) ?? 0;
-      if (n >= max) return false;
-      held.set(k, { value: n + 1, until: at.getTime() });
-      return true;
-    },
-  };
-}
 
 function memorySecrets(): DoorSecrets & { held: Map<string, string> } {
   const held = new Map<string, string>();
@@ -90,11 +59,18 @@ function world() {
   const secrets = memorySecrets();
   const inbox = new Map<string, ReceivedEmail>();
   const outbox: OutgoingEmail[] = [];
+  // The calls chutchut's phone door filed, by call id, as its provider read gives them (GET /calls/{id}).
+  const calls = new Map<string, ReceivedCall>();
   const email: EmailProvider = {
     async received(id) {
       const e = inbox.get(id);
       if (!e) throw new Error("no such email");
       return e;
+    },
+    async call(id) {
+      const c = calls.get(id);
+      if (!c) throw new Error("no such call");
+      return c;
     },
     async send(e) {
       // The provider sends once per idempotency key.
@@ -125,7 +101,7 @@ function world() {
   ];
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
   return {
-    agents, tafs, store, secrets, inbox, outbox, waSent, config, pushed, devices,
+    agents, tafs, store, secrets, inbox, calls, outbox, waSent, config, pushed, devices,
     /** Set: the account's deletion was accepted, and nothing of it may run. */
     deleting: false,
     /** Set: the AI-data consent is required, kept in this store (consent.ts). */
@@ -2176,10 +2152,10 @@ describe("while the account's tafs wait for credits", () => {
     }
     // Refused: the first two hold the taf's later one behind it; the third says it unanswered, and the next runs.
     for (let i = 0; i < 2; i++) {
-      w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+      w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
       expect(await sweepHeld(depsOf(w))).toEqual([]);
     }
-    w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+    w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
     expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 1, unanswered: 1, waiting: false }]);
     expect(started(w)).toHaveLength(1);
     expect(started(w)[0]).toContain("Good one.");
@@ -6885,5 +6861,203 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// Halt all said "Work that was waiting stays waiting", but a door's mail while halted was refused (kiff/agents' 409
+// `halted`), answered 502, and left to the mail service's retries: past them, lost. It's kept as mail that waits for
+// credits is, and starts once the taf or the account is resumed, a proven sender's too.
+describe("a door's mail while its taf or its account is halted", () => {
+  const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+  const DOOR_PATH = `/v1/tafs/${REFUNDS}/doors/email`;
+  const answersProven = async (w: World) => {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: DOOR_PATH, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...SIGNED }, body: JSON.stringify({ proven_senders: true }) }, deps);
+    expect(r.statusCode).toBe(200);
+  };
+  const started = (w: World) => w.agents.runs.filter((r) => r.agent === REFUNDS).reverse()
+    .map((r) => (w.agents.events.get(r.session)![0]!.body as { text: string }).text);
+
+  it("keeps a paired sender's and a proven sender's mail, sends nothing back, and starts both in order once resumed", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answersProven(w);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "First: refund order 1." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 60_000));
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Second: where is my invoice?" }))).body).toEqual({ outcome: "held" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    expect(w.outbox).toHaveLength(0);
+    expect(w.pushed).toHaveLength(0);
+    // Still halted: the sweep starts nothing, and a halt is never counted as a try, however long it lasts.
+    for (let i = 1; i <= 5; i++) {
+      w.at(new Date(NOW.getTime() + i * 3600_000));
+      expect(await sweepHeld(depsOf(w))).toEqual([]);
+    }
+    // Resumed: both start, in the order they came, the proven sender's too.
+    w.agents.halts.delete("t_acme|");
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 2, unanswered: 0, waiting: false }]);
+    const texts = started(w);
+    expect(texts).toHaveLength(2);
+    expect(texts[0]).toContain("First: refund order 1.");
+    expect(texts[1]).toContain("Second: where is my invoice?");
+    expect(await sweepHeld(depsOf(w))).toEqual([]);
+  });
+
+  it("says how many kept messages run first once it's resumed, beside the halt, for the account and for one taf", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Past its 48 hours an item won't run, only be said unanswered: it isn't counted, even before the sweep.
+    w.at(new Date(NOW.getTime() + 48 * 3600_000 + 1000));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.at(NOW);
+    // Resumed: they ran, and none is kept.
+    w.agents.halts.delete("t_acme|");
+    await sweepHeld(depsOf(w));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+  });
+
+  it("starts nothing at the resume for a kept proven sender's mail that reads spoofed or automatic", async () => {
+    for (const mark of [{ spoofed: true }, { auto: true }]) {
+      const w = world();
+      await emailDoor(w, "ask");
+      await answersProven(w);
+      w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+      expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Where is my invoice?" }))).body).toEqual({ outcome: "held" });
+      // The kept arrival, as it would read had the mail been marked: only the replay's own check stands in the way.
+      for (const [k, v] of w.store.held) {
+        const item = v.value as { arrival?: Record<string, unknown> } | undefined;
+        if (item?.arrival && typeof item.arrival === "object") w.store.held.set(k, { ...v, value: { ...item, arrival: { ...item.arrival, ...mark } } });
+      }
+      w.agents.halts.delete("t_acme|");
+      await sweepHeld(depsOf(w));
+      expect(w.agents.runs.filter((r) => r.agent === REFUNDS), JSON.stringify(mark)).toHaveLength(0);
+    }
+  });
+
+  it("a taf's own halt keeps its mail; past 48 hours it's said unanswered while halted", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    w.agents.halts.set(`t_acme|${REFUNDS}`, { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 2." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 48 * 3600_000));
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 1, waiting: false }]);
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    // Said as it was: halted, never "waited for credits".
+    expect(w.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body)).toEqual(["A message by email from Ben went unanswered while halted."]);
+    const knob = await send(w, "GET", `/v1/tafs/${REFUNDS}/knob`, { token: "ana" });
+    expect((knob.body.wakes as Array<{ kind: string; words: string }>).find((s) => s.kind === "door")!.words).toMatch(/ · 1 message went unanswered while halted$/);
+  });
+});
+
+// A phone number is a taf's door (design: the phone door): chutchut files a caller's voicemail and tells tafs cloud by
+// its signed call.received webhook, with the call's id alone. tafs cloud reads the call (its door, the caller's last 4
+// digits, the transcript), and the desk taf takes it as a case "By phone", whoever called, within the door's day. The
+// full number never reaches tafs cloud.
+describe("a phone door's call", () => {
+  const NUMBER = "+5716011234";
+  function callHook(w: World, callID: string, opts: { secret?: string } = {}) {
+    const raw = JSON.stringify({ type: "call.received", created_at: NOW.toISOString(), data: { call_id: callID } });
+    const id = `msg_${callID}`;
+    const ts = String(Math.floor(w.now().getTime() / 1000));
+    const key = Buffer.from((opts.secret ?? EMAIL_SECRET).slice("whsec_".length), "base64");
+    const sig = createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+    return send(w, "POST", "/v1/doors/call", { raw, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
+  }
+  let c = 0;
+  function call(w: World, opts: { door?: string; transcript?: string; heard?: boolean; language?: string; caller?: string } = {}) {
+    const id = `3f1c2a4e-0000-4000-8000-${String(++c).padStart(12, "0")}`;
+    w.calls.set(id, parseCall({ object: "call", id, door: opts.door ?? NUMBER, caller_last4: opts.caller ?? "4567", created_at: w.now().toISOString(), seconds: 42,
+      heard: opts.heard ?? true, transcript: opts.transcript ?? "Hola, quiero saber qué datos míos tienen.", ...(opts.language ? { language: opts.language } : { language: "es" }) }));
+    return id;
+  }
+  // A phone door is made by a number's claim (the relay); here, as that claim leaves it.
+  async function phoneDoor(w: World) {
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
+    await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
+  }
+
+  it("files a call as a case by phone and starts the taf on its transcript, whoever called, never with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    const id = call(w);
+    expect((await callHook(w, id)).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("Hola, quiero saber qué datos míos tienen.");
+    expect(input).toContain("4567");
+    const cases = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ source_line?: string }>;
+    expect(cases[0]).toMatchObject({ source_line: "By phone" });
+    // The same call again starts nothing.
+    expect((await callHook(w, id)).body).toEqual({ outcome: "seen" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(1);
+  });
+
+  it("refuses an unsigned call, ignores a number that's no door, and starts nothing for a call no one could hear", async () => {
+    const w = world();
+    await phoneDoor(w);
+    expect((await callHook(w, call(w), { secret: "whsec_" + Buffer.from("not-the-secret").toString("base64") })).status).toBe(401);
+    expect((await callHook(w, call(w, { door: "+593200000000" }))).body).toEqual({ outcome: "unknown" });
+    expect((await callHook(w, call(w, { heard: false, transcript: "" }))).body).toEqual({ outcome: "empty" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
+  it("rests past its day's calls: call 21 starts nothing and never knocks with the voicemail's words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    // The day's calls are used, as 20 calls leave them.
+    await w.store.put(doorKeys.day("t_acme", REFUNDS, "phone", NOW.toISOString().slice(0, 10), "calls"), DOOR.callsPerDay);
+    expect((await callHook(w, call(w, { transcript: "Mi número de cuenta es 12345678." }))).body).toEqual({ outcome: "resting" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ text: string; rest?: string; dropped?: number }>;
+    expect(knocks).toEqual([expect.objectContaining({ text: "", rest: "others", dropped: 1 })]);
+    expect(JSON.stringify(knocks)).not.toContain("12345678");
+  });
+
+  it("keeps only a caller's last 4 digits, even when the provider answers with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    expect((await callHook(w, call(w, { caller: "+57 300 123 4567" }))).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("4567");
+    const cases = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" });
+    const kase = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${(cases.body.cases as Array<{ id: string }>)[0]!.id}`, { token: "ana" });
+    for (const seen of [input, JSON.stringify(cases.body), JSON.stringify(kase.body)]) {
+      expect(seen).not.toMatch(/300\s?123|3001234|57\s?300/);
+    }
+    expect(parseCall({ caller_last4: "+57 300 123 4567" }).callerLast4).toBe("4567");
+  });
+
+  it("answers a signed call naming no call id it could read as ignored, so it isn't sent again", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const res = await callHook(w, "not/a call id");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ignored: true });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
+  it("isn't offered as a door to add: a number comes only with its claim", async () => {
+    const w = world();
+    const offered = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.apps as Array<{ id: string }>;
+    expect(offered.map((o) => o.id)).toContain("email");
+    expect(offered.map((o) => o.id)).not.toContain("phone");
+    // Nor added by hand.
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "phone" } })).status).toBe(400);
   });
 });

@@ -739,8 +739,8 @@ writes the same lines, from the cases in `contracts/held-arguments.json`.
 
 **A Card asked to take another currency** (KIFF's `card_unit` exception, as tafs cloud draws it in
 `card_unit_exceptions`): one panel (`CardUnitExceptionPanel`) with tafs cloud's title, words and
-history, in Needs you (and its count), at the top of the taf's Setup, and above its Activity, where
-the Activity page's rows win over Home's. It is never a held call and never offers Approve once.
+history, in Needs you (and its count) and at the top of the taf's Setup; Activity, the record, doesn't draw it. It is
+never a held call and never offers Approve once.
 Its Coach button opens a new conversation on the taf with tafs cloud's proposal written in, not
 sent (`discussCardUnit`); Dismiss reads KIFF's exception again and, only while it's still that
 taf's open request, signs KIFF's ordinary refusal against its current version (`dismissCardUnit`). A
@@ -1120,9 +1120,26 @@ first page is read it shows a spinner, and read with none it says "Nothing yet" 
 an empty list). A change of the account's time zone drops what was read, and Its runs (and its All runs sheet) read again in
 the new zone, never left empty or loading (`ItsRunsReadingTest`).
 
-The Activity tab of a taf on tafs cloud (`TafActivityList`) shows, for whoever manages it, its
-doors' knocks first (`KnocksPanel`: strangers' knocks with Do it, Pair them and Ignore, then paired
-senders), so a knock Needs you counts is on the taf's page too. Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben (ben@partner.example)"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
+The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the support taf's frames, frame 5): what
+happened, with no buttons. For whoever manages it, it's drawn to take tafs cloud's sections (`RecordSections`): its cases,
+then senders its door doesn't know, each under tafs cloud's title and grouped by the served day, 20 rows a page, the next
+read as a section's end comes into view under one quiet "Loading…" row (one read at a time; each row once, as its newest
+read has it, `ActivitySection.join`; a failed read says why with Try again). **Not read yet:** tafs cloud doesn't serve
+`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, so the app doesn't ask, and the case list below is the record until
+it does (`MainActivity` wires `loadSection` then). A row is
+its title (a case's handle, else its subject), the subject beside a handle, its state as a chip (`line`), where it came
+from (`source_line`) and its time; a tap opens its case or its door (`ActivityRecordScreenshot` draws it in English and
+Arabic). A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's
+chat"), which opens the taf's chat. Where tafs cloud serves no sections yet (404), the case list is the record
+(`CaseListAsRecord`): each case's card as below, without its buttons. An open case is its own screen on Activity
+(`CaseScreen`): Back, then its thread, where every action tafs cloud serves on it is (Send, Edit, Reply myself, Close,
+Archive, Keep, Do it, Pair). Nothing on Activity answers anything: a held call is answered in Needs you and in the chat,
+a currency request in Needs you and Setup, and a knock, a held reply or a writer it couldn't answer at the door, in
+Setup. Then Activity shows what it made, where its work stands and its runs, as below (`ActivityRecordTest`).
+
+The taf's doors in Setup show, for whoever manages it, what waits at them first (`KnocksPanel`: strangers' knocks with
+Do it, Pair them and Ignore, then paired senders), so a knock Needs you counts opens there (Needs you's row and a door's
+knock alert open the taf on Setup). Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben (ben@partner.example)"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
 (`needs_setup`: a folder or a sheet, never a missing app), and only to someone who may ask Coach about the taf; it opens the
 taf's Improve in Coach with `setup_text` in the message box (`AppModel.askCoachAbout`), for the owner to read and send.
 Nothing is sent on the tap. **Answer them yourself** opens a field for the owner's own words, and **Send** (the app's own word: tafs cloud sends none for it yet), behind the fingerprint with tafs cloud's prompt, signs `{action: "send", text, text_sha256}`: the text exactly as typed and the phone's SHA-256 of it. **Ignore** signs nothing. A refusal (an answer too long, say) keeps the writer and says why; one from a tafs cloud that sends no words isn't drawn (`AppModel.answerUnanswered`, `ignoreUnanswered`). Then come its held calls, then where its

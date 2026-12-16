@@ -1,3 +1,4 @@
+import type { PhoneLines } from "./phone.js";
 import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
@@ -54,6 +55,11 @@ export interface DoorsConfig {
    * routes list none.
    */
   keepCases?: boolean;
+  /**
+   * The phone door's lines on Amazon Connect (connect.ts), when the doors secret names the phone role, the desk's
+   * instance and the door's flow: off otherwise, and POST /v1/doors/phone/mcp answers nothing.
+   */
+  phone?: PhoneLines;
 }
 
 export interface DoorsDeps {
@@ -419,6 +425,11 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
     // proves the mail is theirs, it isn't a machine's, and they and the door are within the day's runs; else a knock.
     const proven = !key && !a.ours && await provenRuns(ctx, tenant, taf.id, door, app, a);
     const who = key ? "keys" : "others";
+    // A phone door past its day's calls rests: a call never knocks, so its voicemail's words are kept nowhere.
+    if (door.kind === "phone" && !proven) {
+      await countDropped(ctx, tenant, taf, door, app, who);
+      return "resting";
+    }
     if (!proven && !(await store.bump(doorKeys.day(tenant, taf.id, door.id, day(ctx.now), who), key ? DOOR.keysPerDay : DOOR.othersPerDay, addDays(ctx.now, 2)))) {
       await countDropped(ctx, tenant, taf, door, app, who);
       return "resting";
@@ -458,6 +469,8 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
  * `DOOR.provenPerSender` and `DOOR.provenPerDay`. Each yes counts toward both; a no counts nothing more.
  */
 async function provenRuns(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival): Promise<boolean> {
+  // A phone door answers whoever calls, within its day's calls: a call is never a key's, and never knocks.
+  if (door.kind === "phone") return ctx.doors.store.bump(doorKeys.day(tenant, taf, door.id, day(ctx.now), "calls"), DOOR.callsPerDay, addDays(ctx.now, 2));
   if (door.provenSenders !== true || app.proof !== "proven" || !a.proven || a.spoofed || a.auto) return false;
   const { store } = ctx.doors;
   const today = day(ctx.now);
@@ -569,7 +582,7 @@ async function countDropped(ctx: DoorsContext, tenant: string, taf: Taf, door: D
   if (first) {
     await tellOwner(ctx, tenant, taf, (w) => who === "keys"
       ? w.door_full_keys(w.door_name(app.id, app.label), DOOR.keysPerDay)
-      : w.door_full_others(w.door_name(app.id, app.label), DOOR.othersPerDay), id);
+      : w.door_full_others(w.door_name(app.id, app.label), door.kind === "phone" ? DOOR.callsPerDay : DOOR.othersPerDay), id);
   }
 }
 
@@ -1706,7 +1719,8 @@ async function todayOf(store: DoorStore, tenant: string, taf: string, door: stri
 
 /** The apps a door can open on here: what the deployment set up. */
 export function offered(cfg: DoorsConfig, lang: Lang = "en"): Array<{ id: string; label: string; kind: string; proof: string; how: string; bot?: { provider: string; words: { none: string; pick: string } } }> {
-  return APPS.filter((a) => (a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
+  // A phone door is never added here: a number comes only with its claim, through KIFF.
+  return APPS.filter((a) => (a.kind === "phone" ? false : a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
     .map((a) => ({ ...a, ...appWords(a, lang) })).map(({ id, label, kind, proof, how, bot }) => ({ id, label, kind, proof, how, ...(bot ? { bot } : {}) }));
 }
 

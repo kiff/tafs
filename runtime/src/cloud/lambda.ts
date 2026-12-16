@@ -1,3 +1,4 @@
+import { connectLines, connectLinesConfig } from "./doors/connect.js";
 import { chatHandlingAccess } from "./handling.js";
 import { chatLinesAccess } from "./chatlines.js";
 import { withCommit } from "./commit.js";
@@ -738,6 +739,9 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     }
     // The Slack door: planque hands its Slack bot's messages over, signed with this (POST /v1/doors/planque).
     if (str("planque_handoff_secret")) cfg.planqueHandoffSecret = str("planque_handoff_secret");
+    // The phone door's claim relay: only with the phone role, the desk's instance and the door's flow, each well-formed.
+    const phone = connectLinesConfig(k);
+    if (phone) cfg.phone = connectLines(phone);
     return cfg;
   })().catch((err) => {
     doorsConfig = undefined;
