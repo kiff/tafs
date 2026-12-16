@@ -126,7 +126,13 @@ export interface AgentDefinition {
   gateway: string;
   /** Names the agent's KIFF key in the tenant's secrets; never the key. */
   key_ref: string;
-  keep: Record<EventKind, KeepRule> & { kept_read?: KeepRule };
+  keep: Record<EventKind, KeepRule> & { kept_read?: KeepRule; call_trace?: KeepRule };
+  /**
+   * What each call's kept trace holds (kiff/agents' `call_trace`, kept only under its keep rule): the tools whose input
+   * and result are kept as they were, and those whose input alone is; any other keeps its field names and its result's
+   * size. kiff/agents masks addresses, numbers and secret shapes in whatever is kept.
+   */
+  trace?: { whole?: string[]; inputs?: string[] };
   max_cost_micro_usd: number;
   max_turns?: number;
   history: number;

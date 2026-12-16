@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
+import { COACH_TOOLS, PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
 
 /** Coach's know-how as a whole: the core and every skill (the Coach skills design), where a line is pinned wherever it lives. */
 const COACH_TEXT = [SETUP_CORE, ...COACH_SKILLS.map((s) => s.body)].join("\n");
@@ -18,7 +18,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(d.gateway).toBe(KIFF_GATEWAY);
     expect(d.key_ref).toBe(`kiff/${ID}`);
     expect(Object.keys(d).sort()).toEqual(
-      ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "wording"].sort());
+      ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "trace", "wording"].sort());
     expect(d.drafts).toBe(true);
     // Coach's tools load only when its conversation needs them (kiff/tafs#206).
     expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
@@ -68,7 +68,10 @@ describe("Setup's definition on kiff/agents", () => {
     expect(d.effort).toBe(SETUP_EFFORT);
     expect(d.thinking).toBe("updates"); // the person waiting sees its progress notes, never its reasoning
     expect(SETUP_EFFORT).toBe("low");
-    expect(d.keep).toEqual(taf.keep);
+    // A taf's keep rules, and the trace of each call Coach alone keeps (COACH_TRACE).
+    const { call_trace, ...rest } = d.keep;
+    expect(rest).toEqual(taf.keep);
+    expect(call_trace).toBeDefined();
     expect(d.max_cost_micro_usd).toBe(SETUP_BUDGET_CENTS * 10_000);
   });
 
@@ -496,5 +499,34 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("When it doesn't, say once, in the rules notice, and never again: \"Every call is pinned to test mode, as you chose. Whether the account itself is test or live, check it before going live.\"");
     expect(flat).not.toContain("in every message about those tools");
     expect(flat).not.toContain("KIFF's settings");
+  });
+});
+
+// Coach's sessions keep each call's trace for 30 days, so a chat the owner calls broken can be replayed after its run:
+// its own tools whole (ids, settings, card words), the reads that list a business's tafs, runs or items by their input
+// only, and anything else (the owner's business text, a URL, an app's data) by its field names. kiff/agents masks
+// addresses, numbers and secret shapes in whatever is kept. An ordinary taf keeps no trace.
+describe("Coach's kept calls", () => {
+  it("keeps a trace of each call for 30 days, whole only for Coach's own tools", () => {
+    const d = setupDefinition("taf-c0ac4000000000000000");
+    expect(d.keep.call_trace).toEqual({ Keep: 2, Retention: 30 * 24 * 3600 * 1e9 });
+    expect(d.trace?.whole).toEqual(["show", "planque", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"]);
+    expect(d.trace?.inputs).toEqual(["tafs_state", "taf_check", "taf_task", "taf_run"]);
+    // Never kept whole: the owner's business text, a URL (a query can carry one), an app's data.
+    for (const t of ["business_context", "web_read", "app_look", "app_act"]) {
+      expect([...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]).not.toContain(t);
+    }
+    // Each tool named is one Coach has: its own, or agents' show and planque.
+    const coachTools = new Set([...COACH_TOOLS, "show", "planque"]);
+    for (const t of [...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]) expect(coachTools.has(t), t).toBe(true);
+    // Tool calls and results themselves still go with their run.
+    expect(d.keep.tool_call).toEqual({ Keep: 1, Retention: 0 });
+    expect(d.keep.tool_result).toEqual({ Keep: 1, Retention: 0 });
+  });
+
+  it("keeps none for an ordinary taf", () => {
+    const d = definition("taf-aaaa0000000000000000", jobById("refunds")!);
+    expect(d.keep.call_trace).toBeUndefined();
+    expect(d.trace).toBeUndefined();
   });
 });

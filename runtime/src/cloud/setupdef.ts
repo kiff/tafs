@@ -1,9 +1,9 @@
 import { COACH_WORDING } from "./coach-wording.js";
 import { COACH_SKILLS } from "../coach-skills.js";
 import { NAMED_ONLY } from "./coach-skills.js";
-import { type AgentDefinition, type Effort } from "./agents.js";
+import { type AgentDefinition, type Effort, KEEP } from "./agents.js";
 import { TOOLS } from "./coach.js";
-import { HISTORY, HISTORY_TOKENS, KIFF_GATEWAY, keepRules, keyRef, MAX_TOKENS, THINKING } from "./tafdef.js";
+import { HISTORY, HISTORY_TOKENS, KIFF_GATEWAY, keepRules, keyRef, MAX_TOKENS, RETENTION_NS, THINKING } from "./tafdef.js";
 
 /**
  * Setup, the agent that connects a company's tools for its tafs in the app's
@@ -206,6 +206,17 @@ export const SKILLS_MAP = COACH_SKILLS.filter((s) => !NAMED_ONLY.includes(s.name
 export const SETUP_CORE = SETUP_INSTRUCTIONS_HEAD + SETUP_INSTRUCTIONS_TAIL.replace("@@MAP@@", SKILLS_MAP);
 
 
+/**
+ * What Coach's kept trace of each call holds (kiff/agents' call_trace), so a chat the owner calls broken can be replayed
+ * after its run: Coach's own tools whole (ids, settings, card words), the reads that list a business's tafs, runs or items
+ * by their input alone, and anything else (the owner's business text, a URL, an app's data) by its field names. What's
+ * kept is masked by kiff/agents first.
+ */
+export const COACH_TRACE = {
+  whole: ["show", "planque", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"],
+  inputs: ["tafs_state", "taf_check", "taf_task", "taf_run"],
+} as const;
+
 /** Setup's definition on kiff/agents. */
 export function setupDefinition(id: string): AgentDefinition {
   return {
@@ -223,7 +234,9 @@ export function setupDefinition(id: string): AgentDefinition {
     thinking: THINKING,
     gateway: KIFF_GATEWAY,
     key_ref: keyRef(id),
-    keep: keepRules(),
+    // Its calls' traces are kept 30 days (COACH_TRACE): its tool calls and results themselves still go with their run.
+    keep: { ...keepRules(), call_trace: { Keep: KEEP.kept, Retention: RETENTION_NS } },
+    trace: { whole: [...COACH_TRACE.whole], inputs: [...COACH_TRACE.inputs] },
     // A cent is 10,000 millionths of a dollar.
     max_cost_micro_usd: SETUP_BUDGET_CENTS * 10_000,
     history: HISTORY,
