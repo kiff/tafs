@@ -3987,11 +3987,31 @@ describe("Setup (kiff/agents#91)", () => {
     w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     const card = await tools();
     expect(card.card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-taf-phone"]);
-    // A first start's Cards and tools leave the phone's out too, where it isn't offered.
-    process.env.TAFS_PHONE_TENANTS = "t_other";
-    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
-    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
-    expect(await tools()).toEqual({ state: "given" });
+  });
+
+  it("leaves the phone line's tool and Card out of a first start, where phone lines aren't offered", async () => {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
+    const start = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.start;
+    const parts = (s: { requests: Array<{ id: string; body: { connections?: Array<{ name: string }>; cards?: Array<{ id: string }> } }>; coach_tools_step: { groups: Array<{ tools: Array<{ tool: string }> }> } }) => ({
+      tools: s.requests.find((r) => r.id === "connect")!.body.connections!.map((c) => c.name),
+      cards: s.requests.find((r) => r.id === "draft")!.body.cards!.map((c) => c.id),
+      rows: s.coach_tools_step.groups.flatMap((g) => g.tools.map((t) => t.tool)),
+    });
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      process.env.TAFS_PHONE_TENANTS = "t_other";
+      const off = parts(await start());
+      expect(off.tools).not.toContain("taf_phone_line");
+      expect(off.tools).toContain("taf_dial");
+      expect(off.cards).not.toContain("coach-taf-phone");
+      expect(off.cards).toEqual(COACH_CARDS.filter((c) => c.id !== "coach-taf-phone").map((c) => c.id));
+      expect(off.rows).not.toContain("taf_phone_line");
+      process.env.TAFS_PHONE_TENANTS = "t_acme";
+      const on = parts(await start());
+      expect(on.tools).toContain("taf_phone_line");
+      expect(on.cards).toEqual(COACH_CARDS.map((c) => c.id));
+    } finally { delete process.env.TAFS_COACH_START_ONE; }
   });
 
   it("adds the account's item tools to Coach's connect batch, only with items on at a configured address", async () => {
