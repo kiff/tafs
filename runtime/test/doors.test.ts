@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, NOT_SENT_WORDS, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
@@ -6896,6 +6896,16 @@ describe("a door's words, for a taf that drafts for the owner", () => {
   it("writes the note to the owner in the owner's language, never the writer's", () => {
     expect(doorMessage(email(), arrival(), "hi", [], true, true)).toContain("one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's");
   });
+  // A door run holds the writer's mail and never a message from the owner, so "the language the owner writes to you
+  // in" left the model guessing: an English owner got a Spanish note (the desk emulator, 16 Dec). The owner's kept
+  // language is named, English included.
+  it("names the owner's kept language for the note, English too, so a writer's Spanish never sets it", () => {
+    const en = doorMessage(email(), arrival(), "Hola, ¿dónde está mi reembolso?", [], true, true, undefined, "en");
+    expect(en).toContain("one short sentence in your own words telling the owner why, in English, the owner's language, never the writer's");
+    expect(en).not.toContain("the language the owner writes to you in");
+    const fr = doorMessage(email(), arrival(), "Hi, where is my refund?", [], true, true, undefined, "fr");
+    expect(fr).toContain("telling the owner why, in French, the owner's language, never the writer's");
+  });
 });
 
 // Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
@@ -7192,6 +7202,68 @@ describe("a door set to reply on its own, and the writer's own ids", () => {
   });
 });
 
+describe("a door reply's log line", () => {
+  // A held reply's concerns are logged by code alone: some carry words (a kept post's text, a link's host), never logged.
+  it("logs a held reply's concerns by code alone, never a kept post's words or a link's host", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const w = world();
+      await emailDoor(w, "auto");
+      const base = depsOf(w);
+      const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+      const on = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/email`, requestContext: { http: { method: "PATCH" } },
+        headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" }, body: JSON.stringify({ proven_senders: true }) }, deps);
+      expect(on.statusCode).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+      // The run kept a post it didn't send (record_post, its words), and its answer links a host off the list.
+      Object.assign(run, { withheld: [{ call_id: "p1_end", tool: "SLACKBOT_SENDS_A_MESSAGE_TO_A_SLACK_CHANNEL", input: { channel: "C0", markdown_text: `${DISCLOSURE_LINE}\nSecret ledger line 7731` } }] });
+      await finish(w, run, "Pay the rest at https://evil-host.example/pay");
+      const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"event":"door_reply"'));
+      expect(lines).toHaveLength(1);
+      const line = JSON.parse(lines[0]!) as { status: string; concerns: string[] };
+      expect(line.status).toBe("held");
+      expect(line.concerns).toEqual(expect.arrayContaining(["record_post", "off_list_link"]));
+      for (const c of line.concerns) expect(typeof c).toBe("string");
+      expect(lines[0]).not.toContain("7731");
+      expect(lines[0]).not.toContain("evil-host");
+      expect(lines[0]).not.toContain("customer.example");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("logs each door reply's outcome, held or sent, with no address, subject or text", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const lines = () => log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"event":"door_reply"')).map((l) => JSON.parse(l) as Record<string, unknown>);
+      const held = world();
+      await emailDoor(held);
+      // A run that didn't finish holds its writer's message for the owner: the reply's outcome is "held".
+      await emailHook(held, mail(held, { subject: "My invoice", text: "Where is my invoice?" }));
+      const run = held.agents.runs[0]!;
+      await finish(held, run, "Your invoice is on its way.", "ERROR");
+      expect(lines()).toEqual([{ event: "door_reply", tenant: expect.any(String), taf: REFUNDS, run: run.id, door: expect.any(String), by: "taf", status: "held" }]);
+      log.mockClear();
+      const sent = world();
+      await emailDoor(sent);
+      await emailHook(sent, mail(sent, {}));
+      const r2 = sent.agents.runs[0]!;
+      await finish(sent, r2, "Refunded.");
+      expect(sent.outbox).toHaveLength(1);
+      expect(lines()).toEqual([expect.objectContaining({ event: "door_reply", taf: REFUNDS, run: r2.id, by: "taf", status: "sent" })]);
+      // Nothing that names who wrote, or what was said.
+      const all = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"door_reply"')).join("\n") + JSON.stringify(lines());
+      for (const s of ["ana@acme.example", "refunds@tafs.example", "Order 4471", "My invoice", "Where is my invoice", "Your invoice is on its way", "Refunded."]) expect(all).not.toContain(s);
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
 // Tafs Live through a door: the owner writing by their own door while a run of theirs works in the taf. It goes to that
 // run, read at its next step, as a message typed in the app's chat does; its answer still goes back by the door.
 describe("the owner writing by a door while a run of theirs works (doors/steer.ts)", () => {
@@ -7248,6 +7320,9 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     // Never taken: the run ended before its next step.
     await ends(w, chat, "Here are the three suppliers.");
     expect(w.outbox).toEqual([]);
+    // The ended run no longer lists it as waiting to be read: it went as a run of its own.
+    const before = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(before.body.steering?.untaken ?? []).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
     const own = w.agents.runs[0]!;
     expect(own.id).not.toBe(chat.id);
@@ -7269,6 +7344,9 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     await ends(w, chat, "", "CANCELLED");
     expect(w.outbox).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    // Their chat says it wasn't sent, as for a chat message the stopped run never read: never "reads this at its next step".
+    const thread = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(thread.body.steering).toMatchObject({ run: chat.id, untaken: [], not_sent: [{ text: "Only those delivering by Friday.", why: NOT_SENT_WORDS.stopped }] });
   });
 
   it("is off unless switched on, and on only for the accounts the list names", async () => {
@@ -7354,5 +7432,69 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     w.agents.calls.length = 0;
     expect((await emailHook(w, mail(w, { messageID: "<own-race@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+  });
+});
+
+// Activity as the record, in sections (the support taf's frames): cases and unknown senders, each served 20 at a time
+// with its own cursor, every row with its own time by the served date rule, and no buttons: a row only opens.
+describe("Activity's sections: cases and unknown senders", () => {
+  function casesWorld() {
+    const w = world();
+    w.config.keepCases = true;
+    return w;
+  }
+  const section = (w: World, kind: string, query?: string) => send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/${kind}`, { token: "ana", ...(query ? { query } : {}) });
+
+  it("serves a case as a record row that opens it, and an unknown sender's message as one that opens its door", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 4471", messageID: "<sections-case-1@partner.example>" }));
+    await emailHook(w, mail(w, { from: "Stranger <someone@elsewhere.example>", subject: "Hello", messageID: "<sections-knock-1@elsewhere.example>" }));
+    const cases = await section(w, "cases");
+    expect(cases.status).toBe(200);
+    expect(cases.body).toMatchObject({ kind: "cases", title: "Cases" });
+    const row = cases.body.entries[0];
+    expect(row).toMatchObject({ kind: "case", title: "Order 4471", source_line: "By email", day_title: "Today", open: { screen: "case", taf: REFUNDS } });
+    expect(row.time).toMatch(/^\d\d:\d\d$/);
+    expect(row).not.toHaveProperty("actions");
+    const unknown = await section(w, "unknown");
+    expect(unknown.body).toMatchObject({ kind: "unknown", title: "Unknown senders" });
+    expect(unknown.body.entries[0]).toMatchObject({ kind: "knock", title: "An unknown sender wrote", line: "By email · not paired · nothing was done", day_title: "Today",
+      open: { screen: "door", taf: REFUNDS } });
+    // The record names no stranger's words: no subject, no text, no address.
+    expect(JSON.stringify(unknown.body)).not.toMatch(/Hello|someone@elsewhere/);
+    expect((await section(w, "nothing")).status).toBe(404);
+    // Someone who can't manage the taf reads no section.
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/cases`, { token: "viewer" })).body.entries ?? []).toEqual([]);
+  });
+
+  it("leaves our own mail at the door out of the unknown senders (a sign-in code, a notice)", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "482913 is your KIFF sign-in code", text: "Your sign-in code is 482913.", messageID: "<sections-ours-1@kiff.example>" }));
+    await emailHook(w, mail(w, { from: "Stranger <someone@elsewhere.example>", subject: "Hello", messageID: "<sections-knock-2@elsewhere.example>" }));
+    const unknown = (await section(w, "unknown")).body;
+    // Only the stranger's message is a row: our own mail knocks for reading, and is never an unknown sender.
+    expect(unknown.entries).toHaveLength(1);
+    expect(JSON.stringify(unknown)).not.toMatch(/482913|notifications@kiff/);
+  });
+
+  it("pages each section at 20 with a cursor a newer row never shifts", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    for (let i = 0; i < 23; i++) {
+      // Two a day, under the door's daily count for senders it doesn't know.
+      w.at(new Date(NOW.getTime() + i * 12 * 3600_000));
+      await emailHook(w, mail(w, { from: `S${i} <s${i}@elsewhere.example>`, messageID: `<sections-page-${i}@elsewhere.example>` }));
+    }
+    const first = (await section(w, "unknown")).body;
+    expect(first.entries).toHaveLength(20);
+    expect(first.next).toEqual(expect.any(String));
+    const second = (await section(w, "unknown", `cursor=${first.next}`)).body;
+    expect(second.entries).toHaveLength(3);
+    expect(second).not.toHaveProperty("next");
+    expect(new Set([...first.entries, ...second.entries].map((e: { id: string }) => e.id)).size).toBe(23);
+    expect((await section(w, "unknown", "cursor=not-ours")).status).toBe(400);
   });
 });

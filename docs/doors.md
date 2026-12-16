@@ -36,7 +36,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   as a reply to their message. If it ended without reading it, the message starts its own run in
   their chat, as it would have with nothing at work, and that run's answer goes back instead. If
   they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
-  message. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
+  message, and their chat shows it under `not_sent` with the stopped words, never as waiting for the
+  run's next step. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
   leaves the message to start its own run. Only the owner's own proven message does this: a
   writer's message, paired or not, never goes into the owner's run, and stays its own run and case.
   Decided by run state alone, never by what the message says.
@@ -690,6 +691,13 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
     person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
     notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
+    (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
+    `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
+    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
+    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
+    every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
@@ -782,7 +790,7 @@ failure to the writer, whatever the door's replies are set to. The doors list ca
 replies, in `unanswered: [{run, door, to, subject?, at, cant_do, needs?, words}]`, with `cant_do` `no_app`,
 `needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. Each run's message also names its conversation's item key, the case's id (its door, writer and thread's
 root): an item it keeps for the conversation uses that key, so a follow-up updates the item rather than keeping another.
-Its proposal's note to the owner is in the language the owner writes to it in, never the writer's. For `needs_setup`, `needs` lists
+Its proposal's note to the owner is in the owner's kept language, named in the door's words (English included), never the writer's: a door run holds the writer's message and never one from the owner, so nothing else could tell the taf which language is theirs. For `needs_setup`, `needs` lists
 the kinds it named, from that closed list only, in its order, once each (a plural reads as its kind); the taf's own words
 after the marker never reach the row. Its words: "{taf} can't do what {who} asked: the app it needs isn't connected…"
 (`no_app`), "{taf} needs something from you before it can do what {who} asked: a spreadsheet and a folder…" or, with
@@ -818,6 +826,10 @@ reads `{cases: []}`.
   the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
   no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
   the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
+- **The log line:** each door reply's outcome, as the chat's stamp keeps it, is also logged once as
+  `{event: "door_reply", tenant, taf, run, door, by, status}` (`by` is `taf` or `owner`; `status` is `sent`, `held` or
+  `not_sent`), with `waits` and `unrecorded` when set and a held reply's concern codes (`concerns`), so "was it sent or
+  held?" is answerable from tafs cloud's log. Never an address, a subject, a body or a reason's words (`logReply`).
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
   the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's

@@ -994,7 +994,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   // version 2 left them under the refund's totals, and KIFF refused it again. They sit on a Card of their own: each grant
   // opens money and nothing else, its only total is KIFF's own count (never shown to the owner), and past it a lookup is
   // refused, never asked: KIFF can't approve a call past a count above 0, so an ask would wait for nothing.
-  it("signs a money lookup only on a Card of the lookups alone that opens money and runs on its own within KIFF's count", async () => {
+  it("signs a money lookup only on a Card of the lookups alone that opens money and holds for the owner within KIFF's count", async () => {
     const s = services();
     const tools = [{ tool: "create_refund", name: "create_refund", title: "Refund a payment" },
       { tool: "list_payments", name: "list_payments", title: "Look up payments", read_only: true },
@@ -1008,7 +1008,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const refund = { id: "c2", subject: "refunds-x", grants: [refundGrant], on_exceed: "owner", aggregates: [day(0)] };
     const lookup = (action: string, g: Record<string, unknown> = {}) => ({ action, tool_class: "money", opens: [{ class: "money" }], ...g });
     const lookups = (card: Record<string, unknown> = {}, grants = [lookup("list_payments"), lookup("get_charge")]) =>
-      ({ id: "c3", subject: "refunds-x", grants, on_exceed: "refuse", aggregates: [guard], ...card });
+      ({ id: "c3", subject: "refunds-x", grants, on_exceed: "owner", aggregates: [guard], ...card });
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
     const refused = async (tool: string, kind: keyof typeof MONEY_LOOKUP_OFF) => {
@@ -1040,8 +1040,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       draw([reads, refund, lookups({ aggregates })]);
       await refused("list_payments", "count");
     }
-    // Past it, refused: KIFF can't approve a lookup past a count above 0, so a Card that asks would hold one for nothing.
-    draw([reads, refund, lookups({ on_exceed: "owner" })]);
+    // Set to refuse, KIFF refuses the ask it makes before every money-class call (Setup alone, 16 Dec): it holds for the owner.
+    draw([reads, refund, lookups({ on_exceed: "refuse" })]);
     await refused("list_payments", "on_exceed");
     // A tool that moves money isn't a lookup, and a read KIFF classes read keeps its reads Card.
     draw([reads, refund, lookups(), { ...refund, id: "c4", grants: [{ action: "create_refund", tool_class: "money", opens: [{ class: "money" }] }] }]);
@@ -3925,7 +3925,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // refused for its lookup hears every other money and rules fix in the same answer, never one per redraft.
   it("signs a right money lookup Card whatever over the notice gave it, and names every fix a refused lookup draft needs at once", async () => {
     const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
-    const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "refuse",
+    const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
       grants: [{ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }], ...g }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] });
     const rulesWithLookup = [...RULES, { tool: "get_charge", over: "refuse" }];
     const ok = await setUp("refuse", withLookup);

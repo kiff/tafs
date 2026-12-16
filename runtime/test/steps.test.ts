@@ -369,6 +369,10 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     // The request's own shape, as planque checks it: Coach wrote it, and Coach fixes it (job 3's pinned post tool).
     expect(keptCoachGuard("fixed argument visibility.com.linkedin.ugc.MemberNetworkVisibility must be a dotted path with a JSON value")).toBe(true);
     expect(keptCoachGuard("argument post_text is not a valid name")).toBe(true);
+    // A field the request left out (the owner's lead-triage job, 16 Dec: Typeform's key entry with no region).
+    expect(keptCoachGuard("base is required: the region, one of api.typeform.com, api.eu.typeform.com, api.typeform.eu")).toBe(true);
+    expect(keptCoachGuard("planque answered 400: base is required: the region, one of api.typeform.com")).toBe(true);
+    expect(keptCoachGuard("the sign-in is required again: Typeform signed planque out")).toBe(false);
     // How a request is written, as planque refuses it: Coach's to fix, never the person's app.
     expect(keptCoachGuard("reusing a managed app's sign-in takes agent, agent_name and tools: [] alone")).toBe(true);
     expect(keptCoachGuard("grant is planque's grant id")).toBe(true);
