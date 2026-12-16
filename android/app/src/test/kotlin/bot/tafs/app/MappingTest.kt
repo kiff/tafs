@@ -308,6 +308,8 @@ class MappingTest {
        "work":{"status":"waiting_on_app","line":"The desk answers when the customer replies.","needs_you":0}},
       {"id":"taf_14","name":"OnNotRunning","kiff_agent":"on-1","color":1,"state":"working","next_run":"2026-10-29T18:00:00.000Z","next_run_words":"Next run Thu 19:00","card":{"ids":["c11"],"active":true},
        "work":{"status":"idle","line":"Next run Thu 19:00","needs_you":0}},
+      {"id":"taf_16","name":"OnNoLine","kiff_agent":"noline-1","color":1,"state":"working","card":{"ids":["c13"],"active":true},
+       "work":{"status":"idle","line":" ","needs_you":0}},
       {"id":"taf_15","name":"RunOpen","kiff_agent":"open-1","color":1,"state":"working","next_run_words":"Next run Thu 19:00","card":{"ids":["c12"],"active":true},
        "work":{"status":"working","line":"Working on 2 invoices","needs_you":0}},
       {"id":"taf_12","name":"Later","kiff_agent":"later-1","color":1,"state":"something_new","card":{"ids":["c10"],"active":true},
@@ -416,6 +418,8 @@ class MappingTest {
     assertEquals(TafState.idle to "Next run Thu 19:00", named("OnNotRunning").let { it.state to it.now })
     // A run open: Working, as before.
     assertEquals(TafState.working, named("RunOpen").state)
+    // On with no run open and no line served: the app's own Ready, never Working.
+    assertEquals(TafState.idle to "Ready", named("OnNoLine").let { it.state to it.now })
     // A run waiting for an app's event is the app's, in tafs cloud's words; never "Waiting for you", nor its next run.
     assertEquals(TafState.idle to "The desk answers when the customer replies.", named("Desk").let { it.state to it.now })
     // A state this app doesn't know reads as tafs cloud's line for its work, never as a Card stopped.
@@ -479,7 +483,7 @@ class MappingTest {
 
   @Test fun theHomeListHoldsRemovalsAndIgnoresWhatItDoesNotUse() {
     val h = home(homeJson)
-    assertEquals(13, h.tafs.size)
+    assertEquals(14, h.tafs.size)
     assertEquals(listOf("taf_9"), h.removing.map { it.id })
   }
 

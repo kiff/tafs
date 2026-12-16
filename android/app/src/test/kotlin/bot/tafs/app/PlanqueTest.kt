@@ -1232,6 +1232,26 @@ class PlanqueTest {
   // The Connect apps sheet's watch runs the approval again with no tap: only for a grant planque holds signed in or connected, whose
   // answer is a confirm code and no page. A grant only listed may hold no sign-in, and its approval would open a vendor's page
   // unasked. With no approval to run again, the watch opens nothing; Open again, a tap, still opens the same page.
+  // The rerun's own approval, answered with a page after all (the sign-in planque held lapsed): it opens nothing and stops, for
+  // the person's tap. Used once: the next approval, a tap, opens the page.
+  @Test fun anApprovalRunAgainWithNoTapNeverOpensAPageEvenWhenPlanqueAnswersWithOne() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=2"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    val vendor = FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de")
+    val m = model(vendor)
+    m.refreshConnections()
+    m.barPageFor("g1")
+    val stopped = m.connect("a1", "g1", digest)
+    assertTrue(stopped.toString(), stopped is AppModel.Connected.Stopped)
+    assertNull(vendor.opened)
+    val tapped = m.connect("a1", "g1", digest)
+    assertTrue(tapped.toString(), tapped is AppModel.Connected.Done)
+    assertEquals("https://mcp.stripe.com/oauth?x=2", vendor.opened)
+  }
+
   @Test fun theListsWatchNeverOpensAVendorsPageWithNoTap() = runTest {
     reads()
     var reopened = 0

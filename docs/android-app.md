@@ -1117,7 +1117,7 @@ today; the app's own format only where an older tafs cloud sends none, and after
 again), and, when its work's summary has `attention` (a failed check, an unhealthy taf, a run stopped at a cap or failed),
 that summary's `line` in place of "Working" (`KiffMapping.taf`). A taf that's on (`state` `working`) is drawn as Working only
 while its work's `status` is `working`, a run open; on with none open, its face is idle and its line is the work's `line` as
-served ("Next run Thu 19:00"). A tafs cloud that sends no work is read as before. The same words are its next run in Setup's schedule and
+served ("Next run Thu 19:00"), or the app's own Ready where none is served. A tafs cloud that sends no work is read as before. The same words are its next run in Setup's schedule and
 in Activity's runs panel (`RunsPanel`). Its Cards keep tafs cloud's order, which puts first the
 one that has used the most of its limit; the app sorts none (`Taf.shownCards`). **Its runs** show the first page's
 `skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there. While its
@@ -3420,7 +3420,8 @@ and a sign-in finished with no link back runs the approval again by itself (`App
 signed in or connected (`listSignInHeld`), whose answer is a confirm code and no page, and only once it came to hold it after the
 approval started (`listWatchReruns`): Sign in again on a connection already held would otherwise open a new page at once. A grant only listed may hold no sign-in,
 and its approval would open a page. With no approval to run again, that rerun opens nothing (`reopenSignIn(auto = true)`); Open
-again, a tap, still opens the same page.
+again, a tap, still opens the same page. And that rerun's own approval never opens one either: if planque answers it with a
+page after all (the sign-in it held lapsed), it stops quietly and the card waits for the person's tap (`noPageFor`, used once).
 
 ## Account › Sign-in: the email-code setting
 
