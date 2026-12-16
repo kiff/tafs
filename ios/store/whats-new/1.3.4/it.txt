@@ -19,12 +19,9 @@ COSA VEDI
 • Decidi tu cosa è successo davvero: quando un'app non riesce a confermare che un'azione è andata a buon fine, tafs ti chiede «È successo?». Niente viene considerato fatto per supposizione.
 
 NOVITÀ DELLA 1.3.4
+• Ti aspetta: le risposte che i tuoi tafs trattengono perché sia tu a inviarle. Ognuna si può mettere da parte, senza inviare nulla.
+• Una porta email che verifica chi scrive mostra le sue due impostazioni di risposta, ciascuna con lo stato attivo o no e una ⓘ che la spiega.
+• A una scheda che Coach invia di nuovo in una chat con parole nuove, come regole aggiornate da accettare, si può rispondere subito.
 • Ciò di cui si occupa un taf: quando tafs cloud lo attiva per il tuo account, una riga nella chat di un taf dice a cosa sta lavorando e come è finita un'esecuzione che non ha detto nulla, e apre l'elenco completo, 20 alla volta.
 • Un computer aggiunto da questo dispositivo gli chiede di approvare ciò che non può approvare da solo, e questo dispositivo mostra esattamente ciò che firmi.
 • Scarica i miei dati mostra Pronto anche quando la dimensione del file non è ancora nota.
-
-NOVITÀ DELLA 1.3.3
-• Parla emette un breve tono quando inizia ad ascoltare e leggeri tocchi mentre il taf lavora.
-• Quando approvi una configurazione, uno strumento che KIFF non conosce è segnato come «non noto». Se la sua app lo segna come di sola lettura, puoi dire «Legge soltanto».
-• Con CarPlay, toccare un taf ora avvia la sua chiamata anche quando è stata l'auto ad aprire tafs. Se non può, lo schermo dell'auto dice perché.
-• Scarica i miei dati avvisa se la sessione si chiude durante la preparazione e dà al file il nome del giorno della richiesta.

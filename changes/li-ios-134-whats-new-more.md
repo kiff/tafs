@@ -1,0 +1,1 @@
+- **iPhone and iPad 1.3.4's What's New**, in all 30 App Store locales: Needs you's held replies and setting one aside, an email door's two answer settings, and a card Coach sends again, on top of 1.3.4's items; 1.3.3's items leave to stay under the limit.

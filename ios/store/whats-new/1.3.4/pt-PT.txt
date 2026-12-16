@@ -19,12 +19,9 @@ O QUE VÊ
 • Decide o que aconteceu mesmo: quando uma app não consegue confirmar que uma ação foi feita, o tafs pergunta-lhe «Isto aconteceu?». Nada é dado como feito por palpite.
 
 NOVIDADES DA 1.3.4
+• Precisa de si: as respostas que os seus tafs retêm para envio por si. Cada uma pode ser posta de parte, sem enviar nada.
+• Uma porta de e-mail que verifica quem escreve mostra as suas duas definições de resposta, cada uma a indicar se está ativa, com um ⓘ que a explica.
+• Um cartão que o Coach volta a enviar num chat com palavras novas, como regras atualizadas para aceitar, pode ser respondido de imediato.
 • O que um taf está a tratar: quando o tafs cloud o ativar para a sua conta, uma linha no chat de um taf diz em que está a trabalhar e como terminou uma execução que não disse nada, e abre a lista completa, 20 de cada vez.
 • Um computador que adicionou a partir deste dispositivo pede-lhe para aprovar o que não consegue aprovar sozinho, e este dispositivo mostra exatamente o que assina.
 • Transferir os meus dados mostra Pronto mesmo quando o tamanho do ficheiro ainda não é conhecido.
-
-NOVIDADES DA 1.3.3
-• Falar reproduz um som curto quando começa a ouvir e toques suaves enquanto o taf trabalha.
-• Ao aprovar uma configuração, uma ferramenta que o KIFF não conhece aparece como «desconhecido». Se a app dela a marcar como só de leitura, pode dizer «Só lê».
-• Com o CarPlay, tocar num taf inicia agora a chamada dele mesmo quando foi o carro a abrir o tafs. Se não for possível, o ecrã do carro diz porquê.
-• Transferir os meus dados avisa se a sessão terminar durante a preparação e dá ao ficheiro o nome do dia do pedido.

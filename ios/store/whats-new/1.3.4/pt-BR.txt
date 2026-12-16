@@ -19,12 +19,9 @@ O QUE VOCÊ VÊ
 • Você decide o que aconteceu de verdade: quando um app não consegue confirmar que uma ação foi feita, o tafs pergunta «Isto aconteceu?». Nada é dado como feito por suposição.
 
 NOVIDADES DA 1.3.4
+• Precisa de você: as respostas que seus tafs seguram para você enviar. Cada uma pode ser deixada de lado, e nada é enviado.
+• Uma porta de e-mail que verifica quem escreve mostra suas duas configurações de resposta, cada uma dizendo se está ativada, com um ⓘ que a explica.
+• Um cartão que o Coach envia de novo em um chat com palavras novas, como regras atualizadas para aceitar, pode ser respondido na hora.
 • O que um taf está tratando: quando o tafs cloud ativar isso para sua conta, uma linha no chat de um taf diz em que ele está trabalhando e como terminou uma execução que não disse nada, e abre a lista completa, 20 por vez.
 • Um computador que você adicionou a partir deste dispositivo pede a ele para aprovar o que não consegue aprovar sozinho, e este dispositivo mostra exatamente o que você assina.
 • Baixar meus dados mostra Pronto mesmo quando o tamanho do arquivo ainda não é conhecido.
-
-NOVIDADES DA 1.3.3
-• Falar toca um som curto quando começa a ouvir e toques suaves enquanto o taf trabalha.
-• Ao aprovar uma configuração, uma ferramenta que o KIFF não conhece aparece como "desconhecido". Se o app dela a marca como somente leitura, você pode dizer "Só lê".
-• Com o CarPlay, tocar em um taf agora inicia a chamada dele mesmo quando o carro abriu o tafs. Se não der, a tela do carro diz por quê.
-• Baixar meus dados avisa se sua sessão terminar durante a preparação e dá ao arquivo o nome do dia do pedido.

@@ -19,12 +19,9 @@ QUÈ VEUS
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 
 NOVETATS DE LA 1.3.4
+• Et necessita: les respostes que els teus taf retenen perquè les enviïs tu. Cadascuna es pot deixar de banda, i no s'envia res.
+• Una porta de correu que comprova qui escriu mostra les seves dues opcions de resposta, cadascuna amb si està activada i una ⓘ que l'explica.
+• Una targeta que Coach torna a enviar en un xat amb paraules noves, com ara normes actualitzades per acceptar, es pot respondre de seguida.
 • El que gestiona un taf: quan tafs cloud ho activi per al teu compte, una línia al xat d'un taf dirà en què treballa i com va acabar una execució que no va dir res, i obrirà la llista completa, de 20 en 20.
 • Un ordinador que vas afegir des d'aquest dispositiu li demana que aprovi el que no pot aprovar ell mateix, i aquest dispositiu mostra exactament el que signes.
 • Baixa les meves dades mostra A punt encara que no se sàpiga la mida del fitxer.
-
-NOVETATS DE LA 1.3.3
-• Parla fa un to curt quan comença a escoltar, i tocs suaus mentre el taf treballa.
-• Quan aproves una configuració, una eina que KIFF no coneix es marca com a «desconegut». Si la seva app la marca com de només lectura, pots dir «Només llegeix».
-• Amb CarPlay, tocar un taf ara inicia la seva trucada encara que el cotxe hagi obert tafs. Si no pot, la pantalla del cotxe diu per què.
-• Baixa les meves dades avisa si la sessió acaba mentre es prepara, i dona al fitxer el nom del dia que ho vas demanar.

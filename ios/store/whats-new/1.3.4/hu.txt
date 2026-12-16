@@ -19,12 +19,9 @@ AMIT LÁTSZ
 • Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
 
 AZ 1.3.4 ÚJDONSÁGAI
+• Rád vár: a válaszok, amelyeket a tafjaid visszatartanak, hogy te küldd el őket. Mindegyik félretehető, és semmi sem megy el.
+• Az az e-mail-ajtó, amely ellenőrzi, ki ír, megmutatja a két válaszbeállítását, mindegyiknél azt, hogy be van-e kapcsolva, és egy ⓘ-t, amely elmagyarázza.
+• Arra a kártyára, amelyet a Coach új szavakkal újra elküld egy csevegésben, például elfogadandó frissített szabályokkal, azonnal válaszolhatsz.
 • Amivel egy taf foglalkozik: amint a tafs cloud bekapcsolja a fiókodban, a taf csevegésének egy sora megmondja, min dolgozik, és hogyan ért véget egy futás, amely nem szólt semmit, és megnyitja a teljes listát, 20-asával.
 • Egy számítógép, amelyet erről az eszközről adtál hozzá, ettől az eszköztől kéri annak jóváhagyását, amit maga nem tud jóváhagyni, és ez az eszköz pontosan megmutatja, mit írsz alá.
 • Az Adataim letöltése akkor is Kész állapotot mutat, ha a fájl mérete még nem ismert.
-
-AZ 1.3.3 ÚJDONSÁGAI
-• A Beszélgetés rövid hangot ad, amikor elkezd figyelni, és halk koppanásokat, amíg a taf dolgozik.
-• Egy beállítás jóváhagyásakor a KIFF által nem ismert eszköz „ismeretlen” jelölést kap. Ha az alkalmazása csak olvasónak jelöli, mondhatja, hogy „Csak olvas”.
-• CarPlay-jel egy tafra koppintva most akkor is elindul a hívása, ha a tafs-ot az autó nyitotta meg. Ha nem lehet, az autó képernyője megmondja, miért.
-• Az Adataim letöltése szól, ha a munkamenet az előkészítés közben lejár, és a fájlt a kérés napjáról nevezi el.
