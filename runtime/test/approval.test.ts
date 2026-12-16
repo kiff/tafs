@@ -1585,8 +1585,54 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(w.told()).toMatchObject({ answer: "approved" });
     // KIFF was asked about exactly this request: its path and the hash of the body as sent.
     expect(s.checks).toEqual([{ method: "POST", uri: `${ASK}/${w.id}`, body_sha256: createHash("sha256").update(JSON.stringify({ result: "connected" })).digest("hex"), signature: "t=2026-10-16T12:00:30Z,v1=sig" }]);
-    // The ask is spent: a second report finds nothing waiting.
+    // The ask is spent, and a second report of it (the sign-in's return, then the fingerprint) hears what settled it, signed
+    // as the first was: never a 404, and Coach, told once, isn't told again.
+    const again = await w.report({ result: "connected" });
+    expect([again.status, again.body.outcome, again.body.answer]).toEqual([200, "answered", "approved"]);
+    expect(s.checks).toHaveLength(2);
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+  });
+
+  // The desk test account (13:38:44Z): the phone's report after the sign-in's fingerprint got a 404, and Approve
+  // again read "Already approved". A report of an ask already settled answers that outcome, failed ones too.
+  it("a report of an ask already settled answers what settled it, only when KIFF says this phone signed it, and only while an ask is kept", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "error" })];
+    const first = await w.report({ result: "failed", why: "the sign-in was cancelled" });
+    expect(String(first.body.answer)).toMatch(/^failed: /);
+    const again = await w.report({ result: "connected" });
+    expect([again.status, again.body.answer]).toEqual([200, first.body.answer]);
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+    // Unsigned, it's refused before anything is said.
+    const unsigned = await w.report({ result: "connected" }, {});
+    expect(unsigned.status).toBe(403);
+    expect(unsigned.body.answer).toBeUndefined();
+    // Past an ask's time, nothing is kept: nothing waits.
+    w.at(new Date(NOW.getTime() + ASK_KEPT_MS + 1000));
     expect((await w.report({ result: "connected" })).status).toBe(404);
+  });
+
+  it("a settled outcome is kept from its settling alone: reports of it never keep it longer", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    w.at(new Date(NOW.getTime() + 15 * 60_000));
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    w.at(new Date(NOW.getTime() + 21 * 60_000));
+    expect((await w.report({ result: "connected" })).status).toBe(404);
+  });
+
+  it("answers again only an outcome a report could have settled with, never whatever is kept", async () => {
+    for (const kept of [{ answer: "approved anyway", key: "window" }, { answer: 5 }, { note: "approved" }, "approved"]) {
+      const s = services();
+      const w = await asked(s);
+      s.grants = [grant({ status: "connected" })];
+      expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+      await w.coach.put(`t_acme#approval-ask#${COACH}#a1#${w.id}#settled`, kept, new Date(NOW.getTime() + ASK_KEPT_MS));
+      expect((await w.report({ result: "connected" })).status, JSON.stringify(kept)).toBe(404);
+    }
   });
 
   it("Setup's reads asked again: approved only once planque no longer waits on the re-ask; still waiting, not refused", async () => {
@@ -2415,6 +2461,14 @@ describe("the approval window (kiff/tafs#494): which key an ask takes, and the r
     s.signedWindow = undefined;
     s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
     expect((await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, SIG)).body).toMatchObject({ answer: "approved" });
+    // Settled, a second report of it is held to the same key: one signed inside a window is refused, and only one signed
+    // as the critical ask needs hears its outcome again. Coach heard it once.
+    s.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: true };
+    const windowed = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, WIN);
+    expect([windowed.status, windowed.body.code, windowed.body.answer]).toEqual([403, "critical_key_required", undefined]);
+    s.signedWindow = undefined;
+    expect((await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, SIG)).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
   });
 
   // A computer approves with its passkey (KIFF-Passkey-Assertion), never a device key (16 Nov): tafs cloud
