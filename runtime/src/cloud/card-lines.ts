@@ -1,0 +1,159 @@
+/**
+ * The Card as lines by category (design/card-lines.md, building protect-the-job §4): a draft carries the lines the person
+ * reads, each in one of four groups and naming one category, and tafs cloud checks their ids against what the Cards do,
+ * never their words. KIFF enforces the Cards; a line can only change what's shown, so the check's one job is that no line
+ * says something the Cards don't do.
+ *
+ * - A tool's category comes from structure: KIFF's class for an app tool (a money lookup, read-only in its app, is a
+ *   read), a browser tool's own, and `unclear` for a grant KIFF's draft view marks `kind_unknown`.
+ * - Every category the Cards open has exactly one line, in the group its Cards make true: `asks_first` where a Card holds
+ *   every call, `goes_ahead` where calls run within the Cards' figures, `hands_to_you` for a hand-over.
+ * - No `goes_ahead` for a category that isn't live (LIVE_CATEGORIES), failing closed: Coach never decides it.
+ * - One `unclear` line: under `asks_first` only where a Card holds such calls, else under `cant`.
+ * - `cant` only for a category no Card opens.
+ * - A digit in a line is one of the owner's own figures: never one Coach proposed and the owner only accepted
+ *   (`origin: "proposed"` on the agreed limit), nor one Coach worked out.
+ * - A door that replies has its own line: `goes_ahead` on `auto`, `asks_first` on `ask`.
+ */
+
+export type LineGroup = "goes_ahead" | "asks_first" | "hands_to_you" | "cant";
+export type LineCategory = "read" | "search" | "change" | "send" | "identity" | "data_out" | "money" | "closed" | "unclear";
+export interface CardLine { group: LineGroup; category: LineCategory; words: string; door?: string }
+
+const GROUPS: readonly string[] = ["goes_ahead", "asks_first", "hands_to_you", "cant"];
+const CATEGORIES: readonly string[] = ["read", "search", "change", "send", "identity", "data_out", "money", "closed", "unclear"];
+
+/** The categories whose enforcement is live: only these may be drawn under Goes ahead. */
+export const LIVE_CATEGORIES: readonly LineCategory[] = ["read", "change", "send", "money"];
+
+export type LinesOff =
+  | { code: "line_shape"; index: number }
+  | { code: "door_line"; door: string }
+  | { code: "line_missing" | "line_twice" | "line_not_live" | "line_group" | "line_unopened"; category: LineCategory; want?: LineGroup[] }
+  | { code: "unclear_line"; want: LineGroup }
+  | { code: "line_figure"; figure: string };
+
+interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown }
+interface Card { on_exceed?: unknown; grants?: unknown; aggregates?: unknown }
+interface Limit { quantity: string; limit: number; window?: string; per?: string; origin?: "owner" | "proposed" }
+
+const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+/** A browser tool's name without its grant's four-letter suffix (browse_open_4vxj). */
+const browserTool = (action: string) => /^(browse_[a-z_]+?)(?:_[a-z0-9]{4})?$/.exec(action)?.[1];
+const BROWSER_READS = new Set(["browse_open", "browse_read", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data", "browse_checkout"]);
+
+/** The category a drafted grant opens, read from structure only. `readOnly`: its app marks the tool read-only. */
+export function categoryOf(g: Grant, readOnly: boolean): LineCategory {
+  if (g.kind_unknown === true) return "unclear";
+  const action = fold(g.action);
+  const browser = browserTool(action);
+  if (browser && (BROWSER_READS.has(browser) || browser === "browse_act" || browser === "browse_pay" || browser === "browse_hand" || browser === "browse_hand_result")) {
+    if (BROWSER_READS.has(browser)) return "read";
+    if (browser === "browse_act") return "search";
+    if (browser === "browse_pay") return "money";
+    return "identity";
+  }
+  switch (fold(g.tool_class)) {
+    case "read": return "read";
+    case "money": return readOnly ? "read" : "money";
+    case "send": return "send";
+    case "write": case "delete": case "irreversible": return "change";
+    default: return "unclear";
+  }
+}
+
+/** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
+function holdsEveryCall(card: Card): boolean {
+  if (card.on_exceed === "refuse") return false;
+  const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
+  return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
+}
+
+/** The figures the owner gave, as a person reads them: an amount in its units (20400 minor units is 204), a count as is. */
+function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[] }>): number[] {
+  const out: number[] = [];
+  for (const r of rules) for (const l of r.limits ?? []) {
+    if (l.origin === "proposed") continue;
+    if (fold(l.quantity).startsWith("sum(")) out.push(l.limit / 100);
+    out.push(l.limit);
+  }
+  return out;
+}
+
+/** The numbers a line's words say, each with how it was written: "204,00" and "1.500" are read as 204 and 1500. */
+function numbersIn(words: string): Array<{ written: string; value: number }> {
+  return [...words.matchAll(/\d(?:[\d.,  ]*\d)?/g)].map((m) => {
+    const written = m[0];
+    const compact = written.replace(/[  ]/g, "");
+    const decimal = /^(\d+)[.,](\d{2})$/.exec(compact);
+    return { written, value: decimal ? Number(decimal[1]) + Number(decimal[2]) / 100 : Number(compact.replace(/[.,]/g, "")) };
+  });
+}
+
+/**
+ * The first way the draft's lines say something its Cards don't do, or undefined when they hold. `tools` are the grant's
+ * tools as its app lists them (read_only marks a money lookup); `doors` are the taf's doors and their replies.
+ */
+export function cardLinesOff(input: {
+  cards: readonly unknown[];
+  tools: ReadonlyArray<{ name?: string; tool?: string; read_only?: boolean }>;
+  rules: ReadonlyArray<{ limits?: Limit[] }>;
+  lines: readonly CardLine[];
+  doors: ReadonlyArray<{ id: string; replies?: "ask" | "auto" }>;
+}): LinesOff | undefined {
+  const { cards, tools, rules, lines, doors } = input;
+  for (const [index, l] of lines.entries()) {
+    if (!l || !GROUPS.includes(l.group) || !CATEGORIES.includes(l.category) || typeof l.words !== "string" || !l.words.trim()) return { code: "line_shape", index };
+  }
+
+  // A door that replies writes to the person who wrote: its line says so, in the group its replies make true.
+  const replying = new Map(doors.filter((d) => d.replies === "auto" || d.replies === "ask").map((d) => [d.id, d.replies!]));
+  for (const l of lines) if (l.door !== undefined && !replying.has(l.door)) return { code: "door_line", door: l.door };
+  for (const [id, replies] of replying) {
+    const want: LineGroup = replies === "auto" ? "goes_ahead" : "asks_first";
+    const mine = lines.filter((l) => l.door === id);
+    if (mine.length !== 1 || mine[0]!.group !== want || mine[0]!.category !== "send") return { code: "door_line", door: id };
+  }
+
+  // What the Cards open, and whether a Card holds every call of a category.
+  const readOnly = new Set(tools.filter((t) => t.read_only).map((t) => fold(t.name || t.tool)));
+  const opened = new Map<LineCategory, { held: boolean }>();
+  for (const raw of cards) {
+    const card = raw as Card;
+    for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
+      const category = categoryOf(g, readOnly.has(fold(g.action)));
+      const seen = opened.get(category) ?? { held: false };
+      opened.set(category, { held: seen.held || holdsEveryCall(card) });
+    }
+  }
+
+  const own = lines.filter((l) => l.door === undefined);
+  for (const [category, { held }] of opened) {
+    if (category === "unclear") continue;
+    const mine = own.filter((l) => l.category === category);
+    if (mine.length === 0) return { code: "line_missing", category };
+    if (mine.length > 1) return { code: "line_twice", category };
+    const line = mine[0]!;
+    const live = LIVE_CATEGORIES.includes(category);
+    if (line.group === "goes_ahead" && !live) return { code: "line_not_live", category };
+    const want: LineGroup[] = category === "identity" ? ["hands_to_you"]
+      : category === "money" && cards.some((c) => ((c as Card).grants as Grant[] | undefined)?.some((g) => browserTool(fold(g.action)) === "browse_pay")) ? ["asks_first", "hands_to_you"]
+      : held || !live ? ["asks_first"] : ["goes_ahead"];
+    if (!want.includes(line.group)) return { code: "line_group", category, want };
+  }
+  for (const l of own) {
+    if (l.category === "unclear" || l.category === "closed" || l.group === "cant") continue;
+    if (!opened.has(l.category)) return { code: "line_unopened", category: l.category };
+  }
+
+  // One unclear line: it asks only where a Card holds such calls; else nothing would ever ask, so it can't.
+  const unclear = own.filter((l) => l.category === "unclear");
+  const wantUnclear: LineGroup = opened.get("unclear")?.held ? "asks_first" : "cant";
+  if (unclear.length !== 1 || unclear[0]!.group !== wantUnclear) return { code: "unclear_line", want: wantUnclear };
+
+  const figures = ownersFigures(rules);
+  for (const l of lines) for (const n of numbersIn(l.words)) {
+    if (!figures.some((f) => Math.abs(f - n.value) < 1e-9)) return { code: "line_figure", figure: n.written };
+  }
+  return undefined;
+}

@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { type CardLine, cardLinesOff, categoryOf, LIVE_CATEGORIES } from "../src/cloud/card-lines.js";
+
+/*
+ * The Card as lines by category (design/card-lines.md, protect-the-job §4): the draft carries the lines the person reads,
+ * in four groups, and tafs cloud checks their ids against what the Cards do, never their words. The two jobs are the
+ * design's worked examples: S7's Refunds taf, and a browser taf checking prices on shops.
+ */
+
+const AGENT = "agt_refunds";
+// S7's copy: refunds refused past €204 a call and €408 a day, one per payment; its lookups on a Card of their own.
+const REFUND_CARDS = [
+  { id: "r", subject: AGENT, domain: "gateway", on_exceed: "refuse",
+    grants: [{ action: "stripe_refund_rfnd", tool_class: "money", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 20400 }] }],
+    aggregates: [{ quantity: "sum(amount)", limit: 40800, window: "calendar_day" }, { quantity: "count", limit: 1, window: "lifetime", per: "charge" }] },
+  { id: "l", subject: AGENT, domain: "gateway", on_exceed: "refuse",
+    grants: [{ action: "stripe_get_charge_rfnd", tool_class: "money", opens: [{ class: "money" }] }, { action: "stripe_get_customer_rfnd", tool_class: "read" }],
+    aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] },
+];
+const REFUND_TOOLS = [
+  { name: "stripe_refund_rfnd" }, { name: "stripe_get_charge_rfnd", read_only: true }, { name: "stripe_get_customer_rfnd", read_only: true },
+];
+const REFUND_RULES = [{ tool: "stripe_refund", over: "refuse" as const, currency: "EUR", limits: [
+  { quantity: "sum(amount)", window: "call", limit: 20400 }, { quantity: "sum(amount)", window: "calendar_day", limit: 40800 },
+  { quantity: "count", window: "lifetime", limit: 1, per: "charge" },
+] }];
+const REFUND_LINES: CardLine[] = [
+  { group: "goes_ahead", category: "money", words: "Refunds a payment, up to €204 each and €408 a day, one refund per payment" },
+  { group: "goes_ahead", category: "read", words: "Looks up the payments and customers the job needs" },
+  { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" },
+];
+const refunds = (over: Partial<Parameters<typeof cardLinesOff>[0]> = {}) =>
+  cardLinesOff({ cards: REFUND_CARDS, tools: REFUND_TOOLS, rules: REFUND_RULES, lines: REFUND_LINES, doors: [], ...over });
+
+// A browser taf on shops, reads alone.
+const SHOP_CARDS = [{ id: "s", subject: "agt_shop", domain: "gateway", on_exceed: "refuse",
+  grants: [{ action: "browse_open_4vxj", tool_class: "read" }, { action: "browse_read_4vxj", tool_class: "read" }, { action: "browse_product_data_4vxj", tool_class: "read" }],
+  aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
+const SHOP_LINES: CardLine[] = [
+  { group: "goes_ahead", category: "read", words: "Reads pages and products on the four shops you named" },
+  { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" },
+  { group: "cant", category: "change", words: "Changes, sends or buys nothing" },
+];
+const shop = (over: Partial<Parameters<typeof cardLinesOff>[0]> = {}) =>
+  cardLinesOff({ cards: SHOP_CARDS, tools: [], rules: [], lines: SHOP_LINES, doors: [], ...over });
+
+describe("a Card's lines by category, checked by id", () => {
+  it("signs the two worked jobs' lines", () => {
+    expect(refunds()).toBeUndefined();
+    expect(shop()).toBeUndefined();
+  });
+
+  it("reads a tool's category from structure: KIFF's class, a browser tool's own, and a lookup as a read", () => {
+    expect(categoryOf({ action: "stripe_refund_rfnd", tool_class: "money" }, false)).toBe("money");
+    expect(categoryOf({ action: "stripe_get_charge_rfnd", tool_class: "money" }, true)).toBe("read");
+    expect(categoryOf({ action: "gmail_reply_x1y2", tool_class: "irreversible" }, false)).toBe("change");
+    expect(categoryOf({ action: "notion_delete_x1y2", tool_class: "delete" }, false)).toBe("change");
+    expect(categoryOf({ action: "browse_product_data_4vxj", tool_class: "read" }, false)).toBe("read");
+    expect(categoryOf({ action: "browse_act_4vxj", tool_class: "irreversible" }, false)).toBe("search");
+    expect(categoryOf({ action: "browse_pay_4vxj", tool_class: "money" }, false)).toBe("money");
+    expect(categoryOf({ action: "browse_hand_4vxj" }, false)).toBe("identity");
+    expect(categoryOf({ action: "acme_thing", tool_class: "write", kind_unknown: true }, false)).toBe("unclear");
+  });
+
+  it("refuses an opened category with no line, or with two", () => {
+    expect(refunds({ lines: REFUND_LINES.filter((l) => l.category !== "read") })).toMatchObject({ code: "line_missing", category: "read" });
+    expect(refunds({ lines: [...REFUND_LINES, { group: "goes_ahead", category: "read", words: "Reads again" }] })).toMatchObject({ code: "line_twice", category: "read" });
+  });
+
+  it("refuses a line for a category no Card opens, unless it's under Can't", () => {
+    expect(shop({ lines: [...SHOP_LINES, { group: "asks_first", category: "send", words: "Asks before it sends" }] })).toMatchObject({ code: "line_unopened", category: "send" });
+  });
+
+  it("refuses a Can't line for a category the Cards open: it would understate what the Card lets through", () => {
+    expect(refunds({ lines: [...REFUND_LINES.filter((l) => l.category !== "money"), { group: "cant", category: "money", words: "Never refunds" }] }))
+      .toMatchObject({ code: "line_group", category: "money" });
+  });
+
+  it("refuses Goes ahead where every call is held, and Asks you first where calls run within figures", () => {
+    const held = [{ ...REFUND_CARDS[0]!, on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }, REFUND_CARDS[1]!];
+    expect(refunds({ cards: held })).toMatchObject({ code: "line_group", category: "money" });
+    expect(refunds({ cards: held, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "asks_first" as const } : l)) })).toBeUndefined();
+    expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "asks_first" as const } : l)) })).toMatchObject({ code: "line_group" });
+  });
+
+  it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {
+    expect(LIVE_CATEGORIES).not.toContain("search");
+    const act = [{ ...SHOP_CARDS[0]!, grants: [...SHOP_CARDS[0]!.grants, { action: "browse_act_4vxj", tool_class: "irreversible" }] }];
+    const lines: CardLine[] = [...SHOP_LINES, { group: "goes_ahead", category: "search", words: "Searches each shop" }];
+    expect(shop({ cards: act, lines })).toMatchObject({ code: "line_not_live", category: "search" });
+  });
+
+  it("wants one unclear line: under Asks you first only where a Card holds such calls, else under Can't", () => {
+    expect(shop({ lines: SHOP_LINES.filter((l) => l.category !== "unclear") })).toMatchObject({ code: "unclear_line" });
+    expect(shop({ lines: SHOP_LINES.map((l) => (l.category === "unclear" ? { ...l, group: "asks_first" as const } : l)) })).toMatchObject({ code: "unclear_line" });
+    const unknown = [{ id: "u", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "acme_thing", tool_class: "write", kind_unknown: true }],
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+    const lines: CardLine[] = [{ group: "asks_first", category: "unclear", words: "Anything it can't read clearly asks you first" }];
+    expect(cardLinesOff({ cards: unknown, tools: [], rules: [], lines, doors: [] })).toBeUndefined();
+  });
+
+  it("writes only the owner's own figures: never one Coach proposed and the owner only accepted, nor any it worked out", () => {
+    const worked = REFUND_LINES.map((l) => (l.category === "read" ? { ...l, words: "Looks up to 10000 payments a day" } : l));
+    expect(refunds({ lines: worked })).toMatchObject({ code: "line_figure", figure: "10000" });
+    const proposed = [{ ...REFUND_RULES[0]!, limits: REFUND_RULES[0]!.limits.map((l) => (l.window === "calendar_day" ? { ...l, origin: "proposed" as const } : l)) }];
+    expect(refunds({ rules: proposed })).toMatchObject({ code: "line_figure", figure: "408" });
+    // A figure the owner gave is said in their currency's units: €204 is 20400 minor units, and "204,00" is the same figure.
+    expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 204,00 € each and 408 € a day, 1 per payment" } : l)) })).toBeUndefined();
+  });
+
+  it("gives a replying door its own line: Goes ahead on auto, Asks you first on ask", () => {
+    const door = (replies: "auto" | "ask") => [{ id: "email", replies }];
+    const reply = (group: CardLine["group"]): CardLine => ({ group, category: "send", door: "email", words: "Answers the person who wrote, through its door" });
+    expect(refunds({ doors: door("auto") })).toMatchObject({ code: "door_line", door: "email" });
+    expect(refunds({ doors: door("auto"), lines: [...REFUND_LINES, reply("goes_ahead")] })).toBeUndefined();
+    expect(refunds({ doors: door("ask"), lines: [...REFUND_LINES, reply("goes_ahead")] })).toMatchObject({ code: "door_line", door: "email" });
+    expect(refunds({ doors: door("ask"), lines: [...REFUND_LINES, reply("asks_first")] })).toBeUndefined();
+    // A door line for a door the taf hasn't, or that doesn't reply, is a line for nothing.
+    expect(refunds({ lines: [...REFUND_LINES, reply("goes_ahead")] })).toMatchObject({ code: "door_line", door: "email" });
+  });
+
+  it("refuses a line it can't read: an unknown group or category, or no words", () => {
+    expect(refunds({ lines: [...REFUND_LINES, { group: "maybe", category: "read", words: "x" } as never] })).toMatchObject({ code: "line_shape" });
+    expect(refunds({ lines: [...REFUND_LINES, { group: "cant", category: "teleport", words: "x" } as never] })).toMatchObject({ code: "line_shape" });
+    expect(refunds({ lines: [...REFUND_LINES, { group: "cant", category: "send", words: " " }] })).toMatchObject({ code: "line_shape" });
+  });
+});
