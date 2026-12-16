@@ -1,0 +1,1 @@
+- iPhone and iPad: an email door that proves who writes shows its two answer settings, Answers any proven address and Sends its replies by itself, in tafs cloud's words with their ⓘ. Turning one on asks Face ID; turning it off is a tap.

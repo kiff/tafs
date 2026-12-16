@@ -150,6 +150,30 @@ final class DoorsModel: ObservableObject {
         _ = await work { try await cloud.setDoorOpen(tafID, door: door.id, open: open) }
     }
 
+    /// The email door's answer settings (design/door-switches-apple-mockup): "answers anyone whose address is proven" and
+    /// "sends its replies by itself". Turning either on lets the taf write to someone outside with no one reading first,
+    /// so it's signed over the exact request behind Face ID, in tafs cloud's `on_prompt` words; turning off is a tap. Only on
+    /// an email door that proves who writes. A refusal, or a cancelled Face ID, sends or keeps nothing: the switch shows the
+    /// door as tafs cloud last answered.
+    func setAnswers(_ door: TafsCloud.Door, replies: String? = nil, provenSenders: Bool? = nil, reason: String) async {
+        guard door.hasAnswerSettings, replies != nil || provenSenders != nil else { return }
+        let cloud = cloud, tafID = tafID
+        let body = TafsCloud.doorAnswersBody(replies: replies, provenSenders: provenSenders)
+        var signature: String?
+        if TafsCloud.doorAnswersWiden(replies: replies, provenSenders: provenSenders) {
+            guard let sign else { return }
+            do {
+                signature = try await sign("PATCH", cloud.doorPath(tafID, door: door.id), body, reason)
+            } catch {
+                // Face ID cancelled or refused: nothing is sent, and the switch stays as it was.
+                if !(error is CancellationError) { self.error = Self.words(error) }
+                return
+            }
+        }
+        // A refusal changes no door here, so the switch stays as tafs cloud last answered, with its words in `error`.
+        _ = await work { try await cloud.setDoorAnswers(tafID, door: door.id, body: body, signature: signature) }
+    }
+
     /// Removes a door. An `api` door is never removed unsigned: it goes through `removeAPI(_:reason:)`.
     func remove(_ door: TafsCloud.Door) async {
         guard !door.isAPI else { return }
