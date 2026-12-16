@@ -1,5 +1,5 @@
 {
-  "people.account_people": "LJUDI NA Nalogu",
+  "people.account_people": "LJUDI NA NALOGU",
   "people.account_people_title": "Ljudi na nalogu",
   "people.add_group": "+ Grupa",
   "people.add_someone": "+ Dodajte nekoga u grupu: {group}",
@@ -8,8 +8,8 @@
   "people.add_to_group": "Dodajte {who} u grupu: {group}",
   "people.as_manager": "Kao voditelj grupe",
   "people.count": {
-    "one": "{count} osoba",
     "few": "{count} osobe",
+    "one": "{count} osoba",
     "other": "{count} osoba"
   },
   "people.create": "Napravite",
@@ -65,7 +65,7 @@
   "people.share.choose_someone": "Izaberite nekoga s naloga.",
   "people.share.groups": "GRUPE",
   "people.share.not_shared": "{taf} neće biti podeljen",
-  "people.share.one_person": "Jedna OSOBA",
+  "people.share.one_person": "JEDNA OSOBA",
   "people.share.step1": "KORAK 1 OD 2",
   "people.share.step2": "KORAK 2 OD 2",
   "people.share.title": "Podelite taf {taf}",

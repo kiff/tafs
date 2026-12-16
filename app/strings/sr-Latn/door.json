@@ -8,8 +8,8 @@
   "door.api.copy_key": "Kopirajte ključ",
   "door.api.draft_back": "Vraća jedno od sledećeg: {outcomes}, i koliko je poziva obavljeno.",
   "door.api.draft_cap": {
-    "one": "Do {count} zahteva dnevno.",
     "few": "Do {count} zahteva dnevno.",
+    "one": "Do {count} zahteva dnevno.",
     "other": "Do {count} zahteva dnevno."
   },
   "door.api.draft_kind": "Nova vrata · iz druge aplikacije",
@@ -35,8 +35,8 @@
   "door.api.new_key": "Novi ključ",
   "door.api.new_key_reason": "Napravite novi ključ za aplikaciju {app}",
   "door.api.of_limit": {
-    "one": "{count} od {limit}",
     "few": "{count} od {limit}",
+    "one": "{count} od {limit}",
     "other": "{count} od {limit}"
   },
   "door.api.open_reason": "Ponovo otvorite vrata za aplikaciju {app}",
@@ -48,8 +48,8 @@
   "door.api.revoke_reason": "Opozovite „{key}“",
   "door.api.revoke_title": "Opozvati „{key}“?",
   "door.api.row": {
-    "one": "{app} · danas {count} od {limit}",
     "few": "{app} · danas {count} od {limit}",
+    "one": "{app} · danas {count} od {limit}",
     "other": "{app} · danas {count} od {limit}"
   },
   "door.api.selected": "Izabrano: kopirajte tastaturom.",
@@ -58,8 +58,8 @@
   "door.api.today": "Danas",
   "door.api.two_keys": "Najviše dva ključa, tako da jedan možete zameniti bez zaustavljanja drugog.",
   "door.api.up_to": {
-    "one": "do {count}",
     "few": "do {count}",
+    "one": "do {count}",
     "other": "do {count}"
   },
   "door.api.waiting": "Odmah",
@@ -70,18 +70,18 @@
   "door.checks_sender_server_signed_message": "Proverava je li server pošiljatelja potpisao poruku",
   "door.copy_address": "Kopirajte adresu",
   "door.day.open": {
-    "one": "{today} od {count} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.",
     "few": "{today} od {count} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.",
+    "one": "{today} od {count} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.",
     "other": "{today} od {count} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže."
   },
   "door.day.others": {
-    "one": "{others} od {count} od svih ostalih danas.",
     "few": "{others} od {count} od svih ostalih danas.",
+    "one": "{others} od {count} od svih ostalih danas.",
     "other": "{others} od {count} od svih ostalih danas."
   },
   "door.day.resting": {
-    "one": "{count} od {count} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.",
     "few": "{count} od {count} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.",
+    "one": "{count} od {count} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.",
     "other": "{count} od {count} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra."
   },
   "door.dial.add_position": "Dodajte vrata, {stops} od {stops_2}",
@@ -107,12 +107,12 @@
   "door.key.paired": "Upareno · može davati posao",
   "door.key.you": "Vi",
   "door.knock.attachments": {
-    "one": "Imala je {count} privitak, nije otvoren.",
     "few": "Imala je {count} privitka, nisu otvoreni.",
+    "one": "Imala je {count} privitak, nije otvoren.",
     "other": "Imala je {count} privitaka, nisu otvoreni."
   },
   "door.knock.by": "● KUCANJE · PUTEM: {app}",
-  "door.knock.didnt_check_out": "NIJE PROŠLO Proveru",
+  "door.knock.didnt_check_out": "NIJE PROŠLO PROVERU",
   "door.knock.not_sent": "Ništa nije poslato. {why}",
   "door.knock.pair": "Uparite: {name}",
   "door.knock.pair_them": "Uparite ih",
@@ -121,13 +121,13 @@
   "door.knock.proof_failed": "Kaže da je od: {from}, ali nije prošla proveru pošiljatelja pa se tretira kao poruka stranca.",
   "door.knock.proof_none": "Ova vrata ne mogu dokazati ko je pisao.",
   "door.knock.rest_keys": {
-    "one": "Ova su vrata za danas primila poruke od vas i uparenih pošiljatelja. Odbačeno je još: {count}.",
     "few": "Ova su vrata za danas primila poruke od vas i uparenih pošiljatelja. Odbačeno je još: {count}.",
+    "one": "Ova su vrata za danas primila poruke od vas i uparenih pošiljatelja. Odbačeno je još: {count}.",
     "other": "Ova su vrata za danas primila poruke od vas i uparenih pošiljatelja. Odbačeno je još: {count}."
   },
   "door.knock.rest_others": {
-    "one": "Ova su vrata za danas primila poruke od neuparenih ljudi. Odbačeno je još: {count}.",
     "few": "Ova su vrata za danas primila poruke od neuparenih ljudi. Odbačeno je još: {count}.",
+    "one": "Ova su vrata za danas primila poruke od neuparenih ljudi. Odbačeno je još: {count}.",
     "other": "Ova su vrata za danas primila poruke od neuparenih ljudi. Odbačeno je još: {count}."
   },
   "door.knock.too_many": "To je puno poruka u nekoliko minuta. Sačekajte malo, pa pošaljite ponovo: ništa nije poslato.",
@@ -154,20 +154,20 @@
   "door.paired_senders_today_more_dropped": "{limit} od {limit_2} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.",
   "door.paired_senders_today_text_only": "{today} od {limit} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.",
   "door.phone.credits_month": {
-    "one": "{count} kredit mesečno",
     "few": "{count} kredita mesečno",
+    "one": "{count} kredit mesečno",
     "other": "{count} kredita mesečno"
   },
   "door.phone.customer_duty": "Vi ste dužni da kažete ljudima koji zovu ovaj broj kako koristite njihove pozive. DPA kompanije KIFF pokriva šta KIFF i AWS rade s njima.",
   "door.phone.kind": "Telefon",
   "door.phone.minutes_included": {
-    "one": "{count} minut uključen",
     "few": "{count} minuta uključena",
+    "one": "{count} minut uključen",
     "other": "{count} minuta uključeno"
   },
   "door.phone.minutes_left": {
-    "one": "preostaje {count}",
     "few": "preostaju {count}",
+    "one": "preostaje {count}",
     "other": "preostaje {count}"
   },
   "door.phone.release": "Oslobodi",

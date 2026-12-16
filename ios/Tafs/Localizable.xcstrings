@@ -374178,7 +374178,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "NIJE PROŠLO Proveru"
+            "value": "NIJE PROŠLO PROVERU"
           }
         },
         "th": {
@@ -463828,7 +463828,7 @@
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ноорог · V%1$@ · ИДЭВХГҮЙ"
+            "value": "НООРОГ · V%1$@ · ИДЭВХГҮЙ"
           }
         },
         "ne": {
@@ -527942,7 +527942,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "LJUDI NA Nalogu"
+            "value": "LJUDI NA NALOGU"
           }
         },
         "th": {
@@ -544579,7 +544579,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedna OSOBA"
+            "value": "JEDNA OSOBA"
           }
         },
         "th": {
