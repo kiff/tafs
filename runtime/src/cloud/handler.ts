@@ -662,6 +662,11 @@ export interface Taf {
   /** Versions Coach withdrew, made by mistake: never listed, tried or switched to. */
   withdrawn?: number[];
   /**
+   * The version each version was built on (makeVersion's base: the newest, tried or not, when it was made), by version:
+   * what it carries of its own. A version from before this was kept isn't listed: what it was built on isn't known.
+   */
+  builtOn?: Record<string, number>;
+  /**
    * Where its results go (docs/reliability.md): through the door the work came in on, a line
    * in the app, an email to the owner. Absent: the door's reply alone, as before.
    */
@@ -8329,16 +8334,16 @@ function keepBothOf(v: unknown): string[] | undefined {
 async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
-  const notes = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
-  if (notes !== undefined && notes.length > VERSION_NOTES) throw new HTTPError(400, `the instructions are at most ${VERSION_NOTES} characters`);
-  const draft = str(body.draft).trim() || undefined;
+  const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
+  if (notesSent !== undefined && notesSent.length > VERSION_NOTES) throw new HTTPError(400, `the instructions are at most ${VERSION_NOTES} characters`);
+  const draftSent = str(body.draft).trim() || undefined;
   // What to try it with (kiff/tafs#247): kept for its trial.
   const tryWith = body.try === undefined || body.try === null ? undefined : str(body.try).trim() || undefined;
   // The apps whose new connection is another account, kept beside the one in use (the owner said so to Coach).
   const keepBoth = keepBothOf(body.keep_both);
   if (tryWith !== undefined && tryWith.length > VERSION_TRY) throw new HTTPError(400, `what to try is at most ${VERSION_TRY} characters`);
   // What the taf does under it, from Coach's result: one line, never a reason to refuse it.
-  const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
+  const summarySent = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // The result's agent, when the app sends it: an improvement of another taf
   // never becomes this one's version, with a draft or without.
   const agent = str(body.agent).trim();
@@ -8348,6 +8353,15 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   if (from && from.length > 128) throw new HTTPError(400, "from is at most 128 characters");
   const made = from ? taf.versionsFrom?.[from] : undefined;
   if (made !== undefined) return { version: made };
+  // The newest version, tried or not, is what this one builds on: whatever it doesn't rewrite is that version's, never
+  // the live one's alone (the legal desk's version 5, built from the live 3, dropped version 4's signature: picking the
+  // highest number lost work). Withdrawn versions are never a base.
+  const base = await newestVersion(me.tenantID, taf, deps);
+  const notes = notesSent ?? base?.notes;
+  const summary = summarySent ?? base?.summary;
+  // Never its Cards: a version's draft is confirmed once, by its own switch. A version built on one that revised its Cards
+  // without a draft of its own doesn't carry that revision; Versions says so (builtOn, versionBase).
+  const draft = draftSent;
   if (draft && event) {
     const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
@@ -8357,7 +8371,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // Its places, checked as the dial checks them: a taf place by this account's record (400 otherwise).
   // Its job's own instructions, rewritten in full (a taf with its own job): the paragraph every run reads first, a site list
   // and start pages included, so a version that adds sites can say so there too (it kept "four sites only", 29 Nov).
-  const how = body.how === undefined || body.how === null ? undefined : str(body.how).trim();
+  const how = body.how === undefined || body.how === null ? (taf.job === CUSTOM ? base?.how : undefined) : str(body.how).trim();
   if (how !== undefined && taf.job !== CUSTOM) throw new HTTPError(409, "a starter job's taf works from its job's own instructions: only a taf with its own job takes how");
   if (how !== undefined && (!how || how.length > VERSION_NOTES)) throw new HTTPError(400, `its job's instructions are 1 to ${VERSION_NOTES} characters`);
   const actionResults = Array.isArray(body.actionResults) ? await vendorPlaces(body.actionResults, me, taf, deps) : taf.actionResults;
@@ -8365,7 +8379,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try { writesFor = writesForOf(body.writes_for); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   // What it works from, set by this version (the full list): its definition names each by id, for every run.
   let sources: Source[] | undefined;
-  try { sources = sourcesOf(body.sources); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+  try { sources = sourcesOf(body.sources) ?? (taf.job === CUSTOM ? base?.sources : undefined); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   if (sources && taf.job !== CUSTOM) throw new HTTPError(409, "a starter job's taf works from what its job names: only a taf with its own job takes sources");
   const sourced = sources ? { ...taf, work: { ...taf.work!, ...(sources.length ? { sources } : { sources: undefined }) } } : taf;
   // Its job line too, when the result says what the taf does now: the definition its runs read opens with it ("What this
@@ -8375,7 +8389,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const built = summary !== undefined ? { ...howed, summary } : howed;
   // How it browses under this version, when the improvement says (Coach's pick changed with the way): kept per version.
   let browse: Browse | undefined;
-  try { browse = browseOf(body.browse); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+  try { browse = browseOf(body.browse) ?? base?.browse; } catch (err) { throw new HTTPError(400, (err as Error).message); }
   let def: AgentDefinition;
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
@@ -8413,7 +8427,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const live = listed ? listed.find((v) => v.live)?.n ?? (listed.length === 0 ? 1 : undefined) : undefined;
   await storeTafSkills(me.tenantID, def.skills ?? [], deps);
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
-  if (from || tryWith || summary || kept || browse || keepBoth || how) {
+  if (from || tryWith || summary || kept || browse || keepBoth || how || base) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -8427,11 +8441,38 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const browseBy = browse ? { ...(live !== undefined && cur.browse && cur.browseBy?.[String(live)] === undefined ? { [String(live)]: cur.browse } : {}), ...cur.browseBy, [String(n)]: browse } : undefined;
       // Its job's instructions too: the live version's own first ("" for none), so going back to it brings them back.
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
-      const next = { ...cur, ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
+      const next = { ...cur, ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
       if (await deps.tafs.putIf(me.tenantID, next, cur)) break;
     }
   }
   return { version: n };
+}
+
+/**
+ * The newest version of a taf, tried or not, and what it holds that a new version builds on when it doesn't say its own
+ * (makeVersion): the owner's instructions as its definition has them, and its job instructions, summary, sources and
+ * browse as the record keeps them by version (never its Card draft, which only its own switch confirms). Withdrawn versions are never a base. Undefined when none can be read.
+ */
+async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; sources?: Source[]; browse?: Browse } | undefined> {
+  const state = await deps.agents.versions(tenant, taf.id).catch(() => undefined);
+  const listed = (state?.versions ?? []).filter((v) => !taf.withdrawn?.includes(v.n));
+  if (!listed.length) return undefined;
+  const v = listed.reduce((a, b) => (b.n > a.n ? b : a));
+  const k = String(v.n);
+  // The live version's own are the taf's as it runs now.
+  if (v.live) return { n: v.n, live: true };
+  const got = await deps.agents.getVersion(tenant, taf.id, v.n).catch(() => undefined);
+  const instr = got?.definition.instructions;
+  const notes = typeof instr === "string" ? ownerNotesIn(instr) ?? "" : undefined;
+  const summary = taf.summaries?.[k];
+  return {
+    n: v.n, live: false,
+    ...(notes !== undefined ? { notes } : {}),
+    ...(taf.howBy?.[k] !== undefined ? { how: taf.howBy[k] } : {}),
+    ...(summary ? { summary } : {}),
+    ...(taf.sourcesBy?.[k] !== undefined ? { sources: taf.sourcesBy[k] } : {}),
+    ...(taf.browseBy?.[k] ? { browse: taf.browseBy[k] } : {}),
+  };
 }
 
 /**
