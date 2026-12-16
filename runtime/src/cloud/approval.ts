@@ -1906,11 +1906,22 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (grants.some((g) => g.request?.agent === draft.agent)) {
     return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant).`, note: W.noGrant, code: "no_app_has_grant" };
   }
+  let agreed: RulesAgreement | undefined;
   if (ctx.rulesAgreement) {
     let agreement: RulesAgreement | undefined;
     try { agreement = await ctx.rulesAgreement(); } catch { agreement = undefined; }
     if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
     if (agreement.state === "unagreed") return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
+    agreed = agreement;
+  }
+  // The Card's lines, where they're on: a taf with no app whose draft carries Cards (its item Cards) is checked as one with
+  // an app, so the lines the person signs say what those Cards do, by category and id.
+  if (cardLinesOn(ctx.tenant) && draft.cards.length) {
+    let doors: Awaited<ReturnType<NonNullable<DecideContext["doorsOf"]>>>;
+    try { doors = (await ctx.doorsOf?.(draft.agent)) ?? []; } catch { return { outcome: "read_again", note: W.cardsUnread, code: "doors_unread" }; }
+    const rules = agreed?.state === "agreed" ? agreed.rules : [];
+    const off = draft.lines?.length ? cardLinesOff({ cards: draft.cards, tools: [], rules, lines: draft.lines as CardLine[], doors }) : { code: "lines_none" as const };
+    if (off) return { outcome: "answered", answer: `failed: ${linesOffWords(off)} Draft it again that way, and change nothing else.`, note: W.cardLines, code: "card_lines" };
   }
   return { id: ask.draft, draft: { ...draft, version: draft.version } };
 }

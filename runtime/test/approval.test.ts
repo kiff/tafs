@@ -5377,6 +5377,25 @@ describe("a taf with no app and its item Cards", () => {
     expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
   });
 
+  // With the Card's lines on, a taf with no app is checked as one with an app: its item Cards' lines say what they do, by
+  // category and id, or the draft isn't signed (a Security read: the item lines had shown unchecked).
+  it("checks a no-app taf's item lines where the Card's lines are on, as an app taf's are", async () => {
+    const lines = [{ group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
+      { group: "goes_ahead", category: "read", words: "Reads its own items" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const was = process.env.TAFS_CARD_LINES;
+    process.env.TAFS_CARD_LINES = "on";
+    try {
+      expect(await ask(ready())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
+      const withLines = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines }; return s; };
+      expect(await ask(withLines())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+      const wrong = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines: [{ ...lines[0], group: "cant" }, lines[1], lines[2]] }; return s; };
+      expect(await ask(wrong())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
+  });
+
   // KIFF's real answer for such a draft (fixtures/kiff-item-draft-view.json, from KIFF's own handlers): its Cards come with
   // KIFF's words on them (lines, a count's quantity_of, a grant's title). 7 Dec, account B: those words left the card with
   // nothing to sign ("Couldn't read what to approve"). The card has its words, and the tap goes to signing.
