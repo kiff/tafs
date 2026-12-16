@@ -6933,6 +6933,21 @@ describe("a door's mail while its taf or its account is halted", () => {
     expect(await sweepHeld(depsOf(w))).toEqual([]);
   });
 
+  it("says how many kept messages run first once it's resumed, beside the halt, for the account and for one taf", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Resumed: they ran, and none is kept.
+    w.agents.halts.delete("t_acme|");
+    await sweepHeld(depsOf(w));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+  });
+
   it("starts nothing at the resume for a kept proven sender's mail that reads spoofed or automatic", async () => {
     for (const mark of [{ spoofed: true }, { auto: true }]) {
       const w = world();

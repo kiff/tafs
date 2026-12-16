@@ -7,7 +7,7 @@ import { apsFor, levelOf } from "../levels.js";
 import type { Taf } from "../handler.js";
 import { APPS } from "./apps.js";
 import { type DoorsContext, doorsOf, startDoorRun } from "./doors.js";
-import { type Arrival, doorKeys } from "./model.js";
+import { type Arrival, doorKeys, type DoorStore } from "./model.js";
 import { errorKind } from "../logsafe.js";
 
 /**
@@ -108,6 +108,18 @@ async function change<T>(ctx: DoorsContext, key: string, f: (read: T | undefined
 async function waitingOf(ctx: DoorsContext, tenant: string, taf: string): Promise<Waiting[]> {
   const v = (await ctx.doors.store.get(doorKeys.held(tenant, taf))) as { items?: Waiting[] } | undefined;
   return Array.isArray(v?.items) ? v.items : [];
+}
+
+/**
+ * How many door messages and app events the tafs keep to run once they go on (credits, or a halt lifted): what Halt all's
+ * sheet and Resume say will run first, oldest first. Only from the store; one that can't be read counts none.
+ */
+export async function heldCount(store: DoorStore, tenant: string, tafs: readonly string[]): Promise<number> {
+  const counts = await Promise.all(tafs.map(async (taf) => {
+    const v = (await store.get(doorKeys.held(tenant, taf)).catch(() => undefined)) as { items?: unknown[] } | undefined;
+    return Array.isArray(v?.items) ? v.items.length : 0;
+  }));
+  return counts.reduce((a, b) => a + b, 0);
 }
 
 /** Whether anything of this taf waits for credits: what comes next waits behind it. */
