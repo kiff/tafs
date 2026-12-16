@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach writes a rules notice with one rule per tool, each limit with its own "asks" or "refused" and the currency on the rule. When planque says what a tools request lacks, Coach adds it and asks again at once. A money taf's setup no longer stalls on a notice that can't be shown. See [docs/coach.md](docs/coach.md).
