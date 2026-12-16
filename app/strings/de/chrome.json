@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Ja, genau",
   "chrome.pair_no_code_read": "Die Kamera hat keinen Code gelesen. Scanne noch einmal oder gib den Code stattdessen ein.",
   "chrome.pair_not_started": "Das Koppeln konnte nicht beginnen: {why}",
+  "chrome.pair_on_phone": "Chrome wird über dein Telefon gekoppelt. Öffne tafs auf deinem Telefon, dann Konto › Chrome › Chrome koppeln, und folge dort den Schritten.",
   "chrome.pair_prompt": "{name} mit deinen tafs koppeln",
   "chrome.pair_proof_failed": "Dieser Code stammt nicht von einem Chrome, das du koppeln kannst. Es wurde nichts gekoppelt.",
   "chrome.pair_scan_body": "Öffne die tafs-Seitenleiste in deinem Chrome und richte die Kamera auf ihren Code.",

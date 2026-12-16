@@ -67,7 +67,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -94,7 +94,7 @@ import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCa
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -2914,10 +2914,12 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       gatewayConnections(token, deps.fetch, deps.kiffGateway),
       cardsInForce(token, deps.fetch, deps.kiffBase),
     ]);
-    const plan = coachToolsPlan(there, mcp);
+    // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
+    const offered = coachOffers(me?.tenantID);
+    const plan = coachToolsPlan(there, mcp, offered);
     if (plan.taken) return { state: "taken", taken: plan.taken };
     // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
-    const missingCards = new Set(COACH_CARDS.filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
+    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
@@ -2946,7 +2948,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { offered, cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
         newOnly: !plan.missing.length && issued && items.length > 0 }), items, langOf(event)),
     };
   } catch (err) {
@@ -3174,11 +3176,12 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   const token = bearer(event);
   try {
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
-    const plan = coachToolsPlan(there, mcp);
+    const offered = coachOffers(me.tenantID);
+    const plan = coachToolsPlan(there, mcp, offered);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
     const items = itemToolsMissing(event, there, deps);
     const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, items, lang, deps);
-    const body = coachCardsDraft(COACH_AGENT_ID);
+    const body = coachCardsDraft(COACH_AGENT_ID, undefined, offered);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
     // them. A KIFF that can't yet answers with an error, and the first start then goes in its steps, never unworded.
@@ -3196,7 +3199,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
           ...(connect ? [{ id: "connect", method: "POST", path: "/v1/connections/batch", gateway: true, body: connect.body, lines: connect.lines }] : []),
           { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: signed, ...preview },
         ],
-        coach_tools_step: withItemTools(coachToolsStep(lang), items, lang),
+        coach_tools_step: withItemTools(coachToolsStep(lang, { offered }), items, lang),
         // One line before Start, the button, and what Start does: approvals on this phone and Coach's tools, under one
         // face or fingerprint (the first run's items 2 and 3). The apps draw these, never their own paragraphs.
         words: startWords(lang),
@@ -5731,15 +5734,23 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
     if (!run || (runs && !runs.has(run))) return none;
     const r = await deps.agents.getRun(me.tenantID, taf.id, run);
     // Times as the thread's are (milliseconds): kiff/agents writes nanoseconds, which the app can't read.
-    let untaken = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ text, at: iso(at) }));
+    // The owner's own door message written to the run (doors/steer.ts) shows as their words, without the door's line.
+    const unread = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ door: parseDoorMessage(text), text, at: iso(at) }));
+    let untaken = unread.map(({ door, text, at }) => ({ text: door?.text ?? text, at }));
     let notSent: Array<{ text: string; at: string; why: string }> = [];
+    // Over, a door message the run never read isn't waiting any more: the door started a run of its own with it, or, the
+    // run stopped, nothing (doors/steer.ts). Stopped, it shows as not sent, as a chat's own message does.
+    if (OVER.has(r.status) && unread.some((m) => m.door)) {
+      if (r.status === "CANCELLED") notSent = unread.filter((m) => m.door).map((m) => ({ text: m.door!.text, at: m.at, why: NOT_SENT_WORDS.stopped }));
+      untaken = unread.filter((m) => !m.door).map(({ text, at }) => ({ text, at }));
+    }
     if (OVER.has(r.status) && deps.coach) {
       const steered = await deps.coach.get(steerKeys.run(me.tenantID, run));
       if (r.status === "CANCELLED") {
         // Stopped: what a run written to with `hold` never read, and what waited for it, isn't sent.
         const unsent = await deps.coach.get(steerKeys.unsent(me.tenantID, run));
         const kept = (Array.isArray(unsent) ? unsent : []) as Array<{ text: string; at: string }>;
-        notSent = [...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }));
+        notSent = [...notSent, ...[...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }))];
         if (steered) untaken = [];
       } else if (steered) {
         // Over: what a run written to with `hold` never read has joined what's held (settleChat), and shows there.
@@ -15558,6 +15569,8 @@ async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
 async function runEndedTaken(note: ReturnType<typeof parseNote>, deps: Deps): Promise<{ taken: boolean }> {
   // A run that paused waiting for a vendor's event whose event already came (a fast vendor) is answered now.
   if (note && deps.doors) await answerKeptEvents(note, doorContext(deps));
+  // The owner's door messages written to this run while it worked are owed their answer by their door (doors/steer.ts).
+  if (note && deps.doors) await steeredRunEnded(note, doorContext(deps));
   if (note && deps.doors && await apiRunEnded(note, doorContext(deps), (await deps.doors.config()).publicURL)) return { taken: true };
   if (note && deps.doors && await doorRunEnded(note, doorContext(deps))) return { taken: true };
   const tenant = note && refTenant(note.ref);
@@ -17084,6 +17097,9 @@ function doorContext(deps: Deps): DoorsContext {
       return deps.agents.answerWait(tenant, ...rest);
     },
     halted: (...a) => deps.agents.halted(...a),
+    // The owner's own door message, written to their run at work (doors/steer.ts): their run, already going, so no new
+    // consent is asked; kiff/agents checks it's theirs.
+    steerRun: (...a) => deps.agents.steerRun(...a),
     startRun: async (tenant, ...rest) => {
       if (deps.deletions && await deps.deletions.get(tenant)) throw new AgentsError(410, "this account is being deleted");
       // A door's message, an app's event, a held one released: no person in the moment (consent.ts).

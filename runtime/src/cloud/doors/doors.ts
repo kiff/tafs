@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
 import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, sendNotification, tellChange } from "../push.js";
-import { hasOwnWords, type Lang, type Words, wordsIn } from "../words/index.js";
+import { hasOwnWords, LANGUAGE_NAMES, type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
@@ -21,6 +21,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
+import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, steerTaken, untakenSteer } from "./steer.js";
 import { caseID, casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -56,6 +57,11 @@ export interface DoorsConfig {
    */
   keepCases?: boolean;
   /**
+   * Whether the owner's own door message goes to their run at work in the taf (steer.ts: TAFS_DOOR_STEER, and
+   * TAFS_DOOR_STEER_TENANTS for some accounts only). Off: it starts its own run, as before.
+   */
+  ownerSteer?: DoorSteerSwitch;
+  /**
    * The phone door's lines on Amazon Connect (connect.ts), when the doors secret names the phone role, the desk's
    * instance and the door's flow: off otherwise, and POST /v1/doors/phone/mcp answers nothing.
    */
@@ -87,7 +93,7 @@ export interface DoorsDeps {
 export interface DoorsContext {
   doors: DoorsDeps;
   tafs: Tafs;
-  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted">>;
+  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted" | "steerRun">>;
   push: PushStore;
   apns: Sender;
   /** Who may hear a taf's id in a change push (push.ts PushAudience); none: every phone, as before. */
@@ -318,8 +324,11 @@ export function cantDo(r: Pick<Run, "status" | "stop" | "output">): { why: HeldR
   return { why: "unfinished" };
 }
 
-/** Where cases are kept: the taf ends each answer to a door's message with its proposal and its reason, for the owner. */
-const proposalAsk = `; last, on a line of its own that they never see, write ${PROPOSAL} followed by what should become of their message: reply (your answer above is for them), archive (there's nothing to answer: write nothing else, and they get nothing) or needs_you (it needs the owner's judgment), then a colon and one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's, with no names of tools, links or ids`;
+/**
+ * Where cases are kept: the taf ends each answer to a door's message with its proposal and its reason, for the owner. The
+ * reason is in the owner's kept language, named: a door run holds the writer's mail and never a message from the owner.
+ */
+const proposalAsk = (ownerLang?: Lang) => `; last, on a line of its own that they never see, write ${PROPOSAL} followed by what should become of their message: reply (your answer above is for them), archive (there's nothing to answer: write nothing else, and they get nothing) or needs_you (it needs the owner's judgment), then a colon and one short sentence in your own words telling the owner why, in ${ownerLang ? `${LANGUAGE_NAMES[ownerLang]}, the owner's language` : "the language the owner writes to you in"}, never the writer's, with no names of tools, links or ids`;
 
 /**
  * A door's message, as the taf reads it in its chat: a first line naming the
@@ -327,7 +336,7 @@ const proposalAsk = `; last, on a line of its own that they never see, write ${P
  * shows the message without that line (`parseDoorMessage`), stamped with its
  * door.
  */
-export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[], paired = true, cases = false, itemKey?: string): string {
+export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[], paired = true, cases = false, itemKey?: string, ownerLang?: Lang): string {
   const who = a.name ? `${a.name} <${a.from}>` : a.from;
   // On a door that answers any proven sender, someone not paired is whoever wrote to it: their address is proven,
   // nothing more, so the taf answers them about their own message only.
@@ -337,7 +346,7 @@ export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: strin
   // message is a knock, never a run). So the taf does what they ask within its job, reads included, and
   // answers with what they asked for. What went wrong is only "not now", never an error, a tool, an id or how anything
   // is connected.
-  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line ${FOR_OWNER}; only when nothing you could write would help them, answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, ${cases ? "and, on the lines under it, if you can, a short reply the owner could send them as their own, which only the owner sends" : "and nothing else"}, and tafs asks the owner while they get nothing; write plain text, with no Markdown (no asterisks, hash marks or bracketed links); if your answer leaves part of what they ask for a person (you tell them someone will look at it or follow up), end it with the line ${FOR_OWNER}, which they never see, and tafs keeps their message waiting for the owner${cases ? proposalAsk : ""}`;
+  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line ${FOR_OWNER}; only when nothing you could write would help them, answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, ${cases ? "and, on the lines under it, if you can, a short reply the owner could send them as their own, which only the owner sends" : "and nothing else"}, and tafs asks the owner while they get nothing; write plain text, with no Markdown (no asterisks, hash marks or bracketed links); if your answer leaves part of what they ask for a person (you tell them someone will look at it or follow up), end it with the line ${FOR_OWNER}, which they never see, and tafs keeps their message waiting for the owner${cases ? proposalAsk(ownerLang) : ""}`;
   // One conversation, one item: the key is the case's id (door, writer, thread's root), so a follow-up updates its item.
   const item = itemKey ? `; if you keep an item for this conversation, its key is ${itemKey}: create it once, and when that key is taken, update the item it names` : "";
   const subject = a.subject ? `Subject: ${a.subject}\n\n` : "";
@@ -501,7 +510,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const notes: string[] = [];
   if (a.attachments) notes.push(`It had ${a.attachments} attachment${a.attachments === 1 ? "" : "s"}; only its text was read.`);
   if (wasCut) notes.push(`It was cut at ${DOOR.maxChars.toLocaleString("en")} characters.`);
-  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes, door.keys.some((k) => k.id === a.from), await casesOn(ctx), caseID(door.id, a.from, a.threadKey));
+  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes, door.keys.some((k) => k.id === a.from), await casesOn(ctx), caseID(door.id, a.from, a.threadKey), await ownerLangOf(ctx, tenant));
   // A thread is its sender's: the root is the sender's to write, so another's root never opens their chat.
   const threadKey = doorKeys.thread(tenant, taf.id, door.id, hash(a.from, a.threadKey));
   const prior = (await store.get(threadKey)) as { session?: string } | undefined;
@@ -534,15 +543,23 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const requester = owner ? { kind: "member" as const, id: owner } : { kind: "door" as const, id: hash(door.id, a.from) };
   const where = owner ? { live: true } : { session: prior?.session };
   let run: Run;
+  // The owner writing while a run of theirs works in the taf: it goes to that run, read at its next step, and its answer
+  // goes back by this door once that run ends (steer.ts). A writer's message never does.
+  let steered: Run | undefined;
   try {
-    try {
-      run = await ctx.agents.startRun(tenant, taf.id, input, { ...where, requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
-    } catch (err) {
-      // The thread's chat is gone or busy: a new chat takes the message.
-      // The owner's live chat busy: a new chat of theirs takes it, as the app's New conversation would.
-      // A refusal for credits isn't the chat's: a new chat is refused the same.
-      if (!((owner || prior?.session) && err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429) || waitsToStart(err)) throw err;
-      run = await ctx.agents.startRun(tenant, taf.id, input, { requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+    steered = owner ? await steerOwnerRun(ctx, cfg, tenant, taf.id, owner, input, key) : undefined;
+    if (steered) {
+      run = steered;
+    } else {
+      try {
+        run = await ctx.agents.startRun(tenant, taf.id, input, { ...where, requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      } catch (err) {
+        // The thread's chat is gone or busy: a new chat takes the message.
+        // The owner's live chat busy: a new chat of theirs takes it, as the app's New conversation would.
+        // A refusal for credits isn't the chat's: a new chat is refused the same.
+        if (!((owner || prior?.session) && err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429) || waitsToStart(err)) throw err;
+        run = await ctx.agents.startRun(tenant, taf.id, input, { requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      }
     }
   } catch (err) {
     await forgetReply(ctx, tenant, taf.id, ref).catch(() => undefined);
@@ -557,9 +574,74 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
     await store.put(threadKey, { session: run.session }, addDays(ctx.now, DOOR.threadDays))
       .catch((err) => console.error("door thread not kept:", errorKind(err)));
   }
-  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
+  // A message written to a run at work keeps its key: the run's end says whether it read it (settle).
+  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id, ...(steered ? { steer: key } : {}) } : undefined), addDays(ctx.now, DOOR.replyDays))
     .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
+  if (steered) {
+    await update<{ refs: string[] }>(store, doorKeys.steered(tenant, run.id), (read) => ({ refs: [ref, ...(read?.refs ?? []).filter((r) => r !== ref)].slice(0, 20) }), addDays(ctx.now, DOOR.replyDays))
+      .catch((err) => console.error("door steer not tied to its run:", errorKind(err)));
+  }
   if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf.id, caseOf.message, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
+}
+
+/**
+ * Writes the owner's door message to their run at work in the taf (steer.ts), under the message's key, so a delivery
+ * sent again is taken once. None when the switch is off for the account, nothing of theirs works, or the run won't take
+ * it (it ended meanwhile, or holds as many as it takes): the message then starts its own run, as before.
+ */
+async function steerOwnerRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: string, owner: string, input: string, key: string): Promise<Run | undefined> {
+  if (!doorSteerOn(cfg.ownerSteer, tenant) || !ctx.agents.steerRun) return undefined;
+  const atWork = ownerRunAtWork(await ctx.agents.runs(tenant, taf, true, 20).catch(() => []), owner);
+  if (!atWork) return undefined;
+  try {
+    const out = await ctx.agents.steerRun(tenant, taf, atWork.id, input, { kind: "member", id: owner }, key);
+    console.log(JSON.stringify({ event: "door_steered" }));
+    return out;
+  } catch (err) {
+    if (steerRefused(err)) return undefined;
+    throw err;
+  }
+}
+
+/**
+ * A door message the run at work never read before it ended: it starts a run of its own in the owner's chat, as it
+ * would have with nothing at work, and its answer goes back by the door as before. A run the owner stopped sends
+ * nothing: they stopped it before it read their message, as the app's chat says of what it held (docs/chat.md).
+ */
+async function steerNotTaken(ctx: DoorsContext, tenant: string, ref: string, reply: Reply & { steer: string }, r: Run): Promise<void> {
+  const { store } = ctx.doors;
+  const words = untakenSteer(r, reply.steer);
+  const owner = r.requester?.kind === "member" ? r.requester.id : undefined;
+  if (r.status === "CANCELLED" || !words || !owner) {
+    console.log(JSON.stringify({ event: "door_steer_not_sent", stopped: r.status === "CANCELLED" }));
+    await forgetReply(ctx, tenant, reply.taf, ref);
+    return;
+  }
+  const cfg = await ctx.doors.config();
+  const door = (await doorsOf(store, tenant, reply.taf)).find((d) => d.id === reply.door);
+  const ai = (await store.get(doorKeys.bound(tenant))) as AIBound | undefined;
+  const own = await ctx.agents.startRun(tenant, reply.taf, words, { live: true, requester: { kind: "member", id: owner }, dedupKey: hash(reply.steer, "own-run"), ...(door ? { source: door.kind } : {}) },
+    ai?.period ? ai : undefined, { url: `${cfg.publicURL}/v1/runs/ended`, ref });
+  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => {
+    if (!read) return undefined;
+    const { steer: _, ...rest } = read;
+    return { ...rest, run: own.id };
+  }, addDays(ctx.now, DOOR.replyDays));
+  await tellChange(tenant, "taf", reply.taf, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
+}
+
+/**
+ * kiff/agents' note that a run ended, for the door messages written to it while it worked (steer.ts): each is settled,
+ * its answer going back by its door, or, if the run never read it, it starts its own run. The note's own ref is the
+ * run's (an app chat's, a door's): the door's are kept by the run.
+ */
+export async function steeredRunEnded(note: Note, ctx: DoorsContext): Promise<void> {
+  const tenant = refTenant(note.ref);
+  if (!tenant || (note.status !== "COMPLETED" && note.status !== "ERROR" && note.status !== "CANCELLED")) return;
+  const kept = (await ctx.doors.store.get(doorKeys.steered(tenant, note.run))) as { refs?: string[] } | undefined;
+  for (const ref of kept?.refs ?? []) {
+    await settle(ctx, tenant, ref, note.run).catch((err) => console.error("door steer not settled:", errorKind(err)));
+  }
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -777,6 +859,16 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
     await store.put(doorKeys.holding(tenant, reply.taf, runID), 1, addDays(new Date(until), 1));
   }
   if (r.status !== "COMPLETED" && r.status !== "ERROR" && r.status !== "CANCELLED") return;
+  // Written to a run at work: its answer is the reply only if it read the message (steer.ts).
+  if (reply.steer && steerTaken(r, reply.steer) === false) {
+    if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
+    try {
+      await steerNotTaken(ctx, tenant, ref, { ...reply, steer: reply.steer }, r);
+    } finally {
+      await store.remove(doorKeys.sending(tenant, ref)).catch(() => undefined);
+    }
+    return;
+  }
   if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
   const cfg = await ctx.doors.config();
   const taf = await ctx.tafs.get(tenant, reply.taf);

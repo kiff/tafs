@@ -860,6 +860,7 @@
     <string name="chrome_pair_match_yes">Tak, pokazuje</string>
     <string name="chrome_pair_no_code_read">Aparat nie odczytał kodu. Zeskanuj ponownie albo wpisz kod.</string>
     <string name="chrome_pair_not_started">Nie udało się rozpocząć powiązania: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome wiąże się z poziomu telefonu. Otwórz tafs na telefonie, a potem Konto › Chrome › Powiąż Chrome i wykonaj podane kroki.</string>
     <string name="chrome_pair_prompt">Powiąż %1$s z Twoimi tafs</string>
     <string name="chrome_pair_proof_failed">Ten kod nie pochodzi z Chrome, który możesz powiązać. Nic nie zostało powiązane.</string>
     <string name="chrome_pair_scan_body">Otwórz panel boczny tafs w swoim Chrome, a potem skieruj aparat na jego kod.</string>

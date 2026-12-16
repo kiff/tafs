@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Hawa, görkezýär",
   "chrome.pair_no_code_read": "Kamera kod okamady. Täzeden skanirläň ýa-da onuň ýerine kody ýazyň.",
   "chrome.pair_not_started": "Goşalamak başlap bilmedi: {why}",
+  "chrome.pair_on_phone": "Chrome telefondan goşalanýar. tafs-y telefonyňyzda açyň, soňra: Hasap › Chrome › Chrome goşalaň, we ol ýerdäki ädimleri ýerine ýetiriň.",
   "chrome.pair_prompt": "{name}-y tafs-laryňyz bilen goşalaň",
   "chrome.pair_proof_failed": "Bu kody goşalap biljek Chrome-yňyz döretmedi. Hiç zat goşalanmady.",
   "chrome.pair_scan_body": "Chrome-yňyzda tafs gapdal panelini açyň, soňra kamerany onuň koduna tutuň.",

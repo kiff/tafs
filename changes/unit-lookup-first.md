@@ -1,0 +1,1 @@
+- **Coach:** a tool that moves money names the read that says its currency in its first tools request (`name-the-tools@26`), so the connection isn't refused once first.
