@@ -102,7 +102,7 @@ An account deleted from the app, or a state that doesn't match, is 409. A state 
 - `erase` needs `erasing` with the window ended, and erases as the app's delete does, finishing from part-way when asked again.
 
 An account deleted from the app, or a state that doesn't match, is 409. A state that can't be read is 503, and nothing is done. |
-| `GET /v1/halt` | a person | The whole account's halt, as KIFF and kiff/agents hold it |
+| `GET /v1/halt` | a person | The whole account's halt, as KIFF and kiff/agents hold it, and `held_count`: the doors' mail and app events kept meanwhile, which run first, oldest first, once it's resumed; `sheet`, Halt all's ⓘ sheet (`{title, sections: [{heading, text}]}`), and `held_line`, Resume's line when anything waits, in tafs cloud's words, where the language has them (not on a taf's own halt) |
 | `POST /v1/halt` | `cards.manage` | Halt every taf, in KIFF and kiff/agents at once ([approvals.md](approvals.md#halting)) |
 | `DELETE /v1/halt` | `cards.manage` | Resume kiff/agents, once KIFF says it runs again (409 until the phone resumed it in KIFF) |
 | `POST /v1/coach/drive` | a person | Start their drive for one request: `{session, task, component?}`, signed with the approval key (`KIFF-Device-Signature`, or a computer's `KIFF-Passkey-Assertion`, [computer-passkeys.md](computer-passkeys.md)); KIFF must say `key: "critical"` outside any window, else 403 `critical_key_required`. With `component`, Coach's drive card is answered `approved: the drive is on`. Answers `{drive: {id, session, task, started}}` ([drive.md](drive.md)) |
@@ -303,6 +303,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 | `GET /v1/planque/gpc/{tenant}` | planque, with its own key | Whether the account's hosted tabs send Global Privacy Control, as `{gpc}` and nothing else: true only with a signed yes to the hosted browser's choice at the current words ([chrome.md](chrome.md), "The hosted browser's choice"). The picture yes's key; a wrong one is 401, an account with no record `{gpc: false}` |
 | `GET`/`PUT /v1/me/hosted/choices` | anyone on the account; on: manages | The hosted browser's choice for the account (`ask_no_sale`), with its line, under the Chrome choices' rules ([chrome.md](chrome.md), "The hosted browser's choice") |
 | `POST /v1/doors/email`, `POST /v1/doors/whatsapp`, `POST /v1/doors/call` | the providers | The doors' webhooks, each checked by the provider's signature. A phone door's call is chutchut's, signed as its mail is; tafs cloud reads the call back from chutchut and gets the caller's last 4 digits only |
+| `POST /v1/doors/phone/mcp` | KIFF's gateway | A phone door's claim and release (`phone_number_claim`, `phone_number_release`): the gateway's control transport, then KIFF's permit for exactly the call, with its approval (and a claim's hold). Off (404) without the doors secret's phone settings |
 | `GET /doors/whatsapp/connect` | the owner's browser | The page WhatsApp's signup runs in |
 
 ## Logos

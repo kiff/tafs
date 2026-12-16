@@ -456,7 +456,11 @@ private fun DoorPanels(taf: Taf, door: Door, doors: TafDoors, myEmail: String?, 
       }
       Text(DoorWords.keysFoot(door), style = scaled(12, color = Theme.dim))
       door.words?.pairFromKnock?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-      OutlineButton(Words.Door.pairSomeone, onPair, Modifier.fillMaxWidth())
+      // Pairing's ⓘ beside it, only with tafs cloud's whole sheet.
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlineButton(Words.Door.pairSomeone, onPair, Modifier.weight(1f).confirms())
+        SheetInfo(door.words?.pairSheetShown, SHEET_PAIR)
+      }
     } else {
       Text(DoorWords.noKeys(door, taf.name), style = scaled(15, color = Theme.ink))
     }
@@ -478,12 +482,12 @@ internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActio
   val scope = rememberCoroutineScope()
   Panel {
     proven?.let { w ->
-      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS)) { on ->
+      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS), SHEET_PROVEN_SENDERS) { on ->
         scope.launch { actions.setAnswers(taf.id, door, null, on, w.onPrompt) }
       }
     }
     replies?.let { w ->
-      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO)) { on ->
+      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO), SHEET_REPLIES) { on ->
         scope.launch { actions.setAnswers(taf.id, door, if (on) "auto" else "ask", null, w.onPrompt) }
       }
     }
@@ -491,10 +495,14 @@ internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActio
 }
 
 @Composable
-private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, change: (Boolean) -> Unit) {
+private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, sheetTag: String, change: (Boolean) -> Unit) {
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+      // Its ⓘ beside its name, only with tafs cloud's whole sheet.
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f, fill = false))
+        SheetInfo(words.sheetShown, sheetTag)
+      }
       Text(words.line, style = scaled(13, color = Theme.soft))
     }
     Switch(

@@ -201,6 +201,28 @@ final class HeldReplyTests: XCTestCase {
         XCTAssertNil(Taf(name: "Rae", job: "custom", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"), doors: [DoorLight(app: "email", open: true)]).heldReplyLine)
     }
 
+    /// Needs you lists a taf for a held reply, never for a knock alone (a knock waits on nothing of the owner's), and its Set
+    /// aside is drawn only with tafs cloud's run and words: the newest held reply's, sent unsigned as `set_aside`.
+    func testNeedsYouListsHeldRepliesNotKnocksAndSetsTheNewestAside() throws {
+        func taf(_ lights: [DoorLight]) -> Taf {
+            Taf(name: "Rae", job: "custom", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"), doors: lights)
+        }
+        let knockOnly = try JSONDecoder().decode(DoorLight.self, from: Data(#"{"app":"email","open":true,"knocks":3}"#.utf8))
+        XCTAssertFalse(taf([knockOnly]).waitsInNeedsYou, "a knock alone isn't listed")
+        XCTAssertNil(taf([knockOnly]).heldReplyAside)
+        let older = try JSONDecoder().decode(DoorLight.self, from: Data(#"{"app":"email","open":true,"replies":1,"reply_line":"Rae wrote to Ben.","reply_run":"run_1","reply_set_aside":"Set aside"}"#.utf8))
+        let newer = try JSONDecoder().decode(DoorLight.self, from: Data(#"{"app":"slack","open":true,"knocks":2,"replies":1,"reply_line":"Rae wrote to Ana.","reply_run":"run_2","reply_set_aside":"Not now"}"#.utf8))
+        let both = taf([older, newer])
+        XCTAssertTrue(both.waitsInNeedsYou)
+        XCTAssertEqual(both.heldReplyAside?.run, "run_2", "the newest held reply")
+        XCTAssertEqual(both.heldReplyAside?.words, "Not now", "in tafs cloud's words")
+        // Without its words, or with blank ones, no Set aside is drawn: the row still opens the taf.
+        let unworded = try JSONDecoder().decode(DoorLight.self, from: Data(#"{"app":"email","open":true,"replies":1,"reply_line":"Rae wrote to Ben.","reply_run":"run_1","reply_set_aside":"  "}"#.utf8))
+        XCTAssertTrue(taf([unworded]).waitsInNeedsYou)
+        XCTAssertNil(taf([unworded]).heldReplyAside)
+        XCTAssertEqual(String(decoding: TafsCloud.setAsideReplyBody, as: UTF8.self), #"{"action":"set_aside"}"#)
+    }
+
     /// While tafs cloud keeps cases, a held reply, a writer it couldn't answer and a knock each name their case (`case`). The
     /// cases are read with the doors, and one on a drawn case is drawn only on its thread, on every screen (the chat, the door,
     /// Activity); the lists stay whole, so an item whose case leaves the list shows again at once. One whose case isn't drawn,

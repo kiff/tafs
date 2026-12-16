@@ -1,0 +1,1 @@
+- Android: planque's routine calls (a Chrome's pairing and switch, Sign in again, Watch the run, a door's subscriptions, Give a key, the account's erase) go in an approval window, or under the approval key where none can be held, so planque can require one. A Chrome pairing now asks for its fingerprint more than once; the rest still ask once.

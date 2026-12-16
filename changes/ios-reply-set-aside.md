@@ -1,0 +1,1 @@
+- iPhone and iPad: Needs you lists a taf for a reply its taf holds for you to send, never for a knock alone, which waits on nothing of yours; and when tafs cloud gives its words, the row has Set aside, which sends nothing, signs nothing and keeps the reply in the taf's doors.

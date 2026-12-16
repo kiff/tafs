@@ -1386,7 +1386,8 @@ never named, and a taf shared with no one else reads "Not shared".
     and Listening once approved; its doors, each with **Edit** (the door's own screen, which reads the taf's doors again as it
     opens, so an API key's last use and today's requests are tafs cloud's as they are now) then **Add
     a door…**; the follow-ups it set itself, each with **Remove**; and **Pause every start** (off
-    when `can_pause` is false; a 502 says "Not every start could be paused. Try again.").
+    when `can_pause` is false; a 502 says "Not every start could be paused. Try again."), with its ⓘ where tafs cloud serves
+    one (below).
   - **Connected apps**, read from planque: each connection, **Choose actions** for one signed in
     with none chosen yet (Coach), then **Connect an app…**.
   - **Results go to**, the places on, opening its sheet (`ResultsSheet`): tafs' own places (Reply
@@ -1532,6 +1533,25 @@ taf, and **Ask Coach** opens a conversation about the taf.
   <img src="screenshots/android/taf-activity-dark.png" width="160" alt="A taf's Activity, in dark: All, Done, Held, Refused, by day">
   <img src="screenshots/android/record-by-taf-dark.png" width="160" alt="The Record by taf, in dark: a chip per taf, each entry starting with its taf">
 </p>
+
+## A switch's ⓘ sheet
+
+Five switches carry an ⓘ, drawn only when tafs cloud serves its sheet whole (docs/doors.md): an email door's **Answers any
+proven address** and **Sends its replies by itself** (`words.proven_senders.sheet`, `words.replies.sheet`), beside each
+title; **Pair someone** (`words.pair_sheet`), beside its button; **Pause every start** (the knob's `pause_sheet`), beside
+its button and only where Pause applies; and **Halt all** (`GET /v1/halt`'s `sheet`), beside the Halt screen's title, the
+account's halt only.
+
+- The ⓘ is `ic_info` at 44dp, named for a screen reader by the sheet's title (`SheetInfo`). It opens the sheet
+  (`SettingSheetDialog`): the title, then each section's heading and text in tafs cloud's words, scrolled when long, and
+  **Done**.
+- A sheet is whole with a title and at least one section, each an object with a heading and a text, none blank
+  (`SettingSheet.read`). Anything else is none and draws no ⓘ. Each sheet is read apart from the rest of its answer
+  (a raw `JsonElement`), so a broken one never stops the door, the knob or the halt from reading. A language tafs cloud
+  has no sheet words for gets none, never English in its place, and the app adds no words of its own.
+- Beside Halt all's **Resume**, the account's `held_line` says what runs first once it's resumed ("2 messages that came
+  in run first, oldest first"), only when tafs cloud sends one. Halt all's words are kept apart from AppState, at its
+  size limit (`AppModel.haltWords`, read with the account's halt in `refreshHalt`), and cleared with the account.
 
 ## Allow this from now on
 
@@ -2235,6 +2255,44 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
   of `makeAskedCall`, never a `failed` result. `approveCoach` puts the line above on the card and reports nothing to tafs cloud,
   so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
   fingerprint. Only Decline answers an approval card no.
+
+**planque's routine calls go in an approval window, or under the approval key** (planque's `routineRoutes`, refused with
+the device key alone once `PLANQUE_WINDOW_REQUIRED` is on). They are:
+- a Chrome's pairing (open, claim, confirm) and a connection's switch to another Chrome;
+- Sign in again, a handed step's view and Not now, and Watch the run;
+- a door's subscriptions (a Slack door, an approved event);
+- Give a key;
+- the account's erase.
+
+Each goes through `AppModel.routineInWindow`, as the iPhone's `routineInWindow`:
+- Inside a step that holds its own window (connecting, Coach's approval), the call goes in it.
+- A window held at KIFF is used. Else one fingerprint, the approval key's, in the step's words, opens one for that call, and
+  it's closed right after.
+- Where no window can be held (a drive, a KIFF without windows), the approval key signs that one call, behind its own
+  fingerprint.
+- With no approval key on this phone, the call goes as before, and planque decides: with the switch on it refuses, and the
+  app says so.
+- A window that ended before planque read the call gets one more fingerprint, one new window, and the call once more.
+
+A step with a prompt of its own (a Slack door, an approved event, Give a key) passes it in (`ownYes`). Only this call's own
+window, or the approval key, both asked in the step's words, stand in for it. A window another step holds, a step's window,
+or no approval key asks the step's own prompt, as before windows. Which one it is gets decided under one lock with the call,
+so no other call's window can come between the two. The window, or the approval key, goes with that call alone (`PlanqueCall`,
+in the call's coroutine context), never on `PlanqueClient`. A planque call made beside it signs as it would have.
+
+Android's approval key asks for each signature (Keystore, per use), where the iPhone's one Face ID covers the step and its
+window. So the fingerprints per step are:
+- **1** for Slack door, approved event, Give a key, Sign in again, a handed step, Watch the run, open a Chrome pairing, and
+  Delete account. The window's fingerprint is the step's yes, and the step's own prompt is skipped then. Where a window is
+  already held, the step's own prompt is that one. Delete opens its window first, as the person's yes, before anything is
+  erased.
+- **2** for switching a connection to another Chrome, and for re-pairing a Chrome: the step's own signature, which the
+  extension checks, then the call's window.
+- **3** for a Chrome's pairing by QR or by its page: opening it, the pairing's own signature, and the confirm's window. One
+  more where the extension takes its KIFF device by a separate signature.
+
+`PlanqueTest.everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey` scans the app's code for each routine call, and fails
+on one outside `routineInWindow` or a step that holds its own window or signs with the approval key.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's

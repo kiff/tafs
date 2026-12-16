@@ -110,6 +110,9 @@ extension TafsCloud {
     /// Don't send or Ignore: nothing goes, so nothing is signed.
     nonisolated static let discardReplyBody = Data(#"{"action":"discard"}"#.utf8)
 
+    /// Set aside, from Needs you: nothing goes and nothing is signed; the reply stays in the taf's doors.
+    nonisolated static let setAsideReplyBody = Data(#"{"action":"set_aside"}"#.utf8)
+
     /// Answers a held reply or an unanswered writer with `body`; `signature` is the `KIFF-Device-Signature` over
     /// `POST`, the path and those bytes, and only Send carries one.
     func answerReply(_ taf: String, run: String, body: Data, signature: String?) async throws {

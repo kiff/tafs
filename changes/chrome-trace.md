@@ -1,0 +1,1 @@
+- **Chrome:** each request the extension makes to planque, KIFF or tafs cloud carries a fresh W3C trace header, so one request can be followed through our services. Nothing on screen changes, and no other host gets one ([chrome.md](docs/chrome.md#the-trace-on-each-request)).
