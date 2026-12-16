@@ -331,7 +331,14 @@ then shows its plan. Then, each step behind the owner's yes:
    per card id, and its wait for the Card starts again; a note a hold skips is logged (`handover_held`). With one waiting beside it, the
    result isn't answered at first: it waits, and the taf is made once they
    approve, with the next note, chat read or sweep: the sweep tries a waiting hand-over every 5 minutes for
-   its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Still
+   its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Every route that
+   starts a Coach run gives it its note (`coachNotify`: a message, streamed or not, Improve, a did-this-happen check, a
+   turn after a task), so the hand-over comes when the run pauses. The same sweep
+   reads each account's paused Coach runs (`pausedRuns`, `show`) and hands over any result no hand-over has taken once
+   its run has been paused a minute: a note that never came (a route that set none, a note lost) no longer leaves the
+   result waiting for an app to read the chat (`handover_scan`). A hand-over that still meets server errors past its
+   first hour is answered failed at its next try, "Coach's hand-over wasn't finished" in the account's language
+   (`handover_gave_up`), so Coach tells the owner and hands over again, never a wait only an app's read ends. Still
    unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words, in the account's
    language (`{failed: "<taf> isn't set up yet: its Card wasn't approved. Approve it to finish."}`, `setup_card_not_approved`;
    a result naming no tools is a taf with no app, which has no Card: "<taf> isn't set up yet: it wasn't approved.
@@ -1048,7 +1055,9 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   they're given, never signed with it (iPhone and iPad: `AppModel.toolsBodies`; Windows: tafs-windows#163).
 
 When a run Coach handed a taf pauses or ends, kiff/agents tells tafs cloud
-(`POST /v1/runs/ended`). tafs cloud reads the run back from kiff/agents rather than
+(`POST /v1/runs/ended`). Every Coach run started from a person's message carries that note, whichever route the message
+came by (the stream, or a plain send from an app that doesn't stream: `runNotify`), so a result Coach shows, a new taf
+or a new version, is handed over with no app open, never when an app next reads the chat. tafs cloud reads the run back from kiff/agents rather than
 trust the note, and Coach hears it in its run at work, or at its next turn. kiff/agents
 sends a note at least once, so tafs cloud acts on each at most once: before it tells Coach, keeps
 the chat's line or notifies the phones, it claims the run's state as read back (an ended run by its

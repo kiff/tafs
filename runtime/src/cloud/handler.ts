@@ -7699,7 +7699,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
-  const told = notify ?? await tafChatNotify(event, me, taf, deps);
+  const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
   await markTyped(me, taf, run, at.said, deps);
@@ -9764,7 +9764,7 @@ async function checkCall(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   const ai = await aiBound(event, deps);
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
   const sent = await withCoachSkills(me, setup, at, input, event, deps);
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai));
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)));
   return { setup: setup.id, session: run.session, new_session: true, run: run.id };
 }
 
@@ -9830,7 +9830,8 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
     throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
   }
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+  // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
   return { setup: setup.id, session: run.session, new_session: true };
 }
 
@@ -11147,7 +11148,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // Coach's runs are announced when they pause, so a result it shows is
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
-        const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
+        const notify = await runNotify(event, me, taf, deps);
         const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
         // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
@@ -15453,7 +15454,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" });
+    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" }, undefined, coachNotify(tenant, deps));
   return true;
 }
 
@@ -15561,7 +15562,7 @@ class CardNotApproved extends Error {
  * own name. A refusal (4xx) is answered as failed, so Coach hands over again; a
  * server error isn't answered, and the next note or the sweep tries again.
  */
-async function handOver(tenant: string, agent: string, run: string, deps: Deps): Promise<{ took: boolean; pending: boolean }> {
+async function handOver(tenant: string, agent: string, run: string, deps: Deps, giveUp = false): Promise<{ took: boolean; pending: boolean }> {
   const tafs = await deps.tafs.list(tenant);
   const coach = tafs.find((t) => t.job === SETUP_JOB && !t.removing);
   if (!coach || coach.id !== agent || !deps.coach) return { took: false, pending: false };
@@ -15607,7 +15608,15 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
         // A card that asks for this very draft decides, however long it takes; the 15 minutes are for any other.
         if (!draftAsked(r, card.taf?.draft) && await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
-      } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+      } else {
+        console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+        // Server errors past the hand-over's first hour: answered failed, in the account's language, so Coach tells the
+        // owner and can hand over again, never a wait that only an app's read or a week ends.
+        if (giveUp) {
+          console.log(JSON.stringify({ event: "handover_gave_up", run: r.id, card: card.id }));
+          return { failed: wordsIn(await languageKept(tenant, deps)).handover_not_finished };
+        }
+      }
       // Not told: it may still pass. The hold goes, and the sweep tries again.
       await deps.coach!.remove(held).catch(() => undefined);
       pending = true;
@@ -16233,19 +16242,57 @@ export async function sweepHandOvers(deps: Deps): Promise<Array<{ run: string; p
     const key = `${p.tenant}#${p.run}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (p.tries > 0 && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
+    // Past its first hour, the next try is its last: answered failed if the error holds, never left to the backoff.
+    const since = p.since ?? p.tried;
+    const giveUp = now.getTime() - Date.parse(since) >= HANDOVER_FIRST_HOUR_MS;
+    if (p.tries > 0 && !giveUp && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
       await keepHandOver(p, deps);
       continue;
     }
-    const { pending } = await handOver(p.tenant, p.agent, p.run, deps).catch((err) => {
+    const { pending } = await handOver(p.tenant, p.agent, p.run, deps, giveUp).catch((err) => {
       console.error(`handover sweep ${p.run}: ${errorKind(err)}`);
       return { took: false, pending: true };
     });
-    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since: p.since ?? p.tried }, deps);
+    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since }, deps);
     console.log(JSON.stringify({ event: "handover_sweep", run: p.run, tries: p.tries + 1, pending }));
     out.push({ run: p.run, pending });
   }
+  // Every Coach run paused on a result no hand-over has taken: its note never came (a route that set none, a note
+  // lost), and no app has read the chat. Handed over here, so nothing waits on an app (the test account: 12 of 12 waits
+  // ended only at an app's read). One read of each account's paused runs; a run just paused is left to its note.
+  for (const tenant of await deps.tafs.tenants().catch(() => [] as string[])) {
+    const coach = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).find((t) => t.job === SETUP_JOB && !t.removing);
+    if (!coach) continue;
+    const paused = await deps.agents.pausedRuns(tenant, "show").catch((err) => {
+      console.warn(`handover scan ${tenant}: ${errorKind(err)}`);
+      return [] as Run[];
+    });
+    for (const r of paused) {
+      const key = `${tenant}#${r.id}`;
+      if (r.agent !== coach.id || seen.has(key) || !openResult(r)) continue;
+      const pausedAt = Date.parse(r.updated);
+      if (Number.isFinite(pausedAt) && now.getTime() - pausedAt < HANDOVER_NOTE_GRACE_MS) continue;
+      seen.add(key);
+      const { took, pending } = await handOver(tenant, coach.id, r.id, deps).catch((err) => {
+        console.error(`handover scan ${r.id}: ${errorKind(err)}`);
+        return { took: false, pending: true };
+      });
+      if (!took && !pending) continue;
+      const since = Number.isFinite(pausedAt) ? r.updated : now.toISOString();
+      if (pending) await keepHandOver({ tenant, agent: coach.id, run: r.id, tries: 1, tried: now.toISOString(), since }, deps);
+      console.log(JSON.stringify({ event: "handover_scan", run: r.id, pending }));
+      out.push({ run: r.id, pending });
+    }
+  }
   return out;
+}
+
+/** How long a paused Coach run is left to its own note before the sweep hands its result over (sweepHandOvers). */
+const HANDOVER_NOTE_GRACE_MS = 60_000;
+
+/** Whether a run waits on a result card no one has answered. */
+function openResult(r: Pick<Run, "requirements">): boolean {
+  return (r.requirements ?? []).some((q) => q.kind === "card" && !q.answered && (q.input as { type?: unknown } | undefined)?.type === "result");
 }
 
 /**
@@ -18004,6 +18051,25 @@ interface TafChatRef { person: string; taf: string }
 const tafChatRef = (tenant: string, ref: string) => `${tenant}#taf-chat-ref#${ref}`;
 /** How long a chat run's ref is kept: past any run's end, so a late note still finds it. */
 const TAF_CHAT_REF_MS = 2 * 24 * 3600_000;
+
+/**
+ * The note a person's chat run starts with, whichever route its message came by (the stream, or a plain send from an app
+ * that doesn't stream). Coach's runs are announced when they pause, so a result it shows is handed over by tafs cloud
+ * with no app open (handOver): a send without it waited until an app next read the chat (a new version made eleven
+ * minutes late, 16 Dec). Any other taf's chat run says when it answers, for the person's watch (tafChatNotify).
+ */
+async function runNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Notify | undefined> {
+  if (taf.job === SETUP_JOB) return coachNotify(me.tenantID, deps);
+  return tafChatNotify(event, me, taf, deps);
+}
+
+/**
+ * The note every Coach run is started with, whichever route starts it: kiff/agents tells tafs cloud when it pauses or
+ * ends, so a result is handed over then (handOver), with no app open. None without tafs cloud's own address.
+ */
+function coachNotify(tenant: string, deps: Deps): Notify | undefined {
+  return deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(tenant) } : undefined;
+}
 
 /**
  * Where a person's chat run with a taf (never Coach's: its runs have their own notes) says it answered, paused or ended,
