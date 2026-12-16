@@ -225,6 +225,25 @@ describe("the phone door's claim relay: a tenant touches only its own numbers (c
     expect(await w.doors.get(doorKeys.route(`phone:${NUMBER}`))).toBeUndefined();
   });
 
+  // A number's greeting names the business: released, it's cleared, so the number never says it for anyone else.
+  it("clears a released number's own greeting, and a number with none is left as it is", async () => {
+    const w = world();
+    const cleared: string[] = [];
+    Object.assign(w.cfg, { unGreet: async (number: string) => { cleared.push(number); } });
+    await offered(w);
+    await w.call("phone_number_claim", w.claim());
+    await changeDoors(w.doors, "t_desk", "taf-desk", (doors) => doors.map((d) => ({ ...d, greeting: { opening: "Hola, Acme.", language: "es-US" } })));
+    expect((await w.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
+    expect(cleared).toEqual([NUMBER]);
+    const bare = world();
+    const none: string[] = [];
+    Object.assign(bare.cfg, { unGreet: async (number: string) => { none.push(number); } });
+    await offered(bare);
+    await bare.call("phone_number_claim", bare.claim());
+    expect((await bare.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
+    expect(none).toEqual([]);
+  });
+
   it("claims nothing for an agent that's no taf of the permit's account", async () => {
     const w = world();
     await offered(w);
