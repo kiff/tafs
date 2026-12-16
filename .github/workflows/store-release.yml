@@ -11,7 +11,7 @@ on:
       mode:
         description: "prepare (make the version, manual release, attach the build, What's New from ios/store/whats-new/<version>/), listing (each locale's name, subtitle, description, keywords and promotional text from ios/store/listing/<locale>/, never submitted), version-listing (the same, without name and subtitle and without any locale the app isn't named in yet, for when the app info is locked by another version's review), submit (manual release read back, then submitted for review), release (an approved version held for manual release goes live) or screenshots (each named locale's screenshots replaced from ios/store/screenshots/<version>/<locale>/<iphone|ipad|mac>/, sizes checked first, read back COMPLETE)"
         type: choice
-        options: [prepare, listing, version-listing, submit, release, screenshots]
+        options: [prepare, listing, version-listing, submit, release, screenshots, withdraw]
         required: true
       platform:
         description: "IOS (iPhone and iPad) or MAC_OS"
@@ -36,6 +36,10 @@ on:
         required: false
       devices:
         description: "screenshots only: the device folders to replace, comma-separated (iphone,ipad for IOS, mac for MAC_OS); empty replaces every one of the platform's that's there"
+        type: string
+        required: false
+      rename_to:
+        description: "withdraw only: the version the one in review becomes (1.3.4), so a newer build goes in its place. Withdrawing can't be undone: the version goes to the back of App Review's queue."
         type: string
         required: false
       products:
@@ -73,13 +77,16 @@ jobs:
           PRODUCTS: ${{ inputs.products }}
           LOCALES: ${{ inputs.locales }}
           DEVICES: ${{ inputs.devices }}
+          RENAME_TO: ${{ inputs.rename_to }}
         run: |
           [[ -z "$LOCALES" || "$LOCALES" =~ ^[a-z]{2,3}(-[A-Za-z]{2,4})?(,[a-z]{2,3}(-[A-Za-z]{2,4})?)*$ ]] || { echo "::error::locales are App Store Connect codes, comma-separated"; exit 1; }
           [[ -z "$PRODUCTS" || "$PRODUCTS" =~ ^[a-z0-9][a-z0-9.]{0,99}(,[a-z0-9][a-z0-9.]{0,99})*$ ]] || { echo "::error::products are product ids, comma-separated"; exit 1; }
-          [[ "$MODE" == release || "$MODE" == submit || "$MODE" == prepare || "$MODE" == listing || "$MODE" == version-listing || "$MODE" == screenshots ]] || { echo "::error::mode is prepare, listing, version-listing, submit, release or screenshots"; exit 1; }
+          [[ "$MODE" == release || "$MODE" == submit || "$MODE" == prepare || "$MODE" == listing || "$MODE" == version-listing || "$MODE" == screenshots || "$MODE" == withdraw ]] || { echo "::error::mode is prepare, listing, version-listing, submit, release or screenshots"; exit 1; }
           if [[ "$MODE" == screenshots ]]; then [[ -n "$LOCALES" ]] || { echo "::error::screenshots needs the locales"; exit 1; }; fi
           [[ -z "$DEVICES" || "$DEVICES" =~ ^[a-z]{3,6}(,[a-z]{3,6})*$ ]] || { echo "::error::devices are iphone, ipad or mac, comma-separated"; exit 1; }
           if [[ "$MODE" == prepare ]]; then [[ "$BUILD" =~ ^[0-9]{1,9}$ ]] || { echo "::error::prepare needs the build number"; exit 1; }; fi
+          if [[ "$MODE" == withdraw ]]; then [[ "$RENAME_TO" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::withdraw needs rename_to, the version it becomes (1.3.4)"; exit 1; }; fi
+          [[ -z "$RENAME_TO" || "$MODE" == withdraw ]] || { echo "::error::rename_to is for withdraw only"; exit 1; }
           [[ "$PLATFORM" == IOS || "$PLATFORM" == MAC_OS ]] || { echo "::error::platform is IOS or MAC_OS"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::the version reads like 1.0.1"; exit 1; }
           [[ "$CONFIRM" == "$VERSION" ]] || { echo "::error::the confirmation doesn't match the version: nothing was done"; exit 1; }
@@ -128,11 +135,12 @@ jobs:
           PRODUCTS: ${{ inputs.products }}
           LOCALES: ${{ inputs.locales }}
           DEVICES: ${{ inputs.devices }}
+          RENAME_TO: ${{ inputs.rename_to }}
         run: |
           set -o pipefail
           folder="ios/store/whats-new/$VERSION"
           [[ "$MODE" == screenshots ]] && folder="ios/store/screenshots/$VERSION"
-          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "$folder" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" "$DEVICES" | tee "$RUNNER_TEMP/release.txt"
+          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "$folder" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" "$DEVICES" "$RENAME_TO" | tee "$RUNNER_TEMP/release.txt"
           { echo '```'; cat "$RUNNER_TEMP/release.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key
