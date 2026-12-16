@@ -153,9 +153,15 @@ used, and every run gets slower. Two things keep them small:
 ## Request logs
 
 tafs cloud logs one line per request (`logRequest` in `handler.ts`): `{event: "request", method,
-route, status, ms}`, with every id in the route masked as `:id`. It never logs a body, a token, a
+route, status, ms, trace, span, parent?}`, with every id in the route masked as `:id`. It never logs a body, a token, a
 query or an id. A check such as "did the phone register for alerts" is read from these lines in the
 function's CloudWatch logs.
+
+`trace`, `span` and `parent` follow work's `design/what-may-be-logged.md` §3 (`trace.ts`). A request's W3C
+`traceparent` is taken only in its shape; any other value makes a new trace, and the raw header is logged nowhere. Each
+request is one span. Every request to kiff/agents carries `traceparent` with this span as the parent, signed with the
+rest of its headers. `tracestate` and `baggage` are never read or sent, and the trace is a label: nothing is authorized,
+deduplicated or looked up by it.
 
 The scheduled tick (every 5 minutes) logs one line per sweep (`tick.ts`): `{event: "sweep", name,
 accounts, ms}`, and `failed: true` when the sweep threw, which ends that tick. `name` is the

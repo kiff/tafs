@@ -1,3 +1,4 @@
+import { currentTrace, headerOf, withTrace } from "./trace.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
@@ -844,6 +845,11 @@ function conditionalPage(event: HTTPEvent, value: unknown): PageResponse {
 }
 
 export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  // Each request is one span of its caller's trace, or of a new one (trace.ts): its line and its calls to kiff/agents carry it.
+  return withTrace(headerOf(event.headers, "traceparent"), () => handleTraced(event, deps));
+}
+
+async function handleTraced(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const began = Date.now();
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
@@ -902,7 +908,9 @@ const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive a
  */
 export function logRequest(event: HTTPEvent, status: number, ms: number, code?: string): void {
   const route = event.rawPath.split("/").map((p) => (p === "" || ROUTE_WORDS.has(p) ? p : ":x")).join("/");
-  const line: Record<string, unknown> = { event: "request", method: event.requestContext.http.method.toUpperCase(), route, status, ms };
+  const t = currentTrace();
+  const line: Record<string, unknown> = { event: "request", method: event.requestContext.http.method.toUpperCase(), route, status, ms,
+    ...(t ? { trace: t.trace, span: t.span, ...(t.parent ? { parent: t.parent } : {}) } : {}) };
   if (code && status >= 500) line.code = code;
   console.log(JSON.stringify(line));
 }
@@ -11075,7 +11083,7 @@ export class StreamTiming {
  * the conversation.
  */
 export async function handleStream(event: HTTPEvent, given: Deps): Promise<StreamResult> {
-  return secured(await streamAnswer(event, given));
+  return withTrace(headerOf(event.headers, "traceparent"), async () => secured(await streamAnswer(event, given)));
 }
 
 async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult> {

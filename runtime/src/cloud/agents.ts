@@ -1,3 +1,4 @@
+import { outgoingTraceparent } from "./trace.js";
 import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 import { SignatureV4 } from "@smithy/signature-v4";
 import type { Check } from "./triggers.js";
@@ -1272,6 +1273,9 @@ export class Agents {
     }
     const payload = body === undefined ? undefined : JSON.stringify(body);
     const headers: Record<string, string> = { ...extra, host: this.base.host, accept, "kiff-tenant": tenant };
+    // The request's trace, with this span as the parent (trace.ts): signed with the rest, so it can't be swapped on the way.
+    const traceparent = outgoingTraceparent();
+    if (traceparent) headers.traceparent = traceparent;
     if (payload !== undefined) headers["content-type"] = "application/json";
     const signed = await this.signer.sign(
       {
