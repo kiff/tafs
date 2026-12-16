@@ -1,0 +1,1 @@
+- tafs cloud: when a money taf's drafted Cards carry fields the money check doesn't read, the line it logs names at most 10 of them, each cut to 40 characters. Nothing a person sees changes.

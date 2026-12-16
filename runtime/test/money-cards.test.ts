@@ -513,6 +513,18 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
+  it("the names it logs are a short list, whatever the draft holds: at most 10, each cut to 40 characters", () => {
+    // The draft's keys are the model's, so 50 long ones still make one short line.
+    const keys = Array.from({ length: 50 }, (_, i) => `field_${String(i).padStart(2, "0")}_${"x".repeat(100)}`);
+    const wide = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...Object.fromEntries(keys.map((k) => [k, 1])) })) }));
+    const names = unreadGrantFields(wide);
+    expect(names).toHaveLength(10);
+    expect(names.every((n) => n.length <= 40)).toBe(true);
+    expect(names[0]).toBe(keys[0].slice(0, 40));
+    // Still refused, every one of the 50.
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...wide], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+  });
+
   it("a revision's Card, shown beside the one it revises, passes on its own terms", () => {
     const [first, second] = built();
     const revision = { ...shown(first!), revises: first!.id, unchanged: true, current: shown({ ...first!, aggregates: [{ quantity: "sum(amount)", limit: 1, window: "calendar_day" }] }) };
