@@ -82,6 +82,10 @@
       "hand": "app",
       "scope": "account"
     },
+    "taf_resume": {
+      "hand": "app",
+      "scope": "account"
+    },
     "taf_labels": {
       "hand": "app",
       "scope": "account"

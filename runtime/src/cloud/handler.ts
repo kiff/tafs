@@ -14737,10 +14737,13 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       throw agentsFailure(err);
     }
   }
-  if (name === "taf_pause") {
-    const on = args.action === "resume";
-    if (!on && args.action !== "pause") throw new ToolRefusal("action is pause or resume");
-    if (may && !may.oversee && !may.manage) throw new ToolRefusal(`pausing ${taf.name} is for the people who oversee or manage it`);
+  if (name === "taf_pause" || name === "taf_resume") {
+    // A pause only; resuming is taf_resume, its own tool and its own approval, since a resume restarts what runs.
+    const on = name === "taf_resume";
+    if (!on && args.action !== undefined && args.action !== "pause") {
+      throw new ToolRefusal(args.action === "resume" ? "resuming is taf_resume, asked on its own" : "taf_pause only pauses");
+    }
+    if (may && !may.oversee && !may.manage) throw new ToolRefusal(`${on ? "resuming" : "pausing"} ${taf.name} is for the people who oversee or manage it`);
     if (taf.unscheduled && !taf.appEvents?.length) throw new ToolRefusal(`${taf.name} works from its chat: it has no schedule to ${on ? "resume" : "pause"}`);
     let s: Schedule | undefined;
     try { s = await pauseAll(call.tenant, taf, on, deps); } catch (err) {
@@ -14748,7 +14751,14 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       throw err;
     }
     // Next as tafs_state gives it: in the schedule's own zone, with that moment's offset.
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: zoned(s.next, s.time_zone || "UTC") } : {}) };
+    const next = s?.next ? { next: zoned(s.next, s.time_zone || "UTC") } : {};
+    if (!on) return { taf: taf.name, schedule: "paused", ...next };
+    // A resume never lifts a halt: only the person does, in tafs, signed in KIFF. Say so, with the mail it holds.
+    const halted = await deps.agents.halted(call.tenant, taf.id).then((h) => h.halted).catch(() => undefined);
+    if (!halted) return { taf: taf.name, schedule: "on", ...next };
+    const held_count = deps.doors ? await heldCount(deps.doors.store, call.tenant, [taf.id], deps.now?.() ?? new Date()) : 0;
+    return { taf: taf.name, schedule: "on", ...next, halted: true, held_count,
+      note: `${taf.name} is still halted, so it doesn't start: only the person lifts a halt, in tafs` };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);

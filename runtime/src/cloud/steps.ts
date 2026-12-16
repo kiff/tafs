@@ -131,6 +131,7 @@ export class Steps {
       case "taf_task": return w.doing_task;
       case "run_stop": return w.doing_stop;
       case "taf_pause": return w.doing_pause;
+      case "taf_resume": return w.doing_resume;
       case "version_try": return w.doing_trying;
       case "version_install": return w.doing_install;
       default: {

@@ -91,10 +91,18 @@ export const TOOLS: ToolDef[] = [
     description: "Stops a run of a taf. Its held calls are withdrawn in KIFF, and nothing more is sent. KIFF holds each stop for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
-    name: "taf_pause", line: "Pause or resume a taf's schedule",
-    properties: { taf: TAF, action: { type: "string", enum: ["pause", "resume"] } },
-    required: ["taf", "action"],
-    description: "Pauses a taf's schedule, or resumes it. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+    name: "taf_pause", line: "Pause a taf's schedule",
+    properties: { taf: TAF, action: { type: "string", enum: ["pause"] } },
+    required: ["taf"],
+    description: "Pauses a taf's schedule: it stops starting on its own. Resuming is taf_resume, asked on its own. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+  },
+  {
+    // Not a reduction: a resume restarts what runs, so it is never among Coach's own tools that KIFF adds with no new
+    // signature (KIFF's list), and the owner approves each one.
+    name: "taf_resume", line: "Resume a taf's schedule",
+    properties: { taf: TAF },
+    required: ["taf"],
+    description: "Resumes a taf's paused schedule: it starts on its own again. It never lifts a halt: a halted taf stays halted, and only the person lifts a halt, in tafs. Read tafs_state first, and tell the person, before you ask, whether the taf is halted and how much mail is held. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
     name: "taf_door_api", line: "Draft a door from another application",
@@ -312,6 +320,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   // Stopping and pausing act on a taf: each waits for the person's yes (Coach helps, the taf executes).
   { id: "coach-run-stop", actions: ["run_stop"], limit: 0, asks: true },
   { id: "coach-taf-pause", actions: ["taf_pause"], limit: 0, asks: true },
+  // A Card of its own, as every Card added later: resuming restarts what runs, so each waits for the person's yes.
+  { id: "coach-taf-resume", actions: ["taf_resume"], limit: 0, asks: true },
   { id: "coach-version-install", actions: ["version_install"], limit: 0, asks: true },
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
@@ -351,7 +361,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 /** Coach's tools in the four groups the tools step shows, in TOOLS' order within each. */
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
-  { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
+  { id: "run", tools: ["taf_task", "run_stop", "taf_pause", "taf_resume"] },
   { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];

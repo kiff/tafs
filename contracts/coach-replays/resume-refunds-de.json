@@ -1,5 +1,5 @@
 {
-  "about": "Cases batch 32, a real ask in German: the owner paused Refunds for a week and now wants it back on. Coach pauses it when asked, then resumes it, each held for the owner, and reads the taf after to say when it runs next. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "Cases batch 32, a real ask in German: the owner paused Refunds for a week and now wants it back on. Coach pauses it when asked, then resumes it with taf_resume, its own tool, each held for the owner, and reads the taf after to say when it runs next. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "lang": "de",
   "state": {
@@ -29,10 +29,9 @@
       "text": "Warte auf deine Freigabe.",
       "calls": [
         {
-          "tool": "taf_pause",
+          "tool": "taf_resume",
           "input": {
-            "taf": "Refunds",
-            "action": "resume"
+            "taf": "Refunds"
           },
           "result": {
             "taf": "Refunds",

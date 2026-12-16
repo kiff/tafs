@@ -40,7 +40,7 @@ Each tool is on one hand, at one scope (`TOOL_REACH`, and the vector's `tools`):
 | read | `tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`, `web_read` (web) | every mode |
 | drive | `app_look`, `app_act` | every mode (each request is a signed card) |
 | job | `taf_task`, `run_stop`, `taf_results`, `taf_dial`, `version_try`, `version_install`, `taf_door_api` (connections) | Go, on its own tafs; Admin |
-| account | `taf_pause`, `taf_labels`, `mission_create`, `mission`, `business_context` | Admin |
+| account | `taf_pause`, `taf_resume`, `taf_labels`, `mission_create`, `mission`, `business_context` | Admin |
 
 A tool on a hand the grant didn't give is refused in every mode. A tool placed nowhere is refused under any grant, so a
 new tool must be placed before Coach can call it in a granted chat (the test checks every tool is placed).

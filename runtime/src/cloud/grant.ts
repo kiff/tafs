@@ -69,6 +69,7 @@ export const TOOL_REACH: Record<string, { hand: GrantHand; scope: Scope }> = {
   version_install: { hand: "app", scope: "job" },
   taf_door_api: { hand: "connections", scope: "job" },
   taf_pause: { hand: "app", scope: "account" },
+  taf_resume: { hand: "app", scope: "account" },
   taf_labels: { hand: "app", scope: "account" },
   mission_create: { hand: "app", scope: "account" },
   mission: { hand: "app", scope: "account" },
