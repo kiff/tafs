@@ -248,8 +248,15 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("Request {reuse: that grant's id, name, taf_name, tools: []}, nothing more");
     // Never taught: setup_reads beside reuse, which the tool refuses.
     const refused = shapes.refused.find((r) => "reuse" in r.request && "setup_reads" in r.request)!;
-    expect(refused.says).toContain("a key or reuse");
+    expect(refused.says).toBe("setup_reads goes with a first request that connects first (request {server} or {entry}, no tools): with tools at once, a key or reuse, put them on the tools (tools: [{…, setup_reads: true}])");
     expect(body).not.toMatch(/reuse[^.]*setup_reads: the reads/);
+    // Every request {…} shape the skill gives (an api key's request aside) is one the tool accepts, key for key.
+    const keysOf = (r: Record<string, unknown>) => Object.keys(r).sort().join(",");
+    const accepted = new Set(shapes.accepted.map((a) => keysOf(a.request)));
+    const taught = [...body.matchAll(/[Rr]equest \{([^{}]*(?:\[\])?[^{}]*)\}/g)].map((m) =>
+      m[1].split(",").map((k) => k.trim().split(":")[0].trim()).filter(Boolean).sort().join(","));
+    expect(taught.length).toBeGreaterThanOrEqual(3);
+    for (const shape of taught) expect(accepted, shape).toContain(shape);
   });
 
   it("sends a tools request again at once with what planque said it lacks, before any notice", () => {
