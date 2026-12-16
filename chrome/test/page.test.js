@@ -1486,6 +1486,98 @@ test("an act on a ref needs its own aim in the page: none, or an aim at another 
   assert.equal(await page.evaluate(() => window.__saved), 1, "clicked once, through its aim");
 });
 
+test("the person's pointer moving past 16 px while the taf aims at an act is told as a move, once an aim; a smaller move, or one with no aim, is not", { skip: !playwright }, async () => {
+  const page = await openWithSigns();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+    document.getElementById("save").addEventListener("click", (e) => e.preventDefault());
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const save = read.controls.find((c) => c.label === "Save");
+  const told = () => page.evaluate(() => globalThis.__owner.length);
+  // No aim: a hand resting on the mouse, or moving it about, never stops a run.
+  await page.mouse.move(10, 10);
+  await page.mouse.move(300, 300, { steps: 5 });
+  assert.equal(await told(), 0, "no aim, no pause");
+  // Aimed: a small move (a hand settling) isn't input; past 16 px from where it was when the aim began, it is, once.
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+  await page.mouse.move(310, 305);
+  await page.mouse.move(300, 312);
+  assert.equal(await told(), 0, "within 16 px");
+  await page.mouse.move(330, 300, { steps: 3 });
+  assert.equal(await told(), 1, "past 16 px");
+  const [m] = await page.evaluate(() => globalThis.__owner);
+  assert.deepEqual(m, { type: "owner_input", move: true }, "a move: no time, nothing about any field, never a held submit");
+  await page.mouse.move(100, 100, { steps: 3 });
+  await page.mouse.move(500, 500, { steps: 3 });
+  assert.equal(await told(), 1, "once an aim");
+  // The aim spent by its act: moving afterwards is a resting hand again.
+  await page.evaluate(() => (globalThis.__owner = []));
+  await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]);
+  await page.mouse.move(332, 302);
+  await page.evaluate(([r, id]) => TafsPage.act({ kind: "click", ref: r }, id), [save.ref, read.read_id]);
+  await page.mouse.move(600, 600, { steps: 5 });
+  assert.equal(await told(), 0, "after the act, no pause");
+  // Each aim starts afresh: where the pointer was in the last aim says nothing about this one. (The act spent the read: a
+  // new one, as the runner reads before its next step.)
+  const after = await page.evaluate(() => TafsPage.read());
+  const saveAgain = after.controls.find((c) => c.label === "Save");
+  const aimAgain = () => page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [saveAgain.ref, after.read_id]);
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.mouse.move(604, 603);
+  await page.mouse.move(600, 608);
+  assert.equal(await told(), 0, "a small move in a new aim");
+  // A synthetic move, the page's own or a taf's, is never the person's, however far, and never where theirs is measured from.
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.evaluate(() => {
+    for (const x of [400, 0, 2]) document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: x, clientY: x }));
+  });
+  assert.equal(await told(), 0, "an untrusted move");
+  await page.mouse.move(603, 604);
+  await page.mouse.move(606, 600);
+  assert.equal(await told(), 0, "a small move after a synthetic one far off");
+  await page.close();
+});
+
+// A move during an aim only pauses. Under the run's held fence, a submit right after it is left to the fence, as one with no
+// input of the person's is: a hand on the mouse as the taf's act fires never makes that act's send theirs. Their press is.
+test("under a held fence, a submit right after the person's pointer moves during an aim is left to the fence; one right after their press is held for them", { skip: !playwright }, async () => {
+  for (const [what, touch, heldForThem] of [
+    ["a move", (page) => page.mouse.move(330, 300, { steps: 3 }), false],
+    ["a press", (page) => page.mouse.down().then(() => page.mouse.up()), true],
+  ]) {
+    const page = await openWithSigns();
+    await page.evaluate(() => {
+      globalThis.__owner = [];
+      globalThis.__submits = 0;
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      document.querySelector("form").addEventListener("submit", (e) => (e.preventDefault(), globalThis.__submits++));
+      // Off the button, so the press lands on the page and not on Save.
+      document.body.style.minHeight = "2000px";
+      TafsPage.setHeld(true);
+    });
+    const read = await page.evaluate(() => TafsPage.read());
+    const save = read.controls.find((c) => c.label === "Save");
+    await page.mouse.move(300, 300);
+    assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+    await page.mouse.move(301, 301);
+    await touch(page);
+    // The taf's act sends the form (Chrome marks every submit trusted, whoever started it).
+    await page.evaluate(() => document.querySelector("form").requestSubmit());
+    const owner = await page.evaluate(() => globalThis.__owner);
+    const submits = await page.evaluate(() => globalThis.__submits);
+    if (heldForThem) {
+      assert.ok(owner.some((m) => m.held === true), what + ": page.js holds the submit for the person until the fence lifts");
+      assert.equal(submits, 0, what + ": no page listener told yet");
+    } else {
+      assert.deepEqual(owner, [{ type: "owner_input", move: true }], what + ": told as a move, and nothing held for the person");
+      assert.equal(submits, 1, what + ": the submit goes on to the page and the fence, as the act's");
+    }
+    await page.close();
+  }
+});
+
 test("before an act the pointer goes to the element's middle with its words, outlined; the act lands there, through the pointer", { skip: !playwright }, async () => {
   const page = await openWithSigns();
   await page.evaluate(() => { window.__saved = 0; document.getElementById("save").addEventListener("click", (e) => { e.preventDefault(); window.__saved++; }); });

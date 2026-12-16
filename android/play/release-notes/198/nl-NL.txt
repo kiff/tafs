@@ -1,0 +1,4 @@
+Nieuw:
+• De Activiteit van een taf toont het verloop in secties en laadt meer terwijl je scrolt.
+• Op een kaart die Coach opnieuw in een chat stuurt, kun je antwoorden.
+• Zodra je je tafs hervat, staat er geen meer als stilgezet.

@@ -25,6 +25,14 @@ describe("a phone door's greeting", () => {
     }
   });
 
+  // A Words read: "your number" alone reads as the caller's message number in es and it, and "schreibt sie ab" as copying.
+  it("says the number Amazon keeps is the caller's phone number, and that the message is transcribed", () => {
+    expect(PHONE_GREETING_LINE.es).toContain("su número de teléfono");
+    expect(PHONE_GREETING_LINE.it).toContain("il suo numero di telefono");
+    expect(PHONE_GREETING_LINE.de).toContain("transkribiert sie");
+    expect(PHONE_GREETING_LINE.de).not.toContain("schreibt sie ab");
+  });
+
   it("refuses a business name with braces, or none", () => {
     expect(() => greetingText("Hola.", "es-US", "")).toThrow(/business/);
     expect(() => greetingText("Hola.", "es-US", "{business}")).toThrow(/business/);
