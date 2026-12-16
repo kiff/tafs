@@ -466,6 +466,9 @@ data class Taf(
   val heldReplies: Int = 0,
   /** The newest held reply's line, in tafs cloud's words ("Refunds wrote a reply to Ben. It waits for you to send it."). */
   val heldReplyLine: String? = null,
+  /** That reply's run, and tafs cloud's words for setting it aside: both, or Needs you's row has no Set aside. */
+  val heldReplyRun: String? = null,
+  val heldReplySetAside: String? = null,
 ) {
   val initial: String get() = name.take(1).uppercase()
 

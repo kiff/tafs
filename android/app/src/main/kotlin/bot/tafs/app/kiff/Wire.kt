@@ -404,6 +404,9 @@ data class HomeDoorLight(
   /** Replies at this door waiting for the owner to send them, and the newest one's line, as its notification said it. */
   val replies: Int = 0,
   @SerialName("reply_line") val replyLine: String? = null,
+  /** The newest held reply's run, and Set aside's words, when tafs cloud offers it: Needs you's row sets that reply aside. */
+  @SerialName("reply_run") val replyRun: String? = null,
+  @SerialName("reply_set_aside") val replySetAside: String? = null,
 )
 
 /** A mission, as its label carries it on Home: what the filtered list's mission row shows, and the id its log is read by. */

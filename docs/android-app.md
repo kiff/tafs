@@ -1218,6 +1218,11 @@ line: the phone counts nothing.
 
 ## When something doesn't go through
 
+**A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
+line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
+`{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
+The reply stays in the doors list to send or answer later (docs/doors.md).
+
 One KIFF refusal is shown in KIFF's own words: a new sign-in from where KIFF isn't offered (403, `code:
 region_unsupported`, `ErrorWords.KIFF_WORDED`). Its `message` says so in the app's language (the request's
 `Accept-Language`); the welcome's Continue and the sign-in sheet show it as sent, never "not allowed" or "didn't
@@ -1727,6 +1732,18 @@ An approval made on **Needs you** opens the chat that asked, at the request
   `AppState`, which is at its size limit.
 - **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
   and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, as lines
+
+When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
+Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
+KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
+know keeps its line with no label, never a guessed one. The lines are read all or nothing (`DraftLines`): a line in a group
+this build doesn't know, with no words, or not an object, and the draft is drawn from its Cards as before. With lines, Coach's
+approval draws no row per tool under them (`ToolKindsSection` is left out), and a folded approval and Setup's shape read the
+lines' words (`AgentDraft.readLines`). The approval signs the draft's version as before; the lines are part of it, so the
+app adds nothing to what's signed.
 
 ## What this taf may do, by kind
 

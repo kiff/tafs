@@ -210,6 +210,11 @@ object KiffMapping {
       knocks = h.doors.orEmpty().sumOf { it.knocks.coerceAtLeast(0) },
       heldReplies = h.doors.orEmpty().sumOf { it.replies.coerceAtLeast(0) },
       heldReplyLine = h.doors.orEmpty().firstNotNullOfOrNull { d -> d.replyLine?.takeIf { d.replies > 0 && it.isNotBlank() }?.let(::visible) },
+      // The same door's reply, set aside from Needs you: its run and tafs cloud's words, both or neither.
+      heldReplyRun = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replyRun,
+      heldReplySetAside = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replySetAside?.let(::visible),
       kiffCardIds = h.card.ids,
       // Each Card on its own (kiff/tafs#211), as tafs cloud read it from KIFF.
       kiffCards = h.card.cards?.map { c ->

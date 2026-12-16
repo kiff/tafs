@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -115,5 +116,38 @@ class HeldReplyCardTest {
     compose.onAllNodesWithTag("knocked-${taf.id}").assertCountEquals(0)
     compose.onNodeWithTag("replying-${taf.id}").performClick()
     assertEquals(listOf(taf.id), opened)
+    // No run or no words from tafs cloud: no Set aside on the row.
+    compose.onAllNodesWithTag("set-aside-reply-${taf.id}").assertCountEquals(0)
+  }
+
+  // A held reply's row sets it aside in tafs cloud's words, for that reply's run: nothing is sent, and the row doesn't open the taf.
+  @Test fun aHeldRepliesRowSetsItAsideInTafsCloudsWords() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val taf = KiffMapping.taf(
+      KiffClient.json.decodeFromString<Home>(
+        """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true},
+          "doors":[{"app":"email","replies":1,"reply_line":"Refunds wrote a reply to Ben. It waits for you to send it.","reply_run":"run_7","reply_set_aside":"Set aside"}]}]}""",
+      ).tafs.single(),
+      "You",
+    )
+    assertEquals("run_7", taf.heldReplyRun)
+    val setAside = mutableListOf<String>()
+    val opened = mutableListOf<String>()
+    compose.setContent {
+      TafsTheme { NeedsYouView(AppState(mode = Mode.kiff, tafs = listOf(taf)), onAnswer = { _, _ -> }, onOpenKnocks = { opened += it }, onSetAsideReply = { setAside += it }) }
+    }
+    compose.onNodeWithTag("set-aside-reply-${taf.id}").assertTextEquals("Set aside").performClick()
+    assertEquals(listOf(taf.id), setAside)
+    assertEquals(emptyList<String>(), opened)
+    // Words without a run, or a run without words: neither is drawn.
+    val noRun = KiffMapping.taf(
+      KiffClient.json.decodeFromString<Home>(
+        """{"tafs":[{"id":"taf_2","name":"Bills","kiff_agent":"bills-1","color":1,"state":"idle","card":{"ids":["c2"],"active":true},
+          "doors":[{"app":"email","replies":1,"reply_line":"Bills wrote a reply.","reply_set_aside":"Set aside"}]}]}""",
+      ).tafs.single(),
+      "You",
+    )
+    assertEquals(null, noRun.heldReplyRun)
+    assertEquals(null, noRun.heldReplySetAside)
   }
 }

@@ -598,7 +598,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+      if (open) DraftCardsView(draft) else if (signed) draft.readLines.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
     }
     return
   }
@@ -665,7 +665,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             val picked = picking.picked(kindKey)
             DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
-            ToolKindsSection(
+            // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+            if (reaskCard.lines == null) ToolKindsSection(
               // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
               bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
               picks = picking.picks[kindKey].orEmpty(),
@@ -686,7 +687,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
-                  ToolKindsSection(
+                  // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+                  if (draft.lines == null) ToolKindsSection(
                     // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
                     bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
                     picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
@@ -701,7 +703,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             }
             c.signs?.words?.isNotBlank() == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
-              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
+              draft?.readLines?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
           }
         } else if (c.draft == null && c.signs?.card != true && done == null) {

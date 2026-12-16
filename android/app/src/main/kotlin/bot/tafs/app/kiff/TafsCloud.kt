@@ -1147,6 +1147,12 @@ class TafsCloud(
     })
   }
 
+  /**
+   * Sets a held reply aside: nothing is sent, the reply is kept, and it leaves Needs you and the door's light. It stays in the doors
+   * list to send or answer later (docs/doors.md). No signature: nothing leaves.
+   */
+  suspend fun setAsideHeldReply(id: String, run: String): HeldReplySetAside = post(heldReplyPath(id, run), mapOf("action" to "set_aside"))
+
   /** The path a held reply is answered on: what Send's signature covers, with its body. */
   fun heldReplyPath(id: String, run: String) = "/v1/tafs/${escaped(id)}/doors/replies/${escaped(run)}"
 

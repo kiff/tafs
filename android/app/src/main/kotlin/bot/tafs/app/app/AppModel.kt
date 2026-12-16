@@ -10894,6 +10894,25 @@ class AppModel(
   }
 
   /** The owner's answer to a knock. "do" starts the taf's run from their words. */
+  /**
+   * Sets the taf's newest held reply aside from Needs you: tafs cloud keeps it and sends nothing, and it leaves Needs you and the
+   * door's light; it stays in the doors list. Home is read again, so the row goes as tafs cloud says. A failure leaves the row.
+   */
+  suspend fun setAsideHeldReply(tafId: String) {
+    val taf = _state.value.taf(tafId) ?: return
+    val cloudId = taf.cloudId
+    val run = taf.heldReplyRun
+    if (_state.value.mode != Mode.kiff || cloudId == null || run == null) return
+    try {
+      cloud.setAsideHeldReply(cloudId, run)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      return
+    }
+    refresh()
+  }
+
   suspend fun answerKnock(tafId: String, knock: Knock, action: String, say: String? = null) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return

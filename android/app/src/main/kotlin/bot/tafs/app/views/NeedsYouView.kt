@@ -210,6 +210,8 @@ fun NeedsYouView(
   onSetAside: ((String?) -> Unit)? = null,
   /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
+  /** Sets a taf's newest held reply aside (tafs cloud's Set aside, nothing sent). Null where it can't be done: no Set aside. */
+  onSetAsideReply: ((String) -> Unit)? = null,
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
@@ -333,7 +335,11 @@ fun NeedsYouView(
       // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
       if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
       // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
-      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf -> KnockedRow(taf, taf.heldReplyLine!!, "replying-") { onOpenKnocks(taf.id) } }
+      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
+        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
+        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }) { onOpenKnocks(taf.id) }
+      }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
     items(state.unsure, key = { "u|" + it.proposal }) { call ->
@@ -747,6 +753,8 @@ private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
   line: String = Words.NeedsYou.knocks(count = taf.knocks),
   tag: String = "knocked-",
+  /** A second action under the line, in tafs cloud's words: a held reply's Set aside. */
+  setAside: Pair<String, () -> Unit>? = null,
   open: () -> Unit,
 ) {
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag(tag + taf.id).tapping(onClickLabel = Words.NeedsYou.opensWhereYouAnswer(taf = taf.name)) { open() }) {
@@ -757,6 +765,13 @@ private fun KnockedRow(
         Text(line, style = scaled(14, color = Theme.soft))
       }
       bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
+    }
+    setAside?.let { (words, act) ->
+      Text(
+        words,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.testTag("set-aside-reply-" + taf.id).heightIn(min = 44.dp).tapping(onClickLabel = words) { act() },
+      )
     }
   }
 }
