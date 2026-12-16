@@ -71,6 +71,8 @@
     "one": "{count} tane daha sizi bekliyor",
     "other": "{count} tane daha sizi bekliyor"
   },
+  "needs_you.moves": "Tutar: {amount}",
+  "needs_you.moves_unread": "KIFF tutarı okuyamadı.",
   "needs_you.no_gives_card_room_back": "Hayır, Card'ına payını geri verir. Yanıtlamak için gerekir: {biometry}.",
   "needs_you.nothing": "Sizi bekleyen bir şey yok.",
   "needs_you.nothing_sent": "Siz onaylayana kadar hiçbir şey gönderilmez.",

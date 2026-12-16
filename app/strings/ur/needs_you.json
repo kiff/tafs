@@ -71,6 +71,8 @@
     "one": "{count} اور کو آپ کی ضرورت ہے",
     "other": "{count} اور کو آپ کی ضرورت ہے"
   },
+  "needs_you.moves": "رقم: {amount}",
+  "needs_you.moves_unread": "KIFF رقم نہیں پڑھ سکا۔",
   "needs_you.no_gives_card_room_back": "نہیں کہنے سے اس کے Card کی گنجائش واپس مل جاتی ہے۔ جواب دینے کے لیے {biometry} درکار ہے۔",
   "needs_you.nothing": "کسی چیز کو آپ کی ضرورت نہیں۔",
   "needs_you.nothing_sent": "جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔",

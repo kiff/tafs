@@ -841,6 +841,10 @@ reads `{cases: []}`.
   the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
   no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
   the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
+- **The log line:** each door reply's outcome, as the chat's stamp keeps it, is also logged once as
+  `{event: "door_reply", tenant, taf, run, door, by, status}` (`by` is `taf` or `owner`; `status` is `sent`, `held` or
+  `not_sent`), with `waits` and `unrecorded` when set and a held reply's concern codes (`concerns`), so "was it sent or
+  held?" is answerable from tafs cloud's log. Never an address, a subject, a body or a reason's words (`logReply`).
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
   the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's

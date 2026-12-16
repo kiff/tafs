@@ -1966,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">%1$s lagi membutuhkan Anda</item>
     </plurals>
+    <string name="needs_you_moves">Jumlah: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF tidak dapat membaca jumlahnya.</string>
     <string name="needs_you_no_gives_card_room_back">Menolak mengembalikan ruang ke Card-nya. Menjawab memerlukan %1$s.</string>
     <string name="needs_you_nothing">Tidak ada yang menunggu Anda.</string>
     <string name="needs_you_nothing_sent">Tidak ada yang dikirim sampai Anda menyetujui.</string>
