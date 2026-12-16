@@ -224,6 +224,8 @@ describe("a Card's lines by category, checked by id", () => {
     const lines = (group: CardLine["group"]): CardLine[] => [{ group, category: "unclear", words: "Anything it can't read clearly asks you first" }];
     expect(cardLinesOff({ cards: unknown("refuse", 50), tools: [], rules: [], lines: lines("cant"), doors: [] })).toMatchObject({ code: "unclear_unheld" });
     expect(cardLinesOff({ cards: unknown("owner", 0), tools: [], rules: [], lines: lines("asks_first"), doors: [] })).toBeUndefined();
+    // Shut (refused at 0 a day): it never runs, so nothing runs unheld, and its one line is under Can't.
+    expect(cardLinesOff({ cards: unknown("refuse", 0), tools: [], rules: [], lines: lines("cant"), doors: [] })).toBeUndefined();
   });
 
   it("draws a tool whose calls may hand out access as data leaving, asking each time, never going ahead", () => {

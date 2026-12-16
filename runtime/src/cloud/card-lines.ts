@@ -112,18 +112,20 @@ function cardFigures(cards: readonly unknown[], actions: readonly string[], exps
   return out;
 }
 
-/** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
-/** A Card that doesn't come home (set to refuse, or with no policy, as KIFF reads it) whose count is 0 a day: it lets no call through. */
-function refusesEveryCall(card: Card): boolean {
-  if (fold(card.on_exceed) === "owner") return false;
+/** Whether a Card's count is 0 a calendar day for every call it covers: no call fits within it. */
+function zeroADay(card: Card): boolean {
   const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
   return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
 }
 
+/** A Card that comes home at 0 a day: it holds every call it covers for the owner. */
 function holdsEveryCall(card: Card): boolean {
-  if (card.on_exceed === "refuse") return false;
-  const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
-  return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
+  return fold(card.on_exceed) === "owner" && zeroADay(card);
+}
+
+/** A Card that doesn't come home (set to refuse, or with no policy, as KIFF reads it) at 0 a day: it lets no call through. */
+function refusesEveryCall(card: Card): boolean {
+  return fold(card.on_exceed) !== "owner" && zeroADay(card);
 }
 
 /**
@@ -269,7 +271,8 @@ export function cardLinesOff(input: {
   }
 
   // A tool no rule knows that runs unheld: no line can say what it does, so it goes on a Card that holds it, or off.
-  if (opened.has("unclear") && !opened.get("unclear")!.held) return { code: "unclear_unheld" };
+  // A shut one never runs, so nothing runs unheld; its line is under Can't.
+  if (opened.has("unclear") && !opened.get("unclear")!.held && !opened.get("unclear")!.shut) return { code: "unclear_unheld" };
   // One unclear line: it asks only where a Card holds such calls; else nothing would ever ask, so it can't.
   const unclear = own.filter((l) => l.category === "unclear");
   const wantUnclear: LineGroup = opened.get("unclear")?.held ? "asks_first" : "cant";
