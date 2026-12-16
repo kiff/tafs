@@ -13465,3 +13465,20 @@ describe("cases batch 46: Setup's own taf takes no promise and no result places,
     expect(w.tafs.held.get(`t_acme#${RAE}`)).toMatchObject({ respondWithin: 4, results: ["app"] });
   });
 });
+
+// A Coach "new version" waited eleven minutes on a Mac that didn't refresh: a message sent without the stream started a
+// Coach run with no note, so its result was handed over only when an app next read the chat. Every Coach run says when
+// it pauses, whichever route the message came by, so tafs cloud hands its result over with no app open.
+describe("a Coach run's note, whatever route its message came by", () => {
+  const COACH = "taf-c0ac4000000000000000";
+  it("a message to Coach without the stream starts a run that says when it pauses", async () => {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const sent = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Add a signature to the legal desk's drafts", new_chat: true } });
+    expect(sent.status).toBe(200);
+    const run = w.agents.runs.filter((r) => r.agent === COACH).at(-1)!;
+    expect(w.agents.notified.get(run.id)).toMatchObject({ url: "https://tafs.test/v1/runs/ended", ref: expect.any(String) });
+  });
+});
