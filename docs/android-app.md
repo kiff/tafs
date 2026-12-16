@@ -2236,6 +2236,44 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
   so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
   fingerprint. Only Decline answers an approval card no.
 
+**planque's routine calls go in an approval window, or under the approval key** (planque's `routineRoutes`, refused with
+the device key alone once `PLANQUE_WINDOW_REQUIRED` is on). They are:
+- a Chrome's pairing (open, claim, confirm) and a connection's switch to another Chrome;
+- Sign in again, a handed step's view and Not now, and Watch the run;
+- a door's subscriptions (a Slack door, an approved event);
+- Give a key;
+- the account's erase.
+
+Each goes through `AppModel.routineInWindow`, as the iPhone's `routineInWindow`:
+- Inside a step that holds its own window (connecting, Coach's approval), the call goes in it.
+- A window held at KIFF is used. Else one fingerprint, the approval key's, in the step's words, opens one for that call, and
+  it's closed right after.
+- Where no window can be held (a drive, a KIFF without windows), the approval key signs that one call, behind its own
+  fingerprint.
+- With no approval key on this phone, the call goes as before, and planque decides: with the switch on it refuses, and the
+  app says so.
+- A window that ended before planque read the call gets one more fingerprint, one new window, and the call once more.
+
+A step with a prompt of its own (a Slack door, an approved event, Give a key) passes it in (`ownYes`). Only this call's own
+window, or the approval key, both asked in the step's words, stand in for it. A window another step holds, a step's window,
+or no approval key asks the step's own prompt, as before windows. Which one it is gets decided under one lock with the call,
+so no other call's window can come between the two. The window, or the approval key, goes with that call alone (`PlanqueCall`,
+in the call's coroutine context), never on `PlanqueClient`. A planque call made beside it signs as it would have.
+
+Android's approval key asks for each signature (Keystore, per use), where the iPhone's one Face ID covers the step and its
+window. So the fingerprints per step are:
+- **1** for Slack door, approved event, Give a key, Sign in again, a handed step, Watch the run, open a Chrome pairing, and
+  Delete account. The window's fingerprint is the step's yes, and the step's own prompt is skipped then. Where a window is
+  already held, the step's own prompt is that one. Delete opens its window first, as the person's yes, before anything is
+  erased.
+- **2** for switching a connection to another Chrome, and for re-pairing a Chrome: the step's own signature, which the
+  extension checks, then the call's window.
+- **3** for a Chrome's pairing by QR or by its page: opening it, the pairing's own signature, and the confirm's window. One
+  more where the extension takes its KIFF device by a separate signature.
+
+`PlanqueTest.everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey` scans the app's code for each routine call, and fails
+on one outside `routineInWindow` or a step that holds its own window or signs with the approval key.
+
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
 Connect apps title for that connection, else planque's vendor name, and the taf's name, else the
