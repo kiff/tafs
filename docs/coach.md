@@ -355,6 +355,10 @@ then shows its plan. Then, each step behind the owner's yes:
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
+A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it,
+else a check on the read that lists it. With neither, Coach says before the owner agrees that the taf works only when
+they ask in its chat, and never shows the result otherwise (`set-up-a-taf@26`; the lead-triage taf was set up with no
+watch on its form, so a new answer was never picked up).
 
 A taf made before checks existed keeps its schedule as it was: every firing wakes it. Coach
 adds a check at its next dial change (`taf_dial`'s `check`), which goes live with that
