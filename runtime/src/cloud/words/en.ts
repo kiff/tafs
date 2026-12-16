@@ -1117,7 +1117,7 @@ export const en = {
   sheet_pair_title: "Pair someone",
   sheet_pair_heading_why_off: "Why no one is paired at first",
   sheet_pair_heading_safe: "When to pair",
-  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Their replies wait for you unless "${replies}" is on.`,
+  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Replies to them wait for you unless "${replies}" is on.`,
   sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
   sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
   sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
