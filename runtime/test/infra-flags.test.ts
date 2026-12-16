@@ -27,6 +27,32 @@ describe("infra/aws.sh", () => {
     expect(script).toContain("$DOORS_ENV");
   });
 
+  // A flag read as accounts joined with "+" can't hold "," or "=": the script passes the function's environment as a
+  // comma-separated list, so a comma would split it into settings of its own. Each such flag keeps its check, so a merge
+  // that drops one fails here, not at a reviewer's read (tafs#3559's main-in dropped TAFS_CARD_LINES's).
+  it("refuses \",\" and \"=\" in every flag read as accounts joined with \"+\"", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const joined = new Set<string>();
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) { walk(path); continue; }
+        if (!name.endsWith(".ts")) continue;
+        const lines = readFileSync(path, "utf8").split("\n");
+        lines.forEach((line, i) => {
+          for (const m of line.matchAll(/process\.env\.(TAFS_[A-Z_]+)/g)) {
+            if (lines.slice(i, i + 6).some((l) => /\.split\([^)]*\+/.test(l))) joined.add(m[1]!);
+          }
+        });
+      }
+    };
+    walk(new URL("../src", import.meta.url).pathname);
+    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_API_DOORS", "TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
+    for (const flag of joined) {
+      expect(script, `${flag} has no check refusing "," and "=" in infra/aws.sh`).toMatch(new RegExp(`case "\\$\\{${flag}:-\\}" in\\n  \\*,\\*\\|\\*=\\*\\)`));
+    }
+  });
+
   // The 5-minute rule's targets are the tick's groups, one each; the one target that ran every sweep is gone,
   // or a rerun would put it back beside them and every sweep would run twice.
   it("puts one tick target per group and removes the all-sweeps one", () => {
