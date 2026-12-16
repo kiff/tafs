@@ -1219,7 +1219,11 @@ so such a sign-in lives only as long as the conversation that made it. For a ven
 same kind first, named with the taf that uses it, by reusing its sign-in: `request {reuse: <grant>, name, taf_name,
 tools: []}` and nothing more (planque refuses `entry` or `uses` beside it, `connect-an-app@22`), so the owner approves the new taf's tools alone, with no second sign-in or key (gap 2 of
 kiff/tafs#476, `connect-an-app@4`; planque reuses a managed app's sign-in too). Only when planque refuses
-the reuse does Coach ask for the same kind anew; another kind comes only when the owner picks it. An app
+the reuse does Coach ask for the same kind anew; another kind comes only when the owner picks it. To read a catalog
+app's held sign-in before the rules, Coach doesn't use `reuse`: it requests the app's entry, `request {entry, name,
+taf_name, uses, setup_reads}`, and planque reuses the held sign-in by itself on the catalog route and keeps the reads,
+checked against the app's list; the taf's first tools request then names those reads, read-only (`connect-an-app@46`;
+both the planque tool and planque refuse `setup_reads` beside a `reuse`). An app
 found by search is connected with `request {entry, name, taf_name, uses}`: `uses` names the tools search
 found that the taf will use, so the owner approves only those, for a managed app's sign-in and for a reviewed
 key entry alike (`connect-an-app@10`, with the connection server taking a reviewed entry's `tools` as a
