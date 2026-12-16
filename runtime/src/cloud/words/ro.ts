@@ -24,6 +24,9 @@ export const ro: Words = {
   push_installed_unattended_body: "A instalat-o Coach: s-au schimbat doar instrucțiunile, cu aceleași Carduri. Puteți reveni timp de 24 de ore, dacă nu se schimbă înainte versiunea sau Cardurile ei.",
   go_back_label: "Revenire",
   go_back_refused: (n: number) => `Nu s-a revenit la nimic. Instalați în schimb versiunea ${n} din Versiuni.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Din versiunea ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Din versiunea ${n}: ${missing.length === 1 ? `fără modificarea din versiunea ${missing[0]}` : `fără modificările din versiunile ${new Intl.ListFormat("ro", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Pasul dvs.",
   your_step_done: "Gata",
   your_step_skip: "Săriți peste",

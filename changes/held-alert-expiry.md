@@ -1,0 +1,1 @@
+- **A held call that has run out shows no alert (tafs cloud).** When KIFF's alert for a held call arrives after its time to answer has ended, no phone shows it, so nobody taps a call that can't be approved any more. Its answer still reaches the phones, so one that showed it earlier drops it ([api.md](docs/api.md)).
