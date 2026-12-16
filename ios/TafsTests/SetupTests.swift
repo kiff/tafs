@@ -762,25 +762,25 @@ final class SetupTests: XCTestCase {
     func testACardCoachSendsAgainWithOtherWordsOpensAgainAndAnUnchangedOneStaysTaken() async throws {
         let model = await model(signer: FaceIDSigner())
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
-        let card = #"{"type":"confirm","id":"rules","text":"Agree to these rules?","options":[{"value":"agree","label":"Agree"}]}"#
+        let card = #"{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}"#
         let thread = { (component: String) in
             #"{"messages":[],"components":[{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":\#(component)}]}"#
         }
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(card))
         await model.loadSetup()
         let first = try XCTUnwrap(model.setupThread.components.first?.component)
-        StubProtocol.responses["POST /v1/tafs/taf-setup/components/rules/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
-        await model.answer(first, "agree")
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        await model.answer(first, "live")
         XCTAssertTrue(model.isAnswered(first))
         // Read again unchanged, before the thread holds the answer: still taken.
         await model.loadSetupThread()
         XCTAssertTrue(model.isAnswered(first), "the same card read again stays taken")
-        // Coach sends it again under the same key, with the new rules: open to answer.
-        let updated = #"{"type":"confirm","id":"rules","text":"Agree to the updated rules?","options":[{"value":"agree","label":"Agree"}]}"#
+        // Coach sends it again under the same key, with other words: open to answer.
+        let updated = #"{"type":"confirm","id":"which","text":"Which of your two accounts?","options":[{"value":"live","label":"Live"}]}"#
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(updated))
         await model.loadSetupThread()
         let second = try XCTUnwrap(model.setupThread.components.first?.component)
-        XCTAssertEqual(second.text, "Agree to the updated rules?")
+        XCTAssertEqual(second.text, "Which of your two accounts?")
         XCTAssertFalse(model.isAnswered(second), "a card sent again with other words waits for its own answer")
         Keychain.delete(AppModel.planqueAccount)
     }
