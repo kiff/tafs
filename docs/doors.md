@@ -662,7 +662,8 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
       Cards are. One Card for this taf alone: both tools open `money`, both on the one proposed `number`, the claim
       capped at the line's month in credits, a count of 0 a calendar day held for the owner, so every claim and release
       asks them.
-    - `claim: true`, once that Card is in force.
+    - `claim: true`, once that Card is in force for the proposed number. A Card in force for another number (a line
+      proposed again since) is drafted again as a revision of the same Card, and the claim is refused until it's signed.
   - **The claim** (`POST /v1/tafs/{taf}/phone/claim`, managers): with the notice confirmed and the Card in force, tafs
     cloud starts the taf's run, offered `phone_number_claim` alone, to claim the Card's number. Its words name the
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
