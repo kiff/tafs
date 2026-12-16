@@ -725,6 +725,12 @@ export const et: Words = {
   unanswered_event: (name: string) => `Allika ${name} sündmusele jäi vastamata: sinu tafid ootasid krediite.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} sõnumile` : "", events ? `${events} sündmusele` : ""].filter(Boolean).join(" ja ")} jäi vastamata: sinu tafid ootasid krediite.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "sündmusele" : "sõnumile"} jäi vastamata, kui taf või konto oli peatatud`,
+  unanswered_door_halted: (who: string, door: string) => `Kanali ${door} kaudu saadetud sõnumile kasutajalt ${who} jäi vastamata: taf või konto oli peatatud.`,
+  unanswered_event_halted: (name: string) => `Allika ${name} sündmusele jäi vastamata: taf või konto oli peatatud.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} sõnumile` : "", events ? `${events} sündmusele` : ""].filter(Boolean).join(" ja ")} jäi vastamata: taf või konto oli peatatud.`,
   delivered: (name: string, t: When) => `Toimetatud kohale: ${name}, kell ${bare(t)}`,
   handed: (name: string, t: When) => `Üle antud: ${name}, kell ${bare(t)}`,
   handed_waiting: (name: string) => `Üle antud: ${name} · ootab sind`,

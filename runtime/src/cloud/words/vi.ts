@@ -725,6 +725,12 @@ export const vi: Words = {
   unanswered_event: (name: string) => `Một sự kiện từ ${name} chưa được trả lời: các taf của bạn đã chờ tín dụng.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} tin nhắn` : "", events ? `${events} sự kiện` : ""].filter(Boolean).join(" và ")} chưa được trả lời: các taf của bạn đã chờ tín dụng.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "sự kiện" : "tin nhắn"} chưa được trả lời trong khi taf hoặc tài khoản bị dừng`,
+  unanswered_door_halted: (who: string, door: string) => `Một tin nhắn qua ${door} từ ${who} chưa được trả lời: taf hoặc tài khoản đã bị dừng.`,
+  unanswered_event_halted: (name: string) => `Một sự kiện từ ${name} chưa được trả lời: taf hoặc tài khoản đã bị dừng.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} tin nhắn` : "", events ? `${events} sự kiện` : ""].filter(Boolean).join(" và ")} chưa được trả lời: taf hoặc tài khoản đã bị dừng.`,
   delivered: (name: string, t: When) => `Đã gửi đến ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Đã giao cho ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Đã giao cho ${name} · đang chờ bạn`,

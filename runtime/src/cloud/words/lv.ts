@@ -725,6 +725,12 @@ export const lv: Words = {
   unanswered_event: (name: string) => `Notikums no ${name} palika bez atbildes: tavi taf gaidīja kredītus.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "ziņa" : "ziņas"}` : "", events ? `${events} ${ef === "one" ? "notikums" : "notikumi"}` : ""].filter(Boolean).join(" un ")} palika bez atbildes: tavi taf gaidīja kredītus.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "notikums" : "notikumi") : (form === "one" ? "ziņa" : "ziņas")} palika bez atbildes, kamēr taf vai konts bija apturēts`,
+  unanswered_door_halted: (who: string, door: string) => `Ziņa caur ${door} no ${who} palika bez atbildes: taf vai konts bija apturēts.`,
+  unanswered_event_halted: (name: string) => `Notikums no ${name} palika bez atbildes: taf vai konts bija apturēts.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "ziņa" : "ziņas"}` : "", events ? `${events} ${ef === "one" ? "notikums" : "notikumi"}` : ""].filter(Boolean).join(" un ")} palika bez atbildes: taf vai konts bija apturēts.`,
   delivered: (name: string, t: When) => `Piegādāts: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Nodots: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Nodots: ${name} · gaida tevi`,

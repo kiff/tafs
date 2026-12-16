@@ -8977,17 +8977,21 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions.find((x) => x.live)?.n, () => undefined),
     titlesOf(event, me, taf, deps),
   ]);
-  // What went unanswered while the tafs waited for credits, on its door's or event's stop for 7 days (doors/hold.ts).
+  // What went unanswered while the tafs waited for credits or a halt's resume, on its door's or event's stop for 7 days
+  // (doors/hold.ts). Said as a halt when every line it counts waited for one.
   const unanswered = deps.doors ? await unansweredOf({ doors: deps.doors, now }, me.tenantID, taf.id).catch(() => []) : [];
-  const count = (f: (u: Unanswered) => boolean) => unanswered.filter(f).length;
   const lang = langOf(event);
+  const line = (f: (u: Unanswered) => boolean, what: "message" | "event") => {
+    const lines = unanswered.filter(f);
+    return lines.length ? unansweredWords(lines.length, what, lang, lines.every((u) => u.why === "halted") ? "halted" : "credits") : undefined;
+  };
   const shownDoors = doors.map((d) => {
-    const n = count((u) => u.kind === "door" && u.door === d.id);
-    return n ? { ...d, unanswered: unansweredWords(n, "message", lang) } : d;
+    const said = line((u) => u.kind === "door" && u.door === d.id, "message");
+    return said ? { ...d, unanswered: said } : d;
   });
   const unansweredEvents = [...new Set(unanswered.filter((u) => u.kind === "app_event").map((u) => `${u.grant}\u0000${u.event}`))].map((k) => {
     const [grant = "", event = ""] = k.split("\u0000");
-    return { grant, event, line: unansweredWords(count((u) => u.kind === "app_event" && u.grant === grant && u.event === event), "event", lang) };
+    return { grant, event, line: line((u) => u.kind === "app_event" && u.grant === grant && u.event === event, "event")! };
   });
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);

@@ -725,6 +725,12 @@ export const sl: Words = {
   unanswered_event: (name: string) => `Dogodek iz ${name} je ostal brez odgovora: vaši tafi so čakali na kredite.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "sporočilo" : mf === "two" ? "sporočili" : mf === "few" ? "sporočila" : "sporočil"}` : "", events ? `${events} ${ef === "one" ? "dogodek" : ef === "two" ? "dogodka" : ef === "few" ? "dogodki" : "dogodkov"}` : ""].filter(Boolean).join(" in ")} je ostalo brez odgovora: vaši tafi so čakali na kredite.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "dogodek" : form === "two" ? "dogodka" : form === "few" ? "dogodki" : "dogodkov") : (form === "one" ? "sporočilo" : form === "two" ? "sporočili" : form === "few" ? "sporočila" : "sporočil")} je ostalo brez odgovora, medtem ko je bil taf ali račun ustavljen`,
+  unanswered_door_halted: (who: string, door: string) => `Sporočilo prek ${door} od ${who} je ostalo brez odgovora: taf ali račun je bil ustavljen.`,
+  unanswered_event_halted: (name: string) => `Dogodek iz ${name} je ostal brez odgovora: taf ali račun je bil ustavljen.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "sporočilo" : mf === "two" ? "sporočili" : mf === "few" ? "sporočila" : "sporočil"}` : "", events ? `${events} ${ef === "one" ? "dogodek" : ef === "two" ? "dogodka" : ef === "few" ? "dogodki" : "dogodkov"}` : ""].filter(Boolean).join(" in ")} je ostalo brez odgovora: taf ali račun je bil ustavljen.`,
   delivered: (name: string, t: When) => `Dostavljeno: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Predano: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Predano: ${name} · čaka nate`,

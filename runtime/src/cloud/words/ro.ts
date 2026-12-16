@@ -725,6 +725,12 @@ export const ro: Words = {
   unanswered_event: (name: string) => `Un eveniment de la ${name} a rămas fără răspuns: tafurile dvs. așteptau credite.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "mesaj" : mf === "few" ? "mesaje" : "de mesaje"}` : "", events ? `${events} ${ef === "one" ? "eveniment" : ef === "few" ? "evenimente" : "de evenimente"}` : ""].filter(Boolean).join(" și ")} au rămas fără răspuns: tafurile dvs. așteptau credite.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "eveniment" : form === "few" ? "evenimente" : "de evenimente") : (form === "one" ? "mesaj" : form === "few" ? "mesaje" : "de mesaje")} au rămas fără răspuns cât taful sau contul era oprit`,
+  unanswered_door_halted: (who: string, door: string) => `Un mesaj prin ${door} de la ${who} a rămas fără răspuns: taful sau contul era oprit.`,
+  unanswered_event_halted: (name: string) => `Un eveniment de la ${name} a rămas fără răspuns: taful sau contul era oprit.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "mesaj" : mf === "few" ? "mesaje" : "de mesaje"}` : "", events ? `${events} ${ef === "one" ? "eveniment" : ef === "few" ? "evenimente" : "de evenimente"}` : ""].filter(Boolean).join(" și ")} au rămas fără răspuns: taful sau contul era oprit.`,
   delivered: (name: string, t: When) => `Livrat către ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Predat către ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Predat către ${name} · vă așteaptă`,

@@ -731,6 +731,12 @@ export const de: Words = {
   unanswered_event: (name) => `Ein Ereignis von ${name} blieb unbeantwortet: deine tafs warteten auf Credits.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "Nachricht" : "Nachrichten"}` : "", events ? `${events} ${ef === "one" ? "Ereignis" : "Ereignisse"}` : ""].filter(Boolean).join(" und ")} blieben unbeantwortet: deine tafs warteten auf Credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "Ereignis" : "Ereignisse") : form === "one" ? "Nachricht" : "Nachrichten"} ${form === "one" ? "blieb" : "blieben"} unbeantwortet, während der taf oder das Konto angehalten war`,
+  unanswered_door_halted: (who, door) => `Eine Nachricht von ${who} per ${door} blieb unbeantwortet: der taf oder das Konto war angehalten.`,
+  unanswered_event_halted: (name) => `Ein Ereignis von ${name} blieb unbeantwortet: der taf oder das Konto war angehalten.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "Nachricht" : "Nachrichten"}` : "", events ? `${events} ${ef === "one" ? "Ereignis" : "Ereignisse"}` : ""].filter(Boolean).join(" und ")} blieben unbeantwortet: der taf oder das Konto war angehalten.`,
   delivered: (name, t) => `Zugestellt an ${name} ${at(t)}`,
   handed: (name, t) => `Übergeben an ${name} ${at(t)}`,
   handed_waiting: (name) => `Übergeben an ${name} · wartet auf dich`,

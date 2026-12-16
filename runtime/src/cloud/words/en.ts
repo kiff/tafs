@@ -819,6 +819,12 @@ export const en = {
   // Two or more at once, in one push: either count can be 0, never both.
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered: your tafs waited for credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "event" : "message"}${form === "one" ? "" : "s"} went unanswered while halted`,
+  unanswered_door_halted: (who: string, door: string) => `A message by ${door} from ${who} went unanswered while halted.`,
+  unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
