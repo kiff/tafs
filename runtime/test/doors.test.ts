@@ -6896,6 +6896,16 @@ describe("a door's words, for a taf that drafts for the owner", () => {
   it("writes the note to the owner in the owner's language, never the writer's", () => {
     expect(doorMessage(email(), arrival(), "hi", [], true, true)).toContain("one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's");
   });
+  // A door run holds the writer's mail and never a message from the owner, so "the language the owner writes to you
+  // in" left the model guessing: an English owner got a Spanish note (the desk emulator, 16 Dec). The owner's kept
+  // language is named, English included.
+  it("names the owner's kept language for the note, English too, so a writer's Spanish never sets it", () => {
+    const en = doorMessage(email(), arrival(), "Hola, ¿dónde está mi reembolso?", [], true, true, undefined, "en");
+    expect(en).toContain("one short sentence in your own words telling the owner why, in English, the owner's language, never the writer's");
+    expect(en).not.toContain("the language the owner writes to you in");
+    const fr = doorMessage(email(), arrival(), "Hi, where is my refund?", [], true, true, undefined, "fr");
+    expect(fr).toContain("telling the owner why, in French, the owner's language, never the writer's");
+  });
 });
 
 // Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
