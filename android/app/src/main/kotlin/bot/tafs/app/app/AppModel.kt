@@ -3894,8 +3894,10 @@ class AppModel(
         coachComponents = if (tafId == COACH_CHAT) thread.components else s.coachComponents,
         coachDrives = if (tafId == COACH_CHAT) thread.drives else s.coachDrives,
         tafCards = if (tafId == COACH_CHAT) s.tafCards else s.tafCards + (tafId to thread.components.filter { isTafCard(it.component) }),
-        // A taken card is the thread's once it holds its answer.
-        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null }.map { it.ref }.toSet(),
+        // A taken card is the thread's once it holds its answer, and open again once Coach sends it again under the same id with
+        // other content (showing an id again replaces the card in place): it waits for its own answer, never drawn as taken.
+        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null || takenAs[it.ref]?.let { was -> was != it.component } == true }
+          .map { it.ref }.toSet(),
         coachLines = if (tafId == COACH_CHAT) thread.coachLines else s.coachLines,
       )
     }
@@ -8145,10 +8147,24 @@ class AppModel(
   }
 
   /**
+   * Each taken card's content as it was taken, by its ref: a card Coach sends again under the same id with other content is open
+   * again ([readThread]). Not in [AppState], since nothing draws it; an entry goes once its card is no longer taken.
+   */
+  private val takenAs = java.util.concurrent.ConcurrentHashMap<String, SetupComponent>()
+
+  /** Remembers the card [key] names as it is now, as it's taken; and forgets the cards that are no longer taken. */
+  private fun took(key: String) {
+    val s = _state.value
+    (s.coachComponents + s.tafCards.values.flatten()).firstOrNull { it.ref == key }?.let { takenAs[key] = it.component }
+    takenAs.keys.retainAll(s.cardsTaken + key)
+  }
+
+  /**
    * Coach heard the card's answer from tafs cloud: the card shows it's answered until the thread's words for it come, and
    * the run that paused on it is followed to its end, which reads the thread again.
    */
   private suspend fun coachAnswered(cloudId: String, key: String, session: String?, run: String?) {
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
     session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (COACH_CHAT to clock()), chatEnded = it.chatEnded - COACH_CHAT) }
@@ -8755,6 +8771,7 @@ class AppModel(
       if (kiff.window != null) closeWindow()
       val info = cloud.startDrive(session, task, c.id, tenant) { built -> signer.signApproval(bot.tafs.app.drive.DriveWords.approval(task)) { built() } }
       if (generation != accountGeneration) return
+      took(key)
       _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
       drive.begin(info)
     } catch (e: CancellationException) {
@@ -8852,6 +8869,7 @@ class AppModel(
     if (generation != accountGeneration) return false
     // Taken: the card shows it's answered at once, until the thread's words for it come. In Coach's chat it takes the pin, since its
     // answer starts Coach's next answer.
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key, coachAnsweredCard = if (coach) key else it.coachAnsweredCard) }
     if (coach) answered.session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     // Coach or the taf is at work again: it reads as thinking until its run is followed, and the run's end reads the thread again.
