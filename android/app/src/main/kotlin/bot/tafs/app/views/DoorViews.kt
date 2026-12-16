@@ -117,8 +117,6 @@ class DoorActions(
   val openCase: suspend (String, String) -> Unit = { _, _ -> },
   val closeCase: (String) -> Unit = {},
   val actOnCase: suspend (String, bot.tafs.app.kiff.CaseView, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
-  /** An action from a case's card in Activity (taf, case, action, the owner's words for Do it): only one the card offers, never signed. */
-  val actOnCaseRow: suspend (String, bot.tafs.app.kiff.CaseRow, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
   /** A writer the taf couldn't answer: the owner's own answer (signed over its hash), Ignore, and Connect an app. */
   val answerUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered, String) -> Boolean = { _, _, _ -> false },
   val ignoreUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered) -> Boolean = { _, _ -> false },
