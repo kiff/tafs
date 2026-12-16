@@ -4089,7 +4089,7 @@ describe("Setup (kiff/agents#91)", () => {
     // The button says what it does: no question above it (the app-words cut, screen 1), and a short intro.
     expect(first.coach_tools_step).not.toHaveProperty("ask");
     expect(first.coach_tools_step.intro).toBe("Coach needs these to look after your tafs.");
-    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 12, 2]);
+    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 4, 12, 2]);
     // Tools missing: the batch alone. KIFF refuses a Card naming an action no tool declares yet,
     // so the Cards come on the read after the tools are connected, and nothing is previewed now.
     expect(first.card).toBeUndefined();
@@ -10827,7 +10827,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.runs.find((x) => x.id === run.id)!.status = "COMPLETED";
     // A schedule resumed gives its next firing as tafs_state does: in the schedule's own zone, with its offset.
     w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "30 14 * * *", time_zone: "Europe/Paris", input: "Go", enabled: false });
-    expect(await coachTool("taf_pause", { taf: RAE, action: "resume" }, callOf, deps)).toEqual({ taf: "Rae", schedule: "on", next: "2026-10-16T14:30:00+02:00" });
+    expect(await coachTool("taf_resume", { taf: RAE }, callOf, deps)).toEqual({ taf: "Rae", schedule: "on", next: "2026-10-16T14:30:00+02:00" });
     // The taf as its runs found it: one line a tool, the latest; a run with nothing failed adds nothing.
     const clean = await w.agents.api.startRun("t_acme", RAE, "Again", {});
     w.agents.runs.find((x) => x.id === clean.id)!.status = "COMPLETED";

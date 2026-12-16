@@ -79,6 +79,15 @@
               "idempotency_argument": "tafs_op"
             },
             {
+              "name": "taf_resume",
+              "url": "/v1/mcp",
+              "tool": "taf_resume",
+              "mode": "verify",
+              "audience": "/v1/mcp",
+              "control": true,
+              "idempotency_argument": "tafs_op"
+            },
+            {
               "name": "taf_door_api",
               "url": "/v1/mcp",
               "tool": "taf_door_api",
@@ -216,7 +225,8 @@
           "Check what's wrong with a taf",
           "Give a taf a task or a message",
           "Stop a taf's run",
-          "Pause or resume a taf's schedule",
+          "Pause a taf's schedule",
+          "Resume a taf's schedule",
           "Draft a door from another application",
           "Set where a taf's results go",
           "Draft a change to a taf",
@@ -303,10 +313,20 @@
               },
               {
                 "name": "Pause a schedule",
-                "does": "Pause or resume a taf's schedule. Each one waits for your approval.",
+                "does": "Pause a taf's schedule. Each one waits for your approval.",
                 "why": "A paused taf does nothing until it's resumed.",
                 "tool": "taf_pause",
                 "card": "coach-taf-pause",
+                "limit": 0,
+                "asks": true,
+                "in_draft": false
+              },
+              {
+                "name": "Resume a schedule",
+                "does": "Resume a taf's paused schedule. It never lifts a halt. Each one waits for your approval.",
+                "why": "A resumed taf starts on its own again.",
+                "tool": "taf_resume",
+                "card": "coach-taf-resume",
                 "limit": 0,
                 "asks": true,
                 "in_draft": false

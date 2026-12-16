@@ -114,6 +114,25 @@
                 ]
               },
               {
+                "id": "coach-taf-resume",
+                "subject": "setup",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "taf_resume"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
                 "id": "coach-version-install",
                 "subject": "setup",
                 "domain": "gateway",
@@ -406,6 +425,12 @@
               ]
             },
             {
+              "id": "coach-taf-resume",
+              "lines": [
+                "KIFF's line for coach-taf-resume"
+              ]
+            },
+            {
               "id": "coach-version-install",
               "lines": [
                 "KIFF's line for coach-version-install"
@@ -562,10 +587,20 @@
               },
               {
                 "name": "Pause a schedule",
-                "does": "Pause or resume a taf's schedule. Each one waits for your approval.",
+                "does": "Pause a taf's schedule. Each one waits for your approval.",
                 "why": "A paused taf does nothing until it's resumed.",
                 "tool": "taf_pause",
                 "card": "coach-taf-pause",
+                "limit": 0,
+                "asks": true,
+                "in_draft": true
+              },
+              {
+                "name": "Resume a schedule",
+                "does": "Resume a taf's paused schedule. It never lifts a halt. Each one waits for your approval.",
+                "why": "A resumed taf starts on its own again.",
+                "tool": "taf_resume",
+                "card": "coach-taf-resume",
                 "limit": 0,
                 "asks": true,
                 "in_draft": true
