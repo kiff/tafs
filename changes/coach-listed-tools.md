@@ -1,0 +1,1 @@
+- **Coach (tafs cloud):** after the first consent, a tool KIFF adds to Coach's list connects on its own, so "Give Coach its tools" no longer comes back for it. Its limits are still asked for once, and a tool off KIFF's list is still given by you ([docs/coach.md](../docs/coach.md)).

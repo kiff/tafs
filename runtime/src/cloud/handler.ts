@@ -16,7 +16,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
-import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -70,7 +70,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachCeilingGiven, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -2904,7 +2904,8 @@ const SETUP_NAME_CLAIM = " setup";
  * lines, and `card`, Coach's Cards' draft to sign and submit (that submit is the confirmation),
  * with KIFF's own words for each Card from its preview; `taken` when a vendor's tool holds
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
- * phone of the account agrees.
+ * phone of the account agrees. After the account's first consent, a missing tool on KIFF's list is
+ * connected on its own (coachListedOnTheirOwn) and never asked for.
  */
 async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
@@ -2914,16 +2915,20 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
   const mcp = `${self}/v1/mcp`;
   const token = bearer(event);
   try {
-    const [there, active] = await Promise.all([
+    const [there, cards] = await Promise.all([
       gatewayConnections(token, deps.fetch, deps.kiffGateway),
-      cardsInForce(token, deps.fetch, deps.kiffBase),
+      cardsListed(token, deps.fetch, deps.kiffBase),
     ]);
+    const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
     const offered = coachOffers(me?.tenantID);
-    const plan = coachToolsPlan(there, mcp, offered);
-    if (plan.taken) return { state: "taken", taken: plan.taken };
-    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
-    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
+    const found = coachToolsPlan(there, mcp, offered);
+    if (found.taken) return { state: "taken", taken: found.taken };
+    const { grown, ...plan } = await coachListedOnTheirOwn(token, there, found, mcp, deps);
+    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given. A Card whose
+    // tools Coach's Card signed with the ceiling holds, or KIFF just grew it with (coachCeilingGiven), isn't asked for.
+    const inCeiling = coachCeilingGiven(cards, setup.kiffAgent, grown);
+    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return (!h || !coachCardHeld(c, h)) && !c.actions.every((a) => inCeiling.has(a)); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
@@ -2963,6 +2968,31 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     }
     throw err;
   }
+}
+
+/** What giving Coach its tools still needs to connect (coachToolsPlan's, with no name taken). */
+type CoachPlan = Omit<ReturnType<typeof coachToolsPlan>, "taken">;
+
+/**
+ * Coach's missing tools on KIFF's list, connected on their own once the account's first consent gave Coach its tools here
+ * (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the batch's body for them
+ * alone, and no new signature. What's left is the rest, still the person's yes; `grown`, the tools KIFF then added to
+ * Coach's Card signed with the ceiling. Before the first consent, or when the gateway refuses, nothing is taken off:
+ * every missing tool is to give, as before.
+ */
+async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan & { grown: string[] }> {
+  if (!plan.missing.length || !coachFirstConsent(there, mcp)) return { ...plan, grown: [] };
+  const { listed, unlisted } = coachListed(plan.missing);
+  if (!listed.length) return { ...plan, grown: [] };
+  let grown: string[];
+  try {
+    ({ grown } = await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway));
+  } catch (err) {
+    console.error(`coach's listed tools: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
+    return { ...plan, grown: [] };
+  }
+  const left = new Set(unlisted.map((t) => t.name));
+  return { missing: unlisted, replace: plan.replace.filter((n) => left.has(n)), grown };
 }
 
 /**
