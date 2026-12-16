@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { ceilingAllows, COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachCeilingGiven, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -46,6 +46,58 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachFirstConsent([at("tafs_state"), at("taf_run", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
     // A vendor's tool at another address, off the control server, isn't one of Coach's: it changes nothing.
     expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
+  });
+
+  it("takes the ceiling only on a Card of listed tools, a stop or a pause only where every call asks, as KIFF validates it", () => {
+    // Every Card of Coach's, as KIFF's validateCeiling would take it: none holding a tool off the list.
+    expect(COACH_CARDS.filter(ceilingAllows).map((c) => c.id)).toEqual(["coach-reads", "coach-version-try", "coach-run-stop", "coach-taf-pause",
+      "coach-taf-door", "coach-taf-dial", "coach-app-look", "coach-checks", "coach-estimates", "coach-offering", "coach-web-reads", "coach-labels",
+      "coach-business", "coach-missions", "coach-mission-create"]);
+    for (const c of COACH_CARDS) expect(ceilingAllows(c), c.id).toBe(c.actions.every((a) => COACH_LISTED.has(a)));
+    const card = (actions: string[], limit: number, asks: boolean) => ({ id: "x", actions, limit, asks });
+    expect(ceilingAllows(card(["tafs_state", "taf_task"], 20, false))).toBe(false);
+    expect(ceilingAllows(card(["run_stop"], 0, true))).toBe(true);
+    expect(ceilingAllows(card(["run_stop"], 5, true))).toBe(false);
+    expect(ceilingAllows(card(["run_stop"], 0, false))).toBe(false);
+    expect(ceilingAllows(card(["tafs_state", "taf_pause"], 500, false))).toBe(false);
+    expect(ceilingAllows(card([], 0, true))).toBe(false);
+  });
+
+  it("drafts the ceiling on Coach's one Card behind its switch, and counts that Card given only with it", () => {
+    const ceilings = () => (coachCardsDraft("setup-acme").cards as Array<{ id: string; ceiling?: string }>).filter((c) => c.ceiling).map((c) => [c.id, c.ceiling]);
+    expect(ceilings()).toEqual([]);
+    process.env.TAFS_COACH_CEILING = "on";
+    try {
+      expect(ceilings()).toEqual([[COACH_CEILING_CARD, COACH_CEILING]]);
+      const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
+      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: reads.actions })).toBe(false);
+      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: [...reads.actions, "web_read"], ceiling: COACH_CEILING })).toBe(true);
+      const dial = COACH_CARDS.find((c) => c.id === "coach-taf-dial")!;
+      expect(coachCardHeld(dial, { on_exceed: "refuse" })).toBe(true);
+    } finally { delete process.env.TAFS_COACH_CEILING; }
+    // A Card in force missing one of its own actions isn't given; a listing with no grants isn't compared.
+    const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
+    expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
+    expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
+    expect(coachCardHeld(reads, {})).toBe(true);
+  });
+
+  it("gives a listed tool by the ceiling only on Coach's Card in force, never one another Card of Coach's held that isn't", () => {
+    const card = (id: string, actions: string[], more: Partial<{ active: boolean; ceiling: string; holders: string[] }> = {}) =>
+      ({ id, actions, holders: ["setup-acme"], active: true, ...more });
+    const ceiling = card("coach-reads", ["tafs_state", "taf_run", "web_read"], { ceiling: COACH_CEILING });
+    expect([...coachCeilingGiven([ceiling], "setup-acme")]).toEqual(["tafs_state", "taf_run", "web_read"]);
+    // What KIFF says it just added counts too, and an unlisted name never does.
+    expect([...coachCeilingGiven([ceiling], "setup-acme", ["app_look", "app_act"])]).toEqual(["tafs_state", "taf_run", "web_read", "app_look"]);
+    // Revoked or ended on another Card of Coach's: the owner took it away.
+    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme").has("web_read")).toBe(false);
+    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme", ["web_read"]).has("web_read")).toBe(false);
+    // Another agent's Card doesn't take it away, nor give it.
+    expect(coachCeilingGiven([ceiling, card("other", ["web_read"], { active: false, holders: ["rae"] })], "setup-acme").has("web_read")).toBe(true);
+    expect(coachCeilingGiven([{ ...ceiling, holders: ["rae"] }], "setup-acme").size).toBe(0);
+    // No ceiling Card in force: nothing.
+    expect(coachCeilingGiven([{ ...ceiling, active: false }], "setup-acme", ["web_read"]).size).toBe(0);
+    expect(coachCeilingGiven([card("coach-reads", ["tafs_state"])], "setup-acme", ["web_read"]).size).toBe(0);
   });
 });
 

@@ -107,6 +107,12 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
    the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
    every missing tool is to give, as before.
+   A listed tool's own Card isn't asked for either once Coach's Card signed with KIFF's ceiling (`ceiling: "coach_listed"`,
+   on `coach-reads` alone) holds it, or KIFF says it just added it there, unless another Card of Coach's that's revoked or
+   ended held it: that one stays the owner's to give again. A Card in force missing one of its own actions isn't given.
+   Coach's draft signs `coach-reads` with the ceiling only behind `TAFS_COACH_CEILING=on`, off until every app's Card step
+   reads `ceiling` (each checks a Card's keys on an allowlist); with it on, a `coach-reads` held without the ceiling is
+   drafted again with it, once.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was

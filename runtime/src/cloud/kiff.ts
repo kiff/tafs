@@ -419,10 +419,14 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
 /**
  * Coach's own tools on KIFF's list, connected by KIFF's gateway with no new signature once the account's first consent gave
  * Coach its tools (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
- * nothing was connected.
+ * nothing was connected. The gateway then has KIFF grow Coach's Cards signed with the ceiling: `grown` names what it added.
  */
-export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
-  await ask<unknown>(token, "POST", "/v1/connections/coach", body, doFetch, base);
+export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ grown: string[] }> {
+  const out = await ask<{ cards?: unknown }>(token, "POST", "/v1/connections/coach", body, doFetch, base);
+  // The tools KIFF then added to Coach's Cards signed with the ceiling (`cards: [{id, added}]`): none when it couldn't
+  // (`cards_error`), and they are asked for as Cards, as before.
+  const cards = Array.isArray(out.cards) ? (out.cards as Array<{ added?: unknown }>) : [];
+  return { grown: cards.flatMap((c) => (Array.isArray(c?.added) ? c.added.filter((a): a is string => typeof a === "string").map((a) => a.trim().toLowerCase()) : [])) };
 }
 
 /**
@@ -462,8 +466,17 @@ export async function activeCards(token: string, doFetch: Fetch = fetch, base = 
   return new Set((await cardsInForce(token, doFetch, base)).keys());
 }
 
-/** A Card in force as KIFF lists it: what happens past its limits, and its limits. Either may be missing from a listing. */
-export interface CardInForce { on_exceed?: string; aggregates?: Array<{ quantity?: string; limit?: number; window?: string; per?: string | null; origin?: string | null }> }
+/**
+ * A Card in force as KIFF lists it: what happens past its limits, and its limits; the actions it grants (lower case, as KIFF
+ * matches them); and its signed ceiling. Any may be missing from a listing.
+ */
+export interface CardInForce {
+  on_exceed?: string; aggregates?: Array<{ quantity?: string; limit?: number; window?: string; per?: string | null; origin?: string | null }>;
+  actions?: string[]; ceiling?: string;
+}
+
+/** A Card as KIFF lists it, in force or not (revoked, ended): its id, its holders and whether it's in force, with its terms. */
+export interface CardListed extends CardInForce { id: string; holders: string[]; active: boolean }
 
 /**
  * The numbers a Card in force allows its grant on `action` to name (`resources` on `number`), or undefined when that Card
@@ -480,16 +493,25 @@ export async function cardNumbersInForce(token: string, id: string, action: stri
 
 /** The account's Cards in force by id, with their terms, from one read of KIFF's list (`active` false doesn't count). */
 export async function cardsInForce(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Map<string, CardInForce>> {
-  const out = await ask<{ mandates?: Array<{ id?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
-  const held = new Map<string, CardInForce>();
-  for (const m of out.mandates ?? []) {
-    if (m.active !== true || typeof m.id !== "string") continue;
-    held.set(m.id, {
+  return new Map((await cardsListed(token, doFetch, base)).filter((c) => c.active).map((c) => [c.id, c]));
+}
+
+/** Every Card KIFF lists for the account, in force or not, with its terms, from one read of its list. */
+export async function cardsListed(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<CardListed[]> {
+  type Listed = { id?: unknown; subject?: unknown; subjects?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown; grants?: unknown; ceiling?: unknown };
+  const out = await ask<{ mandates?: Listed[] }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
+  return (out.mandates ?? []).flatMap((m) => {
+    if (typeof m.id !== "string") return [];
+    const holders = [m.subject, ...(Array.isArray(m.subjects) ? m.subjects : [])].filter((h): h is string => typeof h === "string" && h !== "");
+    const grants = Array.isArray(m.grants) ? (m.grants as Array<{ action?: unknown }>) : undefined;
+    return [{
+      id: m.id, holders: [...new Set(holders)], active: m.active === true,
       ...(typeof m.on_exceed === "string" ? { on_exceed: m.on_exceed } : {}),
       ...(Array.isArray(m.aggregates) ? { aggregates: m.aggregates as CardInForce["aggregates"] } : {}),
-    });
-  }
-  return held;
+      ...(grants ? { actions: grants.flatMap((g) => (typeof g?.action === "string" ? [g.action.trim().toLowerCase()] : [])) } : {}),
+      ...(typeof m.ceiling === "string" && m.ceiling ? { ceiling: m.ceiling } : {}),
+    }];
+  });
 }
 
 /**
