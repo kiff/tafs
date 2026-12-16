@@ -24,6 +24,9 @@ export const lv: Words = {
   push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien pa to laiku nemainās tā vai tās Card.",
   go_back_label: "Atgriezties",
   go_back_refused: (n: number) => `Nekas netika atgriezts. Tā vietā instalē versiju ${n} sadaļā Versijas.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `No versijas ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `No versijas ${n}: ${missing.length === 1 ? `bez versijas ${missing[0]} izmaiņām` : `bez versiju ${new Intl.ListFormat("lv", { type: "conjunction" }).format(missing.map((x) => String(x)))} izmaiņām`}`,
   your_step_title: "Tavs solis",
   your_step_done: "Gatavs",
   your_step_skip: "Izlaist",

@@ -24,6 +24,9 @@ export const cs: Words = {
   push_installed_unattended_body: "Nainstaloval ji Coach: změnily se jen pokyny, Card zůstávají stejné. Do 24 hodin se můžete vrátit, pokud se mezitím nezmění ona nebo její Card.",
   go_back_label: "Vrátit zpět",
   go_back_refused: (n: number) => `Nic se nevrátilo. Místo toho nainstalujte verzi ${n} v části Verze.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Z verze ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Z verze ${n}: ${missing.length === 1 ? `bez změny z verze ${missing[0]}` : `bez změn z verzí ${new Intl.ListFormat("cs", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Váš krok",
   your_step_done: "Hotovo",
   your_step_skip: "Přeskočit",

@@ -24,6 +24,9 @@ export const tr: Words = {
   push_installed_unattended_body: "Coach yükledi: yalnızca talimatlar değişti, Card'lar aynı. Bu sürüm veya Card'ları daha önce değişmezse 24 saat içinde geri dönebilirsiniz.",
   go_back_label: "Geri dön",
   go_back_refused: (n: number) => `Hiçbir şey geri alınmadı. Bunun yerine Sürümler'den ${n}. sürümü kurun.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `${n}. sürümden`,
+  version_built_on_missing: (n: number, missing: number[]) => `${n}. sürümden: ${missing.length === 1 ? `${missing[0]}. sürümdeki değişikliği içermiyor` : `${new Intl.ListFormat("tr", { type: "conjunction" }).format(missing.map((x) => String(x) + "."))} sürümlerdeki değişiklikleri içermiyor`}`,
   your_step_title: "Sizin adımınız",
   your_step_done: "Bitti",
   your_step_skip: "Atla",

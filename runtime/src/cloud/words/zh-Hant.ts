@@ -24,6 +24,9 @@ export const zhHant: Words = {
   push_installed_unattended_body: "由 Coach 安裝：只有指示改變，Card 維持不變。24 小時內可以退回，除非在那之前它或它的 Card 有變更。",
   go_back_label: "退回",
   go_back_refused: (n: number) => `沒有退回任何內容。請改從「版本」安裝版本 ${n}。`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `以版本 ${n} 為基礎`,
+  version_built_on_missing: (n: number, missing: number[]) => `以版本 ${n} 為基礎：${missing.length === 1 ? `不含版本 ${missing[0]} 的變更` : `不含版本 ${new Intl.ListFormat("zh-Hant", { type: "conjunction" }).format(missing.map((x) => String(x)))} 的變更`}`,
   your_step_title: "您的步驟",
   your_step_done: "完成",
   your_step_skip: "略過",

@@ -21,6 +21,9 @@ export const nl: Words = {
   push_installed_unattended_body: "Coach heeft die geïnstalleerd: alleen de instructies zijn veranderd, de Cards zijn dezelfde. Je kunt 24 uur lang teruggaan, tenzij de versie of de Cards eerder veranderen.",
   go_back_label: "Teruggaan",
   go_back_refused: (n: number) => `Er is niets teruggezet. Installeer in plaats daarvan versie ${n} via Versies.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Vanaf versie ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Vanaf versie ${n}: ${missing.length === 1 ? `zonder de wijziging uit versie ${missing[0]}` : `zonder de wijzigingen uit versies ${new Intl.ListFormat("nl", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Jouw stap",
   your_step_done: "Klaar",
   your_step_skip: "Overslaan",
