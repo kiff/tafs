@@ -1002,7 +1002,7 @@ export const et: Words = {
   sheet_pause_title: "Pane kõik käivitusajad pausile",
   sheet_pause_heading_not_stop: "Mida see ei peata",
   sheet_pause_heading_safe: "Millal seda kasutada",
-  sheet_pause_does: (taf: string) => `Peatab selle, mis käivitab tafi ${taf} iseenesest: ajakava, veel tulevad meeldetuletused ja rakenduste sündmused. Mis juba töötab, lõpetab. Jätkamine toob kõik tagasi.`,
+  sheet_pause_does: (taf: string) => `Peatab selle, mis käivitab tafi ${taf} iseenesest: ajakava, veel tulevad meeldetuletused ja rakenduste sündmused. Mis juba töötab, lõpetab. Jätkamine toob kõik tagasi. Rakenduse sündmus, mis vahepeal saabub, lastakse minna, seda ei hoita hilisemaks.`,
   sheet_pause_not_stop: "Kirjad selle uksele käivitavad selle endiselt. Kirjade peatamiseks sulge uks.",
   sheet_pause_safe: (taf: string) => `Kui ${taf} käivitub siis, kui ei peaks. Kõigi tafide korraga peatamiseks kasuta nuppu „Peata kõik”.`,
   sheet_halt_title: "Peata kõik",

@@ -1002,7 +1002,7 @@ export const hr: Words = {
   sheet_pause_title: "Pauzirajte svako pokretanje",
   sheet_pause_heading_not_stop: "Što ne zaustavlja",
   sheet_pause_heading_safe: "Kada ga koristiti",
-  sheet_pause_does: (taf: string) => `Zaustavlja ono što pokreće ${taf} samo od sebe: raspored, podsjetnike koji tek dolaze i događaje iz aplikacija. Ono što već radi završava. Nastavi vraća sve.`,
+  sheet_pause_does: (taf: string) => `Zaustavlja ono što pokreće ${taf} samo od sebe: raspored, podsjetnike koji tek dolaze i događaje iz aplikacija. Ono što već radi završava. Nastavi vraća sve. Događaj iz aplikacije koji u međuvremenu stigne odbacuje se, ne čuva se za kasnije.`,
   sheet_pause_not_stop: "Pošta na njegova vrata i dalje ga pokreće. Da biste zaustavili poštu, zatvorite vrata.",
   sheet_pause_safe: (taf: string) => `Kad se ${taf} pokreće kad ne bi trebao. Da biste odjednom zaustavili sve tafove, upotrijebite „Blokirajte sve”.`,
   sheet_halt_title: "Blokirajte sve",

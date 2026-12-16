@@ -1002,7 +1002,7 @@ export const zhHant: Words = {
   sheet_pause_title: "暫停每一次啟動",
   sheet_pause_heading_not_stop: "它不會停止的",
   sheet_pause_heading_safe: "何時使用",
-  sheet_pause_does: (taf: string) => `停止會讓 ${taf} 自行啟動的事：排程、尚未到來的後續追蹤和 App 事件。已在執行的會跑完。恢復後一切照舊。`,
+  sheet_pause_does: (taf: string) => `停止會讓 ${taf} 自行啟動的事：排程、尚未到來的後續追蹤和 App 事件。已在執行的會跑完。恢復後一切照舊。這段期間到達的 App 事件會被捨棄，不會留待之後。`,
   sheet_pause_not_stop: "寄到它的門的郵件仍會啟動它。要停止郵件，請關閉它的門。",
   sheet_pause_safe: (taf: string) => `當 ${taf} 在不該啟動時啟動。要一次停止所有 taf，請使用「全部凍結」。`,
   sheet_halt_title: "全部凍結",

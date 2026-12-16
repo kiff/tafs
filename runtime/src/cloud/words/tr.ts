@@ -1002,7 +1002,7 @@ export const tr: Words = {
   sheet_pause_title: "Her başlangıcı duraklat",
   sheet_pause_heading_not_stop: "Neyi durdurmaz",
   sheet_pause_heading_safe: "Ne zaman kullanılır",
-  sheet_pause_does: (taf: string) => `Bu taf'ı (${taf}) kendiliğinden başlatan şeyleri durdurur: zamanlamasını, gelecek takipleri ve uygulama olaylarını. Zaten çalışanlar biter. Sürdür her şeyi geri getirir.`,
+  sheet_pause_does: (taf: string) => `Bu taf'ı (${taf}) kendiliğinden başlatan şeyleri durdurur: zamanlamasını, gelecek takipleri ve uygulama olaylarını. Zaten çalışanlar biter. Sürdür her şeyi geri getirir. Bu sırada gelen bir uygulama olayı bırakılır, sonrası için saklanmaz.`,
   sheet_pause_not_stop: "Kapısına gelen posta onu yine başlatır. Postayı durdurmak için kapıyı kapatın.",
   sheet_pause_safe: (taf: string) => `Bu taf (${taf}) başlamaması gerekirken başladığında. Tüm taf'ları bir kerede durdurmak için “Hepsini dondur” kullanın.`,
   sheet_halt_title: "Hepsini dondur",

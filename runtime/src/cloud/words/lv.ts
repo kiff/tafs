@@ -1002,7 +1002,7 @@ export const lv: Words = {
   sheet_pause_title: "Iepauzēt visus sākumus",
   sheet_pause_heading_not_stop: "Ko tas neaptur",
   sheet_pause_heading_safe: "Kad to izmantot",
-  sheet_pause_does: (taf: string) => `Aptur to, kas ${taf} palaiž pats no sevis: grafiku, vēl gaidāmos atgādinājumus un lietotņu notikumus. Tas, kas jau darbojas, pabeidz. Atsākšana visu atjauno.`,
+  sheet_pause_does: (taf: string) => `Aptur to, kas ${taf} palaiž pats no sevis: grafiku, vēl gaidāmos atgādinājumus un lietotņu notikumus. Tas, kas jau darbojas, pabeidz. Atsākšana visu atjauno. Lietotnes notikums, kas pienāk pa to laiku, tiek atlaists, nevis saglabāts vēlākam.`,
   sheet_pause_not_stop: "Vēstules uz tā durvīm to joprojām palaiž. Lai apturētu vēstules, aizver durvis.",
   sheet_pause_safe: (taf: string) => `Kad ${taf} palaižas, kad nevajadzētu. Lai apturētu visus tafus uzreiz, izmanto “Apturēt visus”.`,
   sheet_halt_title: "Apturēt visus",

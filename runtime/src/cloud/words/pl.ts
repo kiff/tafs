@@ -1007,7 +1007,7 @@ export const pl: Words = {
   sheet_pause_title: "Wstrzymaj każdy start",
   sheet_pause_heading_not_stop: "Czego nie zatrzymuje",
   sheet_pause_heading_safe: "Kiedy użyć",
-  sheet_pause_does: (taf: string) => `Zatrzymuje to, co uruchamia ${taf} samo: harmonogram, zaplanowane przypomnienia i zdarzenia z aplikacji. To, co już działa, kończy się. „Wznów” przywraca wszystko.`,
+  sheet_pause_does: (taf: string) => `Zatrzymuje to, co uruchamia ${taf} samo: harmonogram, zaplanowane przypomnienia i zdarzenia z aplikacji. To, co już działa, kończy się. „Wznów” przywraca wszystko. Zdarzenie z aplikacji, które nadejdzie w tym czasie, jest pomijane, a nie zachowywane na później.`,
   sheet_pause_not_stop: "E-maile do jego drzwi nadal go uruchamiają. Aby zatrzymać e-maile, zamknij drzwi.",
   sheet_pause_safe: (taf: string) => `Gdy ${taf} uruchamia się, choć nie powinien. Aby zatrzymać wszystkie tafy naraz, użyj „Zablokuj wszystko”.`,
   sheet_halt_title: "Zablokuj wszystko",

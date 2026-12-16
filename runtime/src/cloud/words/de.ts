@@ -1007,7 +1007,7 @@ export const de: Words = {
   sheet_pause_title: "Jeden Start pausieren",
   sheet_pause_heading_not_stop: "Was es nicht stoppt",
   sheet_pause_heading_safe: "Wann du es nutzt",
-  sheet_pause_does: (taf: string) => `Stoppt, was ${taf} von selbst startet: den Zeitplan, noch ausstehende Nachfassungen und App-Ereignisse. Was schon läuft, wird fertig. Fortsetzen bringt alles zurück.`,
+  sheet_pause_does: (taf: string) => `Stoppt, was ${taf} von selbst startet: den Zeitplan, noch ausstehende Nachfassungen und App-Ereignisse. Was schon läuft, wird fertig. Fortsetzen bringt alles zurück. Ein App-Ereignis, das in der Zwischenzeit eintrifft, wird verworfen und nicht für später aufbewahrt.`,
   sheet_pause_not_stop: "E-Mails an die Tür starten den taf weiter. Um E-Mails zu stoppen, schließ die Tür.",
   sheet_pause_safe: (taf: string) => `Wenn ${taf} startet, obwohl es nicht soll. Um jeden taf auf einmal zu stoppen, nutze „Alle anhalten“.`,
   sheet_halt_title: "Alle anhalten",

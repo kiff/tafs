@@ -1007,7 +1007,7 @@ export const it: Words = {
   sheet_pause_title: "Metti in pausa ogni avvio",
   sheet_pause_heading_not_stop: "Cosa non ferma",
   sheet_pause_heading_safe: "Quando usarlo",
-  sheet_pause_does: (taf: string) => `Ferma ciò che avvia ${taf} da solo: la sua pianificazione, i promemoria ancora da fare e gli eventi delle app. Ciò che è già in corso finisce. Riprendi rimette tutto com'era.`,
+  sheet_pause_does: (taf: string) => `Ferma ciò che avvia ${taf} da solo: la sua pianificazione, i promemoria ancora da fare e gli eventi delle app. Ciò che è già in corso finisce. Riprendi rimette tutto com'era. Un evento di un'app che arriva nel frattempo viene lasciato andare, non conservato per dopo.`,
   sheet_pause_not_stop: "Le email alla sua porta lo avviano ancora. Per fermare le email, chiudi la sua porta.",
   sheet_pause_safe: (taf: string) => `Quando ${taf} si avvia quando non dovrebbe. Per fermare tutti i taf in una volta, usa «Blocca tutto».`,
   sheet_halt_title: "Blocca tutto",

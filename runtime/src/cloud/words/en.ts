@@ -1131,7 +1131,7 @@ export const en = {
   sheet_pause_title: "Pause every start",
   sheet_pause_heading_not_stop: "What it doesn't stop",
   sheet_pause_heading_safe: "When to use it",
-  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back.`,
+  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later.`,
   sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
   sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
   // Halt all's ⓘ sheet (E) and Resume's held count: what waits while halted runs on its own once resumed, oldest first (tafs#3513).

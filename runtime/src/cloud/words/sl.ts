@@ -1002,7 +1002,7 @@ export const sl: Words = {
   sheet_pause_title: "Začasno ustavi vse zagone",
   sheet_pause_heading_not_stop: "Česa ne ustavi",
   sheet_pause_heading_safe: "Kdaj ga uporabiti",
-  sheet_pause_does: (taf: string) => `Ustavi, kar ${taf} zažene samo: urnik, še čakajoče opomnike in dogodke iz aplikacij. Kar že teče, se konča. Nadaljuj vse vrne.`,
+  sheet_pause_does: (taf: string) => `Ustavi, kar ${taf} zažene samo: urnik, še čakajoče opomnike in dogodke iz aplikacij. Kar že teče, se konča. Nadaljuj vse vrne. Dogodek iz aplikacije, ki medtem prispe, se zavrže in se ne shrani za pozneje.`,
   sheet_pause_not_stop: "Pošta na njegova vrata ga še vedno zažene. Če želite ustaviti pošto, zaprite vrata.",
   sheet_pause_safe: (taf: string) => `Ko se ${taf} zažene, ko se ne bi smel. Če želite ustaviti vse tafe hkrati, uporabite »Ustavi vse«.`,
   sheet_halt_title: "Ustavi vse",

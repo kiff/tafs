@@ -1007,7 +1007,7 @@ export const nl: Words = {
   sheet_pause_title: "Elke start pauzeren",
   sheet_pause_heading_not_stop: "Wat het niet stopt",
   sheet_pause_heading_safe: "Wanneer je het gebruikt",
-  sheet_pause_does: (taf: string) => `Stopt wat ${taf} uit zichzelf start: de planning, nog komende opvolgingen en app-gebeurtenissen. Wat al loopt, maakt het af. Hervatten zet alles terug.`,
+  sheet_pause_does: (taf: string) => `Stopt wat ${taf} uit zichzelf start: de planning, nog komende opvolgingen en app-gebeurtenissen. Wat al loopt, maakt het af. Hervatten zet alles terug. Een app-gebeurtenis die intussen binnenkomt, wordt losgelaten en niet voor later bewaard.`,
   sheet_pause_not_stop: "Mail aan de deur start het taf nog steeds. Sluit de deur om mail te stoppen.",
   sheet_pause_safe: (taf: string) => `Als ${taf} start terwijl dat niet moet. Gebruik ‘Alles stilzetten’ om alle tafs tegelijk te stoppen.`,
   sheet_halt_title: "Alles stilzetten",
