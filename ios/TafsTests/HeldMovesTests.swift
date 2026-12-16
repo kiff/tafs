@@ -64,4 +64,16 @@ final class HeldMovesTests: XCTestCase {
         XCTAssertNil(none.moves)
         XCTAssertEqual(none.question, "Pause it?", "a moves that doesn't read never fails the decision")
     }
+
+    func testVoiceOverSaysTheAmountTheCardDraws() throws {
+        let read = KIFFMapping.held(try held(moves: #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#), tafID: UUID())
+        XCTAssertEqual(HeldCallCard.spokenAmount(read), "Amount: €20.00")
+        let worked = try XCTUnwrap(read.proposed.amount?.formatted, "the parameters still read as a figure")
+        XCTAssertFalse(HeldCallCard.sentence(read, taf: "Refunds").contains(worked), "never the figure worked out from the parameters")
+        XCTAssertTrue(HeldCallCard.sentence(read, taf: "Refunds").contains("Amount: €20.00"))
+        let unread = KIFFMapping.held(try held(moves: #"{"read":false}"#), tafID: UUID())
+        XCTAssertEqual(HeldCallCard.spokenAmount(unread), "KIFF couldn't read the amount.")
+        let older = KIFFMapping.held(try held(moves: nil), tafID: UUID())
+        XCTAssertEqual(HeldCallCard.spokenAmount(older), older.proposed.amount?.formatted, "no moves: as before")
+    }
 }

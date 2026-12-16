@@ -525,10 +525,20 @@ struct HeldCallCard: View {
 
     /// The hold as VoiceOver reads it: "Rae asks: Refund order 42, €150.00. Over €50 each.
     /// It lapses at 14:05. Nothing is sent until you approve."
+    /// The amount as the card draws it, said as Android's label: "Amount: …" for KIFF's own, that it couldn't read it, or the
+    /// numbers as before with no `moves`. Never a figure worked out here over KIFF's.
+    static func spokenAmount(_ call: HeldCall) -> String? {
+        if let moves = call.moves {
+            if moves.read, let text = moves.text { return Words.NeedsYou.moves(amount: text) }
+            if !moves.read { return Words.NeedsYou.movesUnread }
+        }
+        return call.proposed.amount?.formatted
+    }
+
     static func sentence(_ call: HeldCall, taf: String?) -> String {
         // A purchase reads as KIFF names it: the shop and the total.
         let what = call.purchase.map { "\($0.words.title), \($0.words.total)" }
-            ?? [call.proposed.summary, call.proposed.amount?.formatted].compactMap { $0 }.joined(separator: ", ")
+            ?? [call.proposed.summary, spokenAmount(call)].compactMap { $0 }.joined(separator: ", ")
         return Words.NeedsYou.asksLapses(taf: taf ?? Words.NeedsYou.aTaf, what: what, reason: call.reason, time: call.expiresAt.shortTime, nothingSent: nothingSent)
     }
 
