@@ -164,12 +164,18 @@ export function cardLinesOff(input: {
     const line = mine[0]!;
     const live = LIVE_CATEGORIES.includes(category);
     if (line.group === "goes_ahead" && !live) return { code: "line_not_live", category };
+    // A money line hands the step to the person only when every money tool is the browser's pay, which hands its checkout
+    // over; otherwise money follows what its Cards do, like every category.
+    const moneyTools = [...heldTool.entries()].filter(([, t]) => t.category === "money");
+    const payOnly = moneyTools.length > 0 && moneyTools.every(([action]) => browserTool(action) === "browse_pay");
     const want: LineGroup[] = category === "identity" ? ["hands_to_you"]
-      : category === "money" && cards.some((c) => ((c as Card).grants as Grant[] | undefined)?.some((g) => browserTool(fold(g.action)) === "browse_pay")) ? ["asks_first", "hands_to_you"]
+      : category === "money" && payOnly ? (held ? ["asks_first", "hands_to_you"] : ["hands_to_you"])
       : held || !live ? ["asks_first"] : ["goes_ahead"];
     if (!want.includes(line.group)) return { code: "line_group", category, want };
   }
   for (const l of own) {
+    // The closed group names what no Card lets through (change, send, data leaving): only ever under Can't.
+    if (l.category === "closed" && l.group !== "cant") return { code: "line_group", category: "closed", want: ["cant"] };
     if (l.category === "unclear" || l.category === "closed" || l.group === "cant") continue;
     if (!opened.has(l.category)) return { code: "line_unopened", category: l.category };
   }

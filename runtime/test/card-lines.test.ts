@@ -213,6 +213,25 @@ describe("a Card's lines by category, checked by id", () => {
     expect(skill).toContain(`"${CARD_LINES_LINE}"`);
   });
 
+  // The Code read's two probes: money drawn as asking while an app's money tool runs unheld, and a closed line not under Can't.
+  it("draws money as its Cards do: asking or handed only when every money tool is the browser's pay", () => {
+    const pay = { id: "p", subject: AGENT, domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_4vxj", tool_class: "money" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
+    const cards = [...REFUND_CARDS, pay];
+    const money = (group: CardLine["group"]) => REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group } : l));
+    expect(refunds({ cards, lines: money("asks_first") })).toMatchObject({ code: "line_group", category: "money" });
+    expect(refunds({ cards, lines: money("goes_ahead") })).toBeUndefined();
+    const payAlone = [REFUND_CARDS[1]!, pay];
+    expect(refunds({ cards: payAlone, lines: money("hands_to_you") })).toBeUndefined();
+    expect(refunds({ cards: payAlone, lines: money("goes_ahead") })).toMatchObject({ code: "line_group", category: "money" });
+  });
+
+  it("puts the closed group only under Can't", () => {
+    for (const group of ["goes_ahead", "asks_first", "hands_to_you"] as const) {
+      expect(shop({ lines: [...SHOP_LINES, { group, category: "closed", words: "Changes, sends or shares on its own" }] })).toMatchObject({ code: "line_group", category: "closed" });
+    }
+    expect(shop({ lines: [...SHOP_LINES, { group: "cant", category: "closed", words: "Changes, sends or shares nothing" }] })).toBeUndefined();
+  });
+
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:
   it.todo("a price check's Card can search from its first version: the wall is anticipated up front (protect-the-job §0.3)");
   it.todo("Coach never asks a technical choice (Chrome's search box or the hosted browser): it picks the path that works and says so");
