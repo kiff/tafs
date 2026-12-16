@@ -2102,7 +2102,7 @@ export async function setGreeting(ctx: DoorsContext, owner: Owner, taf: Taf, id:
       const kit = (await brandOf(ctx, owner.tenant))?.kit;
       whole = greetingText(g.opening, g.language, kit?.name || kit?.company.legal_name);
     } catch (err) {
-      if (err instanceof GreetingError) throw new DoorError(err.status, err.message);
+      if (err instanceof GreetingError) throw new DoorError(err.status, err.message, err.code);
       throw err;
     }
     greeting = { opening: (g.opening as string).replace(/\s+/g, " ").trim(), language: whole.language };

@@ -47,7 +47,7 @@ const OPENING = 300;
 const NAME = 80;
 
 export class GreetingError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code: "greeting_language" | "greeting_language_not_yet" | "greeting_no_business" | "greeting_opening" = "greeting_opening") {
     super(message);
   }
 }
@@ -57,13 +57,13 @@ const said = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").tri
 /** The whole greeting and the busy line for an opening in a language, for the business, or why they can't be set. */
 export function greetingText(opening: unknown, language: unknown, business: unknown): { text: string; busy: string; language: string } {
   const lang = typeof language === "string" ? language : "";
-  if (!(GREETING_LANGUAGES as readonly string[]).includes(lang)) throw new GreetingError(400, `the greeting's language is one of ${GREETING_LANGUAGES.join(", ")}`);
+  if (!(GREETING_LANGUAGES as readonly string[]).includes(lang)) throw new GreetingError(400, `the greeting's language is one of ${GREETING_LANGUAGES.join(", ")}`, "greeting_language");
   const base = lang.split("-")[0]!;
   const line = PHONE_GREETING_LINE[base];
   const busyLine = PHONE_BUSY_LINE[base];
-  if (!line || !busyLine || GREETING_NOT_YET.has(lang)) throw new GreetingError(409, "a greeting in this language isn't offered yet: the door says the line's own greeting");
+  if (!line || !busyLine || GREETING_NOT_YET.has(lang)) throw new GreetingError(409, "a greeting in this language isn't offered yet: the door says the line's own greeting", "greeting_language_not_yet");
   const name = said(business);
-  if (!name || name.length > NAME || /[<>&{}]/.test(name)) throw new GreetingError(409, "the greeting names the business: give the account its name first, in its brand");
+  if (!name || name.length > NAME || /[<>&{}]/.test(name)) throw new GreetingError(409, "the greeting names the business: give the account its name first, in its brand", "greeting_no_business");
   const first = said(opening);
   if (!first || first.length > OPENING) throw new GreetingError(400, `the opening: 1 to ${OPENING} characters`);
   if (/[<>&{}]/.test(first)) throw new GreetingError(400, "the opening has no <, >, &, { or }");
@@ -75,15 +75,16 @@ export function greetingText(opening: unknown, language: unknown, business: unkn
 
 /**
  * The phone door's greeting setting in words, for the apps' sheet: its title, what it does, the field's hint and the
- * phone's prompt when it's signed. By the person's language; a language without them gets none, and the apps draw no
+ * phone's prompt when it's signed, and the button back to the line's own greeting. By the person's language; a language without them gets none, and the apps draw no
  * sheet then, never their own words; the other languages are added as they are written.
  */
-export const GREETING_SHEET: Readonly<Record<string, { title: string; line: string; hint: string; on_prompt: string }>> = {
+export const GREETING_SHEET: Readonly<Record<string, { title: string; line: string; hint: string; on_prompt: string; clear: string }>> = {
   en: {
     title: "Greeting",
     line: "What callers hear before they leave a message. You write the opening; the line after it, saying an AI assistant reads the messages and how the call is kept, is always said.",
     hint: "You've reached Acme's orders line.",
     on_prompt: "Set what callers hear on this taf's phone number",
+    clear: "Use the line's own greeting",
   },
 };
 

@@ -7107,11 +7107,13 @@ describe("a phone door's call", () => {
       return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
     };
     const opening = { opening: "Hola, has llamado a la línea de pedidos de Acme.", language: "es-US" };
-    // No business name to say: refused, and nothing reaches chutchut.
-    expect((await patch({ greeting: opening }, SIGNED)).status).toBe(409);
+    // No business name to say: refused, and nothing reaches chutchut. Each refusal names its kind by a code.
+    const noName = await patch({ greeting: opening }, SIGNED);
+    expect(noName.status).toBe(409);
+    expect(noName.body.code).toBe("greeting_no_business");
     // A language whose line isn't worded yet: refused the same way.
     w.brand = brandStore();
-    expect((await patch({ greeting: { ...opening, language: "fr-CA" } }, SIGNED)).status).toBe(409);
+    expect((await patch({ greeting: { ...opening, language: "fr-CA" } }, SIGNED)).body.code).toBe("greeting_language_not_yet");
     // Unsigned: refused before anything is set.
     expect((await patch({ greeting: opening })).status).toBe(403);
     // No markup, and only the voices' languages.
@@ -7159,7 +7161,7 @@ describe("a phone door's call", () => {
     expect(await phone()).toBeUndefined();
     w.brand = brandStore();
     const g = (await phone())!;
-    expect(g).toMatchObject({ title: "Greeting", on_prompt: "Set what callers hear on this taf's phone number" });
+    expect(g).toMatchObject({ title: "Greeting", on_prompt: "Set what callers hear on this taf's phone number", clear: "Use the line's own greeting" });
     expect(g.languages.map((l: { code: string }) => l.code)).toEqual(["es-US", "es-MX", "es-ES", "en-US", "en-GB", "fr-FR", "pt-BR", "de-DE", "it-IT"]);
     expect(g.languages.find((l: { code: string }) => l.code === "de-DE").name).toBe("German (Germany)");
     // The first offered while none is set, with the account's name, never the placeholder.
