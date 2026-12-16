@@ -1,0 +1,1 @@
+- Android: a phone line Coach proposed for a taf shows under its doors, one step at a time: confirm the callers' notice, approve the phone tools and the phone Card with your fingerprint, then get the number. The app checks the tools and the Card against the proposed number and its month before signing, and refuses anything looser.
