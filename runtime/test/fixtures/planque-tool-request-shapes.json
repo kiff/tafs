@@ -1,11 +1,62 @@
 {
-  "source": "kiff/agents tool/planque/planque.go at 640fe9e (the request branch: entry with uses and setup_reads, line 385-412; the setup_reads guard, line 441-447)",
+  "source": "kiff/agents tool/planque/planque.go at 640fe9e (the request branch: request {entry} with uses or setup_reads, lines 377-433; the setup_reads guard, lines 441-447). A change to that tool means this fixture is stale: read it again there.",
   "accepted": [
-    { "request": { "entry": "connector:composio:trello", "name": "leads", "taf_name": "Leads", "uses": ["TRELLO_ADD_CARDS"], "setup_reads": ["TRELLO_LIST_BOARDS"] }, "route": "catalog" },
-    { "request": { "reuse": "grt_0123456789", "name": "leads", "taf_name": "Leads", "tools": [] }, "route": "grants" }
+    {
+      "request": {
+        "entry": "connector:composio:trello",
+        "name": "leads",
+        "taf_name": "Leads",
+        "uses": [
+          "TRELLO_ADD_CARDS"
+        ],
+        "setup_reads": [
+          "TRELLO_LIST_BOARDS"
+        ]
+      },
+      "route": "catalog"
+    },
+    {
+      "request": {
+        "entry": "connector:composio:trello",
+        "name": "leads",
+        "taf_name": "Leads",
+        "uses": [
+          "TRELLO_ADD_CARDS"
+        ]
+      },
+      "route": "catalog"
+    },
+    {
+      "request": {
+        "entry": "connector:composio:trello",
+        "name": "leads",
+        "taf_name": "Leads",
+        "tools": []
+      },
+      "route": "catalog"
+    },
+    {
+      "request": {
+        "reuse": "grt_0123456789",
+        "name": "leads",
+        "taf_name": "Leads",
+        "tools": []
+      },
+      "route": "grants"
+    }
   ],
   "refused": [
-    { "request": { "reuse": "grt_0123456789", "name": "leads", "taf_name": "Leads", "tools": [], "setup_reads": ["TRELLO_LIST_BOARDS"] },
-      "says": "setup_reads goes with a first request that connects first (request {server} or {entry}, no tools): with tools at once, a key or reuse, put them on the tools (tools: [{…, setup_reads: true}])" }
+    {
+      "request": {
+        "reuse": "grt_0123456789",
+        "name": "leads",
+        "taf_name": "Leads",
+        "tools": [],
+        "setup_reads": [
+          "TRELLO_LIST_BOARDS"
+        ]
+      },
+      "says": "setup_reads goes with a first request that connects first (request {server} or {entry}, no tools): with tools at once, a key or reuse, put them on the tools (tools: [{\u2026, setup_reads: true}])"
+    }
   ]
 }
