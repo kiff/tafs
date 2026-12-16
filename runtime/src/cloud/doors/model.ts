@@ -116,6 +116,8 @@ export interface Door {
   created: string;
   /** A WhatsApp door's number, as the WhatsApp Business Platform names it. */
   phoneNumberID?: string;
+  /** A phone door's number, as Amazon Connect names it at its claim (doors/phone.ts): what its release gives back. */
+  lineID?: string;
   /** A Slack or Telegram door's connection in planque (the grant whose bot it listens through); a Slack door's channel. */
   grant?: string;
   channel?: string;

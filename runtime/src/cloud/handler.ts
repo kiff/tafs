@@ -74,6 +74,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
+import { servePhoneMCP } from "./doors/phone.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -277,6 +278,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/planque/hands              planque's signed note that a hand-over was answered, handed to kiff/agents unread (no sign-in: kiff/agents checks the signature)
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
+ *   POST /v1/doors/phone/mcp            a phone door's claim and release (phone_number_claim, phone_number_release), through KIFF's gateway only, each with its permit (doors/phone.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
  *   POST /v1/tafs/{id}/doors            {app, code?, phone_number_id?, waba_id?}: turn a door on (a taf has none until then)
@@ -866,6 +868,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
+    if (event.rawPath === "/v1/doors/phone/mcp") return await phoneMCPRoute(event, deps);
     if (event.rawPath === "/v1/items/mcp") return await itemsMCPRoute(event, deps);
     // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
     if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
@@ -15107,6 +15110,31 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       return { address: door.address, line: disclosureLine({ writesFor: taf.writesFor }), lines: disclosureLines({ writesFor: taf.writesFor }), answer: libraryAnswer,
         paired: door.keys.map((k) => k.id.toLowerCase()) };
     },
+    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
+  });
+  return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * POST /v1/doors/phone/mcp: a phone door's claim and release (doors/phone.ts), reached only through KIFF's gateway,
+ * each call with KIFF's permit. Off (404) unless the doors secret names the phone role, the desk's instance and the
+ * door's flow.
+ */
+async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether phone doors are on.
+  await fromGateway(event, deps);
+  const cfg = await deps.doors.config();
+  if (!cfg.phone) throw new HTTPError(404, "not found");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const headers: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(event.headers ?? {})) headers[k.toLowerCase()] = v;
+  const r = await servePhoneMCP(rawBody(event), headers, {
+    audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
+    tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);

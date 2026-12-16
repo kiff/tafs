@@ -600,8 +600,49 @@ writing first (not planned for doors).
 
 ## Phone
 
-A phone number is a taf's door. It's claimed for the taf through KIFF (the phone app's relay, built next), never added
+A phone number is a taf's door. It's claimed for the taf through KIFF (the phone app's relay, below), never added
 here: "Add a door" doesn't offer it, and `POST /v1/tafs/{id}/doors` refuses it.
+
+### Claim and release, through KIFF (`doors/phone.ts`)
+
+KIFF decides every claim and release, and tafs cloud makes the Amazon Connect call. It's a small MCP server,
+`POST /v1/doors/phone/mcp`, that KIFF's gateway reaches in verify mode, as a door's own send is reached. It has two tools,
+both money in KIFF's `classes/phone.json`, and both are asked every call:
+
+- `phone_number_claim {country, type, number, credits}` claims the number the Card names. KIFF prices the line's month
+  and holds it from the balance before it mints the permit (cloud's `docs/phone-holds.md`), and the permit names the
+  hold. **The checks, in order, and each one refuses with "Nothing was claimed":**
+  - the gateway's control transport;
+  - KIFF's permit for exactly these arguments;
+  - the person's approval;
+  - the hold: no hold, no claim;
+  - a taf of the permit's account (the account is the permit's, never an argument's);
+  - one run per KIFF operation;
+  - a month of whole credits above 0;
+  - a number the search offered this account as that line, within `PHONE_OFFER_MINUTES` (30);
+  - a number that isn't a door already;
+  - a taf with no phone door yet: one number a taf, so a second claim never leaves the first with no door to release it by.
+
+  **Then the claim itself:**
+  - Connect claims the number with KIFF's operation as its client token, and it's attached to the door's flow.
+  - It's filed as the taf's phone door (`lineID` is Connect's id).
+  - A number that can't be attached or filed is given back, its route removed, and the answer is a refusal, so KIFF
+    releases the month. If Connect won't take it back (the role holds no release yet), the claim logs
+    `{event: "phone_left_claimed", tenant, op}`, never the number, for the alarm and a person.
+- `phone_number_release {number}` gives back a number filed as this taf's door in this account. Anyone else's, or a
+  number tafs cloud doesn't hold, is refused before Connect is called.
+  - **If Connect denies the release** (tafs cloud's role can't release yet): the number stays the taf's door, its month
+    isn't given back, and the answer says a person releases it.
+- **The search** (`offerNumbers`): Connect's free numbers for a line KIFF prices (CO local, EC local, CO toll-free), at
+  most 10, offered to the account for 30 minutes. It's read-only, for Coach's proposal.
+- **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
+  holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
+  (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
+- **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,
+  KIFF's sweep releases the hold uncharged at its bound and logs it.
+  - Each claim done logs `{event: "phone_claimed", tenant, op}` (never the number). KIFF's warning on a hold
+    released with its answer lost names the same account and operation, so a person joins the two and settles the line by
+    hand (tafs cloud's role can't release one). This alarm is in place before the phone door is switched on.
 
 - **A call** reaches chutchut's phone door on Amazon Connect, which files the caller's voicemail, transcribed, and tells
   tafs cloud by its signed `call.received` webhook (`POST /v1/doors/call`, signed as the email door's crossing is, with
