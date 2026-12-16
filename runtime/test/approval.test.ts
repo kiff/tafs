@@ -4448,7 +4448,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
 
     // Setup alone (49801994722), replayed the other way round: money_cards refuses first, and another tool's rules fix comes
-    // after its whole answer, the exact Cards included (qa-review: cut at its "Draft it again", the Cards were lost).
+    // after its whole answer, the exact Cards included: a cut at its "Draft it again" would lose the Cards.
     it("a money_cards refusal keeps its exact Cards when another tool's rules fix comes in the same answer", async () => {
       const off = await setUp("refuse");
       setFigures(off.s, 50000, [dayTotal(5000)]);
