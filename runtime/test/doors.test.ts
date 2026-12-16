@@ -6910,9 +6910,9 @@ describe("a phone door's call", () => {
     return send(w, "POST", "/v1/doors/call", { raw, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
   }
   let c = 0;
-  function call(w: World, opts: { door?: string; transcript?: string; heard?: boolean; language?: string } = {}) {
+  function call(w: World, opts: { door?: string; transcript?: string; heard?: boolean; language?: string; caller?: string } = {}) {
     const id = `3f1c2a4e-0000-4000-8000-${String(++c).padStart(12, "0")}`;
-    w.calls.set(id, parseCall({ object: "call", id, door: opts.door ?? NUMBER, caller_last4: "4567", created_at: w.now().toISOString(), seconds: 42,
+    w.calls.set(id, parseCall({ object: "call", id, door: opts.door ?? NUMBER, caller_last4: opts.caller ?? "4567", created_at: w.now().toISOString(), seconds: 42,
       heard: opts.heard ?? true, transcript: opts.transcript ?? "Hola, quiero saber qué datos míos tienen.", ...(opts.language ? { language: opts.language } : { language: "es" }) }));
     return id;
   }
@@ -6958,6 +6958,22 @@ describe("a phone door's call", () => {
     const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ text: string; rest?: string; dropped?: number }>;
     expect(knocks).toEqual([expect.objectContaining({ text: "", rest: "others", dropped: 1 })]);
     expect(JSON.stringify(knocks)).not.toContain("12345678");
+  });
+
+  it("keeps only a caller's last 4 digits, even when the provider answers with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    expect((await callHook(w, call(w, { caller: "+57 300 123 4567" }))).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("4567");
+    const cases = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" });
+    const kase = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${(cases.body.cases as Array<{ id: string }>)[0]!.id}`, { token: "ana" });
+    for (const seen of [input, JSON.stringify(cases.body), JSON.stringify(kase.body)]) {
+      expect(seen).not.toMatch(/300\s?123|3001234|57\s?300/);
+    }
+    expect(parseCall({ caller_last4: "+57 300 123 4567" }).callerLast4).toBe("4567");
   });
 
   it("answers a signed call naming no call id it could read as ignored, so it isn't sent again", async () => {
