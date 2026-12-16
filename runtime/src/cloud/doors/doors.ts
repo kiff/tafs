@@ -1,3 +1,4 @@
+import type { PhoneLines } from "./phone.js";
 import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
@@ -54,6 +55,11 @@ export interface DoorsConfig {
    * routes list none.
    */
   keepCases?: boolean;
+  /**
+   * The phone door's lines on Amazon Connect (connect.ts), when the doors secret names the phone role, the desk's
+   * instance and the door's flow: off otherwise, and POST /v1/doors/phone/mcp answers nothing.
+   */
+  phone?: PhoneLines;
 }
 
 export interface DoorsDeps {
