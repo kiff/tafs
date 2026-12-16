@@ -113,6 +113,13 @@ function cardFigures(cards: readonly unknown[], actions: readonly string[], exps
 }
 
 /** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
+/** A Card set to refuse whose count is 0 a day: it lets no call through. */
+function refusesEveryCall(card: Card): boolean {
+  if (card.on_exceed !== "refuse") return false;
+  const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
+  return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
+}
+
 function holdsEveryCall(card: Card): boolean {
   if (card.on_exceed === "refuse") return false;
   const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
@@ -200,10 +207,10 @@ export function cardLinesOff(input: {
   const readOnly = new Set(tools.filter((t) => t.read_only).map((t) => fold(t.name || t.tool)));
   // Every Card covering a call applies, so a tool's calls are held when any Card covering it holds every call; a category
   // asks only when every tool in it is held, since its one line speaks for all of them.
-  const heldTool = new Map<string, { category: LineCategory; held: boolean }>();
+  const heldTool = new Map<string, { category: LineCategory; held: boolean; shut?: boolean }>();
   // A tool that hands out access on only some calls (gate_why access, with gate_else for the others) opens two
   // categories: data_out for the calls that hand out, and its own class's for the rest, held as gate_else says.
-  const otherCalls = new Map<string, { category: LineCategory; held: boolean }>();
+  const otherCalls = new Map<string, { category: LineCategory; held: boolean; shut?: boolean }>();
   const opensMoneyTool = new Set<string>();
   for (const raw of cards) {
     const card = raw as Card;
@@ -211,11 +218,11 @@ export function cardLinesOff(input: {
       const action = fold(g.action);
       const seen = heldTool.get(action);
       // KIFF's own word on the grant (gate "asks": every call asks its owner) holds it too, whatever the Card counts.
-      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks" });
+      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks", shut: (seen?.shut ?? true) && refusesEveryCall(card) });
       const otherwise = fold(g.gate_else);
       if (fold(g.gate_why) === "access" && otherwise && otherwise !== "closed") {
         const was = otherCalls.get(action);
-        otherCalls.set(action, { category: was?.category ?? categoryOf({ ...g, gate_why: undefined }, readOnly.has(action)), held: (was?.held ?? false) || holdsEveryCall(card) || otherwise === "asks" });
+        otherCalls.set(action, { category: was?.category ?? categoryOf({ ...g, gate_why: undefined }, readOnly.has(action)), held: (was?.held ?? false) || holdsEveryCall(card) || otherwise === "asks", shut: (was?.shut ?? true) && refusesEveryCall(card) });
       }
       if (Array.isArray(g.opens) && (g.opens as Array<{ class?: unknown }>).some((o) => fold(o.class) === "money")) opensMoneyTool.add(action);
     }
@@ -226,27 +233,28 @@ export function cardLinesOff(input: {
   for (const [action, { category }] of [...heldTool, ...otherCalls]) {
     if (category === "money" && browserTool(action) !== "browse_pay" && !opensMoneyTool.has(action)) closedMoney.add(action);
   }
-  const opened = new Map<LineCategory, { held: boolean }>();
-  for (const [action, { category, held }] of [...heldTool, ...otherCalls]) {
+  // A category is shut when every Card on every tool in it refuses every call: its line is under Can't.
+  const opened = new Map<LineCategory, { held: boolean; shut: boolean }>();
+  for (const [action, { category, held, shut }] of [...heldTool, ...otherCalls]) {
     if (closedMoney.has(action) && category === "money") continue;
     const seen = opened.get(category);
-    opened.set(category, { held: (seen?.held ?? true) && held });
+    opened.set(category, { held: (seen?.held ?? true) && held, shut: (seen?.shut ?? true) && !!shut });
   }
 
   const own = lines.filter((l) => l.door === undefined);
-  for (const [category, { held }] of opened) {
+  for (const [category, { held, shut }] of opened) {
     if (category === "unclear") continue;
     const mine = own.filter((l) => l.category === category);
     if (mine.length === 0) return { code: "line_missing", category };
     if (mine.length > 1) return { code: "line_twice", category };
     const line = mine[0]!;
     const live = LIVE_CATEGORIES.includes(category);
-    if (line.group === "goes_ahead" && !live) return { code: "line_not_live", category };
+    if (line.group === "goes_ahead" && !live && !shut) return { code: "line_not_live", category };
     // A money line hands the step to the person only when every money tool is the browser's pay, which hands its checkout
     // over; otherwise money follows what its Cards do, like every category.
     const moneyTools = [...heldTool.entries()].filter(([, t]) => t.category === "money");
     const payOnly = moneyTools.length > 0 && moneyTools.every(([action]) => browserTool(action) === "browse_pay");
-    const want: LineGroup[] = category === "identity" ? ["hands_to_you"]
+    const want: LineGroup[] = shut ? ["cant"] : category === "identity" ? ["hands_to_you"]
       : category === "money" && payOnly ? (held ? ["asks_first", "hands_to_you"] : ["hands_to_you"])
       : held || !live ? ["asks_first"] : ["goes_ahead"];
     if (!want.includes(line.group)) return { code: "line_group", category, want };
