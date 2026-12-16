@@ -1209,7 +1209,13 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   const held = (await store.get(key)) as HeldReply | undefined;
   if (!held) throw new DoorError(404, "no reply of this run waits to be sent");
   const action = body.action;
-  if (action !== "send" && action !== "discard") throw new DoorError(400, "action is send or discard");
+  if (action !== "send" && action !== "discard" && action !== "set_aside") throw new DoorError(400, "action is send, discard or set_aside");
+  if (action === "set_aside") {
+    // Set aside: out of Needs you and the door's light, kept in the doors list to send or answer later. Nothing is sent.
+    await store.put(key, { ...held, set_aside: true } satisfies HeldReply, addDays(ctx.now, DOOR.replyDays));
+    await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
+    return { run, state: "set_aside" };
+  }
   // Send binds the text the owner read: the hash of the held text, signed with the request, or nothing goes. A
   // writer the taf couldn't answer has no held text: Send takes the owner's own words, bound the same way.
   // Whatever the owner sends is their own mail, with no AI line: the taf's draft as it was drawn, as they edited it, or
@@ -1739,7 +1745,7 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const caseOf = (h: HeldReply) => onCase.runs.get(h.reply.run) ?? (h.reply.case && onCase.ids.has(h.reply.case) ? h.reply.case : undefined);
   const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => withCase({
     run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
-    text_sha256: textSHA256(text),
+    text_sha256: textSHA256(text), ...(h.set_aside ? { set_aside: true } : {}),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
     words: heldReplyWords(w, taf.name, h.reply.name, h.reply.to),
     // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.
@@ -1750,7 +1756,7 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   // app when one is missing. Not counted in Needs you until the apps draw them.
   const unanswered = held.filter((h) => h.cant_do).map((h) => withCase({
     run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), at: h.at,
-    cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name, h.reply.to, h.needs),
+    cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), ...(h.set_aside ? { set_aside: true } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name, h.reply.to, h.needs),
   }, caseOf(h)));
   return {
     doors: doors.map((d, i) => doorView(d, appOf(cfg, d.app), counts[i], ctx.lang)),
@@ -2065,7 +2071,7 @@ export async function keepBound(doors: DoorsDeps, tenant: string, ai: AIBound | 
  * The taf's doors as its avatar's rim shows them, for the home list: each
  * door's app, whether it's open or resting today, and whether a knock waits.
  */
-export async function doorLights(store: DoorStore, tenant: string, taf: string, now: Date, replyLine?: (who: string) => string, cases?: ReadonlySet<string>) {
+export async function doorLights(store: DoorStore, tenant: string, taf: string, now: Date, replyLine?: (who: string) => string, cases?: ReadonlySet<string>, setAside?: string) {
   const doors = await doorsOf(store, tenant, taf);
   if (!doors.length) return [];
   const [counts, knocks, held] = await Promise.all([
@@ -2078,13 +2084,15 @@ export async function doorLights(store: DoorStore, tenant: string, taf: string, 
     knocks: knocks.filter((k) => k.door === d.id && k.state === "open" && !k.rest).length,
     // The replies waiting for the owner to send them, so Needs you can list what it counts.
     // (A writer the taf couldn't answer isn't a reply: not counted here until the apps draw it.)
-    replies: held.filter((h) => h.reply.door === d.id && !h.cant_do).length,
+    replies: held.filter((h) => h.reply.door === d.id && !h.cant_do && !h.set_aside).length,
     // The newest held reply's line, as its notification said it, for Needs you's row.
-    ...(replyLine && held.some((h) => h.reply.door === d.id && !h.cant_do)
+    ...(replyLine && held.some((h) => h.reply.door === d.id && !h.cant_do && !h.set_aside)
       ? (() => {
-        const h = held.filter((x) => x.reply.door === d.id && !x.cant_do).at(-1)!;
+        const h = held.filter((x) => x.reply.door === d.id && !x.cant_do && !x.set_aside).at(-1)!;
         // While cases are kept, the case it's on, so Needs you's row opens that case rather than the doors list.
-        return { reply_line: replyLine(whoOf(h.reply.name, h.reply.to)), ...(h.reply.case && cases?.has(h.reply.case) ? { reply_case: h.reply.case } : {}) };
+        // Its run and Set aside's words, so Needs you's row sets it aside (POST …/doors/replies/{run}, action set_aside).
+        return { reply_line: replyLine(whoOf(h.reply.name, h.reply.to)), ...(h.reply.case && cases?.has(h.reply.case) ? { reply_case: h.reply.case } : {}),
+          ...(setAside ? { reply_run: h.reply.run, reply_set_aside: setAside } : {}) };
       })() : {}),
   }));
 }
