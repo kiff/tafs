@@ -13481,4 +13481,61 @@ describe("a Coach run's note, whatever route its message came by", () => {
     const run = w.agents.runs.filter((r) => r.agent === COACH).at(-1)!;
     expect(w.agents.notified.get(run.id)).toMatchObject({ url: "https://tafs.test/v1/runs/ended", ref: expect.any(String) });
   });
+
+  // Measured on the test account: 12 of 12 waits for a set-up or a version ended only once an app read the chat. A
+  // result is handed over by tafs cloud itself, with or without a note or an app: the sweep reads the account's paused
+  // Coach runs, and one stuck on server errors past its first hour is answered failed, so Coach tells the owner.
+  const RESULT = { type: "result", id: "done", text: "Refunds is ready.", tools: [WORK_TOOL],
+    taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", kickoff: "Work the refund queue: every open refund request since your last run.", cron: "*/30 * * * *", check: WORK_CHECK } };
+  async function pausedUnnoted() {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds");
+    Object.assign(w.agents.runs.find((r) => r.id === run.id)!, {
+      status: "PAUSED", updated: w.now.toISOString(), requester: { kind: "member", id: "u_ana" },
+      requirements: [{ call_id: "s1", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }],
+    });
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), publicURL: "https://cloud.test" };
+    const answer = () => w.agents.runs.find((r) => r.id === run.id)!.requirements![0]!.result as { answer?: unknown; answered_by?: string } | undefined;
+    const later = (ms: number) => { w.now = new Date(w.now.getTime() + ms); };
+    return { w, deps, answer, later };
+  }
+
+  it("hands a result over with no note and no app: the sweep finds the paused run, once its note had its chance", async () => {
+    const { w, deps, answer, later } = await pausedUnnoted();
+    // Just paused: the note may still come, so the sweep leaves it.
+    await sweepHandOvers(deps);
+    expect(answer()).toBeUndefined();
+    later(2 * 60_000);
+    expect(await sweepHandOvers(deps)).toEqual([{ run: expect.any(String), pending: false }]);
+    expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    expect([...w.tafs.held.values()].filter((t) => t.kiffAgent === "refunds-x")).toHaveLength(1);
+    // Done: the next sweep makes nothing more.
+    later(10 * 60_000);
+    expect(await sweepHandOvers(deps)).toEqual([]);
+    expect([...w.tafs.held.values()].filter((t) => t.kiffAgent === "refunds-x")).toHaveLength(1);
+  });
+
+  it("answers a result failed once its hand-over has met server errors for an hour, so Coach tells the owner", async () => {
+    const { w, deps, answer, later } = await pausedUnnoted();
+    w.agents.fail.set("claimTafDraft", new AgentsError(503, "KIFF isn't answering"));
+    later(2 * 60_000);
+    await sweepHandOvers(deps);
+    expect(answer()).toBeUndefined();
+    // Still failing within the hour: tried again, never answered.
+    for (let i = 0; i < 6; i++) {
+      later(6 * 60_000);
+      w.agents.fail.set("claimTafDraft", new AgentsError(503, "KIFF isn't answering"));
+      await sweepHandOvers(deps);
+    }
+    expect(answer()).toBeUndefined();
+    later(30 * 60_000);
+    w.agents.fail.set("claimTafDraft", new AgentsError(503, "KIFF isn't answering"));
+    await sweepHandOvers(deps);
+    expect(answer()).toEqual({ answer: { failed: "Coach's hand-over wasn't finished" }, answered_by: "tafs cloud" });
+    expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
+  });
 });
