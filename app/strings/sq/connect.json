@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Tafs-et e tjerë që përdorin {vendor} e mbajnë qasjen e tyre. Nëse asnjë taf tjetër nuk përdor të njëjtën llogari aty, hyrja revokohet te {vendor_2}; përndryshe, kur të hiqet i fundit.",
   "connect.picked.change": "Zgjidh skedarët ku ka qasje",
   "connect.picked.changing": "Po zgjidhen skedarët…",
+  "connect.picked.in_browser": "Zgjidh skedarët në shfletues, pastaj kliko U krye.",
   "connect.picked.not_opened": "Faqja për zgjedhjen e skedarëve nuk u hap. Asgjë nuk ndryshoi.",
   "connect.picked.nothing_picked": "Nuk u zgjodh asnjë skedar. Asgjë nuk ndryshoi.",
   "connect.picked.reaches": "Ka qasje vetëm te: {files}",

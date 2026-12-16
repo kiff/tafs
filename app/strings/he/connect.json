@@ -147,6 +147,7 @@
   "connect.other_connections_stay_connected_no": " taf אחרים שמשתמשים ב-{vendor} שומרים על הגישה שלהם. אם אף taf אחר לא משתמש שם באותו חשבון, הכניסה מבוטלת אצל {vendor_2}; אחרת, כשהאחרון יוסר.",
   "connect.picked.change": "בחירת הקבצים שאליהם הוא ניגש",
   "connect.picked.changing": "בוחרים קבצים…",
+  "connect.picked.in_browser": "יש לבחור את הקבצים בדפדפן ואז ללחוץ על בוצע.",
   "connect.picked.not_opened": "הדף לבחירת קבצים לא נפתח. שום דבר לא השתנה.",
   "connect.picked.nothing_picked": "לא נבחרו קבצים. שום דבר לא השתנה.",
   "connect.picked.reaches": "ניגש רק אל: {files}",

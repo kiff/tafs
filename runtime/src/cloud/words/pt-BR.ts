@@ -41,7 +41,6 @@ export const ptBR: Words = {
   go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
   your_step_title: "Seu passo",
   your_step_skip: "Pular",
-  your_step_reminder: (what: string) => `Seu passo ainda está aguardando: ${what}`,
   your_step_line: (what: string) => `Seu passo: ${what}`,
   your_turn_title: (site: string) => `É a sua vez em ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,
@@ -405,6 +404,12 @@ export const ptBR: Words = {
   unanswered_event: (name) => `Um evento de ${name} ficou sem resposta: seus tafs esperavam por créditos.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: seus tafs esperavam por créditos.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "evento ficou" : "eventos ficaram") : form === "one" ? "mensagem ficou" : "mensagens ficaram"} sem resposta enquanto o taf ou a conta estava bloqueado`,
+  unanswered_door_halted: (who, door) => `Uma mensagem de ${who} por ${door} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_event_halted: (name) => `Um evento de ${name} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: o taf ou a conta estava bloqueado.`,
   handed_waiting: (name) => `Passado a ${name} · esperando por você`,
   handoff_already_acted: "já tinha agido: verifique sua página antes de enviar novamente",
   handoff_maybe_acted: "pode já ter agido: verifique sua página antes de enviar novamente",
@@ -650,4 +655,9 @@ export const ptBR: Words = {
   door_link_unread: (channel: string) => `Não conseguimos verificar #${channel}, então seu taf pode não ouvi-lo.`,
   chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
   step_chrome_offline: "Seu Chrome não está conectado agora. O painel lateral do tafs no Chrome mostra se ele está.",
+  handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Cuidando de ${open} · ${(formNeedYou === "one" ? `${needYou} precisa de você` : `${needYou} precisam de você`)}` : `Cuidando de ${open}`),
+  // Coach's phone line offer, in Brazil's own words ("você", "telefônica").
+  coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Sugiro uma linha telefônica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, depois ${rate} por minuto. Escolha:`,
+  coach_phone_nothing_bought: "Nada é comprado até você aprovar o Card.",
+  coach_phone_add_credits: (creditsMonth, balance) => `Para ter esta linha, você precisa adicionar créditos. Necessário: ${creditsMonth}. Você tem: ${balance}.`,
 };

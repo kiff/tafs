@@ -11,9 +11,14 @@ import { ACCEPT, prepare, upload, readyIDs, uploading, counted, afterSent } from
 import { wordsLanguage, direction } from "../src/direction.js";
 import { firstRunSteps, chosenWords } from "../src/firstrun.js";
 import { kiffErrorWords } from "../src/kiff.js";
+import { hostShown } from "../src/linkhost.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 import { openServed, askServed, sayServed } from "../src/served.js";
 import { steerRun, afterSteer, settled } from "../src/steer.js";
+import { installTrace } from "../src/trace.js";
+
+// Every request from the panel to our own services carries a fresh trace, and no other carries one (trace.js).
+installTrace();
 
 // The words' language: the catalog served, which is English for a language the extension doesn't ship (direction.js).
 const WORDS = wordsLanguage(chrome.i18n.getMessage);
@@ -88,13 +93,12 @@ function reading(li, m) {
   li.append(line);
 }
 
-/** A step's site for its line, or "" when its address can't be read: a line never throws, and the panel always draws. */
+/**
+ * A step's site for its line, as every app shows a link's host (vectors/link-hosts.json: one script, its letters with the
+ * punycode beside; mixed, punycode alone), or "" when its address can't be read: a line never throws, and the panel always draws.
+ */
 function hostOf(url) {
-  try {
-    return url ? new URL(url).hostname : "";
-  } catch {
-    return "";
-  }
+  return hostShown(url);
 }
 
 // Why Show me pointed to no field, in the panel's words (runner.showHand's `why`).

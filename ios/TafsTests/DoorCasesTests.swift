@@ -39,6 +39,29 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertFalse((c.actions.first?.prompt ?? "").isEmpty, "a signed action carries tafs cloud's prompt")
     }
 
+    /// tafs cloud's own lines, drawn as served (the Mac's way; a phone takes the short form): the case's "Since", the reason's
+    /// and the draft's short headings, and whose a sent reply was.
+    func testTheServedLinesAreReadAsTafsCloudWritesThem() throws {
+        let c = try contract().answer.case
+        XCTAssertEqual(c.sinceLine, "Since 24 Oct")
+        XCTAssertEqual(c.proposal?.reason?.heading, "Note from Refunds · not sent")
+        XCTAssertEqual(c.proposal?.draft?.heading, "Not sent yet")
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let sent = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("contracts/door-case-sent.json"))) as? [String: Any]
+        let sentCase = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: JSONSerialization.data(withJSONObject: try XCTUnwrap(sent?["answer"])))
+        XCTAssertEqual(sentCase.messages.last?.byLine, "Sent by Refunds")
+        let list = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("contracts/door-cases.json"))) as? [String: Any]
+        let listed = try KIFFClient.decoder.decode(TafsCloud.DoorCases.self,
+                                                   from: JSONSerialization.data(withJSONObject: try XCTUnwrap((list?["answer"] as? [String: Any])?["list"])))
+        XCTAssertEqual(listed.cases.first?.sinceLine, "Since 24 Oct")
+        // A served line with nothing drawable is none; marks and controls never reach the screen.
+        XCTAssertNil(TafsCloud.DoorCase.served(" \u{200F} "))
+        XCTAssertEqual(TafsCloud.DoorCase.served("Since\u{7}24\u{202E} Oct"), "Since 24 Oct")
+        // With no short form, the line; with neither, the label (the reason) or nothing (the draft).
+        let bare = TafsCloud.DoorCase.Reason(by: "taf", label: "Note from Refunds", text: "x")
+        XCTAssertEqual(bare.heading, "Note from Refunds")
+    }
+
     /// The draft's hash, and every row of the vector's, are the exact UTF-8 bytes: no trimming, no line-ending change.
     func testEveryTextHashesToTheBytesTafsCloudNames() throws {
         let answer = try contract().answer

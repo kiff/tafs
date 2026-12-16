@@ -1,0 +1,32 @@
+# Which fields of a shared contract each app reads (docs/contract-readers.md): a field one app that runs a contract names and
+# another doesn't is a gap. On a pull request and on main, it reads the three apps in this repository (iPhone and iPad,
+# Android, Chrome) and fails on a gap that's neither by design (NOT_READ) nor already named (contract_readers_known.json).
+# The desktop apps are read beside this repository, when the table is made (scripts/contract_readers.py).
+name: Contract readers
+
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/**", "ios/**", "android/**", "chrome/**", "scripts/contract_readers.py", "scripts/contract_readers_known.json", "scripts/test_contract_readers.py", "scripts/vector_coverage.py", ".github/workflows/contract-readers.yml"]
+  pull_request:
+    paths: ["contracts/**", "ios/**", "android/**", "chrome/**", "scripts/contract_readers.py", "scripts/contract_readers_known.json", "scripts/test_contract_readers.py", "scripts/vector_coverage.py", ".github/workflows/contract-readers.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-readers-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  readers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -W error -m unittest discover -s scripts -p 'test_contract_readers.py'
+      # Only this repository is checked out, so the desktop apps take no part here, and no known row is judged stale.
+      - run: python3 -I scripts/contract_readers.py --check --repo tafs=.@HEAD --repo tafs-macos=/none --repo tafs-windows=/none --repo tafs-linux=/none

@@ -143,6 +143,26 @@
   "door.paired": "Хослуулсан",
   "door.paired_senders_today_more_dropped": "Өнөөдөр таны болон хослуулсан илгээгчдийн {limit_2}-оос {limit}. Үлдсэнийг маргааш хүртэл хаяна.",
   "door.paired_senders_today_text_only": "Өнөөдөр таны болон хослуулсан илгээгчдийн {limit}-аас {today}. Зөвхөн текст: хавсралтыг нээдэггүй бөгөөд хариу үүнийг хэлнэ.",
+  "door.phone.credits_month": {
+    "one": "сард {count} кредит",
+    "other": "сард {count} кредит"
+  },
+  "door.phone.customer_duty": "Энэ дугаар руу залгадаг хүмүүст тэдний дуудлагыг хэрхэн ашигладгаа хэлэх нь таны үүрэг. KIFF-ийн DPA нь KIFF болон AWS тэдгээрийг юу хийдгийг хамарна.",
+  "door.phone.kind": "Утас",
+  "door.phone.minutes_included": {
+    "one": "{count} минут багтсан",
+    "other": "{count} минут багтсан"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} үлдсэн",
+    "other": "{count} үлдсэн"
+  },
+  "door.phone.release": "Чөлөөлөх",
+  "door.phone.renews": "{date}-нд сунгагдана",
+  "door.phone.type.local": "орон нутгийн",
+  "door.phone.type.toll_free": "үнэгүй",
+  "door.phone.where": "{country}, {type} · энэ taf хариулна",
+  "door.phone.zero_credits": "Энэ шугамын сард кредит хүрэлцэхгүй байна: {date} хүртэл зөвхөн дуут шуудан хүлээн авч, дараа нь чөлөөлөгдөнө, чөлөөлөгдсөн дугаарыг буцааж авах боломжгүй. Хадгалахын тулд кредит нэмнэ үү.",
   "door.press_add_door": "Хаалга нэмэхийн тулд {taf}-ыг дарна уу",
   "door.press_close": "{door}-ийг хаахын тулд {taf}-ыг дарна уу",
   "door.press_open": "{door}-ийг нээхийн тулд {taf}-ыг дарна уу",

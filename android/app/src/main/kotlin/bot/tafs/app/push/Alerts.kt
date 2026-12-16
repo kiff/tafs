@@ -189,6 +189,9 @@ object AlertPayload {
   /** A computer's ask came for this phone, or one was answered or ended (design/add-this-mac.md): Needs you reads KIFF's asks again. */
   const val COMPUTER_ASK = "computer_ask"
 
+  /** The tag of a computer's ask's visible alert, before the ask's id: its end clears it (`answered` naming `computer_ask`). */
+  const val ASK_TAG = "ask:"
+
   val CHANGES = setOf("taf", "halted", "resumed", "knock", COMPUTER_ASK)
 
   /** An ask from the Wear OS watch changed: the phone passes it to the watch, and shows nothing itself. */
@@ -270,8 +273,8 @@ object AlertPayload {
     return Alert.Action(usage(at), label)
   }
 
-  /** Whether a destination opens its taf on Activity: a door's knock does, as the knocks are answered there. */
-  fun opensActivity(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
+  /** Whether a destination opens its taf at its doors (Setup): a door's knock does, as the knocks are answered there. */
+  fun opensDoor(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
 
   /**
    * The channel an alert goes on: a held call's stays Needs you's (its sound as its `level` says); else Your brief's alert goes on
@@ -308,8 +311,10 @@ object AlertPayload {
   /** What a message asks of the phone; null for one it doesn't understand, so a message of a newer kind never breaks the phone. */
   fun parse(data: Map<String, String>, now: Instant = Instant.now()): Alert? {
     // A step handed to its owner is tagged by its hand-off, so its reminder replaces its first alert and no other.
+    // A computer's ask (`computer_ask`, the ask's id) is tagged by it, so the push that ends the ask clears that alert and no other.
     val tag = data["hold_id"]?.takeIf { it.isNotBlank() } ?: data["request_id"]?.takeIf { it.isNotBlank() }
-      ?: data["handoff"]?.takeIf { it.isNotBlank() }?.let { "step:$it" } ?: ""
+      ?: data["handoff"]?.takeIf { it.isNotBlank() }?.let { "step:$it" }
+      ?: data["computer_ask"]?.takeIf { it.isNotBlank() }?.let { "$ASK_TAG$it" } ?: ""
     return when (data["kind"]) {
       "answered" -> if (tag.isEmpty()) null else Alert.Clear(tag)
       "background" -> if (data["change"] == WATCH_ASK) data["ask_id"]?.takeIf(String::isNotBlank)?.let { Alert.WatchAsk(it) }

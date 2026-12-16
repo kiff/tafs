@@ -11,6 +11,10 @@ struct TafChatView: View {
     /// The owner scrolled the thread: down (true), toward what's newer, or back up. The taf's
     /// page folds its header's second line away going down, so the chat has the screen.
     var onScroll: ((Bool) -> Void)? = nil
+    /// Where a running-list row goes (its case, or the taf's activity): the taf's own screen switches to it.
+    var onOpenHandling: ((TafsCloud.Handling.Open) -> Void)? = nil
+    /// The running list's full page, open over the chat.
+    @State private var handlingPage = false
     @State private var draft = ""
     @FocusState private var typing: Bool
     /// Whether the bottom of the thread shows, and whether the thread follows what arrives.
@@ -95,6 +99,11 @@ struct TafChatView: View {
             if phase == .active { Task { await model.loadChat(tafID) } }
         }
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
+        .sheet(isPresented: $handlingPage) {
+            if let taf = model.cloudTaf(for: tafID)?.id {
+                HandlingPageView(taf: taf) { open in onOpenHandling?(open) }.environmentObject(model)
+            }
+        }
         // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
         // and the call's screen are the app's (TafsApp).
         .task {
@@ -136,7 +145,13 @@ struct TafChatView: View {
                     // went blank. Every row is laid out, so a scroll lands where it says.
                     VStack(alignment: .leading, spacing: 12) {
                         // The taf's running list, its own block: drawn only when tafs cloud serves it (its switch on).
-                        if let handling = state.handling, !handling.isEmpty { HandlingBlock(handling: handling) }
+                        // tafs cloud's one line when it sends `handling_count`, a tap opening the full page; else the block,
+                        // from a tafs cloud of before it.
+                        if let line = state.handlingCount?.line, state.handlingCount?.open ?? 0 > 0 {
+                            HandlingLine(line: line) { handlingPage = true }
+                        } else if let handling = state.handling, !handling.isEmpty {
+                            HandlingBlock(handling: handling)
+                        }
                         if items.isEmpty && state.unsent.isEmpty {
                             // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it. A trial
                             // with one: what its Card allows really happens, and a step that would ask isn't done and says so

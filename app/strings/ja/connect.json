@@ -133,6 +133,7 @@
   "connect.other_connections_stay_connected_no": "{vendor}を使う他のtafはアクセスを保持します。同じアカウントを使う他のtafがなければ、{vendor_2}でサインインが取り消されます。あれば、最後のtafを外したときに取り消されます。",
   "connect.picked.change": "アクセスするファイルを選ぶ",
   "connect.picked.changing": "ファイルを選んでいます…",
+  "connect.picked.in_browser": "ブラウザでファイルを選んでから、完了をクリックしてください。",
   "connect.picked.not_opened": "ファイルを選ぶページが開きませんでした。何も変更されていません。",
   "connect.picked.nothing_picked": "ファイルが選ばれませんでした。何も変更されていません。",
   "connect.picked.reaches": "アクセスできるファイル：{files}",

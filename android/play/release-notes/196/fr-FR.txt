@@ -1,0 +1,3 @@
+Nouveau :
+• Quand vous connectez Google Sheets aux seuls fichiers que vous choisissez, votre empreinte confirme exactement ces fichiers, nommés.
+• Un Google Sheets connecté indique les fichiers qu’il atteint, et vous pouvez en choisir d’autres.

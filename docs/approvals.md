@@ -441,6 +441,21 @@ them as they are.
 - **A step that no longer waits** (410: done, put off or lapsed) leaves the list.
 - **Android:** `AppModel.openYourTurn` and `declineYourTurn`, and the row is `YourTurnPanel`. iOS and the Mac follow.
 
+### A send the hosted browser held
+
+When a step's page tries to send something the person must see first, the hosted browser holds the request and planque hands it
+over (`kind: send`). Or, when it can't show it, planque says so (`kind: send_not_shown`). tafs cloud lists these on Home as
+`held_sends`, apart from `your_turns`, each with its words: "Send to {host}?", a line, "Waits until {HH:MM}", **Open** and **Not
+now**. One that couldn't be shown has its line and **OK**.
+
+- **Open** is the same signed `…/hands/{hand}/view`. Its answer for a held send also names what it would send (`kind`, `digest`,
+  `method`, `origin`, `to`, `path`, `fields`), and its view is planque's page: the held page, what its request would send, then
+  **Send it** and **Don't send**. Nothing is sent until the person presses Send it there.
+- **Not now**, or a not-shown send's **OK**, is the same signed `…/decline`.
+- **Android** draws them in Needs you with Your turn (`AppModel.drawableHeldSend` folds each into `yourTurns`; `YourTurnPanel`
+  draws its line, and a single OK for one that couldn't be shown). A held send is drawn only with its title, Open and Not now, and
+  one that couldn't be shown only with its title and OK. iOS, the Mac, Windows and Linux follow.
+
 ## After the answer
 
 1. The answer goes to KIFF: `POST /v1/me/card-exceptions/{id}/approve-once`, `reject` or `change-card`, with its signature.

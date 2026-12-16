@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " {vendor} kullanan diğer tafs erişimini korur. Orada aynı hesabı kullanan başka taf yoksa oturum açma {vendor_2} tarafında iptal edilir; aksi halde sonuncusu kaldırıldığında.",
   "connect.picked.change": "Erişeceği dosyaları seç",
   "connect.picked.changing": "Dosyalar seçiliyor…",
+  "connect.picked.in_browser": "Dosyaları tarayıcınızda seçin, sonra Tamam'a tıklayın.",
   "connect.picked.not_opened": "Dosya seçme sayfası açılmadı. Hiçbir şey değişmedi.",
   "connect.picked.nothing_picked": "Hiç dosya seçilmedi. Hiçbir şey değişmedi.",
   "connect.picked.reaches": "Yalnızca şunlara erişir: {files}",

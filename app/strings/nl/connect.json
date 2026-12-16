@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Andere tafs die {vendor} gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding bij {vendor_2} ingetrokken; anders pas als de laatste wordt verwijderd.",
   "connect.picked.change": "Kies welke bestanden het bereikt",
   "connect.picked.changing": "Bestanden kiezen…",
+  "connect.picked.in_browser": "Kies de bestanden in je browser en klik dan op Klaar.",
   "connect.picked.not_opened": "De pagina om bestanden te kiezen ging niet open. Er is niets veranderd.",
   "connect.picked.nothing_picked": "Er zijn geen bestanden gekozen. Er is niets veranderd.",
   "connect.picked.reaches": "Bereikt alleen: {files}",

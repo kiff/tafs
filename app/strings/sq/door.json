@@ -143,6 +143,26 @@
   "door.paired": "Çiftuar",
   "door.paired_senders_today_more_dropped": "{limit} nga {limit_2} nga ju dhe dërguesit e çiftuar sot. Më shumë hidhen poshtë deri nesër.",
   "door.paired_senders_today_text_only": "{today} nga {limit} nga ju dhe dërguesit e çiftuar sot. Vetëm tekst: bashkëngjitjet nuk hapen, dhe përgjigjja e thotë këtë.",
+  "door.phone.credits_month": {
+    "one": "{count} kredit në muaj",
+    "other": "{count} kredite në muaj"
+  },
+  "door.phone.customer_duty": "Ju duhet t'u tregoni njerëzve që telefonojnë këtë numër si i përdorni thirrjet e tyre. DPA e KIFF mbulon atë që bëjnë KIFF dhe AWS me to.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minutë e përfshirë",
+    "other": "{count} minuta të përfshira"
+  },
+  "door.phone.minutes_left": {
+    "one": "ka mbetur {count}",
+    "other": "kanë mbetur {count}"
+  },
+  "door.phone.release": "Lirojeni",
+  "door.phone.renews": "rinovohet më {date}",
+  "door.phone.type.local": "lokale",
+  "door.phone.type.toll_free": "pa pagesë",
+  "door.phone.where": "{country}, {type} · përgjigjet ky taf",
+  "door.phone.zero_credits": "Nuk ka kredite të mjaftueshme për muajin e kësaj linje: deri më {date} merr vetëm postë zanore, pastaj lirohet, dhe një numër i liruar nuk mund të rikthehet. Shtoni kredite për ta mbajtur.",
   "door.press_add_door": "Shtypni {taf} për të shtuar një portë",
   "door.press_close": "Shtypni {taf} për të mbyllur {door}",
   "door.press_open": "Shtypni {taf} për të hapur {door}",

@@ -143,6 +143,26 @@
   "door.paired": "Associati",
   "door.paired_senders_today_more_dropped": "{limit} su {limit_2} da te e dai mittenti associati oggi. I successivi vengono scartati fino a domani.",
   "door.paired_senders_today_text_only": "{today} su {limit} da te e dai mittenti associati oggi. Solo testo: gli allegati non vengono aperti, e la risposta lo dice.",
+  "door.phone.credits_month": {
+    "one": "{count} credito al mese",
+    "other": "{count} crediti al mese"
+  },
+  "door.phone.customer_duty": "Sei responsabile di dire a chi chiama questo numero come usi le sue chiamate. Il DPA di KIFF copre ciò che KIFF e AWS ne fanno.",
+  "door.phone.kind": "Telefono",
+  "door.phone.minutes_included": {
+    "one": "{count} minuto incluso",
+    "other": "{count} minuti inclusi"
+  },
+  "door.phone.minutes_left": {
+    "one": "ne resta {count}",
+    "other": "ne restano {count}"
+  },
+  "door.phone.release": "Rilascia",
+  "door.phone.renews": "si rinnova il {date}",
+  "door.phone.type.local": "locale",
+  "door.phone.type.toll_free": "numero verde",
+  "door.phone.where": "{country}, {type} · risponde questo taf",
+  "door.phone.zero_credits": "Crediti insufficienti per il mese di questa linea: accetta solo messaggi in segreteria fino al {date}, poi viene rilasciata, e un numero rilasciato non si può recuperare. Aggiungi crediti per tenerla.",
   "door.press_add_door": "Premi {taf} per aggiungere una porta",
   "door.press_close": "Premi {taf} per chiudere la porta {door}",
   "door.press_open": "Premi {taf} per aprire la porta {door}",

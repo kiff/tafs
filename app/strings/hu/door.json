@@ -143,6 +143,26 @@
   "door.paired": "Párosítva",
   "door.paired_senders_today_more_dropped": "Ma {limit} / {limit_2} tőled és a párosított küldőktől. A többi holnapig elvész.",
   "door.paired_senders_today_text_only": "Ma {today} / {limit} tőled és a párosított küldőktől. Csak szöveg: a mellékletek nem nyílnak meg, és a válasz ezt jelzi.",
+  "door.phone.credits_month": {
+    "one": "havi {count} kredit",
+    "other": "havi {count} kredit"
+  },
+  "door.phone.customer_duty": "Neked kell elmondanod azoknak, akik ezt a számot hívják, hogyan használod a hívásaikat. A KIFF DPA-ja lefedi, mit tesz velük a KIFF és az AWS.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} perc benne",
+    "other": "{count} perc benne"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} maradt",
+    "other": "{count} maradt"
+  },
+  "door.phone.release": "Felszabadítás",
+  "door.phone.renews": "megújul: {date}",
+  "door.phone.type.local": "helyi",
+  "door.phone.type.toll_free": "ingyenes",
+  "door.phone.where": "{country}, {type} · ez a taf fogadja",
+  "door.phone.zero_credits": "Nincs elég kredit a vonal hónapjára: {date}-ig csak hangpostát fogad, aztán felszabadul, és a felszabadított szám nem szerezhető vissza. Adj hozzá kreditet, hogy megtartsd.",
   "door.press_add_door": "Nyomd meg ezt ({taf}) ajtó hozzáadásához",
   "door.press_close": "Nyomd meg ezt ({taf}) a(z) {door} bezárásához",
   "door.press_open": "Nyomd meg ezt ({taf}) a(z) {door} megnyitásához",

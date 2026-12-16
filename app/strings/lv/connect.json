@@ -147,6 +147,7 @@
   "connect.other_connections_stay_connected_no": " Citi taf, kas izmanto {vendor}, patur savu piekļuvi. Ja neviens cits taf tur neizmanto to pašu kontu, pierakstīšanās {vendor_2} tiek atsaukta; citādi – kad tiek noņemts pēdējais.",
   "connect.picked.change": "Izvēlēties, kuriem failiem tas piekļūst",
   "connect.picked.changing": "Izvēlas failus…",
+  "connect.picked.in_browser": "Izvēlies failus savā pārlūkā, pēc tam noklikšķini uz Gatavs.",
   "connect.picked.not_opened": "Failu izvēles lapa neatvērās. Nekas nemainījās.",
   "connect.picked.nothing_picked": "Neviens fails netika izvēlēts. Nekas nemainījās.",
   "connect.picked.reaches": "Piekļūst tikai: {files}",

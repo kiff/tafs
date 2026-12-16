@@ -1,0 +1,1 @@
+- **A computer you added with your phone asks it to approve** (iPhone and iPad): Needs you lists what the computer asks for, shows what you'd sign as the app's own screen for it does, and names the computer; approve with Face ID or Touch ID, or decline. An ask the phone can't show is declined only ([docs/ios-app.md](../docs/ios-app.md)).

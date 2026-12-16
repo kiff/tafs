@@ -153,6 +153,29 @@
   "door.paired": "Spárované",
   "door.paired_senders_today_more_dropped": "Dnes {limit} z {limit_2} od vás a spárovaných odosielateľov. Ďalšie sa do zajtra zahadzujú.",
   "door.paired_senders_today_text_only": "Dnes {today} z {limit} od vás a spárovaných odosielateľov. Len text: prílohy sa neotvárajú a odpoveď to uvedie.",
+  "door.phone.credits_month": {
+    "one": "{count} kredit mesačne",
+    "few": "{count} kredity mesačne",
+    "other": "{count} kreditov mesačne"
+  },
+  "door.phone.customer_duty": "Ľuďom, ktorí volajú na toto číslo, musíte povedať, ako ich hovory používate. DPA spoločnosti KIFF pokrýva, čo s nimi robia KIFF a AWS.",
+  "door.phone.kind": "Telefón",
+  "door.phone.minutes_included": {
+    "one": "{count} minúta v cene",
+    "few": "{count} minúty v cene",
+    "other": "{count} minút v cene"
+  },
+  "door.phone.minutes_left": {
+    "one": "zostáva {count}",
+    "few": "zostávajú {count}",
+    "other": "zostáva {count}"
+  },
+  "door.phone.release": "Uvoľniť",
+  "door.phone.renews": "obnoví sa {date}",
+  "door.phone.type.local": "miestna",
+  "door.phone.type.toll_free": "bezplatná",
+  "door.phone.where": "{country}, {type} · prijíma ho tento taf",
+  "door.phone.zero_credits": "Na mesiac tejto linky nemáte dosť kreditov: do {date} prijíma len hlasové správy, potom sa uvoľní a uvoľnené číslo sa nedá získať späť. Pridajte kredity, aby ste si ju ponechali.",
   "door.press_add_door": "Stlačte {taf} a pridajte dvere",
   "door.press_close": "Stlačte {taf} a zatvorte {door}",
   "door.press_open": "Stlačte {taf} a otvorte {door}",

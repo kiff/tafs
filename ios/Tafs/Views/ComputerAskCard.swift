@@ -1,0 +1,92 @@
+import SwiftUI
+
+/// A computer's ask in Needs you (design/add-this-mac.md): what it asks for, in the words the phone already shows for that act,
+/// what's signed drawn as the phone's own screen draws it, and the computer it comes from, by the name the person gave it.
+/// Approve sends the stored request behind Face ID or Touch ID, only when the phone draws its frame; otherwise it says it
+/// can't be approved here, and offers Decline only. As Android's `AskPanel`.
+struct ComputerAskCard: View {
+    @EnvironmentObject private var model: AppModel
+    let ask: Ask
+    /// Pressed once, until the list moves on or the answer fails: never sent twice.
+    @State private var sending = false
+
+    var body: some View {
+        let frame = model.askFrames[ask.id]
+        let title = frame == nil ? nil : model.askAct(ask).flatMap(Self.title(model: model))
+        let reason = title ?? Words.Coach.Approval.decline
+        Panel(stroke: Theme.amber.opacity(0.45)) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title ?? Words.Approval.askCantApproveHere).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                switch frame {
+                case .draft(let draft):
+                    lines(draft.lines)
+                case .held(let call):
+                    Text(call.proposed.summary).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(call.reason).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                case .version(let note, let draft):
+                    if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let draft { lines(draft.lines) }
+                case nil:
+                    EmptyView()
+                }
+                Text(Words.Approval.askedFromDevice(device: ask.from)).scaledFont(14).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let error = model.askError {
+                    Text(error).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                }
+                if title != nil {
+                    ApprovalGate {
+                        Button(sending ? Words.Approval.approving : Words.Approval.approveWith(biometry: Biometry.name)) {
+                            answer(true, reason)
+                        }
+                        .buttonStyle(PrimaryButtonStyle()).disabled(sending)
+                        .accessibilityIdentifier("ask.approve." + ask.id)
+                    }
+                }
+                Button(Words.Coach.Approval.decline) { answer(false, reason) }
+                    .buttonStyle(OutlineButtonStyle()).disabled(sending)
+                    .accessibilityIdentifier("ask.decline." + ask.id)
+            }
+        }
+        .accessibilityIdentifier("ask." + ask.id)
+    }
+
+    private func lines(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line).scaledFont(13, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityIdentifier("ask.frame." + ask.id)
+    }
+
+    private func answer(_ approve: Bool, _ reason: String) {
+        sending = true
+        Task {
+            let done = approve ? await model.approveAsk(ask, reason: reason) : await model.declineAsk(ask, reason: reason)
+            if !done { sending = false }
+        }
+    }
+
+    /// What an act asks for, in the words the phone already shows for it; nil when it names a taf this phone doesn't know,
+    /// so it's drawn as one a phone can't approve. As Android's `askTitle`.
+    static func title(model: AppModel) -> (AskAct) -> String? {
+        { act in
+            switch act {
+            case .confirmDraft, .newCard: return Words.Version.newCard
+            case .extraRoom: return Words.NeedsYou.extraRoom
+            case .approveOnce: return Words.NeedsYou.approveOnce
+            case .switchTo(let taf, let n), .live(let taf, let n):
+                return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
+            case .goBack(let taf, let n):
+                return model.askTafName(taf).map { Words.Version.goBackBody(version: "\(n)", taf: $0) }
+            case .trialInstall(let taf):
+                return model.askTafName(taf).map { _ in Words.Version.startTrying }
+            }
+        }
+    }
+}

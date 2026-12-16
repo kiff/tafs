@@ -133,6 +133,23 @@
   "door.paired": "登録済み",
   "door.paired_senders_today_more_dropped": "今日のあなたと登録済みの送信者からの連絡：{limit_2}件中{limit}件。明日まで、それ以上は破棄されます。",
   "door.paired_senders_today_text_only": "今日のあなたと登録済みの送信者からの連絡：{limit}件中{today}件。テキストのみ：添付ファイルは開かれず、返信でその旨を伝えます。",
+  "door.phone.credits_month": {
+    "other": "月{count}クレジット"
+  },
+  "door.phone.customer_duty": "この番号に電話をかける人に、通話をどう使うかを伝えるのはあなたの責任です。KIFFのDPAは、KIFFとAWSが通話をどう扱うかを対象とします。",
+  "door.phone.kind": "電話",
+  "door.phone.minutes_included": {
+    "other": "{count}分込み"
+  },
+  "door.phone.minutes_left": {
+    "other": "残り{count}"
+  },
+  "door.phone.release": "解放",
+  "door.phone.renews": "{date}に更新",
+  "door.phone.type.local": "市内番号",
+  "door.phone.type.toll_free": "フリーダイヤル",
+  "door.phone.where": "{country}、{type}・このtafが応答",
+  "door.phone.zero_credits": "この回線の月額分のクレジットが足りません。{date}までは留守番電話のみを受け付け、その後解放されます。解放された番号は取り戻せません。維持するにはクレジットを追加してください。",
   "door.press_add_door": "{taf}を押して窓口を追加",
   "door.press_close": "{taf}を押して{door}を閉じる",
   "door.press_open": "{taf}を押して{door}を開く",

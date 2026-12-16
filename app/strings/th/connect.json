@@ -133,6 +133,7 @@
   "connect.other_connections_stay_connected_no": " taf อื่นที่ใช้ {vendor} ยังคงมีสิทธิ์เข้าถึง หากไม่มี taf อื่นใช้บัญชีเดียวกันที่นั่น การเข้าสู่ระบบจะถูกเพิกถอนที่ {vendor_2} มิฉะนั้นจะถูกเพิกถอนเมื่อ taf สุดท้ายถูกนำออก",
   "connect.picked.change": "เลือกไฟล์ที่เข้าถึงได้",
   "connect.picked.changing": "กำลังเลือกไฟล์…",
+  "connect.picked.in_browser": "เลือกไฟล์ในเบราว์เซอร์ของคุณ แล้วคลิก เสร็จแล้ว",
   "connect.picked.not_opened": "หน้าเลือกไฟล์ไม่เปิดขึ้น ไม่มีอะไรเปลี่ยนแปลง",
   "connect.picked.nothing_picked": "ไม่ได้เลือกไฟล์ใด ไม่มีอะไรเปลี่ยนแปลง",
   "connect.picked.reaches": "เข้าถึงได้เฉพาะ: {files}",

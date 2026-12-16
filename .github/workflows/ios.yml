@@ -224,12 +224,12 @@ jobs:
             # Each job's outcome, and each step of test's and ui-tests': before the UI tests had a job of their own,
             # test's "Unit and UI tests on a simulator" (and "Test on a simulator", its name before) ran both kinds.
             done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)"), (select(.name == "ui-tests (host-blocked)") | .steps[] | "ui-step:\(.name)=\(.conclusion)")') || continue
+              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)"), (select(.name == "ui-tests" or .name == "ui-tests (host-blocked)") | .steps[] | "ui-step:\(.name)=\(.conclusion)")') || continue
             if [ "$tested" = false ] && echo "$done" | grep -qx 'test=success' \
                && echo "$done" | grep -qxE 'step:(Unit tests|Unit and UI tests|Test) on a simulator=success' && ! echo "$changed" | grep -Eq "$app"; then
               tested=true; echo "The unit tests passed on main in run $id at $sha, with the same app: they're skipped."
             fi
-            if [ "$ui_tested" = false ] && { { echo "$done" | grep -qx 'ui-tests (host-blocked)=success' \
+            if [ "$ui_tested" = false ] && { { echo "$done" | grep -qxE 'ui-tests( \(host-blocked\))?=success' \
                  && echo "$done" | grep -qx 'ui-step:UI tests on a simulator=success'; } \
                || { echo "$done" | grep -qx 'test=success' \
                  && echo "$done" | grep -qxE 'step:(UI tests|Unit and UI tests|Test) on a simulator=success'; }; } \
@@ -270,11 +270,10 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), only
-    # for what its loop takes: a pull request from this repository's own branches, a push to main, or a dispatch on main
-    # that uploads nothing. A release dispatch's tests (upload) stay on macos-26, since no CI runner is made while a
-    # release runs. Else, and for a fork's pull request, a tag or another branch, GitHub's macos-26.
-    # Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
+    # for what its loop takes: a pull request from this repository's own branches, a push to main, or a dispatch on main,
+    # a release's included, so the release's own tests build with the Xcode it ships with (27). Else, and for a fork's
+    # pull request, a tag or another branch, GitHub's macos-26. Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'cloud-mac-ci' || 'macos-26' }}
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -350,38 +349,6 @@ jobs:
           path: ${{ runner.temp }}/test-*.xcresult
           if-no-files-found: ignore
 
-  # The release SDK, while test runs on the cloud Mac: the cloud Mac builds with its Xcode (27.2 on 14 Dec), GitHub's
-  # macos-26 and the release's own test with Xcode 26.6. Code using an API newer than 26.6's SDK (even behind #available)
-  # would pass every job on the cloud Mac and first fail at release time. So, only when test went to the cloud Mac, this
-  # builds the app and the watch app on macos-26: a build, no tests, no simulator boot.
-  sdk-26:
-    needs: changes
-    if: ((github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false') && (vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)))
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Generate the Xcode project
-        run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
-
-      - name: Build with the release SDK
-        run: |
-          cd ios
-          xcodebuild -version
-          xcodebuild build-for-testing \
-            -project Tafs.xcodeproj -scheme Tafs \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO -quiet
-          xcodebuild build \
-            -project Tafs.xcodeproj -scheme TafsWatch \
-            -destination 'generic/platform=watchOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO -quiet
-
   # The iPhone's UI tests (TafsUITests, the route walk among them) when what they test changes (changes.ui); a tag
   # and a manual run always, unless main already passed them with the same screens. Otherwise the route walk alone
   # (RouteWalkUITests, one launch of the app: about two minutes) when what it depends on changes (changes.walk). A
@@ -389,18 +356,21 @@ jobs:
   # notification from a desktop session the CI user doesn't have (exit 65). That failure shows here, as a failure,
   # beside a green test, never hidden: no continue-on-error. A release (testflight) waits for this job as before.
   ui-tests:
-    name: ui-tests (host-blocked)
+    name: ui-tests
     needs: [changes, test]
     if: >-
       !cancelled()
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # On GitHub's macOS runners (macos-26), as screenshots: on 14 Dec the cloud Mac's per-job CI user (on a `ui-ax` host)
-    # couldn't start a UI
-    # test ("Failed to initialize for UI testing: Timed out waiting for AX loaded notification", run 49326312284), so the
-    # cloud Mac takes test, ipad and watch only, until its job users reach the simulator's accessibility.
-    runs-on: macos-26
+    # With CLOUD_MAC_UI on, on the cloud Mac's UI runner (cloud-mac-ui: one standard user, logged in at the console, so
+    # the simulator's accessibility reaches the test; a fresh runner each job, cleaned between jobs; no secrets), for what
+    # its loop takes: a pull request from this repository's own branches, a push to main, or any dispatch on main, a
+    # release's included. This job holds no signing and uploads nothing (the upload is its own job, on its own one-time
+    # runner), so a release's UI tests may run there too. Else, and with it off, GitHub's macos-26: on 14 Dec a per-job CI
+    # user (on a `ui-ax` host), with no console session, couldn't start a UI test ("Timed out waiting for AX loaded notification", run
+    # 49326312284). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC_UI == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'cloud-mac-ui' || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

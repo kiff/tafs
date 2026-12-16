@@ -1,0 +1,1 @@
+- Android 1.96.0 (196): the release notes for Google Sheets on only the files you pick (the fingerprint names them; a connected sheet shows the files it reaches, and you can choose others).

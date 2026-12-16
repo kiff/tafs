@@ -314,6 +314,27 @@
       "body": "{}",
       "body_sha256": "ab",
       "why": "a stored digest that isn't 64 hex characters"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/me/agent-drafts/d_1/confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "KIFF's draft confirm on tafs cloud's host"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/me/mandates/c_9/extra-room",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "KIFF's extra room on tafs cloud's host"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v2/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "not under /v1"
     }
   ]
 }

@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " {vendor} ব্যবহার করে এমন অন্য taf তাদের প্রবেশাধিকার রাখে। সেখানে একই অ্যাকাউন্ট অন্য কোনো taf ব্যবহার না করলে {vendor_2}-এ সাইন-ইন প্রত্যাহার করা হয়; নইলে শেষটি সরানোর সময়।",
   "connect.picked.change": "কোন ফাইলে পৌঁছাবে তা বেছে নিন",
   "connect.picked.changing": "ফাইল বাছাই হচ্ছে…",
+  "connect.picked.in_browser": "আপনার ব্রাউজারে ফাইলগুলো বেছে নিন, তারপর সম্পন্ন-এ ক্লিক করুন।",
   "connect.picked.not_opened": "ফাইল বাছাইয়ের পাতা খোলেনি। কিছুই বদলায়নি।",
   "connect.picked.nothing_picked": "কোনো ফাইল বাছাই করা হয়নি। কিছুই বদলায়নি।",
   "connect.picked.reaches": "শুধু এগুলোতে পৌঁছায়: {files}",

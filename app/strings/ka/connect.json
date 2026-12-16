@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " სხვა taf-ები, რომლებიც {vendor}-ს იყენებენ, წვდომას ინარჩუნებენ. თუ სხვა taf იმავე ანგარიშს იქ არ იყენებს, შესვლა უქმდება {vendor_2}-თან; სხვაგვარად, როცა ბოლო ამოიღება.",
   "connect.picked.change": "აირჩიეთ ფაილები, რომლებზეც წვდომა აქვს",
   "connect.picked.changing": "ფაილების არჩევა…",
+  "connect.picked.in_browser": "აირჩიეთ ფაილები თქვენს ბრაუზერში, შემდეგ დააწკაპუნეთ „მზადაა“.",
   "connect.picked.not_opened": "ფაილების არჩევის გვერდი არ გაიხსნა. არაფერი შეცვლილა.",
   "connect.picked.nothing_picked": "ფაილი არ აირჩიეთ. არაფერი შეცვლილა.",
   "connect.picked.reaches": "წვდომა აქვს მხოლოდ: {files}",

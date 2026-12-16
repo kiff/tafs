@@ -153,6 +153,29 @@
   "door.paired": "מוצמד",
   "door.paired_senders_today_more_dropped": "{limit} מתוך {limit_2} ממך ומשולחים מוצמדים היום. השאר נזרקים עד מחר.",
   "door.paired_senders_today_text_only": "{today} מתוך {limit} ממך ומשולחים מוצמדים היום. טקסט בלבד: קבצים מצורפים לא נפתחים, והתשובה אומרת זאת.",
+  "door.phone.credits_month": {
+    "one": "קרדיט {count} לחודש",
+    "two": "{count} קרדיטים לחודש",
+    "other": "{count} קרדיטים לחודש"
+  },
+  "door.phone.customer_duty": "באחריותך לספר לאנשים שמתקשרים למספר הזה איך נעשה שימוש בשיחות שלהם. ה-DPA של KIFF מכסה את מה ש-KIFF ו-AWS עושות בהן.",
+  "door.phone.kind": "טלפון",
+  "door.phone.minutes_included": {
+    "one": "דקה {count} כלולה",
+    "two": "{count} דקות כלולות",
+    "other": "{count} דקות כלולות"
+  },
+  "door.phone.minutes_left": {
+    "one": "נשארה {count}",
+    "two": "נשארו {count}",
+    "other": "נשארו {count}"
+  },
+  "door.phone.release": "שחרור",
+  "door.phone.renews": "מתחדש ב-{date}",
+  "door.phone.type.local": "מקומי",
+  "door.phone.type.toll_free": "חינמי",
+  "door.phone.where": "{country}, {type} · ה-taf הזה עונה",
+  "door.phone.zero_credits": "אין מספיק קרדיטים לחודש של הקו הזה: עד {date} הוא מקבל רק הודעות קוליות, ואז הוא משוחרר, ומספר ששוחרר אי אפשר לקבל בחזרה. כדי לשמור עליו צריך להוסיף קרדיטים.",
   "door.press_add_door": "יש ללחוץ על {taf} כדי להוסיף דלת",
   "door.press_close": "יש ללחוץ על {taf} כדי לסגור את {door}",
   "door.press_open": "יש ללחוץ על {taf} כדי לפתוח את {door}",

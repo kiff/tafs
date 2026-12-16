@@ -1,0 +1,1 @@
+- **Coach sets up a door taf from its risks, and ends with its door** (Coach's skills): a door taf's rules come from what could go wrong with it, never from a count; its set-up ends with "Turn on its email door" and asks who may write, and a desk that never sends is never offered replies by themselves. The ways to pay are always asked as all four ([coach.md](docs/coach.md)).

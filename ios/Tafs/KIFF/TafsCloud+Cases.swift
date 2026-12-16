@@ -15,6 +15,8 @@ extension TafsCloud {
         let from: String
         var name: String? = nil
         var subject: String? = nil
+        /// tafs cloud's line for how long the thread has waited ("Since 24 Oct"), drawn as served.
+        var sinceLine: String? = nil
         /// `waiting_on_you`, `working`, `handled`, `waiting_on_them` or `closed`: tafs cloud's, never worked out here.
         let status: String
         var proposal: Proposal? = nil
@@ -24,7 +26,9 @@ extension TafsCloud {
         /// The only buttons a case's screen draws, in this order, each in tafs cloud's words.
         var actions: [Action] = []
 
-        enum CodingKeys: String, CodingKey { case id, door, app, label, from, name, subject, status, proposal, closed, at, messages, actions }
+        enum CodingKeys: String, CodingKey {
+            case id, door, app, label, from, name, subject, sinceLine = "since_line", status, proposal, closed, at, messages, actions
+        }
 
         init(id: String, door: String, from: String, status: String, at: String) {
             self.id = id; self.door = door; self.from = from; self.status = status; self.at = at
@@ -40,6 +44,7 @@ extension TafsCloud {
             from = try c.decode(String.self, forKey: .from)
             name = try c.decodeIfPresent(String.self, forKey: .name)
             subject = try c.decodeIfPresent(String.self, forKey: .subject)
+            sinceLine = TafsCloud.DoorCase.served((try? c.decodeIfPresent(String.self, forKey: .sinceLine)) ?? nil)
             status = try c.decode(String.self, forKey: .status)
             proposal = try c.decodeIfPresent(Proposal.self, forKey: .proposal)
             closed = try c.decodeIfPresent(Closed.self, forKey: .closed)
@@ -83,11 +88,29 @@ extension TafsCloud {
             var concernsUnread: Bool { concernList?.unread ?? false }
         }
 
+        /// A served line as drawn: trimmed, with no direction marks, and controls as spaces; nil when nothing is left.
+        static func served(_ text: String?) -> String? {
+            guard let text else { return nil }
+            var kept = String.UnicodeScalarView()
+            for scalar in Words.withoutDirection(text).unicodeScalars {
+                kept.append(scalar.properties.generalCategory == .control ? " " : scalar)
+            }
+            let line = String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
+            return line.isEmpty ? nil : line
+        }
+
         /// The taf's one line for the owner, labelled as the taf's ("Note from Refunds"), plain text. It decides nothing.
         struct Reason: Decodable, Equatable {
             var by: String? = nil
             let label: String
             let text: String
+            /// tafs cloud's heading for it ("Note from Refunds · not sent to Ben"), and its short form for a narrow screen
+            /// ("Note from Refunds · not sent"), which a phone draws first.
+            var line: String? = nil
+            var shortLine: String? = nil
+            enum CodingKeys: String, CodingKey { case by, label, text, line, shortLine = "short_line" }
+            /// The heading a phone draws: the short line, else the line, else the label.
+            var heading: String { TafsCloud.DoorCase.served(shortLine) ?? TafsCloud.DoorCase.served(line) ?? label }
             /// Drawn only as the taf's, with a label and a text that aren't blank, as every app draws it (`reasonShown`).
             var shown: Bool {
                 by == "taf" && !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -102,7 +125,13 @@ extension TafsCloud {
             let subject: String
             let text: String
             let textSHA256: String
-            enum CodingKeys: String, CodingKey { case to, name, subject, text, textSHA256 = "text_sha256" }
+            /// tafs cloud's line for where it would go ("To Cara · by email · not sent yet"), and its short form ("Not sent
+            /// yet"), which a phone draws first.
+            var line: String? = nil
+            var shortLine: String? = nil
+            enum CodingKeys: String, CodingKey { case to, name, subject, text, textSHA256 = "text_sha256", line, shortLine = "short_line" }
+            /// The line a phone draws over the draft: the short line, else the line; nil for none.
+            var heading: String? { TafsCloud.DoorCase.served(shortLine) ?? TafsCloud.DoorCase.served(line) }
             /// The text drawn here is the text tafs cloud holds: this device's hash of it equals `text_sha256`. Only then is
             /// Send of the draft as drawn offered and signed (`drawnAsServed`, as the other apps).
             var drawnAsServed: Bool { TafsCloud.textSHA256(text) == textSHA256 }
@@ -127,8 +156,11 @@ extension TafsCloud {
             var by: String? = nil
             let at: String
             var run: String? = nil
+            /// For a reply sent, tafs cloud's words for whose it was ("Sent by Refunds", "Sent by a person").
+            var byLine: String? = nil
             enum CodingKeys: String, CodingKey {
                 case id, dir, from, name, to, subject, text, attachments, attachmentNames = "attachment_names", proof, by, at, run
+                case byLine = "by_line"
             }
         }
 
@@ -175,6 +207,8 @@ extension TafsCloud {
         let from: String
         var name: String? = nil
         var subject: String? = nil
+        /// tafs cloud's line for how long the thread has waited ("Since 24 Oct"), drawn as served.
+        var sinceLine: String? = nil
         let status: String
         /// The proposal's kind: `draft`, `needs_you` or `archive`.
         var proposal: String? = nil
@@ -184,7 +218,9 @@ extension TafsCloud {
         var messages: Int = 0
         var actions: [DoorCase.Action] = []
 
-        enum CodingKeys: String, CodingKey { case id, door, app, label, from, name, subject, status, proposal, closed, at, messages, actions }
+        enum CodingKeys: String, CodingKey {
+            case id, door, app, label, from, name, subject, sinceLine = "since_line", status, proposal, closed, at, messages, actions
+        }
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -195,6 +231,7 @@ extension TafsCloud {
             from = try c.decode(String.self, forKey: .from)
             name = try c.decodeIfPresent(String.self, forKey: .name)
             subject = try c.decodeIfPresent(String.self, forKey: .subject)
+            sinceLine = TafsCloud.DoorCase.served((try? c.decodeIfPresent(String.self, forKey: .sinceLine)) ?? nil)
             status = try c.decode(String.self, forKey: .status)
             proposal = try c.decodeIfPresent(String.self, forKey: .proposal)
             closed = try c.decodeIfPresent(DoorCase.Closed.self, forKey: .closed)

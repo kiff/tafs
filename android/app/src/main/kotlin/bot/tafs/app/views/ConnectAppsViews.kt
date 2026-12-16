@@ -261,6 +261,10 @@ fun ConnectAppsSheet(
   onSiteSignIn: ((String) -> Unit)? = null,
   /** No Chrome paired yet: the Chrome way's card opens Account › Chrome to pair one. */
   onPairChrome: (() -> Unit)? = null,
+  /** Changes which files a connection that reaches only picked files may act on (two fingerprints); null for someone who can't. */
+  onChangePicked: ((bot.tafs.app.kiff.Grant) -> Unit)? = null,
+  /** A change of picked files under way, and why one didn't go through. */
+  pickedFiles: bot.tafs.app.app.PickedFilesState = bot.tafs.app.app.PickedFilesState(),
 ) {
   val readScope = androidx.compose.runtime.rememberCoroutineScope()
   var query by rememberSaveable { mutableStateOf("") }
@@ -366,6 +370,7 @@ fun ConnectAppsSheet(
                   g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   holderLine(app, g.id)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+                  PickedFilesLines(g, pickedFiles, onChangePicked?.let { f -> { f(g) } })
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
                   val fix = if (g.takesKey) onReplaceKey else onSignInAgain
@@ -443,6 +448,7 @@ fun ConnectAppsSheet(
             live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
             connectionChromeLine(live)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             live.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+            PickedFilesLines(live, pickedFiles, onChangePicked?.let { f -> { f(live) } })
             state.coachNotes[live.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
             live.actions.orEmpty().forEach { a ->
               val act: (() -> Unit)? = when (a.how) {
@@ -1123,9 +1129,35 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
     holder?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+    pickedFilesLine(g)?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(PICKED_FILES)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
+
+/** The files a connection that reaches only picked files may act on, by their titles ("Reaches only: Budget, Leads"); none for any other. */
+internal fun pickedFilesLine(g: bot.tafs.app.kiff.Grant): String? =
+  g.picked.takeIf { it.isNotEmpty() }?.let { Words.Connect.Picked.reaches(files = bot.tafs.app.kiff.Grant.shownTitles(it)) }
+
+/**
+ * A connection's picked files, and for a connected one someone may change, Choose which files it reaches ([onChange]): two
+ * fingerprints, planque's picker page between them. While a change is under way it says so, and no other starts; one that didn't
+ * go through says why.
+ */
+@Composable
+internal fun PickedFilesLines(g: bot.tafs.app.kiff.Grant, picked: bot.tafs.app.app.PickedFilesState, onChange: (() -> Unit)?) {
+  val line = pickedFilesLine(g) ?: return
+  Text(line, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(PICKED_FILES))
+  if (onChange != null && g.connected) Text(
+    if (picked.changing == g.id) Words.Connect.Picked.changing else Words.Connect.Picked.change,
+    style = scaled(15, FontWeight.SemiBold, if (picked.changing == null) Theme.amberText else Theme.dim),
+    modifier = Modifier.heightIn(min = 44.dp).testTag(PICKED_FILES_CHANGE).confirms().tapping(enabled = picked.changing == null) { onChange() }.padding(top = 6.dp),
+  )
+  picked.errors[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+}
+
+/** A connection's picked files line, and its Choose which files it reaches, for tests. */
+internal const val PICKED_FILES = "picked-files"
+internal const val PICKED_FILES_CHANGE = "picked-files-change"
 
 /** A connections sheet emptied by a removal closes, unless the read failed: then it says why. */
 internal fun closesWhenEmptied(connectionsError: String?): Boolean = connectionsError == null

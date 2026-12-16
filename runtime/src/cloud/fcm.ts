@@ -78,6 +78,8 @@ export function fcmMessage(n: Notification, now: Date): { data: Record<string, s
     set("taf_id", str(p.taf_id));
     // A watch request's id (docs/watch-ask.md): the phone reads it and passes it to the watch.
     set("ask_id", str(p.ask_id));
+    // A computer's ask the computer cancelled: the alert it takes away.
+    set("computer_ask", str(p.computer_ask));
   } else {
     data.kind = "alert";
     set("title", str(alert?.title));
@@ -91,6 +93,8 @@ export function fcmMessage(n: Notification, now: Date): { data: Record<string, s
     set("taf_id", str(p.taf_id));
     set("hold_id", str(p.hold_id));
     set("request_id", str(p.request_id));
+    // A computer's ask: the phone reads it with its own session (change and ask_id are the iPhone's wake, not sent here).
+    set("computer_ask", str(p.computer_ask));
     set("expires_at", str(p.expires_at));
     // A step handed to the owner ("Your step"): Android tags its alert by it, so it never replaces another of the taf's.
     set("handoff", str(p.handoff));

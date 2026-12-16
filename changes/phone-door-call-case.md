@@ -1,0 +1,1 @@
+- **A phone number can be a taf's door** (tafs cloud): a call's voicemail, filed and transcribed by chutchut, reaches the taf as a case "By phone" with the caller's words, named by their number's last 4 digits only; whoever calls, within the door's day. A number comes only with its claim through KIFF, never from "Add a door" ([doors.md](docs/doors.md)).

@@ -153,6 +153,29 @@
   "door.paired": "Upareno",
   "door.paired_senders_today_more_dropped": "{limit} od {limit_2} od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.",
   "door.paired_senders_today_text_only": "{today} od {limit} od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.",
+  "door.phone.credits_month": {
+    "one": "{count} kredit mesečno",
+    "few": "{count} kredita mesečno",
+    "other": "{count} kredita mesečno"
+  },
+  "door.phone.customer_duty": "Vi ste dužni da kažete ljudima koji zovu ovaj broj kako koristite njihove pozive. DPA kompanije KIFF pokriva šta KIFF i AWS rade s njima.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minut uključen",
+    "few": "{count} minuta uključena",
+    "other": "{count} minuta uključeno"
+  },
+  "door.phone.minutes_left": {
+    "one": "preostaje {count}",
+    "few": "preostaju {count}",
+    "other": "preostaje {count}"
+  },
+  "door.phone.release": "Oslobodi",
+  "door.phone.renews": "obnavlja se {date}",
+  "door.phone.type.local": "lokalni",
+  "door.phone.type.toll_free": "besplatni",
+  "door.phone.where": "{country}, {type} · odgovara ovaj taf",
+  "door.phone.zero_credits": "Nema dovoljno kredita za mesec ove linije: do {date} prima samo govornu poštu, zatim se oslobađa, a oslobođeni broj ne može da se vrati. Dodajte kredite da biste je zadržali.",
   "door.press_add_door": "Pritisnite {taf} da dodate vrata",
   "door.press_close": "Pritisnite {taf} da zatvorite: {door}",
   "door.press_open": "Pritisnite {taf} da otvorite: {door}",

@@ -1,0 +1,30 @@
+Elke dag stapelen dezelfde taken zich op. Een ticket dat een nacht blijft liggen, wordt een boze klant. Een lead die een dag wacht, koopt ergens anders. Een vertraagd pakket waar niemand iets over zegt, wordt een terugbetalingsverzoek.
+
+Met tafs geef je die taken uit handen. Vertel Coach de taak in je eigen woorden, of kies een kant-en-klare. Coach, de AI-assistent in tafs, koppelt je apps en bouwt een taf: een AI-agent, of AI-collega, die die taak elke dag doet. Zo houd je tijd over voor het werk dat je echt leuk vindt.
+
+WAAROM JE HET KUNT LATEN DOEN
+Elk taf werkt met een Card die jij ondertekent: wat het zelf doet, wat het je eerst vraagt en wat het nooit doet. KIFF toetst elke actie aan zijn Card, buiten de AI, voordat die je apps bereikt. Geen prompt verandert een limiet, ook geen truc in een e-mail. Alles wat groot is, wacht op jouw ja, met Face ID of Touch ID. Geen antwoord betekent nee.
+
+TAKEN DIE JE VANDAAG UIT HANDEN KUNT GEVEN
+• Geen ticket blijft liggen: bevestigt elk supportticket nog dezelfde dag en geeft alles wat geld belooft aan jou door.
+• Verlies nooit meer een lead door een trage reactie: maakt van elke nieuwe formulierinzending een deal en stuurt binnen een uur een eerste antwoord.
+• Vertel het klanten voordat ze het vragen: waarschuwt ze als een pakket te laat is. Opnieuw verzenden wacht op jouw ja.
+• Houd klanten die opzeggen: biedt aan wat je Card toestaat, en al het andere wacht op jou.
+Er komen er meer: vragen over bestellingen uit je winkel beantwoorden, nieuwe mensen hun apps geven en ze weer afnemen van wie vertrekt, afspraken en bonnetjes. Elke limiet pas je zelf aan.
+
+WAT JE ZIET
+• Wacht op jou: wat op jouw ja wacht.
+• Logboek: alles wat je tafs gedaan hebben, het nieuwste eerst, met een bewijs voor elke actie die doorging.
+• Chat: vraag een taf wat het gedaan heeft, of zeg het wat het anders moet doen, en volg zijn werk terwijl het gebeurt.
+• Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
+
+NIEUW IN 1.3.4
+• Waar een taf mee bezig is: zodra tafs cloud het voor je account aanzet, zegt een regel in de chat van een taf waar hij aan werkt en hoe een run eindigde die niets zei, en opent die de hele lijst, 20 tegelijk.
+• Een computer die je vanaf dit apparaat hebt toegevoegd, vraagt dit apparaat goed te keuren wat hij zelf niet kan goedkeuren, en dit apparaat laat precies zien wat je ondertekent.
+• Mijn gegevens downloaden toont Klaar, ook als de grootte van het bestand nog niet bekend is.
+
+NIEUW IN 1.3.3
+• Praten laat een korte toon horen als het begint te luisteren, en zachte tikjes terwijl de taf werkt.
+• Als je een installatie goedkeurt, staat een tool die KIFF niet kent als ‘onbekend’ gemarkeerd. Markeert de app hem als alleen-lezen, dan kun je ‘Hij leest alleen’ zeggen.
+• Met CarPlay start een tik op een taf nu zijn gesprek, ook als de auto tafs heeft geopend. Lukt dat niet, dan zegt het scherm van de auto waarom.
+• Mijn gegevens downloaden meldt het als je sessie afloopt tijdens het voorbereiden, en geeft het bestand de naam van de dag waarop je het vroeg.

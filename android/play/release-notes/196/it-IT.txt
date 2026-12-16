@@ -1,0 +1,3 @@
+Novità:
+• Quando colleghi Google Sheets solo ai file che scegli, la tua impronta conferma esattamente quei file, con il loro nome.
+• Un Google Sheets collegato mostra i file a cui accede, e puoi sceglierne altri.

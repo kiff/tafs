@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " {vendor}-ийг ашигладаг бусад taf-ууд хандах эрхээ хадгална. Хэрэв тэнд ижил бүртгэлийг өөр taf ашиглахгүй бол нэвтрэлт {vendor_2} дээр хүчингүй болно; үгүй бол сүүлчийнх нь хасагдахад.",
   "connect.picked.change": "Хандах файлуудаа сонгох",
   "connect.picked.changing": "Файл сонгож байна…",
+  "connect.picked.in_browser": "Хөтөч дээрээ файлуудаа сонгоод, дараа нь Болсон дээр дарна уу.",
   "connect.picked.not_opened": "Файл сонгох хуудас нээгдсэнгүй. Юу ч өөрчлөгдсөнгүй.",
   "connect.picked.nothing_picked": "Файл сонгоогүй. Юу ч өөрчлөгдсөнгүй.",
   "connect.picked.reaches": "Зөвхөн эдгээрт хандана: {files}",

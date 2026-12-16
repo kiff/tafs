@@ -101,7 +101,11 @@ struct TafDetailView: View {
                 HStack(alignment: .top, spacing: 0) {
                     switch Self.pane(section: section, kiff: model.mode == .kiff, canChat: model.canChat(taf.id)) {
                     case .chat:
-                        TafChatView(tafID: taf.id, onScroll: fold)
+                        // A running-list row opens the taf's Activity: its case there, or its runs.
+                        TafChatView(tafID: taf.id, onScroll: fold, onOpenHandling: { open in
+                            section = 1
+                            if case .caseItem(_, let id) = open, let doors = model.doors(for: taf.id) { Task { await doors.open(case: id) } }
+                        })
                     case .activityList:
                         TafActivityList(tafID: taf.id, selection: $activitySelection)
                     case .scroll:

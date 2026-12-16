@@ -1,0 +1,30 @@
+Každý den se hromadí stejná práce. Tiket, který zůstane do rána, se změní v naštvaného zákazníka. Zájemce, který čeká den, nakoupí jinde. Zpožděná zásilka, o které nikdo nic neřekne, se změní v žádost o vrácení peněz.
+
+S tafs tuto práci předáte. Popište úkol vlastními slovy v Coach, nebo vyberte hotový. Coach, AI asistent v tafs, propojí vaše aplikace a sestaví taf: AI agenta neboli AI kolegu, který tu práci dělá každý den, takže svůj čas věnujete práci, která vás opravdu baví.
+
+PROČ TO MŮŽETE SVĚŘIT
+Každý taf pracuje v mezích Card s vaším podpisem: co dělá sám, na co se vás nejdřív zeptá a co nedělá nikdy. Každou akci KIFF ověří proti Card tafu, mimo AI, ještě než se dostane k vašim aplikacím. Žádný e-mailový trik ani chytrý prompt ho nedostane přes vaše limity. Cokoli velkého čeká na vaše ano, potvrzené přes Face ID nebo Touch ID. Žádná odpověď znamená ne.
+
+PRÁCE, KTEROU MŮŽETE PŘEDAT UŽ DNES
+• Žádný tiket nečeká: potvrdí každý tiket podpory ještě ten den a vše, co slibuje peníze, předá vám.
+• Žádný zájemce vám neuteče kvůli pomalé odpovědi: z každého nového záznamu ve formuláři udělá obchod a do hodiny pošle první odpověď.
+• Řekněte zákazníkům dřív, než se zeptají: upozorní je, když se zásilka zpozdí. Opětovné odeslání čeká na vaše ano.
+• Udržte zákazníky, kteří ruší: nabídne, co vaše Card dovoluje, a cokoli navíc čeká na vás.
+Další se chystají: odpovědi na dotazy k objednávkám z vašeho obchodu, přidělování aplikací novým kolegům a odebírání odcházejícím, rezervace a účtenky. Každý limit můžete změnit.
+
+CO VIDÍTE
+• Čeká na vás: co čeká na vaše ano.
+• Záznam: vše, co vaše tafy udělaly, od nejnovějšího, s potvrzením ke každé akci, která proběhla.
+• Chat: zeptejte se tafu, co udělal, nebo mu řekněte, co má dělat jinak, a sledujte jeho práci průběžně.
+• O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že akce proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
+
+NOVÉ VE VERZI 1.3.4
+• Čím se taf zabývá: jakmile to tafs cloud pro váš účet zapne, řádek v chatu tafu řekne, na čem pracuje a jak skončil běh, který nic neřekl, a otevře celý seznam, po 20.
+• Počítač, který jste přidali z tohoto zařízení, ho požádá o schválení toho, co sám schválit nemůže, a toto zařízení přesně ukáže, co podepisujete.
+• Stáhnout moje data ukazuje Připraveno, i když velikost souboru ještě není známá.
+
+NOVÉ VE VERZI 1.3.3
+• Mluvit přehraje krátký tón, když začne poslouchat, a jemné ťukání, zatímco taf pracuje.
+• Když schvalujete nastavení, nástroj, který KIFF nezná, je označen jako „neznámé“. Pokud ho jeho aplikace označuje jen pro čtení, můžete říct „Jen čte“.
+• S CarPlay klepnutí na taf teď zahájí jeho hovor, i když aplikaci tafs otevřelo auto. Pokud to nejde, obrazovka auta řekne proč.
+• Stáhnout moje data dá vědět, když relace během přípravy skončí, a soubor pojmenuje podle dne, kdy jste o něj požádali.

@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
+import { grantSuffix, guardCountWritten, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -95,8 +95,8 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
+  "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -373,6 +373,10 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
       return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"). Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
     case "within_limits":
       return { outcome: "answered", answer: `failed: the rules the owner agreed let "${off.tool}" buy within its limits without asking, and KIFF's Card doesn't show a purchase rule's limits yet, so the owner would sign them unseen. Ask the owner whether each purchase asks them first: if yes, show the rules again with every purchase asking (a count of 0 a calendar day that asks), and draft its purchase rule with mode "ask_each_time". Never put a limit in the taf's instructions instead. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_within_limits" };
+    case "ways":
+      return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and the rules the owner agreed don't say how they pay, so no paying Card is drafted. Ask the owner how they pay, as its own question: shop_system (a card made for this order, through the shop's system) and card_on_page (the same, on its page), both ticked, then chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), with "If none of these fits, I'll ask you first." as a fixed line, never a choice. Show the rules again with the ways they pick on "${off.tool}"'s rule (ways, in their order), and draft once they tap agree, with those ways in its purchase rule. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
+    case "ways_unasked":
+      return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and the ways on its rule aren't the ones the owner ticked on the ways question in this conversation, so no paying Card is drafted. Ask the owner how they pay, as its own question card: one question whose options are exactly shop_system (a card made for this order, through the shop's system) and card_on_page (the same, on its page), both ticked, then chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), multi, with "If none of these fits, I'll ask you first." as a fixed line, never a choice. Never pick a way yourself. Show the rules again with the ways they tick on "${off.tool}"'s rule, in the order they gave them, and draft once they tap agree. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways_unasked" };
     case "purchase":
       return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: ${JSON.stringify(off.want)}, with opens [{class: "money"}], and the currency and kinds of shop as the owner gave them. No per_action_max or sum on it, no other limit, and KIFF's count as its Card's only total. Draft it again with that purchase rule on its one grant, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_purchase" };
   }
@@ -409,6 +413,10 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   if ("unbuilt" in off) {
     return { outcome: "answered", answer: `failed: "${off.tool}" moves money, and the rules the owner agreed give it no Cards KIFF signs: ${MONEY_UNBUILT[off.unbuilt]}. Ask the owner that one thing, show the rules again with it, and draft once they tap agree. ${MONEY_NEVER_CANT}`, note: W.rulesMissing(off.tool), code: "money_rules" };
   }
+  // The grant fields the comparison didn't read, by name only: a field KIFF starts writing on its draft view shows here the
+  // first time, where it otherwise reads as Coach drafting the wrong Cards again and again.
+  const unread = unreadGrantFields(draft.cards ?? []);
+  if (unread.length) console.log(JSON.stringify({ event: "money_cards_unread_fields", tool: off.action, fields: unread }));
   return { outcome: "answered", answer: `failed: "${off.tool}" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "${off.action}", the other Cards as they are, and nothing else changed: ${JSON.stringify(off.cards)}.${copiedCap(off.cards) ? " The held Card carries each call's refused cap too: KIFF needs every Card on a money tool to limit its amount, and a call past it is refused." : ""} These are the owner's rules as agreed: never ask them to change a rule for it.`, note: W.rulesFigures(off.tool), code: "money_cards" };
 }
 
@@ -1239,6 +1247,13 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (agreement.state === "unagreed") {
     return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
   }
+  // KIFF's own count is a guard, never drawn as a count the owner set (the 14 Dec ruling): a notice whose words write
+  // it as a figure isn't signed, whatever skill wrote it (the desk account's replay, 15 Dec, draft-the-card@83).
+  const guarded = guardCountWritten(agreement.kiffsCountSaid ?? [], readsCountDropped(agreement.rules, [grant, ...others]));
+  if (guarded !== undefined) {
+    const tool = agreement.rules[0]?.tool ?? "";
+    return { outcome: "answered", answer: `failed: the rules notice the owner agreed writes KIFF's own count ("${guarded}") as if it were a limit they set. KIFF's count is a guard, never shown as a count: a rule's line says "KIFF adds it", with no figure, and states only the owner's own limits. Show the rules again with that line written so, every other line as it was, and draft once they tap agree.`, note: W.rulesFigures(tool), code: "rules_guard_count" };
+  }
   // A checkout pay's limit is its Card's purchase rule: a line saying it's kept in the instructions or by the connection
   // is a promise nothing keeps (30 Nov, a test purchase), refused before the connection's pins are read.
   const payLine = agreement.payLineOff;
@@ -1259,7 +1274,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   // A checkout pay's limits are its purchase rule, as the owner agreed them: never a sum on it, a count of its calls, or a
   // limit moved into the taf's instructions (30 Nov, a test purchase).
-  const pay = payRulesOff([grant, ...others], cards, agreement.rules, ctx.payWithinLimits === true);
+  const pay = payRulesOff([grant, ...others], cards, agreement.rules, ctx.payWithinLimits === true, agreement.ways);
   if (pay) return payAnswer(pay, W);
   // KIFF's own count on a read tool is KIFF's, whatever over Coach gave it (readsCountDropped).
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);

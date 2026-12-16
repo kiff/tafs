@@ -163,6 +163,32 @@
   "door.paired": "Powiązani",
   "door.paired_senders_today_more_dropped": "{limit} z {limit_2} od Ciebie i powiązanych nadawców dziś. Kolejne są odrzucane do jutra.",
   "door.paired_senders_today_text_only": "{today} z {limit} od Ciebie i powiązanych nadawców dziś. Tylko tekst: załączniki nie są otwierane, a odpowiedź to mówi.",
+  "door.phone.credits_month": {
+    "one": "{count} kredyt miesięcznie",
+    "few": "{count} kredyty miesięcznie",
+    "many": "{count} kredytów miesięcznie",
+    "other": "{count} kredytu miesięcznie"
+  },
+  "door.phone.customer_duty": "Odpowiadasz za to, by powiedzieć osobom dzwoniącym pod ten numer, jak wykorzystujesz ich połączenia. DPA KIFF obejmuje to, co robią z nimi KIFF i AWS.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minuta w cenie",
+    "few": "{count} minuty w cenie",
+    "many": "{count} minut w cenie",
+    "other": "{count} minuty w cenie"
+  },
+  "door.phone.minutes_left": {
+    "one": "została {count}",
+    "few": "zostały {count}",
+    "many": "zostało {count}",
+    "other": "zostało {count}"
+  },
+  "door.phone.release": "Zwolnij",
+  "door.phone.renews": "odnawia się {date}",
+  "door.phone.type.local": "lokalny",
+  "door.phone.type.toll_free": "bezpłatny",
+  "door.phone.where": "{country}, {type} · odbiera ten taf",
+  "door.phone.zero_credits": "Za mało kredytów na miesiąc tej linii: do {date} przyjmuje tylko wiadomości głosowe, potem zostaje zwolniona, a zwolnionego numeru nie można odzyskać. Dodaj kredyty, aby ją zachować.",
   "door.press_add_door": "Naciśnij {taf}, aby dodać drzwi",
   "door.press_close": "Naciśnij {taf}, aby zamknąć {door}",
   "door.press_open": "Naciśnij {taf}, aby otworzyć {door}",

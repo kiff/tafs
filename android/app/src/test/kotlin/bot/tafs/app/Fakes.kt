@@ -116,8 +116,14 @@ class FakeTransport : Transport {
 
   private fun key(r: HttpRequest) = "${r.method} ${URI.create(r.url).path}"
 
+  /** How many requests are waiting on a hold right now: a test waits for one to be held before it moves on. */
+  val holding = java.util.concurrent.atomic.AtomicInteger()
+
   override suspend fun send(request: HttpRequest): HttpResponse {
-    synchronized(this) { heldOnce.remove(key(request)) ?: held[key(request)] }?.await()
+    synchronized(this) { heldOnce.remove(key(request)) ?: held[key(request)] }?.let { gate ->
+      holding.incrementAndGet()
+      try { gate.await() } finally { holding.decrementAndGet() }
+    }
     synchronized(this) { blocked[key(request)] }?.let { Thread.sleep(it) }
     val next = synchronized(this) {
       synchronized(log) { log += request }

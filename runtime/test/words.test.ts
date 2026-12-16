@@ -183,7 +183,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     ko: ["cr_pct"], // "80%" is written alike
     hu: ["cr_pct"], ro: ["cr_pct"], bg: ["cr_pct"], id: ["cr_pct"], vi: ["cr_pct"], th: ["cr_pct"], "zh-Hant": ["cr_pct"], // "80%" is written alike
     ja: ["cr_pct"], he: ["cr_pct"], ur: ["cr_pct"], // "80%" is written alike in Hebrew and Urdu too
-    nl: ["cr_pct", "cr_credits", "cr_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
+    nl: ["cr_pct", "cr_credits", "cr_runs", "act_section_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
   };
 
   it("names each item tool in English as the connect step's fallback does, so the two never drift", () => {
@@ -429,8 +429,8 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     Settings: ["export_readme"],
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
-    "Not sent": ["case_draft_short"],
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
+    "Not sent": ["case_draft_short", "case_nudge_ready"],
+    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {
@@ -533,5 +533,38 @@ describe("the not-connected Chrome line", () => {
     }
     expect(wordsIn("pt-BR").step_chrome_offline).toMatch(/conectado/);
     expect(wordsIn("pt-BR").step_chrome_offline).not.toMatch(/ligado/);
+  });
+});
+
+// Halt all's sheet and Resume say what waits runs on its own once resumed, with the held count, in each language's
+// plural (resume says what waits, as ruled).
+describe("Halt all's held count", () => {
+  it("names the count in every language that has the line, with one form for one and another for many", () => {
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang) as Partial<typeof en>;
+      if (!w.sheet_halt_resume_held || (lang !== "en" && w.sheet_halt_resume_held === en.sheet_halt_resume_held)) continue;
+      const many = [2, 3, 5, 11, 22, 100].map((n) => [n, w.sheet_halt_resume_held!(n, plural(lang, n))] as const);
+      for (const [n, line] of many) expect(line, `${lang} ${n}`).toMatch(n === 2 && lang === "ar" ? /رسالتان/ : new RegExp(`\\b${n}\\b`));
+      const one = w.sheet_halt_resume_held(1, plural(lang, 1));
+      // A language with no plural (ja, ko, zh, th, vi, id) says one as it says many.
+      if (plural(lang, 1) !== plural(lang, 5)) expect(one, lang).not.toEqual(many[2]![1].replace("5", "1"));
+      expect(w.sheet_halt_waits, lang).toContain("48");
+    }
+  });
+});
+
+// Pause every start lets an app's event go (doors/inbound.ts answers it "paused"), where Halt all keeps it: the sheet says so.
+describe("Pause every start's sheet", () => {
+  it("says an app's event that arrives while paused isn't kept, in every language that has the sheet", () => {
+    expect(en.sheet_pause_does("Ada")).toContain("An app's event that arrives meanwhile is let go, not kept for later.");
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang) as Partial<typeof en>;
+      if (lang === "en" || !w.sheet_pause_does || w.sheet_pause_does === en.sheet_pause_does) continue;
+      const line = w.sheet_pause_does("Ada");
+      expect(line, lang).toContain("Ada");
+      // Thai writes no full stop between sentences: its line is read by its length instead.
+      if (lang === "th") expect(line.length, lang).toBeGreaterThan((wordsIn("th") as typeof en).sheet_pause_not_stop.length * 2);
+      else expect(line.split(/[.。۔]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
+    }
   });
 });

@@ -183,6 +183,38 @@
   "door.paired": "مقترن",
   "door.paired_senders_today_more_dropped": "{limit} من {limit_2} منك ومن المرسلين المقترنين اليوم. تُسقط البقية حتى الغد.",
   "door.paired_senders_today_text_only": "{today} من {limit} منك ومن المرسلين المقترنين اليوم. نص فقط: لا تُفتح المرفقات، ويذكر الرد ذلك.",
+  "door.phone.credits_month": {
+    "zero": "{count} رصيد شهريًا",
+    "one": "رصيد واحد ({count}) شهريًا",
+    "two": "رصيدان ({count}) شهريًا",
+    "few": "{count} أرصدة شهريًا",
+    "many": "{count} رصيدًا شهريًا",
+    "other": "{count} رصيد شهريًا"
+  },
+  "door.phone.customer_duty": "أنت مسؤول عن إخبار من يتصلون بهذا الرقم بكيفية استخدامك لمكالماتهم. وتغطي اتفاقية معالجة البيانات (DPA) الخاصة بـ KIFF ما تفعله KIFF وAWS بها.",
+  "door.phone.kind": "الهاتف",
+  "door.phone.minutes_included": {
+    "zero": "{count} دقيقة مشمولة",
+    "one": "دقيقة واحدة ({count}) مشمولة",
+    "two": "دقيقتان ({count}) مشمولتان",
+    "few": "{count} دقائق مشمولة",
+    "many": "{count} دقيقة مشمولة",
+    "other": "{count} دقيقة مشمولة"
+  },
+  "door.phone.minutes_left": {
+    "zero": "بقي {count}",
+    "one": "بقي {count}",
+    "two": "بقي {count}",
+    "few": "بقي {count}",
+    "many": "بقي {count}",
+    "other": "بقي {count}"
+  },
+  "door.phone.release": "تحرير",
+  "door.phone.renews": "يتجدد في {date}",
+  "door.phone.type.local": "محلي",
+  "door.phone.type.toll_free": "مجاني",
+  "door.phone.where": "{country}، {type} · يردّ عليه هذا الـ taf",
+  "door.phone.zero_credits": "الرصيد لا يكفي لشهر هذا الخط: لا يستقبل إلا البريد الصوتي حتى {date}، ثم يُحرَّر، ولا يمكن استعادة رقم حُرِّر. أضف رصيدًا لتحتفظ به.",
   "door.press_add_door": "اضغط {taf} لإضافة باب",
   "door.press_close": "اضغط {taf} لإغلاق {door}",
   "door.press_open": "اضغط {taf} لفتح {door}",

@@ -143,6 +143,26 @@
   "door.paired": "Сдвоен",
   "door.paired_senders_today_more_dropped": "{limit} от {limit_2} от вас и сдвоените податели днес. Останалите се отхвърлят до утре.",
   "door.paired_senders_today_text_only": "{today} от {limit} от вас и сдвоените податели днес. Само текст: прикачените файлове не се отварят и отговорът го казва.",
+  "door.phone.credits_month": {
+    "one": "{count} кредит на месец",
+    "other": "{count} кредита на месец"
+  },
+  "door.phone.customer_duty": "Вие отговаряте да кажете на хората, които звънят на този номер, как използвате обажданията им. DPA на KIFF обхваща какво правят KIFF и AWS с тях.",
+  "door.phone.kind": "Телефон",
+  "door.phone.minutes_included": {
+    "one": "{count} минута включена",
+    "other": "{count} минути включени"
+  },
+  "door.phone.minutes_left": {
+    "one": "остава {count}",
+    "other": "остават {count}"
+  },
+  "door.phone.release": "Освобождаване",
+  "door.phone.renews": "подновява се на {date}",
+  "door.phone.type.local": "местен",
+  "door.phone.type.toll_free": "безплатен",
+  "door.phone.where": "{country}, {type} · отговаря този taf",
+  "door.phone.zero_credits": "Няма достатъчно кредити за месеца на тази линия: до {date} приема само гласова поща, после се освобождава, а освободен номер не може да бъде върнат. Добавете кредити, за да я запазите.",
   "door.press_add_door": "Натиснете {taf}, за да добавите врата",
   "door.press_close": "Натиснете {taf}, за да затворите {door}",
   "door.press_open": "Натиснете {taf}, за да отворите {door}",

@@ -12,7 +12,7 @@
   "required": {
     "ios": [
       "iOS/test",
-      "iOS/ui-tests (host-blocked)"
+      "iOS/ui-tests"
     ],
     "android": [
       "Android/test",

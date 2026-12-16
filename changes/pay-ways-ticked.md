@@ -1,0 +1,1 @@
+- **A purchase is paid only the ways the owner ticked.** A paying Card is signed only when the ways in its rules are the ones the owner chose on the question that asks how they pay, so Coach can never pick a way for them, and a rules notice never shows KIFF's own safety count as a limit.

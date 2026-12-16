@@ -133,6 +133,23 @@
   "door.paired": "Đã ghép đôi",
   "door.paired_senders_today_more_dropped": "{limit} / {limit_2} từ bạn và những người gửi đã ghép đôi hôm nay. Phần còn lại bị bỏ cho đến ngày mai.",
   "door.paired_senders_today_text_only": "{today} / {limit} từ bạn và những người gửi đã ghép đôi hôm nay. Chỉ văn bản: tệp đính kèm không được mở, và phản hồi sẽ nói như vậy.",
+  "door.phone.credits_month": {
+    "other": "{count} tín dụng mỗi tháng"
+  },
+  "door.phone.customer_duty": "Bạn có trách nhiệm cho những người gọi đến số này biết bạn dùng cuộc gọi của họ như thế nào. DPA của KIFF bao gồm những gì KIFF và AWS làm với chúng.",
+  "door.phone.kind": "Điện thoại",
+  "door.phone.minutes_included": {
+    "other": "gồm {count} phút"
+  },
+  "door.phone.minutes_left": {
+    "other": "còn {count}"
+  },
+  "door.phone.release": "Giải phóng",
+  "door.phone.renews": "gia hạn ngày {date}",
+  "door.phone.type.local": "nội hạt",
+  "door.phone.type.toll_free": "miễn phí",
+  "door.phone.where": "{country}, {type} · taf này trả lời",
+  "door.phone.zero_credits": "Không đủ tín dụng cho tháng của đường dây này: đến {date} nó chỉ nhận thư thoại, sau đó được giải phóng, và số đã giải phóng không thể lấy lại. Hãy thêm tín dụng để giữ nó.",
   "door.press_add_door": "Nhấn {taf} để thêm một cửa",
   "door.press_close": "Nhấn {taf} để đóng {door}",
   "door.press_open": "Nhấn {taf} để mở {door}",

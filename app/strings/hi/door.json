@@ -143,6 +143,26 @@
   "door.paired": "जोड़ा गया",
   "door.paired_senders_today_more_dropped": "आज आपसे और जोड़े गए भेजने वालों से {limit_2} में से {limit}। और कल तक छोड़ दिए जाते हैं।",
   "door.paired_senders_today_text_only": "आज आपसे और जोड़े गए भेजने वालों से {limit} में से {today}। केवल टेक्स्ट: संलग्नक नहीं खोले जाते, और उत्तर यह बताता है।",
+  "door.phone.credits_month": {
+    "one": "हर महीने {count} क्रेडिट",
+    "other": "हर महीने {count} क्रेडिट"
+  },
+  "door.phone.customer_duty": "इस नंबर पर कॉल करने वालों को यह बताना आपकी ज़िम्मेदारी है कि आप उनकी कॉल का इस्तेमाल कैसे करते हैं। KIFF का DPA वह कवर करता है जो KIFF और AWS उनके साथ करते हैं।",
+  "door.phone.kind": "फ़ोन",
+  "door.phone.minutes_included": {
+    "one": "{count} मिनट शामिल",
+    "other": "{count} मिनट शामिल"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} बाकी",
+    "other": "{count} बाकी"
+  },
+  "door.phone.release": "छोड़ें",
+  "door.phone.renews": "{date} को नवीनीकरण",
+  "door.phone.type.local": "स्थानीय",
+  "door.phone.type.toll_free": "टोल-फ़्री",
+  "door.phone.where": "{country}, {type} · इसका जवाब यह taf देता है",
+  "door.phone.zero_credits": "इस लाइन के महीने के लिए काफ़ी क्रेडिट नहीं हैं: {date} तक यह सिर्फ़ वॉइसमेल लेती है, फिर छोड़ दी जाती है, और छोड़ा गया नंबर वापस नहीं मिल सकता। इसे रखने के लिए क्रेडिट जोड़ें।",
   "door.press_add_door": "द्वार जोड़ने के लिए {taf} दबाएँ",
   "door.press_close": "{door} बंद करने के लिए {taf} दबाएँ",
   "door.press_open": "{door} खोलने के लिए {taf} दबाएँ",

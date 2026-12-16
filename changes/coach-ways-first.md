@@ -1,0 +1,1 @@
+- **Coach asks how a purchase is paid with its limits.** When a taf pays, Coach asks how the owner wants each purchase paid in the same message as the limits it asks, not after.

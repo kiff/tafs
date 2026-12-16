@@ -143,6 +143,26 @@
   "door.paired": "Aparellat",
   "door.paired_senders_today_more_dropped": "{limit} de {limit_2} teus i de remitents aparellats avui. Els següents es descarten fins demà.",
   "door.paired_senders_today_text_only": "{today} de {limit} teus i de remitents aparellats avui. Només text: els fitxers adjunts no s'obren, i la resposta ho diu.",
+  "door.phone.credits_month": {
+    "one": "{count} crèdit al mes",
+    "other": "{count} crèdits al mes"
+  },
+  "door.phone.customer_duty": "Ets responsable de dir a qui truca a aquest número com fas servir les seves trucades. El DPA de KIFF cobreix el que KIFF i AWS en fan.",
+  "door.phone.kind": "Telèfon",
+  "door.phone.minutes_included": {
+    "one": "{count} minut inclòs",
+    "other": "{count} minuts inclosos"
+  },
+  "door.phone.minutes_left": {
+    "one": "en queda {count}",
+    "other": "en queden {count}"
+  },
+  "door.phone.release": "Allibera",
+  "door.phone.renews": "es renova el {date}",
+  "door.phone.type.local": "local",
+  "door.phone.type.toll_free": "gratuïta",
+  "door.phone.where": "{country}, {type} · l'atén aquest taf",
+  "door.phone.zero_credits": "No hi ha prou crèdits per al mes d'aquesta línia: només pren missatges de veu fins al {date}, després s'allibera, i un número alliberat no es pot recuperar. Afegeix crèdits per conservar-la.",
   "door.press_add_door": "Prem {taf} per afegir una porta",
   "door.press_close": "Prem {taf} per tancar {door}",
   "door.press_open": "Prem {taf} per obrir {door}",

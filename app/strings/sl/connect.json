@@ -154,6 +154,7 @@
   "connect.other_connections_stay_connected_no": " Drugi tafi, ki uporabljajo {vendor}, obdržijo dostop. Če istega računa tam ne uporablja noben drug taf, se prijava pri {vendor_2} odvzame; sicer ko je odstranjen zadnji.",
   "connect.picked.change": "Izberi datoteke, do katerih dostopa",
   "connect.picked.changing": "Izbiranje datotek…",
+  "connect.picked.in_browser": "Izberite datoteke v brskalniku, nato kliknite Končano.",
   "connect.picked.not_opened": "Stran za izbiro datotek se ni odprla. Nič se ni spremenilo.",
   "connect.picked.nothing_picked": "Nobena datoteka ni bila izbrana. Nič se ni spremenilo.",
   "connect.picked.reaches": "Dostopa samo do: {files}",

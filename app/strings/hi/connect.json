@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " {vendor} का उपयोग करने वाले बाकी taf अपनी पहुँच रखते हैं। यदि कोई और taf वहाँ वही खाता उपयोग नहीं करता, तो साइन-इन {vendor_2} पर रद्द हो जाता है; नहीं तो आखिरी के हटने पर।",
   "connect.picked.change": "चुनें कि यह किन फ़ाइलों तक पहुँचे",
   "connect.picked.changing": "फ़ाइलें चुनी जा रही हैं…",
+  "connect.picked.in_browser": "अपने ब्राउज़र में फ़ाइलें चुनें, फिर हो गया पर क्लिक करें।",
   "connect.picked.not_opened": "फ़ाइलें चुनने का पेज नहीं खुला। कुछ नहीं बदला।",
   "connect.picked.nothing_picked": "कोई फ़ाइल नहीं चुनी गई। कुछ नहीं बदला।",
   "connect.picked.reaches": "केवल इन तक पहुँचता है: {files}",

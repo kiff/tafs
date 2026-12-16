@@ -452,13 +452,20 @@ struct DoorLight: Hashable, Codable {
     /// (docs/doors.md): Needs you lists the taf in that line.
     var replies: Int = 0
     var replyLine: String? = nil
+    /// That reply's run, and tafs cloud's words for setting it aside from Needs you ("Set aside"): it sends nothing and
+    /// keeps the reply in the taf's doors. Nil when tafs cloud sends none.
+    var replyRun: String? = nil
+    var replySetAside: String? = nil
 
-    init(app: String, open: Bool, resting: Bool = false, knocks: Int = 0, replies: Int = 0, replyLine: String? = nil) {
+    init(app: String, open: Bool, resting: Bool = false, knocks: Int = 0, replies: Int = 0, replyLine: String? = nil,
+         replyRun: String? = nil, replySetAside: String? = nil) {
         self.app = app; self.open = open; self.resting = resting; self.knocks = knocks
-        self.replies = replies; self.replyLine = replyLine
+        self.replies = replies; self.replyLine = replyLine; self.replyRun = replyRun; self.replySetAside = replySetAside
     }
 
-    enum CodingKeys: String, CodingKey { case app, open, resting, knocks, replies, replyLine = "reply_line" }
+    enum CodingKeys: String, CodingKey {
+        case app, open, resting, knocks, replies, replyLine = "reply_line", replyRun = "reply_run", replySetAside = "reply_set_aside"
+    }
     /// What's missing reads as nothing to show, so a rim never stops the list loading.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -468,6 +475,14 @@ struct DoorLight: Hashable, Codable {
         knocks = (try? c.decode(Int.self, forKey: .knocks)) ?? 0
         replies = (try? c.decode(Int.self, forKey: .replies)) ?? 0
         replyLine = (try? c.decodeIfPresent(String.self, forKey: .replyLine)) ?? nil
+        replyRun = Self.filled((try? c.decodeIfPresent(String.self, forKey: .replyRun)) ?? nil)
+        replySetAside = Self.filled((try? c.decodeIfPresent(String.self, forKey: .replySetAside)) ?? nil)
+    }
+
+    /// A served line with something in it, else none.
+    private static func filled(_ s: String?) -> String? {
+        guard let s, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return s
     }
 }
 
@@ -475,6 +490,16 @@ extension Taf {
     /// Replies held at its doors for the owner to send, and the newest one's line (tafs cloud's): Needs you's row.
     var heldReplies: Int { (doors ?? []).reduce(0) { $0 + $1.replies } }
     var heldReplyLine: String? { (doors ?? []).last { $0.replies > 0 && $0.replyLine?.isEmpty == false }?.replyLine }
+    /// Whether the taf waits in Needs you for its doors: a held reply does. A knock waits on nothing of the owner's, so it
+    /// stays on the door's light and in its doors, never in Needs you (as tafs cloud's Needs you, the Mac and Android).
+    var waitsInNeedsYou: Bool { heldReplyLine != nil }
+    /// The newest held reply Needs you can set aside: its run and tafs cloud's words for the button, only with both served.
+    var heldReplyAside: (run: String, words: String)? {
+        for light in (doors ?? []).reversed() where light.replies > 0 {
+            if let run = light.replyRun, let words = light.replySetAside { return (run, words) }
+        }
+        return nil
+    }
 }
 
 /// An action a taf asked to take.

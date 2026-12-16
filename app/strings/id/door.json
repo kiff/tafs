@@ -133,6 +133,23 @@
   "door.paired": "Dipasangkan",
   "door.paired_senders_today_more_dropped": "{limit} dari {limit_2} dari Anda dan pengirim yang dipasangkan hari ini. Selebihnya dibuang sampai besok.",
   "door.paired_senders_today_text_only": "{today} dari {limit} dari Anda dan pengirim yang dipasangkan hari ini. Hanya teks: lampiran tidak dibuka, dan balasan menyebutkannya.",
+  "door.phone.credits_month": {
+    "other": "{count} kredit per bulan"
+  },
+  "door.phone.customer_duty": "Anda bertanggung jawab memberi tahu orang yang menelepon nomor ini cara Anda memakai panggilan mereka. DPA KIFF mencakup apa yang dilakukan KIFF dan AWS dengan panggilan itu.",
+  "door.phone.kind": "Telepon",
+  "door.phone.minutes_included": {
+    "other": "termasuk {count} menit"
+  },
+  "door.phone.minutes_left": {
+    "other": "sisa {count}"
+  },
+  "door.phone.release": "Lepaskan",
+  "door.phone.renews": "diperpanjang {date}",
+  "door.phone.type.local": "lokal",
+  "door.phone.type.toll_free": "bebas pulsa",
+  "door.phone.where": "{country}, {type} · dijawab taf ini",
+  "door.phone.zero_credits": "Kredit tidak cukup untuk bulan saluran ini: sampai {date} saluran hanya menerima pesan suara, lalu dilepas, dan nomor yang sudah dilepas tidak dapat diambil kembali. Tambahkan kredit untuk mempertahankannya.",
   "door.press_add_door": "Tekan {taf} untuk menambahkan pintu",
   "door.press_close": "Tekan {taf} untuk menutup {door}",
   "door.press_open": "Tekan {taf} untuk membuka {door}",

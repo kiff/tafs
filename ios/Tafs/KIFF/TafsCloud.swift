@@ -1398,6 +1398,9 @@ final class TafsCloud {
         /// How the latest run ended when it finished with no answer while a call wasn't sent or its outcome isn't known
         /// (`ended: {run, words}`, docs/chat.md): tafs cloud's words, the chat's last line. Nil from a tafs cloud of before it.
         var ended: RunEnded? = nil
+        /// The chat's one line for the running list (`handling_count`, docs/chat.md › The full page): tafs cloud's count and
+        /// its line written whole. Nil from a tafs cloud of before it, which still sends the block (`handling`).
+        var handlingCount: HandlingCount? = nil
     }
 
     /// A run that finished with no answer of its own while a call wasn't sent or its outcome isn't known, in tafs cloud's
@@ -1611,6 +1614,16 @@ final class TafsCloud {
             var handling: LenientHandling? = nil
             var more: Handling.Count? = nil
             var ended: RunEnded.Lenient? = nil
+            var handling_count: LenientCount? = nil
+        }
+        /// `handling_count`, read as `HandlingCount.read` reads it: one of another shape is none.
+        struct LenientCount: Decodable {
+            let count: HandlingCount?
+            init(from decoder: Decoder) throws {
+                let value = try? JSONValue(from: decoder)
+                let data = value.flatMap { try? JSONEncoder().encode(["handling_count": $0]) }
+                count = data.flatMap(HandlingCount.read)
+            }
         }
         struct LenientHandling: Decodable {
             let served: Handling.Served?
@@ -1632,7 +1645,7 @@ final class TafsCloud {
                       failed: r.failed?.failed,
                       results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available,
                       handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) },
-                      ended: r.ended?.ended)
+                      ended: r.ended?.ended, handlingCount: r.handling_count?.count)
     }
 
     /// What tafs cloud did with a message written to the run at work.
@@ -1914,6 +1927,17 @@ final class TafsCloud {
         var headers = ["KIFF-Device-Signature": "t=\(signedAt),v1=\(signature)"]
         if let proof { headers["Planque-Device-Signature"] = proof }
         return try KIFFClient.decoder.decode(ApprovalDecision.self, from: try await sendData("POST", path, body: KIFFClient.RawJSON(data: payload), headers: headers))
+    }
+
+    /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
+    /// or a trial's install): the stored request sent by this phone, its `body` byte for byte as KIFF stored it, signed with
+    /// the approval key over that exact body (`signedBy`, behind Face ID), and naming the `ask` (`Kiff-Ask`), which tafs cloud
+    /// passes to KIFF when it checks the signature (design/add-this-mac.md), as Android's.
+    func answerAsk(path: String, body: Data, ask: String, tenant: String, signedBy sign: (Data) throws -> String) async throws {
+        let signedAt = SigningTime.next()
+        let signature = try sign(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: path, body: body, signedAt: signedAt))
+        let headers = ["KIFF-Device-Signature": "t=\(signedAt),v1=\(signature)", Asks.header: ask]
+        _ = try await sendData("POST", path, body: KIFFClient.RawJSON(data: body), headers: headers)
     }
 
     /// Sends the owner's message: into the taf's current run, or a new one.

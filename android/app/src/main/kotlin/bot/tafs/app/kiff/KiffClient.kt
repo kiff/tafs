@@ -600,9 +600,13 @@ class KiffClient(
    * Approves a held call once. KIFF counts it only once it verifies [signature] against this phone's key. A sealed fill's answer
    * carries its [release] (docs/chrome.md, "The phone's release card"), for planque to put on the step.
    */
-  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, release: SealedRelease.Release? = null) {
+  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, release: SealedRelease.Release? = null, ask: String? = null) {
     val body = answerBody(null, signature)
-    sendJson("POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", if (release == null) body else JsonObject(body + ("release" to release.json())))
+    // A computer's ask for it ([ask]): the same answer, naming the ask, so KIFF closes it once it verifies this phone's signature.
+    sendJson(
+      "POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", if (release == null) body else JsonObject(body + ("release" to release.json())),
+      extra = ask?.let { mapOf(Asks.HEADER to it) } ?: emptyMap(),
+    )
   }
 
   /**
@@ -943,7 +947,7 @@ class KiffClient(
    * approval key behind the fingerprint, and never inside an approval window, which never covers a pairing.
    */
   suspend fun pair(qr: PairQr): Pairing =
-    json.decodeFromString(PairingBody.serializer(), String(sendJson("POST", PAIRINGS, qr.body(), inWindow = false))).pairing
+    Pairing.read(sendJson("POST", PAIRINGS, qr.body(), inWindow = false))
 
   /**
    * Deletes the account in KIFF (kiff/tafs#185): its keys stop at once, and KIFF erases its data after its grace window.

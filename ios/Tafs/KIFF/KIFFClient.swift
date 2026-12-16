@@ -206,6 +206,8 @@ final class KIFFClient {
         let bareParts = bare.split(separator: "/", omittingEmptySubsequences: false)
         if bareParts.count == 5 && bare.hasPrefix("/v1/agents/") && bareParts[4] == "grants" && !bareParts[3].isEmpty { return true }
         if parts.count == 6 && path.hasPrefix("/v1/me/pack-requests/") && parts[5] == "decline" && !parts[4].isEmpty { return true }
+        // Declining a computer's ask: the phone's answer, signed (design/add-this-mac.md).
+        if Asks.isDecline(path) { return true }
         // The owner's answer to "Did this happen?": "No" gives a Card its room back.
         if Self.answersHappened(path) { return true }
         // Resuming a halted agent, or the whole account: it gives authority back.
@@ -1504,9 +1506,10 @@ final class KIFFClient {
         return Data(["kiff.request.v1", tenant, method, uri, bodyHash, signedAt].joined(separator: "\n").utf8)
     }
 
-    func approveOnce(_ id: String, signature: AnswerSignature? = nil) async throws {
+    /// `ask`: the computer's ask this answers (`Kiff-Ask`), when the phone approves a hold a computer asked for.
+    func approveOnce(_ id: String, signature: AnswerSignature? = nil, ask: String? = nil) async throws {
         let _: Empty = try await send("POST", "/v1/me/card-exceptions/\(escaped(id))/approve-once",
-                                      body: AnswerBody(signature: signature))
+                                      body: AnswerBody(signature: signature), ask: ask)
     }
 
     /// Refuses a held call; `nextStep` is one of the Card's next steps ("return first"); `note` is the person's own words for
@@ -2352,7 +2355,8 @@ final class KIFFClient {
     /// `inWindow` false signs it outside any approval window: KIFF refused it inside one.
     private func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, base: URL? = nil, authorized: Bool = true,
                                                    signedBy: (@MainActor (Data) throws -> String)? = nil, presigned: String? = nil,
-                                                   inWindow: Bool = true, bearer: String? = nil) async throws -> T {
+                                                   inWindow: Bool = true, bearer: String? = nil, ask: String? = nil,
+                                                   answered: ((HTTPURLResponse) -> Void)? = nil) async throws -> T {
         guard let url = URL(string: path, relativeTo: base ?? baseURL) else { throw KIFFError.server(status: 0, message: Words.Error.badPath) }
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -2367,8 +2371,10 @@ final class KIFFClient {
             request.httpBody = try (body as? RawJSON)?.data ?? JSONEncoder().encode(body)
         }
         // The gateway takes a control-server connection from a phone only signed (kiff/tafs#206).
-        let signed = base == nil ? (Self.signsSetup(path) || path == "/v1/me/device/approval-key" || path == "/v1/me/device/relink")
-            : (base == gatewayURL && (path == "/v1/connections" || path == "/v1/connections/batch"))
+        // A computer's ask is answered signed, whatever its route: the phone's signature is what grants (design/add-this-mac.md).
+        let signed = ask != nil || (base == nil ? (Self.signsSetup(path) || path == "/v1/me/device/approval-key" || path == "/v1/me/device/relink")
+            : (base == gatewayURL && (path == "/v1/connections" || path == "/v1/connections/batch")))
+        if let ask { request.setValue(ask, forHTTPHeaderField: Asks.header) }
         // What grants authority is signed by the approval key, once the session has one,
         // within a step the owner confirmed; KIFF picks the key by route, so the header is
         // the same (kiff/tafs#233).
@@ -2401,6 +2407,7 @@ final class KIFFClient {
 
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if let answered, let http = response as? HTTPURLResponse, (200..<300).contains(status) { answered(http) }
         // A failed request, by its route and status only, for a drive's diagnostics (docs/drive.md).
         if !(200..<300).contains(status) { DriveDiagnostics.shared.failed(method: method, path: path, status: status) }
         if status == 401 { throw KIFFError.unauthorized }
@@ -2441,6 +2448,32 @@ final class KIFFClient {
         if T.self == RawBody.self, let raw = RawBody(data: data) as? T { return raw }
         if T.self == Empty.self || data.isEmpty { return try JSONDecoder().decode(T.self, from: Data("{}".utf8)) }
         return try Self.decoder.decode(T.self, from: data)
+    }
+
+    // MARK: A computer's asks (design/add-this-mac.md)
+
+    /// The asks waiting on this phone (`GET /v1/me/asks?for=me`), each read on its own. What the phone draws of one is
+    /// `Asks.act`'s, never the ask's own words.
+    func asksForMe() async throws -> [Ask] {
+        let list: Ask.List = try await send("GET", Asks.forMePath)
+        return list.asks
+    }
+
+    /// Declines `id` (`POST /v1/me/asks/{id}/decline`): the phone's answer, signed by `signedBy` (the approval key, behind
+    /// Face ID), never in an approval window.
+    func declineAsk(_ id: String, signedBy: @escaping @MainActor (Data) throws -> String) async throws {
+        let _: Empty = try await send("POST", Asks.declinePath(id), body: [String: String](), signedBy: signedBy, inWindow: false)
+    }
+
+    /// Answers a computer's ask on KIFF's own route (`path`, from `Asks.act`): the stored request sent by this phone, its
+    /// body byte for byte as KIFF stored it, signed by `signedBy` behind Face ID, never in an approval window, and naming the
+    /// ask (`Kiff-Ask`). What KIFF says of the ask (`Kiff-Ask-Status`: "changed" when the request didn't match the stored
+    /// one, so it ran as signed and the ask stays open), or nil when it said nothing.
+    func answerAsk(path: String, body: Data, ask: String, signedBy: @escaping @MainActor (Data) throws -> String) async throws -> String? {
+        var said: String?
+        let _: Empty = try await send("POST", path, body: RawJSON(data: body), signedBy: signedBy, inWindow: false, ask: ask,
+                                      answered: { said = $0.value(forHTTPHeaderField: Asks.statusHeader) })
+        return said
     }
 
     /// `/v1/me/did-this-happen/{proposal}`: an answer to "Did this happen?".
