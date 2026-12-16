@@ -2193,7 +2193,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
       agentsCall(() => deps.agents.halted(me.tenantID, taf?.id))]);
     // What runs first once it's resumed (Halt all's sheet, Resume): the doors' mail and app events kept meanwhile.
     const tafIDs = taf ? [taf.id] : (await deps.tafs.list(me.tenantID).catch(() => [] as Taf[])).filter((t) => !t.removing).map((t) => t.id);
-    const held_count = deps.doors ? await heldCount(deps.doors.store, me.tenantID, tafIDs) : 0;
+    const held_count = deps.doors ? await heldCount(deps.doors.store, me.tenantID, tafIDs, deps.now?.() ?? new Date()) : 0;
     return { halt: haltView(kiff, runtime), held_count };
   }
   need(me, "cards.manage");

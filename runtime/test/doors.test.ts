@@ -6942,6 +6942,10 @@ describe("a door's mail while its taf or its account is halted", () => {
     for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
     expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Past its 48 hours an item won't run, only be said unanswered: it isn't counted, even before the sweep.
+    w.at(new Date(NOW.getTime() + 48 * 3600_000 + 1000));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.at(NOW);
     // Resumed: they ran, and none is kept.
     w.agents.halts.delete("t_acme|");
     await sweepHeld(depsOf(w));

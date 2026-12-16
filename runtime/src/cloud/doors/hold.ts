@@ -114,10 +114,12 @@ async function waitingOf(ctx: DoorsContext, tenant: string, taf: string): Promis
  * How many door messages and app events the tafs keep to run once they go on (credits, or a halt lifted): what Halt all's
  * sheet and Resume say will run first, oldest first. Only from the store; one that can't be read counts none.
  */
-export async function heldCount(store: DoorStore, tenant: string, tafs: readonly string[]): Promise<number> {
+export async function heldCount(store: DoorStore, tenant: string, tafs: readonly string[], now: Date): Promise<number> {
+  // One past its HOLD.hours is said unanswered at the next sweep, never run: it isn't counted.
+  const since = now.getTime() - hours(HOLD.hours);
   const counts = await Promise.all(tafs.map(async (taf) => {
-    const v = (await store.get(doorKeys.held(tenant, taf)).catch(() => undefined)) as { items?: unknown[] } | undefined;
-    return Array.isArray(v?.items) ? v.items.length : 0;
+    const v = (await store.get(doorKeys.held(tenant, taf)).catch(() => undefined)) as { items?: Array<{ at?: unknown }> } | undefined;
+    return Array.isArray(v?.items) ? v.items.filter((i) => typeof i?.at === "string" && Date.parse(i.at) > since).length : 0;
   }));
   return counts.reduce((a, b) => a + b, 0);
 }
