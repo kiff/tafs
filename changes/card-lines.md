@@ -1,0 +1,1 @@
+- **Coach:** the Card's lines by category: what the taf may do, in four groups (goes ahead, asks you first, hands to you, can't), with only the owner's own figures (`draft-the-card@101`). See [docs/coach.md](docs/coach.md).
