@@ -1538,7 +1538,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
       && text.includes('one question, "Who may write to it?": "Only people I pair" or "Anyone whose address is proven"');
     expect(endsWithDoor(body)).toBe(true);
     expect(body).toContain("Never offer replies that go by themselves to a desk whose rules say it never sends.");
-    expect(body).toContain("The result names its door's address and who may write. Never say the door is on until tafs shows it on.");
+    // The door's address is picked when the owner turns it on, after the taf exists: the result never writes one.
+    expect(body).toContain("The result says who may write, and that its address comes when the owner turns it on: never write one. Never say the door is on until tafs shows it on.");
     // Coach still never turns a door on: the owner's switches and fingerprint stay theirs.
     expect(body).toContain("Its door is the owner's to turn on, on its doors in tafs");
     // Plant: the step dropped from the skill, the check fails.

@@ -55,8 +55,8 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   last step is "Turn on its email door", and one question, "Who may write to
   it?": "Only people I pair" or "Anyone whose address is proven" (first for a
   desk that answers the public). Never offer replies that go by themselves to
-  a desk whose rules say it never sends. The result names its door's address
-  and who may write. Never say the door is on until tafs shows it on.
+  a desk whose rules say it never sends. The result says who may write, and that
+  its address comes when the owner turns it on: never write one. Never say the door is on until tafs shows it on.
 - A taf needs a way to find its work, not only a way to act. Before the result,
   check that its tools cover the whole job: find the work, check an item, act on it, and say what it did. It sees its work through a read tool, or from the owner, who can tell it in its chat. If the work arrives where you can't connect, say in
   one sentence what the taf won't see, and that the owner can tell it in its
