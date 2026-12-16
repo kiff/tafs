@@ -28,7 +28,6 @@ export const ro: Words = {
   your_step_done: "Gata",
   your_step_skip: "Săriți peste",
   your_step_open: (vendor: string) => `Deschideți în ${vendor}`,
-  your_step_reminder: (what: string) => `Pasul dvs. încă așteaptă: ${what}`,
   your_step_line: (what: string) => `Pasul dvs.: ${what}`,
   your_turn_title: (site: string) => `E rândul dumneavoastră pe ${site}`,
   your_turn_ask: (words: string) => `„${words}”`,

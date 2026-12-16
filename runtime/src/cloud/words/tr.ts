@@ -28,7 +28,6 @@ export const tr: Words = {
   your_step_done: "Bitti",
   your_step_skip: "Atla",
   your_step_open: (vendor: string) => `${vendor} uygulamasında aç`,
-  your_step_reminder: (what: string) => `Adımınız hâlâ bekliyor: ${what}`,
   your_step_line: (what: string) => `Sizin adımınız: ${what}`,
   your_turn_title: (site: string) => `${site} üzerinde sıra sizde`,
   your_turn_ask: (words: string) => `“${words}”`,

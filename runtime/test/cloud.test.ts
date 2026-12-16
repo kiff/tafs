@@ -12021,6 +12021,19 @@ describe("a step a taf handed its owner", () => {
     expect(w.pushed).toHaveLength(2);
   });
 
+  it("says a step's fixed line in each phone's own language, never English to a phone that has its own", async () => {
+    process.env.TAFS_YOUR_STEP = "on";
+    const { w, deps } = setUp();
+    w.phones.length = 0;
+    w.phones.push({ token: "d".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "", lang: "de" });
+    expect(await sweepYourSteps(deps)).toHaveLength(1);
+    expect(w.pushed[0]).toMatchObject({ token: "d".repeat(64), n: { payload: { aps: { alert: { body: "Ein Schritt wartet auf dich." } } } } });
+    w.now = new Date(AT.getTime() + 24 * 3600_000);
+    expect(await sweepYourSteps(deps)).toHaveLength(1);
+    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Dein Schritt wartet noch." } } } } });
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
+  });
+
   it("reads each account once a pass, its paused runs waiting on a step, never each taf's runs", async () => {
     process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();

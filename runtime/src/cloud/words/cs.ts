@@ -28,7 +28,6 @@ export const cs: Words = {
   your_step_done: "Hotovo",
   your_step_skip: "Přeskočit",
   your_step_open: (vendor: string) => `Otevřít v ${vendor}`,
-  your_step_reminder: (what: string) => `Váš krok pořád čeká: ${what}`,
   your_step_line: (what: string) => `Váš krok: ${what}`,
   your_turn_title: (site: string) => `Jste na řadě na ${site}`,
   your_turn_ask: (words: string) => `„${words}“`,
