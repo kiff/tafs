@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Jah, näitab</string>
     <string name="chrome_pair_no_code_read">Kaamera ei lugenud koodi. Skanni uuesti või sisesta kood käsitsi.</string>
     <string name="chrome_pair_not_started">Sidumist ei õnnestunud alustada: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome seotakse telefonist. Ava tafs oma telefonis, siis Konto › Chrome › Seo Chrome, ja järgi seal olevaid samme.</string>
     <string name="chrome_pair_prompt">Seo %1$s oma tafidega</string>
     <string name="chrome_pair_proof_failed">Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud.</string>
     <string name="chrome_pair_scan_body">Ava oma Chrome\'is tafsi külgpaneel ja suuna kaamera selle koodile.</string>

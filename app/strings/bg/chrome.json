@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Да, показва",
   "chrome.pair_no_code_read": "Камерата не прочете код. Сканирайте отново или въведете кода.",
   "chrome.pair_not_started": "Сдвояването не можа да започне: {why}",
+  "chrome.pair_on_phone": "Chrome се сдвоява от телефона. Отворете tafs на телефона, след това Акаунт › Chrome › Сдвояване на Chrome и следвайте стъпките.",
   "chrome.pair_prompt": "Сдвояване на {name} с вашите tafs",
   "chrome.pair_proof_failed": "Този код не е създаден от Chrome, който можете да сдвоите. Нищо не е сдвоено.",
   "chrome.pair_scan_body": "Отворете страничния панел на tafs в своя Chrome и насочете камерата към кода му.",

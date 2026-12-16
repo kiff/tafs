@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Da, prikazuje",
   "chrome.pair_no_code_read": "Kamera nije pročitala kod. Skenirajte ponovno ili umjesto toga upišite kod.",
   "chrome.pair_not_started": "Uparivanje nije bilo moguće pokrenuti: {why}",
+  "chrome.pair_on_phone": "Chrome se uparuje na telefonu. Otvorite tafs na telefonu, zatim Račun › Chrome › Uparite Chrome i slijedite korake.",
   "chrome.pair_prompt": "Uparite {name} s tafsom",
   "chrome.pair_proof_failed": "Ovaj kod nije izradio Chrome koji možete upariti. Ništa nije upareno.",
   "chrome.pair_scan_body": "U svojem Chromeu otvorite bočnu ploču tafs, zatim usmjerite kameru prema njezinu kodu.",
