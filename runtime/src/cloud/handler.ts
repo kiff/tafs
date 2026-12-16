@@ -13,13 +13,14 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
-import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
+import { stepPushLine } from "./step-push-words.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
@@ -75,6 +76,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
+import { confirmPhoneNotice, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -279,6 +281,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
  *   GET  /v1/tafs/{id}/phone/available  ?country=&type=: the numbers Connect has free for a line KIFF prices, offered to this account for 30 minutes; claims nothing (Coach's number search)
+ *   POST /v1/tafs/{id}/phone/notice | claim  the callers' notice confirmed for a proposed line; then the taf's run that claims its Card's number (doors/phone-connect.ts)
  *   POST /v1/doors/phone/mcp            a phone door's claim and release (phone_number_claim, phone_number_release), through KIFF's gateway only, each with its permit (doors/phone.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
@@ -1460,6 +1463,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
   if (parts.length === 5 && method === "GET" && action === "phone" && parts[4] === "available") return phoneSearchRoute(event, me, taf, deps);
+  if (parts.length === 5 && method === "POST" && action === "phone" && (parts[4] === "notice" || parts[4] === "claim")) return phoneLineRoute(event, parts[4], me, taf, deps);
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
@@ -14868,6 +14872,28 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     return { taf: taf.name, taf_id: taf.id, draft_id: id, draft,
       next: `show {type: "door", taf_id: "${taf.id}", draft_id: "${id}"}: the owner reads it in tafs and approves it with their fingerprint; the key is shown to them once, never to you` };
   }
+  if (name === "taf_phone_line") {
+    // A line proposed: tafs cloud picks the number from the search, never Coach's words, and claims nothing. The owner
+    // confirms the callers' notice and signs the taf's phone Card in tafs (phone_connect); the claim then asks them again.
+    const cfg = deps.doors ? await deps.doors.config() : undefined;
+    if (!cfg?.phone || !deps.doors || !deps.coach) throw new ToolRefusal("phone numbers aren't offered here yet: say so, and propose nothing");
+    if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
+    if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no doors");
+    if ((await doorsOf(deps.doors.store, call.tenant, taf.id)).some((d) => d.kind === "phone")) {
+      throw new ToolRefusal(`${taf.name} has a phone number already: a taf has one`);
+    }
+    let p;
+    try {
+      p = await proposePhoneLine({ lines: cfg.phone, store: deps.coach, now: deps.now ?? (() => new Date()) }, call.tenant, taf.id, str(args.country).trim(), str(args.type).trim());
+    } catch (err) {
+      if (err instanceof PhoneLineError && err.kind === "refused") throw new ToolRefusal(err.message);
+      console.error("phone line proposal:", errorKind(err));
+      throw new ToolRefusal("Amazon Connect didn't answer the search: try again in a moment");
+    }
+    if (!p) throw new ToolRefusal("Amazon Connect has no number free for that line right now: say so, and try again later");
+    return { taf: taf.name, taf_id: taf.id, line: { country: p.country, type: p.type, last4: p.number.slice(-4), credits_a_month: p.credits }, until: p.until,
+      next: `the owner opens ${taf.name}'s doors in tafs: they confirm the callers' notice, approve its phone Card with their fingerprint, then claim it; the claim asks them again, and nothing is charged until it goes through. Never say the full number` };
+  }
   if (name === "taf_dial") {
     // Coach's draft of the dial: the taf's next version, nothing running from it. Installing it is
     // version_install, held for the owner, who sees its rings on the dial's draft.
@@ -15207,6 +15233,83 @@ async function phoneSearchRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, de
     console.error("phone search:", errorKind(err));
     throw new HTTPError(502, "Amazon Connect didn't answer the search; try again");
   }
+}
+
+/** The relay's URL at this server, as the account's connections name it; empty when the request names no host. */
+function phoneRelayURL(event: HTTPEvent, deps: Deps): string {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  return self ? `${self}/v1/doors/phone/mcp` : "";
+}
+
+/**
+ * A taf's `phone_connect` (docs/doors.md, "A phone line"): while Coach's proposal for it is live and it has no phone
+ * door, what the person still gives before its claim, read from KIFF each time: the callers' notice, the account's two
+ * relay connections, then the taf's phone Card, drafted here and worded by KIFF; with all three, `claim`. Nothing when
+ * phone doors aren't served, nothing is proposed, or KIFF didn't answer.
+ */
+async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors: ReadonlyArray<{ kind?: unknown }>, deps: Deps): Promise<{ phone_connect?: unknown }> {
+  if (!deps.coach || !deps.doors || doors.some((d) => d.kind === "phone")) return {};
+  const cfg = await deps.doors.config();
+  const url = phoneRelayURL(event, deps);
+  if (!cfg.phone || !url) return {};
+  const now = deps.now?.() ?? new Date();
+  const p = await phoneProposal(deps.coach, tenant, taf.id, now);
+  if (!p) return {};
+  const token = bearer(event);
+  try {
+    const step = phoneLineConnect(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, wordsIn(langOf(event)));
+    if (!step.card) return { phone_connect: step };
+    // In force for this number: claim. In force for another (a proposal made again since), the Card is drafted again, as
+    // a revision of the same Card, so a claim never runs on a Card that names another number.
+    const held = await cardNumbersInForce(token, phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+    if (held?.length === 1 && held[0] === p.number) return { phone_connect: { words: step.words, line: step.line, claim: true } };
+    const body = phoneCardDraft(taf, p);
+    const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+    return { phone_connect: { words: step.words, line: step.line, card: { body: signed.body, ...signed.preview } } };
+  } catch (err) {
+    console.error(`phone connect: KIFF didn't answer: ${errorKind(err)}`);
+    return {};
+  }
+}
+
+/**
+ * POST /v1/tafs/{id}/phone/notice | claim, for the people who manage the taf. `notice`: they confirm the callers' notice
+ * for the live proposal. `claim`: with the notice confirmed and the taf's phone Card in force, the taf's run that claims
+ * the number on its Card, offered that one tool alone. KIFF then asks the person for the claim itself, as every call of
+ * that Card, and holds the line's month first: nothing is claimed or charged until they approve it.
+ */
+async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
+  need(me, "cards.manage");
+  const cfg = deps.doors ? await deps.doors.config() : undefined;
+  if (!cfg?.phone || !deps.coach || !deps.doors) throw new HTTPError(404, "phone doors aren't offered here yet");
+  if ((await doorsOf(deps.doors.store, me.tenantID, taf.id)).some((d) => d.kind === "phone")) throw new HTTPError(409, `${taf.name} has a phone number already`);
+  const now = deps.now?.() ?? new Date();
+  const p = await phoneProposal(deps.coach, me.tenantID, taf.id, now);
+  if (!p) throw new HTTPError(404, "no phone line is proposed for this taf, or its offer lapsed: ask Coach again", { code: "phone_line_lapsed" });
+  if (step === "notice") {
+    await confirmPhoneNotice(deps.coach, me.tenantID, taf.id, now);
+    return { notice_confirmed: true };
+  }
+  if (!p.notice_confirmed) throw new HTTPError(409, "confirm the callers' notice first", { code: "phone_notice_unconfirmed" });
+  const held = await cardNumbersInForce(bearer(event), phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+  if (!(held?.length === 1 && held[0] === p.number)) {
+    throw new HTTPError(409, "approve the taf's phone Card for this number first", { code: "phone_card_missing" });
+  }
+  // The run's words name the number, but they don't pick it: the Card allows that one number and KIFF refuses any other.
+  const text = `Claim the phone number your Card names, with phone_number_claim: country ${p.country}, type ${p.type}, number ${p.number}, credits ${p.credits}. Call it once and nothing else, then say what it answered.`;
+  try { await requireUnattended(deps, me.tenantID, taf.id); } catch (err) {
+    if (waitsForConsent(err)) throw new HTTPError(409, `${taf.name} is paused: AI use for its runs isn't allowed`, { code: "consent_needed" });
+    throw err;
+  }
+  // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
+  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again.
+  if (!(await deps.coach.once(`${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`, new Date(p.until)))) {
+    throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
+  }
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
+  return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 
 async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
@@ -16214,10 +16317,8 @@ export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string
         // Past a day, only the reminder is said: a step first seen late isn't announced twice.
         const key = `${tenant}#yourstep#${step.handoff}#${reminder ? "remind" : "start"}`;
         if (!(await store.once(key, new Date(now.getTime() + FAILING_KEPT_MS)))) continue;
-        await tellPhones(deps, tenant, (lang) => yourStepNotification(taf, step.handoff, (() => {
-          const w = wordsIn(lang);
-          return reminder ? w.your_step_reminder(step.what) : w.your_step_line(step.what);
-        })()));
+        // A fixed line: the step's own words are the taf's, so they never go through the push service (stepPushLine).
+        await tellPhones(deps, tenant, (lang) => yourStepNotification(taf, step.handoff, stepPushLine(lang, reminder)));
         told.push({ tenant, taf: taf.id, handoff: step.handoff, reminder });
       }
     }
@@ -17043,7 +17144,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     // Someone it's only shared with sees none (kiff/tafs#185): it's used, not overseen.
     if (!await managesTaf(event, me, taf, deps)) return { doors: [], apps: [], knocks: [] };
     const list = await listDoors(ctx, owner, taf);
-    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)) };
+    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)), ...(await phoneConnectOf(event, me.tenantID, taf, list.doors, deps)) };
   }
   await needTaf(event, me, taf, deps);
   const body = parseBody(event);

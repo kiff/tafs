@@ -4089,7 +4089,7 @@ describe("Setup (kiff/agents#91)", () => {
     // The button says what it does: no question above it (the app-words cut, screen 1), and a short intro.
     expect(first.coach_tools_step).not.toHaveProperty("ask");
     expect(first.coach_tools_step.intro).toBe("Coach needs these to look after your tafs.");
-    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 12, 2]);
+    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 13, 2]);
     // Tools missing: the batch alone. KIFF refuses a Card naming an action no tool declares yet,
     // so the Cards come on the read after the tools are connected, and nothing is previewed now.
     expect(first.card).toBeUndefined();
@@ -10967,17 +10967,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11", "halting@2"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12", "halting@2"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -12007,14 +12007,31 @@ describe("a step a taf handed its owner", () => {
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: false }]);
     expect(w.pushed).toHaveLength(1);
     expect(w.pushed[0]).toMatchObject({ token: "a".repeat(64), n: { kind: "alert", payload: {
-      aps: { alert: { title: "Rae", body: "Your step: Approve 3 supplier payments" } }, open: "taf", taf_id: RAE, handoff: "ho_1" } } });
+      aps: { alert: { title: "Rae", body: "A step is waiting for you." } }, open: "taf", taf_id: RAE, handoff: "ho_1" } } });
+    // The step's own words are the taf's, so they never go through the push service: the phone shows them once it fetches
+    // the step from tafs cloud, as it does a held call's (Apple's push terms forbid an amount or an invoice in a push).
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
     expect(await sweepYourSteps(deps)).toEqual([]);
     w.now = new Date(AT.getTime() + 24 * 3600_000);
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: true }]);
-    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Your step is still waiting: Approve 3 supplier payments" } } } } });
+    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Your step is still waiting." } } } } });
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
     w.now = new Date(AT.getTime() + 72 * 3600_000);
     expect(await sweepYourSteps(deps)).toEqual([]);
     expect(w.pushed).toHaveLength(2);
+  });
+
+  it("says a step's fixed line in each phone's own language, never English to a phone that has its own", async () => {
+    process.env.TAFS_YOUR_STEP = "on";
+    const { w, deps } = setUp();
+    w.phones.length = 0;
+    w.phones.push({ token: "d".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "", lang: "de" });
+    expect(await sweepYourSteps(deps)).toHaveLength(1);
+    expect(w.pushed[0]).toMatchObject({ token: "d".repeat(64), n: { payload: { aps: { alert: { body: "Ein Schritt wartet auf dich." } } } } });
+    w.now = new Date(AT.getTime() + 24 * 3600_000);
+    expect(await sweepYourSteps(deps)).toHaveLength(1);
+    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Dein Schritt wartet noch." } } } } });
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
   });
 
   it("reads each account once a pass, its paused runs waiting on a step, never each taf's runs", async () => {

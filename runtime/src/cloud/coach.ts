@@ -97,6 +97,18 @@ export const TOOLS: ToolDef[] = [
     description: "Pauses a taf's schedule, or resumes it. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
+    name: "taf_phone_line", line: "Propose a phone number for a taf",
+    properties: {
+      taf: TAF,
+      country: { type: "string", description: "The number's country, as the owner asked: CO (Colombia) or EC (Ecuador)." },
+      type: { type: "string", description: "local, or toll_free (Colombia only)." },
+    },
+    required: ["taf", "country", "type"],
+    description: "Proposes a phone number as a taf's phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
+      "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
+      "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
+  },
+  {
     name: "taf_door_api", line: "Draft a door from another application",
     properties: {
       taf: TAF,
@@ -316,6 +328,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
   { id: "coach-taf-door", actions: ["taf_door_api"], limit: 20, asks: false },
+  // A proposal makes nothing: the number is claimed only by the taf, on its own Card, asked every time.
+  { id: "coach-taf-phone", actions: ["taf_phone_line"], limit: 20, asks: false },
   // A dial draft makes a version and runs nothing: installing it is held above.
   { id: "coach-taf-dial", actions: ["taf_dial"], limit: 20, asks: false },
   // A drive is the person's approval of one request; each look and step goes through KIFF all the same.
@@ -352,7 +366,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
   { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
-  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
+  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api", "taf_phone_line"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
 
