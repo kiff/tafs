@@ -21,6 +21,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
+import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, tookSteer, untakenSteer } from "./steer.js";
 import { caseID, casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -56,6 +57,11 @@ export interface DoorsConfig {
    */
   keepCases?: boolean;
   /**
+   * Whether the owner's own door message goes to their run at work in the taf (steer.ts: TAFS_DOOR_STEER, and
+   * TAFS_DOOR_STEER_TENANTS for some accounts only). Off: it starts its own run, as before.
+   */
+  ownerSteer?: DoorSteerSwitch;
+  /**
    * The phone door's lines on Amazon Connect (connect.ts), when the doors secret names the phone role, the desk's
    * instance and the door's flow: off otherwise, and POST /v1/doors/phone/mcp answers nothing.
    */
@@ -87,7 +93,7 @@ export interface DoorsDeps {
 export interface DoorsContext {
   doors: DoorsDeps;
   tafs: Tafs;
-  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted">>;
+  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted" | "steerRun">>;
   push: PushStore;
   apns: Sender;
   /** Who may hear a taf's id in a change push (push.ts PushAudience); none: every phone, as before. */
@@ -534,19 +540,26 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const requester = owner ? { kind: "member" as const, id: owner } : { kind: "door" as const, id: hash(door.id, a.from) };
   const where = owner ? { live: true } : { session: prior?.session };
   let run: Run;
-  try {
+  // The owner writing while a run of theirs works in the taf: it goes to that run, read at its next step, and its answer
+  // goes back by this door once that run ends (steer.ts). A writer's message never does.
+  const steered = owner ? await steerOwnerRun(ctx, cfg, tenant, taf.id, owner, input, key, ref) : undefined;
+  if (steered) {
+    run = steered;
+  } else {
     try {
-      run = await ctx.agents.startRun(tenant, taf.id, input, { ...where, requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      try {
+        run = await ctx.agents.startRun(tenant, taf.id, input, { ...where, requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      } catch (err) {
+        // The thread's chat is gone or busy: a new chat takes the message.
+        // The owner's live chat busy: a new chat of theirs takes it, as the app's New conversation would.
+        // A refusal for credits isn't the chat's: a new chat is refused the same.
+        if (!((owner || prior?.session) && err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429) || waitsToStart(err)) throw err;
+        run = await ctx.agents.startRun(tenant, taf.id, input, { requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      }
     } catch (err) {
-      // The thread's chat is gone or busy: a new chat takes the message.
-      // The owner's live chat busy: a new chat of theirs takes it, as the app's New conversation would.
-      // A refusal for credits isn't the chat's: a new chat is refused the same.
-      if (!((owner || prior?.session) && err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429) || waitsToStart(err)) throw err;
-      run = await ctx.agents.startRun(tenant, taf.id, input, { requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
+      await forgetReply(ctx, tenant, taf.id, ref).catch(() => undefined);
+      throw err;
     }
-  } catch (err) {
-    await forgetReply(ctx, tenant, taf.id, ref).catch(() => undefined);
-    throw err;
   }
   started();
   // The phones of the account read the taf again, so the message shows in an open chat.
@@ -557,9 +570,74 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
     await store.put(threadKey, { session: run.session }, addDays(ctx.now, DOOR.threadDays))
       .catch((err) => console.error("door thread not kept:", errorKind(err)));
   }
-  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
+  // A message written to a run at work keeps its key: the run's end says whether it read it (settle).
+  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id, ...(steered ? { steer: key } : {}) } : undefined), addDays(ctx.now, DOOR.replyDays))
     .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
+  if (steered) {
+    await update<{ refs: string[] }>(store, doorKeys.steered(tenant, run.id), (read) => ({ refs: [ref, ...(read?.refs ?? []).filter((r) => r !== ref)].slice(0, 20) }), addDays(ctx.now, DOOR.replyDays))
+      .catch((err) => console.error("door steer not tied to its run:", errorKind(err)));
+  }
   if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf.id, caseOf.message, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
+}
+
+/**
+ * Writes the owner's door message to their run at work in the taf (steer.ts), under the message's key, so a delivery
+ * sent again is taken once. None when the switch is off for the account, nothing of theirs works, or the run won't take
+ * it (it ended meanwhile, or holds as many as it takes): the message then starts its own run, as before.
+ */
+async function steerOwnerRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: string, owner: string, input: string, key: string, ref: string): Promise<Run | undefined> {
+  if (!doorSteerOn(cfg.ownerSteer, tenant) || !ctx.agents.steerRun) return undefined;
+  const atWork = ownerRunAtWork(await ctx.agents.runs(tenant, taf, true, 20).catch(() => []), owner);
+  if (!atWork) return undefined;
+  try {
+    const out = await ctx.agents.steerRun(tenant, taf, atWork.id, input, { kind: "member", id: owner }, key);
+    console.log(JSON.stringify({ event: "door_steered" }));
+    return out;
+  } catch (err) {
+    if (steerRefused(err)) return undefined;
+    throw err;
+  }
+}
+
+/**
+ * A door message the run at work never read before it ended: it starts a run of its own in the owner's chat, as it
+ * would have with nothing at work, and its answer goes back by the door as before. A run the owner stopped sends
+ * nothing: they stopped it before it read their message, as the app's chat says of what it held (docs/chat.md).
+ */
+async function steerNotTaken(ctx: DoorsContext, tenant: string, ref: string, reply: Reply & { steer: string }, r: Run): Promise<void> {
+  const { store } = ctx.doors;
+  const words = untakenSteer(r, reply.steer);
+  const owner = r.requester?.kind === "member" ? r.requester.id : undefined;
+  if (r.status === "CANCELLED" || !words || !owner) {
+    console.log(JSON.stringify({ event: "door_steer_not_sent", stopped: r.status === "CANCELLED" }));
+    await forgetReply(ctx, tenant, reply.taf, ref);
+    return;
+  }
+  const cfg = await ctx.doors.config();
+  const door = (await doorsOf(store, tenant, reply.taf)).find((d) => d.id === reply.door);
+  const ai = (await store.get(doorKeys.bound(tenant))) as AIBound | undefined;
+  const own = await ctx.agents.startRun(tenant, reply.taf, words, { live: true, requester: { kind: "member", id: owner }, dedupKey: hash(reply.steer, "own-run"), ...(door ? { source: door.kind } : {}) },
+    ai?.period ? ai : undefined, { url: `${cfg.publicURL}/v1/runs/ended`, ref });
+  await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => {
+    if (!read) return undefined;
+    const { steer: _, ...rest } = read;
+    return { ...rest, run: own.id };
+  }, addDays(ctx.now, DOOR.replyDays));
+  await tellChange(tenant, "taf", reply.taf, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
+}
+
+/**
+ * kiff/agents' note that a run ended, for the door messages written to it while it worked (steer.ts): each is settled,
+ * its answer going back by its door, or, if the run never read it, it starts its own run. The note's own ref is the
+ * run's (an app chat's, a door's): the door's are kept by the run.
+ */
+export async function steeredRunEnded(note: Note, ctx: DoorsContext): Promise<void> {
+  const tenant = refTenant(note.ref);
+  if (!tenant || (note.status !== "COMPLETED" && note.status !== "ERROR" && note.status !== "CANCELLED")) return;
+  const kept = (await ctx.doors.store.get(doorKeys.steered(tenant, note.run))) as { refs?: string[] } | undefined;
+  for (const ref of kept?.refs ?? []) {
+    await settle(ctx, tenant, ref, note.run).catch((err) => console.error("door steer not settled:", errorKind(err)));
+  }
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -777,6 +855,16 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
     await store.put(doorKeys.holding(tenant, reply.taf, runID), 1, addDays(new Date(until), 1));
   }
   if (r.status !== "COMPLETED" && r.status !== "ERROR" && r.status !== "CANCELLED") return;
+  // Written to a run at work: its answer is the reply only if it read the message (steer.ts).
+  if (reply.steer && !tookSteer(r, reply.steer)) {
+    if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
+    try {
+      await steerNotTaken(ctx, tenant, ref, { ...reply, steer: reply.steer }, r);
+    } finally {
+      await store.remove(doorKeys.sending(tenant, ref)).catch(() => undefined);
+    }
+    return;
+  }
   if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
   const cfg = await ctx.doors.config();
   const taf = await ctx.tafs.get(tenant, reply.taf);

@@ -27,6 +27,19 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   back to them by email. Their chat busy, a new chat of theirs takes it. The key keeps the owner's
   KIFF subject, set when the door is made, or the first time the owner reads the doors of an
   older door. A spoofed From is never the owner's: it's a knock.
+- **The owner writing while a run of theirs works goes to that run** (Tafs Live, `doors/steer.ts`,
+  behind `TAFS_DOOR_STEER`, with `TAFS_DOOR_STEER_TENANTS` for some accounts only, off by default).
+  When the owner's newest run of the taf is still at work (pending or running, never paused for
+  them), their door message is written to it, as a message typed in the app's chat while the taf
+  works (`POST /v1/tafs/{id}/steer`, [chat.md](chat.md#writing-while-the-taf-works)): it reads it at
+  its next step, and no run starts beside it. Once that run ends, its answer goes back by the door,
+  as a reply to their message. If it ended without reading it, the message starts its own run in
+  their chat, as it would have with nothing at work, and that run's answer goes back instead. If
+  they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
+  message. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
+  leaves the message to start its own run. Only the owner's own proven message does this: a
+  writer's message, paired or not, never goes into the owner's run, and stays its own run and case.
+  Decided by run state alone, never by what the message says.
 - A key's message becomes a chat message for the taf, through the same path as the
   app's chat. The taf works under its Cards, with holds and Face ID unchanged, and
   everything is in the Record as usual.

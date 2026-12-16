@@ -282,7 +282,8 @@ export interface Run {
   resumes?: number;
   cancel_requested?: boolean;
   /** What the owner wrote to the run while it went (kiff/agents#102), each marked once the run took it. */
-  steering?: Array<{ text: string; at: string; taken?: boolean }>;
+  /** `key`: the dedup key it was written with, if any (kiff/agents keeps it), so tafs cloud can tell its own message apart. */
+  steering?: Array<{ text: string; at: string; taken?: boolean; key?: string }>;
   /** Who asked for it; none for a job's run. */
   requester?: Requester;
   /** The run opened its session: a requester's live chat had gone quiet, or none was asked for. */
