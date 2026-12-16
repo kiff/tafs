@@ -2128,6 +2128,11 @@ export interface Outcome {
    * and its dial can name them. A taf moved to a new connection of an app reads with that connection's tools from then on.
    */
   connection?: { agent: string; tools: string[] };
+  /**
+   * A report of an ask another report settled already (a phone that reported from the sign-in's return and again after
+   * its fingerprint): the outcome that settled it, said again. Coach heard it once, so nothing is told or kept again.
+   */
+  again?: true;
 }
 
 /** A connected grant's tools as KIFF names them, and its taf's agent; nothing when the grant names neither. */
@@ -2148,6 +2153,12 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
   const key = keyOf(ctx.tenant, ctx.taf, ctx.component, askID);
   const pending = ID.test(askID) ? ((await ctx.store.get(key)) as Pending | undefined) : undefined;
   const outcome = await settleAsk(askID, report, ctx);
+  if (outcome.again) return outcome;
+  // What settled it, kept as long as an ask is: a later report of the same ask answers it again, never "no approval waits".
+  // Signed with the key the ask asked for, as the report that settled it was.
+  const { connection: _c, ...said } = outcome;
+  const signedWith = pending?.reask ? "window" : pending?.key ?? "window";
+  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith }, new Date(ctx.now.getTime() + ASK_KEPT_MS)).catch(() => undefined);
   // The Card this conversation approved for the connection: no other draft over it is approved here (redraftRefusal).
   // The waiting app approved with the draft it waited for: its note has done its work (liveWaitingDraft would also see
   // the draft confirmed; this saves the read).
@@ -2195,12 +2206,28 @@ async function setupReadsProof(ctx: Pick<ReportContext, "token" | "fetch" | "kif
   });
 }
 
+/** The outcome an earlier report of this ask settled it with, while an ask is kept; none for an ask never settled. */
+async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval" } | undefined> {
+  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown }) | undefined;
+  if (typeof kept?.answer !== "string" || !(kept.answer === "approved" || kept.answer.startsWith("failed: "))) return undefined;
+  const signedWith = kept.key === "critical" || kept.key === "approval" ? kept.key : "window";
+  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true }, key: signedWith };
+}
+
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);
   if (!ID.test(askID)) throw new ApprovalError(404, "no approval waits for that answer");
   const key = keyOf(ctx.tenant, ctx.taf, ctx.component, askID);
   const pending = (await ctx.store.get(key)) as Pending | undefined;
-  if (!pending || !pending.step) throw new ApprovalError(404, "no approval waits for that answer");
+  if (!pending || !pending.step) {
+    // Settled by an earlier report of it: that outcome again, once KIFF says this phone signed this report too.
+    const settled = await settledBefore(key, ctx);
+    if (settled) {
+      await checkSigned(ctx, settled.key);
+      return settled.outcome;
+    }
+    throw new ApprovalError(404, "no approval waits for that answer");
+  }
   // Setup's reads asked again: the approval key signs planque's approve, which KIFF checks before it issues the read Card
   // again, and that Card is the proof below. The report only says what happened, so it's checked as a connect step's
   // report is: a device signature KIFF takes, outside a window or in an open one.
