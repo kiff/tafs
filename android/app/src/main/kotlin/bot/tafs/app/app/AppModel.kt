@@ -12216,6 +12216,11 @@ class AppModel(
     }
     if (generation != accountGeneration) return false
     _state.update { it.copy(halts = it.halts + (tafId.orEmpty() to halt)) }
+    // Resuming the whole account: a taf read as halted while the account was is read again from tafs cloud, so it isn't
+    // still drawn halted after a resume every service took (the Play review account, 16 Dec).
+    if (tafId == null) {
+      _state.value.halts.filter { (id, h) -> id.isNotEmpty() && !h.running }.keys.forEach { refreshHalt(it) }
+    }
     refresh()
     return true
   }

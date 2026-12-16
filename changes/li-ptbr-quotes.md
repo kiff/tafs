@@ -1,0 +1,2 @@
+- **Brazilian Portuguese (every app and the Chrome extension):** a quoted name or label uses “ ”, as Brazil writes it, never the « » of European Portuguese: a step that didn't go through, a file to delete, a key to revoke, a door's knock and the onboarding's "Precisa de você". 14 lines; Portuguese keeps « ».
+- **Serbian (Latin) and Mongolian:** four headings written in capitals now are capitals all through: "NIJE PROŠLO PROVERU", "LJUDI NA NALOGU", "JEDNA OSOBA", and the draft mark "НООРОГ · V… · ИДЭВХГҮЙ".
