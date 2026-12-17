@@ -507,8 +507,8 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
-          install = if (installs != null) ::install else null, fill = fill != null,
+          call, state, refuseOnly = lasting != null || keyLost || call.needsRelease || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
+          install = if (installs != null) ::install else null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
         // A third answer: change the Card so calls like this go on their own. Shown by the app's own rule, from the call as KIFF
@@ -556,7 +556,6 @@ private fun Answers(
   sending: Boolean,
   send: (Answer) -> Unit,
   install: (() -> Unit)?,
-  fill: Boolean = false,
   approvePurchase: (() -> Unit)? = null,
 ) {
   val biometry = LocalBiometry.current
@@ -582,12 +581,8 @@ private fun Answers(
         if (call.kiffId != null && call.kiffId in state.roomGiven) {
           Text(SecondStep.words(call.reason), style = scaled(13, color = Theme.amberText))
         }
-        // A sealed fill's Allow: the release's fingerprint, then the answer's, each prompt naming what it signs.
         ApprovalGate {
-          PrimaryButton(
-            if (fill) Words.Chrome.releaseAllow else Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) },
-            if (fill) Modifier.confirms() else Modifier, enabled = !sending,
-          )
+          PrimaryButton(Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) }, Modifier, enabled = !sending)
         }
       } else {
         // Over a total the Card keeps across calls: approving once can't pass it (kiff/tafs#138, item 49). Extra room
