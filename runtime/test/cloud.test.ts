@@ -5600,11 +5600,15 @@ describe("improving a taf (kiff/tafs#107)", () => {
       card("card_e", [grant("refund", "signed_before_within")]),
       // The owner chose a count of 0: every call asks, as they said.
       card("card_f", [grant("refund", "no_owner_figures", "total")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }),
+      // A 0 for another action is not this one's; KIFF's own guard is never the owner's choice, whatever its figure.
+      card("card_i", [grant("refund", "no_owner_figures", "per_call")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day", actions: ["void"] }] }),
+      card("card_j", [grant("refund", "no_owner_figures", "total")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day", origin: "guard" }] }),
       { ...card("card_g", [grant("refund", "no_owner_figures", "both")]), active: false },
       { ...card("card_h", [grant("refund", "no_owner_figures", "both")]), subject: "bo" },
     ];
     expect(figuresCards(mandates, "rae")).toEqual([
-      { id: "card_a", missing: "both" }, { id: "card_b", missing: "both" }, { id: "card_c", missing: "total" }]);
+      { id: "card_a", missing: "both" }, { id: "card_b", missing: "both" }, { id: "card_c", missing: "total" },
+      { id: "card_i", missing: "per_call" }, { id: "card_j", missing: "total" }]);
     expect(figuresCards([card("card_d", [{ action: "get_balance", gate: "asks" }])], "rae")).toEqual([]);
     const taf = { id: "t1", name: "Refunds", job: "refunds", kiffAgent: "rae" };
     const said = improveContext({ ...taf, figures: [{ id: "card_a", missing: "both" }, { id: "card_c", missing: "total" }] },
