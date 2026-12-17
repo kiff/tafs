@@ -3,8 +3,8 @@ import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js
 import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
 
 /** payRulesOff with the owner having ticked, on the ways question, the ways the pay's rule names (unless `ticked` says). */
-const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], within = false, ticked = rules.find((r) => r.ways)?.ways) =>
-  payRulesOffTicked(grants, cards, rules, within, ticked);
+const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], ticked = rules.find((r) => r.ways)?.ways) =>
+  payRulesOffTicked(grants, cards, rules, ticked);
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -338,7 +338,9 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     const count = { quantity: "count", window: "calendar_day", limit: 100 };
     const cards = [refund(500, [day(5000), count, day(9, { per: "customer" })])];
     expect(rulesMismatch([stripe], cards, rule())).toBeUndefined();
-    expect(rulesUnnamedFigures([stripe], cards, rule())).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 100 }]);
+    // A per total the rule doesn't give is unnamed too (held to the letter, on every account).
+    expect(rulesUnnamedFigures([stripe], cards, rule())).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 100 },
+      { tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", per: "customer", limit: 9 }]);
     // The Eval's draft: the agreed figures, plus an hour's total on the held Card.
     const split = [{ tool: "refund_charge", over: "refuse" as const, limits: [{ ...EACH, over: "ask" as const }, DAY] }];
     const hour = [refund(500, [{ quantity: "sum(amount)", window: "rolling_1h", limit: 5000 }], "owner"), refund(undefined, [day(5000)])];
@@ -347,9 +349,10 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     for (const window of ["rolling_24h", "rolling_7d", "lifetime", "ROLLING_1H"]) {
       expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "sum(amount)", window, limit: 1 }])], rule())).toHaveLength(1);
     }
-    // As agreed, a total for each item (another check's), and a count of 0 (each call asks): none named.
+    // As agreed, and a count of 0 (each call asks): none named. A total for each item the rule doesn't give is named.
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000)])], rule())).toEqual([]);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), day(9, { per: "customer" }), { quantity: "count", window: "calendar_day", limit: 0 }])], rule())).toEqual([]);
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "count", window: "calendar_day", limit: 0 }])], rule())).toEqual([]);
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), day(9, { per: "customer" })])], rule())).toHaveLength(1);
     // KIFF's own count (10,000 a day) as a held Card's only total is never the owner's: not named. On a refused Card,
     // beside another total, or at another figure, it is (Eval 43975057022, Setup run 3).
     const kiffs = { quantity: "count", window: "calendar_day", limit: 10_000 };
@@ -359,7 +362,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs, { quantity: "sum(amount)", window: "rolling_1h", limit: 1 }], "owner"), refund(undefined, [day(5000)])], split)).toHaveLength(2);
     expect(rulesUnnamedFigures([stripe], [refund(500, [{ ...kiffs, limit: 9_999 }], "owner"), refund(undefined, [day(5000)])], split)).toHaveLength(1);
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner")], split)).toHaveLength(1);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(1);
+    // Beside a day's total for each customer only: KIFF's count is named, and so is the customer's total the rule doesn't give.
+    expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(2);
     // A rule with no figures names none to compare: nothing is named.
     expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }])).toEqual([]);
   });
@@ -385,9 +389,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     }
     // A per total for the day isn't the day's total: the rule's day figure doesn't name it.
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once, day(5000, { per: "customer" })])], rule([EACH, DAY, PER]))).toEqual([{ tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", per: "customer", limit: 5000 }]);
-    // On a rule that names no per total: left to the shape checks, until TAFS_RULES_PER holds it to the letter.
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule())).toEqual([]);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule(), true)).toEqual([{ tool: "refund charge", ...once }]);
+    // On a rule that names no per total: held to the letter too, so a per total it doesn't give is unnamed.
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule())).toEqual([{ tool: "refund charge", ...once }]);
   });
 
   it("figures the notice's words don't say are listed, in the Card's units or major units", () => {
@@ -515,7 +518,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
       card({ mode: "within_limits" }), // every purchase asks, as agreed
       card({ purchase: undefined } as never).map((c, i) => (i === 1 ? { ...c, grants: [{ action: "browse_pay_vqdf", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }] } : c)),
     ]) {
-      expect(payRulesOff([grant], cards, agreed, true)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
+      expect(payRulesOff([grant], cards, agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
     }
     // A count of the pay's calls on its Card, in place of purchases_per_day.
     expect(payRulesOff([grant], card({}, [{ quantity: "count", limit: 3, window: "calendar_day" }]), agreed)).toEqual(
@@ -549,25 +552,22 @@ describe("a checkout pay's rules are its purchase rule", () => {
 
   it("maps the hour's count and buying within limits, and refuses a figure a purchase rule can't hold", () => {
     const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "rolling_1h", limit: 2 }], ways: ["shop_system", "card_on_page"] }];
-    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within, true)).toBeUndefined();
+    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toBeUndefined();
     const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000 }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card(), weekly)).toEqual({ kind: "unheld", tool: "browse_pay_vqdf", limit: weekly[0]!.limits![0] });
     // Every purchase asks (a count of 0 a day) is the mode, never a limit.
     const everyOne: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ per_day: undefined, purchases_per_day: undefined }), everyOne)).toBeUndefined();
-    // Off by default: a caller that doesn't allow buying unasked never does.
-    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
     expect(payRulesOff([grant], card(), [])).toEqual({ kind: "missing", tool: "browse_pay_vqdf" });
   });
 
-  // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would be signed with its limits unseen:
-  // with within limits off (TAFS_PAY_WITHIN_LIMITS unset), only asking each time is signed, agreed or drafted.
-  it("signs only asking each time while within limits is off", () => {
+  // A pay buys within its limits where the owner agreed it does, and asks each time where they agreed that: the drafted
+  // purchase rule is the agreed one either way.
+  it("signs buying within limits only where the owner agreed it", () => {
     const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] }];
-    expect(payRulesOff([grant], card({ mode: "within_limits" }), within, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
-    expect(payRulesOff([grant], card({ mode: "within_limits" }), agreed, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
-    expect(payRulesOff([grant], card(), agreed, false)).toBeUndefined();
-    expect(payRulesOff([grant], card({ mode: "within_limits" }), within, true)).toBeUndefined();
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), within)).toBeUndefined();
+    expect(payRulesOff([grant], card(), agreed)).toBeUndefined();
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), agreed)?.kind).toBe("purchase");
   });
 
   // Run 1's revision: the owner's delivery address goes on the pay's rule, and the drafted purchase rule carries exactly it.
