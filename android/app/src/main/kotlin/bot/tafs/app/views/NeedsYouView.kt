@@ -184,11 +184,6 @@ val LocalCoachInstalls = staticCompositionLocalOf<CoachInstalls?> { null }
 /** "Allow this from now on" on a held call (docs/allow-from-now-on.md): opens its sheet; null where it isn't offered. */
 val LocalAllowHold = staticCompositionLocalOf<((HeldCall) -> Unit)?> { null }
 
-/**
- * The phone's own checks on a sealed fill's release (docs/chrome.md, "The phone's release card"): why it won't sign, or null. Only
- * read while [bot.tafs.app.kiff.SealedRelease.ENABLED]; the card says why and offers Refuse only.
- */
-val LocalFillRefusal = staticCompositionLocalOf<((HeldCall) -> bot.tafs.app.kiff.SealedRelease.Refusal?)?> { null }
 
 /**
  * Approve once on a held purchase (docs/purchases.md), with the case its card drew: the model approves only when that's the case
@@ -472,13 +467,9 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     }
     // A step in the owner's Chrome: the site large, the origin small, planque's action words, what the page showed, a checkout's
     // lines, and which Chrome. Under KIFF's amount and reason, never in their place (docs/chrome.md, "The phone approval card").
-    val fill = call.browser?.takeIf { bot.tafs.app.kiff.SealedRelease.ENABLED && it.fill != null }
-    val fillRefused = fill?.let { LocalFillRefusal.current?.invoke(call) }
-    // A sealed fill while the card is off: drawn as any step, and only Refuse, since it can't be allowed without its release.
-    // Over a total, Extra room would let a sealed fill go on with no release: Refuse only there too.
-    val fillOff = call.needsRelease && (fill == null || !call.approvableOnce)
-    if (fill != null) SealedFillBlock(fill, fillRefused) else if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
-    if (fillOff) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
+    // A step that fills a sign-in value in the person's Chrome: drawn as any step, with only Refuse, since the phone never allows one.
+    if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
+    if (call.needsRelease) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
     // The taf's line on why, under its own heading: the taf's words, from text a customer wrote, drawn as plain text and never in
     // place of KIFF's amount, rule or action above.
     if (!call.isPurchase && (call.tafAbout != null || call.tafSays != null)) {
@@ -1070,46 +1061,6 @@ internal fun BrowserStepBlock(step: bot.tafs.app.model.BrowserStep) {
   }
 }
 
-/**
- * A sealed fill's card (docs/chrome.md, "The phone's release card"), in the design's order: what it asks, the site large and the
- * origin small, which Chrome, which part (read from the handle, never planque's words), the page's title as page words (plain
- * text, never a link or anything to tap), and the fixed line that the value never leaves Chrome. [refused]: the phone's own
- * checks won't sign it, said here.
- */
-@Composable
-internal fun SealedFillBlock(step: bot.tafs.app.model.BrowserStep, refused: bot.tafs.app.kiff.SealedRelease.Refusal?) {
-  val fill = step.fill ?: return
-  val part = bot.tafs.app.kiff.SealedRelease.part(fill.sealed)
-  Column(Modifier.fillMaxWidth().testTag(SEALED_FILL), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(Words.Chrome.releaseTitle, style = scaled(16, FontWeight.SemiBold, Theme.ink))
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(step.site, style = scaled(20, FontWeight.Bold, Theme.ink))
-      if (step.origin.isNotEmpty()) Text(step.origin, style = scaled(12, color = Theme.soft, mono = true))
-      step.chrome?.let { Text(Words.Chrome.heldIn(name = it), style = scaled(13, color = Theme.soft)) }
-    }
-    // An unreadable handle names no part: nothing is said about one, and the line below says why it can't be allowed.
-    part?.let {
-      Text(
-        if (it == bot.tafs.app.kiff.SealedRelease.Part.PASSWORD) Words.Chrome.releasePassword else Words.Chrome.releaseUsername,
-        style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(SEALED_FILL_PART),
-      )
-    }
-    step.pageTitle?.let { title ->
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(Words.Chrome.heldPage, style = scaled(12, FontWeight.SemiBold, Theme.soft))
-        Text(title, style = scaled(14, color = Theme.ink))
-      }
-    }
-    Text(Words.Chrome.releaseNeverLeaves, style = scaled(13, color = Theme.soft))
-    refused?.let(bot.tafs.app.kiff.SealedRelease::refusalWords)?.let {
-      Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(SEALED_FILL_REFUSED))
-    }
-  }
-}
-
-const val SEALED_FILL = "needs-you.sealed-fill"
-const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
-const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
 const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
 const val BROWSER_STEP = "needs-you.browser-step"
 

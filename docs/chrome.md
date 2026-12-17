@@ -1462,7 +1462,7 @@ The release contract below stays as the phones' and planque's shared design (bui
 release's signature in its tests (`protocol.checkRelease`, `parseHandle`, `vectors/chrome-release.json`), but has nothing to
 open with one.
 
-### The phone's release card (design; Android's card built, off)
+### The phone's release card (design; no phone builds it)
 
 The extension already refuses a sealed fill without the phone's `tafs-chrome/release/v1` (`protocol.checkRelease`). This is the
 card on the phone that makes one. It is a hold like any other (see "The approval card"), so a release is **never** made by a
@@ -1560,28 +1560,12 @@ one, doesn't), and Android's builds the same bytes.
 **Open for planque** (its docs, not this one): the held call's kind for a sealed fill, and how the answer's `release`
 reaches the step. They must match the vector.
 
-**For the apps,** the card is built once on iPhone and iPad (`BrowserStepBlock`'s sibling in `NeedsYouView`) and once on
-Android (`NeedsYouView`), each drawn from `chrome.release_*` words in every language and each tested against the vector.
-**Android's checks and signing are built, off** (`SealedRelease`, `ENABLED = false`): the handle's part, the refusals above
-(a paired Chrome, the hold's time, an `https` origin within the sites this phone signed for one of the account's connections
-on that Chrome, never a sensitive site, the op, read and field present), and a release with a new 16-byte nonce and `exp`
-60 s on, signed over the vector's bytes. **Android's card is built, off too:**
-- **What it reads:** planque's block as it sends it (planque's `sealedBlock`, which KIFF serves unchanged):
-  `browser.release_fields`, `{chrome_id, op, sealed, origin, field_ref, read_id}`, copied byte for byte into the release
-  (`KiffMapping.sealedFill`), and for what's drawn `site`, `origin`, `chrome.name`, `action_words` and `context.title`. The
-  hold's `expires_at` is the fill's end. The sites it checks are the account's live grants as planque lists them, with this
-  phone's own `chrome_sites_sig` (`ChromePairing.signedSites`), never anything in the block. **The hold's `browser_sha256`**
-  must equal the served block's own hash (`TolerantBrowser.servedSha256`), and **every answer to the hold, Refuse included,
-  signs it** as `kiff.answer.v1`'s ninth line (`KiffClient.answerMessage`), as KIFF checks it.
-- **What it draws** (`SealedFillBlock`): the design's order above, in `chrome.release_*` words in every shipped language; the
-  block's own words (the site, the Chrome's name, the page's title) as plain text only; a fill the phone's checks refuse says
-  why (`SealedRelease.refusalWords`) and offers Refuse only.
-- **Allow this fill** carries the confirm mark and asks the two prompts above (`AppModel.release`, then the answer); the answer
-  goes to KIFF's `approve-once` with `release: {chrome_id, op, origin, nonce, exp, sig}` beside its `signature`. **KIFF's half
-  must take it and hand it to planque.**
-- **Never allowed without its release:** with the card off, a sealed fill is drawn as any step with Refuse only, and no other way
-  of approving (a notification's action, an approval window's tap, an answer signed elsewhere, Extra room) allows it, and "Allow this from now on" is never offered for one (`HoldAllow.allowable`). A sealed fill with no
-  `expires_at` reads as expired. **Whether a hold is a fill** (`HeldCall.needsRelease`) is read from its `browser` block as sent
+**For the apps,** the card would be built on iPhone and iPad (`BrowserStepBlock`'s sibling in `NeedsYouView`), drawn from
+`chrome.release_*` words in every language and tested against the vector.
+**Android's card was built behind a switch that never came on, and is deleted** (the owner, 17 Dec). What stays:
+- **Never allowed from the phone:** a sealed fill is drawn as any step with Refuse only, and no other way
+  of approving (a notification's action, an approval window's tap, an answer signed elsewhere, Extra room) allows it, and "Allow this from now on" is never offered for one (`HoldAllow.allowable`).
+  **Whether a hold is a fill** (`HeldCall.needsRelease`) is read from its `browser` block as sent
   (`TolerantBrowser`): a `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object. So a fill whose block can't be
   drawn (no site, say) still can't be allowed, and one bad block never hides the other held calls. Tests: `SealedFillCardTest`.
 
@@ -1590,9 +1574,8 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
 The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
 Its shared bytes are `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
 `scripts/chrome_seal_vectors.mjs` (`--check` in the extension's tests). Every client builds to them, and each part stays
-behind the sealed-fill switch until all are in. The extension's half is built (below), and so are Android's seal and release
-bytes (`ChromeSeal`, `SealedReleaseV2`, off; docs/android-app.md); the phones' cards and saved sign-ins, planque's and KIFF's
-are not yet.
+behind the sealed-fill switch until all are in. The extension's half is built (below); no phone builds the seal, the release or saved
+sign-ins (Android's were deleted, the owner, 17 Dec), and planque's and KIFF's halves aren't built.
 
 - **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
   `tafs-chrome/release/v2` ‖ 0x00 ‖ JCS of `{chrome_id, op, origin, read_id, fields: [{field_ref, part, seal_sha256}], nonce,
@@ -2372,7 +2355,7 @@ request can be followed through planque, KIFF and tafs cloud.
 
 ## Not done yet
 
-- **The sealed-value release on the phone's card** (`tafs-chrome/release/v1`): a design, off. The extension keeps no sealed value; the vector and Android's card are built, off. planque's hold for a sealed fill, KIFF's taking the release with the answer, and iPhone and iPad's card are still to build ("The phone's release card").
+- **The sealed-value release on the phone's card** (`tafs-chrome/release/v1`): a design, off. The extension keeps no sealed value; the vector is built, and Android's card was deleted (the owner, 17 Dec). planque's hold for a sealed fill, KIFF's taking the release with the answer, and iPhone and iPad's card are still to build ("The phone's release card").
 - **The release workflow** (two approvals) that publishes to the Chrome Web Store.
 - **planque naming the run in each step** (`agent_run`, inside what it signs: the kiff run that called the browser tool). Until
   planque sends it, no run joins the person's tab and every run opens its own, as before 0.2.12 ("A taf works where you are").
