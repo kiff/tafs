@@ -753,7 +753,7 @@ and never to tafs cloud directly.
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
   the phone takes it, on Delete, on either sign-out, and, as the Inbox, when the app opens or is put away without a passcode. **On with its sentence on the privacy page** and the owner's
   yes.
-- **So it opens at once, behind `WatchCache.on` (on with the privacy page's line; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
+- **So it opens at once (`WatchCache`, on with the privacy page's line and no switch since; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
   tafs as last read: each taf's id, name, and whether it's halted or paused. Never a taf's state line (it can name what a
   held call wants), a held call's details, an amount, or a chat. Needs you isn't kept: with a passcode the Inbox already
   opens at once with its count. Complete file protection, so it can't be read while the watch is locked or off the wrist;
