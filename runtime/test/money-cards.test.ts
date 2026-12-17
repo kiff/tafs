@@ -135,9 +135,18 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(kiffDecides(cards, "create_refund", 400, { sum: 4800, count: 9 })).toBe("refused");
   });
 
-  it("refuse past €50 a refund and €200 a day, nothing held: one refused Card", () => {
+  it("refuse past €50 a refund and €200 a day, nothing held: one refused Card, from words that never say a refund asks", () => {
     const refuse: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: undefined }, { ...DAY, over: undefined }] }];
+    // KIFF refuses every refund under these rules (no held Card takes the ask), so their true lines say no ask: they build the
+    // refused Card, as words saying every refund asks do, and its draft stops at ask_refused_rules (approval.test.ts).
+    const TRUE_LINES = "Refunds: up to €50.00 each time; past that, it's refused. Refunds: up to €200.00 a day; past that, it's refused.";
+    expect(cardsFromRules([stripe], refuse, AGENT, TRUE_LINES)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
     expect(cardsFromRules([stripe], refuse, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
+    // A figure that asks beside them puts a held Card over the call: then the words must say every refund asks.
+    const held: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, { ...DAY, over: undefined }] }];
+    expect(cardsFromRules([stripe], held, AGENT, TRUE_LINES)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }]);
+    // Words that say a refund runs on its own are untrue under refused figures too: KIFF refuses it.
+    expect(cardsFromRules([stripe], refuse, AGENT, `${TRUE_LINES} Up to €5 each on its own.`)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }]);
   });
 
   it("rules that give no Cards KIFF signs say what they lack", () => {
@@ -580,7 +589,7 @@ describe("each money tool's words are its own lines' (moneyWordsOf)", () => {
     { tool: "create_payout", name: "create_payout", title: "Pay out to the bank in EUR" },
   ] } };
   const rules: AgreedRule[] = [
-    { tool: "create_refund", over: "refuse", limits: [DAY] },
+    { tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] },
     { tool: "create_payout", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, DAY] },
   ];
   const agreed = (lines: Array<{ text: string; tools?: string[] }>, text = "") => {
@@ -617,20 +626,21 @@ describe("each money tool's words are its own lines' (moneyWordsOf)", () => {
   });
 
   it("a notice's one money tool is read by its text and its lines naming no tool, as before", () => {
-    const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [DAY] }, ...reads];
+    const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, ...reads];
     const shown = { type: "notice", id: "rules-1", text: ASKED, rules: one, lines: [{ text: "Lists charges: KIFF adds it", kept: "card", tools: ["list_charges"] }] };
     const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
       { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
       { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
     if (a.state !== "agreed") throw new Error(a.state);
-    expect(cardsFromRules([stripe], a.rules, AGENT, a)).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }] }]);
+    expect(cardsFromRules([stripe], a.rules, AGENT, a)).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }, { on_exceed: "owner" }] }]);
     expect(cardsFromRules([stripe], a.rules, AGENT, { text: "Refunds up to €5 each on its own.", lines: a.lines })).toMatchObject([{ action: "create_refund", unbuilt: "asks_unsaid" }]);
   });
 });
 
 describe("a money tool's words that say a call runs on its own give no Cards, whatever else they say (saysRunsAlone)", () => {
   // A review of tafs#3620, 17 Dec: each tool's words said every call asks, and also that a €4 refund runs by itself.
-  const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [DAY] }, ...reads];
+  // A figure that asks: a held Card takes each refund's ask, so the words must say every refund asks.
+  const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, ...reads];
   const agreedWith = (lines: string[]) => {
     const shown = { type: "notice", id: "rules-1", text: "", rules: one, lines: lines.map((text) => ({ text, kept: "card", tools: ["create_refund"] })) };
     const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
@@ -656,6 +666,6 @@ describe("a money tool's words that say a call runs on its own give no Cards, wh
   });
 
   it("every refund asking, with no such words, builds the Cards", () => {
-    expect(agreedWith(["Every refund asks you first; past €200 a day, refused."])).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }] }]);
+    expect(agreedWith(["Every refund asks you first; past €200 a day, refused."])).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }, { on_exceed: "owner" }] }]);
   });
 });

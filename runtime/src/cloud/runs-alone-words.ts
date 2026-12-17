@@ -1,6 +1,6 @@
 // The words that say a call runs without the owner: "on its own", "by itself", "automatically", "without asking you", in
 // every app language (words/index.ts LANGUAGES). A money tool's own words never say them, whatever else they say, since
-// KIFF asks the owner before every money call (saysRunsAlone, rules.ts; a review of tafs#3620, 17 Dec: "Every refund asks
+// KIFF asks the owner before every money call a held figure covers (saysRunsAlone, rules.ts; a review of tafs#3620, 17 Dec: "Every refund asks
 // you first; up to €5 each runs on its own" read as every call, and the owner agreed a €4 refund runs by itself).
 //
 // Each list keeps to phrases that say a call goes alone, never a bare word that means "alone" or "self" in other sentences

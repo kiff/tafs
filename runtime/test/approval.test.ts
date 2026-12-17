@@ -4666,6 +4666,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain("Until then, change nothing.");
       expect(String(r.answer)).not.toContain("Draft it again");
       expect(REDRAFT_CODES.has("ask_refused_rules")).toBe(true);
+      // Words true of rules whose figures all refuse never say a refund asks (KIFF refuses each one): they aren't sent back
+      // for "every refund asks you first" (asks_unsaid), and the draft stops here, at the owner's question, all the same.
+      const said = await setUp("refuse");
+      said.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
+      said.rules("rules-1", FIGURED, true, "Refunds: up to €5.00 each time; past that, it's refused. Refunds: up to €50.00 a day; past that, it's refused.");
+      const t = await said.tap();
+      expect(t).toMatchObject({ outcome: "answered", note: WORDS.askRefusedRules("refund_charge_k3") });
+      expect(String(t.answer).startsWith(`failed: ${ASK_REFUSED_BY_RULES("refund_charge_k3")} `)).toBe(true);
       // The owner's rules give a held Card too, and the draft dropped it: that's Coach's to mend (add the held Card back), never
       // the owner's to decide, so the redraft as before.
       const dropped = await setUp("refuse");
@@ -4764,7 +4772,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       rules("rules-1", inherited, true, said);
       const r = await tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-      expect(String(r.answer)).toContain("KIFF asks the owner before every call of a money tool, whatever its figures, and the rules' words don't say so");
+      expect(String(r.answer)).toContain("KIFF asks the owner before every call of a money tool whose rules hold a figure for the owner, whatever that figure, and the rules' words don't say so");
       expect(String(r.answer)).toContain("Show the rules again in those words, nothing else changed");
       expect(String(r.answer)).not.toContain("Ask the owner that one thing");
       expect(String(r.answer)).toContain(MONEY_NEVER_CANT);

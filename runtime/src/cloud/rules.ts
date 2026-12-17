@@ -837,7 +837,7 @@ export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly
   return money.map(({ t, action, rule }) => {
     const tool = t.title || action;
     const words = moneyWordsOf(notice, rule, action, money.length);
-    const built = moneyCardsOf(rule, action, agent, saysEveryCallAsks(words) && !saysRunsAlone(words));
+    const built = moneyCardsOf(rule, action, agent, saysEveryCallAsks(words), saysRunsAlone(words));
     return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
   });
 }
@@ -858,7 +858,7 @@ function moneyWordsOf(notice: NoticeWords, rule: AgreedRule, action: string, mon
   return [notice.text, ...lines.filter((l) => !l.tools.length).map((l) => l.text)].join("\n");
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false): MoneyCard[] | MoneyUnbuilt {
+function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false, alone = false): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud, handlers: a money
@@ -867,8 +867,12 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
   // every call asks, and a figure is never a point under which a refund runs by itself: "up to €5 each on its own, above
   // €5 asks you first" was refused by nothing and held every €4 refund all the same (Eval 49994267521, 17 Dec). A figure
   // that asks still goes on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone.
-  if (!everyCall) return "asks_unsaid";
   const over = (l: AgreedLimit) => l.over ?? rule.over;
+  // Only a figure that asks puts a held Card over the call, so only then do the words have to say every call asks. Under a
+  // rule whose figures all refuse KIFF refuses every call, and its true lines never say it asks: its refused Card is built
+  // from them, and its draft stops at ask_refused_rules, where the owner is asked before anything is approved. Words that say
+  // a call runs on its own (saysRunsAlone) are untrue either way, asked or refused, so they never build.
+  if (alone || (limits.some((l) => over(l) === "ask") && !everyCall)) return "asks_unsaid";
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
