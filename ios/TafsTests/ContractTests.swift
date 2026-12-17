@@ -89,7 +89,7 @@ final class ContractTests: XCTestCase {
             guard case .text(let name)? = c["name"], case .object(let arguments)? = c["arguments"], case .list(let lines)? = c["lines"]
             else { return XCTFail("a case of held-arguments.json doesn't read") }
             let held = #"{"exceptions":[{"id":"ce_c","subject":"a","action":"x","entity_id":"e","status":"held","breaches":[],"created_at":"2026-11-27T16:00:00Z","arguments":{}}]}"#
-            var e = try XCTUnwrap(KIFFClient.heldList(Data(held.utf8)).first)
+            var e = try XCTUnwrap(KIFFClient.heldRead(Data(held.utf8)).calls.first)
             e.arguments = arguments
             let want = lines.compactMap { line -> String? in if case .text(let t) = line { return t }; return nil }
             XCTAssertEqual(KIFFMapping.details(of: e), want, name)

@@ -112,9 +112,9 @@ final class NeedsYouModelTests: XCTestCase {
         XCTAssertEqual(NeedsYouModel.shown(page, now: now + 601).count, 2)
     }
 
-    /// The ended hold leaves the model itself, so everything that reads it agrees: the list, the brief's Refuse,
-    /// `beyondBrief`, and Coach's home count (`WatchPage.unread`). The watch's clock, stepped past the end, drops it.
-    func testAnEndedHoldLeavesTheBriefAndTheCountsToo() async {
+    /// The ended hold leaves the model itself, so everything that reads it agrees: the list and Coach's home count
+    /// (`WatchPage.unread`). The watch's clock, stepped past the end, drops it.
+    func testAnEndedHoldLeavesTheListAndTheCountToo() async {
         final class Clock { var now = Date(timeIntervalSinceReferenceDate: 813_667_500) }
         let clock = Clock()
         let start = clock.now
@@ -124,29 +124,18 @@ final class NeedsYouModelTests: XCTestCase {
             .init(id: "ce_2", taf: "Rae", what: "Refund order 4503, €90.00", reason: "Over €50.00 each", answerBy: "10:55",
                   ends: start + 600),
         ], at: start)
-        let decision = WatchBrief.Decision(id: "d1", question: "Refund order 4502?", taf: "Rae", deadline: nil, urgent: false,
-                                           cantWait: nil, refKind: "hold", refID: "ce_1", holdID: "ce_1")
-        let brief = WatchBrief(title: "Your brief", when: nil, urgent: nil, decisions: [decision], more: nil, done: nil,
-                               doneCases: [], rest: nil)
-        final class Phones: PhoneAsking {
+        final class Phone: PhoneAsking {
             let page: WatchNeedsYou
-            let brief: WatchBrief
-            init(_ page: WatchNeedsYou, _ brief: WatchBrief) { self.page = page; self.brief = brief }
-            func ask(_ request: WatchRequest) async -> WatchReply? {
-                request.kind == .brief ? WatchReply(.ok, brief: brief) : WatchReply(.ok, needsYou: page)
-            }
+            init(_ page: WatchNeedsYou) { self.page = page }
+            func ask(_ request: WatchRequest) async -> WatchReply? { WatchReply(.ok, needsYou: page) }
         }
         // The real wait is an hour here: the test steps the clock and drops the ended hold itself.
-        let model = NeedsYouModel(phone: Phones(page, brief), clock: { clock.now }, lock: Unlocked(), briefOn: true,
+        let model = NeedsYouModel(phone: Phone(page), clock: { clock.now }, lock: Unlocked(),
                                   sleep: { _ in try? await Task.sleep(nanoseconds: 3_600_000_000_000) })
         await model.load()
-        XCTAssertTrue(model.refusable(decision))
-        XCTAssertEqual(model.beyondBrief, 2, "ce_2, and the one other thing that waits")
         XCTAssertEqual(WatchPage.unread(model.state), 2)
         clock.now = start + 301
         model.dropEnded()
-        XCTAssertFalse(model.refusable(decision), "no Refuse on an ended hold, in the brief either")
-        XCTAssertEqual(model.beyondBrief, 2, "the ended hold's count went with it, so the rest is counted as before")
         XCTAssertEqual(WatchPage.unread(model.state), 1)
         guard case .loaded(let shown) = model.state else { return XCTFail() }
         XCTAssertEqual(shown.calls.map(\.id), ["ce_2"])
@@ -226,92 +215,5 @@ final class NeedsYouModelTests: XCTestCase {
         await model.refuse("ce_1")
         XCTAssertTrue(phone.asked.isEmpty, "nothing reaches the phone")
         XCTAssertEqual(model.answers["ce_1"], .failed(Words.Watch.needsLock))
-    }
-
-    // MARK: Your brief (S2), behind a switch that's off
-
-    private var wristBrief: WatchBrief {
-        WatchBrief(title: "Your brief", when: "Morning brief · 08:00", urgent: "Urgent",
-                   decisions: [.init(id: "hold:ce_1", question: "Refund order 4502, €480.00?", taf: "Rae", deadline: "by 10:51",
-                                     urgent: true, cantWait: nil, refKind: "hold", refID: "ce_1", holdID: "ce_1"),
-                               .init(id: "hold:ce_9", question: "Refund order 4400, €90.00?", taf: "Rae", deadline: nil,
-                                     urgent: false, cantWait: nil, refKind: "hold", refID: "ce_9", holdID: "ce_9")],
-                   more: nil, done: nil, doneCases: [], rest: nil)
-    }
-
-    /// A phone that answers each kind as it's asked.
-    private final class Phones: PhoneAsking {
-        var replies: [WatchRequest.Kind: WatchReply] = [:]
-        var asked: [WatchRequest.Kind] = []
-        func ask(_ request: WatchRequest) async -> WatchReply? {
-            asked.append(request.kind)
-            return replies[request.kind]
-        }
-    }
-
-    func testTheBriefIsOffAndOffChangesNothing() async {
-        XCTAssertFalse(NeedsYouModel.briefOnWatch, "built and switched off, until the owner's yes")
-        let phone = Phones()
-        phone.replies = [.needsYou: WatchReply(.ok, needsYou: page), .brief: WatchReply(.ok, brief: wristBrief)]
-        let model = NeedsYouModel(phone: phone, clock: { self.now }, lock: Unlocked())
-        await model.load()
-        XCTAssertEqual(phone.asked, [.needsYou], "off: the watch asks what it always has")
-        XCTAssertNil(model.brief)
-        XCTAssertEqual(model.state, .loaded(page))
-    }
-
-    func testOnTheBriefIsReadAfterNeedsYouAndRefuseIsOfferedOnlyWhereNeedsYouListsTheCall() async {
-        let phone = Phones()
-        phone.replies = [.needsYou: WatchReply(.ok, needsYou: page), .brief: WatchReply(.ok, brief: wristBrief)]
-        let model = NeedsYouModel(phone: phone, clock: { self.now }, lock: Unlocked(), briefOn: true)
-        await model.load()
-        XCTAssertEqual(phone.asked, [.needsYou, .brief])
-        XCTAssertEqual(model.brief, wristBrief)
-        XCTAssertTrue(model.refusable(wristBrief.decisions[0]), "Needs you lists ce_1")
-        XCTAssertFalse(model.refusable(wristBrief.decisions[1]), "Needs you doesn't list ce_9: Approve on your phone only")
-        XCTAssertEqual(model.beyondBrief, 2, "ce_1 is the brief's; Needs you's 2 others aren't held calls the brief names")
-        model.leave()
-        XCTAssertNil(model.brief, "kept in memory only")
-    }
-
-    /// Matched by id, never by number: Needs you holds A and B, the brief names held call C (answered meanwhile)
-    /// and a step. A and B stay counted, so neither is out of reach.
-    func testBeyondTheBriefIsMatchedByIdNeverByNumber() async {
-        let call = { (id: String) in WatchNeedsYou.Call(id: id, taf: "Rae", what: "Refund", reason: "Over €150.00 each", answerBy: "10:51") }
-        let needsYou = WatchNeedsYou(count: 2, calls: [call("A"), call("B")], at: now)
-        let brief = WatchBrief(title: "Your brief", when: nil, urgent: nil,
-                               decisions: [.init(id: "hold:C", question: "C?", taf: nil, deadline: nil, urgent: false, cantWait: nil,
-                                                 refKind: "hold", refID: "C", holdID: "C"),
-                                           .init(id: "step:s", question: "S?", taf: nil, deadline: nil, urgent: false, cantWait: nil,
-                                                 refKind: "step", refID: "s", holdID: nil)],
-                               more: nil, done: nil, doneCases: [], rest: nil)
-        let phone = Phones()
-        phone.replies = [.needsYou: WatchReply(.ok, needsYou: needsYou), .brief: WatchReply(.ok, brief: brief)]
-        let model = NeedsYouModel(phone: phone, clock: { self.now }, lock: Unlocked(), briefOn: true)
-        await model.load()
-        XCTAssertEqual(model.beyondBrief, 2, "A and B, which the brief doesn't name")
-        XCTAssertFalse(model.refusable(brief.decisions[0]), "C isn't in Needs you's read: no Refuse")
-    }
-
-    func testOnWithNoBriefOrAnOlderPhoneNeedsYouStays() async {
-        let phone = Phones()
-        phone.replies = [.needsYou: WatchReply(.ok, needsYou: page), .brief: WatchReply(.ok)]
-        let model = NeedsYouModel(phone: phone, clock: { self.now }, lock: Unlocked(), briefOn: true)
-        await model.load()
-        XCTAssertNil(model.brief)
-        XCTAssertEqual(model.state, .loaded(page))
-        phone.replies[.brief] = WatchReply(.refused)
-        await model.load()
-        XCTAssertNil(model.brief, "a phone that doesn't know the read: Needs you")
-        XCTAssertEqual(model.state, .loaded(page))
-    }
-
-    func testOnSignedOutShowsNothingOfTheAccount() async {
-        let phone = Phones()
-        phone.replies = [.needsYou: WatchReply(.ok, needsYou: page), .brief: WatchReply(.signedOut)]
-        let model = NeedsYouModel(phone: phone, clock: { self.now }, lock: Unlocked(), briefOn: true)
-        await model.load()
-        XCTAssertEqual(model.state, .signedOut)
-        XCTAssertNil(model.brief)
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The four cards on how tafs works (docs/onboarding.md, first-run v2): after signing in, before the first Home, and
 /// again from How tafs works. Each draws the app's own components with the sample's words, so the person knows them a
-/// minute later and reads them in their language and theme. Off with `Onboarding.on`.
+/// minute later and reads them in their language and theme.
 enum OnboardingPage: Int, CaseIterable, Identifiable {
     case tafs, coach, card, credits
 

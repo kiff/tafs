@@ -157,7 +157,7 @@
       "trial_idle_days": 7
     },
     "look": {
-      "mascot_motion": "simple"
+      "mascot_motion": "rich"
     },
     "needs_you": {
       "count": 0,

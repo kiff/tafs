@@ -11,8 +11,8 @@ import Foundation
 /// watch is locked (and a watch taken off the wrist locks). **Cleared:** on either sign-out (on the phone, or on this watch),
 /// whenever the app opens or is put away on a watch with no passcode, and after 24 hours. A file that won't read is none.
 ///
-/// Behind `on` (on): the privacy page's Apple Watch paragraph says what the watch keeps of its taf list (kiff/cloud
-/// `516e481`), with the owner's yes.
+/// The privacy page's Apple Watch paragraph says what the watch keeps of its taf list (kiff/cloud `516e481`), with the
+/// owner's yes.
 @MainActor
 final class WatchCache {
     struct Kept: Codable, Equatable {
@@ -27,30 +27,25 @@ final class WatchCache {
         var tafs: [Taf]
     }
 
-    /// On, with the privacy page's line live (above).
-    nonisolated static let on = true
     /// After this, what's kept is old enough to mislead, and goes.
     nonisolated static let keepFor: TimeInterval = 24 * 60 * 60
 
     static let shared = WatchCache()
 
     let url: URL
-    private let on: Bool
     private let lock: WristLock
     private let clock: () -> Date
 
-    init(url: URL? = nil, on: Bool = WatchCache.on, lock: WristLock = DeviceWristLock(), clock: @escaping () -> Date = Date.init) {
+    init(url: URL? = nil, lock: WristLock = DeviceWristLock(), clock: @escaping () -> Date = Date.init) {
         self.url = url ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("tafs.watch_cache")
-        self.on = on
         self.lock = lock
         self.clock = clock
     }
 
-    /// Your tafs as last read, or nil: switched off, no passcode (and then the file goes), nothing kept, older than a day
-    /// (it goes), or unreadable.
+    /// Your tafs as last read, or nil: no passcode (and then the file goes), nothing kept, older than a day (it goes), or
+    /// unreadable.
     func tafs() -> [WatchTaf]? {
-        guard on else { return nil }
         guard lock.isSecure else { clear(); return nil }
         guard let data = try? Data(contentsOf: url) else { return nil }
         guard let kept = try? JSONDecoder().decode(Kept.self, from: data) else { clear(); return nil }
@@ -61,7 +56,6 @@ final class WatchCache {
 
     /// The phone's read of Your tafs: each one's id, name, and halted or paused; never its line.
     func keep(_ tafs: [WatchTaf]) {
-        guard on else { return }
         guard lock.isSecure else { clear(); return }
         let kept = Kept(at: clock(), tafs: tafs.map { Kept.Taf(id: $0.id, name: $0.name, halted: $0.halted, paused: $0.paused) })
         guard let data = try? JSONEncoder().encode(kept) else { return }

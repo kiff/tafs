@@ -4215,6 +4215,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(again).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
     expect(String(again.answer)).toContain(MONEY_LOOKUP_OFF.shared("get_charge_k3"));
     expect(String(again.answer)).toContain(LOOKUP_CARD_WHOLE("get_charge_k3"));
+    // Setup Eval 50168392323: the lookup on its own right Card and still on the reads' Card. Every Card covering it is read,
+    // so the reads' Card is "shared"; the answer says the lookup goes on that one Card and is taken off every other.
+    const twice = await setUp("refuse", withLookup);
+    (twice.s.drafts.drf_1.cards as unknown[]).push(lookupCard());
+    const reads = (twice.s.drafts.drf_1.cards as Array<{ grants: unknown[] }>)[1]!;
+    reads.grants.push({ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }] });
+    twice.rules("rules-1", rulesWithLookup);
+    const onTwo = await twice.tap();
+    expect(onTwo).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
+    expect(String(onTwo.answer)).toContain("off the reads' Card and every other Card");
     expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
   });
 

@@ -30,8 +30,8 @@ final class WatchCacheTests: XCTestCase {
         super.tearDown()
     }
 
-    private func cache(on: Bool = true, lock: WristLock = Unlocked()) -> WatchCache {
-        WatchCache(url: url, on: on, lock: lock, clock: { self.now })
+    private func cache(lock: WristLock = Unlocked()) -> WatchCache {
+        WatchCache(url: url, lock: lock, clock: { self.now })
     }
 
     /// Only the id, the name, and halted or paused: never the state line, which can name what a held call wants.
@@ -71,7 +71,7 @@ final class WatchCacheTests: XCTestCase {
     func testAShortDropKeepsTheReadAndThirtySecondsCallsItUnreachable() async {
         var waited: [TimeInterval] = []
         let phone = Phone([WatchReply(.ok, tafs: [rae]), nil, nil])
-        let model = TafsModel(phone: phone, clock: { self.now }, lock: Unlocked(), cache: cache(on: false),
+        let model = TafsModel(phone: phone, clock: { self.now }, lock: Unlocked(), cache: cache(lock: NoPasscode()),
                               pause: { seconds in waited.append(seconds); self.now += seconds })
         await model.load()
         now += 5
@@ -129,12 +129,5 @@ final class WatchCacheTests: XCTestCase {
         try Data("not kept".utf8).write(to: url)
         XCTAssertNil(cache().tafs())
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
-    }
-
-    /// Switched off, nothing is read or written.
-    func testOffKeepsNothing() {
-        cache(on: false).keep([rae])
-        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
-        XCTAssertTrue(WatchCache.on, "on, with the privacy page's line live")
     }
 }
