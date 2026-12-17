@@ -62,7 +62,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@47", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@109", "drive-the-app@3", "halting@2", "improve-a-taf@12", "set-up-a-taf@27", "the-dial@15", "the-tafs@5", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@47", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@110", "drive-the-app@3", "halting@2", "improve-a-taf@12", "set-up-a-taf@27", "the-dial@15", "the-tafs@5", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -252,8 +252,11 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 5,900 (@108), 17 Dec: a change carries every Card it doesn't touch as signed, and Coach names each
       // change, the lookups' move included, never the rest as unchanged (S7's re-draft).
       // 5,965 (@109): a money write whose rule has figures opens `within`, as tafs cloud builds it, or the first draft
-      // is refused; and Coach says a money call runs alone only under a rule KIFF bounds twice, never "asks before each". It comes down when Coach reads KIFF's lines back (3.2).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4695, "draft-the-card": 5965, "a-browser-taf": 3370, "the-dial": 2580 };
+      // is refused; and Coach says a money call runs alone only under a rule KIFF bounds twice, never "asks before each".
+      // 6,020 (@110): one line per category with a read-only money lookup in the read line, exactly one unclear line, and a
+      // lines refusal fixed in the one line it names (Eval 50102118218: "read has two lines", then "one unclear line" twice).
+      // It comes down when Coach reads KIFF's lines back (3.2).
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4695, "draft-the-card": 6020, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -705,7 +708,10 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("**The Card's lines:** only when your start context has the line \"The Card's lines are on for this account (from tafs cloud, cards).\": show the rules notice as above, then, with no confirm, draft at once with the lines: the person agrees once, on the approval.");
     expect(body).toContain("Beside the Cards, draft `lines`, the only words the person reads about what the taf may do: one line per category the Cards open (read, search, change, send, identity, data_out, money, or closed), plus one `unclear` line, each `{group, category, words}`.");
-    expect(body).toContain("The unclear line goes under asks_first only when a Card holds such calls, else under cant (\"Anything it can't read clearly, it doesn't do\").");
+    expect(body).toContain("Never two lines for one category: its tools share one sentence, a read-only money lookup's in the read line.");
+    expect(body).toContain("Exactly one unclear line, always: under asks_first only when a Card holds such calls, else under cant (\"Anything it can't read clearly, it doesn't do\").");
+    expect(body).toContain("A lines refusal names one line: fix that one, keep the rest as drafted, never resend refused lines.");
+    expect(body).not.toContain("The unclear line goes under");
     expect(body).toContain("A door that replies gets its own line (door: its id, category send): goes_ahead on auto (\"answers the person who wrote, through its door\"), asks_first on ask.");
     expect(body).toContain("A figure appears only if the owner gave it, or the rules notice the approval agrees to showed it (\"up to €204 each and €408 a day\"), never a count you worked out or KIFF's own count. The money line names every amount the rules notice set, per item too, each in its rule's currency, in goes_ahead only under a rule with both, else asks_first, or cant where every figure refuses.");
     expect(body).toContain("Never a word weaker than the line's category (\"only reads\", \"just looks\", \"only browses\"). Money never \"pays\": a transfer \"prepares the transfer; you approve it in\" its app. A site is named only as the person named it, never an address or host they didn't give.");
@@ -1650,17 +1656,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@109", "halting@2", "set-up-a-taf@27", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@109", "improve-a-taf@12"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@110", "halting@2", "set-up-a-taf@27", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@110", "improve-a-taf@12"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@109", "halting@2", "set-up-a-taf@27", "the-tafs@5", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@109", "halting@2", "improve-a-taf@12", "the-tafs@5"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@110", "halting@2", "set-up-a-taf@27", "the-tafs@5", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@47", "draft-the-card@110", "halting@2", "improve-a-taf@12", "the-tafs@5"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@47", "draft-the-card@109", "halting@2", "improve-a-taf@12", "the-tafs@5"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@47", "draft-the-card@110", "halting@2", "improve-a-taf@12", "the-tafs@5"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

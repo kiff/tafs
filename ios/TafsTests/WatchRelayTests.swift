@@ -1091,7 +1091,7 @@ final class WatchRelayTests: XCTestCase {
         let expected = ChatTime.deviceUses24Hour() ? ["19:51", "19:58"] : ["7:51", "7:58"]
         XCTAssertEqual(page.calls.map { String($0.answerBy.prefix(expected[0].count)) }, expected, "in the account's zone, Tokyo")
         let tokyo = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
-        XCTAssertEqual(page.calls[0].answerBy, HoldNotification.time(now.addingTimeInterval(6 * 60), in: tokyo),
+        XCTAssertEqual(page.calls[0].answerBy, HoldNotification.time(now.addingTimeInterval(6 * 60), in: tokyo, now: now),
                        "as the phone's notification writes it, with the zone when the phone's clock differs")
         let hold = try XCTUnwrap(try KIFFClient.decoder.decode([String: [KIFFClient.CardException]].self, from: Data(heldJSON.utf8))["exceptions"]?.last)
         let call = KIFFMapping.held(hold, tafID: UUID())
