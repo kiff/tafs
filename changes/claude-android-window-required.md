@@ -1,0 +1,1 @@
+- Android: Coach's first-start enrolment goes once more in an approval window when planque requires one, and a phone with no approval key is told to set a screen lock instead of a generic error.

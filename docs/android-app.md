@@ -2375,7 +2375,8 @@ the device key alone once `PLANQUE_WINDOW_REQUIRED` is on). They are:
 - Sign in again, a handed step's view and Not now, and Watch the run;
 - a door's subscriptions (a Slack door, an approved event);
 - Give a key;
-- the account's erase.
+- the account's erase;
+- the enrolment, at Coach's first start (below).
 
 Each goes through `AppModel.routineInWindow`, as the iPhone's `routineInWindow`:
 - Inside a step that holds its own window (connecting, Coach's approval), the call goes in it.
@@ -2404,8 +2405,16 @@ window. So the fingerprints per step are:
 - **3** for a Chrome's pairing by QR or by its page: opening it, the pairing's own signature, and the confirm's window. One
   more where the extension takes its KIFF device by a separate signature.
 
+**The enrolment** (`enrolForCoach`, at Coach's first start) goes as before, on the device key, and only when planque refuses it
+with `window_required` does it go once more, in a window `routineInWindow` opens (`enrolInWindowIfAsked`). Coach's first start
+signs KIFF's tools and Cards together under one approval-key fingerprint, and Android's key gives one signature per prompt, so
+the window is a second fingerprint: it comes only once planque requires the window, and turning that on for Android is the
+owner's to decide. The connector key is minted once, outside the call that may go again. A phone with no approval key here
+can't open a window: planque's `window_required` reads "Set a screen lock on this phone to approve" (or, where KIFF keeps the
+session view-only, "Sign in again on this phone to approve…"), once, with nothing tried again.
+
 `PlanqueTest.everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey` scans the app's code for each routine call, and fails
-on one outside `routineInWindow` or a step that holds its own window or signs with the approval key.
+on one outside `routineInWindow`, `enrolInWindowIfAsked`, or a step that holds its own window or signs with the approval key.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's

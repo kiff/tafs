@@ -2932,14 +2932,16 @@ class PlanqueTest {
   /**
    * Every routine planque route the app calls (planque's `routineRoutes`, window_every_route_test.go) is called inside
    * `routineInWindow`, or in a step that holds its own window or signs with the approval key (connect, Coach's approval, the
-   * together-signed key and Cards, the confirm after the vendor, the picker). A call added bare fails here.
-   * Plant: `routineInWindow` taken off any one call below fails it.
+   * together-signed key and Cards, the confirm after the vendor, the picker). A call added bare fails here. The enrolment goes
+   * through `enrolInWindowIfAsked`: as before, and once more in a window when planque asks (the second fingerprint comes only
+   * once the window is required, and turning that on for Android is the owner's).
+   * Plant: `routineInWindow` taken off any one call below fails it, and so does `enrolInWindowIfAsked` taken off an enrolment.
    */
   @Test fun everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey() {
     val routine = listOf(
       "openChromePairing", "claimChromePairing", "confirmChromePairing", "switchChrome", "connectFresh", "giveKey", "giveKeyTogether",
       "confirm", "confirmWithApprovalKey", "siteSignIn", "handView", "handDecline", "startRunWatch", "askPicking", "setPicked",
-      "subscribe", "subscribeEvent", "eraseAccount", "approve", "approveAsAsked", "approveTogether", "approveReask",
+      "subscribe", "subscribeEvent", "eraseAccount", "approve", "approveAsAsked", "approveTogether", "approveReask", "enrol",
     )
     // Steps that hold their own window, or sign with the approval key, around their calls.
     val windowedSteps = setOf("inWindow", "approveCoach", "makeAskedCall", "toolsAndCards", "keyAndCards", "confirmAfterVendor", "confirmPicked", "pickAgain", "approveReask")
@@ -2949,7 +2951,7 @@ class PlanqueTest {
       f.readLines().forEachIndexed { i, line ->
         Regex("""^\s*(?:(?:private|internal|override|public)\s+)*(?:suspend\s+)?fun\s+(?:<[^>]+>\s+)?(\w+)""").find(line)?.let { fn = it.groupValues[1] }
         routine.filter { Regex("""\bplanque\.$it\(""").containsMatchIn(line) }.forEach { call ->
-          if (!line.contains("routineInWindow(") && fn !in windowedSteps) bare += "${f.name}:${i + 1} $call in $fn"
+          if (!line.contains("routineInWindow(") && !line.contains("enrolInWindowIfAsked {") && fn !in windowedSteps) bare += "${f.name}:${i + 1} $call in $fn"
         }
       }
     }
