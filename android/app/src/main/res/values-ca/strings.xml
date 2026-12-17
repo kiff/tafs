@@ -931,6 +931,7 @@
     <string name="coach_card_answer_not_sent">La teva resposta no s\'ha enviat. %1$s</string>
     <string name="coach_card_draft_not_read">No s\'ha pogut llegir l\'esborrany de KIFF d\'aquest Card. %1$s</string>
     <string name="coach_card_of">Card de %1$s</string>
+    <string name="coach_card_other_device">Això necessita una versió més nova de tafs. Obre-ho en un altre dispositiu o actualitza l\'aplicació.</string>
     <string name="coach_chats_archive">Arxiva</string>
     <string name="coach_chats_archive_body">Surt d\'aquesta llista en tots els teus dispositius. La trobaràs a Arxivats, on la pots obrir o restaurar.</string>
     <string name="coach_chats_archive_title">Arxivar aquesta conversa?</string>

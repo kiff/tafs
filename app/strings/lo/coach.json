@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "ຄຳຕອບຂອງທ່ານບໍ່ໄດ້ຖືກສົ່ງ. {why}",
   "coach.card_draft_not_read": "ອ່ານຮ່າງ Card ນີ້ຂອງ KIFF ບໍ່ໄດ້. {why}",
   "coach.card_of": "Card ຂອງ {owner}",
+  "coach.card_other_device": "ອັນນີ້ຕ້ອງໃຊ້ tafs ລຸ້ນໃໝ່ກວ່າ. ເປີດມັນໃນອຸປະກອນອື່ນ, ຫຼື ອັບເດດແອັບ.",
   "coach.chats.archive": "ເກັບຖາວອນ",
   "coach.chats.archive_body": "ມັນອອກຈາກລາຍການນີ້ໃນທຸກອຸປະກອນຂອງທ່ານ. ທ່ານຈະພົບມັນໃນ ເກັບຖາວອນແລ້ວ ບ່ອນທີ່ເປີດ ຫຼື ເອົາຄືນໄດ້.",
   "coach.chats.archive_title": "ເກັບການສົນທະນານີ້ຖາວອນບໍ?",

@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Je antwoord is niet verzonden. {why}",
   "coach.card_draft_not_read": "Het concept van KIFF voor deze Card kon niet worden gelezen. {why}",
   "coach.card_of": "Card van {owner}",
+  "coach.card_other_device": "Hiervoor is een nieuwere versie van tafs nodig. Open het op een ander apparaat of werk de app bij.",
   "coach.chats.archive": "Archiveren",
   "coach.chats.archive_body": "Het verdwijnt uit deze lijst op al je apparaten. Je vindt het onder Gearchiveerd, waar je het kunt openen of terugzetten.",
   "coach.chats.archive_title": "Dit gesprek archiveren?",

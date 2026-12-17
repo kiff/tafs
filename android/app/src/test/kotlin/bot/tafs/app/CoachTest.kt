@@ -169,12 +169,14 @@ class CoachTest {
     assertEquals("https://cloud.tafs.kiff.dev/v1/tafs/setup_1/conversation?spoken_turns=1", transport.requestsTo(conversation).single().url)
   }
 
-  @Test fun aCardTheAppDoesNotKnowOrCannotReadIsLeftOutAndTheThreadStillReads() = runTest {
+  // A kind the app doesn't know is kept, so the chat says it's there (UnknownCard), never nothing; one it can't read at all
+  // (a notice with no id, no component) is still left out, and the thread still reads.
+  @Test fun aCardOfAKindTheAppDoesNotKnowIsKeptOneItCannotReadIsLeftOutAndTheThreadStillReads() = runTest {
     val m = coach(thread(
       listOf(msg("taf", "Hello", "2026-10-28T08:00:00Z")),
       listOf(shown("""{"type":"hologram","id":"x"}""", "2026-10-28T08:00:01Z"), shown("""{"type":"notice"}""", "2026-10-28T08:00:02Z"), shown(notice, "2026-10-28T08:00:03Z"), """{"nonsense":true}"""),
     ))
-    assertEquals(listOf("n1"), m.state.value.coachComponents.map { it.id })
+    assertEquals(listOf("x", "n1"), m.state.value.coachComponents.map { it.id })
     assertEquals(1, m.state.value.chats[COACH_CHAT]!!.size)
   }
 

@@ -931,6 +931,7 @@
     <string name="coach_card_answer_not_sent">A válaszod nem ment el. %1$s</string>
     <string name="coach_card_draft_not_read">A KIFF vázlatát ehhez a Cardhoz nem sikerült beolvasni. %1$s</string>
     <string name="coach_card_of">%1$s Cardja</string>
+    <string name="coach_card_other_device">Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást.</string>
     <string name="coach_chats_archive">Archiválás</string>
     <string name="coach_chats_archive_body">Eltűnik erről a listáról az összes eszközödön. Az Archivált részben találod, ahol megnyithatod vagy visszateheted.</string>
     <string name="coach_chats_archive_title">Archiválod ezt a beszélgetést?</string>
