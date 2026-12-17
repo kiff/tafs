@@ -52,6 +52,9 @@ final class SignCheckTests: XCTestCase {
         refused(draftCheck(draft.replacingOccurrences(of: #""agent_id":"\#(agent)""#, with: #""agent_id":"agent-other""#)), "agent")
         refused(draftCheck(draft.replacingOccurrences(of: #""subject":"\#(agent)""#, with: #""subject":"agent-other""#)), "agent")
         refused(draftCheck(draft.replacingOccurrences(of: #""subject":"\#(agent)","#, with: "")), "agent")  // a Card with no subject
+        // A blank agent never signs, even with every name blank alike.
+        let blank = draft.replacingOccurrences(of: agent, with: "")
+        refused(SignCheck.draft(jcs(blank), preview: preview(), expected: .init(agent: "")), "agent")
     }
 
     /// Condition 5: fail closed.

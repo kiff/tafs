@@ -630,6 +630,46 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// Shown = signed, held at approval: tafs cloud's start changes between the read that was drawn and the one approved.
+    /// The draft (or the batch) signed must be the bytes checked when drawn, so it's drawn again as out of date and nothing
+    /// goes, even though KIFF's preview words the new draft too.
+    private func startChangedAfterItWasDrawn(_ changed: String) async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON())
+        await model.loadSetup()
+        XCTAssertEqual(model.coachDraftCheck?.out, .sign(lines: [["See your tafs, up to 500 a day"]]))
+        XCTAssertNotNil(model.coachDraftCheck?.bytes)
+        StubProtocol.responses["GET /v1/setup"] = (200, changed)
+        StubProtocol.responses["POST /v1/keys"] = (201, #"{"id":"key_c","plaintext":"kiff_live_connector","roles":["connector"]}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (201, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
+        StubProtocol.sent = []
+        let given = await model.giveCoachTools()
+        XCTAssertFalse(given)
+        XCTAssertEqual(model.coachToolsError, Words.Version.outOfDateCard)
+        XCTAssertTrue(sent("POST", "mcp.test", "/v1/connections/batch").isEmpty, "no batch")
+        XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "no draft")
+        // The step is drawn again from the read just made, checked again.
+        let start = try XCTUnwrap(TafsCloud.CoachStart.read(Data(changed.utf8)))
+        XCTAssertEqual(model.coachDraftCheck?.bytes, try JCS.canonical(try XCTUnwrap(start.draft).body))
+        XCTAssertEqual(model.coachDraftCheck?.connections, start.connect.flatMap { try? JCS.canonical($0.body) })
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    func testADraftChangedAfterItWasDrawnIsNotSigned() async throws {
+        let changed = Self.startJSON().replacingOccurrences(of: #""subject":"setup","title":"Coach's reads"}"#,
+                                                            with: #""subject":"setup","title":"Coach's reads","grants":[{"action":"tafs_state_write"}]}"#)
+        XCTAssertNotEqual(changed, Self.startJSON())
+        try await startChangedAfterItWasDrawn(changed)
+    }
+
+    func testABatchChangedAfterItWasDrawnIsNotSigned() async throws {
+        let changed = Self.startJSON().replacingOccurrences(of: #"{"connections":[{"name":"tafs_state"}]}"#,
+                                                            with: #"{"connections":[{"name":"tafs_state"},{"name":"tafs_spend"}]}"#)
+        XCTAssertNotEqual(changed, Self.startJSON())
+        try await startChangedAfterItWasDrawn(changed)
+    }
+
     /// A start the phone can't sign (a request to another route) starts Coach as before.
     func testAStartThePhoneCantSignStartsCoachAsBefore() async throws {
         let signer = FaceIDSigner()
