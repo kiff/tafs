@@ -184,6 +184,22 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_answer_by_reads_with_a_day_as_well_as_a_time(self):
+        # "Answer by" gets the time alone today, and the day with the time on any other day
+        # (b-li-answer-by-day). So its words can't be ones that only fit a time: Italian's
+        # "entro le" and Portuguese's "até às" name the hours, and "entro le sab 19 dic, 14:05"
+        # doesn't read. Home's line says the same words as Needs you's, after its reason.
+        pinned = {"it": "rispondi entro {time}", "pt": "responda até {time}"}
+        for lang, lines in self.lines.items():
+            said = lines.get("needs_you.answer_by")
+            home = lines.get("home.reason_answer_by")
+            if said is None or home is None:
+                continue
+            with self.subTest(lang=lang):
+                self.assertTrue(home.endswith(said), (home, said))
+                if lang.split("-")[0] in pinned:
+                    self.assertEqual(said, pinned[lang.split("-")[0]])
+
     def test_no_protect_line_carries_a_count_or_a_retry(self):
         # A wall stops the step and "stuck" is said by what happened, never by how many times: no digit in any language,
         # and no retry or tries in the English the translations follow.

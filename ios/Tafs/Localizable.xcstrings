@@ -456011,7 +456011,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · rispondi entro le %2$@"
+            "value": "%1$@ · rispondi entro %2$@"
           }
         },
         "ja": {
@@ -456089,13 +456089,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · responda até às %2$@"
+            "value": "%1$@ · responda até %2$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · responda até às %2$@"
+            "value": "%1$@ · responda até %2$@"
           }
         },
         "ro": {
@@ -492051,7 +492051,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "rispondi entro le %1$@"
+            "value": "rispondi entro %1$@"
           }
         },
         "ja": {
@@ -492129,13 +492129,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "responda até às %1$@"
+            "value": "responda até %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "responda até às %1$@"
+            "value": "responda até %1$@"
           }
         },
         "ro": {
