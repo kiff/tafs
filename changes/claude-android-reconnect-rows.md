@@ -1,0 +1,2 @@
+- Android: Needs you lists each connection that needs signing in again, and its Sign in again, like Your brief's, opens that app's sign-in on Connect apps.
+- Android: a proposed phone line is drawn only with its taf, and two lines never share a row.

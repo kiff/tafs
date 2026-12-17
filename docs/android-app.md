@@ -227,8 +227,8 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   **no answer chosen**, so the person approves there, with the fingerprint asked there and a fresh signature; a step
   (`step`) on its own panel; a taf whose scheduled check couldn't read (`check`, "Open the taf") the taf's page on the tafs tab,
   by tafs cloud's id in `ref.taf`, where the owner sees why; a connection to sign in again (`connection`, "Sign in again") Connect
-  apps, where that app's row signs in again, never Needs you, which lists no connection; anything else (a proposal, no id)
-  Needs you's list. The answer tapped isn't part of
+  apps, and that app's own sign-in there when tafs cloud names its entry (`ref.entry`; [Sign in again](#sign-in-again));
+  anything else (a proposal, no id) Needs you's list. The answer tapped isn't part of
   the destination; the brief's code signs and sends nothing (`BriefTest`). Answered there, the card goes back to the brief.
 - **Coach's chats that wait on you** (`coach_waiting`, `{count, words}`) are one line under the decisions, in tafs cloud's words
   ("17 Coach chats wait for your answer."), opening Needs you, where each waits with Open and Set aside. It's Needs you's `coach`
@@ -1682,6 +1682,25 @@ opens the `route` tafs cloud names (`taf/<id>/setup/starts-when`, the doors step
 this number") through `AppModel.open`, so the app writes no rule of its own for where it goes, and Coach closes only once it
 opened. Once the line is claimed or its offer lapsed, the card comes answered, with tafs cloud's words and no button. Only
 the last four digits are ever shown. An app before this skips the card type (`SetupComponent.KINDS`).
+
+A line is drawn only with its taf, and its row is keyed by its taf, its last four digits and its route (`HomePhoneLine.key`),
+with one row per key, so two lines tafs cloud lists can never share a row.
+
+## Sign in again
+
+A connection a taf uses that needs its owner to sign in again (planque's `needs_reconnect`) is one of Your brief's urgent
+decisions (`connection`), and Needs you lists it too: Home is read with `can=reconnect` (beside `phone_line`, `HOME_CAN`),
+and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and app, counted in `needs_you`. Each row
+(`ReconnectPanel`, `views/NeedsYouView.kt`) is tafs cloud's words alone (`title`, `line`, `sign_in`, the brief's own), drawn
+only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
+
+**Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
+names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
+signing in again, the approval sheet on the grant it has, over Connect apps). Connect apps reads its list as it opens, so the
+app waits for that list to hold the entry, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and a second tap replaces the wait.
+With no entry, or one the list doesn't hold, Connect apps stays as it is, where the app's row signs in again. Nothing is
+answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
+(`ReconnectTest`).
 
 ## Coach waiting
 

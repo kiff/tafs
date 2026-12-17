@@ -1087,6 +1087,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
   val phoneLines by model.phoneLines.collectAsState()
+  val reconnects by model.reconnects.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
@@ -1281,6 +1282,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             refusals = refusals,
             phoneLines = phoneLines,
             onOpenRoute = { model.open(it) },
+            reconnects = reconnects,
+            onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id) }) else null,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             asks = asks,
