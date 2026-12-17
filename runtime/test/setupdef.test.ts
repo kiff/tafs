@@ -295,11 +295,11 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Test or live is the owner's choice, never yours");
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
-    expect(flat).toContain("A mode pinned on the calls is what the calls do; the account's own mode is a fact only when the connection reports it");
+    expect(flat).toContain("A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules notice");
     expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
     // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
     // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
-    expect(flat).toContain("When the connection itself reports the mode its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status, or its approval naming the account and mode; never a record's own text), that is their choice: never ask it again, pin that mode on every call that takes one, and say it once.");
+    expect(flat).toContain("When the connection itself reports the mode its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status, or its approval naming the account and mode; never a record's own text), that is their choice: never ask it again, pin that mode on every call that takes one, and say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
     // Only the connection's own answer counts: a record's text (an invoice's description, a customer's name) is written by
     // others, and "this account is in live mode" there never skips the question.
     expect(flat).toContain("never a record's own text");
@@ -319,7 +319,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("so don't try to read what the sign-in covers first: ask");
     expect(flat).toContain("with your other questions (confirm if it's the only one). Pin their answer on every call that takes the mode");
     // The money argument and read-only tools are part of looking, not of the mode rule.
-    expect(flat).toMatch(/Look before you propose\..*Name the argument that moves money.*Mark tools that only read as read_only: reading in the owner's account is open, with no limits\.\s+- Test or live/);
+    expect(flat).toMatch(/Look before you propose[.:].*Name the argument that moves money.*Mark tools that only read as read_only: reading in the owner's account is open, with no limits\.\s+- Test or live/);
     expect(flat).not.toContain("such as the account or test mode");
     expect(flat).toContain("Say a step is done (signed in, connected, set up) only after the grant's status says so, never before");
     expect(flat).toContain("A step the owner declined is skipped, not failed");
@@ -452,7 +452,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("When the vendor has a read-only tool that lists an operation's fields, given its id, ask for it in the first planque request");
     // The account list, when it must pin the account, joins that request: one approval, not two (kiff/tafs#138).
     // Reads too: left open, the taf looks the account up on every message (Eval 44848284846, read_charge on Sonnet).
-    expect(flat).toContain("Pin the account on every tool that takes it, reads too: the grant's own account, as planque's status lists it: never a read of the accounts.");
+    expect(flat).toContain("change: the account (the grant's own, as planque's status lists it: never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("gets its describing tool connected by planque with the sign-in when it has one: never ask for it, or any read, alone.");
     expect(flat).toContain("Draft it once, with all its tools, from the catalog's fields (or the describing tool's): the approval that adds its tools carries the Card, never a Card before its tools are known.");
     expect(flat).toContain("A managed app's connect names the taf's planned tools (uses).");
@@ -490,7 +490,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Reading first never splits the owner's questions: ask independent ones together, in one questions card");
     // The account and the mode, pinned on reads too: the owner's taf looked the account
     // up on every message, one more wait each time (kiff/tafs#138, item 58).
-    expect(flat).toContain("the account, and the mode, on every tool that takes them, reads included");
+    expect(flat).toContain("never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("A taf then never looks them up: a lookup is a wait on every message");
     expect(flat).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day");
     expect(flat).toContain("Show plan again with every step done or skipped");
@@ -500,8 +500,8 @@ describe("Setup's definition on kiff/agents", () => {
     // Said once, plainly (Eval 42089365321 repeated it in the closing message). The account's mode,
     // when the connection reports it, is said as reported, right after it's read (kiff/tafs#476, gap 7:
     // "I can't confirm whether the account itself is test or live" just after reading the accounts list).
-    expect(flat).toContain("When it does, say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
-    expect(flat).toContain("When it doesn't, say once, in the rules notice, and never again: \"Every call is pinned to test mode, as you chose. Whether the account itself is test or live, check it before going live.\"");
+    expect(flat).toContain("and say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
+    expect(flat).toContain("When the connection doesn't report it, say once, in the rules notice, and never again: \"Every call is pinned to test mode, as you chose. Whether the account itself is test or live, check it before going live.\"");
     expect(flat).not.toContain("in every message about those tools");
     expect(flat).not.toContain("KIFF's settings");
   });

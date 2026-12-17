@@ -191,12 +191,7 @@ describe("Install line B", () => {
     await w.install();
     const token = ((w.pushed.at(-1) as { payload: { go_back: string } }).payload).go_back;
     // Signed as any install is: here KIFF's Cards don't read as holding every write, so a tap isn't enough.
-    process.env.TAFS_SIGNED_VERSION = "on";
-    try {
-      expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token })).body).toMatchObject({ code: "signature_required" });
-    } finally {
-      delete process.env.TAFS_SIGNED_VERSION;
-    }
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token })).body).toMatchObject({ code: "signature_required" });
     // Another version, or a token that isn't one: nothing, and the token isn't spent.
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token: "0".repeat(64) }, SIGNED)).body).toMatchObject({ code: "go_back_not_found" });
     const switched: unknown[][] = [];
@@ -212,8 +207,8 @@ describe("Install line B", () => {
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ code: "go_back_used" });
   });
 
-  // Add this Mac: the phone sends a computer's Go back with the ask's id. It's always signed and checked, whatever
-  // TAFS_SIGNED_VERSION says, and KIFF is given the ask with the signature, once.
+  // Add this Mac: the phone sends a computer's Go back with the ask's id. It's always signed and checked, as every
+  // install is, and KIFF is given the ask with the signature, once.
   it("signs and checks an asked Go back, giving KIFF its ask, and refuses it unsigned", async () => {
     const w = await world();
     await w.go();
@@ -225,7 +220,6 @@ describe("Install line B", () => {
       if (String(url).endsWith("/v1/me/device-signature")) asked.push(JSON.parse(String(init?.body)));
       return f(url, init);
     }) as typeof fetch;
-    delete process.env.TAFS_SIGNED_VERSION;
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, { "kiff-ask": "ask_01" })).body).toMatchObject({ code: "signature_required" });
     expect(asked).toEqual([]);
     expect(w.live()).toBe(2);
