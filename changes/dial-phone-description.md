@@ -1,0 +1,1 @@
+- **Coach finds the phone-line steps when asked for a number:** the-dial's description names a phone number in Colombia or Ecuador, so Coach reads the skill that calls taf_phone_line instead of saying it can't.
