@@ -30,7 +30,7 @@ import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.j
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -10108,9 +10108,14 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   // The claim stands only once a run started with the offer in it: a start refused after it gives the claim back.
   const offer = before.size && deps.coach ? await resignOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => before.has(c.id)), nowOf(deps)) : { ids: [] };
   const resign = offer.ids;
+  // Cards KIFF says ask on money calls for want of the owner's own limits: offered once, the same way, under their own key.
+  const missing = figuresCards(kiff.mandates, taf.kiffAgent);
+  const want = new Map(missing.map((c) => [c.id, c]));
+  const figuresOffer = want.size && deps.coach ? await figuresOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => want.has(c.id)), nowOf(deps)) : { ids: [] };
+  const figures = figuresOffer.ids.map((id) => want.get(id)!).filter(Boolean);
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}), schedule, ...(resign.length ? { resign } : {}) }, card, calls, text, held, max);
+    ...(newer.length ? { newer } : {}), schedule, ...(resign.length ? { resign } : {}), ...(figures.length ? { figures } : {}) }, card, calls, text, held, max);
   try {
     const input = context();
     const ai = await aiBound(event, deps);
@@ -10137,6 +10142,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     return { setup: setup.id, session: run.session, new_session: true };
   } catch (err) {
     if (offer.key) await deps.coach?.remove(offer.key).catch(() => undefined);
+    if (figuresOffer.key) await deps.coach?.remove(figuresOffer.key).catch(() => undefined);
     throw err;
   }
 }

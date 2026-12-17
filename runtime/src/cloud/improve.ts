@@ -54,6 +54,8 @@ export interface ImprovedTaf {
   trying?: number;
   /** Its Cards KIFF says ask on money calls only because they were signed before within (resignCards). */
   resign?: readonly string[];
+  /** Its Cards KIFF says ask on money calls only because no limit of the owner's own is on them, with which (figuresCards). */
+  figures?: readonly FiguresCard[];
   /**
    * The versions made since the live one and not live (the last NEWER_SHOWN, oldest first): each with its note and its own
    * job instructions and owner's instructions, as it was made, so a version builds on the one the owner names.
@@ -161,7 +163,45 @@ export function resignCards(mandates: unknown[], agent: string): string[] {
   return out;
 }
 
-/** How long one offer to sign a set of Cards again stands: a year, or until one of the Cards changes. */
+/** KIFF's gate_why on a money grant, on a tool with an amount, that no limit of the owner's own bounds (gate_limit says which). */
+export const NO_OWNER_FIGURES = "no_owner_figures";
+
+/** A Card KIFF says asks on money calls for want of the owner's own limits, and which are missing across its grants. */
+export interface FiguresCard {
+  id: string;
+  missing: "per_call" | "total" | "both";
+}
+
+/**
+ * The taf's active Cards that KIFF says ask on a money call only because no limit of the owner's own is on them: a grant
+ * served gate_why no_owner_figures, its gate_limit naming the missing one (per_call, total or both), joined across the
+ * Card's grants. A Card with a total of 0 the owner set (never KIFF's guard) is theirs saying every call asks: never named.
+ * tafs reads KIFF's reason only, and never works out the bounds itself.
+ */
+export function figuresCards(mandates: unknown[], agent: string): FiguresCard[] {
+  const out: FiguresCard[] = [];
+  for (const raw of mandates) {
+    const m = raw as Record<string, unknown>;
+    const holders = Array.isArray(m.subjects) ? (m.subjects as unknown[]) : [m.subject];
+    if (typeof m.id !== "string" || m.active === false || holders.length !== 1 || holders[0] !== agent) continue;
+    const chosenZero = (action: string) => list(m.aggregates).some((x) => {
+      const a = x as Record<string, unknown>;
+      const actions = Array.isArray(a.actions) ? (a.actions as unknown[]) : undefined;
+      return a.limit === 0 && a.origin !== "guard" && (!actions?.length || actions.includes(action));
+    });
+    let perCall = false, total = false;
+    for (const x of list(m.grants)) {
+      const g = x as Record<string, unknown>;
+      if (g.gate_why !== NO_OWNER_FIGURES || chosenZero(String(g.action ?? ""))) continue;
+      perCall ||= g.gate_limit === "per_call" || g.gate_limit === "both";
+      total ||= g.gate_limit === "total" || g.gate_limit === "both";
+    }
+    if (perCall || total) out.push({ id: m.id, missing: perCall && total ? "both" : perCall ? "per_call" : "total" });
+  }
+  return out;
+}
+
+/** How long one offer about a set of Cards stands: a year, or until one of the Cards changes. */
 const RESIGN_OFFER_KEPT_MS = 365 * 24 * 3600 * 1000;
 
 /**
@@ -171,16 +211,34 @@ const RESIGN_OFFER_KEPT_MS = 365 * 24 * 3600 * 1000;
  */
 export async function resignOnce(store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
   cards: readonly HeldCard[], now: Date): Promise<{ ids: string[]; key?: string }> {
+  return offerOnce("resign_offer", store, tenant, agent, cards, now);
+}
+
+/** figuresCards' Cards when no Improve start has offered the owner's own limits on them as they are now: resignOnce's rule, its own key. */
+export async function figuresOnce(store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
+  cards: readonly HeldCard[], now: Date): Promise<{ ids: string[]; key?: string }> {
+  return offerOnce("figures_offer", store, tenant, agent, cards, now);
+}
+
+async function offerOnce(kind: string, store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
+  cards: readonly HeldCard[], now: Date): Promise<{ ids: string[]; key?: string }> {
   if (!cards.length) return { ids: [] };
   const sorted = [...cards].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const digest = createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
-  const key = `resign_offer#${tenant}#${agent}#${digest}`;
+  const key = `${kind}#${tenant}#${agent}#${digest}`;
   try {
     return await store.once(key, new Date(now.getTime() + RESIGN_OFFER_KEPT_MS)) ? { ids: sorted.map((c) => c.id), key } : { ids: [] };
   } catch {
     return { ids: [] };
   }
 }
+
+/** The limits gate_limit names, as Coach asks for them (legal-i18n's words). */
+const MISSING_WORDS: Record<FiguresCard["missing"], string> = {
+  per_call: "the most one call may move",
+  total: "a total per day",
+  both: "the most one call may move and a total per day",
+};
 
 function amount(m: Money | null): string {
   if (!m) return "no limit";
@@ -280,6 +338,9 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       ...card.rules.map((r) => `- ${rule(r)}`),
       ...(taf.resign?.length
         ? [`Its Cards ${taf.resign.join(", ")} ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures. Offer once to sign them again, one approval for them all: draft each again under its id exactly as it is, with "within": true on each money opening, and change nothing else. Say what signing again changes before they decide: money calls within each Card's figures will then run without asking them first. Keeping the Cards as they are is a fine answer, and then every money call keeps asking.`]
+        : []),
+      ...(taf.figures?.length
+        ? [`Its Cards ${taf.figures.map((c) => `${c.id} (${MISSING_WORDS[c.missing]})`).join(", ")} ask before every money call only because no limit of the owner's own is on them: KIFF's safety count alone never lets a call run on its own. Offer once to set their own limits: only the ones missing, named beside each Card, in the Card's currency, and whether a call past them waits for them or is refused. Propose no figure, and never use KIFF's count as one. To set them, draft each again under its id with those limits and "within": true on each money opening, and change nothing else. Say what setting them changes before they decide: money calls within their limits will then run without asking them first. Keeping the Cards as they are is a fine answer, and then every money call keeps asking; so is "every call asks" as their figure.`]
         : []),
       ...(held.length
         ? ["Its Cards as KIFF holds them, one a line. To change one, draft it again under the same id; a Card with a new id is a new Card:",
