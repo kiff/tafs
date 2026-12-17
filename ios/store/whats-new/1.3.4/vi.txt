@@ -21,7 +21,7 @@ NHỮNG GÌ BẠN THẤY
 CÓ GÌ MỚI TRONG 1.3.4
 • Khi tafs cloud bật tính năng này cho tài khoản của bạn, phần duyệt của Coach sẽ cho thấy taf được làm gì, theo bốn nhóm của KIFF.
 • Yêu cầu duyệt khoản tiền hiển thị số tiền KIFF đã đọc, hoặc cho biết KIFF không đọc được.
-• Trong Bản tóm tắt của bạn, ứng dụng hết phiên đăng nhập sẽ mở Kết nối ứng dụng để bạn đăng nhập lại.
+• Ứng dụng hết phiên đăng nhập giờ hiện trong Đang chờ bạn và Bản tóm tắt của bạn, cả hai đều có Đăng nhập lại.
 • Hoạt động của taf là nhật ký của nó: trước là các việc của nó, sau là những người gửi nó chưa biết, theo ngày.
 • Taf chỉ hiện Đang làm việc khi đang chạy. Giữa các lần chạy, taf hiện lúc chạy tiếp theo.
 • Cài một phiên bản do Coach soạn sẽ trả lời yêu cầu của Coach, nên yêu cầu không còn chờ trong Đang chờ bạn.

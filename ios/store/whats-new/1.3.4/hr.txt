@@ -21,7 +21,7 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 NOVO U VERZIJI 1.3.4
 • Kad ga tafs cloud uključi za vaš račun, odobrenje u Coachu prikazat će što taf smije, u četiri KIFF-ove skupine.
 • Odobrenje plaćanja prikazuje iznos koji je KIFF pročitao ili kaže da ga KIFF nije mogao pročitati.
-• Na zaslonu Vaš sažetak aplikacija kojoj je prijava istekla otvara Poveži aplikacije da se ponovno prijavite.
+• Aplikacija kojoj je prijava istekla sada se prikazuje u Čeka vas i na zaslonu Vaš sažetak, u oba s Prijavite se ponovno.
 • Aktivnost tafa njegov je zapis: najprije njegovi slučajevi, zatim pošiljatelji koje još ne poznaje, po danima.
 • Taf prikazuje Radi samo tijekom pokretanja. Između pokretanja prikazuje kad se sljedeći put pokreće.
 • Instaliranje verzije koju je pripremio Coach odgovara na njegov zahtjev, pa on više ne čeka u Čeka vas.

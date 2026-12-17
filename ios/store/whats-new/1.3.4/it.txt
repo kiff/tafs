@@ -21,7 +21,7 @@ COSA VEDI
 NOVITÀ DELLA 1.3.4
 • Quando tafs cloud lo attiva per il tuo account, l'approvazione di Coach mostra cosa può fare un taf, nei quattro gruppi di KIFF.
 • Un'approvazione di denaro mostra l'importo letto da KIFF, o dice che KIFF non è riuscito a leggerlo.
-• Nella schermata Il tuo riepilogo, un'app con l'accesso scaduto apre Collega app per accedere di nuovo.
+• Un'app con l'accesso scaduto ora compare in Ti aspetta e nella schermata Il tuo riepilogo, con Accedi di nuovo in entrambi.
 • L'Attività di un taf è il suo registro: prima i suoi casi, poi i mittenti che non conosce ancora, per giorno.
 • Un taf mostra In corso solo durante un'esecuzione. Tra un'esecuzione e l'altra, mostra quando parte la prossima.
 • Installare una versione preparata da Coach risponde alla sua richiesta, che non aspetta più in Ti aspetta.

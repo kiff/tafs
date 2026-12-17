@@ -21,7 +21,7 @@ YANG ANDA LIHAT
 BARU DI 1.3.4
 • Setelah tafs cloud mengaktifkannya untuk akun Anda, persetujuan Coach menampilkan apa yang boleh dilakukan taf dalam empat kelompok KIFF.
 • Persetujuan uang menampilkan jumlah yang dibaca KIFF, atau bahwa KIFF tidak bisa membacanya.
-• Di Ringkasan Anda, aplikasi yang sesinya berakhir membuka Hubungkan aplikasi untuk masuk lagi.
+• Aplikasi yang sesinya berakhir kini muncul di Menunggu Anda dan Ringkasan Anda, keduanya dengan Masuk lagi.
 • Aktivitas taf adalah catatannya: kasusnya dulu, lalu pengirim yang belum dikenalnya, per hari.
 • Taf menampilkan Bekerja hanya saat berjalan. Di antaranya, taf menampilkan kapan berjalan lagi.
 • Memasang versi dari Coach menjawab permintaannya, jadi tidak lagi menunggu di Menunggu Anda.

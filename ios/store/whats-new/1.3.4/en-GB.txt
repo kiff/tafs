@@ -21,7 +21,7 @@ WHAT YOU SEE
 NEW IN 1.3.4
 • Once tafs cloud turns it on for your account, Coach's approval shows what a taf may do, in KIFF's four groups.
 • A money approval shows the amount KIFF read, or says KIFF couldn't read it.
-• In Your brief, an app whose sign-in ended opens Connect apps to sign in again.
+• An app whose sign-in ended now shows in Needs you and in Your brief, each with Sign in again.
 • A taf's Activity is its record: its cases first, then senders it doesn't know yet, by day.
 • A taf reads Working only during a run. Between runs, it shows when it runs next.
 • Installing a version Coach drafted answers Coach's request for it, so it no longer waits in Needs you.

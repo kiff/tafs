@@ -21,7 +21,7 @@ WAS DU SIEHST
 NEU IN 1.3.4
 • Sobald tafs cloud es für dein Konto einschaltet, zeigt die Freigabe von Coach, was ein taf darf, in KIFFs vier Gruppen.
 • Eine Geldfreigabe zeigt den Betrag, den KIFF gelesen hat, oder sagt, dass KIFF ihn nicht lesen konnte.
-• Im Bereich „Dein Briefing“ öffnet eine App, deren Anmeldung abgelaufen ist, Apps verbinden, damit du dich neu anmelden kannst.
+• Eine App, deren Anmeldung abgelaufen ist, erscheint jetzt unter „Braucht dich“ und im Bereich „Dein Briefing“, jeweils mit Erneut anmelden.
 • Die Aktivität eines taf ist sein Verlauf: zuerst seine Fälle, dann Absender, die er noch nicht kennt, nach Tag.
 • Ein taf zeigt Arbeitet nur während eines Laufs. Dazwischen zeigt er, wann er als Nächstes läuft.
 • Installierst du eine Version, die Coach entworfen hat, beantwortet das Coachs Anfrage dafür, und sie wartet nicht mehr unter „Braucht dich“.

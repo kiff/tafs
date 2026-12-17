@@ -21,7 +21,7 @@ LO QUE VES
 NOVEDADES DE LA 1.3.4
 • Cuando tafs cloud lo active para tu cuenta, la aprobación de Coach mostrará lo que un taf puede hacer, en los cuatro grupos de KIFF.
 • Una aprobación de dinero muestra el monto que KIFF leyó, o dice que KIFF no pudo leerlo.
-• En Tu resumen, una app cuya sesión terminó abre Conectar apps para volver a iniciar sesión.
+• Una app cuya sesión terminó ahora aparece en Te necesita y en Tu resumen, con Volver a iniciar sesión en los dos.
 • La Actividad de un taf es su registro: primero sus casos y luego los remitentes que aún no conoce, por día.
 • Un taf muestra Trabajando solo durante una ejecución. Entre ejecuciones, muestra cuándo vuelve a ejecutarse.
 • Instalar una versión que Coach preparó responde a su solicitud, así que ya no espera en Te necesita.

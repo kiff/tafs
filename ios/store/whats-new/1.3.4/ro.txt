@@ -21,7 +21,7 @@ CE VEDEȚI
 NOUTĂȚI ÎN 1.3.4
 • După ce tafs cloud îl activează pentru contul dvs., aprobarea din Coach arată ce poate face un taf, în cele patru grupuri ale KIFF.
 • O aprobare de bani arată suma citită de KIFF sau spune că KIFF nu a putut-o citi.
-• În Rezumatul dvs., o aplicație a cărei conectare a expirat deschide Conectați aplicații, ca să vă conectați din nou.
+• O aplicație a cărei conectare a expirat apare acum în Vă așteaptă și în Rezumatul dvs., în ambele cu Conectați-vă din nou.
 • Activitatea unui taf este registrul său: întâi cazurile sale, apoi expeditorii pe care încă nu îi cunoaște, pe zile.
 • Un taf arată Lucrează doar în timpul unei rulări. Între rulări, arată când rulează din nou.
 • Instalarea unei versiuni pregătite de Coach răspunde cererii sale, care nu mai așteaptă în Vă așteaptă.
