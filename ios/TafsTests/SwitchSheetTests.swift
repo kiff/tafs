@@ -3,6 +3,7 @@ import XCTest
 
 /// A switch's ⓘ sheet (`TafsCloud.SwitchSheet`): read whole or not at all, in tafs cloud's words and order, on Halt all
 /// (`GET /v1/halt` `sheet`) and Pause every start (`GET …/knob` `pause_sheet`).
+@MainActor
 final class SwitchSheetTests: XCTestCase {
     private let sheet = #"{"title":"Pause every start","sections":[{"heading":"What it does","text":"Nothing starts Refunds until you resume."},{"heading":"What could go wrong","text":"A refund waits."}]}"#
     private let halt = #""state":"running","runtime":false,"kiff":false,"planque":false,"account":false"#
