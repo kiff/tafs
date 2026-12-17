@@ -1360,7 +1360,9 @@ jobs:
           if [ -n "$LABEL" ] || [ "$CLOUD_MAC" = "on" ]; then
             [[ "$LABEL" =~ ^release-[0-9a-f]{32}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 32 random hex characters, matching the runner registered for this dispatch (docs/mac-app.md)"; exit 1; }
           fi
-          if [ "$CLOUD_MAC" = "on" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
+          # A label given binds the signing job to it whatever CLOUD_MAC reads now: the cloud Mac's release chain registers
+          # that runner only after the dispatch, so the variable can't be the switch here.
+          if [ -n "$LABEL" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
 
   testflight:
     needs: [changes, test, ui-tests, ipad, cloud-mac-label]
