@@ -2,8 +2,8 @@ import SwiftUI
 
 // Chatting with a taf from the wrist (docs/watch-app.md, "Chatting with a taf"; the owner's picks 1A and 2A). Your tafs opens
 // a taf's own chat, with its page one swipe below. The words go into that taf's chat as the person, through the phone, never
-// to Coach. Approvals stay on the phone, and nothing of the chat is kept on the watch. tafs cloud's `TAFS_WATCH_TAF_CHAT`
-// gates each account: where it's off, Send answers "Open on your phone" and nothing goes to Coach.
+// to Coach. Approvals stay on the phone, and nothing of the chat is kept on the watch. tafs cloud serves it to every
+// account.
 
 /// What a taf's chat lets the person do, by its state: halted, nothing runs, so nothing is sent ("Resume on your phone");
 /// paused, the message is taken and read when it's back (2A); otherwise, Speak, Type and Quick reply.

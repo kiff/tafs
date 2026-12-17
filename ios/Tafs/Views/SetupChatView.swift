@@ -1480,8 +1480,8 @@ struct SetupComponentView: View {
         case .signIn: signIn(c)
         case .result: result(c)
         case .knob: KnobDraftCard(component: c)
-        // Coach's drafted door "From another application", approved signed (APIDoorViews.swift). Coach drafts one only
-        // where tafs cloud offers them (`TAFS_API_DOORS`): its switch alone decides, never the app.
+        // Coach's drafted door "From another application", approved signed (APIDoorViews.swift). tafs cloud offers them,
+        // never the app.
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)

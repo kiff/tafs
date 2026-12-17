@@ -151,9 +151,8 @@ data class DoorCounts(val today: Int? = null, val waiting: Int? = null)
 data class DoorLastRequest(val status: String, val at: String, val words: String? = null)
 
 /**
- * An `api` door's screens and its signed calls: drawn wherever tafs cloud sends them. tafs cloud's own switch (`TAFS_API_DOORS`,
- * per account) decides: off for an account, Coach drafts no door, the list carries no `api` door and its routes answer 404, so
- * there is nothing here to draw. The app never decides it.
+ * An `api` door's screens and its signed calls: drawn wherever tafs cloud sends them. tafs cloud offers them to every account;
+ * where it sends no `api` door, there is nothing here to draw. The app never decides it.
  */
 object ApiDoorFeature {
   const val on = true
