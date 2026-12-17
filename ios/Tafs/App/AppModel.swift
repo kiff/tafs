@@ -10515,13 +10515,21 @@ final class AppModel: ObservableObject {
                         setupError = Words.Version.outOfDateCard
                         return false
                     }
-                    // Shown = signed: bytes that can't be written as their own canonical JSON (a number past 2^53 − 1, say)
-                    // can't be the ones checked, so the start is out of date and nothing is sent, never an error.
-                    if let draft = start.draft, (try? JCS.canonical(draft.body)) == nil {
+                    // Shown = signed: a batch that can't be written as its own canonical JSON (a number past 2^53 − 1, say) can't
+                    // be the one checked, so the start is out of date and nothing is sent, never an error. (A draft like that
+                    // never has a passed check, above.)
+                    if let connect = start.connect, (try? JCS.canonical(connect.body)) == nil {
                         setupError = Words.Version.outOfDateCard
                         return false
                     }
-                    if let connect = start.connect, (try? JCS.canonical(connect.body)) == nil {
+                    // Shown = signed, for every start with a draft, as Android's: only bytes whose check, made against KIFF's own
+                    // preview when this read was drawn, passed. With none for them (the start changed, or wasn't drawn), it's
+                    // checked now and drawn again as out of date, and nothing is sent.
+                    if start.draft != nil, coachDraftSigns(start) == nil {
+                        let checked = await checkCoachDraft(start)
+                        guard gen == accountGeneration else { return false }
+                        coachStart = start
+                        coachDraftCheck = checked
                         setupError = Words.Version.outOfDateCard
                         return false
                     }
