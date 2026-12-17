@@ -166,12 +166,11 @@ final class ChromePairingTests: XCTestCase {
         return try decoder.decode(T.self, from: Data(contentsOf: url))
     }
 
-    /// Approving a browser grant: the bytes for its sites and for one sensitive site are the extension's
-    /// (vectors/chrome-grant.json), so what the phone signs is what `checkSites` and `checkAllowances` verify.
-    func testAGrantsSitesAndASensitiveAllowanceSignTheExtensionsBytes() throws {
+    /// Approving a browser grant: the bytes for its sites are the extension's (vectors/chrome-grant.json), so what the
+    /// phone signs is what `checkSites` verifies.
+    func testAGrantsSitesSignTheExtensionsBytes() throws {
         let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
         XCTAssertEqual(ChromePairing.base64URL(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites)), g.sitesSignedBytes)
-        XCTAssertEqual(ChromePairing.base64URL(try ChromePairing.sensitiveBytes(chromeID: g.chromeId, grant: g.grant, site: g.site)), g.sensitiveSignedBytes)
         XCTAssertNotEqual(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites + ["evil.example"]),
                           try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites), "another site list is other bytes")
     }

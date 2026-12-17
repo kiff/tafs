@@ -28,7 +28,6 @@ enum ChromePairing {
     static let siteActs: Set<String> = ["sign_in", "submit", "upload"]
     /// A named site and its kinds of write.
     struct NamedSite: Equatable { let site: String; let acts: [String] }
-    static let sensitiveLabel = "tafs-chrome/sensitive/v1"
 
     /// A new secret, from the system's random source.
     static func newSecret() -> String {
@@ -166,12 +165,6 @@ enum ChromePairing {
         }
         return try labelled(sitesV2Label, .object(["chrome_id": .string(chromeID), "grant": .string(grant), "scope": .string("full"),
                                                    "sites": .array(named)]))
-    }
-
-    /// The bytes the phone signs to allow one sensitive site for one grant on one paired Chrome: label ‖ 0x00 ‖ JCS of
-    /// `{chrome_id, grant, site}`. Without it, the extension never opens that site (`protocol.checkAllowances`).
-    static func sensitiveBytes(chromeID: String, grant: String, site: String) throws -> Data {
-        try labelled(sensitiveLabel, .object(["chrome_id": .string(chromeID), "grant": .string(grant), "site": .string(site)]))
     }
 
     /// The signature `chrome_sites_sig` carries when the owner approves a grant that uses their own Chrome: `sign` signs the
