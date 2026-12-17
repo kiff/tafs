@@ -68,8 +68,6 @@ enum AskAct: Equatable {
     case extraRoom(card: String)
     /// Switching a taf to one of its versions (`POST /v1/tafs/{taf}/versions/{n}/switch`, tafs cloud).
     case switchTo(taf: String, version: Int)
-    /// Going back from a version (`POST /v1/tafs/{taf}/versions/{n}/go-back`, tafs cloud).
-    case goBack(taf: String, version: Int)
     /// Making a version live (`POST /v1/tafs/{taf}/versions/{n}/live`, tafs cloud).
     case live(taf: String, version: Int)
     /// Installing a taf's trial (`POST /v1/tafs/{taf}/trial/install`, tafs cloud).
@@ -82,7 +80,7 @@ enum AskAct: Equatable {
     var onKIFF: Bool {
         switch self {
         case .confirmDraft, .newCard, .extraRoom, .approveOnce: return true
-        case .switchTo, .goBack, .live, .trialInstall: return false
+        case .switchTo, .live, .trialInstall: return false
         }
     }
 }
@@ -140,7 +138,6 @@ enum Asks {
         guard seg.count == 5, seg[0] == "tafs", seg[2] == "versions", let n = version(seg[3]) else { return nil }
         switch seg[4] {
         case "switch": return .switchTo(taf: seg[1], version: n)
-        case "go-back": return .goBack(taf: seg[1], version: n)
         case "live": return .live(taf: seg[1], version: n)
         default: return nil
         }
