@@ -279,7 +279,7 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
       ...(taf.resign?.length
-        ? [`Its Cards ${taf.resign.join(", ")} ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures. Offer once to sign them again, one approval for them all: draft each again under its id exactly as it is, with "within": true on each money opening, and change nothing else.`]
+        ? [`Its Cards ${taf.resign.join(", ")} ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures. Offer once to sign them again, one approval for them all: draft each again under its id exactly as it is, with "within": true on each money opening, and change nothing else. Say what signing again changes before they decide: money calls within each Card's figures will then run without asking them first. Keeping the Cards as they are is a fine answer, and then every money call keeps asking.`]
         : []),
       ...(held.length
         ? ["Its Cards as KIFF holds them, one a line. To change one, draft it again under the same id; a Card with a new id is a new Card:",

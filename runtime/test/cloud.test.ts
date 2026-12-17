@@ -5546,6 +5546,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const said = improveContext({ ...taf, resign: ["card_a"] }, { tools: [], rules: [] }, [], "hi");
     expect(said).toContain("Its Cards card_a ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures.");
     expect(said).toContain(`draft each again under its id exactly as it is, with "within": true on each money opening`);
+    expect(said).toContain("Say what signing again changes before they decide: money calls within each Card's figures will then run without asking them first.");
     expect(improveContext(taf, { tools: [], rules: [] }, [], "hi")).not.toContain("signed before KIFF ran money calls");
   });
 
