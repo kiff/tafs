@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
+import { COACH_SKILLS } from "../src/coach-skills.js";
 import { cardsFromRules, cardsKeepRule, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
@@ -76,6 +77,15 @@ function kiffDecides(cards: unknown[], action: string, amount: number, used = { 
 describe("a money tool's Cards are built from the rules the owner agreed (cardsFromRules)", () => {
   it("every refund held, over €50 refused, €200 a day: a refused Card and a held one carrying the same €50 cap", () => {
     expect(cardsFromRules([stripe], RULES.rules1, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
+  });
+
+  it("Coach's skill drafts a money write's opening as tafs cloud builds it, so a first draft isn't refused for it", () => {
+    // KIFF runs a money call within its Cards only where each money opening says within, so every built money Card says
+    // it, and money_cards compares openings with it: a draft the skill describes without it failed once on every setup.
+    const opens = (cardsFromRules([stripe], RULES.rules1, AGENT)[0] as { cards: MoneyCard[] }).cards.map((c) => c.grants[0].opens);
+    expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain('or a money lookup. A write whose rule has figures: [{class: "money", within: true}].');
   });
 
   it("the built Cards pass every check tafs cloud makes of a draft", () => {
