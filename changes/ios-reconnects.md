@@ -1,1 +1,0 @@
-- **iPhone and iPad: an app whose sign-in ended has its row in Needs you.** Its Sign in again starts that app's sign-in, as its row in Connect apps does, or opens Connect apps.

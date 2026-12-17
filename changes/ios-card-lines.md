@@ -1,1 +1,0 @@
-- **iPhone and iPad: what a taf may do reads in KIFF's four groups.** Coach's approval and the taf's Card draw KIFF's own lines, grouped by category, when KIFF serves them; before that, the approval reads as it does today.

@@ -1,2 +1,0 @@
-- **iPhone and iPad: a taf reads as working only while a run is open.** A taf that's on between runs reads as ready, in tafs cloud's own line ("Next run Thu 19:00"), as on the Mac and Android. A list without tafs cloud's work status reads as before.
-- **iPhone and iPad: after a version is installed, Home shows its new next run at once.** The taf list is read again after every install, not only one that brought a Card, so a version that changes when the taf runs shows its new time right away.
