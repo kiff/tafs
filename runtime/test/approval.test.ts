@@ -85,6 +85,10 @@ interface Services {
   grantsDown?: number;
   /** Each Card's statement as KIFF answers it (GET /v1/me/mandates/{id}/statement), or a status; none is 404. */
   statements?: Record<string, unknown>;
+  /** KIFF's view of Setup's read Card for a re-ask (GET /v1/me/setup-reads/preview), or a status; none is 404. */
+  setupReadsView?: Record<string, unknown> | number;
+  /** The queries that view was read with, as sent. */
+  setupReadsViewed?: string[];
 }
 
 function services(): Services {
@@ -118,6 +122,11 @@ function net(s: Services) {
     if (url.endsWith("/v1/me/agents")) {
       if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
       return new Response(JSON.stringify({ agents: s.agents ?? [] }), { status: 200 });
+    }
+    if (url.includes("/v1/me/setup-reads/preview?")) {
+      (s.setupReadsViewed ??= []).push(url.slice(url.indexOf("?") + 1));
+      const v = s.setupReadsView;
+      return v === undefined ? new Response("{}", { status: 404 }) : typeof v === "number" ? new Response("{}", { status: v }) : new Response(JSON.stringify(v), { status: 200 });
     }
     const statement = url.match(/\/v1\/me\/mandates\/([^/]+)\/statement$/);
     if (statement) {
@@ -5832,5 +5841,107 @@ describe("an approval for a taf with a Card names its grant", () => {
     for (const status of ["failed", "disconnected", "ending", "revoked"]) {
       expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBeUndefined();
     }
+  });
+});
+
+// b-tc-no-card-that-cant-open. A Setup chat, 17 Dec: the owner approved Setup's reads asked again for a lookup KIFF
+// doesn't know (stripe_api_details_ep7j), and Setup still couldn't read it. On Setup's read Card, a tool KIFF doesn't
+// know is closed ("unknown is closed"), and only "It only reads" opens it, which KIFF offers where it puts kind_floor
+// read. A re-ask whose every read is closed with no such offer opens nothing, whatever the owner taps: the chat's read
+// answers it to Coach before Approve exists, from KIFF's own view of that Card, and the owner reads why.
+describe("a re-ask of Setup's reads that opens nothing is answered as the chat is read", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const reask = (tools = ["stripe_api_details"]) => grant({ status: "connected", setup_reads_ask: { tools, digest: "sha256:reask-1" } });
+  const closed = (action: string, extra: Record<string, unknown> = {}) => ({ action, gate: "closed", tool_class: "irreversible", kind_unknown: true, ...extra });
+  type Read = { body: Record<string, unknown> };
+  const a1 = (r: Read) =>
+    (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string; answer?: string } }>).find((c) => c.component.id === "a1");
+
+  it("every read closed, none offered \"It only reads\": Coach hears why, the card is drawn answered with the owner's note", async () => {
+    const s = services();
+    s.grants = [reask()];
+    s.setupReadsView = { id: "setup-reads-g_1", grants: [closed("stripe_api_details")] };
+    const w = await world(s);
+    const read = await w.call("GET", CHAT, undefined);
+    expect(a1(read)?.answer?.state).toBe("answered");
+    expect(a1(read)?.component.signs).toBeUndefined();
+    expect(a1(read)?.answer?.words).toBe(WORDS.readsNotSetUp("Stripe"));
+    expect(JSON.stringify(a1(read))).not.toContain("didn't go through");
+    // KIFF's view, read with the person's session, for this grant and the re-ask's reads.
+    expect(s.setupReadsViewed).toEqual(["grant=g_1&tool=stripe_api_details"]);
+    const told = String(w.told()?.answer);
+    expect(told).toMatch(/^failed: Setup can't read stripe_api_details on Stripe: KIFF doesn't know this tool, so Setup's read Card opens nothing for it, whatever the owner taps\./);
+    expect(told).toContain("Don't ask the owner to approve it again; set the taf up without reading it, and tell the owner so");
+    // Once, across reads: drawn answered again, and Coach is told nothing more.
+    const first = w.told();
+    const again = await w.call("GET", CHAT, undefined);
+    expect(a1(again)?.answer?.words).toBe(WORDS.readsNotSetUp("Stripe"));
+    expect(w.told()).toBe(first);
+  });
+
+  it("any read KIFF opens or offers \"It only reads\" on is the owner's to approve: the card is drawn as before", async () => {
+    for (const [name, grants] of [
+      ["one offered It only reads", [closed("stripe_api_details", { kind_floor: "read" })]],
+      ["one open", [{ action: "stripe_api_details", gate: "open", tool_class: "read" }]],
+      ["one asking", [{ action: "stripe_api_details", gate: "asks", tool_class: "irreversible" }]],
+      ["two, one offered", [closed("stripe_api_details"), closed("stripe_api_list", { kind_floor: "read" })]],
+      ["a read the view doesn't name", []],
+      ["a grant with no action", [{ gate: "closed" }]],
+    ] as const) {
+      const s = services();
+      s.grants = [reask(name.startsWith("two") ? ["stripe_api_details", "stripe_api_list"] : ["stripe_api_details"])];
+      s.setupReadsView = { grants };
+      const w = await world(s);
+      const read = await w.call("GET", CHAT, undefined);
+      expect(a1(read)?.answer, name).toBeUndefined();
+      expect(w.told(), name).toBeUndefined();
+    }
+  });
+
+  it("KIFF's view not read is never a verdict: the card is drawn as before, and the tap decides", async () => {
+    for (const view of [500, 404, 401]) {
+      const s = services();
+      s.grants = [reask()];
+      s.setupReadsView = view;
+      const w = await world(s);
+      expect(a1(await w.call("GET", CHAT, undefined))?.answer, String(view)).toBeUndefined();
+      expect(w.told()).toBeUndefined();
+    }
+    // More reads than one view takes (KIFF's 1 to 10): not read, never answered.
+    const s = services();
+    const many = Array.from({ length: 11 }, (_, i) => `read_${i}`);
+    s.grants = [reask(many)];
+    s.setupReadsView = { grants: many.map((a) => closed(a)) };
+    const w = await world(s);
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer).toBeUndefined();
+    expect(s.setupReadsViewed).toBeUndefined();
+  });
+
+  it("only a re-ask with no draft: a first request, a Card's approval or a connected grant with no re-ask reads no view", async () => {
+    for (const [name, g, card] of [
+      ["a pending grant", grant({ status: "pending" }), {}],
+      ["connected, no re-ask", grant({ status: "connected" }), {}],
+      ["a re-ask's card with a Card draft", reask(), { draft: "drf_1" }],
+    ] as const) {
+      const s = services();
+      s.grants = [g];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [] };
+      s.setupReadsView = { grants: [closed("stripe_api_details")] };
+      const w = await world(s, card);
+      await w.call("GET", CHAT, undefined);
+      expect(s.setupReadsViewed, name).toBeUndefined();
+      expect(String(w.told()?.answer ?? ""), name).not.toContain("Setup can't read");
+    }
+  });
+
+  it("a person whose role can't manage Cards sees the card as before", async () => {
+    const s = services();
+    s.grants = [reask()];
+    s.setupReadsView = { grants: [closed("stripe_api_details")] };
+    const w = await world(s);
+    const read = await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro");
+    expect(w.told()).toBeUndefined();
+    expect(s.setupReadsViewed).toBeUndefined();
+    void read;
   });
 });

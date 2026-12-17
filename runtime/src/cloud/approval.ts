@@ -2341,6 +2341,58 @@ async function setupReadsProof(ctx: Pick<ReportContext, "token" | "fetch" | "kif
   });
 }
 
+/** At most this many tools in one read of KIFF's view of Setup's read Card (kiff/cloud previewSetupReads takes 1 to 10). */
+const SETUP_READS_VIEW_MAX = 10;
+
+/**
+ * The reads a connection's re-ask names that Setup's read Card can't open, when that's every one of them; otherwise none.
+ * KIFF's own view of the Card the re-ask's approve would issue (GET /v1/me/setup-reads/preview, kiff/cloud
+ * setup_reads_kinds.go), read with the person's session, as their phone reads it before drawing the card. A tool KIFF
+ * doesn't know is closed there ("unknown is closed", `gate: closed`), and the person can open it only by saying it only
+ * reads, which KIFF offers where it puts `kind_floor: read` on its grant (setupReadsOffers). So a re-ask whose every grant
+ * is closed with no such offer opens nothing, whatever the person taps. Any grant KIFF opens or offers, or a view that
+ * doesn't name every tool, is not that: none. Nothing the person or Coach says is read, only the Card's own gates. A view
+ * not read (an error, more tools than one read takes) throws or answers none: never a verdict on its own.
+ */
+export async function setupReadsNothingOpens(ctx: Pick<ReportContext, "token" | "fetch" | "kiffBase">, grant: ApprovalGrant): Promise<string[] | undefined> {
+  const asked = grant.status === "connected" ? grant.setup_reads_ask : undefined;
+  const tools = [...new Set((asked?.tools ?? []).filter((t) => typeof t === "string" && t.trim()))];
+  if (!asked?.digest || tools.length === 0 || tools.length > SETUP_READS_VIEW_MAX) return undefined;
+  const query = new URLSearchParams([["grant", grant.id], ...tools.map((t) => ["tool", t] as [string, string])]);
+  const view = await askKIFF<{ grants?: unknown }>(ctx.token, "GET", `/v1/me/setup-reads/preview?${query}`, undefined, ctx.fetch, ctx.kiffBase ?? KIFF_API);
+  const grants = (Array.isArray(view.grants) ? view.grants : []) as Array<{ action?: unknown; gate?: unknown; kind_floor?: unknown }>;
+  const closed = new Set<string>();
+  for (const g of grants) {
+    if (typeof g.action !== "string") return undefined;
+    if (g.gate !== "closed" || g.kind_floor === "read") return undefined;
+    closed.add(g.action);
+  }
+  return tools.every((t) => closed.has(t)) ? tools : undefined;
+}
+
+/**
+ * A re-ask whose reads Setup's read Card can't open (setupReadsNothingOpens), answered as the chat is read: Coach hears
+ * why, and the owner's note is the one a re-ask that set nothing up reads. The card is answered with it, never drawn with
+ * Approve, so no fingerprint is spent on a Card that opens nothing. Coach goes on without those reads and says so. None
+ * for any other approval, or when KIFF's view says something can open.
+ */
+/** Whether an approval's answer is a re-ask's reads that open nothing (reaskNothingOpensOnRead): no tap was made. */
+export function nothingOpensAnswer(answer: unknown): boolean {
+  return typeof answer === "string" && /^failed: Setup can't read .{1,2000} on .{1,200}: KIFF doesn't know /.test(answer);
+}
+
+export async function reaskNothingOpensOnRead(grant: ApprovalGrant, ctx: Pick<ReportContext, "token" | "fetch" | "kiffBase" | "lang">): Promise<{ answer: `failed: ${string}`; note: string; code: string } | undefined> {
+  const tools = await setupReadsNothingOpens(ctx, grant);
+  if (!tools) return undefined;
+  const vendor = vendorOf(grant);
+  const them = tools.length === 1 ? "it" : "them";
+  return {
+    answer: `failed: Setup can't read ${tools.join(", ")} on ${vendor}: KIFF doesn't know ${tools.length === 1 ? "this tool" : "these tools"}, so Setup's read Card opens nothing for ${them}, whatever the owner taps. Don't ask the owner to approve it again; set the taf up without reading ${them}, and tell the owner so`,
+    note: approvalWords(ctx.lang).readsNotSetUp(vendor),
+    code: "setup_reads_nothing_opens",
+  };
+}
+
 /** The outcome an earlier report of this ask settled it with, while an ask is kept; none for an ask never settled. */
 async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval" } | undefined> {
   const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown }) | undefined;
