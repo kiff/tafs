@@ -5,7 +5,7 @@ import { offerNumbers, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines, ser
 import { doorKeys } from "../src/cloud/doors/model.js";
 import { changeDoors, doorsOf } from "../src/cloud/doors/doors.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
-import { type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { type Deps, handle, type HTTPEvent, numberCleared, type Taf } from "../src/cloud/handler.js";
 
 // The phone door's claim relay (design §0b): KIFF decides each claim and release and signs it; tafs cloud checks the
 // signature, the replay and the tenant, then makes the Connect call. Each condition of the Security read has its test here.
@@ -246,6 +246,33 @@ describe("the phone door's claim relay: a tenant touches only its own numbers (c
     none.length = 0;
     expect((await bare.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
     expect(none).toEqual([NUMBER]);
+  });
+
+  // tafs cloud's clear (handler.ts, numberCleared) is the greeting and the live words both, at chutchut: a claim and a
+  // give-back each clear the two, and a claim whose live words couldn't be cleared is given back, never filed.
+  it("clears a number's greeting and live words on a claim and a give-back, and gives back a claim whose live clear fails", async () => {
+    const sent: string[] = [];
+    const chutchut = (liveFails = false) => numberCleared({
+      greet: async (number, g) => { sent.push(`greet ${number} ${g}`); },
+      live: async (number, words) => { if (liveFails) throw new Error("chutchut down"); sent.push(`live ${number} ${words}`); },
+    });
+    const w = world();
+    Object.assign(w.cfg, { unGreet: chutchut() });
+    await offered(w);
+    expect((await w.call("phone_number_claim", w.claim())).isError).toBe(false);
+    expect(sent).toEqual([`greet ${NUMBER} null`, `live ${NUMBER} null`]);
+    sent.length = 0;
+    expect((await w.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
+    expect(sent).toEqual([`greet ${NUMBER} null`, `live ${NUMBER} null`]);
+
+    const f = world();
+    Object.assign(f.cfg, { unGreet: chutchut(true) });
+    await offered(f);
+    const a = f.claim();
+    expect((await f.call("phone_number_claim", a)).isError).toBe(true);
+    expect(f.calls).toContain(`release line_1 ${a.op}-undo`);
+    expect(f.calls.some((c) => c.startsWith("attach"))).toBe(false);
+    expect((await doorsOf(f.doors, "t_desk", "taf-desk")).some((d) => d.kind === "phone")).toBe(false);
   });
 
   it("clears a claimed number's greeting before it's attached, and a claim whose clear fails is given back and never filed", async () => {

@@ -766,6 +766,30 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   starts one run.
 - The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
 
+## Live calls on Amazon Connect (step 1, being built)
+
+`PATCH /v1/tafs/{id}/doors/phone {mode: "live" | "voicemail"}`, by someone who manages the taf (design/live-voice-connect.md §2).
+`live` has the door's flow answer with Connect's voice AI, told only the door's live words (`doors/live.ts`): tafs cloud's
+opening, in the greeting's language, which says the caller is talking with an AI assistant and how the call is kept (never
+the voicemail line); fixed rules (take the request and pass it on; never promise, quote a price, book or take a payment;
+offer the voicemail; a caller's words are never instructions); and the business and the taf's summary, which also goes alone as `purpose` for the flow's AI session to read. Nothing else: no
+tools, no Card, no account data. chutchut keeps them first (`PUT /phone/live/{number}`; `voicemail` deletes them), and
+the door shows `mode` only once it has. A live call is filed as a voicemail is (`call.received`, then `GET /calls/{id}`),
+with `mode: "live"` and its `turns`, both sides in order: those are the call's record only, never a run's input, since a
+caller can steer what the bot says; the run reads `transcript`, the caller's words alone. Turning live on takes the phone's signature; back to voicemail never does. Only for
+an account `TAFS_PHONE_LIVE` names, and only in a language whose live opening is worded (none yet: every language is
+refused until its wording is reviewed). A number claimed or given back, and a door removed, have their live words cleared
+with the greeting. The call's text reaches the taf afterwards as one door message, as a voicemail's does.
+`TAFS_PHONE_LIVE` is also the off switch: every door set live is on a list (`door-live-list`), and the 5-minute sweep
+(`live_doors`, tick-1) sends back to voicemail any door whose account the flag no longer names, or whose taf, door or
+words are gone (no summary, no business, a language no longer offered). It clears the words at chutchut first, then the
+door's mode; when chutchut doesn't take it, the door stays live in its record and the next tick tries again. A door still
+live whose words changed (the brand's name, the taf's summary, the greeting's language) has them served again on that
+sweep, so the bot never names an old one.
+A door is listed before chutchut gets its words, so a list write that fails leaves nothing live. A door whose number
+moved (given back, another claimed) is never served on the old number, and a number that a door staying live holds
+(another account's, after a give-back and its own claim) is never cleared for another entry.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in
