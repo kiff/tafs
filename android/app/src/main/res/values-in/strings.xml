@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card-nya mendapat ruang yang dibutuhkan panggilan ini, sampai total itu diatur ulang</string>
     <string name="card_card_not_issued">"Card tidak diterbitkan. "</string>
     <string name="card_card_revoked">Card dicabut</string>
+    <string name="card_category_change">Mengubah sesuatu</string>
+    <string name="card_category_closed">Mengubah, mengirim, atau data keluar</string>
+    <string name="card_category_data_out">Data keluar</string>
+    <string name="card_category_identity">Masuk atau identitas</string>
+    <string name="card_category_money">Uang</string>
+    <string name="card_category_read">Membaca atau menjelajah, termasuk halaman hasil</string>
+    <string name="card_category_search">Mencari di kotak situs, atau memfilter</string>
+    <string name="card_category_send">Mengirim atau memublikasikan</string>
+    <string name="card_category_unclear">Tidak jelas</string>
     <string name="card_check_always_asks">%1$s: selalu bertanya kepada Anda</string>
     <string name="card_check_never_allowed">%1$s: tidak pernah diizinkan</string>
     <string name="card_check_not_on_card">Tidak ada di Card taf ini</string>

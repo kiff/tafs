@@ -174,6 +174,7 @@ export const tr: Words = {
   approval_rules_missing: (tool: string) => `Kabul ettiğiniz kurallar, "${tool}" aracının limitini aştıktan sonra ne yaptığı hakkında hiçbir şey söylemiyor. Hiçbir şey onaylanmadı. Coach kuralları size tekrar gösterir.`,
   approval_rules_unpinned: (tool: string) => `Kabul ettiğiniz kurallar, bağlantının "${tool}" için bir kural tuttuğunu söylüyor, ama tutmuyor. Hiçbir şey onaylanmadı. Coach kuralları size tekrar gösterir.`,
   approval_rules_figures: (tool: string) => `Bu Card'ın "${tool}" için bir limiti var ve bu, kabul ettiğiniz kurallardakiyle aynı değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
+  approval_card_lines: "Bu Card'ın sözleri izin verdiği şeylerle uyuşmuyordu. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_rules_unsaid: "Kabul ettiğiniz kurallar, bu Card'ın taşıdığı her limiti belirtmedi. Hiçbir şey onaylanmadı. Coach kuralları, önce kabul etmeniz için her limitle birlikte tekrar gösterir.",
   approval_rules_unagreed: "Coach bunu, gösterdiği kuralları kabul etmenizden önce hazırladı. Hiçbir şey onaylanmadı. Önce kuralları kabul edin, Coach onu yeniden hazırlar.",
   approval_rules_required: "Coach bunu, kabul etmeniz gereken kuralları size göstermeden hazırladı. Hiçbir şey onaylanmadı. Coach önce size kuralları gösterir.",

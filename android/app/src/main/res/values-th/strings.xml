@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card ของมันได้รับพื้นที่ที่การเรียกนี้ต้องการ จนกว่ายอดรวมนั้นจะรีเซ็ต</string>
     <string name="card_card_not_issued">"ยังไม่ได้ออก Card "</string>
     <string name="card_card_revoked">เพิกถอน Card แล้ว</string>
+    <string name="card_category_change">เปลี่ยนแปลงบางอย่าง</string>
+    <string name="card_category_closed">เปลี่ยนแปลง ส่ง หรือข้อมูลออกไปภายนอก</string>
+    <string name="card_category_data_out">ข้อมูลออกไปภายนอก</string>
+    <string name="card_category_identity">เข้าสู่ระบบหรือตัวตน</string>
+    <string name="card_category_money">เงิน</string>
+    <string name="card_category_read">อ่านหรือไปยังหน้าต่างๆ รวมถึงหน้าผลลัพธ์</string>
+    <string name="card_category_search">ค้นหาในช่องของเว็บไซต์ หรือกรอง</string>
+    <string name="card_category_send">ส่งหรือเผยแพร่</string>
+    <string name="card_category_unclear">ไม่ชัดเจน</string>
     <string name="card_check_always_asks">%1$s: ถามคุณเสมอ</string>
     <string name="card_check_never_allowed">%1$s: ไม่อนุญาตเลย</string>
     <string name="card_check_not_on_card">ไม่อยู่ใน Card ของ taf นี้</string>

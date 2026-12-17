@@ -493,6 +493,8 @@ class CoachActions(
   /** A new conversation about improving one taf, by its id: Coach starts from what it did and what its Card allows. */
   val improve: (String) -> Unit = {},
   /** Tries again to make the version an improvement names. */
+  /** Opens a screen by the route tafs cloud names (app/routes.json), such as a proposed phone line's doors step. */
+  val openRoute: (String) -> Unit = {},
   /** Opens a taf, by its KIFF agent; and a taf's versions. */
   val openTaf: (String) -> Unit = {},
   val openVersions: (String) -> Unit = {},
@@ -563,6 +565,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "door" -> if (bot.tafs.app.kiff.ApiDoorFeature.on) DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
+    "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
   }
 }
 
@@ -774,6 +777,30 @@ private fun NoticeCard(c: SetupComponent) {
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_TEXT)) }
   }
 }
+
+/**
+ * A proposed phone line (`phone_line`), tafs cloud's own card: its title and line, and while it waits its button, which opens the
+ * taf's doors step by the route tafs cloud names, where the notice, Connect, its Card and "Get this number" are. Answered
+ * (claimed, or its offer lapsed), tafs cloud's words for what came of it, and no button. Every word is tafs cloud's.
+ */
+@Composable
+internal fun PhoneLineCardView(card: bot.tafs.app.kiff.PhoneLineCard, answered: String?, onOpen: (String) -> Unit) {
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(PHONE_LINE_CARD)) {
+    Text(card.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(card.line, style = scaled(14, color = Theme.soft))
+    val route = card.route
+    val open = card.open
+    if (answered != null) {
+      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim), modifier = Modifier.testTag(PHONE_LINE_ANSWERED))
+    } else if (route != null && open != null) {
+      PrimaryButton(open, { onOpen(route) }, Modifier.testTag(PHONE_LINE_OPEN))
+    }
+  }
+}
+
+internal const val PHONE_LINE_CARD = "coach-phone-line"
+internal const val PHONE_LINE_OPEN = "coach-phone-line-open"
+internal const val PHONE_LINE_ANSWERED = "coach-phone-line-answered"
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable

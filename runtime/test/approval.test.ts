@@ -1093,6 +1093,44 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await ask()).answer ?? "").not.toContain("with no mark");
   });
 
+  // The Card as lines by category (the card-lines design): where they're on for the account, a draft is signed only with
+  // lines that say what its Cards do, checked by id against them; off, a draft is signed as before, with or without lines.
+  it("signs a draft with the Card's lines only where they say what its Cards do, behind TAFS_CARD_LINES", async () => {
+    const s = services();
+    const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (more: Record<string, unknown> = {}) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], ...more }; };
+    const was = process.env.TAFS_CARD_LINES;
+    try {
+      delete process.env.TAFS_CARD_LINES;
+      draw();
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      process.env.TAFS_CARD_LINES = "on";
+      const none = await ask();
+      expect(none).toMatchObject({ outcome: "answered" });
+      expect(String(none.answer)).toContain("failed: the draft carries no lines");
+      draw({ lines });
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      draw({ lines: [{ ...lines[0], group: "cant" }, lines[1]] });
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain("the line for read is in a group its Cards don't make true: put it under goes_ahead.");
+      // A redraft code: the chat's precheck answers it before the card is drawn, so the owner never approves a Card
+      // whose lines are refused and then its redraft. The owner reads a lines refusal's own words, never another's.
+      expect(REDRAFT_CODES.has("card_lines")).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(r.note).toBe(WORDS.cardLines);
+      expect(r.note).not.toBe(WORDS.rulesFigures("refunds-x"));
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
+  });
+
   it("never signs a draft that lowers a tool's kind below its class", async () => {
     const s = services();
     const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
