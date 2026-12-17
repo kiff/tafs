@@ -175,6 +175,7 @@ export const zhHant: Words = {
   approval_rules_missing: (tool: string) => `您同意的規則沒有說明「${tool}」超出上限後會怎麼做。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_unpinned: (tool: string) => `您同意的規則說連線會為「${tool}」保留一條規則，但實際上沒有。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_figures: (tool: string) => `此 Card 對「${tool}」的上限與您同意的規則中的不同。未核准任何內容。Coach 會重新擬定。`,
+  approval_card_lines: "此 Card 的文字與其允許的內容不符。未核准任何內容。Coach 會重新擬定。",
   approval_rules_unsaid: "您同意的規則沒有說明此 Card 所含的每一項上限。未核准任何內容。Coach 會再次顯示規則，並列出每一項上限，供您先同意。",
   approval_rules_unagreed: "Coach 在您同意其顯示的規則之前就擬定了這份內容。未核准任何內容。請先同意規則，Coach 會重新擬定。",
   approval_rules_required: "Coach 擬定這份內容時沒有向您顯示要同意的規則。未核准任何內容。Coach 會先向您顯示規則。",

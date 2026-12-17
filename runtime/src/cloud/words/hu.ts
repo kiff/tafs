@@ -175,6 +175,7 @@ export const hu: Words = {
   approval_rules_missing: (tool: string) => `A szabályok, amelyeket elfogadtál, nem mondanak semmit arról, mit tesz a(z) „${tool}” a limitje átlépése után. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat.`,
   approval_rules_unpinned: (tool: string) => `A szabályok, amelyeket elfogadtál, azt mondják, hogy a kapcsolat tart egy szabályt a(z) „${tool}” eszközhöz, de nem tart. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat.`,
   approval_rules_figures: (tool: string) => `Ennek a Cardnak van egy limitje a(z) „${tool}” eszközhöz, amely nem az, ami az elfogadott szabályokban van. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  approval_card_lines: "Ennek a Cardnak a szavai nem egyeztek azzal, amit megenged. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_rules_unsaid: "A szabályok, amelyeket elfogadtál, nem mondták ki a Card minden limitjét. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat az összes limittel, hogy előbb elfogadhasd őket.",
   approval_rules_unagreed: "A Coach ezt azelőtt fogalmazta meg, hogy elfogadtad volna az általa mutatott szabályokat. Semmi sem lett jóváhagyva. Fogadd el előbb a szabályokat, és a Coach újra megfogalmazza.",
   approval_rules_required: "A Coach ezt anélkül fogalmazta meg, hogy megmutatta volna az elfogadandó szabályokat. Semmi sem lett jóváhagyva. A Coach előbb megmutatja a szabályokat.",
