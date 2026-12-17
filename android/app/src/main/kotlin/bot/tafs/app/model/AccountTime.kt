@@ -45,6 +45,17 @@ fun shownDate(at: Instant): String = DateTimeFormatter.ofPattern("d MMM yyyy", L
 fun endsWords(at: Instant, today: LocalDate = LocalDate.now(zone)): String =
   if (localDate(at) == today) shortTime(at) else shownDate(at) + ", " + shortTime(at)
 
+/**
+ * When something must be answered by ("Answer by …"): the time alone on the account's today; on any other day, the day too, in
+ * the language's own order and the device's clock style ("Sat, Dec 19, 14:05" in English), so a deadline days away never reads as today's
+ * (b-li-answer-by-day). The pattern is the platform's for the skeleton, as the chat's day headers are; no words of the app's.
+ */
+fun answerByWords(at: Instant, today: LocalDate = LocalDate.now(zone)): String {
+  if (localDate(at) == today) return shortTime(at)
+  val clock = if (AccountTime.is24Hour ?: true) "Hm" else "hm"
+  return DateTimeFormatter.ofPattern(bestPattern("EEEdMMM$clock"), Res.locale).format(at.atZone(zone))
+}
+
 fun localDate(at: Instant): LocalDate = at.atZone(zone).toLocalDate()
 
 /** "Today · 28 Oct", "Yesterday · 27 Oct", "Monday · 26 Oct". */
