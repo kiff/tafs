@@ -267,7 +267,8 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
 }
 
 /** The numbers a window is said with ("24 hours", "1 day", "60 minutes", "7 days"), in any language and unit word. */
-const WINDOW_NUMBERS: Record<string, readonly number[]> = { calendar_day: [1, 24], rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [7] };
+// A calendar day is said "a day", with no number: a bare 1 or 24 beside its figure is a figure ("3 a day, or 1 on weekends").
+const WINDOW_NUMBERS: Record<string, readonly number[]> = { rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [7] };
 
 /** A line of a notice that states a figure no rule it names carries (figureLineOffOf). */
 /** `tool` is the tool the line names; a line naming none is held to every rule, and names none here. */
@@ -314,15 +315,16 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     // Each window's number is the window as many times as the line states a figure a limit in that window carries: a
     // further one is a figure ("3 in 24 hours, and 24 more on weekends"), while two limits each "in 24 hours", or one
     // said twice, hold both.
-    const windows = new Map<number, number>();
+    // One budget per window, shared by its numbers: "in 24 hours" spends it, so "or 1 on weekends" after it is a figure.
+    const windows = new Map<string, number>();
     for (const l of named.flatMap((r) => r.limits ?? [])) {
-      const n = stated(l);
-      if (n) for (const w of WINDOW_NUMBERS[fold(l.window)] ?? []) windows.set(w, (windows.get(w) ?? 0) + n);
+      const n = stated(l), w = fold(l.window);
+      if (n && WINDOW_NUMBERS[w]) windows.set(w, (windows.get(w) ?? 0) + n);
     }
     const isWindow = (f: { values: number[] }) => {
-      const v = f.values.find((x) => (windows.get(x) ?? 0) > 0);
-      if (v === undefined) return false;
-      windows.set(v, windows.get(v)! - 1);
+      const w = [...windows.keys()].find((k) => windows.get(k)! > 0 && WINDOW_NUMBERS[k]!.some((x) => f.values.includes(x)));
+      if (w === undefined) return false;
+      windows.set(w, windows.get(w)! - 1);
       return true;
     };
     // An amount is held by an amount's limit, a count by a count's, never one by the other (payLineOffOf's rule): a figure

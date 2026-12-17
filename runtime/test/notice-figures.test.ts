@@ -54,12 +54,12 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "Up to 24 refunds a day."), counts(20, "calendar_day"))).toMatchObject({ figure: "24" });
     expect(figureLineOffOf(notice(undefined, "Up to 1 refund a day."), counts(3, "calendar_day"))).toMatchObject({ figure: "1" });
     expect(figureLineOffOf(notice(undefined, "Up to 5 refunds in 7 days."), counts(5, "rolling_7d"))).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, "Up to 20 refunds in 24 hours."), counts(20, "calendar_day"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Up to 20 refunds in 24 hours."), counts(20, "rolling_24h"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "Höchstens 3 Erstattungen in 24 Stunden."), counts(3, "rolling_24h"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "At most 2 refunds in 60 minutes."), counts(2, "rolling_1h"))).toBeUndefined();
     // In any language and unit word, with no word list: the line states the rule's own figure for that window.
     expect(figureLineOffOf(notice(undefined, "任意の24時間で最大3件。"), counts(3, "rolling_24h"))).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, "Herhangi bir 1 günde en fazla 3 iade."), counts(3, "calendar_day"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Herhangi bir 1 günde en fazla 3 iade."), counts(3, "rolling_24h"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "Najwyżej 5 zwrotów w ciągu 7 dni."), counts(5, "rolling_7d"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "До 5 възстановявания за 7 дни."), counts(5, "rolling_7d"))).toBeUndefined();
     // A window's number is the window once per line: a second one is a figure the rules must carry.
@@ -71,6 +71,12 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     for (const text of ["At most 3 replies in 24 hours. At most 5 refunds in 24 hours.", "24時間で返信は最大3件。24時間で返金は最大5件。",
       "Up to 5 refunds in 24 hours and €100 in 24 hours.", "Up to 3 replies in 24 hours; past 3 in 24 hours, KIFF asks you."]) {
       expect(figureLineOffOf(notice(undefined, text), replies), text).toBeUndefined();
+    }
+    // A calendar day is said "a day": a bare 1 or 24 beside its figure is a figure. And a window's numbers share one budget:
+    // "in 24 hours" spends it, so a 1 after it is a figure.
+    for (const [text, window] of [["3 replies a day, or 1 on weekends.", "calendar_day"], ["3 replies a day, and 24 on weekends.", "calendar_day"],
+      ["3 replies in 24 hours, or 1 on weekends.", "rolling_24h"]] as const) {
+      expect(figureLineOffOf(notice(undefined, text), counts(3, window)), text).toBeDefined();
     }
     // Another window's unit isn't this rule's window: 7 days on a calendar day's count is a figure.
     expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 7 days."), counts(3, "calendar_day"))).toMatchObject({ figure: "7" });
