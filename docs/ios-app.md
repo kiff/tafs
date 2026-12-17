@@ -112,7 +112,8 @@ apart from strangers' knocks on the door's own screen. A door shows tafs cloud's
 **An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
 email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
 replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
-switch, drawn only with its title, line and `on_prompt`. Turning either on is signed over the exact
+switch, drawn only with its title, line and `on_prompt`. **Pair someone** has its own ⓘ beside it, tafs cloud's
+`words.pair_sheet`, read whole or not at all, as on Android: a door without it draws no ⓘ. Turning either on is signed over the exact
 `PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
 Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
 tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
@@ -663,6 +664,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   words. The bubble shows tafs cloud's words and **Resume**, which opens that Halt screen: the account's, in Coach's
   chat too, or the taf's own. Resuming there is the person's act behind Face ID; the bubble resumes nothing by itself.
   Retry then sends the message.
+- **Halt all's words** (`HaltScreen` with no taf): tafs cloud serves its ⓘ sheet (`sheet`) and, when mail or app events
+  wait, Resume's line on what runs first (`held_line`) beside `halt` in `GET /v1/halt`, and the app reads both from there
+  (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
+  neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
   amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps
@@ -1079,8 +1084,8 @@ through reads the preview again, so the next try signs KIFF's new lines.
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
-someone outside"). Both show on the taf's Activity (`TafKnocksPanel`) and in its Doors tab, before the knocks, only to
-someone who manages the taf, and every word is tafs cloud's: an item without its words isn't drawn.
+someone outside"). Both show on the taf's door page (`DoorsView`), before the knocks, only to
+someone who manages the taf (Activity is the record, with no buttons: "Activity's record in sections" below), and every word is tafs cloud's: an item without its words isn't drawn.
 
 - **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
   would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
@@ -1095,8 +1100,8 @@ someone who manages the taf, and every word is tafs cloud's: an item without its
   own word: tafs cloud sends none for it yet), behind Face ID with tafs cloud's prompt, signs `{action: "send", text,
   text_sha256}`: the text exactly as typed and the phone's own hash of it. Send stays off while the field is blank, and
   a refusal keeps the writer and says why. **Ignore** signs nothing.
-- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening it on
-  Activity, beside its knocks.
+- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening the
+  taf's door page, where the reply is (its Setup, where its doors are listed, before its doors are read).
 
 `DoorsModel.send`, `discard`, `answer`, `ignore`. As on Android. Tests: `HeldReplyTests`.
 
@@ -2239,3 +2244,23 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   (`car_locked`, docs/voice.md).
 - The car can connect before the phone's window (the phone in a pocket): its lists fill once `TafsApp` sets
   `CarScene.model`.
+
+## Activity's record in sections
+
+For whoever manages a taf, its Activity starts with its record, as on Android (tafs#3576): tafs cloud's sections, its
+cases then senders its door doesn't know (`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, by the taf's tafs
+cloud id), each under tafs cloud's title and grouped by the served `day_title`, with each row's `time`
+(`RecordSectionsView`, `TafsCloud.ActivitySection`).
+
+- **No buttons.** A row opens where its item is: a case's thread on Activity (Back returns to the record), or the
+  door's page, where Do it, Pair and Ignore are, in a sheet. A case waiting on the person carries tafs cloud's `link`
+  ("Answer in Refunds's chat"), which opens the taf's chat.
+- **20 rows a page**, each section with its own cursor, the next read as the section's end comes into view: one read at a
+  time for each, each row once across pages (`ActivitySection.join`: its newest read wins), and a `next` that's a cursor
+  already read ends that section's paging. A failed page says so in the section with Try again.
+- **Every word is tafs cloud's**, drawn without direction characters; a row that doesn't read is left out, never the
+  section.
+- **Where tafs cloud serves no sections yet** (either answers 404), Activity draws the door's case list as before,
+  button-free. Held replies, unanswered writers and knocks are on the door page with their buttons, and the knocks are
+  in the chat at their times, so Activity no longer draws them.
+

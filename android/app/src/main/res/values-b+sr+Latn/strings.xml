@@ -506,6 +506,15 @@
     <string name="card_card_got_room_call_needed">Njegov Card je dobio prostor koji je ovaj poziv tražio, do ponovnog postavljanja tog ukupnog iznosa</string>
     <string name="card_card_not_issued">"Card nije izdat. "</string>
     <string name="card_card_revoked">Card opozvan</string>
+    <string name="card_category_change">Menjanje nečega</string>
+    <string name="card_category_closed">Menjanje, slanje ili podaci koji izlaze</string>
+    <string name="card_category_data_out">Podaci koji izlaze</string>
+    <string name="card_category_identity">Prijava ili identitet</string>
+    <string name="card_category_money">Novac</string>
+    <string name="card_category_read">Čitanje ili kretanje, uključujući stranice sa rezultatima</string>
+    <string name="card_category_search">Pretraga u polju sajta ili filtriranje</string>
+    <string name="card_category_send">Slanje ili objavljivanje</string>
+    <string name="card_category_unclear">Nejasno</string>
     <string name="card_check_always_asks">%1$s: uvek pita vas</string>
     <string name="card_check_never_allowed">%1$s: nikad dozvoljeno</string>
     <string name="card_check_not_on_card">Nije na Cardu ovog tafa</string>
@@ -956,6 +965,7 @@
     <string name="coach_card_answer_not_sent">Vaš odgovor nije poslat. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-ov nacrt ovog Carda nije bilo moguće pročitati. %1$s</string>
     <string name="coach_card_of">Card: %1$s</string>
+    <string name="coach_card_other_device">Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju.</string>
     <string name="coach_chats_archive">Arhivirajte</string>
     <string name="coach_chats_archive_body">Nestaje s ovog popisa na svim vašim uređajima. Naći ćete ga u Arhivirano, gde ga možete otvoriti ili vratiti.</string>
     <string name="coach_chats_archive_title">Arhivirati ovaj razgovor?</string>

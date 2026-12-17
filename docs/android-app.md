@@ -226,7 +226,9 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   is given, over the brief with a way back: a held call (`ref.kind: hold`) on its own card in Needs you (`HeldCallCard`), with
   **no answer chosen**, so the person approves there, with the fingerprint asked there and a fresh signature; a step
   (`step`) on its own panel; a taf whose scheduled check couldn't read (`check`, "Open the taf") the taf's page on the tafs tab,
-  by tafs cloud's id in `ref.taf`, where the owner sees why; anything else (a connection, a proposal, no id) Needs you's list. The answer tapped isn't part of
+  by tafs cloud's id in `ref.taf`, where the owner sees why; a connection to sign in again (`connection`, "Sign in again") Connect
+  apps, and that app's own sign-in there when tafs cloud names its entry (`ref.entry`; [Sign in again](#sign-in-again));
+  anything else (a proposal, no id) Needs you's list. The answer tapped isn't part of
   the destination; the brief's code signs and sends nothing (`BriefTest`). Answered there, the card goes back to the brief.
 - **Coach's chats that wait on you** (`coach_waiting`, `{count, words}`) are one line under the decisions, in tafs cloud's words
   ("17 Coach chats wait for your answer."), opening Needs you, where each waits with Open and Set aside. It's Needs you's `coach`
@@ -713,6 +715,17 @@ sheet with no saved workflow says so once, under a Workflow line of its own (`wo
 
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
 
+**A held money call's amount is KIFF's own** (`moves` on the held call, `HeldMoves`): with `read: true`, the large figure is
+KIFF's `text` ("€20.00"), and a screen reader says it as "Amount: €20.00" (`needs_you.moves`). With `read: false` (KIFF couldn't
+read an amount in a currency), "KIFF couldn't read the amount." stands in its place (`needs_you.moves_unread`), never a figure
+worked out on the phone, with KIFF's reason as before.
+With no `moves`, absent or JSON `null` (a call that isn't money, or an older KIFF), the card is as below. A `moves` that's there
+reads only in KIFF's shape (`read`, then `minor`, `currency` as three capitals, `scale` and `text`); in any other shape it reads
+as KIFF couldn't read it, so the card says so and never draws the figure worked out from the parameters. Its text loses
+direction characters, as every line the person signs from.
+The same `moves` on a held money call's decision in Your brief (tafs cloud copies KIFF's, `Brief.Decision.moves`) is drawn
+under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
+
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
@@ -1115,7 +1128,9 @@ The items are kept in their own flow, not `AppState`, and cleared when the sessi
 **Its row's line** is tafs cloud's: the next run as `next_run_words` ("Next run Mon 08:00", with its day when it isn't
 today; the app's own format only where an older tafs cloud sends none, and after a pause or resume until Home is read
 again), and, when its work's summary has `attention` (a failed check, an unhealthy taf, a run stopped at a cap or failed),
-that summary's `line` in place of "Working" (`KiffMapping.taf`). The same words are its next run in Setup's schedule and
+that summary's `line` in place of "Working" (`KiffMapping.taf`). A taf that's on (`state` `working`) is drawn as Working only
+while its work's `status` is `working`, a run open; on with none open, its face is idle and its line is the work's `line` as
+served ("Next run Thu 19:00"), or the app's own Ready where none is served. A tafs cloud that sends no work is read as before. The same words are its next run in Setup's schedule and
 in Activity's runs panel (`RunsPanel`). Its Cards keep tafs cloud's order, which puts first the
 one that has used the most of its limit; the app sorts none (`Taf.shownCards`). **Its runs** show the first page's
 `skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there. While its
@@ -1220,6 +1235,17 @@ none), drawn as sent (`WorkRequest.credits`). A run KIFF hasn't counted yet has 
 line: the phone counts nothing.
 
 ## When something doesn't go through
+
+**A held call answered elsewhere.** When KIFF refuses an answer with a conflict (409: answered on another device, or its hold
+ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
+tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
+
+**A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
+line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
+`{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
+One that doesn't go is said under the row in the person's words (`AppModel.setAsideErrors`, `ErrorWords`), and the reply
+stays held; the next try clears it.
+The reply stays in the doors list to send or answer later (docs/doors.md).
 
 One KIFF refusal is shown in KIFF's own words: a new sign-in from where KIFF isn't offered (403, `code:
 region_unsupported`, `ErrorWords.KIFF_WORDED`). Its `message` says so in the app's language (the request's
@@ -1429,6 +1455,8 @@ tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
+**After any install, the account is read again** (`AppModel.install`, `refresh`), with a Card or without: a version can change
+when its taf runs, so Home shows the new version's next run and state at once, as iPhone and iPad do.
 **A version a plain tap installs** (the switch's `change`, docs/api.md): when tafs cloud's answer says `confirm: tap` for a
 `words` or `narrow` change, the app shows what it changes (`version.tap_words`, or `version.tap_narrow`) and the version's note,
 with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `VersionChange.installsOnTap`). Install sends
@@ -1650,6 +1678,15 @@ finish, so nothing was connected. Try signing in again.", or "Gmail didn't open 
 wording for its card (Android 1.27.5; iPhone and iPad the same). The app decides nothing about whether it's needed. iPhone and iPad
 do the same.
 
+## A card this app can't draw
+
+A card in a chat of a kind this app doesn't know (`SetupComponent.KINDS`) is no longer left out: it may wait on the person, as
+an install to approve did on a build that drew nothing for it. It's kept in the thread (`TafsCloud.shown`) and, while
+unanswered, drawn as a panel (`UnknownCard`): "This needs a newer tafs. Open it on another device, or update the app."
+(`coach_card_other_device`), and, when the card carries `expires`, "answer by" its time (`needs_you_answer_by`, in the
+account's clock). Once answered it's left out. A card that doesn't read at all (no id, not an object) is still left out, and
+the thread still reads.
+
 ## Coach's rules and the Agree
 
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
@@ -1666,6 +1703,38 @@ other words is drawn at its new time, right above its confirm, and a question or
 at its new time with the server's answer for it (`CoachWords.fold`, as the iPhone and the Mac draw them); kept at the first
 one's time, the new rules were drawn far above and the confirm stood alone (30 Nov). With its rules missing, a confirm
 offers no Agree but keeps "Change something", which agrees to nothing. Tests: `RulesNoticeTest`.
+
+## A proposed phone line
+
+When Coach proposes a phone line, tafs cloud adds its own card to Coach's chat (`phone_line`), and Home lists the line in
+Needs you (`phone_lines`) while it waits, counted once. Android draws both from tafs cloud's words alone (`title`, `line`,
+`open`, through `KiffMapping.visible`): no words, no card (`SetupComponent.phoneLine`, `HomePhoneLine.drawable`). The button
+opens the `route` tafs cloud names (`taf/<id>/setup/starts-when`, the doors step with the notice, Connect, the Card and "Get
+this number") through `AppModel.open`, so the app writes no rule of its own for where it goes, and Coach closes only once it
+opened. Once the line is claimed or its offer lapsed, the card comes answered, with tafs cloud's words and no button. Only
+the last four digits are ever shown. An app before this skips the card type (`SetupComponent.KINDS`).
+
+A line is drawn only with its taf, and its row is keyed by its taf, its last four digits and its route (`HomePhoneLine.key`),
+with one row per key, so two lines tafs cloud lists can never share a row.
+
+## Sign in again
+
+A connection a taf uses that needs its owner to sign in again (planque's `needs_reconnect`) is one of Your brief's urgent
+decisions (`connection`), and Needs you lists it too: Home is read with `can=reconnect` (beside `phone_line`, `HOME_CAN`),
+and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and app, counted in `needs_you`. Each row
+(`ReconnectPanel`, `views/NeedsYouView.kt`) is tafs cloud's words alone (`title`, `line`, `sign_in`, the brief's own), drawn
+only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
+
+**Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
+names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
+signing in again, the approval sheet on the grant it has, over Connect apps). It reads tafs cloud's list afresh for the tap,
+never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and starts only if that read lists the entry as one
+that needs signing in again, on its grant: a row signed in again elsewhere is no longer one, so Sign in again never starts a
+new connection. A
+second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
+screen. With no entry, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
+answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
+(`ReconnectTest`).
 
 ## Coach waiting
 
@@ -1752,6 +1821,22 @@ An approval made on **Needs you** opens the chat that asked, at the request
   `AppState`, which is at its size limit.
 - **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
   and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, as lines
+
+When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
+Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
+KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
+know keeps its line with no label, never a guessed one. Each line's words (and its door) lose their direction characters as
+they're read (`KiffMapping.visible`, as every signing screen reads KIFF's lines), so a served line can't reorder an amount or a
+payee. The lines are read all or nothing (`DraftLines`): a line in a group this build doesn't know, with no words (or none
+left once direction characters are out), or not an object, and the draft is drawn from its Cards as before, never with a line
+(a Can't) missing. With lines, Coach's approval draws no row per tool under them (`AgentDraft.asksToolKinds` gates every
+`ToolKindsSection`). The groups stay in every view: a folded or signed approval draws each group's heading over its lines
+(`DraftLinesFolded`), and Setup's shape, the Card the fingerprint signs, reads them group by group, each under its heading
+(`AgentDraft.readLines`), so a Can't line never reads as a permission. The approval signs the draft's version as before; the lines are part of it, so the
+app adds nothing to what's signed.
 
 ## What this taf may do, by kind
 
@@ -3412,6 +3497,14 @@ The API contracts and recent-run history bound are in [api.md](api.md).
 The vendor's sign-in opens in a Custom Tab, from tafs's own screen and in tafs's task (`BrowserVendorSignIn.attach`), and the app waits for planque to send the owner back (`tafs://planque/signed-in`), which also closes the tab. An owner who leaves for another app mid-way (an authenticator, for a code) and comes back to tafs from Recents comes back to the vendor's page. Coming back from the launcher's icon, or after closing the tab, the app is in front with no link: Android closes a tab above tafs's screen there, since that screen is `singleTask`. After a short grace (`VendorWait.RETURN_GRACE_MS`, for a link that arrives just after the resume), the sign-in is marked left (`VendorSignIn.left`, `AppState.vendorPageLeft`), never dropped: the card offers **Open Gmail's sign-in again** and **Cancel**. Open again never opens the same link: a vendor's link is single-use once its sign-in reached planque, so the page would only say it was used. It ends the wait on that page quietly, with nothing answered to Coach or reported to tafs cloud (`VendorSignInReplaced`, `Came.Replaced`), and runs the card's approval again, one fingerprint (`AppModel.reopenSignIn`). Planque decides from there: a grant it holds signed in answers `signed_in` with its confirm code, and the phone confirms it with no page, as any held sign-in; any other gets a fresh link, opened as the first was (Android 1.29.4). Only with no approval to run again does it open the same page. **Cancel while the vendor's page is open ends the sign-in at planque too** (`POST …/grants/{id}/sign-in/cancel`, `PlanqueClient.cancelSignIn`, signed by the device key alone with no prompt, as a disconnect is): every link planque issued before it connects nothing, and a sign-in that came back and nobody confirmed is revoked. Before it, Cancel ended only the phone's wait, so the page's link stayed good for its 60 minutes. A timeout or Open again sends nothing, and a Cancel planque didn't hear leaves its confirm window as the backstop (`ConnectAgainTest`). While it's left, other approvals wait behind it, as they do while any sign-in is open, until the owner reopens the page, taps Cancel, or 60 minutes end the wait as a closed sign-in (`SIGN_IN_WINDOW_MS`, as long as planque's sign-in link works); the card then offers the sign-in again. Only a resume after the tab took the screen counts: the fingerprint dialog before the tab opens doesn't (Android 1.27.10; before it, a resume with no link closed the sign-in, with Google's page still waiting). **The tab gone** (closed with back or its ✕, or closed above tafs's screen by the launcher) marks the sign-in left even when no resume was seen: the tab opens for a result (`MainActivity.vendorTab`), which comes back once the tab is gone, never while it's still there behind another app, and with no link within the grace the card or Connect apps' sheet offers Open again and Cancel (`VendorWait.closed`). It's never left on "Approving…" with no way back (Android 1.30.1; before, a closed tab could leave it there). **A sign-in that starts with tafs off the screen** counts as left too: the owner pressed Home after the fingerprint, while the approval was still on its way, so the tab opened with tafs in the background (or Android blocked it) and no pause of tafs's own followed. Back in tafs, after the same grace, the card offers Open again and Cancel (`VendorWait.start`, which reads whether tafs is paused), never "Opening the sign-in…" with Cancel alone.
 **Cancel ends the sign-in wherever it is** (`AppModel.cancelConnecting`). While the vendor's page waits, its wait ends as a closed sign-in, as before. Before that (the approval still on its way, the fingerprint asked, or a request that never came back), the attempt itself ends: the card goes back to its sign-in, nothing is answered to Coach, and it can be started again. Before, Cancel there did nothing, and the card stayed on "Opening the sign-in…".
 Coming back to tafs before finishing also ends that sign-in, and a link the tab sends later is dropped, with nothing connected: start it again from the card. With tafs and the tab side by side, tafs may never pause, and the wait keeps its 15 minutes.
+
+**Nothing opens a vendor's page without a tap.** While Connect apps' approval waits on the vendor's page, planque is read again,
+and a sign-in finished with no link back runs the approval again by itself (`AppModel.watchListSignIn`). It does so only for a grant planque holds
+signed in or connected (`listSignInHeld`), whose answer is a confirm code and no page, and only once it came to hold it after the
+approval started (`listWatchReruns`): Sign in again on a connection already held would otherwise open a new page at once. A grant only listed may hold no sign-in,
+and its approval would open a page. With no approval to run again, that rerun opens nothing (`reopenSignIn(auto = true)`); Open
+again, a tap, still opens the same page. And that rerun's own approval never opens one either: if planque answers it with a
+page after all (the sign-in it held lapsed), it stops quietly and the card waits for the person's tap (`noPageFor`, used once).
 
 ## Account › Sign-in: the email-code setting
 

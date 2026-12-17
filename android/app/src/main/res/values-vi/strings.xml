@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card của nó đã có đủ chỗ cho lượt gọi này, cho đến khi tổng đó được đặt lại</string>
     <string name="card_card_not_issued">"Card chưa được cấp. "</string>
     <string name="card_card_revoked">Card đã bị thu hồi</string>
+    <string name="card_category_change">Thay đổi gì đó</string>
+    <string name="card_category_closed">Thay đổi, gửi hoặc dữ liệu ra ngoài</string>
+    <string name="card_category_data_out">Dữ liệu ra ngoài</string>
+    <string name="card_category_identity">Đăng nhập hoặc danh tính</string>
+    <string name="card_category_money">Tiền</string>
+    <string name="card_category_read">Đọc hoặc điều hướng, kể cả trang kết quả</string>
+    <string name="card_category_search">Tìm kiếm trong ô của trang web, hoặc lọc</string>
+    <string name="card_category_send">Gửi hoặc đăng</string>
+    <string name="card_category_unclear">Không rõ</string>
     <string name="card_check_always_asks">%1$s: luôn hỏi bạn</string>
     <string name="card_check_never_allowed">%1$s: không bao giờ được phép</string>
     <string name="card_check_not_on_card">Không có trong Card của taf này</string>
@@ -888,6 +897,7 @@
     <string name="coach_card_answer_not_sent">Câu trả lời của bạn chưa được gửi. %1$s</string>
     <string name="coach_card_draft_not_read">Không thể đọc bản nháp Card này của KIFF. %1$s</string>
     <string name="coach_card_of">Card của %1$s</string>
+    <string name="coach_card_other_device">Mục này cần phiên bản tafs mới hơn. Hãy mở trên một thiết bị khác, hoặc cập nhật ứng dụng.</string>
     <string name="coach_chats_archive">Lưu trữ</string>
     <string name="coach_chats_archive_body">Nó rời khỏi danh sách này trên mọi thiết bị của bạn. Bạn sẽ thấy nó trong mục Đã lưu trữ, nơi bạn có thể mở hoặc đặt lại.</string>
     <string name="coach_chats_archive_title">Lưu trữ cuộc trò chuyện này?</string>

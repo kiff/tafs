@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Түүний Card энэ дуудлагад хэрэгтэй зайг тэр нийт дүн шинэчлэгдэх хүртэл авсан</string>
     <string name="card_card_not_issued">"Card олгогдоогүй. "</string>
     <string name="card_card_revoked">Card хүчингүй болсон</string>
+    <string name="card_category_change">Ямар нэг зүйл өөрчлөх</string>
+    <string name="card_category_closed">Өөрчлөх, илгээх эсвэл өгөгдөл гадагш гарах</string>
+    <string name="card_category_data_out">Өгөгдөл гадагш гарах</string>
+    <string name="card_category_identity">Нэвтрэлт эсвэл таних тэмдэг</string>
+    <string name="card_category_money">Мөнгө</string>
+    <string name="card_category_read">Унших эсвэл шилжих, үр дүнгийн хуудсыг оролцуулан</string>
+    <string name="card_category_search">Сайтын хайлтын талбарт хайх эсвэл шүүх</string>
+    <string name="card_category_send">Илгээх эсвэл нийтлэх</string>
+    <string name="card_category_unclear">Тодорхойгүй</string>
     <string name="card_check_always_asks">%1$s: үргэлж танаас асууна</string>
     <string name="card_check_never_allowed">%1$s: хэзээ ч зөвшөөрөгдөхгүй</string>
     <string name="card_check_not_on_card">Энэ taf-ын Card дээр алга</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Таны хариу илгээгдсэнгүй. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-ийн энэ Card-ын ноорогийг уншиж чадсангүй. %1$s</string>
     <string name="coach_card_of">%1$s-ийн Card</string>
+    <string name="coach_card_other_device">Үүнд tafs-ын шинэ хувилбар хэрэгтэй. Үүнийг өөр төхөөрөмж дээр нээх эсвэл аппыг шинэчилнэ үү.</string>
     <string name="coach_chats_archive">Архивлах</string>
     <string name="coach_chats_archive_body">Энэ жагсаалтаас таны бүх төхөөрөмж дээр хасагдана. Та үүнийг Архивласан хэсгээс олж, нээх эсвэл буцааж болно.</string>
     <string name="coach_chats_archive_title">Энэ яриаг архивлах уу?</string>

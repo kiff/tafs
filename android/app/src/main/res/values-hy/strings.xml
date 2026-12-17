@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Նրա Card-ը ստացավ այն տարածքը, որ այս զանգին պետք էր, մինչև այդ ընդհանուրի վերակայումը</string>
     <string name="card_card_not_issued">"Card-ը չթողարկվեց։ "</string>
     <string name="card_card_revoked">Card-ը չեղարկված է</string>
+    <string name="card_category_change">Ինչ-որ բան փոխել</string>
+    <string name="card_category_closed">Փոխել, ուղարկել կամ տվյալների դուրս գնալը</string>
+    <string name="card_category_data_out">Տվյալների դուրս գնալը</string>
+    <string name="card_category_identity">Մուտք կամ ինքնություն</string>
+    <string name="card_category_money">Գումար</string>
+    <string name="card_category_read">Կարդալ կամ նավարկել, ներառյալ արդյունքների էջերը</string>
+    <string name="card_category_search">Որոնել կայքի դաշտում կամ զտել</string>
+    <string name="card_category_send">Ուղարկել կամ հրապարակել</string>
+    <string name="card_category_unclear">Անհստակ</string>
     <string name="card_check_always_asks">%1$s՝ միշտ հարցնում է ձեզ</string>
     <string name="card_check_never_allowed">%1$s՝ երբեք թույլատրված չէ</string>
     <string name="card_check_not_on_card">Այս taf-ի Card-ում չէ</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Ձեր պատասխանը չուղարկվեց։ %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-ի այս Card-ի սևագիրը չկարողացավ կարդացվել։ %1$s</string>
     <string name="coach_card_of">Card՝ %1$s</string>
+    <string name="coach_card_other_device">Սրա համար պետք է tafs-ի ավելի նոր տարբերակ։ Բացեք այն մեկ այլ սարքում կամ թարմացրեք հավելվածը։</string>
     <string name="coach_chats_archive">Արխիվացնել</string>
     <string name="coach_chats_archive_body">Այն դուրս է գալիս այս ցանկից ձեր բոլոր սարքերում։ Կգտնեք «Արխիվացված»-ում, որտեղ կարող եք բացել կամ վերադարձնել։</string>
     <string name="coach_chats_archive_title">Արխիվացնե՞լ այս զրույցը։</string>

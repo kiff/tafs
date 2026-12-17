@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">La sua Card ha ricevuto il margine che serviva a questa chiamata, finché quel totale non si azzera</string>
     <string name="card_card_not_issued">"La Card non è stata emessa. "</string>
     <string name="card_card_revoked">Card revocata</string>
+    <string name="card_category_change">Modificare qualcosa</string>
+    <string name="card_category_closed">Modificare, inviare o far uscire dati</string>
+    <string name="card_category_data_out">Dati in uscita</string>
+    <string name="card_category_identity">Accesso o identità</string>
+    <string name="card_category_money">Denaro</string>
+    <string name="card_category_read">Leggere o navigare, pagine dei risultati incluse</string>
+    <string name="card_category_search">Cercare nella casella del sito, o filtrare</string>
+    <string name="card_category_send">Inviare o pubblicare</string>
+    <string name="card_category_unclear">Poco chiaro</string>
     <string name="card_check_always_asks">%1$s: ti chiede sempre</string>
     <string name="card_check_never_allowed">%1$s: mai consentito</string>
     <string name="card_check_not_on_card">Non è nella Card di questo taf</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">La tua risposta non è stata inviata. %1$s</string>
     <string name="coach_card_draft_not_read">Non è stato possibile leggere la bozza di KIFF di questa Card. %1$s</string>
     <string name="coach_card_of">Card di %1$s</string>
+    <string name="coach_card_other_device">Serve una versione più recente di tafs. Aprilo su un altro dispositivo o aggiorna l\'app.</string>
     <string name="coach_chats_archive">Archivia</string>
     <string name="coach_chats_archive_body">Esce da questo elenco su tutti i tuoi dispositivi. La trovi in Archiviate, dove puoi aprirla o ripristinarla.</string>
     <string name="coach_chats_archive_title">Archiviare questa conversazione?</string>

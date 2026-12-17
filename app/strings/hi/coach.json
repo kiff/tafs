@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "आपका उत्तर नहीं भेजा गया। {why}",
   "coach.card_draft_not_read": "इस Card का KIFF का मसौदा पढ़ा नहीं जा सका। {why}",
   "coach.card_of": "{owner} का Card",
+  "coach.card_other_device": "इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।",
   "coach.chats.archive": "संग्रहित करें",
   "coach.chats.archive_body": "यह आपके सभी डिवाइस पर इस सूची से चला जाता है। आप इसे संग्रहित में पाएँगे, जहाँ इसे खोल या वापस रख सकते हैं।",
   "coach.chats.archive_title": "इस बातचीत को संग्रहित करें?",

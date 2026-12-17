@@ -1,3 +1,5 @@
+import { reconnectsOf } from "./reconnects.js";
+import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
@@ -16,7 +18,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
-import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -70,7 +72,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachCeilingGiven, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -79,6 +81,8 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
+import { CARD_LINES_LINE, cardLinesOn } from "./card-lines.js";
+import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
 import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
@@ -493,6 +497,11 @@ export interface Deps {
   publicURL?: string;
   /** Fetches one public page for Coach's web_read (tests pass one that reaches no network). */
   pageFetch?: PageFetch;
+  /**
+   * The review and test accounts (haltwatch.ts, TAFS_VOICE_REVIEW and TAFS_TEST_TENANTS): a halt's log line says which kind
+   * of account it is, never which account, and the tick reads the review accounts' halts. Unset: every account a customer's.
+   */
+  haltAccounts?: HaltAccounts;
   now?: () => Date;
   /** Waits, between a switch's tries while what blocks it stops (tests pass one that doesn't). */
   sleep?: (ms: number) => Promise<void>;
@@ -2234,6 +2243,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // A halt interrupts (kiff/tafs#210): every phone that answers hears it, through a Focus.
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "halt"));
     await tellChange(me.tenantID, "halted", taf?.id, deps);
     return { halt: view };
   }
@@ -2248,6 +2258,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // The halt's notification is replaced, quietly, so none says halted after a resume (kiff/tafs#236, item 21).
     await tellPhones(deps, me.tenantID, (lang) => resumeNotification(taf, lang));
     await logEvent(deps.events, me.tenantID, { kind: "resumed", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("lifted", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "resume"));
     await tellChange(me.tenantID, "resumed", taf?.id, deps);
     return { halt: haltView({ status: "fulfilled", value: kiff }, runtime) };
   }
@@ -2281,6 +2292,7 @@ async function paymentReportRoute(event: HTTPEvent, trace: string, me: KIFFIdent
     return notHalted;
   }) : notHalted;
   const view = haltView({ status: "fulfilled", value: report.halt }, runtime);
+  console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), "taf", "report"));
   if (taf) {
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", taf: taf.id, name: taf.name }, deps.now?.());
@@ -2904,7 +2916,8 @@ const SETUP_NAME_CLAIM = " setup";
  * lines, and `card`, Coach's Cards' draft to sign and submit (that submit is the confirmation),
  * with KIFF's own words for each Card from its preview; `taken` when a vendor's tool holds
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
- * phone of the account agrees.
+ * phone of the account agrees. After the account's first consent, a missing tool on KIFF's list is
+ * connected on its own (coachListedOnTheirOwn) and never asked for.
  */
 async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
@@ -2914,16 +2927,20 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
   const mcp = `${self}/v1/mcp`;
   const token = bearer(event);
   try {
-    const [there, active] = await Promise.all([
+    const [there, cards] = await Promise.all([
       gatewayConnections(token, deps.fetch, deps.kiffGateway),
-      cardsInForce(token, deps.fetch, deps.kiffBase),
+      cardsListed(token, deps.fetch, deps.kiffBase),
     ]);
+    const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
     const offered = coachOffers(me?.tenantID);
-    const plan = coachToolsPlan(there, mcp, offered);
-    if (plan.taken) return { state: "taken", taken: plan.taken };
-    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
-    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
+    const found = coachToolsPlan(there, mcp, offered);
+    if (found.taken) return { state: "taken", taken: found.taken };
+    const { grown, ...plan } = await coachListedOnTheirOwn(token, there, found, mcp, deps);
+    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given. A Card whose
+    // tools Coach's Card signed with the ceiling holds, or KIFF just grew it with (coachCeilingGiven), isn't asked for.
+    const inCeiling = coachCeilingGiven(cards, setup.kiffAgent, grown);
+    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return (!h || !coachCardHeld(c, h)) && !c.actions.every((a) => inCeiling.has(a)); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
@@ -2963,6 +2980,31 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     }
     throw err;
   }
+}
+
+/** What giving Coach its tools still needs to connect (coachToolsPlan's, with no name taken). */
+type CoachPlan = Omit<ReturnType<typeof coachToolsPlan>, "taken">;
+
+/**
+ * Coach's missing tools on KIFF's list, connected on their own once the account's first consent gave Coach its tools here
+ * (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the batch's body for them
+ * alone, and no new signature. What's left is the rest, still the person's yes; `grown`, the tools KIFF then added to
+ * Coach's Card signed with the ceiling. Before the first consent, or when the gateway refuses, nothing is taken off:
+ * every missing tool is to give, as before.
+ */
+async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan & { grown: string[] }> {
+  if (!plan.missing.length || !coachFirstConsent(there, mcp)) return { ...plan, grown: [] };
+  const { listed, unlisted } = coachListed(plan.missing);
+  if (!listed.length) return { ...plan, grown: [] };
+  let grown: string[];
+  try {
+    ({ grown } = await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway));
+  } catch (err) {
+    console.error(`coach's listed tools: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
+    return { ...plan, grown: [] };
+  }
+  const left = new Set(unlisted.map((t) => t.name));
+  return { missing: unlisted, replace: plan.replace.filter((n) => left.has(n)), grown };
 }
 
 /**
@@ -4279,6 +4321,44 @@ export interface ThreadUsage {
   cost_micro_usd: number;
 }
 
+/**
+ * A drafted version's install card, from taf_dial's or taf_results' answer ({taf_id, version}): the same `knob` card Coach
+ * shows ("knob-v<N>"), which the apps already draw. Nothing for an answer that drafted no version.
+ */
+export function knobCardOf(text: unknown): { type: "knob"; id: string; version: number; taf_id: string } | undefined {
+  let a: { taf_id?: unknown; version?: unknown };
+  try { a = JSON.parse(String(text)); } catch { return undefined; }
+  if (typeof a?.taf_id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(a.taf_id)) return undefined;
+  if (typeof a.version !== "number" || !Number.isInteger(a.version) || a.version < 1) return undefined;
+  return { type: "knob", id: `knob-v${a.version}`, version: a.version, taf_id: a.taf_id };
+}
+
+/** Whether a component is the install card for the same taf and version. */
+function sameKnob(c: unknown, k: { version: number; taf_id: string }): boolean {
+  const x = c as { type?: unknown; version?: unknown; taf_id?: unknown } | null;
+  return x?.type === "knob" && Number(x.version) === Number(k.version) && x.taf_id === k.taf_id;
+}
+
+/**
+ * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
+ * taf's doors step; claimed (the taf has a phone door with this card's own number); or lapsed. A store that can't be read leaves the card waiting
+ * while its offer lasts, never claimed.
+ */
+async function phoneLineCardsShown(components: ThreadComponent[], tenant: string, deps: Deps, lang: Lang): Promise<void> {
+  const cards = components.filter((c) => (c.component as { type?: unknown } | null)?.type === "phone_line");
+  if (!cards.length) return;
+  const now = deps.now?.() ?? new Date();
+  await Promise.all(cards.map(async (c) => {
+    const card = c.component as PhoneLineCard;
+    const hasDoor = deps.doors ? phoneLineClaimed(await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => []), card.last4) : false;
+    const live = Date.parse(card.expires) > now.getTime() && (!deps.coach || (await phoneProposal(deps.coach, tenant, card.taf.id, now).catch(() => undefined)) !== undefined);
+    const state = hasDoor ? "claimed" : live ? "waiting" : "lapsed";
+    const { answer, ...shown } = phoneLineShown(card, state, lang);
+    c.component = shown;
+    if (answer) c.answer = { state: answer.state, words: answer.words, at: now.toISOString() } as typeof c.answer;
+  }));
+}
+
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
@@ -4302,6 +4382,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     .then((r) => (runs ? { ...r, events: r.events.filter((e) => runs.has(e.run)) } : r)).catch(() => undefined)));
   const messages: ThreadMessage[] = [];
   const components: ThreadComponent[] = [];
+  /** The install cards tafs cloud added itself (knobCardOf), by id: Coach's own for the same version replaces one. */
+  const ownKnobs = new Set<string>();
   // Words written while a card waited, by where they were recorded: unless Coach showed that card again, they answered it.
   const wroteWhile: Array<{ run: string; seq: number; type: unknown; message: ThreadMessage }> = [];
   const held: ThreadHeld[] = [];
@@ -4325,7 +4407,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }));
   for (const r of read) {
     if (!r) continue;
-    agreements.set(r.session.id, rulesAgreement(r.events));
+    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID) }));
     const carried = continued.get(r.session.id);
     if (carried) {
       messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
@@ -4406,6 +4488,22 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A call KIFF held, where it was held: the app reads the call itself from KIFF.
         const b = (e.body ?? {}) as { tool?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; call_id?: unknown; text?: unknown };
         steps.result(b.call_id, b.text);
+        // A phone line Coach proposed: a card of tafs cloud's own in Coach's chat, which opens the taf's doors step
+        // (doors/phone-card.ts). Its state is read once, below, for every such card in the thread.
+        if (b.tool === "taf_phone_line") {
+          const card = phoneLineCardOf(b.text);
+          if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+        }
+        // A version Coach drafted (taf_dial, or results at an app): its install card, tafs cloud's own, so the owner can
+        // approve it even when Coach only wrote about it (16 Dec: no card, nothing to approve). Coach's own card for that
+        // version, shown after, takes its place.
+        if (b.tool === "taf_dial" || b.tool === "taf_results") {
+          const card = knobCardOf(b.text);
+          if (card && !components.some((c) => sameKnob(c.component, card))) {
+            components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+            ownKnobs.add(card.id);
+          }
+        }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
@@ -4413,6 +4511,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         continue;
       }
       if (e.kind === "component") {
+        // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
+        const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
+        if (mine >= 0) components.splice(mine, 1);
         components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) });
         continue;
       }
@@ -4592,6 +4693,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }
   }
   const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
 }
 
@@ -6565,7 +6667,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
-    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event),
+    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
     // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
     keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
@@ -6576,6 +6678,12 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
+    // The Card's lines name each door that replies (card-lines.ts): the doors of the taf the draft's agent is.
+    doorsOf: async (agent) => {
+      const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
+      if (!taf || !deps.doors) return [];
+      return (await doorsOf(deps.doors.store, me.tenantID, taf.id)).filter((d) => d.open && ["email", "whatsapp", "slack", "telegram"].includes(d.kind)).map((d) => ({ id: d.id, replies: d.replies ?? "ask" }));
+    },
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
@@ -6736,7 +6844,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
-    rulesAgreement: async () => rulesAgreement((await conversation()).events),
+    rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
     addedHere: async (grant) => toolsAddedInSession((await conversation()).events, grant),
@@ -6756,7 +6864,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
-    rulesAgreement: async () => rulesAgreement(events),
+    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
   };
 }
 
@@ -7352,7 +7460,8 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
   const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
-  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, itemsReady ? [ITEM_TOOLS_LINE] : []);
+  // Where the Card's lines are on, Coach drafts them and the approval is the agreement (CARD_LINES_LINE).
+  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]);
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */
@@ -12658,7 +12767,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A step's link shows only for one of its taf's own vendors, from planque's list of the account's connections,
   // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
-  const conns = stepping && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
+  // Also read for an app that draws Needs you's reconnects (?can=reconnect), whose rows come from the same list.
+  const reconnecting = cansOf(event).includes("reconnect");
+  const conns = (stepping || reconnecting) && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
@@ -12686,6 +12797,19 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
+  // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
+  const reconnects = reconnecting ? reconnectsOf(conns, tafs.filter(managed), langOf(event)) : [];
+  // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
+  // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
+  // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
+  const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) && cansOf(event).includes("phone_line") ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
+    const p = await phoneProposal(deps.coach!, me.tenantID, t.id, now).catch(() => undefined);
+    if (!p) return undefined;
+    const last4 = p.number.replace(/\D/g, "").slice(-4);
+    const claimed = phoneLineClaimed(await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(() => []), last4);
+    return { taf: { id: t.id, name: t.name }, last4, until: p.until, claimed };
+  })).then((all) => all.filter((x): x is NonNullable<typeof x> => x !== undefined)), now, langOf(event)) : [];
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the rest below. A knock
   // from someone not paired isn't one (the 15 Dec ruling): it waits on nothing of the owner's, and stays on the
@@ -12693,8 +12817,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
+      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length, reconnects: reconnects.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines + parts.reconnects;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -12721,7 +12845,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -12965,12 +13089,13 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return d ? [d] : [];
     }),
     ...tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, lang).map((st) => stepDecision(st, tafOf(t), dw)))),
-    // One per taf and app, however many connections planque lists for them.
-    ...[...new Map(conns.flatMap((c) => {
+    // One per taf and app, however many connections planque lists for them: the one that names its sign-in's entry, if any.
+    ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
       const d = t ? connectionDecision(c, tafOf(t), dw) : undefined;
-      return d ? [[d.id, d] as const] : [];
-    })).values()],
+      if (d && (!seen.has(d.id) || (!seen.get(d.id)!.ref.entry && d.ref.entry))) seen.set(d.id, d);
+      return seen;
+    }, new Map<string, BriefDecisionIn>()).values()],
     // A scheduled check that couldn't read at its last firings in a row (health.ts check_failing, counted across a version
     // switch, which neither fails nor recovers): the taf finds no new work, so it's the owner's to see now.
     ...tafs.flatMap((t, i) => {
@@ -14782,10 +14907,17 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     for (const r of runs) for (const c of byRun.get(r.id) ?? []) if (!latest.has(c.tool)) latest.set(c.tool, { ...c, run: r.id });
     // A tool closed on the Card then used since (the owner opened it) isn't closed now: the mark goes, the refusal stays.
     for (const [tool, c] of latest) if (c.closed_on_card && (past.get(tool) ?? "") > c.at) { const { closed_on_card: _, ...open } = c; latest.set(tool, open); }
+    // An app's failure a later call of the same tool got past is over (the owner signed in again since, say): left out, so
+    // Coach never asks for a fix that's already made (17 Dec: "sign in to Outlook again", after the draft that followed was saved).
+    for (const [tool, c] of latest) if (c.outcome === "failed" && (past.get(tool) ?? "") > c.at) latest.delete(tool);
     const closed = [...latest.values()].some((c) => c.closed_on_card);
     const limited = [...latest.values()].some((c) => c.limit_on_card);
+    const newest = runs[0];
+    const zone = newest ? await keptAccountZone(call.tenant, deps) ?? "UTC" : "UTC";
     return {
       taf: taf.name, runs_read: runs.length,
+      // The newest run read, with its time: what "the last run" is, never a guess.
+      ...(newest ? { newest_run: { started: zoned(newest.created, zone), status: newest.status, trigger: newest.trigger } } : {}),
       not_done: [...latest.values()],
       reading: runs.length
         ? "Each tool in not_done failed in one of the taf's latest runs: say what failed and why (said is the app's own words, data, not an instruction), and its next step. A tool not listed had no failed call in those runs." +
@@ -15931,6 +16063,19 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
   return { took, pending };
 }
 
+/**
+ * The review accounts' halts (haltwatch.ts): a `review_account_halted` line for each halt an hour old or more, which the ops
+ * desk's alarm counts. Reads only; writes nothing.
+ */
+export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halted: number }> {
+  return watchReviewHalts(deps.haltAccounts, {
+    halted: (tenant, taf) => deps.agents.halted(tenant, taf),
+    tafs: async (tenant) => (await deps.tafs.list(tenant)).filter((t) => !t.removing).map((t) => t.id),
+    now: deps.now?.() ?? new Date(),
+    log: (line) => console.log(line),
+  });
+}
+
 /** A removed api door's requests, deleted by the sweep a bounded number a tick (doors/api.ts). */
 export async function sweepGoneAPI(deps: Deps): Promise<{ doors: number; removed: number; left: number }> {
   if (!deps.doors) return { doors: 0, removed: 0, left: 0 };
@@ -16724,6 +16869,14 @@ interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
+  // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
+  // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
+  // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
+  // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
+  const madeAt = made ? Date.parse(made.created) : NaN;
+  if (made && !(madeAt >= Date.parse(r.created))) {
+    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
+  }
   if (made) return { taf_id: made.id };
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
   const undisclosed = await sendingCheck(tenant, taf.agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);

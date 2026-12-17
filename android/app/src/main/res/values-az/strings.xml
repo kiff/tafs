@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Card-ına bu çağırışın tələb etdiyi yer verildi, bu cəm sıfırlanana qədər</string>
     <string name="card_card_not_issued">"Card verilmədi. "</string>
     <string name="card_card_revoked">Card ləğv edildi</string>
+    <string name="card_category_change">Nəyisə dəyişmək</string>
+    <string name="card_category_closed">Dəyişmək, göndərmək və ya məlumatın çölə çıxması</string>
+    <string name="card_category_data_out">Məlumatın çölə çıxması</string>
+    <string name="card_category_identity">Giriş və ya şəxsiyyət</string>
+    <string name="card_category_money">Pul</string>
+    <string name="card_category_read">Oxuma və ya keçid, nəticə səhifələri daxil</string>
+    <string name="card_category_search">Saytın axtarış qutusunda axtarış və ya filtr</string>
+    <string name="card_category_send">Göndərmə və ya dərc</string>
+    <string name="card_category_unclear">Aydın deyil</string>
     <string name="card_check_always_asks">%1$s: həmişə sizdən soruşur</string>
     <string name="card_check_never_allowed">%1$s: heç vaxt icazə verilmir</string>
     <string name="card_check_not_on_card">Bu taf-ın Card-ında yoxdur</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Cavabınız göndərilmədi. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-in bu Card layihəsi oxuna bilmədi. %1$s</string>
     <string name="coach_card_of">Card: %1$s</string>
+    <string name="coach_card_other_device">Bunun üçün tafs-ın daha yeni versiyası lazımdır. Onu başqa cihazda açın və ya tətbiqi yeniləyin.</string>
     <string name="coach_chats_archive">Arxivləşdirin</string>
     <string name="coach_chats_archive_body">O, bütün cihazlarınızda bu siyahıdan çıxır. Onu Arxivdə tapacaqsınız, orada açıb ya da geri qoya bilərsiniz.</string>
     <string name="coach_chats_archive_title">Bu söhbət arxivləşdirilsin?</string>

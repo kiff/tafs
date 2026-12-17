@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">A Cardja megkapta a hívásnak szükséges keretet, amíg az összesítő le nem nullázódik</string>
     <string name="card_card_not_issued">"A Card nem lett kiadva. "</string>
     <string name="card_card_revoked">Card visszavonva</string>
+    <string name="card_category_change">Valami módosítása</string>
+    <string name="card_category_closed">Módosítás, küldés vagy kimenő adatok</string>
+    <string name="card_category_data_out">Kimenő adatok</string>
+    <string name="card_category_identity">Bejelentkezés vagy személyazonosság</string>
+    <string name="card_category_money">Pénz</string>
+    <string name="card_category_read">Olvasás vagy navigálás, a találati oldalakat is beleértve</string>
+    <string name="card_category_search">Keresés a webhely keresőmezőjében vagy szűrés</string>
+    <string name="card_category_send">Küldés vagy közzététel</string>
+    <string name="card_category_unclear">Nem egyértelmű</string>
     <string name="card_check_always_asks">%1$s: mindig téged kérdez</string>
     <string name="card_check_never_allowed">%1$s: soha nem engedélyezett</string>
     <string name="card_check_not_on_card">Nincs rajta ennek a tafnak a Cardján</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">A válaszod nem ment el. %1$s</string>
     <string name="coach_card_draft_not_read">A KIFF vázlatát ehhez a Cardhoz nem sikerült beolvasni. %1$s</string>
     <string name="coach_card_of">%1$s Cardja</string>
+    <string name="coach_card_other_device">Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást.</string>
     <string name="coach_chats_archive">Archiválás</string>
     <string name="coach_chats_archive_body">Eltűnik erről a listáról az összes eszközödön. Az Archivált részben találod, ahol megnyithatod vagy visszateheted.</string>
     <string name="coach_chats_archive_title">Archiválod ezt a beszélgetést?</string>

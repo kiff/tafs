@@ -521,6 +521,15 @@
     <string name="card_card_got_room_call_needed">Jo Card gavo šiai užklausai reikiamą rezervą, kol ta bendra suma bus atnaujinta</string>
     <string name="card_card_not_issued">"Card neišduota. "</string>
     <string name="card_card_revoked">Card atšaukta</string>
+    <string name="card_category_change">Ko nors keitimas</string>
+    <string name="card_category_closed">Keitimas, siuntimas ar duomenų išėjimas į išorę</string>
+    <string name="card_category_data_out">Duomenys išeina į išorę</string>
+    <string name="card_category_identity">Prisijungimas ar tapatybė</string>
+    <string name="card_category_money">Pinigai</string>
+    <string name="card_category_read">Skaitymas ar naršymas, įskaitant rezultatų puslapius</string>
+    <string name="card_category_search">Paieška svetainės laukelyje ar filtravimas</string>
+    <string name="card_category_send">Siuntimas ar skelbimas</string>
+    <string name="card_category_unclear">Neaišku</string>
     <string name="card_check_always_asks">%1$s: visada klausia jūsų</string>
     <string name="card_check_never_allowed">%1$s: niekada neleidžiama</string>
     <string name="card_check_not_on_card">Neįtraukta į šio taf Card</string>
@@ -990,6 +999,7 @@
     <string name="coach_card_answer_not_sent">Jūsų atsakymas neišsiųstas. %1$s</string>
     <string name="coach_card_draft_not_read">Nepavyko nuskaityti KIFF šios Card juodraščio. %1$s</string>
     <string name="coach_card_of">%1$s Card</string>
+    <string name="coach_card_other_device">Tam reikia naujesnės tafs versijos. Atidarykite tai kitame įrenginyje arba atnaujinkite programėlę.</string>
     <string name="coach_chats_archive">Archyvuoti</string>
     <string name="coach_chats_archive_body">Jis dings iš šio sąrašo visuose jūsų įrenginiuose. Rasite jį skiltyje „Archyvuota“, kur galėsite jį atidaryti arba grąžinti.</string>
     <string name="coach_chats_archive_title">Archyvuoti šį pokalbį?</string>

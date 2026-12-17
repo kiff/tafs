@@ -792,6 +792,8 @@ final class KIFFClient {
         var detailsField: LenientItem<[String]>? = nil
         /// KIFF couldn't read the held gateway call's arguments: nobody can see what it would send.
         var argumentsUnavailableField: LenientItem<Bool>? = nil
+        /// What a held money call moves, as KIFF read it (`moves`, cloud#736): read apart, never failing the hold.
+        var movesField: HeldMovesItem? = nil
         /// KIFF sent `arguments` that aren't an object, so the app has none to write out (`HeldArgumentsReader.apart`).
         var argumentsUnread = false
 
@@ -889,6 +891,7 @@ final class KIFFClient {
             case lastAt = "last_at"
             case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
             case argumentsUnavailableField = "arguments_unavailable"
+            case movesField = "moves"
         }
     }
 
@@ -1588,9 +1591,47 @@ final class KIFFClient {
         /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
+        /// What its owner reads, by category (KIFF's `lines`, design/card-lines.md, cloud#733): each line's group, category and
+        /// served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
+        var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
+            case mayDo = "lines"
+        }
+
+        /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
+        /// is kept, and the approval draws the Cards' lines instead, so no permission is ever left unread. The draft still
+        /// reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
+        struct MayDoLines: Decodable, Equatable {
+            enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
+            struct Line: Equatable { let group: Group; let category: String; let words: String }
+            var lines: [Line] = []
+
+            init(_ lines: [Line]) { self.lines = lines }
+            init(from decoder: Decoder) throws {
+                struct Raw: Decodable { let group: String?; let category: String?; let words: String? }
+                struct Lenient: Decodable {
+                    let raw: Raw?
+                    init(from decoder: Decoder) throws { raw = try? Raw(from: decoder) }
+                }
+                let all = (try? [Lenient](from: decoder)) ?? []
+                let read: [Line?] = all.map { item in
+                    guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
+                          let category = raw.category?.trimmingCharacters(in: .whitespaces), !category.isEmpty,
+                          let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !words.isEmpty else { return nil }
+                    return Line(group: group, category: category, words: words)
+                }
+                // One line that doesn't read and none are kept: never a list with a permission missing.
+                lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
+            }
+
+            /// The groups that have a line, in the approval's order, each with its lines as served.
+            var groups: [(Group, [Line])] { Group.allCases.compactMap { g in
+                let ls = lines.filter { $0.group == g }
+                return ls.isEmpty ? nil : (g, ls)
+            } }
+            var isEmpty: Bool { lines.isEmpty }
         }
         struct Retired: Decodable, Equatable {
             let id: String
@@ -2601,3 +2642,37 @@ extension KIFFClient.ActivityCall {
         payment = try c.decodeIfPresent(Bool.self, forKey: .payment)
     }
 }
+
+/// What a held money call moves, as KIFF served it (`moves`, cloud#736): `read` with KIFF's own `text` ("€20.00"), or not read,
+/// when KIFF couldn't read an amount in a currency. Read only in KIFF's shape, as Android's `HeldMoves`: anything else is none,
+/// and the card is as before. The text is drawn without direction characters, as every line the person signs from.
+struct HeldMoves: Codable, Hashable {
+    let read: Bool
+    let text: String?
+
+    /// A `moves` KIFF sent: its reading, or "couldn't read" for any other shape; nil only when none was sent (or null).
+    static func present(_ value: JSONValue?) -> HeldMoves? {
+        guard let value, value != .null else { return nil }
+        return read(value) ?? HeldMoves(read: false, text: nil)
+    }
+
+    /// KIFF's `moves` object, or nil for any other shape.
+    static func read(_ value: JSONValue?) -> HeldMoves? {
+        guard case .object(let o)? = value, case .bool(let read)? = o["read"] else { return nil }
+        if !read { return HeldMoves(read: false, text: nil) }
+        guard case .number(let minor)? = o["minor"], minor >= 0, minor == minor.rounded(),
+              case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
+              case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
+              case .string(let raw)? = o["text"] else { return nil }
+        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : HeldMoves(read: true, text: text)
+    }
+}
+
+/// `moves` read apart, never failing the hold, and failing closed: a `moves` KIFF sent that doesn't read in its shape is
+/// "couldn't read", so no figure worked out here is ever drawn for a money call. JSON null is no `moves`.
+struct HeldMovesItem: Decodable, Equatable {
+    let value: HeldMoves?
+    init(from decoder: Decoder) throws { value = HeldMoves.present(try? JSONValue(from: decoder)) }
+}
+

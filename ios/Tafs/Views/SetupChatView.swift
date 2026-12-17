@@ -1486,6 +1486,8 @@ struct SetupComponentView: View {
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)
         case .steps: EmptyView()
+        // A kind this app can't draw: while it waits, it says where to answer it, never nothing (as Android's).
+        case .other: if model.setupThread.answer(to: c.id) == nil { OtherDeviceCard(component: c) }
         }
     }
 
@@ -2013,8 +2015,14 @@ struct SetupApproval: View {
                     // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
                     let picksKey = AppModel.kindPicksKey(draft)
                     let shown = model.kindPreviews[picksKey] ?? draft
-                    ForEach(Array(shown.lines.enumerated()), id: \.offset) { _, line in
-                        Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
+                    // KIFF's lines by category when what's signed carries them (design/card-lines-apple-mockup), else its Cards'
+                    // lines. Only `shown`'s: with picks, the preview is what's signed, never the un-picked draft's groups.
+                    if let mayDo = shown.mayDo, !mayDo.isEmpty {
+                        MayDoLinesView(lines: mayDo).opacity(next ? 0.6 : 1)
+                    } else {
+                        ForEach(Array(shown.lines.enumerated()), id: \.offset) { _, line in
+                            Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
+                        }
                     }
                     // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                     ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:],
@@ -2368,5 +2376,22 @@ struct KnobDraftCard: View {
             if sw.draft == nil { _ = await model.useVersion(v, of: tafID) } else { reading = v }
             await model.loadKnob(tafID)
         }
+    }
+}
+
+/// A card of a kind this app doesn't draw (a newer tafs cloud's): it says to open it on another device or update the app,
+/// and when its ask ends, in the account's clock, if tafs cloud says. Nothing to tap: it's answered where it can be drawn.
+struct OtherDeviceCard: View {
+    let component: SetupComponent
+
+    var body: some View {
+        Panel {
+            Text(Words.Coach.cardOtherDevice).scaledFont(15).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let expires = component.expires {
+                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

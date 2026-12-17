@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Неговата Card получи лимита, от който тази заявка имаше нужда, докато общият лимит не се нулира</string>
     <string name="card_card_not_issued">"Card не беше издадена. "</string>
     <string name="card_card_revoked">Card е оттеглена</string>
+    <string name="card_category_change">Промяна на нещо</string>
+    <string name="card_category_closed">Промяна, изпращане или излизане на данни</string>
+    <string name="card_category_data_out">Данни, които излизат</string>
+    <string name="card_category_identity">Вход или самоличност</string>
+    <string name="card_category_money">Пари</string>
+    <string name="card_category_read">Четене или навигация, включително страници с резултати</string>
+    <string name="card_category_search">Търсене в полето на сайта или филтриране</string>
+    <string name="card_category_send">Изпращане или публикуване</string>
+    <string name="card_category_unclear">Неясно</string>
     <string name="card_check_always_asks">%1$s: винаги ви пита</string>
     <string name="card_check_never_allowed">%1$s: никога не е разрешено</string>
     <string name="card_check_not_on_card">Не е в Card на този taf</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Отговорът ви не беше изпратен. %1$s</string>
     <string name="coach_card_draft_not_read">Черновата на KIFF за тази Card не можа да бъде прочетена. %1$s</string>
     <string name="coach_card_of">Card на %1$s</string>
+    <string name="coach_card_other_device">Това изисква по-нова версия на tafs. Отворете го на друго устройство или актуализирайте приложението.</string>
     <string name="coach_chats_archive">Архивиране</string>
     <string name="coach_chats_archive_body">Изчезва от този списък на всичките ви устройства. Ще го намерите в „Архивирани“, където можете да го отворите или върнете.</string>
     <string name="coach_chats_archive_title">Архивиране на този разговор?</string>

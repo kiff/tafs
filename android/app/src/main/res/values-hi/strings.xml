@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">उसके Card को इस कॉल के लिए ज़रूरी जगह मिल गई, उस कुल के रीसेट होने तक</string>
     <string name="card_card_not_issued">"Card जारी नहीं हुआ। "</string>
     <string name="card_card_revoked">Card रद्द हुआ</string>
+    <string name="card_category_change">कुछ बदलना</string>
+    <string name="card_category_closed">बदलना, भेजना या डेटा का बाहर जाना</string>
+    <string name="card_category_data_out">डेटा का बाहर जाना</string>
+    <string name="card_category_identity">साइन इन या पहचान</string>
+    <string name="card_category_money">पैसा</string>
+    <string name="card_category_read">पढ़ना या नेविगेट करना, नतीजों के पेज भी</string>
+    <string name="card_category_search">साइट के बॉक्स में खोजना, या फ़िल्टर करना</string>
+    <string name="card_category_send">भेजना या प्रकाशित करना</string>
+    <string name="card_category_unclear">अस्पष्ट</string>
     <string name="card_check_always_asks">%1$s: हमेशा आपसे पूछता है</string>
     <string name="card_check_never_allowed">%1$s: कभी अनुमति नहीं</string>
     <string name="card_check_not_on_card">इस taf के Card में नहीं</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">आपका उत्तर नहीं भेजा गया। %1$s</string>
     <string name="coach_card_draft_not_read">इस Card का KIFF का मसौदा पढ़ा नहीं जा सका। %1$s</string>
     <string name="coach_card_of">%1$s का Card</string>
+    <string name="coach_card_other_device">इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।</string>
     <string name="coach_chats_archive">संग्रहित करें</string>
     <string name="coach_chats_archive_body">यह आपके सभी डिवाइस पर इस सूची से चला जाता है। आप इसे संग्रहित में पाएँगे, जहाँ इसे खोल या वापस रख सकते हैं।</string>
     <string name="coach_chats_archive_title">इस बातचीत को संग्रहित करें?</string>

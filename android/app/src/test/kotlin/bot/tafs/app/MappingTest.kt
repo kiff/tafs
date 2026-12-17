@@ -306,6 +306,12 @@ class MappingTest {
       {"id":"taf_8","name":"Running","kiff_agent":"running-1","color":1,"state":"working","card":{"ids":["c8"],"active":true}},
       {"id":"taf_11","name":"Desk","kiff_agent":"desk-1","color":1,"state":"working","card":{"ids":["c9"],"active":true},
        "work":{"status":"waiting_on_app","line":"The desk answers when the customer replies.","needs_you":0}},
+      {"id":"taf_14","name":"OnNotRunning","kiff_agent":"on-1","color":1,"state":"working","next_run":"2026-10-29T18:00:00.000Z","next_run_words":"Next run Thu 19:00","card":{"ids":["c11"],"active":true},
+       "work":{"status":"idle","line":"Next run Thu 19:00","needs_you":0}},
+      {"id":"taf_16","name":"OnNoLine","kiff_agent":"noline-1","color":1,"state":"working","card":{"ids":["c13"],"active":true},
+       "work":{"status":"idle","line":" ","needs_you":0}},
+      {"id":"taf_15","name":"RunOpen","kiff_agent":"open-1","color":1,"state":"working","next_run_words":"Next run Thu 19:00","card":{"ids":["c12"],"active":true},
+       "work":{"status":"working","line":"Working on 2 invoices","needs_you":0}},
       {"id":"taf_12","name":"Later","kiff_agent":"later-1","color":1,"state":"something_new","card":{"ids":["c10"],"active":true},
        "work":{"status":"idle","line":"Last done at 09:40","needs_you":0}}],
      "others":[{"name":"Billing bot","kiff_agent":"billing-x","color":1,"state":"idle","waiting":0,"card":{"ids":["c9","c10"],"active":true}}],
@@ -408,6 +414,12 @@ class MappingTest {
     assertEquals(TafState.idle to "Acting under KIFF", named("Idle").let { it.state to it.now })
     assertEquals(TafState.revoked to "Card not active", named("Stopped").let { it.state to it.now })
     assertEquals(TafState.working to "Running", named("Running").let { it.state to it.now })
+    // On, with no run open: tafs cloud's work says idle, so it's not drawn as Working; its line, as served, says what's next.
+    assertEquals(TafState.idle to "Next run Thu 19:00", named("OnNotRunning").let { it.state to it.now })
+    // A run open: Working, as before.
+    assertEquals(TafState.working, named("RunOpen").state)
+    // On with no run open and no line served: the app's own Ready, never Working.
+    assertEquals(TafState.idle to "Ready", named("OnNoLine").let { it.state to it.now })
     // A run waiting for an app's event is the app's, in tafs cloud's words; never "Waiting for you", nor its next run.
     assertEquals(TafState.idle to "The desk answers when the customer replies.", named("Desk").let { it.state to it.now })
     // A state this app doesn't know reads as tafs cloud's line for its work, never as a Card stopped.
@@ -471,7 +483,7 @@ class MappingTest {
 
   @Test fun theHomeListHoldsRemovalsAndIgnoresWhatItDoesNotUse() {
     val h = home(homeJson)
-    assertEquals(11, h.tafs.size)
+    assertEquals(14, h.tafs.size)
     assertEquals(listOf("taf_9"), h.removing.map { it.id })
   }
 

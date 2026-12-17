@@ -466,6 +466,9 @@ data class Taf(
   val heldReplies: Int = 0,
   /** The newest held reply's line, in tafs cloud's words ("Refunds wrote a reply to Ben. It waits for you to send it."). */
   val heldReplyLine: String? = null,
+  /** That reply's run, and tafs cloud's words for setting it aside: both, or Needs you's row has no Set aside. */
+  val heldReplyRun: String? = null,
+  val heldReplySetAside: String? = null,
 ) {
   val initial: String get() = name.take(1).uppercase()
 
@@ -524,6 +527,42 @@ object SecondStep {
     Words.NeedsYou.secondStep(reason.trim().trimEnd('.'))
 }
 
+/**
+ * What a held money call moves, as KIFF served it (`moves`): [read] with KIFF's own [text] ("€20.00"), or not read, when KIFF
+ * couldn't read an amount in a currency. With no `moves` (absent or null) the card is as before; a `moves` sent in any shape
+ * but KIFF's ([read]) reads as unread, never as the figure worked out from the parameters.
+ */
+@Serializable
+data class HeldMoves(val read: Boolean, val text: String? = null) {
+  companion object {
+    /**
+     * KIFF's `moves`: none only when it's absent (or JSON null), for a KIFF before it, so the card is as before. Once it's there,
+     * KIFF's own amount in its exact shape, and anything else is read as KIFF couldn't read it: the figure worked out from the
+     * call's parameters never comes back by way of a shape this app can't read.
+     */
+    fun read(v: kotlinx.serialization.json.JsonElement?): HeldMoves? {
+      if (v == null || v is kotlinx.serialization.json.JsonNull) return null
+      return exact(v) ?: HeldMoves(false)
+    }
+
+    private fun exact(v: kotlinx.serialization.json.JsonElement): HeldMoves? {
+      val o = v as? kotlinx.serialization.json.JsonObject ?: return null
+      val read = (o["read"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content
+      if (read == "false") return HeldMoves(false)
+      if (read != "true") return null
+      fun num(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
+      val minor = num("minor") ?: return null
+      val scale = num("scale")?.takeIf { it >= 0 } ?: return null
+      val currency = (o["currency"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      // Without direction characters, as every line the person signs from: KIFF's amount can't be reordered on the card.
+      val text = (o["text"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.let(bot.tafs.app.kiff.KiffMapping::visible)
+      if (currency == null || !Regex("^[A-Z]{3}$").matches(currency) || text.isNullOrBlank()) return null
+      if (minor < 0) return null
+      return HeldMoves(true, text)
+    }
+  }
+}
+
 /** An action outside the Card, waiting for the owner. */
 @Serializable
 data class HeldCall(
@@ -541,6 +580,8 @@ data class HeldCall(
   @Serializable(with = InstantAsString::class) val expiresAt: Instant,
   /** KIFF's id for this held call, when it came from KIFF. */
   val kiffId: String? = null,
+  /** What a held money call moves, as KIFF read it; none for a call that isn't money, or from an older KIFF. */
+  val moves: HeldMoves? = null,
   /** The proposal KIFF held, which its record files the call under. */
   val proposalId: String? = null,
   /** KIFF's accounting version for the hold, signed with the answer. */

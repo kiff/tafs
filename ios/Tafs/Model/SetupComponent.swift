@@ -5,7 +5,28 @@ import Foundation
 /// nothing: an approval names planque's grant and KIFF's draft, which the app reads from
 /// those services and the phone signs there.
 struct SetupComponent: Decodable, Equatable {
-    enum Kind: String, Decodable { case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door, appEvent = "app_event" }
+    enum Kind: String, Decodable {
+        case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door, appEvent = "app_event"
+        /// A kind this app doesn't draw (a newer tafs cloud's): kept, so the chat says to open it elsewhere, never left
+        /// out in silence (as Android's `UnknownCard`). Its raw value is never one tafs cloud serves.
+        case other = "_other"
+        init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = raw == Kind.other.rawValue ? .other : (Kind(rawValue: raw) ?? .other)
+        }
+    }
+
+    /// When the card's ask ends (`expires`), for a card this app can't draw: its answer-by time. Read apart, so a time
+    /// that doesn't read is none, never a card left out.
+    struct ServedTime: Decodable, Equatable {
+        let date: Date?
+        init(from decoder: Decoder) throws {
+            let raw = try? decoder.singleValueContainer().decode(String.self)
+            let full = ISO8601DateFormatter()
+            full.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            date = raw.flatMap { full.date(from: $0) ?? ISO8601DateFormatter().date(from: $0) }
+        }
+    }
 
     struct Step: Decodable, Equatable, Hashable {
         /// pending, active, done, failed or skipped.
@@ -152,6 +173,9 @@ struct SetupComponent: Decodable, Equatable {
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
     /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
     var rules: RuleCount? = nil
+    /// When the card's ask ends, as tafs cloud serves it; read for a card this app can't draw (`Kind.other`).
+    var expiresField: ServedTime? = nil
+    var expires: Date? { expiresField?.date }
 
     /// A rules list read only for its length: a value that isn't a list counts as no list, so the notice still draws.
     struct RuleCount: Decodable, Hashable {
@@ -182,7 +206,7 @@ struct SetupComponent: Decodable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
-        case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version"
+        case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
     }
 
     /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's

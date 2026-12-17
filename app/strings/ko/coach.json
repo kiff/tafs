@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "답변을 보내지 못했습니다. {why}",
   "coach.card_draft_not_read": "이 Card의 KIFF 초안을 읽지 못했습니다. {why}",
   "coach.card_of": "{owner}의 Card",
+  "coach.card_other_device": "새 버전의 tafs가 필요합니다. 다른 기기에서 열거나 앱을 업데이트하세요.",
   "coach.chats.archive": "보관",
   "coach.chats.archive_body": "모든 기기에서 이 목록에서 사라집니다. 보관됨에서 찾아 열거나 되돌릴 수 있습니다.",
   "coach.chats.archive_title": "이 대화를 보관할까요?",

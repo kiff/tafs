@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">Card របស់វាបានទទួលកន្លែងដែលការហៅនេះត្រូវការ រហូតដល់សរុបនោះកំណត់ឡើងវិញ</string>
     <string name="card_card_not_issued">"Card មិនត្រូវបានចេញទេ។ "</string>
     <string name="card_card_revoked">Card ត្រូវបានដកហូត</string>
+    <string name="card_category_change">ផ្លាស់ប្ដូរអ្វីមួយ</string>
+    <string name="card_category_closed">ផ្លាស់ប្ដូរ ផ្ញើ ឬទិន្នន័យចេញទៅក្រៅ</string>
+    <string name="card_category_data_out">ទិន្នន័យចេញទៅក្រៅ</string>
+    <string name="card_category_identity">ចូល ឬអត្តសញ្ញាណ</string>
+    <string name="card_category_money">លុយ</string>
+    <string name="card_category_read">អាន ឬរុករក រួមទាំងទំព័រលទ្ធផល</string>
+    <string name="card_category_search">ស្វែងរកក្នុងប្រអប់របស់គេហទំព័រ ឬតម្រង</string>
+    <string name="card_category_send">ផ្ញើ ឬផ្សព្វផ្សាយ</string>
+    <string name="card_category_unclear">មិនច្បាស់</string>
     <string name="card_check_always_asks">%1$s៖ សួរអ្នកជានិច្ច</string>
     <string name="card_check_never_allowed">%1$s៖ មិនដែលអនុញ្ញាត</string>
     <string name="card_check_not_on_card">មិនមានក្នុង Card របស់ taf នេះ</string>
@@ -888,6 +897,7 @@
     <string name="coach_card_answer_not_sent">ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ។ %1$s</string>
     <string name="coach_card_draft_not_read">មិនអាចអានសេចក្តីព្រាងរបស់ KIFF នៃ Card នេះបានទេ។ %1$s</string>
     <string name="coach_card_of">Card របស់ %1$s</string>
+    <string name="coach_card_other_device">នេះត្រូវការ tafs កំណែថ្មីជាងនេះ។ បើកវានៅលើឧបករណ៍ផ្សេង ឬអាប់ដេតកម្មវិធី។</string>
     <string name="coach_chats_archive">រក្សាទុកក្នុងបណ្ណសារ</string>
     <string name="coach_chats_archive_body">វាចាកចេញពីបញ្ជីនេះលើឧបករណ៍ទាំងអស់របស់អ្នក។ អ្នកនឹងរកវាឃើញក្រោម «បណ្ណសារ» ដែលអ្នកអាចបើក ឬដាក់ត្រឡប់វិញ។</string>
     <string name="coach_chats_archive_title">រក្សាទុកការសន្ទនានេះក្នុងបណ្ណសារឬ?</string>

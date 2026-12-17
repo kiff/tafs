@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">მისმა Card-მა მიიღო ადგილი, რომელიც ამ ზარს სჭირდებოდა, ამ ჯამის განულებამდე</string>
     <string name="card_card_not_issued">"Card არ გაიცა. "</string>
     <string name="card_card_revoked">Card გაუქმებულია</string>
+    <string name="card_category_change">რაიმეს შეცვლა</string>
+    <string name="card_category_closed">შეცვლა, გაგზავნა ან მონაცემების გასვლა</string>
+    <string name="card_category_data_out">მონაცემების გასვლა</string>
+    <string name="card_category_identity">შესვლა ან ვინაობა</string>
+    <string name="card_category_money">ფული</string>
+    <string name="card_category_read">კითხვა ან ნავიგაცია, შედეგების გვერდების ჩათვლით</string>
+    <string name="card_category_search">ძიება საიტის ველში ან ფილტრაცია</string>
+    <string name="card_category_send">გაგზავნა ან გამოქვეყნება</string>
+    <string name="card_category_unclear">გაურკვეველი</string>
     <string name="card_check_always_asks">%1$s: ყოველთვის გეკითხებათ</string>
     <string name="card_check_never_allowed">%1$s: არასოდეს ნებადართულია</string>
     <string name="card_check_not_on_card">ამ taf-ის Card-ზე არ არის</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">თქვენი პასუხი არ გაიგზავნა. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-ის ამ Card-ის დრაფტი ვერ წაიკითხა. %1$s</string>
     <string name="coach_card_of">Card: %1$s</string>
+    <string name="coach_card_other_device">ამისთვის საჭიროა tafs-ის უფრო ახალი ვერსია. გახსენით სხვა მოწყობილობაზე ან განაახლეთ აპი.</string>
     <string name="coach_chats_archive">დაარქივება</string>
     <string name="coach_chats_archive_body">ის ამ სიიდან გაქრება თქვენს ყველა მოწყობილობაზე. იპოვით „დაარქივებულებში“, სადაც შეგიძლიათ გახსნათ ან დააბრუნოთ.</string>
     <string name="coach_chats_archive_title">დაარქივდეს ეს საუბარი?</string>

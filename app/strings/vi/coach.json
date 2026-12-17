@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Câu trả lời của bạn chưa được gửi. {why}",
   "coach.card_draft_not_read": "Không thể đọc bản nháp Card này của KIFF. {why}",
   "coach.card_of": "Card của {owner}",
+  "coach.card_other_device": "Mục này cần phiên bản tafs mới hơn. Hãy mở trên một thiết bị khác, hoặc cập nhật ứng dụng.",
   "coach.chats.archive": "Lưu trữ",
   "coach.chats.archive_body": "Nó rời khỏi danh sách này trên mọi thiết bị của bạn. Bạn sẽ thấy nó trong mục Đã lưu trữ, nơi bạn có thể mở hoặc đặt lại.",
   "coach.chats.archive_title": "Lưu trữ cuộc trò chuyện này?",

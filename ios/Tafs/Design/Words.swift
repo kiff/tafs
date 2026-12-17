@@ -963,6 +963,26 @@ enum Words {
         static var cardNotIssued: String { Words.line("card.card_not_issued") }
         /// Card revoked
         static var cardRevoked: String { Words.line("card.card_revoked") }
+        enum Category {
+            /// Change something
+            static var change: String { Words.line("card.category.change") }
+            /// Change, send or data leaving
+            static var closed: String { Words.line("card.category.closed") }
+            /// Data leaving
+            static var dataOut: String { Words.line("card.category.data_out") }
+            /// Sign in or identity
+            static var identity: String { Words.line("card.category.identity") }
+            /// Money
+            static var money: String { Words.line("card.category.money") }
+            /// Read or navigate, results pages included
+            static var read: String { Words.line("card.category.read") }
+            /// Search in a site's box, or filter
+            static var search: String { Words.line("card.category.search") }
+            /// Send or publish
+            static var send: String { Words.line("card.category.send") }
+            /// Unclear
+            static var unclear: String { Words.line("card.category.unclear") }
+        }
         enum Check {
             /// {rule}: always asks you
             static func alwaysAsks(rule: String) -> String { Words.line("card.check.always_asks", rule) }
@@ -1763,6 +1783,8 @@ enum Words {
         static func cardDraftNotRead(why: String) -> String { Words.line("coach.card_draft_not_read", why) }
         /// {owner|possessive} Card
         static func cardOf(owner: String) -> String { Words.line("coach.card_of", owner, Words.possessive(owner)) }
+        /// This needs a newer tafs. Open it on another device, or update the app.
+        static var cardOtherDevice: String { Words.line("coach.card_other_device") }
         enum Chats {
             /// Archive
             static var archive: String { Words.line("coach.chats.archive") }

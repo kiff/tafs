@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Ձեր պատասխանը չուղարկվեց։ {why}",
   "coach.card_draft_not_read": "KIFF-ի այս Card-ի սևագիրը չկարողացավ կարդացվել։ {why}",
   "coach.card_of": "Card՝ {owner}",
+  "coach.card_other_device": "Սրա համար պետք է tafs-ի ավելի նոր տարբերակ։ Բացեք այն մեկ այլ սարքում կամ թարմացրեք հավելվածը։",
   "coach.chats.archive": "Արխիվացնել",
   "coach.chats.archive_body": "Այն դուրս է գալիս այս ցանկից ձեր բոլոր սարքերում։ Կգտնեք «Արխիվացված»-ում, որտեղ կարող եք բացել կամ վերադարձնել։",
   "coach.chats.archive_title": "Արխիվացնե՞լ այս զրույցը։",

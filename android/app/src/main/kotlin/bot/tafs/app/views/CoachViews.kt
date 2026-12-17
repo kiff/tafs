@@ -493,6 +493,8 @@ class CoachActions(
   /** A new conversation about improving one taf, by its id: Coach starts from what it did and what its Card allows. */
   val improve: (String) -> Unit = {},
   /** Tries again to make the version an improvement names. */
+  /** Opens a screen by the route tafs cloud names (app/routes.json), such as a proposed phone line's doors step. */
+  val openRoute: (String) -> Unit = {},
   /** Opens a taf, by its KIFF agent; and a taf's versions. */
   val openTaf: (String) -> Unit = {},
   val openVersions: (String) -> Unit = {},
@@ -563,6 +565,22 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "door" -> if (bot.tafs.app.kiff.ApiDoorFeature.on) DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
+    "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
+    // A kind this app doesn't know: never nothing, since it may wait on the person. Once answered, it's left out.
+    else -> if (c.type !in bot.tafs.app.kiff.SetupComponent.KINDS && answered == null) UnknownCard(c)
+  }
+}
+
+const val UNKNOWN_CARD = "coach-unknown-card"
+const val UNKNOWN_CARD_BY = "coach-unknown-card-by"
+
+/** A card of a kind this app can't draw: that it's there, to open on another device or after an update, and when it stops waiting. */
+@Composable
+internal fun UnknownCard(c: SetupComponent) {
+  val by = c.expires?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(UNKNOWN_CARD)) {
+    Text(Words.Coach.cardOtherDevice, style = scaled(14, color = Theme.soft))
+    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.shortTime(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
   }
 }
 
@@ -598,7 +616,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+      if (open) DraftCardsView(draft) else if (signed) DraftLinesFolded(draft, scaled(13, color = Theme.soft))
     }
     return
   }
@@ -665,7 +683,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             val picked = picking.picked(kindKey)
             DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
-            ToolKindsSection(
+            // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+            if (reaskCard.asksToolKinds) ToolKindsSection(
               // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
               bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
               picks = picking.picks[kindKey].orEmpty(),
@@ -686,7 +705,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
-                  ToolKindsSection(
+                  // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+                  if (draft.asksToolKinds) ToolKindsSection(
                     // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
                     bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
                     picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
@@ -701,7 +721,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             }
             c.signs?.words?.isNotBlank() == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
-              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
+              draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
           }
         } else if (c.draft == null && c.signs?.card != true && done == null) {
@@ -774,6 +794,30 @@ private fun NoticeCard(c: SetupComponent) {
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_TEXT)) }
   }
 }
+
+/**
+ * A proposed phone line (`phone_line`), tafs cloud's own card: its title and line, and while it waits its button, which opens the
+ * taf's doors step by the route tafs cloud names, where the notice, Connect, its Card and "Get this number" are. Answered
+ * (claimed, or its offer lapsed), tafs cloud's words for what came of it, and no button. Every word is tafs cloud's.
+ */
+@Composable
+internal fun PhoneLineCardView(card: bot.tafs.app.kiff.PhoneLineCard, answered: String?, onOpen: (String) -> Unit) {
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(PHONE_LINE_CARD)) {
+    Text(card.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(card.line, style = scaled(14, color = Theme.soft))
+    val route = card.route
+    val open = card.open
+    if (answered != null) {
+      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim), modifier = Modifier.testTag(PHONE_LINE_ANSWERED))
+    } else if (route != null && open != null) {
+      PrimaryButton(open, { onOpen(route) }, Modifier.testTag(PHONE_LINE_OPEN))
+    }
+  }
+}
+
+internal const val PHONE_LINE_CARD = "coach-phone-line"
+internal const val PHONE_LINE_OPEN = "coach-phone-line-open"
+internal const val PHONE_LINE_ANSWERED = "coach-phone-line-answered"
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable

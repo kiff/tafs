@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Zijn Card kreeg de ruimte die deze aanroep nodig had, tot dat totaal wordt gereset</string>
     <string name="card_card_not_issued">"De Card is niet uitgegeven. "</string>
     <string name="card_card_revoked">Card ingetrokken</string>
+    <string name="card_category_change">Iets wijzigen</string>
+    <string name="card_category_closed">Wijzigen, verzenden of gegevens naar buiten</string>
+    <string name="card_category_data_out">Gegevens die naar buiten gaan</string>
+    <string name="card_category_identity">Inloggen of identiteit</string>
+    <string name="card_category_money">Geld</string>
+    <string name="card_category_read">Lezen of navigeren, ook resultatenpagina\'s</string>
+    <string name="card_category_search">Zoeken in het zoekvak van de site, of filteren</string>
+    <string name="card_category_send">Verzenden of publiceren</string>
+    <string name="card_category_unclear">Onduidelijk</string>
     <string name="card_check_always_asks">%1$s: vraagt het je altijd</string>
     <string name="card_check_never_allowed">%1$s: nooit toegestaan</string>
     <string name="card_check_not_on_card">Niet op de Card van dit taf</string>
@@ -922,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Je antwoord is niet verzonden. %1$s</string>
     <string name="coach_card_draft_not_read">Het concept van KIFF voor deze Card kon niet worden gelezen. %1$s</string>
     <string name="coach_card_of">Card van %1$s</string>
+    <string name="coach_card_other_device">Hiervoor is een nieuwere versie van tafs nodig. Open het op een ander apparaat of werk de app bij.</string>
     <string name="coach_chats_archive">Archiveren</string>
     <string name="coach_chats_archive_body">Het verdwijnt uit deze lijst op al je apparaten. Je vindt het onder Gearchiveerd, waar je het kunt openen of terugzetten.</string>
     <string name="coach_chats_archive_title">Dit gesprek archiveren?</string>

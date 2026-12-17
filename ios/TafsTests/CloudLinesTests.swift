@@ -32,7 +32,9 @@ final class CloudLinesTests: XCTestCase {
         let taf = KIFFMapping.taf(h, id: UUID(), owner: "You")
         XCTAssertTrue(taf.attention)
         XCTAssertEqual(taf.healthNow, "Its check couldn't read the work list at 08:00")
-        XCTAssertEqual(taf.state, .working, "its state is unchanged; only what's drawn for it")
+        // No run is open (`status` idle), so it's ready, as on Android; its line is drawn in the next run's place.
+        XCTAssertEqual(taf.state, .idle)
+        XCTAssertEqual(taf.now, "Its check couldn't read the work list at 08:00")
         // A line without the flag is the plain next run.
         let calm = KIFFMapping.taf(try rae(work: #"{"status":"idle","line":"Next run Mon 08:00","needs_you":0}"#), id: UUID(), owner: "You")
         XCTAssertFalse(calm.attention)
