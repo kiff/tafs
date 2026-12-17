@@ -165,6 +165,16 @@ account the deletions sweep erased is not given to the sweeps after it. The 5-mi
 event per group (`tick-1` … `tick-5`, `GROUPS` in `tick.ts`), each its own invocation, so each
 group has the whole timeout; `{"sweep":"deletions"}` runs every sweep in one, as before.
 
+A halt set or lifted through tafs cloud (Halt all, a taf's Halt, Resume, a reported payment) logs one line with the
+account's kind and no id (`haltwatch.ts`): `{event: "halt_set" | "halt_lifted", account: "review" | "test" | "customer",
+scope: "account" | "taf", via: "halt" | "resume" | "report"}`. The review accounts are `TAFS_VOICE_REVIEW`'s and the test
+accounts `TAFS_TEST_TENANTS`'s. The `review_halts` sweep logs `{event: "review_account_halted", scope, hours}` for a review
+account, or one of its tafs, halted an hour or more, once a tick, and `{event: "review_halt_unread"}` when it can't read
+one. The ops desk's alarm counts `review_account_halted` (and `review_halt_unread`), so a review account left halted is seen
+within the hour: `infra/review-halt-alarm.sh` puts a metric filter on tafs cloud's log group for each, by the event's
+name, and an alarm at one or more in an hour on the ops alert topic. A person runs it once with the account's own
+credentials (`--dry-run` says what it would put); the Infra workflow's role has no CloudWatch or SNS reach.
+
 The groups run side by side, so **no two groups write the same items**. What each sweep writes, read from its code and its
 helpers' (a new sweep goes in the group of any sweep that writes what it does):
 
@@ -178,6 +188,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-2` | failing | its own notice keys (once per schedule); phones' alerts |
 | `tick-2` | health | its own health keys per schedule; phones' alerts |
 | `tick-2` | api_gone | a removed api door's requests, their idempotency answers and runs' refs, its queue, running mark and day indexes, deleted; its own list of removed doors |
+| `tick-2` | review_halts | nothing: it reads the store review accounts' halts at kiff/agents and logs `review_account_halted` for one an hour old or more |
 | `tick-3` | late | its own notice keys; phones' alerts |
 | `tick-3` | your_steps | its own notice keys; phones' alerts |
 | `tick-3` | pays | its own claim keys (an interim, a bought and a final line per pay, "bought said", "settled", and each taf's open pays); starts a no-tools turn at kiff/agents; phones' alerts |

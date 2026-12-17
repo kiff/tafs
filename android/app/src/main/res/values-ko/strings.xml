@@ -476,6 +476,15 @@
     <string name="card_card_got_room_call_needed">합계가 초기화될 때까지 이 호출에 필요한 여유가 Card에 추가되었습니다</string>
     <string name="card_card_not_issued">"Card가 발급되지 않았습니다. "</string>
     <string name="card_card_revoked">Card 취소됨</string>
+    <string name="card_category_change">무언가 변경</string>
+    <string name="card_category_closed">변경, 보내기 또는 데이터 외부 전송</string>
+    <string name="card_category_data_out">데이터 외부 전송</string>
+    <string name="card_category_identity">로그인 또는 신원</string>
+    <string name="card_category_money">돈</string>
+    <string name="card_category_read">읽기 또는 이동(결과 페이지 포함)</string>
+    <string name="card_category_search">사이트 검색창에서 검색 또는 필터</string>
+    <string name="card_category_send">보내기 또는 게시</string>
+    <string name="card_category_unclear">불분명</string>
     <string name="card_check_always_asks">%1$s: 항상 나에게 묻습니다</string>
     <string name="card_check_never_allowed">%1$s: 허용 안 됨</string>
     <string name="card_check_not_on_card">이 taf의 Card에 없음</string>

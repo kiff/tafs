@@ -177,6 +177,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
       fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
+      // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
+      sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
@@ -1091,6 +1093,44 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // Any other count on a read isn't KIFF's own 10,000: it's the rules checks' (an owner's own limit, held to the notice).
     draw([reads([day(500)])]);
     expect((await ask()).answer ?? "").not.toContain("with no mark");
+  });
+
+  // The Card as lines by category (the card-lines design): where they're on for the account, a draft is signed only with
+  // lines that say what its Cards do, checked by id against them; off, a draft is signed as before, with or without lines.
+  it("signs a draft with the Card's lines only where they say what its Cards do, behind TAFS_CARD_LINES", async () => {
+    const s = services();
+    const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (more: Record<string, unknown> = {}) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], ...more }; };
+    const was = process.env.TAFS_CARD_LINES;
+    try {
+      delete process.env.TAFS_CARD_LINES;
+      draw();
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      process.env.TAFS_CARD_LINES = "on";
+      const none = await ask();
+      expect(none).toMatchObject({ outcome: "answered" });
+      expect(String(none.answer)).toContain("failed: the draft carries no lines");
+      draw({ lines });
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      draw({ lines: [{ ...lines[0], group: "cant" }, lines[1]] });
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain("the line for read is in a group its Cards don't make true: put it under goes_ahead.");
+      // A redraft code: the chat's precheck answers it before the card is drawn, so the owner never approves a Card
+      // whose lines are refused and then its redraft. The owner reads a lines refusal's own words, never another's.
+      expect(REDRAFT_CODES.has("card_lines")).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(r.note).toBe(WORDS.cardLines);
+      expect(r.note).not.toBe(WORDS.rulesFigures("refunds-x"));
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
   });
 
   it("never signs a draft that lowers a tool's kind below its class", async () => {
@@ -2625,6 +2665,19 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
     // Anything else is nothing: the apps read it as not approved.
     for (const other of [undefined, null, 3, "", "Approved", "approve", "approvedish", "signed in", "Declined"]) expect(settledApprovalAnswer(other)).toBeUndefined();
+  });
+
+  // 17 Dec, the desk account: one tap connected Outlook and confirmed its Card, but the connect's report was read before KIFF
+  // issued the Card, so Coach heard "its Card is next" and the owner read "it didn't go through". A draft still a draft is
+  // read again, and a Card the same tap issued is approved.
+  it("reads a draft still a draft again before saying its Card is next, so a Card the same tap issued is approved", async () => {
+    const { s, w, r } = await reused({ status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD });
+    s.grants = [grant({ status: "connected" })];
+    let waits = 0;
+    (s as { onWait?: () => void }).onWait = () => { waits++; s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD }; };
+    const rep = await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "connected" }, SIGNED);
+    expect(rep.body.answer).toBe("approved");
+    expect(waits).toBe(1);
   });
 
   it("says it didn't go through when the Card isn't the draft the card showed, or isn't a draft any more", async () => {

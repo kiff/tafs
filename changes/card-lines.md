@@ -1,0 +1,2 @@
+- **Coach and tafs cloud:** the Card's lines by category: what the taf may do, in four groups (goes ahead, asks you first, hands to you, can't), with only the owner's own figures (`draft-the-card@102`), checked by id at Approve; and where they're on (`TAFS_CARD_LINES`), the approval's tap agrees to the rules, with no separate Agree. See [docs/coach.md](docs/coach.md).
+- **tafs cloud:** a refusal of a draft's lines is a redraft Coach hears before the card is drawn, with its own words for the owner; and a category whose every Card refuses every call is drawn under Can't.
