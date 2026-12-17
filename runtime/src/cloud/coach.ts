@@ -537,9 +537,6 @@ export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered:
   return { missing, replace };
 }
 
-/** What a replaced connection's line adds, so the owner sees the replacement before signing. */
-export const REPLACES_LINE = "replaces the earlier connection";
-
 /**
  * The batch that connects the missing tools (KIFF's POST /v1/connections/batch), and its lines. The
  * phone signs and sends the body as it is; a name already connected the same way is left as it is,
