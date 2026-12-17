@@ -15503,7 +15503,16 @@ async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors:
     if (phoneOneApprovalOn(tenant)) {
       // One sheet, signed once at KIFF; once its claim has started, `claimed` until the doors read shows the number.
       const line = { number: p.number, last4: p.number.slice(-4), country: p.country, type: p.type, credits: p.credits, until: p.until };
-      if (await deps.coach.get(`${phoneClaimKey(tenant, taf.id, p)}#run`)) return { phone_connect: { step: "claimed", line } };
+      const started = (await deps.coach.get(`${phoneClaimKey(tenant, taf.id, p)}#run`)) as { id: string } | undefined;
+      if (started) {
+        // Its run ended and still no phone door (this read gives none once there is one): the claim didn't go through,
+        // and nothing was charged. No retry here; Coach proposes again. While it runs or waits, or isn't read, claimed.
+        const run = await deps.agents.getRun(tenant, taf.id, started.id).catch(() => undefined);
+        if (run && ["COMPLETED", "ERROR", "CANCELLED"].includes(run.status)) {
+          return { phone_connect: { step: "claim_failed", line, words: { failed: wordsIn(langOf(event)).pl_claim_failed } } };
+        }
+        return { phone_connect: { step: "claimed", line } };
+      }
       const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
       const bare = phoneApproveStep(taf, url, there, p, langOf(event));
       // KIFF words the Cards over the batch they come with, and its digests go into what is signed.

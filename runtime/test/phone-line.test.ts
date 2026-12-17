@@ -4,6 +4,7 @@ import { type PhoneLines } from "../src/cloud/doors/phone.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
+import { en } from "../src/cloud/words/en.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0b, steps 1 to 3): tafs cloud picks the
@@ -496,6 +497,28 @@ describe("one approval (TAFS_PHONE_ONE_APPROVAL): the sheet, then the claim tafs
     // The notice is recorded as confirmed by that approval, with the version the sheet showed.
     expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2 });
     expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toEqual({ step: "claimed", line: expect.objectContaining({ last4: "1234" }) });
+  });
+
+  it("says claim_failed once the claim's run ended with no phone door, with no retry; while it runs or waits, claimed", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    const run = w.agents.runs.find((x) => x.id === r.body.run)!;
+    for (const status of ["RUNNING", "PAUSED"] as const) {
+      run.status = status;
+      expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect.step).toBe("claimed");
+    }
+    for (const status of ["COMPLETED", "ERROR", "CANCELLED"] as const) {
+      run.status = status;
+      const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+      expect(step).toEqual({ step: "claim_failed", line: expect.objectContaining({ last4: "1234" }), words: { failed: en.pl_claim_failed } });
+    }
+    // Pressing the claim again starts nothing: the retry is a new proposal and a new approval.
+    await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+    // With the door claimed, phone_connect is gone.
+    await w.doors.put(`t_desk#doors#${TAF}`, { doors: [{ id: "d1", kind: "phone", route: "phone:+5716011234" }] });
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toBeUndefined();
   });
 
   it("leaves today's four steps to every account it doesn't name", async () => {
