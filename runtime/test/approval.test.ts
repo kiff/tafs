@@ -5891,6 +5891,10 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
       ["two, one offered", [closed("stripe_api_details"), closed("stripe_api_list", { kind_floor: "read" })]],
       ["a read the view doesn't name", []],
       ["a grant with no action", [{ gate: "closed" }]],
+      // Two reads asked, the view names one closed and leaves the other out: every read must be named closed, not some;
+      ["two, one left out of the view", [closed("stripe_api_details")]],
+      // and a closed grant beside one with no action: never skipped, so the view is not read as all closed.
+      ["one closed beside a grant with no action", [closed("stripe_api_details"), { gate: "closed" }]],
     ] as const) {
       const s = services();
       s.grants = [reask(name.startsWith("two") ? ["stripe_api_details", "stripe_api_list"] : ["stripe_api_details"])];
