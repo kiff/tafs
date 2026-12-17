@@ -177,6 +177,9 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
         const res = await doFetch(`${base}/phone/live/${encodeURIComponent(number)}`, words
           ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(words) }
           : { method: "DELETE", headers });
+        // A chutchut from before its live route answers a clear 404: nothing can be live there, so it's cleared. A number's
+        // claim clears it first and is given back when that fails, so this keeps claims working on such a chutchut.
+        if (!words && res.status === 404) return;
         if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
       },
       async greet(number: string, greeting: { text: string; busy: string; language: string } | null) {
