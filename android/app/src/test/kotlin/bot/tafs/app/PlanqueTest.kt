@@ -2944,7 +2944,8 @@ class PlanqueTest {
       "subscribe", "subscribeEvent", "eraseAccount", "approve", "approveAsAsked", "approveTogether", "approveReask", "enrol",
     )
     // Steps that hold their own window, or sign with the approval key, around their calls.
-    val windowedSteps = setOf("inWindow", "approveCoach", "makeAskedCall", "toolsAndCards", "keyAndCards", "confirmAfterVendor", "confirmPicked", "pickAgain", "approveReask")
+    // `enrolSteps` runs only as `enrolInWindowIfAsked { enrolSteps() }` (checked below): bare, then once in a window if planque asks.
+    val windowedSteps = setOf("inWindow", "approveCoach", "makeAskedCall", "toolsAndCards", "keyAndCards", "confirmAfterVendor", "confirmPicked", "pickAgain", "approveReask", "enrolSteps")
     val bare = mutableListOf<String>()
     java.io.File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" && it.name != "Planque.kt" }.forEach { f ->
       var fn = ""
@@ -2956,6 +2957,8 @@ class PlanqueTest {
       }
     }
     assertTrue("bare routine calls: $bare", bare.isEmpty())
+    val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
+    assertEquals("enrolSteps runs only through enrolInWindowIfAsked", Regex("""(?<!fun )\benrolSteps\(\)""").findAll(model).count(), Regex("""enrolInWindowIfAsked \{ enrolSteps\(\) \}""").findAll(model).count())
   }
 
   /**

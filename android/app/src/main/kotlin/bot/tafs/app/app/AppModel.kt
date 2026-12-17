@@ -4911,18 +4911,25 @@ class AppModel(
       // which planque sends only for a body it can't read, a window that ended) goes to the caller as it did,
       // with nothing minted: a key minted then, its enrolment failing too, would be left live and held by no device. The next
       // Start asks again.
-      val needsKey = try {
-        if (!enrolInWindowIfAsked { planque.enrol(signer.publicKeyDER) }.kept) {
-          failed(CoachWords.CONNECTING_FAILED)
-          return false
+      // The whole enrolment (asked with no key, then with one if planque needs it) is one sequence, so a window planque asks for
+      // holds for both of its calls: one fingerprint, never one per call. The key is minted once and kept, so a sequence that
+      // goes again in the window hands over the same key, never a second one.
+      var minted: String? = null
+      suspend fun enrolSteps(): Boolean {
+        val needsKey = try {
+          if (!planque.enrol(signer.publicKeyDER).kept) return false
+          false
+        } catch (e: PlanqueError.Server) {
+          if (!needsConnectorKey(e)) throw e
+          true
         }
-        false
-      } catch (e: PlanqueError.Server) {
-        if (!needsConnectorKey(e)) throw e
-        true
+        if (needsKey) planque.enrol(signer.publicKeyDER, minted ?: kiff.mintConnectorKey().also { minted = it })
+        return true
       }
-      // Minted once, outside the call that may go again in a window: a second try never mints a second key.
-      if (needsKey) kiff.mintConnectorKey().let { key -> enrolInWindowIfAsked { planque.enrol(signer.publicKeyDER, key) } }
+      if (!enrolInWindowIfAsked { enrolSteps() }) {
+        failed(CoachWords.CONNECTING_FAILED)
+        return false
+      }
     } catch (e: CancellationException) {
       throw e
     } catch (e: KiffError.Server) {

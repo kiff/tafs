@@ -591,6 +591,34 @@ class CoachStartTest {
     assertNull(m.state.value.coachStartError)
   }
 
+  /**
+   * A new account's enrolment is two calls (with no key, then with the minted one). When planque refuses the keyed one for its
+   * window, the whole enrolment goes again inside one window: one window, both calls in it, and the same key handed over, never
+   * a second one minted. Fails when each call opens its own window (a third fingerprint) or a retry mints again.
+   */
+  @Test fun aKeyedEnrolmentRefusedForItsWindowGoesAgainWholeInOneWindow() = runTest {
+    val window = "win_abcdefghijklmnopqrstuvwxyz"
+    reads()
+    startAnswers(keyless = 409 to """{"error":"no connector key stands for this account","code":"needs_key"}""", enrol = 403 to """{"error":"routine call without a window","code":"window_required"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","expires":"2026-10-28T09:05:00Z","open":true}}""")
+    val m = model(scope = backgroundScope)
+    m.sendChat("Refund orders under 50 euros", COACH_CHAT) { }
+    testScheduler.runCurrent()
+    val enrols = transport.requestsTo("POST /v1/accounts/t_01/enrolment")
+    val signed = enrols.map { it.headers["Planque-Device-Signature"]!! }
+    assertEquals(4, enrols.size)
+    assertFalse(signed[0], signed[0].contains(",w="))
+    assertFalse(signed[1], signed[1].contains(",w="))
+    assertTrue(signed[2], signed[2].contains(",w=$window,"))
+    assertTrue(signed[3], signed[3].contains(",w=$window,"))
+    assertEquals(1, transport.requestsTo("POST /v1/me/window").size)
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+    assertEquals(String(enrols[1].body!!), String(enrols[3].body!!))
+    assertNull(m.state.value.coachStartError)
+  }
+
   /** While planque doesn't require the window, the enrolment is as before: no window is opened, so no second fingerprint. */
   @Test fun anEnrolmentPlanqueTakesAsItIsOpensNoWindow() = runTest {
     reads()

@@ -2406,7 +2406,9 @@ window. So the fingerprints per step are:
   more where the extension takes its KIFF device by a separate signature.
 
 **The enrolment** (`enrolForCoach`, at Coach's first start) goes as before, on the device key, and only when planque refuses it
-with `window_required` does it go once more, in a window `routineInWindow` opens (`enrolInWindowIfAsked`). Coach's first start
+with `window_required` does it go once more, in a window `routineInWindow` opens (`enrolInWindowIfAsked`). It goes again
+whole: a new account's two calls (with no key, then with the minted one) both ride that one window, so it's one fingerprint,
+never one per call. Coach's first start
 signs KIFF's tools and Cards together under one approval-key fingerprint, and Android's key gives one signature per prompt, so
 the window is a second fingerprint: it comes only once planque requires the window, and turning that on for Android is the
 owner's to decide. The connector key is minted once, outside the call that may go again. A phone with no approval key here
@@ -2414,7 +2416,8 @@ can't open a window: planque's `window_required` reads "Set a screen lock on thi
 session view-only, "Sign in again on this phone to approve…"), once, with nothing tried again.
 
 `PlanqueTest.everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey` scans the app's code for each routine call, and fails
-on one outside `routineInWindow`, `enrolInWindowIfAsked`, or a step that holds its own window or signs with the approval key.
+on one outside `routineInWindow`, or a step that holds its own window or signs with the approval key; the enrolment's
+`enrolSteps` counts only while it runs as `enrolInWindowIfAsked { enrolSteps() }`.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
