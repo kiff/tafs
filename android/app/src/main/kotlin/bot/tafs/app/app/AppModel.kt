@@ -1671,6 +1671,14 @@ class AppModel(
   private var sessionHasApprovalKey = false
 
   /**
+   * A connector key minted for this account's enrolment that planque hasn't taken yet (the account, then the key): a Start that
+   * stopped after the mint (its window's fingerprint dismissed, planque not reached) hands this one over next time instead of
+   * minting another, since a phone can't revoke one and each would stay live in KIFF. Dropped once planque takes it, when
+   * planque refuses it, and with the session.
+   */
+  private var unheldConnectorKey: Pair<String, String>? = null
+
+  /**
    * KIFF refused this phone's approval key for good: the session holds another key (a 409 with its fingerprint), or it's
    * view-only and may not add one (`view_only`). Registering again can't change that, only a new sign-in, pairing or Approve
    * again does, so the phone stops asking. Forgotten with the session.
@@ -2776,6 +2784,7 @@ class AppModel(
     cloud.token = null
     kiff.tenant = null
     kiffTenant = null
+    unheldConnectorKey = null
     accountGeneration += 1
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
@@ -4923,7 +4932,20 @@ class AppModel(
           if (!needsConnectorKey(e)) throw e
           true
         }
-        if (needsKey) planque.enrol(signer.publicKeyDER, minted ?: kiff.mintConnectorKey().also { minted = it })
+        if (needsKey) {
+          val tenant = kiffTenant
+          val key = minted ?: unheldConnectorKey?.takeIf { it.first == tenant }?.second ?: kiff.mintConnectorKey()
+          minted = key
+          if (tenant != null) unheldConnectorKey = tenant to key
+          try {
+            planque.enrol(signer.publicKeyDER, key)
+          } catch (e: PlanqueError.Server) {
+            // planque refused the key itself (a 4xx), so it's no use again; its window, a 5xx or not reaching it keeps it.
+            if (e.status in 400..499 && !(e.status == 403 && e.code == KiffClient.WINDOW_REQUIRED)) unheldConnectorKey = null
+            throw e
+          }
+          unheldConnectorKey = null
+        }
         return true
       }
       if (!enrolInWindowIfAsked { enrolSteps() }) {

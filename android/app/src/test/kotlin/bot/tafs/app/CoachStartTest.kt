@@ -619,6 +619,39 @@ class CoachStartTest {
     assertNull(m.state.value.coachStartError)
   }
 
+  /**
+   * A Start that stops after its key is minted (here planque didn't answer the keyed enrolment) leaves that key unheld, and a
+   * phone can't revoke one: the next Start hands the same key over instead of minting another. Fails when each Start mints.
+   */
+  @Test fun aKeyPlanqueDidNotTakeGoesToTheNextStartNeverASecondMint() = runTest {
+    reads()
+    startAnswers(enrol = 503 to """{"error":"planque is busy"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+    val enrols = transport.requestsTo("POST /v1/accounts/t_01/enrolment")
+    assertEquals(4, enrols.size)
+    assertEquals("kk_connector", body("POST /v1/accounts/t_01/enrolment", 3).getValue("connector_key").jsonPrimitive.content)
+    assertEquals(String(enrols[1].body!!), String(enrols[3].body!!))
+  }
+
+  /** A key planque refused (a 4xx on the keyed enrolment) is no use again: the next Start mints a new one and hands that over. */
+  @Test fun aKeyPlanqueRefusedIsNeverHandedOverAgain() = runTest {
+    reads()
+    startAnswers(enrol = 400 to """{"error":"connector key not accepted"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/keys", 200, """{"plaintext":"kk_second"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(2, transport.requestsTo("POST /v1/keys").size)
+    assertEquals("kk_second", body("POST /v1/accounts/t_01/enrolment", 3).getValue("connector_key").jsonPrimitive.content)
+  }
+
   /** While planque doesn't require the window, the enrolment is as before: no window is opened, so no second fingerprint. */
   @Test fun anEnrolmentPlanqueTakesAsItIsOpensNoWindow() = runTest {
     reads()
