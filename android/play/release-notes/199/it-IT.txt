@@ -5,4 +5,4 @@ Novità:
 • Ciò che Coach invia e questa versione non sa mostrare ora lo dice.
 
 Correzioni:
-• In «Il tuo riepilogo», un'app con l'accesso scaduto apre «Collega app» per accedere di nuovo.
+• In «Il tuo riepilogo» e «Ti aspetta», un'app con l'accesso scaduto apre il suo accesso in «Collega app».

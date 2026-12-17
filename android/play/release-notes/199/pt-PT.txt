@@ -5,4 +5,4 @@ Novidades:
 • O que o Coach envia e esta versão não consegue mostrar passa a avisar.
 
 Correções:
-• Em «O seu resumo», uma app com a sessão terminada abre «Ligar apps» para voltar a entrar.
+• Em «O seu resumo» e «Precisa de si», uma app com a sessão terminada abre o seu início de sessão em «Ligar apps».

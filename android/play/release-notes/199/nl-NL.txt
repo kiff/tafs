@@ -5,4 +5,4 @@ Nieuw:
 • Wat Coach stuurt en deze versie niet kan tonen, zegt dat nu.
 
 Verbeteringen:
-• In 'Jouw briefing' opent een uitgelogde app 'Apps koppelen' om opnieuw in te loggen.
+• In 'Jouw briefing' en 'Wacht op jou' opent een uitgelogde app zijn aanmelding in 'Apps koppelen'.
