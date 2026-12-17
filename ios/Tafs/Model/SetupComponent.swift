@@ -173,6 +173,13 @@ struct SetupComponent: Decodable, Equatable {
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
     /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
     var rules: RuleCount? = nil
+    /// On a rules notice, KIFF's own words for the Cards its rules make (the seat, docs/coach.md "The rules the owner
+    /// agreed"): KIFF's preview of the built Cards, each with its `lines`, under `card_title`. These rows, never Coach's
+    /// `text` (now only the lead-in), are what's drawn under the rules and what an Agree stands on.
+    var noticeCards: [KIFFClient.DraftCard]? = nil
+    var cardTitle: String? = nil
+    /// KIFF couldn't word the notice's Cards: nothing is drawn as agreed, and no Agree is offered under it.
+    var linesError: String? = nil
     /// When the card's ask ends, as tafs cloud serves it; read for a card this app can't draw (`Kind.other`).
     var expiresField: ServedTime? = nil
     var expires: Date? { expiresField?.date }
@@ -206,7 +213,16 @@ struct SetupComponent: Decodable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
+        case noticeCards = "cards", cardTitle = "card_title", linesError = "lines_error"
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
+    }
+
+    /// A rules notice's rows the owner agrees to: each of KIFF's Cards with its own lines, in KIFF's order. Nil, and no
+    /// Agree, when KIFF sent no Cards, couldn't word them (`lines_error`), or left any Card without a line.
+    var agreeableRows: [[String]]? {
+        guard type == .notice, linesError == nil, let cards = noticeCards, !cards.isEmpty else { return nil }
+        let rows = cards.map(\.kiffShown)
+        return rows.contains(where: \.isEmpty) ? nil : rows
     }
 
     /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's
@@ -337,10 +353,8 @@ struct SetupThread: Equatable {
         let newest = components.enumerated()
             .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
             .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
-        guard let newest, newest.component.type == .notice, let rules = newest.component.rules?.count else { return false }
-        let rows = (newest.component.text ?? "").components(separatedBy: "\n")
-            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        return rows.count >= max(rules, 1)
+        guard let newest, newest.component.type == .notice else { return false }
+        return newest.component.agreeableRows != nil
     }
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
