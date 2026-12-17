@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import Tafs
 
 /// Activity as the record, in tafs cloud's sections (tafs#3572), as Android's ActivitySectionReadTest and RecordPagingTest: a
