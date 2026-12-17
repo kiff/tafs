@@ -20,9 +20,9 @@ export interface LineNames {
   /** A per-item figure's item, in the notice's words ("order"). */
   perLabel?: string;
   /**
-   * The number a money tool's `sum(…)` figure is on, where that isn't the call's amount ("fee"): its line names it beside
-   * the title ("Refunds (fee): up to €9.00 each time"), as KIFF's Card names a cap on a side number, so it never reads as
-   * a figure on the money.
+   * The number a money tool's `sum(…)` figure is on, where that isn't the call's amount ("fee"): its line names it before
+   * the figure ("Refunds: fee up to €9.00 each time"), as KIFF's Card names a cap on a side number (cardwords Lines), so
+   * it never reads as a figure on the money.
    */
   figure?: string;
 }
@@ -546,8 +546,8 @@ export function minorUnit(code: string): number | undefined {
 /** A `sum(…)` figure's number: `sum(fee)` is on `fee`. */
 const SUM_OF = /^sum\(([^()]+)\)$/i;
 
-/** Languages that set a name in full-width brackets, with no space before them. */
-const FULL_WIDTH: ReadonlySet<Lang> = new Set<Lang>(["ja", "zh-Hant"]);
+/** The separator every language's figure line puts after the title ("Refunds: ", "Remboursements : ", "返金："). */
+const AFTER_TITLE = /^(\s*[:：៖]\s*)/;
 
 function nameOf(s: string | undefined): string | undefined {
   return s === undefined ? undefined : line(s);
@@ -577,8 +577,8 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
   // Every call asks: said once for the tool, whichever number the figure is on.
   if (money && over === "ask") return w.none(title, over, per);
   const figure = nameOf(names.figure);
-  const titled = figure ? `${title}${FULL_WIDTH.has(lang) ? `（${figure}）` : ` (${figure})`}` : title;
-  if (l.limit === 0) return w.none(titled, over, per);
+  // A side number's 0 is a figure like any other ("fee up to €0.00 each time"): never "never", said of the whole tool.
+  if (l.limit === 0 && !figure) return w.none(title, over, per);
   let amount: string;
   if (l.quantity === "count") {
     amount = new Intl.NumberFormat(locale(lang)).format(l.limit);
@@ -588,7 +588,16 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
     amount = said;
   }
   const join = w.join ?? "; ";
-  return `${w.upTo(titled, amount, l.window as Window, per)}${join}${most ? `${most}${join}` : ""}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
+  let upTo = w.upTo(title, amount, l.window as Window, per);
+  if (figure) {
+    // The number's name goes before the figure, after the title's separator, as KIFF's Card puts it ("Refunds: fee up to
+    // €9.00 each time"); a language whose line doesn't start so can't say it exactly, so it isn't said.
+    const sep = upTo.startsWith(title) ? AFTER_TITLE.exec(upTo.slice(title.length)) : null;
+    const after = sep?.[1];
+    if (after === undefined) return undefined;
+    upTo = `${title}${after}${figure} ${upTo.slice(title.length + after.length)}`;
+  }
+  return `${upTo}${join}${most ? `${most}${join}` : ""}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
 }
 
 /**

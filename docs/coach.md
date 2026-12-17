@@ -620,7 +620,7 @@ things (`runtime/src/cloud/approval.ts`):
   €50.00 a day; past that, it's refused", the count times the cap on each call, in the cap's currency. A sum bounds the
   call only on the argument the connection's tool carries its amount under (`amount_argument`, which KIFF reads as the
   gateway's `amount_arg`; rules.ts `amountArgOf`): a cap or a total on a fee bounds nothing, nor does any sum on a tool
-  that names no amount, and then KIFF asks before every call, so the lines say so. A figure on a number that isn't the call's amount (or any figure, where the tool names none) names that number beside the title, as KIFF's Card names a cap on a side number: "Refunds (fee): up to €9.00 each time; past that, it asks you", in full-width brackets in Japanese and Chinese, so it never reads as a figure on the money. Under a money rule without both, KIFF asks the owner
+  that names no amount, and then KIFF asks before every call, so the lines say so. A figure on a number that isn't the call's amount (or any figure, where the tool names none) names that number before the figure, after the title's own separator, as KIFF's Card names a cap on a side number (kiff/cloud `cardwords` Lines): "Refunds: fee up to €9.00 each time; past that, it asks you", and a 0 on it is its figure, never "never", so it never reads as a figure on the money. Under a money rule without both, KIFF asks the owner
   before every call where a Card covering it comes home, so its figures never read as a point under which calls go
   alone: under one with a figure that asks (its held Card), a refused figure's line says each one asks first ("Refunds:
   up to €50.00 a day; each one asks you first; past that, it's refused"), and a figure that asks says only "Refunds:
