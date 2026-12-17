@@ -608,9 +608,12 @@ things (`runtime/src/cloud/approval.ts`):
   notice not read whole, or a language without its words keeps the notice's own check (`rules_unsaid`), which stays
   until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
   draw each line under its rule's row. A money tool's figures (a rule with a figure on an amount, a checkout's pay
-  aside) never read as a point under which calls go alone, since KIFF asks the owner before every money call whatever
-  the Card holds: a refused figure's line says each one asks first ("Refunds: up to €50.00 each time; each one asks you
-  first; past that, it's refused"), and a figure that asks says only "Refunds: every one asks you first", once. The
+  aside) never read as a point under which calls go alone, since KIFF asks the owner before every money call where a
+  Card covering the call comes home: under a rule with a figure that asks (its held Card), a refused figure's line says
+  each one asks first ("Refunds: up to €50.00 each time; each one asks you
+  first; past that, it's refused"), and a figure that asks says only "Refunds: every one asks you first", once. A rule whose
+  figures all refuse has no held Card, so KIFF refuses its money calls' ask: its lines never say a call asks, and its
+  draft stops at Approve (`ask_refused_rules`). The
   notice's own words say the same: a money rule whose words don't say every call asks (`saysEveryCallAsks`) gives no
   Cards (`asks_unsaid`). Each money tool is read by the notice's lines naming it, so one tool's "every refund asks you
   first" never answers for another's "on its own"; a notice's one money tool is also read by its text and its lines

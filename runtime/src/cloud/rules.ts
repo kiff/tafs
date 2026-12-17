@@ -861,8 +861,9 @@ function moneyWordsOf(notice: NoticeWords, rule: AgreedRule, action: string, mon
 function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
-  // KIFF asks the owner before every call of a money tool, whatever its Cards' figures (kiff/cloud, handlers: a money call's
-  // owner ask, each_call, which no count or cap answers; the Card view's gate "asks"). So the words the owner agrees to say
+  // KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud, handlers: a money
+  // call's owner ask, each_call, which no count or cap answers; the Card view's gate "asks"); with none, its refused Card
+  // refuses the ask (withOwnerAsk). So the words the owner agrees to say
   // every call asks, and a figure is never a point under which a refund runs by itself: "up to €5 each on its own, above
   // €5 asks you first" was refused by nothing and held every €4 refund all the same (Eval 49994267521, 17 Dec). A figure
   // that asks still goes on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone.

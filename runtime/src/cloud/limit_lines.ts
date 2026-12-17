@@ -32,7 +32,8 @@ interface LineWords {
   past: (over: "ask" | "refuse") => string;
   /**
    * A money tool's figure, between the limit and what's past it: every call asks the owner first, under the figure too,
-   * since KIFF asks before every money call whatever the Card holds (kiff/cloud's each_call ask). After `join`.
+   * where a Card covering the call comes home (kiff/cloud's each_call ask is held on it). After `join`. Said only for a
+   * rule with a figure that asks, so its held Card covers the call (noticeLimitLines).
    */
   moneyAsks: string;
   /** Between the limit and what happens past it: "; " unless the language's own ("；", "؛ "). */
@@ -325,9 +326,10 @@ function nameOf(s: string | undefined): string | undefined {
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
  * A money tool's figure (`money`) never reads as a point under which calls go alone, since KIFF asks the owner before
- * every money call whatever the Card holds: a refused one says each one asks first ("Refunds: up to €50.00 each time;
- * each one asks you first; past that, it's refused"), and one that asks says every one does, its figure changing nothing
- * the owner sees.
+ * every money call where a Card covering it comes home: a refused one says each one asks first ("Refunds: up to €50.00
+ * each time; each one asks you first; past that, it's refused"), and one that asks says every one does, its figure
+ * changing nothing the owner sees. `money` is set only for a rule with a figure that asks (noticeLimitLines): with no held
+ * Card, KIFF's refused Card refuses the ask itself, so no line may say a call asks.
  */
 export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false): string | undefined {
   const w = WORDS[lang];
@@ -389,7 +391,11 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     }
     // A money tool, as cardsFromRules reads one: a rule with a figure on an amount, a checkout's pay aside (its purchase
     // rule decides each purchase, never an ask on every call).
-    const money = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
+    // Its figures say each call asks only where a held Card comes home, a figure that asks (rules.ts moneyCardsOf): under a
+    // rule whose figures all refuse, KIFF's refused Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no
+    // line says it asks; that draft stops at Approve (ask_refused_rules), where the owner is asked.
+    const money = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("))
+      && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
     for (const l of r.limits ?? []) {
       // A money figure's currency is its Card's unit alone, given with the scale the currency's figures are in: never the
       // notice's own. A Card with no scale is read by KIFF at scale 0, so a line at the currency's decimals would differ.

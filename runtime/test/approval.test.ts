@@ -4032,7 +4032,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     };
     const held = await notice("EUR");
     expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €50.00 a day; each one asks you first; past that, it's refused" }]);
+    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
     expect((await notice()).lines).toBeUndefined();
   });
 
