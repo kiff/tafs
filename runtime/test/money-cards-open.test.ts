@@ -16,7 +16,7 @@ const HELD = [{ tool: "stripe_refund", over: "ask", currency: "EUR",
   limits: [{ quantity: "sum(amount)", window: "call", limit: 20400 }, { quantity: "sum(amount)", window: "calendar_day", limit: 40800, over: "refuse" }] }] as never;
 const MONEY = [{ class: "money" }];
 type Card = { on_exceed: string; grants: Array<Record<string, unknown>> };
-const cardsOf = (rules: never) => (cardsFromRules([grant], rules, "agt_refunds")[0] as { cards: Card[] }).cards;
+const cardsOf = (rules: never) => (cardsFromRules([grant], rules, "agt_refunds", "Every refund asks you first.")[0] as { cards: Card[] }).cards;
 const without = (cards: Card[]) => cards.map((c) => ({ ...c, grants: c.grants.map(({ opens: _o, ...g }) => g) }));
 
 describe("a money write's Cards open money (S7, replayed)", () => {
@@ -32,8 +32,8 @@ describe("a money write's Cards open money (S7, replayed)", () => {
   it("signs the Cards that open money, and refuses the same Cards with the opening dropped, naming the Cards to draft", () => {
     for (const rules of [RULES, HELD]) {
       const cards = cardsOf(rules);
-      expect(moneyCardsOff([grant], cards, rules, "agt_refunds")).toBeUndefined();
-      const off = moneyCardsOff([grant], without(cards), rules, "agt_refunds");
+      expect(moneyCardsOff([grant], cards, rules, "agt_refunds", "Every refund asks you first.")).toBeUndefined();
+      const off = moneyCardsOff([grant], without(cards), rules, "agt_refunds", "Every refund asks you first.");
       expect(off).toMatchObject({ tool: "Stripe refund", action: "stripe_refund_rfnd", cards });
     }
   });
@@ -42,7 +42,7 @@ describe("a money write's Cards open money (S7, replayed)", () => {
     const cards = cardsOf(RULES);
     for (const opens of [[{ class: "delete" }], [{ class: "money" }, { class: "irreversible" }], [{ class: "money", argument: "amount", value: "1" }], "money"]) {
       const drafted = cards.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, opens })) }));
-      expect(moneyCardsOff([grant], drafted, RULES, "agt_refunds"), JSON.stringify(opens)).toBeDefined();
+      expect(moneyCardsOff([grant], drafted, RULES, "agt_refunds", "Every refund asks you first."), JSON.stringify(opens)).toBeDefined();
     }
   });
 
@@ -55,7 +55,7 @@ describe("a money write's Cards open money (S7, replayed)", () => {
     ] } } as never;
     const rules = [...(RULES as unknown as object[]), { tool: "stripe_get_charge", over: "refuse", currency: "EUR",
       limits: [{ quantity: "sum(amount)", window: "call", limit: 20400 }] }] as never;
-    const built = cardsFromRules([both], rules, "agt_refunds") as Array<{ action: string; cards?: Card[] }>;
+    const built = cardsFromRules([both], rules, "agt_refunds", "Every refund asks you first.") as Array<{ action: string; cards?: Card[] }>;
     expect(built.map((m) => m.action)).toEqual(["stripe_refund_rfnd"]);
     const granted = built.flatMap((m) => m.cards ?? []).flatMap((c) => c.grants.map((g) => g.action));
     expect(granted).not.toContain("stripe_get_charge_rfnd");

@@ -782,9 +782,10 @@ export interface MoneyCard {
 /**
  * Why a money tool's agreed rules give no Cards KIFF signs: a refused limit with no refused total (KIFF needs a total on
  * every Card), a held Card that would bound no amount, a held Card with no total of its own and no refused day's total
- * beside it for KIFF's count, or a count of a money tool's calls (its limits are its amounts).
+ * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or words that don't say every
+ * call asks the owner, which KIFF does for every money call.
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "asks_unnamed" | "every_call_unheld";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "asks_unsaid";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -825,20 +826,13 @@ export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly
 function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
+  // KIFF asks the owner before every call of a money tool, whatever its Cards' figures (kiff/cloud, handlers: a money call's
+  // owner ask, each_call, which no count or cap answers; the Card view's gate "asks"). So the words the owner agrees to say
+  // every call asks, and a figure is never a point under which a refund runs by itself: "up to €5 each on its own, above
+  // €5 asks you first" was refused by nothing and held every €4 refund all the same (Eval 49994267521, 17 Dec). A figure
+  // that asks still goes on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone.
+  if (!everyCall) return "asks_unsaid";
   const over = (l: AgreedLimit) => l.over ?? rule.over;
-  // A rule that says its calls ask, with no figure that asks, names nothing a Card can hold: built as its refused figures
-  // alone, every call under them would run unasked, though the owner read that it asks (a phone test, 25 Nov: "Every refund
-  // asks you first", agreed as `over: "ask"` beside a refused €50 a refund and €200 a day). It's never guessed either way:
-  // the rules are shown again with the figure that asks ("every call asks" is a count of 0 a day), or with nothing asking.
-  if (rule.over === "ask" && !limits.some((l) => over(l) === "ask")) return "asks_unnamed";
-  // A figure that says nothing of its own over takes the rule's (`over`, above): under a rule that asks, a cap that asks
-  // past it, and calls under it run by themselves, as "up to €5 each, by itself; over €5 asks you first" reads. Never
-  // refused for that alone (an Eval, 26 Nov: a refusal of it steered Coach to tell the owner such a cap couldn't be set,
-  // and a €4 refund meant to run by itself was held). Words that say every call asks are every_call_unheld's, below.
-  // The notice says every call asks, and this rule asks past a figure, but none of them is a count of 0 a day that asks:
-  // a positive cap, or one a figure inherits from the rule's `over`, lets every call under it run unasked.
-  if (everyCall && limits.some((l) => over(l) === "ask") &&
-    !limits.some((l) => over(l) === "ask" && l.quantity === "count" && l.limit === 0 && l.window === "calendar_day" && !l.per)) return "every_call_unheld";
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
@@ -1351,8 +1345,8 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
  * a word for every or each, then the verb that asks, with no digit between them, since "every refund over 50 EUR asks" is a
  * figure that asks, not every call; nor with a figure after the verb set by an amount word right beside it, in the same clause
  * ("every refund asks you first when it's over 5 EUR"; "over the phone" and a condition word alone set nothing), up to a
- * comma or the language's "and" or "but". Used only to hold a money rule that asks to a count of 0 a day (moneyCardsOf); words in
- * another language aren't read, and the rule's own figures stand, as before.
+ * comma or the language's "and" or "but". Used to hold a money rule's words to what KIFF does with each of its calls, ask
+ * the owner (moneyCardsOf); every app language is read (every-call-words.ts).
  */
 export function saysEveryCallAsks(text: string): boolean {
   // Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's

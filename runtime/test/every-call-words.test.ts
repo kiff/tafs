@@ -89,14 +89,17 @@ describe("the words that say every call asks, in every app language", () => {
   });
 
   // The case an inherited ask was once refused for (an Eval, 26 Nov): "every refund asks you first" in Hungarian over a €5
-  // cap that takes the rule's ask. It is read now, so the rules are shown again for the count of 0 a day that asks.
-  it("reads the Hungarian notice over an inherited €5 cap as every call, and gives no Cards for it", () => {
+  // cap that takes the rule's ask. It is read, and says what KIFF does with every money call, so its Cards are built; the
+  // same notice saying only a refund over €5 asks gives none (asks_unsaid).
+  it("reads the Hungarian notice over an inherited €5 cap as every call, and builds its Cards", () => {
     const hu = "Minden visszatérítés előbb téged kérdez.";
     const inherited: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [
       { quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }] }];
     const grant = { id: "grt_x", request: { tools: [{ name: "create_refund", title: "Refund a charge" }] } } as never;
     expect(saysEveryCallAsks(hu)).toBe(true);
-    expect(cardsFromRules([grant], inherited, "refunds-x", hu)[0]).toMatchObject({ unbuilt: "every_call_unheld" });
-    expect(saysEveryCallAsks("Minden 5 € feletti visszatérítés előbb téged kérdez.")).toBe(false);
+    expect(cardsFromRules([grant], inherited, "refunds-x", hu)[0]).toHaveProperty("cards");
+    const over5 = "Minden 5 € feletti visszatérítés előbb téged kérdez.";
+    expect(saysEveryCallAsks(over5)).toBe(false);
+    expect(cardsFromRules([grant], inherited, "refunds-x", over5)[0]).toMatchObject({ unbuilt: "asks_unsaid" });
   });
 });
