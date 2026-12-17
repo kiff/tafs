@@ -27,9 +27,6 @@
  * one Card: one Card has one `on_exceed`.
  */
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
-import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
-import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
-import { RUNS_ALONE_SAID, RUNS_ALONE_SPACED, RUNS_ALONE_UNSPACED } from "./runs-alone-words.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -799,10 +796,9 @@ export interface MoneyCard {
 /**
  * Why a money tool's agreed rules give no Cards KIFF signs: a refused limit with no refused total (KIFF needs a total on
  * every Card), a held Card that would bound no amount, a held Card with no total of its own and no refused day's total
- * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or words that don't say every
- * call asks the owner, which KIFF does for every money call.
+ * beside it for KIFF's count, or a count of a money tool's calls (its limits are its amounts).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "asks_unsaid";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -820,10 +816,9 @@ const summed = (quantity: string) => quantity.startsWith("sum(");
  *   past it breaches both Cards, and the refusing one wins (KIFF's authorizer: refuse takes precedence), so it is
  *   refused, never held. The person reads that cap once (home.ts). A held Card with no total of its own carries KIFF's
  *   count (kiffsOwnCount), beside the refused day's total.
- * Every other tool is the checks' as before. `agent` is the Cards' subject. `words` are the agreed notice's (moneyWordsOf).
+ * Every other tool is the checks' as before. `agent` is the Cards' subject.
  */
-export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string, words: string | NoticeWords = ""): MoneyCards[] {
-  const notice: NoticeWords = typeof words === "string" ? { text: words } : words;
+export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string): MoneyCards[] {
   const money: Array<{ t: GrantTool; action: string; rule: AgreedRule }> = [];
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -836,43 +831,21 @@ export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly
   }
   return money.map(({ t, action, rule }) => {
     const tool = t.title || action;
-    const words = moneyWordsOf(notice, rule, action, money.length);
-    const built = moneyCardsOf(rule, action, agent, saysEveryCallAsks(words), saysRunsAlone(words));
+    const built = moneyCardsOf(rule, action, agent);
     return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
   });
 }
 
-/**
- * The words a money tool's rule is read by, for whether they say every call asks (moneyCardsOf): the notice's lines that
- * name the tool (by planque's name, or KIFF's), and only those, so one rule's "every refund asks you first" never answers
- * for another's "up to €5 each on its own" (a review of tafs#3624, 17 Dec: the notice was read once, whole). A tool no line
- * names is read by the notice's text and its lines naming no tool, when it's the notice's one money tool; beside another,
- * nothing it says is its own, so it reads as unsaid, and the notice says it on the tool's own line.
- */
-function moneyWordsOf(notice: NoticeWords, rule: AgreedRule, action: string, moneyTools: number): string {
-  const names = new Set([fold(rule.tool), fold(action)]);
-  const lines = notice.lines ?? [];
-  const own = lines.filter((l) => l.tools.some((t) => names.has(fold(t))));
-  if (own.length) return own.map((l) => l.text).join("\n");
-  if (moneyTools > 1) return "";
-  return [notice.text, ...lines.filter((l) => !l.tools.length).map((l) => l.text)].join("\n");
-}
-
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false, alone = false): MoneyCard[] | MoneyUnbuilt {
+function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud, handlers: a money
   // call's owner ask, each_call, which no count or cap answers; the Card view's gate "asks"); with none, its refused Card
-  // refuses the ask (withOwnerAsk). So the words the owner agrees to say
-  // every call asks, and a figure is never a point under which a refund runs by itself: "up to €5 each on its own, above
-  // €5 asks you first" was refused by nothing and held every €4 refund all the same (Eval 49994267521, 17 Dec). A figure
-  // that asks still goes on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone.
+  // refuses the ask (withOwnerAsk). A figure that asks goes on the held Card, as the owner set it; a rule whose figures all
+  // refuse is its refused Card alone, and KIFF refuses every call. The Cards are built from the rule alone, never from the
+  // notice's words: what the owner reads about a money tool is tafs cloud's own limit lines (limit_lines.ts), which say
+  // every call asks, or every one is refused, and the notice's own lines about it are dropped (withoutMoneyLines).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
-  // Only a figure that asks puts a held Card over the call, so only then do the words have to say every call asks. Under a
-  // rule whose figures all refuse KIFF refuses every call, and its true lines never say it asks: its refused Card is built
-  // from them, and its draft stops at ask_refused_rules, where the owner is asked before anything is approved. Words that say
-  // a call runs on its own (saysRunsAlone) are untrue either way, asked or refused, so they never build.
-  if (alone || (limits.some((l) => over(l) === "ask") && !everyCall)) return "asks_unsaid";
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
@@ -914,8 +887,8 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
  * when every one matches. The drafted Cards are read as KIFF shows a draft (GET /v1/me/agent-drafts/{id}), so the words
  * KIFF writes on each for the owner to read are set aside first (kiffShownAside), and only those.
  */
-export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string, words: string | NoticeWords = ""): MoneyCards | undefined {
-  for (const m of cardsFromRules(grants, rules, agent, words)) {
+export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string): MoneyCards | undefined {
+  for (const m of cardsFromRules(grants, rules, agent)) {
     if ("unbuilt" in m) return m;
     const name = fold(m.action);
     const drafted = cards.filter((raw) => covers(raw, name)).map((c) => limitsKey(kiffShownAside(c), agent));
@@ -1378,174 +1351,3 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
   }
   return undefined;
 }
-
-/**
- * Whether a rules notice's words say every call asks the owner: "every refund asks you first", "chaque remboursement attend
- * votre accord". Read in the languages tafs cloud speaks to Coach in most (en, fr, de, es, it, nl, pl, pt), as each says it:
- * a word for every or each, then the verb that asks, with no digit between them, since "every refund over 50 EUR asks" is a
- * figure that asks, not every call; nor with a figure after the verb set by an amount word right beside it, in the same clause
- * ("every refund asks you first when it's over 5 EUR"; "over the phone" and a condition word alone set nothing), up to a
- * comma or the language's "and" or "but". Used to hold a money rule's words to what KIFF does with each of its calls, ask
- * the owner (moneyCardsOf); every app language is read (every-call-words.ts).
- */
-export function saysEveryCallAsks(text: string): boolean {
-  return EVERY_CALL_ASKS.some((re) => re.test(foldWords(text)));
-}
-
-/**
- * Whether words say a call runs without the owner: "on its own", "by itself", "automatically", "without asking you", in
- * every app language (runs-alone-words.ts), denied or not. A money tool's words that say it give no Cards, whatever else
- * they say (moneyCardsOf, asks_unsaid): "Every refund asks you first; up to €5 each runs on its own" promises a €4 refund
- * runs by itself, which KIFF never does (a review of tafs#3620, 17 Dec).
- */
-export function saysRunsAlone(text: string): boolean {
-  return RUNS_ALONE.test(foldWords(text));
-}
-
-// Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's
-// l·l is read as ll, so its middle dot (U+00B7, which is also the Greek semicolon after NFC) never ends a clause.
-function foldWords(text: string): string {
-  return text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
-}
-
-// The patterns, and the reviewed phrases as said (escaped): word-edged, but anywhere in a script written without spaces
-// and in Korean, whose particles join the word.
-const aloneSaid = (unspaced: boolean) => Object.entries(RUNS_ALONE_SAID).filter(([lang]) => (lang in RUNS_ALONE_UNSPACED) === unspaced)
-  .flatMap(([, phrases]) => phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-const RUNS_ALONE = new RegExp([
-  `(?<![\\p{L}\\p{N}])(?:${[...Object.values(RUNS_ALONE_SPACED).flat(), ...aloneSaid(false)].join("|")})(?![\\p{L}\\p{N}])`,
-  `(?:${[...Object.values(RUNS_ALONE_UNSPACED).flat(), ...aloneSaid(true)].join("|")})`,
-].join("|"), "u");
-
-const between = "[^\\d.;:!?\\n]{1,60}?";
-// Words that set an amount's threshold with the figure right beside them, in the same order as the languages below: one
-// with its figure after the verb, in the same clause, is a figure that asks, not every call ("every refund asks you first
-// when it's over 5 EUR"; an Eval, 26 Nov, read it as every call, the rules were held to a count of 0 a day, and a €4 refund
-// was held). A condition word ("when", "if") sets nothing alone, nor an amount word with no figure right after it: "every
-// refund asks you first over the phone, up to €50 a day" is every call ("over the phone", "über das Handy" read as a
-// threshold whenever any figure followed, which failed open). "up to €50 a day" names no threshold either.
-const AMOUNTS = [
-  "over|above|past|beyond|more than|greater than|exceeds?|exceeding",
-  "au-delà de|au-dessus de|plus de|dépasse|dépassant|supérieure? à",
-  "über|ab|mehr als|übersteigt|oberhalb von|höher als",
-  "más de|por encima de|supera|superior a|a partir de",
-  "oltre|sopra|più di|supera|superiore a",
-  "boven|meer dan|vanaf|overschrijdt|hoger dan",
-  "powyżej|ponad|więcej niż|przekracza|przekroczy",
-  "acima de|mais de|ultrapassa|ultrapassar|excede|superior a|passa de|passar de|a partir de",
-];
-// The same with the figure right before them ("€5 or more", "wenn sie 5 € übersteigt").
-const AMOUNTS_AFTER = [
-  "or more|or above|or over|and (?:more|above|over|up)", "ou plus|et plus|et au-delà", "oder mehr|und mehr|übersteigt|überschreitet",
-  "o más|y más", "o più|e oltre", "of meer|en meer|overschrijdt|overstijgt", "lub więcej|i więcej", "ou mais|e acima",
-];
-// Where the clause after the verb ends for that look: a comma (unless a word that opens a condition follows it), or the
-// language's "and" or "but", as well as a stop. So
-// "every refund asks you first, and refunds over €200 a day are refused" still reads as every call: that figure is another
-// rule's.
-const CLAUSE_JOINS = ["and|but|while", "et|mais", "und|aber", "y|pero", "e|ma", "en|maar", "i|a|ale", "e|mas"];
-// The words that open a condition after a comma ("…asks you first, when it's over 5 EUR"): German and Polish put a comma
-// there by rule, and the others often do, so a comma ends the look only when what follows isn't one of these. A comma
-// before "over …" or anything else still ends it, so "…, over a day refunds stop at 50 EUR" stays every call.
-const CONDITIONS = [
-  // "once" opens a condition only before what it's about ("…, once it's over 5 EUR"), not in "…, once a day at 9".
-  "when|whenever|if|once(?= (?:it|they|its|the|that|this|a refund|a payment)(?![\\p{L}\\p{N}]))", "quand|si|s'il|s’il|dès que|dès qu'il|dès qu’il|lorsque|lorsqu'il|lorsqu’il", "wenn|falls|sobald",
-  "cuando|si|una vez que", "quando|se|una volta che", "als|wanneer|zodra", "gdy|jeśli|jeżeli|kiedy", "quando|se|caso",
-];
-// A clause's end in each script's own punctuation too: ، ؛ ؟ ۔ । ॥, Armenian ։, Khmer ។ ៕, full-width ； ：, and the Greek
-// semicolon (U+0387, which NFC writes as U+00B7, the form read here).
-const CLAUSE_ENDS = "،؛؟۔।॥։។៕；：\\u00b7";
-const COMMAS = ",،、，";
-const STOPS = `.;:!?\\n。．！？；：${CLAUSE_ENDS}`;
-const wordIn = (w: string, unspaced = false) => (unspaced ? `(?:${w})` : `(?<![\\p{L}\\p{N}])(?:${w})(?![\\p{L}\\p{N}])`);
-// Between an amount word and its figure: a currency sign or code, and a word of up to three letters (an article: "τα 5 €").
-const TO_FIGURE = `\\s{0,2}(?:\\p{L}{1,3}\\s{1,2})?(?:[^\\p{L}\\p{Nd}\\s${COMMAS}${STOPS}]{1,2}\\s{0,2}|(?:eur|euros?|usd|gbp|chf)\\s{0,2})?\\p{Nd}`;
-interface AmountWords { amounts?: string; after?: string; joins: string; conditions: string; unspaced?: boolean }
-// After the verb that asks: an amount word with its figure, in the same clause. The look ends at a stop, at a comma unless a
-// condition word follows it, and at the language's "and" or "but" (joins, a whole pattern).
-const amountLook = ({ amounts, after, joins, conditions, unspaced }: AmountWords) => {
-  const sets = [
-    amounts ? `${wordIn(amounts, unspaced)}${TO_FIGURE}` : "",
-    after ? `\\p{Nd}[^\\p{Nd}${COMMAS}${STOPS}]{0,15}?${wordIn(after, unspaced)}` : "",
-  ].filter(Boolean);
-  if (!sets.length) return "";
-  return `(?!(?:(?!${joins})(?:[^${COMMAS}${STOPS}]|[${COMMAS}](?=\\s*${wordIn(conditions, unspaced)}))){0,80}?(?:${sets.join("|")}))`;
-};
-const EVERY_CALL_ASKS: RegExp[] = [
-  ["every|each", [
-    "(?:will |must |should |always |first )?asks? (?:you|first)",
-    "(?:will |must |should |always )?waits? for (?:your|you)",
-    "(?:will |must |should )?(?:needs?|requires?) (?:your (?:approval|ok|okay|yes|confirmation)|you to (?:approve|confirm|ok))",
-    "(?:is|are|will be|must be|gets?|has to be) (?:approved|confirmed|okayed|ok'?d|checked) by you",
-    "(?:goes|go|will go|is sent|comes|will come) to you first",
-  ].join("|")],
-  ["chaque|tout|toute", [
-    "vous (?:demande|demandera|sera soumise?|est soumise?|est envoyée?)",
-    "(?:attend|attendra|nécessite|nécessitera|requiert|demande|demandera) votre (?:accord|approbation|validation|feu vert)",
-    "(?:est|sera|doit être) (?:validée?|approuvée?|confirmée?) par vous",
-    "passe (?:d'abord |d’abord )?par vous",
-  ].join("|")],
-  ["jede|jeder|jedes|jeden", [
-    "fragt (?:dich|sie)", "wird (?:dich|sie) (?:zuerst )?fragen",
-    "(?:wartet|wird) auf (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:braucht|benötigt|erfordert|muss|wird) (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:wird|muss) (?:zuerst )?von (?:dir|ihnen) (?:freigegeben|genehmigt|bestätigt)",
-    "geht (?:zuerst )?an (?:dich|sie)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:te|le) (?:pregunta|preguntará)",
-    "(?:espera|esperará|necesita|necesitará|requiere|requerirá) (?:tu|su) (?:aprobación|visto bueno|autorización|confirmación)",
-    "(?:es|será|debe ser) (?:aprobad[oa]|confirmad[oa]|autorizad[oa]) por (?:ti|usted)",
-    "(?:pasa|pasará|va) (?:primero )?por (?:ti|usted)",
-  ].join("|")],
-  ["ogni", [
-    "(?:ti|le) (?:chiede|chiederà)",
-    "(?:aspetta|aspetterà|attende|attenderà|richiede|richiederà) la (?:tua|sua) (?:approvazione|conferma|autorizzazione)",
-    "ha bisogno della (?:tua|sua) (?:approvazione|conferma)",
-    "(?:è|sarà|deve essere) (?:approvat[oa]|confermat[oa]|autorizzat[oa]) da te",
-    "passa (?:prima )?da te",
-  ].join("|")],
-  ["elke|iedere|ieder", [
-    "vraagt (?:je|jou|u)", "zal (?:je|jou|u) (?:eerst )?vragen",
-    "(?:wacht|zal wachten) op (?:je|jouw|uw) (?:goedkeuring|akkoord|ok)",
-    "(?:heeft|vereist|vraagt) (?:je|jouw|uw) (?:goedkeuring|akkoord)",
-    "(?:wordt|moet worden|zal worden) (?:eerst )?(?:goedgekeurd|bevestigd) door (?:jou|u)",
-    "gaat (?:eerst )?naar (?:jou|u)",
-  ].join("|")],
-  ["każdy|każda|każde|każdego|każdej", [
-    "pyta (?:cię|ciebie|pana|panią)", "zapyta (?:cię|ciebie|pana|panią)",
-    "(?:czeka|będzie czekać) na (?:twoją|pana|pani) (?:zgodę|akceptację|zatwierdzenie)",
-    "(?:wymaga|potrzebuje|będzie wymagać) (?:twojej|pana|pani) (?:zgody|akceptacji|zatwierdzenia)",
-    "(?:jest|będzie|musi być) (?:najpierw )?(?:zatwierdzan[yae]|zatwierdzon[yae]|akceptowan[yae]) przez (?:ciebie|pana|panią)",
-    "trafia (?:najpierw )?do (?:ciebie|pana|pani)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:lhe|te) (?:pergunta|perguntará)", "(?:pergunta|perguntará)-(?:lhe|te)",
-    "(?:espera|esperará|aguarda|aguardará|precisa|precisará|requer|exige) (?:da |a |pela )?(?:sua|tua) (?:aprovação|autorização|confirmação)",
-    "(?:é|será|tem de ser|deve ser) (?:aprovad[oa]|confirmad[oa]|autorizad[oa]) por (?:você|ti)",
-    "(?:passa|vai) (?:primeiro )?por (?:você|ti)",
-  ].join("|")],
-].map(([every, asks], i) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${every})\\s${between}(?:${asks})(?![\\p{L}\\p{N}])${amountLook({ amounts: AMOUNTS[i]!, after: AMOUNTS_AFTER[i]!, joins: wordIn(CLAUSE_JOINS[i]!), conditions: CONDITIONS[i]! })}`, "u"));
-
-// The other 35 app languages, and pt-BR's own forms (every-call-words.ts): a gap that may be empty (Mongolian's "бүр" sits
-// right before the verb), and, in scripts written without spaces, no word boundaries, within 40 characters of one clause.
-// In the languages that put "over €5" before the noun (EVERY_CALL_CLAUSE_STARTS), never after a figure earlier in the same
-// clause. Elsewhere the gap's refusal of a digit already keeps "every refund over €5 asks you" a cap, and a guard would miss
-// "€50 a day and every refund asks you first".
-// A figure in any script's digits (٥, ५, ５…), and a clause's end in its own punctuation (CLAUSE_ENDS).
-// The guard: no figure within 30 characters before "every", unless a stop or the language's "and" or "but" comes between.
-const noFigureBefore = (starts: string) => `(?<!\\p{Nd}(?:(?!${starts})[^\\p{Nd}.,;:!?\\n、，。．！？${CLAUSE_ENDS}]){0,30})`;
-const betweenOrNone = `[^\\p{Nd}.;:!?\\n${CLAUSE_ENDS}]{0,60}?`;
-const guardFor = (lang: string) => (EVERY_CALL_CLAUSE_STARTS[lang] ? noFigureBefore(EVERY_CALL_CLAUSE_STARTS[lang]!) : "");
-// After the verb, as for the eight (amountLook), in each language's own words (every-call-thresholds.ts).
-const UNSPACED_THRESHOLDS = new Set(["zh-Hant", "th", "lo", "km"]);
-const lookFor = (lang: string) => amountLook({
-  amounts: EVERY_CALL_AMOUNTS[lang], after: EVERY_CALL_AMOUNTS_AFTER[lang], joins: EVERY_CALL_JOINS[lang] ?? "(?!)",
-  conditions: EVERY_CALL_CONDITIONS[lang] ?? "(?!)", unspaced: UNSPACED_THRESHOLDS.has(lang),
-});
-EVERY_CALL_ASKS.push(
-  ...Object.entries(EVERY_CALL_SPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?<![\\p{L}\\p{N}])(?:${every})\\s${betweenOrNone}(?:${asks.join("|")})(?![\\p{L}\\p{N}])${lookFor(lang)}`, "u")),
-  ...Object.entries(EVERY_CALL_UNSPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?:${every})[^\\p{Nd}。．！？!?.\\n${CLAUSE_ENDS}]{0,40}?(?:${asks.join("|")})${lookFor(lang)}`, "u")),
-);

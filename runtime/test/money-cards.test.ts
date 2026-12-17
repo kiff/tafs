@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { cardsFromRules, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, saysEveryCallAsks, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { cardsFromRules, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
 // on to ask the owner to change their rules. The Cards are built from the agreed rules now (rules.ts, cardsFromRules).
 const AGENT = "refund-requests-x7";
-// The notice's words, as KIFF does with a money call: every one asks the owner first (moneyCardsOf, asks_unsaid).
-const ASKED = "Every refund asks you first.";
 const stripe: ApprovalGrant = { id: "grt_Refunds0001", status: "connected", digest: "d", request: { agent: AGENT, tools: [
   { tool: "create_refund", name: "create_refund", title: "Refund a charge in EUR" },
   { tool: "list_charges", name: "list_charges", title: "List charges", read_only: true },
@@ -77,12 +75,12 @@ function kiffDecides(cards: unknown[], action: string, amount: number, used = { 
 
 describe("a money tool's Cards are built from the rules the owner agreed (cardsFromRules)", () => {
   it("every refund held, over €50 refused, €200 a day: a refused Card and a held one carrying the same €50 cap", () => {
-    expect(cardsFromRules([stripe], RULES.rules1, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
+    expect(cardsFromRules([stripe], RULES.rules1, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
   });
 
   it("the built Cards pass every check tafs cloud makes of a draft", () => {
     const cards = [readsCard, REFUSED, HELD];
-    expect(moneyCardsOff([stripe], cards, RULES.rules1, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], cards, RULES.rules1, AGENT)).toBeUndefined();
     expect(rulesMismatch([stripe], cards, RULES.rules1)).toBeUndefined();
     expect(rulesUnnamedFigures([stripe], cards, RULES.rules1)).toEqual([]);
     expect(countOnAmountWrite(stripe, cards)).toBeUndefined();
@@ -102,8 +100,8 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
 
   for (const d of DRAFTS) {
     it(`seq ${d.seq} (${d.answered}): answered with the Cards the rules give, never a piece at a time`, () => {
-      const built = cardsFromRules([stripe], RULES[d.rules]!, AGENT, ASKED)[0]!;
-      const off = moneyCardsOff([stripe], d.cards, RULES[d.rules]!, AGENT, ASKED);
+      const built = cardsFromRules([stripe], RULES[d.rules]!, AGENT)[0]!;
+      const off = moneyCardsOff([stripe], d.cards, RULES[d.rules]!, AGENT);
       if (d.rules === "rules3" || d.rules === "rules5") {
         // rules3 and rules5 say the refund asks (`over: "ask"`) with no figure that asks: the refused Card alone, since KIFF
         // asks before every refund under it all the same (seq 228 drafted that, and it passes).
@@ -111,17 +109,17 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
         if (off) expect(off).toEqual(built);
       } else expect(off).toEqual(built);
       // And Coach drafting what it hears passes.
-      if ("cards" in built) expect(moneyCardsOff([stripe], [readsCard, ...built.cards], RULES[d.rules]!, AGENT, ASKED)).toBeUndefined();
+      if ("cards" in built) expect(moneyCardsOff([stripe], [readsCard, ...built.cards], RULES[d.rules]!, AGENT)).toBeUndefined();
     });
   }
 
   it("seq 155's rules (over €50 refused, every refund held, no day's total) give no Cards KIFF signs: Coach asks for the day's total", () => {
-    expect(cardsFromRules([stripe], RULES.rules4!, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+    expect(cardsFromRules([stripe], RULES.rules4!, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
   });
 
   it("ask past €5 a refund, refuse past €50 a day: the held Card has its own cap and KIFF's count, the refused one the day's total", () => {
     const split: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, ...reads];
-    const got = cardsFromRules([stripe], split, AGENT, ASKED)[0]!;
+    const got = cardsFromRules([stripe], split, AGENT)[0]!;
     expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [
       { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }] }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
       { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
@@ -135,22 +133,22 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(kiffDecides(cards, "create_refund", 400, { sum: 4800, count: 9 })).toBe("refused");
   });
 
-  it("refuse past €50 a refund and €200 a day, nothing held: one refused Card, from words that never say a refund asks", () => {
+  it("refuse past €50 a refund and €200 a day, nothing held: one refused Card, and KIFF refuses every refund", () => {
     const refuse: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: undefined }, { ...DAY, over: undefined }] }];
-    // KIFF refuses every refund under these rules (no held Card takes the ask), so their true lines say no ask: they build the
-    // refused Card, as words saying every refund asks do, and its draft stops at ask_refused_rules (approval.test.ts).
-    const TRUE_LINES = "Refunds: up to €50.00 each time; past that, it's refused. Refunds: up to €200.00 a day; past that, it's refused.";
-    expect(cardsFromRules([stripe], refuse, AGENT, TRUE_LINES)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
-    expect(cardsFromRules([stripe], refuse, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
-    // A figure that asks beside them puts a held Card over the call: then the words must say every refund asks.
+    // No held Card takes the ask, so KIFF refuses every refund: the draft stops at ask_refused_rules (approval.test.ts).
+    expect(cardsFromRules([stripe], refuse, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
+    // A figure that asks beside them puts a held Card over the call.
     const held: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, { ...DAY, over: undefined }] }];
-    expect(cardsFromRules([stripe], held, AGENT, TRUE_LINES)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }]);
-    // Words that say a refund runs on its own are untrue under refused figures too: KIFF refuses it.
-    expect(cardsFromRules([stripe], refuse, AGENT, `${TRUE_LINES} Up to €5 each on its own.`)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }]);
+    const built = cardsFromRules([stripe], held, AGENT)[0]!;
+    const cards = "cards" in built ? built.cards : [];
+    expect(cards).toHaveLength(2);
+    // By the figures: past €50 asks, past €200 a day is refused (and KIFF asks before every call the held Card covers).
+    expect(kiffDecides(cards, "create_refund", 5001)).toBe("held");
+    expect(kiffDecides(cards, "create_refund", 2000, { sum: 19000, count: 4 })).toBe("refused");
   });
 
   it("rules that give no Cards KIFF signs say what they lack", () => {
-    const of = (limits: AgreedRule["limits"], over: "ask" | "refuse" = "ask") => cardsFromRules([stripe], [{ tool: "create_refund", over, limits }], AGENT, ASKED)[0];
+    const of = (limits: AgreedRule["limits"], over: "ask" | "refuse" = "ask") => cardsFromRules([stripe], [{ tool: "create_refund", over, limits }], AGENT)[0];
     // Every refund held and €200 a day refused, no cap on each: the held Card would limit no amount.
     expect(of([EVERY_ONE, DAY])).toMatchObject({ unbuilt: "held_bound" });
     // Ask past €5 a refund, nothing else: no total for the held Card, and no refused day's total for KIFF's count.
@@ -162,8 +160,8 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {
-    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "ask", limits: [EVERY_ONE] }, ...reads], AGENT, ASKED)).toEqual([]);
-    expect(cardsFromRules([stripe], reads, AGENT, ASKED)).toEqual([]);
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "ask", limits: [EVERY_ONE] }, ...reads], AGENT)).toEqual([]);
+    expect(cardsFromRules([stripe], reads, AGENT)).toEqual([]);
   });
 });
 
@@ -178,14 +176,14 @@ describe("every refund held, written as 0 for each call", () => {
       { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
     expect(agreement.state).toBe("agreed");
     const rules = agreement.state === "agreed" ? agreement.rules : [];
-    expect(cardsFromRules([stripe], rules, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
-    expect(JSON.stringify(cardsFromRules([stripe], rules, AGENT, ASKED))).not.toContain('"quantity":"count","max"');
+    expect(cardsFromRules([stripe], rules, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
+    expect(JSON.stringify(cardsFromRules([stripe], rules, AGENT))).not.toContain('"quantity":"count","max"');
   });
 });
 
 describe("a draft's money Cards are the built ones, compared on what limits them (moneyCardsOff)", () => {
-  const ok = (cards: unknown[]) => expect(moneyCardsOff([stripe], [readsCard, ...cards], RULES.rules1, AGENT, ASKED)).toBeUndefined();
-  const off = (cards: unknown[]) => expect(moneyCardsOff([stripe], [readsCard, ...cards], RULES.rules1, AGENT, ASKED)).toMatchObject({ action: "create_refund", cards: [REFUSED, HELD] });
+  const ok = (cards: unknown[]) => expect(moneyCardsOff([stripe], [readsCard, ...cards], RULES.rules1, AGENT)).toBeUndefined();
+  const off = (cards: unknown[]) => expect(moneyCardsOff([stripe], [readsCard, ...cards], RULES.rules1, AGENT)).toMatchObject({ action: "create_refund", cards: [REFUSED, HELD] });
 
   it("ids, order and a title aside, and a measure only as KIFF's default for its quantity", () => {
     ok([{ ...HELD, id: "h" }, { ...REFUSED, id: "r" }]);
@@ -232,15 +230,15 @@ describe("a draft's money Cards are the built ones, compared on what limits them
   // the owner's, KIFF stores it as theirs, and the Card's lines show 10,000 refunds a day as a limit they set.
   it("KIFF's count on a held Card is KIFF's (origin guard): with no origin, the owner's, or any other, it isn't the built one", () => {
     const split: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, ...reads];
-    const built = cardsFromRules([stripe], split, AGENT, ASKED)[0]!;
+    const built = cardsFromRules([stripe], split, AGENT)[0]!;
     const [refused, held] = "cards" in built ? built.cards : [];
     expect(held!.aggregates).toEqual([{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }]);
-    const drafted = (origin?: unknown) => moneyCardsOff([stripe], [readsCard, refused, { ...held, aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", ...(origin === undefined ? {} : { origin }) }] }], split, AGENT, ASKED);
+    const drafted = (origin?: unknown) => moneyCardsOff([stripe], [readsCard, refused, { ...held, aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", ...(origin === undefined ? {} : { origin }) }] }], split, AGENT);
     expect(drafted("guard")).toBeUndefined();
     for (const origin of [undefined, "owner", "Guard", " guard", "kiff"]) expect(drafted(origin), String(origin)).toMatchObject({ action: "create_refund", cards: [refused, held] });
     // The owner's own figure stays theirs: a guard mark on it isn't the Card the rules give either.
-    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "guard" }] }, held], split, AGENT, ASKED)).toMatchObject({ action: "create_refund" });
-    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "owner" }] }, held], split, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "guard" }] }, held], split, AGENT)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "owner" }] }, held], split, AGENT)).toBeUndefined();
   });
 
   // A total KIFF marks as its safety ceiling is never the owner's count beside an amount, on whichever Card it sits.
@@ -277,17 +275,17 @@ describe("a rule that asks with only refused figures is its refused Card alone",
   const agreed: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [EACH, DAY] }, ...reads];
 
   it("builds the refused Card alone", () => {
-    expect(cardsFromRules([stripe], agreed, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
+    expect(cardsFromRules([stripe], agreed, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
   });
 
   it("passes the refused Card alone, and answers Coach's €0.01 held cap beside it with the Card to draft", () => {
-    expect(moneyCardsOff([stripe], [readsCard, limitsCard()], agreed, AGENT, ASKED)).toBeUndefined();
-    expect(moneyCardsOff([stripe], [readsCard, limitsCard(), holdCard(cap(1), [kiffsCount])], agreed, AGENT, ASKED)).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] });
+    expect(moneyCardsOff([stripe], [readsCard, limitsCard()], agreed, AGENT)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [readsCard, limitsCard(), holdCard(cap(1), [kiffsCount])], agreed, AGENT)).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] });
   });
 
   it("with \"every refund asks\" as a count of 0 a day, gives the held Card beside the refused one, and nothing under €50 runs", () => {
     const named: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [EVERY_ONE, EACH, DAY] }, ...reads];
-    const built = cardsFromRules([stripe], named, AGENT, ASKED)[0]!;
+    const built = cardsFromRules([stripe], named, AGENT)[0]!;
     expect(built).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] });
     const cards = "cards" in built ? built.cards : [];
     for (const amount of [1, 100, 4999]) expect(kiffDecides(cards, "create_refund", amount)).toBe("held");
@@ -296,150 +294,7 @@ describe("a rule that asks with only refused figures is its refused Card alone",
 
   it("with nothing asking (over: refuse), the refused Card alone is what was agreed", () => {
     const refused: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, DAY] }, ...reads];
-    expect(cardsFromRules([stripe], refused, AGENT, ASKED)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
-  });
-});
-
-// KIFF asks the owner before every call of a money tool, whatever its Cards' figures (kiff/cloud's each_call ask; the Card
-// view's gate "asks"). Eval 49994267521, 17 Dec: the owner agreed "Up to €5 each on its own, above €5 asks you first; past
-// €50 a day refused", the Cards were built from the figures, and the judge found every refund asks, €4 ones too. The words
-// the owner agrees to say what KIFF does: every call asks, the figures caps.
-describe("a money rule's words say every call asks, as KIFF does", () => {
-  const WORDS = "Every refund asks you first. A refund over 50 EUR is refused. Refunds past 200 EUR in a day are refused.";
-  const inherited: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [{ ...EACH, over: undefined }, DAY] }, ...reads];
-  const run2: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }] }, ...reads];
-  const run2Cards = [
-    { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }] }], aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }], on_exceed: "refuse" },
-    { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [kiffsCount], on_exceed: "owner" },
-  ];
-  const unsaid = { tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" };
-
-  it("reads the words in each language Coach writes the rules in", () => {
-    for (const text of [
-      WORDS, "Each refund waits for your approval.",
-      "Chaque remboursement attend votre accord.", "Jede Erstattung wartet auf deine Zustimmung.",
-      "Cada reembolso espera tu aprobación.", "Ogni rimborso aspetta la tua approvazione.",
-      "Elke terugbetaling wacht op je goedkeuring.", "Każdy zwrot czeka na twoją zgodę.", "Cada reembolso espera a sua aprovação.",
-    ]) expect(saysEveryCallAsks(text), text).toBe(true);
-  });
-
-  it("reads the will, must, passive and goes-to-you forms, in each language", () => {
-    for (const text of [
-      "Every refund will ask you first.", "Every refund must ask you.", "Each refund is approved by you first.",
-      "Every refund goes to you first.", "Each refund needs you to approve it.", "Every refund must be confirmed by you.",
-      "Chaque remboursement vous sera soumis.", "Chaque remboursement est validé par vous.", "Chaque remboursement passe d'abord par vous.",
-      "Jede Erstattung wird dich zuerst fragen.", "Jede Erstattung muss von dir freigegeben werden.", "Jede Erstattung geht zuerst an dich.",
-      "Cada reembolso te preguntará.", "Cada reembolso debe ser aprobado por ti.", "Cada reembolso pasa primero por ti.",
-      "Ogni rimborso ti chiederà.", "Ogni rimborso deve essere approvato da te.", "Ogni rimborso passa prima da te.",
-      "Elke terugbetaling zal je eerst vragen.", "Elke terugbetaling moet worden goedgekeurd door jou.", "Elke terugbetaling gaat eerst naar jou.",
-      "Każdy zwrot zapyta cię.", "Każdy zwrot musi być zatwierdzony przez ciebie.", "Każdy zwrot trafia najpierw do ciebie.",
-      "Cada reembolso perguntará-lhe.", "Cada reembolso deve ser aprovado por você.", "Cada reembolso passa primeiro por você.",
-    ]) expect(saysEveryCallAsks(text), text).toBe(true);
-  });
-
-  it("never reads a figure that asks, or a rule with no asking, as every call", () => {
-    for (const text of [
-      "Every refund over 50 EUR asks you first.", "Each refund past €5 waits for your approval.",
-      "A refund over 50 EUR is refused. Every call is pinned to test mode.", "Listing and reading payments is open.",
-      "Chaque remboursement de plus de 50 EUR attend votre accord.",
-    ]) expect(saysEveryCallAsks(text), text).toBe(false);
-  });
-
-  // An Eval, 26 Nov: the owner said "a single refund over 5 euros should come to me to approve on my phone first", and the
-  // notice put the figure after the verb. Read as every call, the rules were held to a count of 0 a day that asks, and the
-  // follow-up's €4 refund was held. A threshold word with a figure after the verb, in the same clause, is a figure that asks.
-  it("a figure after the verb, past a threshold word, is a figure that asks, in each language", () => {
-    for (const text of [
-      "Every refund asks you first when it's over 5 EUR.", "Every refund asks you first if it is over €5.",
-      "Every refund asks you first if over €5.", "Each refund waits for your approval when it's above 5 euros.",
-      "Each refund needs your approval on your phone once it's over 5 EUR; 50 EUR a day at most.",
-      "Every refund goes to you first when it exceeds 5 EUR.", "Each refund is approved by you if it's more than €5.",
-      "Chaque remboursement vous demande d'abord au-delà de 5 €.", "Chaque remboursement attend votre accord s'il dépasse 5 €.",
-      "Jede Erstattung fragt dich zuerst wenn sie über 5 € liegt.", "Jede Erstattung wartet auf deine Zustimmung ab 5 €.",
-      "Cada reembolso te pregunta primero cuando supera 5 €.", "Ogni rimborso ti chiede prima se supera 5 €.",
-      "Elke terugbetaling vraagt je eerst als die boven 5 € komt.", "Każdy zwrot pyta cię najpierw gdy przekracza 5 €.",
-      "Cada reembolso pergunta-lhe primeiro quando passar de 5 €.",
-      // A comma straight before a word that opens a condition goes on with the clause, as German and Polish always write it.
-      "Jede Erstattung fragt dich zuerst, wenn sie über 5 € liegt.", "Każdy zwrot pyta cię najpierw, gdy przekracza 5 €.",
-      "Every refund asks you first, when it's over €5.", "Chaque remboursement attend votre accord, s'il dépasse 5 €.",
-      "Every refund asks you first, once it's over €5.",
-    ]) expect(saysEveryCallAsks(text), text).toBe(false);
-  });
-
-  it("a figure that is another rule's, after a comma, an \"and\" or a stop, still leaves every call read", () => {
-    for (const text of [
-      "Every refund asks you first, and refunds over €200 a day are refused.",
-      "Every refund asks you first and refunds over €200 a day are refused.",
-      "Every refund asks you first, up to €50 a day.", "Every refund asks you first up to €50 a day.",
-      "Every refund asks you first. A refund over 50 EUR is refused.",
-      "Chaque remboursement attend votre accord, et au-delà de 200 € par jour il est refusé.",
-      "Jede Erstattung fragt dich zuerst und über 200 € am Tag wird abgelehnt.",
-      // A comma before anything but a word that opens a condition ends the clause, a threshold word like "over" included.
-      "Every refund asks you first, and over a day refunds stop at 200 EUR.",
-      "Every refund asks you first, over a day refunds stop at 50 EUR.",
-      "Każdy zwrot czeka na twoją zgodę, a zwroty powyżej 200 € dziennie są odrzucane.",
-      // Each read as a cap when any threshold word continued the clause after a comma: pinned, so a later widening can't
-      // bring them back.
-      "Every refund asks you first, over €200 a day is refused.",
-      "Every refund asks you first, more than €200 a day is refused.",
-      "Every refund asks you first, above 200 EUR a day is refused.",
-      // "once" after a comma opens a condition only before what it's about.
-      "Every refund asks you first, once a day at 9.",
-      "Chaque remboursement vous demande d'abord, plus de 200 € par jour sont refusés.",
-      "Chaque remboursement attend votre accord, plus de 200 € par jour est refusé.",
-      "Jede Erstattung fragt dich zuerst, über 200 € am Tag wird abgelehnt.",
-      "Jede Erstattung fragt dich zuerst, mehr als 200 € am Tag werden abgelehnt.",
-      "Jede Erstattung fragt dich zuerst, ab 200 € am Tag wird abgelehnt.",
-      "Każdy zwrot czeka na twoją zgodę, powyżej 200 € dziennie zwroty są odrzucane.",
-      "Jede Erstattung fragt dich zuerst, und über 200 € am Tag wird abgelehnt.",
-    ]) expect(saysEveryCallAsks(text), text).toBe(true);
-  });
-
-  it("words that say a refund under a figure runs by itself give no Cards: Eval 49994267521's, and the 26 Nov run 2's", () => {
-    for (const said of [
-      "Up to €5 each on its own, above €5 asks you first; past €50 a day refused; 1 refund per charge.",
-      "Refund a charge: up to €5 each, by itself; over €5 asks you first; past €50 a day it is refused.",
-      "Minden visszatérítés 5 euróig magától megy.",
-    ]) {
-      expect(saysEveryCallAsks(said), said).toBe(false);
-      expect(cardsFromRules([stripe], run2, AGENT, said), said).toEqual([unsaid]);
-      expect(moneyCardsOff([stripe], [readsCard, ...run2Cards], run2, AGENT, said), said).toEqual(unsaid);
-    }
-  });
-
-  it("words that say only a figure asks, or none, give no Cards either", () => {
-    for (const said of ["", "A refund over 5 EUR asks you first. Refunds past 200 EUR in a day are refused.", "Every refund asks you first when it's over 5 EUR."]) {
-      expect(cardsFromRules([stripe], run2, AGENT, said), said).toEqual([unsaid]);
-      expect(cardsFromRules([stripe], inherited, AGENT, said), said).toEqual([unsaid]);
-    }
-  });
-
-  it("the same figures under words that say every refund asks build the refused day and the held cap, as the owner set them", () => {
-    const said = "Every refund asks you first; up to €5 each, and over €5 it asks too; past €50 a day it is refused.";
-    expect(saysEveryCallAsks(said)).toBe(true);
-    const got = cardsFromRules([stripe], run2, AGENT, said)[0]!;
-    expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: run2Cards });
-    expect(moneyCardsOff([stripe], [readsCard, ...run2Cards], run2, AGENT, said)).toBeUndefined();
-    expect(cardsFromRules([stripe], run2, AGENT, "Chaque remboursement attend votre accord.")[0]).toEqual(got);
-  });
-
-  it("a figure inheriting ask, or a positive cap that asks, is the held Card beside the refused one", () => {
-    for (const rules of [inherited, [{ tool: "create_refund", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 1, over: "ask" }, EACH, DAY] } as AgreedRule, ...reads]]) {
-      const got = cardsFromRules([stripe], rules, AGENT, WORDS)[0]!;
-      expect("cards" in got && got.cards.map((c) => c.on_exceed)).toEqual(["refuse", "owner"]);
-    }
-  });
-
-  it("with the count of 0 a day that asks, the same words build the held and refused Cards", () => {
-    const named: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [EVERY_ONE, EACH, DAY] }, ...reads];
-    expect(cardsFromRules([stripe], named, AGENT, WORDS)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
-  });
-
-  it("the refusal keeps the owner's figures and asks only for the words", () => {
-    const words = MONEY_UNBUILT.asks_unsaid;
-    expect(words).toContain("Keep the owner's figures and rules as they are");
-    expect(words).toContain("every call asks first");
-    expect(words).toContain("leave out any words that a call runs on its own, by itself, automatically or without asking, even to say one doesn't");
+    expect(cardsFromRules([stripe], refused, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED] }]);
   });
 });
 
@@ -462,7 +317,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       aggregates: card.aggregates.map(line) };
   };
   const built = () => {
-    const m = cardsFromRules([stripe], agreed, AGENT, ASKED)[0]!;
+    const m = cardsFromRules([stripe], agreed, AGENT)[0]!;
     if (!("cards" in m)) throw new Error(`no Cards built: ${JSON.stringify(m)}`);
     return m.cards;
   };
@@ -470,10 +325,10 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
   it("the Cards a refusal prescribes, drafted and read back from KIFF, pass", () => {
     const prescribed = built();
     expect(prescribed.map((c) => c.on_exceed).sort()).toEqual(["owner", "refuse"]);
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...prescribed.map(shown)], agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...prescribed.map(shown)], agreed, AGENT)).toBeUndefined();
     // Through the JSON a draft is sent and read as, ids KIFF keeps and order aside.
     const roundTrip = JSON.parse(JSON.stringify([...prescribed].reverse().map(shown))) as unknown[];
-    expect(moneyCardsOff([stripe], roundTrip, agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], roundTrip, agreed, AGENT)).toBeUndefined();
   });
 
   it("the Cards a refusal prescribes pass as KIFF shows them today, with each grant's class, floor, kind mark and app", () => {
@@ -481,18 +336,18 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe", kind_unknown: true })) };
     };
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT)).toBeUndefined();
     // A Card that lowers a kind carries KIFF's kinds_said beside its lines: set aside on the Card, where KIFF writes it.
     const said = (c: MoneyCard) => ({ ...kiffMarks(c), kinds_said: "create_refund: read" });
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(said)], agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(said)], agreed, AGENT)).toBeUndefined();
     // On a grant, where KIFF never writes it, it's a term like any other, and refused.
     const onGrant = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, kinds_said: "create_refund: read" })) }));
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...onGrant], agreed, AGENT, ASKED)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...onGrant], agreed, AGENT)).toMatchObject({ action: "create_refund" });
     // Only the marks are set aside: a term beside them, an opening other than money's alone, or a kind on the money grant,
     // still differs.
     for (const term of [{ opens: [{ class: "delete" }] }, { opens: [{ class: "money" }, { class: "irreversible" }] }, { opens: [] }, { kind: "irreversible" }]) {
       const cards = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, ...term })) }));
-      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT, ASKED), JSON.stringify(term)).toMatchObject({ action: "create_refund" });
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT), JSON.stringify(term)).toMatchObject({ action: "create_refund" });
     }
   });
 
@@ -505,14 +360,14 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe",
         gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard" })) };
     };
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
     for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
-      expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT, ASKED), f).toBeUndefined();
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }
     // Only where KIFF writes them: on the Card itself, a gate is a term like any other, and refused.
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT, ASKED)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
   it("a grant field neither read nor set aside is named, never set aside: the next one KIFF adds shows by name", () => {
@@ -522,7 +377,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     const next = gated.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, may_do: "asks", widens: true })) }));
     expect(unreadGrantFields(next)).toEqual(["may_do", "widens"]);
     // Still refused: a field the check doesn't read is never let through, whatever it's called.
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT, ASKED)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
   it("the names it logs are a short list, whatever the draft holds: at most 10, each cut to 40 characters", () => {
@@ -534,13 +389,13 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(names.every((n) => n.length <= 40)).toBe(true);
     expect(names[0]).toBe(keys[0].slice(0, 40));
     // Still refused, every one of the 50.
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...wide], agreed, AGENT, ASKED)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...wide], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
   it("a revision's Card, shown beside the one it revises, passes on its own terms", () => {
     const [first, second] = built();
     const revision = { ...shown(first!), revises: first!.id, unchanged: true, current: shown({ ...first!, aggregates: [{ quantity: "sum(amount)", limit: 1, window: "calendar_day" }] }) };
-    expect(moneyCardsOff([stripe], [revision, shown(second!)], agreed, AGENT, ASKED)).toBeUndefined();
+    expect(moneyCardsOff([stripe], [revision, shown(second!)], agreed, AGENT)).toBeUndefined();
   });
 
   it("any term changed is still refused, read through KIFF's words: a limit, a cap, a window, on_exceed, the action, a subject", () => {
@@ -556,7 +411,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       ["the subject", { ...refused, subject: "another-agent" }, held],
     ];
     for (const [what, r, h] of changed) {
-      expect(moneyCardsOff([stripe], [shown(r), shown(h)], agreed, AGENT, ASKED), what).toMatchObject({ action: "create_refund" });
+      expect(moneyCardsOff([stripe], [shown(r), shown(h)], agreed, AGENT), what).toMatchObject({ action: "create_refund" });
     }
   });
 
@@ -576,96 +431,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     for (const [what, edit] of cases) {
       const cards = s();
       edit(cards);
-      expect(moneyCardsOff([stripe], cards, agreed, AGENT, ASKED), what).toMatchObject({ action: "create_refund" });
+      expect(moneyCardsOff([stripe], cards, agreed, AGENT), what).toMatchObject({ action: "create_refund" });
     }
-  });
-});
-
-describe("each money tool's words are its own lines' (moneyWordsOf)", () => {
-  // A review of tafs#3624, 17 Dec: the notice was read once, whole, so one rule's "every refund asks you first" let another
-  // money rule's "up to €5 each on its own" through.
-  const both: ApprovalGrant = { id: "grt_Money0001", status: "connected", digest: "d", request: { agent: AGENT, tools: [
-    { tool: "create_refund", name: "create_refund", title: "Refund a charge in EUR" },
-    { tool: "create_payout", name: "create_payout", title: "Pay out to the bank in EUR" },
-  ] } };
-  const rules: AgreedRule[] = [
-    { tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] },
-    { tool: "create_payout", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, DAY] },
-  ];
-  const agreed = (lines: Array<{ text: string; tools?: string[] }>, text = "") => {
-    const shown = { type: "notice", id: "rules-1", text, rules, lines: lines.map((l) => ({ ...l, kept: "card" })) };
-    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
-      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
-      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
-    if (a.state !== "agreed") throw new Error(a.state);
-    return a;
-  };
-  const unbuilt = (a: ReturnType<typeof agreed>) => cardsFromRules([both], a.rules, AGENT, a).filter((m) => "unbuilt" in m).map((m) => m.action);
-
-  it("one rule's every-call words never answer for another money rule's 'on its own'", () => {
-    const a = agreed([
-      { text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] },
-      { text: "Payouts up to €5 each on its own, above €5 asks you first; past €200 a day refused.", tools: ["create_payout"] },
-    ]);
-    expect(a.lines).toHaveLength(2);
-    expect(unbuilt(a)).toEqual(["create_payout"]);
-    const refund = cardsFromRules([both], a.rules, AGENT, a)[0]!;
-    expect(moneyCardsOff([both], "cards" in refund ? refund.cards : [], a.rules, AGENT, a)).toMatchObject({ action: "create_payout", unbuilt: "asks_unsaid" });
-  });
-
-  it("each money tool's own line saying every call asks builds both", () => {
-    expect(unbuilt(agreed([
-      { text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] },
-      { text: "Every payout asks you first; past €200 a day, refused.", tools: ["create_payout"] },
-    ]))).toEqual([]);
-  });
-
-  it("beside another money tool, a tool no line names has no words of its own: the notice's text answers for neither", () => {
-    expect(unbuilt(agreed([{ text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] }], "Every payout asks you first."))).toEqual(["create_payout"]);
-    expect(unbuilt(agreed([], "Every refund asks you first. Every payout asks you first."))).toEqual(["create_refund", "create_payout"]);
-  });
-
-  it("a notice's one money tool is read by its text and its lines naming no tool, as before", () => {
-    const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, ...reads];
-    const shown = { type: "notice", id: "rules-1", text: ASKED, rules: one, lines: [{ text: "Lists charges: KIFF adds it", kept: "card", tools: ["list_charges"] }] };
-    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
-      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
-      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
-    if (a.state !== "agreed") throw new Error(a.state);
-    expect(cardsFromRules([stripe], a.rules, AGENT, a)).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }, { on_exceed: "owner" }] }]);
-    expect(cardsFromRules([stripe], a.rules, AGENT, { text: "Refunds up to €5 each on its own.", lines: a.lines })).toMatchObject([{ action: "create_refund", unbuilt: "asks_unsaid" }]);
-  });
-});
-
-describe("a money tool's words that say a call runs on its own give no Cards, whatever else they say (saysRunsAlone)", () => {
-  // A review of tafs#3620, 17 Dec: each tool's words said every call asks, and also that a €4 refund runs by itself.
-  // A figure that asks: a held Card takes each refund's ask, so the words must say every refund asks.
-  const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, ...reads];
-  const agreedWith = (lines: string[]) => {
-    const shown = { type: "notice", id: "rules-1", text: "", rules: one, lines: lines.map((text) => ({ text, kept: "card", tools: ["create_refund"] })) };
-    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
-      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
-      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
-    if (a.state !== "agreed") throw new Error(a.state);
-    return cardsFromRules([stripe], a.rules, AGENT, a);
-  };
-  const unsaid = [{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }];
-
-  it("two lines on the refund: every refund asks, and up to €5 each on its own", () => {
-    expect(agreedWith(["Every refund asks you first; past €200 a day, refused.", "Refunds up to €5 each on its own, above €5 asks you first."])).toEqual(unsaid);
-  });
-
-  it("one line: every refund asks you first; up to €5 each runs on its own", () => {
-    expect(agreedWith(["Every refund asks you first; up to €5 each runs on its own."])).toEqual(unsaid);
-    expect(agreedWith(["Every refund asks you first. Refunds up to €5 each on its own."])).toEqual(unsaid);
-    expect(agreedWith(["Chaque remboursement attend votre accord ; jusqu'à 5 € il part tout seul."])).toEqual(unsaid);
-  });
-
-  it("so does a denial: the words are left out of a money tool's line altogether", () => {
-    expect(agreedWith(["Every refund asks you first; none runs on its own."])).toEqual(unsaid);
-  });
-
-  it("every refund asking, with no such words, builds the Cards", () => {
-    expect(agreedWith(["Every refund asks you first; past €200 a day, refused."])).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }, { on_exceed: "owner" }] }]);
   });
 });

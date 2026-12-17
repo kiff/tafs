@@ -430,10 +430,6 @@ export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
   held_total: "its held limits have no total, and no refused day's total on the amount stands beside them for KIFF's own count: the rules need a day's total on the amount",
   count: "the rules count its calls, and a money tool is limited by its amounts: each call's and a day's total, no count of calls but 0 (every call asks)",
-  // KIFF asks the owner before every money call where a Card covering it comes home (a figure held for the owner; kiff/cloud's
-  // each_call ask, withOwnerAsk), so words saying a call under a figure runs by itself promise what KIFF won't do (Eval 49994267521, 17 Dec: "up to €5 each on its own").
-  // The owner's figures stand: only the words change.
-  asks_unsaid: "KIFF asks the owner before every call of a money tool whose rules hold a figure for the owner, whatever that figure, and the rules' words don't say so: the notice's lines naming that tool, or, for a notice's one money tool, its words naming none. Keep the owner's figures and rules as they are, and say in the notice, on that tool's own line, that every call asks first, its refused figures being the most it may move (\"every refund asks you first; up to €50 a day, past that refused\"); a figure past which calls ask changes nothing while every call asks, so never present it as a cap, and leave out any words that a call runs on its own, by itself, automatically or without asking, even to say one doesn't (\"every refund asks you first\" says it); where its figures all refuse, KIFF refuses every call and its line never says one asks",
 };
 
 /** A checkout pay's drafted Cards that aren't its agreed rules (payRulesOff), said to Coach with what to draft instead. */
@@ -485,10 +481,10 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state !== "agreed") return undefined;
-  const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent, agreement);
+  const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent);
   if (!off) return undefined;
   if ("unbuilt" in off) {
-    return { outcome: "answered", answer: `failed: "${off.tool}" moves money, and the rules the owner agreed give it no Cards KIFF signs: ${MONEY_UNBUILT[off.unbuilt]}. ${off.unbuilt === "asks_unsaid" ? "Show the rules again in those words, nothing else changed" : "Ask the owner that one thing, show the rules again with it"}, and draft once they tap agree. ${MONEY_NEVER_CANT}`, note: W.rulesMissing(off.tool), code: "money_rules" };
+    return { outcome: "answered", answer: `failed: "${off.tool}" moves money, and the rules the owner agreed give it no Cards KIFF signs: ${MONEY_UNBUILT[off.unbuilt]}. Ask the owner that one thing, show the rules again with it, and draft once they tap agree. ${MONEY_NEVER_CANT}`, note: W.rulesMissing(off.tool), code: "money_rules" };
   }
   // The grant fields the comparison didn't read, by name only: a field KIFF starts writing on its draft view shows here the
   // first time, where it otherwise reads as Coach drafting the wrong Cards again and again.
@@ -507,7 +503,7 @@ async function rulesRefuseAsk(tool: string, grant: ApprovalGrant, others: Approv
   const agreement = await ctx.rulesAgreement().catch(() => undefined);
   if (agreement?.state !== "agreed") return false;
   const name = tool.trim().toLowerCase();
-  const m = cardsFromRules([grant, ...others], agreement.rules, draft.agent, agreement).find((c) => c.action.trim().toLowerCase() === name);
+  const m = cardsFromRules([grant, ...others], agreement.rules, draft.agent).find((c) => c.action.trim().toLowerCase() === name);
   return !!m && "cards" in m && m.cards.every((c) => c.on_exceed !== "owner");
 }
 
@@ -748,7 +744,7 @@ export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each ca
  * Eval 49973540407: Coach followed ASK_REFUSED, turned "past €50 a day it's refused" into a Card that holds for the
  * owner, and told the owner a refund now waits for them instead of being refused). The owner decides, on the rules.
  */
-export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner before each call of "${tool}" (money), and holds that ask only on a Card that comes home; the rules the owner agreed give "${tool}" only Cards set to refuse, so every call of it would be refused. Those Cards are the owner's agreed limits: never change them, and never tell the owner a limit changed. Tell the owner that KIFF asks them before each call, and ask whether calls under their limits should wait for them. If they say yes, show the rules again with that figure, which asks, beside their refused limits, and draft once they tap agree. Until then, change nothing.`;
+export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner before each call of "${tool}" (money), and holds that ask only on a Card that comes home; the rules the owner agreed give "${tool}" only Cards set to refuse, so every call of it would be refused. Those Cards are the owner's agreed limits: never change them, and never tell the owner a limit changed. Tell the owner that under these rules KIFF refuses every call, those under their limits too, and ask whether calls under their limits should wait for them instead. If they say yes, show the rules again with that figure, which asks, beside their refused limits, and draft once they tap agree. Until then, change nothing.`;
 
 /**
  * The first tool KIFF asks the owner for, as its draft shows it (gate "asks", or gate_else "asks" for the calls of a tool
