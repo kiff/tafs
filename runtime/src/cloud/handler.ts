@@ -101,7 +101,7 @@ import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, ty
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -16158,6 +16158,12 @@ export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halt
 export async function sweepGoneAPI(deps: Deps): Promise<{ doors: number; removed: number; left: number }> {
   if (!deps.doors) return { doors: 0, removed: 0, left: 0 };
   return sweepGoneAPIDoors(doorContext(deps));
+}
+
+/** The live phone doors: one whose account TAFS_PHONE_LIVE no longer names goes back to voicemail, and changed words are served again (doors.ts). */
+export async function sweepLive(deps: Deps): Promise<{ doors: number; cleared: number; served: number }> {
+  if (!deps.doors) return { doors: 0, cleared: 0, served: 0 };
+  return sweepLiveDoors(doorContext(deps));
 }
 
 /** The door replies a provider didn't take, tried again by the sweep once their wait is over. */

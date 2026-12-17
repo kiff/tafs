@@ -755,6 +755,12 @@ caller can steer what the bot says; the run reads `transcript`, the caller's wor
 an account `TAFS_PHONE_LIVE` names, and only in a language whose live opening is worded (none yet: every language is
 refused until its wording is reviewed). A number claimed or given back, and a door removed, have their live words cleared
 with the greeting. The call's text reaches the taf afterwards as one door message, as a voicemail's does.
+`TAFS_PHONE_LIVE` is also the off switch: every door set live is on a list (`door-live-list`), and the 5-minute sweep
+(`live_doors`, tick-1) sends back to voicemail any door whose account the flag no longer names, or whose taf, door or
+words are gone (no summary, no business, a language no longer offered). It clears the words at chutchut first, then the
+door's mode; when chutchut doesn't take it, the door stays live in its record and the next tick tries again. A door still
+live whose words changed (the brand's name, the taf's summary, the greeting's language) has them served again on that
+sweep, so the bot never names an old one.
 
 ## Live calls (design, not built)
 

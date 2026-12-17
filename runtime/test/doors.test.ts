@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, dataExportDeps, type Deps, handle, NOT_SENT_WORDS, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, NOT_SENT_WORDS, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepLive, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
@@ -7159,6 +7159,75 @@ describe("a phone door's call", () => {
       w.config.email!.live = async (n, x) => { lives.push([n, x]); };
       expect((await patch({ mode: "live" }, SIGNED)).status).toBe(200);
       expect((await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/phone`, { token: "ana" })).status).toBe(200);
+      expect(lives.at(-1)).toEqual([NUMBER, null]);
+    } finally {
+      delete lines.es;
+      delete process.env.TAFS_PHONE_LIVE;
+    }
+  });
+
+  // TAFS_PHONE_LIVE is the off switch too: a door already live whose account the flag no longer names goes back to
+  // voicemail on the next sweep, its words cleared at chutchut first; and words that changed are served again.
+  it("turns a live door back to voicemail once its account is out of TAFS_PHONE_LIVE, and re-serves changed words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const lives: Array<[string, unknown]> = [];
+    w.config.email!.greet = async () => {};
+    w.config.email!.live = async (number, words) => { lives.push([number, words]); };
+    const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+    const deps = () => {
+      const base = depsOf(w);
+      return { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch } as Deps;
+    };
+    const live = async () => (await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/phone`, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...SIGNED }, body: JSON.stringify({ mode: "live" }) }, deps())).statusCode;
+    const mode = async () => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { id: string }) => d.id === "phone").mode;
+    const summary = (text: string) => {
+      const held = [...w.tafs.held.entries()].find(([, t]) => (t as { id: string }).id === REFUNDS)!;
+      w.tafs.held.set(held[0], { ...(held[1] as object), summary: text } as never);
+    };
+    const lines = PHONE_LIVE_LINE as Record<string, string>;
+    lines.es = "Habla con un asistente de inteligencia artificial que atiende las llamadas de {business}.";
+    process.env.TAFS_PHONE_LIVE = "t_acme";
+    try {
+      await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => (d.id === "phone" ? { ...d, greeting: { opening: "Hola.", language: "es-US" } } : d)));
+      w.brand = brandStore();
+      summary("Answers refund questions for orders");
+      expect(await live()).toBe(200);
+      expect(lives).toHaveLength(1);
+      // Nothing changed: the sweep serves nothing again.
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 0 });
+      expect(lives).toHaveLength(1);
+      // The taf's summary changed: its words are served again, naming the new purpose.
+      summary("Answers questions about returns");
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 1 });
+      expect((lives.at(-1)![1] as { instructions: string }).instructions).toContain("on its line for: Answers questions about returns");
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 0 });
+      // The account out of the flag, and chutchut down: the door stays live in its record, to be tried again.
+      delete process.env.TAFS_PHONE_LIVE;
+      w.config.email!.live = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 0 });
+      expect(await mode()).toBe("live");
+      // chutchut back: the words are cleared there first, then the door is voicemail, and it's off the list.
+      w.config.email!.live = async (n, x) => { lives.push([n, x]); };
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 1, served: 0 });
+      expect(lives.at(-1)).toEqual([NUMBER, null]);
+      expect(await mode()).toBe("voicemail");
+      expect(await sweepLive(deps())).toEqual({ doors: 0, cleared: 0, served: 0 });
+      // Set live again, then set back to voicemail by hand: off the list too, so the sweep has nothing.
+      process.env.TAFS_PHONE_LIVE = "t_acme";
+      expect(await live()).toBe(200);
+      expect((await sweepLive(deps())).doors).toBe(1);
+      expect((await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/phone`, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ mode: "voicemail" }) }, deps())).statusCode).toBe(200);
+      expect((await sweepLive(deps())).doors).toBe(0);
+      // Live, then the door removed while chutchut is down: the sweep clears the number once it's back.
+      expect(await live()).toBe(200);
+      w.config.email!.live = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+      expect((await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/phone`, { token: "ana" })).status).toBe(200);
+      w.config.email!.live = async (n, x) => { lives.push([n, x]); };
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 1, served: 0 });
       expect(lives.at(-1)).toEqual([NUMBER, null]);
     } finally {
       delete lines.es;

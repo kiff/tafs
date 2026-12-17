@@ -387,6 +387,8 @@ export const doorKeys = {
   apiGone: (tenant: string, door: string) => `${tenant}#door-api-gone#${door}`,
   /** The removed api doors whose requests the sweep still deletes: account and door ids only. */
   apiGoneList: () => "door-api-gone-list",
+  /** The phone doors set live (doors.ts, sweepLiveDoors): where each is, its number, and the words chutchut was given. */
+  liveList: () => "door-live-list",
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
   /** A taf that has had a door, ever: kept past the door's removal, so items it writes later stay outside (items' reach). */
   hadDoor: (tenant: string, taf: string) => `${tenant}#door-had#${taf}`,
