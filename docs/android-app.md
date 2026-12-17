@@ -2781,7 +2781,7 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
 ### Sealed fill: not on Android
 
 The phone's half of a sealed sign-in fill (the release card, its two fingerprints, the seal, the release's bytes and the phone's
-own saved sign-ins under Account) was built behind a switch that never came on, and is deleted (the owner, 17 Dec). A held step
+own saved sign-ins under Account) was built behind a switch that never came on, and is deleted. A held step
 that fills a sign-in value in the person's Chrome is still read as one (`HeldCall.needsRelease`, from the block as sent: a
 `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object), drawn as any step with
 "releaseUnreadable"'s line, and only Refuse is offered. No way of answering on the phone allows one: Approve once, an answer
