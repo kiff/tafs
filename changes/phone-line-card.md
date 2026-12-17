@@ -1,0 +1,1 @@
+- **tafs cloud:** a phone line Coach proposes comes in Coach's chat as a card that opens the taf's phone step, and Needs you lists it until it's claimed or its offer lapses.
