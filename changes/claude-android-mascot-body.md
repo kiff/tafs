@@ -1,2 +1,1 @@
 - Android: a taf's mascot moves its body as every app now does: Idle breathes and rests, Calling bobs, Working wiggles, Needs you hops, and Success jumps once when it's reached; with the phone's animations off it stays still.
-- Android: the commerce screens drawn on the example data are gone. They had no caller in the app and no feature behind them; nothing a person saw changes.

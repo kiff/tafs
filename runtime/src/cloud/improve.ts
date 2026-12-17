@@ -5,6 +5,7 @@
  * and hands it to Setup as the first message's context, so the app assembles
  * nothing.
  */
+import { createHash } from "node:crypto";
 import type { CardSummary, Money, Rule } from "./home.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
 
@@ -51,6 +52,8 @@ export interface ImprovedTaf {
   versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
+  /** Its Cards KIFF says ask on money calls only because they were signed before within (resignCards). */
+  resign?: readonly string[];
   /**
    * The versions made since the live one and not live (the last NEWER_SHOWN, oldest first): each with its note and its own
    * job instructions and owner's instructions, as it was made, so a version builds on the one the owner names.
@@ -124,8 +127,9 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
         // What the grant opens, how it buys, and the kind it was signed for (kiff/cloud mandates.go's grant view): a
         // revision drafted without them takes them off (the Refunds desk, 15 Dec: a revision dropped the lookups' money
         // opening and KIFF refused every charge lookup). A kind the person lowered (kind_from "person") is left out:
-        // only the person lowers one, on the phone, so Coach's revision carries the tool's class and they pick again.
-        const opens = list((g as Record<string, unknown>).opens).map((o) => only(o, ["class", "argument", "value"]));
+        // only the person lowers one, on the phone, so Coach's revision carries the tool's class and they pick again. A
+        // money opening keeps within (kiff/cloud Opening.Within): without it, a revision would have every call ask again.
+        const opens = list((g as Record<string, unknown>).opens).map((o) => only(o, ["class", "argument", "value", "within"]));
         if (opens.length) gv.opens = opens;
         const purchase = (g as Record<string, unknown>).purchase;
         if (purchase && typeof purchase === "object" && !Array.isArray(purchase)) gv.purchase = purchase;
@@ -137,6 +141,45 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
     });
   }
   return out;
+}
+
+/** KIFF's gate_why on a money grant whose Cards bound it but were signed before the words that it runs within them. */
+export const SIGNED_BEFORE_WITHIN = "signed_before_within";
+
+/**
+ * The taf's active Cards that KIFF says ask on a money call only because they were signed before within: one of its
+ * grants serves gate_why signed_before_within. KIFF reads the bounds across the Cards in force; tafs reads only its reason.
+ */
+export function resignCards(mandates: unknown[], agent: string): string[] {
+  const out: string[] = [];
+  for (const raw of mandates) {
+    const m = raw as Record<string, unknown>;
+    const holders = Array.isArray(m.subjects) ? (m.subjects as unknown[]) : [m.subject];
+    if (typeof m.id !== "string" || m.active === false || holders.length !== 1 || holders[0] !== agent) continue;
+    if (list(m.grants).some((g) => (g as Record<string, unknown>).gate_why === SIGNED_BEFORE_WITHIN)) out.push(m.id);
+  }
+  return out;
+}
+
+/** How long one offer to sign a set of Cards again stands: a year, or until one of the Cards changes. */
+const RESIGN_OFFER_KEPT_MS = 365 * 24 * 3600 * 1000;
+
+/**
+ * cards' ids, when no Improve start has offered to sign these Cards, as they are now, again: the claim is on the account,
+ * the agent and the Cards' terms, so a change to any of them offers again. Its key comes with them, for a start refused
+ * after the claim to give it back. Nothing when the store can't answer, so the same offer is never made at every start.
+ */
+export async function resignOnce(store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
+  cards: readonly HeldCard[], now: Date): Promise<{ ids: string[]; key?: string }> {
+  if (!cards.length) return { ids: [] };
+  const sorted = [...cards].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const digest = createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+  const key = `resign_offer#${tenant}#${agent}#${digest}`;
+  try {
+    return await store.once(key, new Date(now.getTime() + RESIGN_OFFER_KEPT_MS)) ? { ids: sorted.map((c) => c.id), key } : { ids: [] };
+  } catch {
+    return { ids: [] };
+  }
 }
 
 function amount(m: Money | null): string {
@@ -235,6 +278,9 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       ...scheduleLines(taf.schedule),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
+      ...(taf.resign?.length
+        ? [`Its Cards ${taf.resign.join(", ")} ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures. Offer once to sign them again, one approval for them all: draft each again under its id exactly as it is, with "within": true on each money opening, and change nothing else. Say what signing again changes before they decide: money calls within each Card's figures will then run without asking them first. Keeping the Cards as they are is a fine answer, and then every money call keeps asking.`]
+        : []),
       ...(held.length
         ? ["Its Cards as KIFF holds them, one a line. To change one, draft it again under the same id; a Card with a new id is a new Card:",
           ...held.map((c) => `- ${JSON.stringify(c)}`)]

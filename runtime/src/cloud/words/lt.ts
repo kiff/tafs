@@ -20,10 +20,6 @@ export const lt: Words = {
   hold_run_ended: "Tas paleidimas jau buvo pasibaigęs, todėl nieko nebuvo atlikta.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Įdiegus šią versiją sustojo tai, kas laukė jūsų atsakymo: sulaikytas skambutis buvo atšauktas, o žinutė nebuvo įvykdyta. Galite ją išsiųsti dar kartą.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} dabar veikia ${n} versija`,
-  push_installed_unattended_body: "Ją įdiegė Coach: pasikeitė tik nurodymai, Card liko tos pačios. Per 24 valandas galite grįžti, nebent anksčiau pasikeis ji arba jos Card.",
-  go_back_label: "Grįžti",
-  go_back_refused: (n: number) => `Niekas nebuvo grąžinta. Vietoj to įdiekite ${n} versiją skiltyje Versijos.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Iš ${n} versijos`,
   version_built_on_missing: (n: number, missing: number[]) => `Iš ${n} versijos: ${missing.length === 1 ? `be ${missing[0]} versijos pakeitimo` : `be ${new Intl.ListFormat("lt", { type: "conjunction" }).format(missing.map((x) => String(x)))} versijų pakeitimų`}`,

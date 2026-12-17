@@ -102,8 +102,8 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
 | `regions.json` | The same screens in Japan (JPY, no minor digits) and in Arabic (right to left) |
 
-## Android: not built
+## Android
 
-Android has no commerce screens. The M1 screens drawn on the example data (`kiff/Commerce.kt`, `views/CommerceViews.kt`,
-with `CommerceContractTest`, `CommercePriceWasTest` and `CommerceScreens`) had no caller in the app and no feature behind
-them, so they were deleted. `commerce.json`'s rank and price words stay: a taf's item rows draw them (`TafItemViews`).
+Android draws no commerce screen. Its first screens, drawn on the example data, were never wired to a served answer, and
+were deleted as unused with their decoder and tests. A product item that is validated later draws what tafs cloud serves
+then.
