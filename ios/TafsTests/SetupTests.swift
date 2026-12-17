@@ -134,6 +134,9 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[]}"#)
+        // KIFF's own preview of Coach's first start, worded for its one Card, as `startJSON` draws it (shown = signed).
+        StubProtocol.responses["POST /v1/me/agent-drafts/preview"] = (200, Self.startPreview)
+        StubProtocol.responses["POST /v1/connections/batch/preview"] = (200, Self.startPreview)
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
     }
@@ -182,9 +185,12 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// KIFF's answer to this phone's preview of `startJSON`'s draft: its one Card, `c1`, worded; no digests, as the draft has none.
+    private static let startPreview = #"{"agent_id":"setup","cards":[{"id":"c1","lines":["See your tafs, up to 500 a day"]}]}"#
+
     private static func startJSON(pair: Bool = true, draftPath: String = "/v1/me/agent-drafts") -> String {
         let connect = #"{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true,"body":{"connections":[{"name":"tafs_state"}]},"lines":["See your tafs"]}"#
-        let draft = #"{"id":"draft","method":"POST","path":"\#(draftPath)","body":{"agent_id":"setup","label":"Coach","cards":[{"title":"Coach's reads"}]},"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"#
+        let draft = #"{"id":"draft","method":"POST","path":"\#(draftPath)","body":{"agent_id":"setup","label":"Coach","cards":[{"id":"c1","subject":"setup","title":"Coach's reads"}]},"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"#
         let step = #"{"title":"Coach's tools","intro":"What Coach may do","groups":[],"details":"","ask":"Give Coach these tools?","give":"Start Coach","not_now":"Not now","row":"Coach's tools"}"#
         return #"{"setup":null,"tools":null,"start":{"state":"to_give","scheme":"\#(pair ? "kiff.requests.v1" : "kiff.request.v1")","agent_id":"setup","requests":[\#(pair ? connect + "," : "")\#(draft)],"coach_tools_step":\#(step)}}"#
     }
@@ -192,7 +198,7 @@ final class SetupTests: XCTestCase {
     /// A first start whose Card opens a category with no KIFF lines drawn for it isn't offered: Start would take the
     /// Face ID for a start that can't happen. With KIFF's lines drawn, it is, the pair and the draft alone alike.
     func testAFirstStartWhoseCardOpensWithoutKIFFsLinesIsNotStartable() throws {
-        let plain = #"{"title":"Coach's reads"}"#
+        let plain = #"{"id":"c1","subject":"setup","title":"Coach's reads"}"#
         let opens = #"{"title":"Coach's desk","grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]}"#
         let lines = #"["See your tafs, up to 500 a day"]"#
         for pair in [true, false] {
@@ -214,7 +220,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(pair.startable)
         XCTAssertTrue(pair.together)
         XCTAssertEqual(pair.connect?.gateway, true)
-        XCTAssertEqual(String(decoding: try XCTUnwrap(pair.draft?.body), as: UTF8.self), #"{"agent_id":"setup","label":"Coach","cards":[{"title":"Coach's reads"}]}"#, "the body's own bytes")
+        XCTAssertEqual(String(decoding: try XCTUnwrap(pair.draft?.body), as: UTF8.self), #"{"agent_id":"setup","label":"Coach","cards":[{"id":"c1","subject":"setup","title":"Coach's reads"}]}"#, "the body's own bytes")
         XCTAssertEqual(pair.tools.connect?.lines, ["See your tafs"])
         XCTAssertEqual(pair.tools.step?.give, "Start Coach")
         // KIFF's words for the Cards are drawn beside the draft that's signed, never in its place.
@@ -261,7 +267,7 @@ final class SetupTests: XCTestCase {
         let batch = try XCTUnwrap(sent("POST", "mcp.test", "/v1/connections/batch").first)
         let draft = try XCTUnwrap(sent("POST", "api.test", "/v1/me/agent-drafts").first)
         XCTAssertEqual(String(decoding: try XCTUnwrap(batch.httpBody), as: UTF8.self), #"{"connections":[{"name":"tafs_state"}]}"#)
-        XCTAssertEqual(String(decoding: try XCTUnwrap(draft.httpBody), as: UTF8.self), #"{"agent_id":"setup","cards":[{"title":"Coach's reads"}],"label":"Coach"}"#,
+        XCTAssertEqual(String(decoding: try XCTUnwrap(draft.httpBody), as: UTF8.self), #"{"agent_id":"setup","cards":[{"id":"c1","subject":"setup","title":"Coach's reads"}],"label":"Coach"}"#,
                        "the draft's own canonical bytes, the ones the shown = signed check holds")
         let order = StubProtocol.sent.compactMap { r -> String? in
             guard let p = r.url?.path, r.httpMethod == "POST", ["/v1/connections/batch", "/v1/me/agent-drafts", "/v1/setup"].contains(p) else { return nil }
@@ -416,6 +422,9 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[]}"#)
+        // KIFF's own preview of Coach's first start, worded for its one Card, as `startJSON` draws it (shown = signed).
+        StubProtocol.responses["POST /v1/me/agent-drafts/preview"] = (200, Self.startPreview)
+        StubProtocol.responses["POST /v1/connections/batch/preview"] = (200, Self.startPreview)
         // Signed in before this phone could approve: KIFF took no approval key then.
         StubProtocol.responses["POST /v1/me/device/approval-key"] = (503, #"{"error":"not now"}"#)
         await model.useSession("kiff_dev_x", tenant: "t_01")
@@ -597,6 +606,27 @@ final class SetupTests: XCTestCase {
         let draft = try XCTUnwrap(sent("POST", "api.test", "/v1/me/agent-drafts").first)
         XCTAssertTrue(try XCTUnwrap(draft.value(forHTTPHeaderField: "KIFF-Device-Signature")).contains(",v1="), "signed as one request")
         XCTAssertEqual(model.setupTaf?.id, "taf-setup")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Shown = signed (3.1, as Android's): a start whose draft KIFF's own preview didn't word, here because the preview
+    /// failed, is drawn again as out of date, and nothing goes: no batch, no draft.
+    func testAStartKIFFsPreviewDidntWordSendsNothing() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        StubProtocol.responses["POST /v1/me/agent-drafts/preview"] = (503, #"{"error":"unavailable"}"#)
+        StubProtocol.responses["POST /v1/connections/batch/preview"] = (503, #"{"error":"unavailable"}"#)
+        StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON())
+        await model.loadSetup()
+        XCTAssertEqual(model.coachDraftCheck?.out, .refuse(why: "preview"))
+        StubProtocol.responses["POST /v1/keys"] = (201, #"{"id":"key_c","plaintext":"kiff_live_connector","roles":["connector"]}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (201, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
+        StubProtocol.sent = []
+        let given = await model.giveCoachTools()
+        XCTAssertFalse(given)
+        XCTAssertEqual(model.coachToolsError, Words.Version.outOfDateCard)
+        XCTAssertTrue(sent("POST", "mcp.test", "/v1/connections/batch").isEmpty, "no batch")
+        XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "no draft")
         Keychain.delete(AppModel.planqueAccount)
     }
 
@@ -2614,6 +2644,9 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
         StubProtocol.responses["GET /v1/tafs/taf-setup/chats"] = (200, #"{"chats":[]}"#)
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[]}"#)
+        // KIFF's own preview of Coach's first start, worded for its one Card, as `startJSON` draws it (shown = signed).
+        StubProtocol.responses["POST /v1/me/agent-drafts/preview"] = (200, Self.startPreview)
+        StubProtocol.responses["POST /v1/connections/batch/preview"] = (200, Self.startPreview)
         StubProtocol.sent = []
         await model.loadSetup()
         XCTAssertNil(model.setupChat)
