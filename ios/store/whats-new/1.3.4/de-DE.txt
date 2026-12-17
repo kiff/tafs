@@ -19,9 +19,13 @@ WAS DU SIEHST
 • Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
 
 NEU IN 1.3.4
+• Sobald tafs cloud es für dein Konto einschaltet, zeigt die Freigabe von Coach, was ein taf darf, in KIFFs vier Gruppen.
+• Eine Geldfreigabe zeigt den Betrag, den KIFF gelesen hat, oder sagt, dass KIFF ihn nicht lesen konnte.
+• In Dein Briefing öffnet eine App, deren Anmeldung abgelaufen ist, Apps verbinden, damit du dich neu anmelden kannst.
+• Die Aktivität eines taf ist sein Verlauf: zuerst seine Fälle, dann Absender, die er noch nicht kennt, nach Tag.
+• Ein taf zeigt Arbeitet nur während eines Laufs. Dazwischen zeigt er, wann er als Nächstes läuft.
+• Installierst du eine Version, die Coach entworfen hat, beantwortet das Coachs Anfrage dafür, und sie wartet nicht mehr in Braucht dich.
 • Braucht dich: die Antworten, die deine tafs für dich zum Senden zurückhalten. Jede lässt sich beiseitelegen, dabei wird nichts gesendet.
 • Eine E-Mail-Tür, die prüft, wer schreibt, zeigt ihre zwei Antwort-Einstellungen, jeweils mit dem Hinweis, ob sie an ist, und einem ⓘ, das sie erklärt.
-• Eine Karte, die Coach in einem Chat mit neuen Worten erneut sendet, etwa geänderte Regeln zum Zustimmen, lässt sich sofort beantworten.
 • Woran ein taf arbeitet: Sobald tafs cloud es für dein Konto einschaltet, sagt eine Zeile im Chat eines tafs, woran er arbeitet und wie ein Lauf endete, der nichts gesagt hat, und öffnet die ganze Liste, 20 auf einmal.
 • Ein Computer, den du von diesem Gerät aus hinzugefügt hast, bittet es um die Genehmigung dessen, was er selbst nicht genehmigen kann, und dieses Gerät zeigt genau, was du unterschreibst.
-• Meine Daten herunterladen zeigt Bereit, auch wenn die Größe der Datei noch nicht bekannt ist.

@@ -19,9 +19,13 @@ PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
 • O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
 
 NOVÉ VO VERZII 1.3.4
+• Keď to tafs cloud pre váš účet zapne, schválenie v Coachovi ukáže, čo taf smie, v štyroch skupinách KIFF.
+• Schválenie platby ukazuje sumu, ktorú KIFF prečítal, alebo povie, že ju KIFF prečítať nemohol.
+• Vo Váš prehľad otvorí aplikácia, ktorej prihlásenie skončilo, Pripojiť aplikácie, kde sa prihlásite znova.
+• Aktivita tafu je jeho záznam: najprv jeho prípady, potom odosielatelia, ktorých ešte nepozná, po dňoch.
+• Taf ukazuje Pracuje len počas behu. Medzi behmi ukazuje, kedy pobeží nabudúce.
+• Inštalácia verzie, ktorú pripravil Coach, odpovie na jeho žiadosť, takže už nečaká v Čaká na vás.
 • Čaká na vás: odpovede, ktoré vaše tafy zadržiavajú, aby ste ich odoslali vy. Každú možno odložiť bokom a nič sa neodošle.
 • E-mailové dvere, ktoré overujú, kto píše, zobrazujú svoje dve nastavenia odpovedí, pri každom, či je zapnuté, a ⓘ, ktoré ho vysvetľuje.
-• Na kartu, ktorú Coach v chate pošle znova s novými slovami, napríklad s upravenými pravidlami na odsúhlasenie, môžete hneď odpovedať.
 • Čím sa taf zaoberá: keď to tafs cloud pre váš účet zapne, riadok v chate tafu povie, na čom pracuje a ako skončil beh, ktorý nič nepovedal, a otvorí celý zoznam, po 20.
 • Počítač, ktorý ste pridali z tohto zariadenia, ho požiada o schválenie toho, čo sám schváliť nemôže, a toto zariadenie presne ukáže, čo podpisujete.
-• Stiahnuť moje údaje ukazuje Pripravené, aj keď veľkosť súboru ešte nie je známa.

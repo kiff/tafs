@@ -19,9 +19,13 @@ YANG ANDA LIHAT
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
 BARU DI 1.3.4
+• Setelah tafs cloud mengaktifkannya untuk akun Anda, persetujuan Coach menampilkan apa yang boleh dilakukan taf dalam empat kelompok KIFF.
+• Persetujuan uang menampilkan jumlah yang dibaca KIFF, atau bahwa KIFF tidak bisa membacanya.
+• Di Ringkasan Anda, aplikasi yang sesinya berakhir membuka Hubungkan aplikasi untuk masuk lagi.
+• Aktivitas taf adalah catatannya: kasusnya dulu, lalu pengirim yang belum dikenalnya, per hari.
+• Taf menampilkan Bekerja hanya saat berjalan. Di antaranya, taf menampilkan kapan berjalan lagi.
+• Memasang versi dari Coach menjawab permintaannya, jadi tidak lagi menunggu di Menunggu Anda.
 • Menunggu Anda: balasan yang ditahan taf Anda agar Anda yang mengirimnya. Setiap balasan bisa disisihkan, dan tidak ada yang terkirim.
 • Pintu email yang memverifikasi siapa yang menulis menampilkan dua pengaturan balasannya, masing-masing dengan status aktif atau tidak, dan ⓘ yang menjelaskannya.
-• Kartu yang dikirim ulang Coach di chat dengan kata-kata baru, seperti aturan yang diperbarui untuk disetujui, bisa langsung dijawab.
 • Yang sedang ditangani taf: setelah tafs cloud mengaktifkannya untuk akun Anda, satu baris di chat taf menyebutkan apa yang sedang dikerjakannya dan bagaimana sebuah jalannya yang tidak mengatakan apa pun berakhir, serta membuka seluruh daftar, 20 sekaligus.
 • Komputer yang Anda tambahkan dari perangkat ini meminta perangkat ini menyetujui hal yang tidak bisa disetujuinya sendiri, dan perangkat ini menampilkan persis apa yang Anda tanda tangani.
-• Unduh data saya menampilkan Siap meski ukuran file belum diketahui.
