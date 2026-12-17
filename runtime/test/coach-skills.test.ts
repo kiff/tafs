@@ -61,8 +61,8 @@ describe("Coach's skills, as files", () => {
     expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
-  it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@47", "did-this-happen@1", "draft-the-card@110", "drive-the-app@3", "halting@2", "improve-a-taf@13", "set-up-a-taf@28", "the-dial@15", "the-job@1", "the-tafs@5", "usage-and-plans@9"]);
+  it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@47", "did-this-happen@1", "draft-the-card@110", "drive-the-app@3", "halting@2", "improve-a-taf@13", "looks-ahead@1", "set-up-a-taf@28", "the-dial@15", "the-job@1", "the-tafs@5", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -1836,5 +1836,29 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(connect).toContain("A grant made in this conversation that planque lists is never requested again, whatever came back (an answer, a refused approval): go on with planque status {grant}, and add its tools with tools {grant}.");
     expect(connect).toContain("A Card names each action as planque's status lists it for the grant, its suffix included (create_refund_02sv), never as the vendor's tool (create_refund).");
+  });
+});
+
+// looks-ahead (design/2026-12-17-looks-ahead.md in kiff/work, the owner's 17 Dec answer): a skill Coach reads when its
+// judgment says, never loaded at a start, with few rules: no menu, a read only after a yes, no idea for a clear goal, and
+// nothing kept past the conversation.
+describe("looks-ahead: a skill Coach uses with judgment", () => {
+  const skill = COACH_SKILLS.find((k) => k.name === "looks-ahead")!;
+  const body = () => skill.body.replace(/\s+/g, " ");
+  it("is never loaded at a start", () => {
+    for (const entry of ["free", "recipe", "door", "improve", "coach_lines", "delivery", "did_this_happen"] as const) {
+      expect(startSkills(entry).some((r) => r.startsWith("looks-ahead@")), entry).toBe(false);
+    }
+  });
+  it("offers nothing for a clear goal, and never a menu", () => {
+    expect(body()).toContain("A clear answer is the job: go on with it and offer nothing else.");
+    expect(body()).toContain("never a list, a menu or numbered options");
+    expect(body()).not.toMatch(/\b(press|reply|type) \d/i);
+  });
+  it("reads nothing before a yes, and keeps nothing past the conversation", () => {
+    expect(body()).toContain("A read needs a yes first, and it's to set something up: name the app and the read, say what it's for, in one sentence, and wait for yes.");
+    expect(body()).toContain("never by reading the owner's data");
+    expect(body()).toContain("Any other tool's read needs its own approval first.");
+    expect(body()).toContain("Keep nothing apart from the chat");
   });
 });
