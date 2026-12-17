@@ -5,4 +5,4 @@ Nowości:
 • Treść od Coacha, której ta wersja nie umie pokazać, teraz to sygnalizuje.
 
 Poprawki:
-• W „Twój przegląd” i „Czeka na Ciebie” wylogowana aplikacja otwiera swoje logowanie w „Połącz aplikacje”.
+• W „Twój przegląd” i „Czeka na Ciebie” wylogowana aplikacja otwiera „Połącz aplikacje”, by zalogować się ponownie.

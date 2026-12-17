@@ -5,4 +5,4 @@ Novedades:
 • Lo que Coach envía y esta versión no puede mostrar ahora lo indica.
 
 Correcciones:
-• En «Tu resumen» y «Te necesita», una app con la sesión terminada abre su inicio de sesión en «Conectar apps».
+• En «Tu resumen» y «Te necesita», una app con la sesión terminada abre «Conectar apps» para volver a iniciar sesión.
