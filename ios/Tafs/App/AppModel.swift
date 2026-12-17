@@ -8719,7 +8719,7 @@ final class AppModel: ObservableObject {
     /// Enrols this phone with planque and hands it a fresh connector key, as a step the
     /// owner just confirmed with Face ID: the caller has set `kiff.setupSigner` and
     /// `planque.signer`. Sets `lastError` and returns false when it can't.
-    private func enrolPlanque(tenant: String, gen: Int) async -> Bool {
+    private func enrolPlanque(tenant: String, gen: Int, retried: Bool = false) async -> Bool {
         // planque's enrolled connector key, while KIFF still takes it, is kept: asked first with no key, it
         // answers `kept`, and no key is minted that would only be left live in KIFF (a phone can't revoke
         // a connector key). A key is minted only when planque says it needs one (`409 needs_key`). A 2xx that
@@ -8738,6 +8738,17 @@ final class AppModel: ObservableObject {
             planqueSetUp(for: tenant)
             return true
         } catch PlanqueClient.PlanqueError.needsKey {
+        } catch PlanqueClient.PlanqueError.server(403, _, _) where planque.lastRefusalCode == KIFFClient.windowRequired && !sessionHasApprovalKey && !retried {
+            // planque takes an enrolment only in a window now, and only the approval key opens one. It's registered once
+            // more and the enrolment asked once more with it; still none, the phone says what's missing and asks nothing again.
+            await registerApprovalKey()
+            guard gen == accountGeneration else { return false }
+            guard sessionHasApprovalKey else {
+                lastError = approvalViewOnly ? approvalKeyLostWords
+                    : noApprovalKeyHere ? Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)") : approvalKeyRefused()
+                return false
+            }
+            return await enrolPlanque(tenant: tenant, gen: gen, retried: true)
         } catch PlanqueClient.PlanqueError.server(409, _, _) where planque.lastRefusalCode == nil {
             // A code-less 409 is an older planque's other device; a coded one (a replayed signature, a changed
             // enrolment) says why below, never "another device".
