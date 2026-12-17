@@ -1,0 +1,1 @@
+- **Coach:** for a refund or any tool that moves money, Setup connects a read of that one payment to check its currency, never a list of them.
