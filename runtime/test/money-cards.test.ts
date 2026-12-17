@@ -531,4 +531,21 @@ describe("the Cards hold every figure the rules state, with its own over, and no
     const zeroAdded = built.cards.map((c) => (c.on_exceed === "owner" ? { ...c, aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] } : c));
     expect(cardsKeepRule(rule, zeroAdded)).toBe(false);
   });
+
+  it("a guard is KIFF's own count and nothing else: any other figure marked as a guard refuses the build (cardsKeepRule)", () => {
+    const rule = cases.find(([n]) => n === "the setup Eval")![1];
+    const built = cardsFromRules([stripe], [rule, ...reads], AGENT)[0]! as { cards: MoneyCard[] };
+    const held = built.cards.find((c) => c.on_exceed === "owner")!;
+    expect(held.aggregates).toEqual([kiffsCount]);
+    const guarded = (a: MoneyCard["aggregates"][number]) => built.cards.map((c) => (c === held ? { ...c, aggregates: [a] } : c));
+    // Every call asking, under KIFF's name: the hidden term again.
+    expect(cardsKeepRule(rule, guarded({ quantity: "count", limit: 0, window: "calendar_day", origin: "guard" }))).toBe(false);
+    // Another ceiling, window, quantity or per, marked as KIFF's.
+    expect(cardsKeepRule(rule, guarded({ ...kiffsCount, limit: 100 } as MoneyCard["aggregates"][number]))).toBe(false);
+    expect(cardsKeepRule(rule, guarded({ ...kiffsCount, window: "rolling_1h" } as MoneyCard["aggregates"][number]))).toBe(false);
+    expect(cardsKeepRule(rule, guarded({ ...kiffsCount, quantity: "sum(amount)" } as MoneyCard["aggregates"][number]))).toBe(false);
+    expect(cardsKeepRule(rule, guarded({ ...kiffsCount, per: "charge" } as MoneyCard["aggregates"][number]))).toBe(false);
+    // KIFF's own count, exactly, keeps the rule.
+    expect(cardsKeepRule(rule, guarded({ ...kiffsCount } as MoneyCard["aggregates"][number]))).toBe(true);
+  });
 });
