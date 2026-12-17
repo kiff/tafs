@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">اس کی بجائے کوڈ لکھیں</string>
     <string name="chrome_paired">%1$s جڑ گیا ہے۔</string>
     <string name="chrome_paired_setup">آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جن کی منظوری آپ دیں۔ Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔</string>
+    <string name="chrome_pictures_admin_off">اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر ایڈمن نے بند کر دی ہیں۔</string>
+    <string name="chrome_pictures_deleting">رکھی گئی تصاویر مٹائی جا رہی ہیں…</string>
     <string name="chrome_pictures_not_yet">آپ کے tafs ابھی Chrome میں تصاویر نہیں لیتے۔</string>
     <string name="chrome_pictures_off">صفحات کی تصاویر: آف</string>
+    <string name="chrome_pictures_off_all">ہر Chrome کے لیے بند کریں</string>
+    <string name="chrome_pictures_off_all_note">اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر رک جاتی ہیں، اور رکھی گئی تصاویر مٹا دی جاتی ہیں۔</string>
     <string name="chrome_pictures_on">صفحات کی تصاویر: آن</string>
-    <string name="chrome_pictures_stop">انہیں روکنے کے لیے %1$s میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔</string>
+    <string name="chrome_pictures_this_chrome">اس Chrome سے تصاویر</string>
+    <string name="chrome_pictures_this_chrome_note">اسے بند کرنے سے اس Chrome کی رکھی گئی تصاویر بھی مٹ جاتی ہیں۔</string>
     <string name="chrome_pictures_turn_on">انہیں آن کرنے کے لیے %1$s پر جائیں۔</string>
     <string name="chrome_profile_note">tafs اپنے ہی Chrome پروفائل میں کام کرتا ہے۔ وہاں صرف ان سائٹس پر سائن اِن کریں جنہیں آپ کے tafs کو استعمال کرنا ہے۔</string>
     <string name="chrome_refused">کسی اور Chrome نے یہ کوڈ استعمال کیا، اس لیے کچھ نہیں جوڑا گیا۔ دوبارہ شروع کریں۔</string>

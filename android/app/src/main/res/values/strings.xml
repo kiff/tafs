@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Type the code instead</string>
     <string name="chrome_paired">%1$s is paired.</string>
     <string name="chrome_paired_setup">Your Chrome is paired. Your tafs can work there on the sites you approve. You don\'t need to change anything in Chrome.</string>
+    <string name="chrome_pictures_admin_off">An admin turned off pictures of pages for every Chrome on this account.</string>
+    <string name="chrome_pictures_deleting">Deleting the pictures kept…</string>
     <string name="chrome_pictures_not_yet">Your tafs don\'t take pictures in Chrome yet.</string>
     <string name="chrome_pictures_off">Pictures of pages: off</string>
+    <string name="chrome_pictures_off_all">Turn off for every Chrome</string>
+    <string name="chrome_pictures_off_all_note">Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted.</string>
     <string name="chrome_pictures_on">Pictures of pages: on</string>
-    <string name="chrome_pictures_stop">To stop them, withdraw your yes in %1$s. That stops all AI use too.</string>
+    <string name="chrome_pictures_this_chrome">Pictures from this Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Turning this off also deletes the pictures this Chrome kept.</string>
     <string name="chrome_pictures_turn_on">To turn them on, go to %1$s.</string>
     <string name="chrome_profile_note">tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.</string>
     <string name="chrome_refused">Another Chrome used this code, so nothing was paired. Start again.</string>
