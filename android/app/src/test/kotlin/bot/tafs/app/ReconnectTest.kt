@@ -92,8 +92,8 @@ class ReconnectTest {
   @Test fun theBriefReadsAConnectionsEntryAndABlankOneIsNone() {
     fun ref(entry: String) = Brief.parse("""{"decisions":[{"id":"connection:id_a-1:Outlook","question":"Outlook needs you to sign in again.","meanwhile":"Refunds waits.",
       "answers":[{"words":"Sign in again","answer":"sign_in"}],"urgent":true,"ref":{"kind":"connection","id":"Outlook","taf":"id_a-1"$entry}}],"words":{"title":"Your brief"}}""").decisions.single().ref
-    assertEquals("outlook@1", ref(""","entry":"outlook@1"""").entry)
-    assertNull(ref(""","entry":"""""").entry)
+    assertEquals("outlook@1", ref(",\"entry\":\"outlook@1\"").entry)
+    assertNull(ref(",\"entry\":\"\"").entry)
     assertNull(ref("").entry)
   }
 
