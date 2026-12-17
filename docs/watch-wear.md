@@ -531,6 +531,10 @@ for the watch). A phone showing the sample answers the watch `signed_out`, as 0.
 sees none of the listing's watch screens. On 14 Dec, the listing's two Wear bullets (the tile, and Ask tafs on the
 watch face) come out of every `listing/<locale>/full_description.txt` while the phone's 1.90.0 is sent again without the
 watch, though both are true of the live 0.4.12. They go back with 0.4.16, the build that shows the watch the sample.
+On 17 Dec, Play rejected the phone's resubmission for the opposite reason: a Wear app's listing must name its tile and
+its complication, and the description named neither, though production's 0.4.12 has both. The two bullets go back in every
+`listing/<locale>/full_description.txt`, and the languages written in docs/store-listing.md get the complication line beside
+their tile line. The Talk tile isn't named: it first ships in 0.4.15, and the build in production is 0.4.12.
 
 **400,000,021 (0.4.16)** shows the watch the phone's sample, tagged "Sample", read only, and says what tafs on the watch needs
 on its first screens (The sample on the watch, above). It ships with the phone's Android 193 (1.93.0).

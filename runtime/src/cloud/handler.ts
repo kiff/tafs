@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -101,7 +101,8 @@ import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, ty
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
+import type { EmailProvider } from "./doors/email.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -3558,7 +3559,7 @@ function kiffAskOf(event: HTTPEvent): string {
 /**
  * An asked request is always signed and checked, on every one of the 4 routes a computer may ask for (live, switch, go-back
  * and trial install; a door's install is live's): the phone signs
- * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
+ * what it shows, even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */
 async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
@@ -3585,8 +3586,7 @@ const askChecked = new WeakSet<HTTPEvent>();
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
  * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
- * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words), whatever
- * `TAFS_SIGNED_VERSION` says.
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words).
  */
 function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
   if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
@@ -3615,15 +3615,14 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
  * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
- * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
- * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
- * isn't theirs is refused either way.
+ * taken once (`checkSigned`), as a removal is. An unsigned install is refused (403, `signature_required`), and so is a
+ * signature that's there but isn't theirs.
  *
  * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
  * already: a tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
-  const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  const log = (signed: true | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
   approvingSession(event, me, "version_install");
   // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
   // device's own.
@@ -3634,13 +3633,10 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_VERSION === "on") {
-      // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
-      const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
-      console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
-      throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
-    }
-    return log(false);
+    // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
+    const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
+    console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
+    throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   // The approval key, behind the screen lock: never the device key, nor an approval window's tap.
@@ -5212,7 +5208,6 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   await markMayDo(me, taf, waiting, grants, messages, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const flags = readFlags();
   const lang = langOf(event);
   for (const c of waiting) {
     const card = c.component as { grant: string; draft?: unknown };
@@ -5241,7 +5236,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         continue;
       }
     }
-    const asked = grant && stepFor(grant, { draft, can }, flags);
+    const asked = grant && stepFor(grant, { draft, can });
     if (!asked) {
       // Approve signs nothing here: decide answers it (already approved, nothing new, past approving). The card says so,
       // so no app names the fingerprint over a tap that asks for none. An app that doesn't know "none" draws it as before.
@@ -5275,7 +5270,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       return other !== undefined && other.id !== grant.id && other.status === "pending" && !!other.request.agent && other.request.agent === grant.request.agent;
     });
     const step = othersWait && (asked === "tools_and_cards" || asked === "key_and_cards")
-      ? stepFor(grant, { draft, can: [] }, {})
+      ? stepFor(grant, { draft, can: [] })
       : stepWithWaiting(asked, grant, grants, info?.cards ?? undefined, { draft });
     if (!step) continue;
     const confirmKey = step === "cards" && draft ? (info ? info.confirmKey ?? null : undefined) : null;
@@ -5310,7 +5305,7 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
     const rest = withoutMoneyLines(shown);
     const rules = rulesOf(rest);
     if (!rules) continue;
-    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules));
+    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules), amountArgOf(grants, rules));
     n.component = lines ? { ...rest, limit_lines: lines } : rest;
   }
 }
@@ -6742,9 +6737,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
-    keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
-    toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
@@ -6878,14 +6870,10 @@ async function draftlessCheck(event: HTTPEvent, grant: string, me: KIFFIdentity,
  */
 export function checkedOnReadFor(grant: ApprovalGrant | undefined, draft: string | undefined, can: string[]): boolean {
   if (!grant || !draft) return false;
-  const step = stepFor(grant, { draft, can }, readFlags());
+  const step = stepFor(grant, { draft, can });
   return step !== undefined && step !== "connect";
 }
 
-/** The deploy's flags for the combined steps, as markSigns and decide read them. */
-function readFlags(): { keyAndCards: boolean; toolsAndCards: boolean } {
-  return { keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on", toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on" };
-}
 
 /** What checkDraft reads with: the person's KIFF session and the phone's planque proof, as sent; nothing is kept. */
 function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import("./approval.js").DecideContext {
@@ -6904,10 +6892,8 @@ function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import(".
 }
 
 /**
- * The rules the owner agreed in the card's conversation (rules.ts), read with their own access when a draft is checked,
- * whether a draft with none is refused too (TAFS_RULES_REQUIRED=on, once every Coach run sends them), and whether a
- * total for each item is held to the agreed figures on a rule that names none too (TAFS_RULES_PER=on, once Coach's
- * rules carry them).
+ * The rules the owner agreed in the card's conversation (rules.ts), read with their own access when a draft is checked
+ * (a draft with none is refused, rules_required).
  */
 function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity, session: string, deps: Deps): import("./approval.js").DecideContext {
   // The conversation, read once for whichever of these the decision asks.
@@ -6915,9 +6901,6 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   const conversation = () => (read ??= deps.agents.session(me.tenantID, session, ownerKey(me)));
   return {
     ...ctx,
-    rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
-    rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
-    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
@@ -6935,9 +6918,6 @@ const CHECK_EVENTS_MAX = 2000;
 function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>): import("./approval.js").DecideContext {
   return {
     ...ctx,
-    rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
-    rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
-    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
   };
 }
@@ -15580,10 +15560,21 @@ async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
     tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
     tenantOn: phoneLinesOn,
-    ...(cfg.email?.greet ? { unGreet: (number: string) => cfg.email!.greet!(number, null) } : {}),
+    ...(cfg.email?.greet ? { unGreet: numberCleared(cfg.email) } : {}),
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * A number claimed or given back keeps nobody else's words: its greeting and its live words (doors/live.ts) cleared at
+ * chutchut, the greeting first. Either clear failing fails it, so a claim whose clear fails is given back (doors/phone.ts).
+ */
+export function numberCleared(email: Pick<EmailProvider, "greet" | "live">): (number: string) => Promise<void> {
+  return async (number) => {
+    if (email.greet) await email.greet(number, null);
+    if (email.live) await email.live(number, null);
+  };
 }
 
 /**
@@ -16154,6 +16145,12 @@ export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halt
 export async function sweepGoneAPI(deps: Deps): Promise<{ doors: number; removed: number; left: number }> {
   if (!deps.doors) return { doors: 0, removed: 0, left: 0 };
   return sweepGoneAPIDoors(doorContext(deps));
+}
+
+/** The live phone doors: one whose account TAFS_PHONE_LIVE no longer names goes back to voicemail, and changed words are served again (doors.ts). */
+export async function sweepLive(deps: Deps): Promise<{ doors: number; cleared: number; served: number }> {
+  if (!deps.doors) return { doors: 0, cleared: 0, served: 0 };
+  return sweepLiveDoors(doorContext(deps));
 }
 
 /** The door replies a provider didn't take, tried again by the sweep once their wait is over. */
@@ -17482,6 +17479,13 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 6 && method === "POST" && a === "replies") {
     if (body.action === "send") await doorSigned(event, me, deps);
     return answerHeldReply(ctx, owner, taf, decodeURIComponent(b ?? ""), body);
+  }
+  // How a phone door answers: live has the voice AI talk with every caller, so turning it on takes the phone's signature;
+  // back to voicemail is always safe.
+  if (parts.length === 5 && method === "PATCH" && a && body.mode !== undefined) {
+    if (Object.keys(body).length !== 1) throw new HTTPError(400, "change the mode on its own");
+    if (body.mode === "live") await doorSigned(event, me, deps);
+    return setPhoneMode(ctx, owner, taf, a, body);
   }
   // A phone door's greeting: what every caller hears first, so setting it takes the phone's signature; clearing it
   // goes back to the line's own greeting and is always safe.

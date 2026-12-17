@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowOffer, type Breach, type Change, changesMatch, changeWords, kindFor, roundOffer, roundUp, wouldWords } from "../src/cloud/allow.js";
+import { allowOffer, type Breach, type Change, changeWords, kindFor, refusal, roundOffer, roundUp, wouldWords } from "../src/cloud/allow.js";
 import { LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 const EACH: Breach = { mandate_id: "m_refunds", outcome: "per_action_exceeded", quantity: "sum(amount)", unit: "EUR", limit: 15000, draw: 32000 };
@@ -29,42 +29,42 @@ describe("Allow this from now on: the narrowest change (docs/allow-from-now-on.m
   });
 
   it("accepts exactly the narrowest changes: each, a total for good, a count, a value", () => {
-    expect(changesMatch([EACH], [each()], false)).toBe(true);
-    expect(changesMatch([TOTAL], [total()], false)).toBe(true);
-    expect(changesMatch([COUNT], [count], false)).toBe(true);
-    expect(changesMatch([VALUE], [value], false)).toBe(true);
+    expect(refusal([EACH], [each()], false)).toBeUndefined();
+    expect(refusal([TOTAL], [total()], false)).toBeUndefined();
+    expect(refusal([COUNT], [count], false)).toBeUndefined();
+    expect(refusal([VALUE], [value], false)).toBeUndefined();
     // A call outside two limits needs both, in one draft, in any order.
-    expect(changesMatch([EACH, COUNT], [count, each()], false)).toBe(true);
+    expect(refusal([EACH, COUNT], [count, each()], false)).toBeUndefined();
   });
 
   it("refuses a change that widens past the held call, or touches anything else", () => {
-    expect(changesMatch([EACH], [each(32100)], false)).toBe(false); // past the call's figure
-    expect(changesMatch([EACH], [each(31900)], false)).toBe(false); // short of it
-    expect(changesMatch([EACH], [{ ...each(), mandate_id: "m_other" }], false)).toBe(false); // another Card
-    expect(changesMatch([EACH], [{ ...each(), kind: "total" }], false)).toBe(false); // another kind
-    expect(changesMatch([EACH], [{ ...each(), unit: "USD" }], false)).toBe(false); // another unit
-    expect(changesMatch([EACH], [{ ...each(), before: 10000 }], false)).toBe(false); // not the limit in force
-    expect(changesMatch([TOTAL], [{ ...total(), window: "rolling_7d" }], false)).toBe(false); // another window
-    expect(changesMatch([EACH], [each(), count], false)).toBe(false); // one more change than breaches
-    expect(changesMatch([EACH, COUNT], [each()], false)).toBe(false); // one breach left open
-    expect(changesMatch([EACH], [], false)).toBe(false);
-    expect(changesMatch([], [], false)).toBe(false); // an empty change is no offer
-    expect(changesMatch([VALUE], [{ ...value, value: "cus_43" }], false)).toBe(false); // another value
-    expect(changesMatch([VALUE], [{ ...value, parameter: "account" }], false)).toBe(false); // another scope
-    expect(changesMatch([VALUE], [{ ...value, after: 1 }], false)).toBe(false); // a value never carries a figure
-    expect(changesMatch([COUNT], [{ ...count, after: 2 }], false)).toBe(false);
+    expect(refusal([EACH], [each(32100)], false)).toBeDefined(); // past the call's figure
+    expect(refusal([EACH], [each(31900)], false)).toBeDefined(); // short of it
+    expect(refusal([EACH], [{ ...each(), mandate_id: "m_other" }], false)).toBeDefined(); // another Card
+    expect(refusal([EACH], [{ ...each(), kind: "total" }], false)).toBeDefined(); // another kind
+    expect(refusal([EACH], [{ ...each(), unit: "USD" }], false)).toBeDefined(); // another unit
+    expect(refusal([EACH], [{ ...each(), before: 10000 }], false)).toBeDefined(); // not the limit in force
+    expect(refusal([TOTAL], [{ ...total(), window: "rolling_7d" }], false)).toBeDefined(); // another window
+    expect(refusal([EACH], [each(), count], false)).toBeDefined(); // one more change than breaches
+    expect(refusal([EACH, COUNT], [each()], false)).toBeDefined(); // one breach left open
+    expect(refusal([EACH], [], false)).toBeDefined();
+    expect(refusal([], [], false)).toBeDefined(); // an empty change is no offer
+    expect(refusal([VALUE], [{ ...value, value: "cus_43" }], false)).toBeDefined(); // another value
+    expect(refusal([VALUE], [{ ...value, parameter: "account" }], false)).toBeDefined(); // another scope
+    expect(refusal([VALUE], [{ ...value, after: 1 }], false)).toBeDefined(); // a value never carries a figure
+    expect(refusal([COUNT], [{ ...count, after: 2 }], false)).toBeDefined();
   });
 
   it("rounds only on {round: true}, and only one step: a count and a value never", () => {
-    expect(changesMatch([EACH], [each(35000, true)], true)).toBe(true);
-    expect(changesMatch([EACH], [each(35000, true)], false)).toBe(false); // rounded unasked
-    expect(changesMatch([EACH], [each(40000, true)], true)).toBe(false); // two steps
-    expect(changesMatch([EACH], [each(32000)], true)).toBe(false); // asked to round, and it didn't
-    expect(changesMatch([TOTAL], [total(60000)], true)).toBe(true); // €600 is round already: exact, and not marked rounded
-    expect(changesMatch([TOTAL], [total(60000, true)], true)).toBe(false);
-    expect(changesMatch([COUNT], [count], true)).toBe(true);
-    expect(changesMatch([COUNT], [{ ...count, rounded: true }], true)).toBe(false);
-    expect(changesMatch([VALUE], [{ ...value, rounded: true }], true)).toBe(false);
+    expect(refusal([EACH], [each(35000, true)], true)).toBeUndefined();
+    expect(refusal([EACH], [each(35000, true)], false)).toBeDefined(); // rounded unasked
+    expect(refusal([EACH], [each(40000, true)], true)).toBeDefined(); // two steps
+    expect(refusal([EACH], [each(32000)], true)).toBeDefined(); // asked to round, and it didn't
+    expect(refusal([TOTAL], [total(60000)], true)).toBeUndefined(); // €600 is round already: exact, and not marked rounded
+    expect(refusal([TOTAL], [total(60000, true)], true)).toBeDefined();
+    expect(refusal([COUNT], [count], true)).toBeUndefined();
+    expect(refusal([COUNT], [{ ...count, rounded: true }], true)).toBeDefined();
+    expect(refusal([VALUE], [{ ...value, rounded: true }], true)).toBeDefined();
   });
 
   it("offers rounding when it changes the figure: the per-call one first, else a total's", () => {

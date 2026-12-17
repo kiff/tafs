@@ -857,7 +857,7 @@ Each heading's code is Play's own for that listing language (Play Console, Store
 
 **Short description** (80/80): سلم الاستردادات والفواتير والعملاء المحتملين لوكلاء الذكاء الاصطناعي. التحكم لك.
 
-**Full description** (2632/4000):
+**Full description** (2782/4000):
 
 ```
 الـ tafs تعمل، وأنت تستمتع.
@@ -883,6 +883,7 @@ Each heading's code is Play's own for that listing language (Play Console, Store
 • المحادثة: اسأل الـ taf عمّا فعله، أو أخبره بما يفعله بشكل مختلف، وتابع عمله أثناء تنفيذه.
 • أنت تقرر ما حدث فعلًا: عندما لا يستطيع تطبيق تأكيد إتمام دفعة، يسألك tafs «هل حدث هذا؟» لا شيء يُحتسب منجزًا بالتخمين.
 • على ساعة Wear OS، يعرض مربّع tafs عدد الاستدعاءات المعلّقة التي تحتاجك ما دامت الساعة غير مقفلة، ويفتح tafs على الساعة.
+• أضف إضافة «اسأل tafs» إلى واجهة ساعتك: المس الميكروفون فيها، فيُفتح tafs على ساعتك غير المقفلة ويستمع إليك. لا تعرض الإضافة أبدًا أي عدد أو أي taf.
 
 بياناتك
 لا يرى الـ taf كلمات مرورك أو رموزك المميزة أبدًا. تُوقَّع الموافقات بمفتاح محفوظ في العتاد الآمن لهاتفك. يوقف «تجميد» taf واحدًا، أو جميعها، بلمسة واحدة. لا إعلانات، ولا أدوات تتبّع. احذف حسابك في التطبيق، ضمن الحساب، أو راجع kiff.dev/ar/tafs/privacy#rights.
@@ -900,7 +901,7 @@ Solo، مع 500 رصيد شهريًا، وحزم أرصدة لا تنتهي صل
 
 **Short description** (79/80): Geri ödəniş, faktura və müraciətləri Sİ agentlərinə verin. Nəzarət sizdə qalır.
 
-**Full description** (3235/4000):
+**Full description** (3415/4000):
 
 ```
 Onlar taf edir. Siz kiff edirsiniz.
@@ -926,6 +927,7 @@ NƏ GÖRÜRSÜNÜZ
 • Söhbət: taf-dan nə etdiyini soruşun və ya nəyi fərqli etməli olduğunu deyin və işini gedişatda izləyin.
 • Əslində nə baş verdiyinə siz qərar verirsiniz: tətbiq ödənişin keçdiyini təsdiqləyə bilmədikdə tafs sizdən “Bu baş verdi?” deyə soruşur. Heç nə təxmin əsasında edilmiş sayılmır.
 • Wear OS saatında tafs plitəsi saatın kilidi açıq olarkən neçə saxlanılan çağırışın sizi gözlədiyini göstərir və tafs-ı saatda açır.
+• Saat üzünə «tafs-dan soruşun» elementini əlavə edin: onun mikrofonuna toxunun və tafs kilidi açıq saatınızda sizi dinləyərək açılır. Bu element heç vaxt say və ya taf göstərmir.
 
 MƏLUMATLARINIZ
 taf heç vaxt parollarınızı və ya tokenlərinizi görmür. Təsdiqlər telefonunuzun təhlükəsiz aparat hissəsində saxlanılan açarla imzalanır. “Dondurun” bir toxunuşla bir taf-ı və ya hamısını dayandırır. Reklam yoxdur, izləyici yoxdur. Hesabınızı tətbiqdə Hesab bölməsində silin və ya kiff.dev/az/tafs/privacy#rights səhifəsinə baxın.
@@ -943,7 +945,7 @@ Məxfilik: https://kiff.dev/az/tafs/privacy
 
 **Short description** (80/80): Поверете връщанията, фактурите и лийдовете на AI агенти. Контролът остава у вас.
 
-**Full description** (3284/4000):
+**Full description** (3472/4000):
 
 ```
 tafs работят. Вие се наслаждавате.
@@ -969,6 +971,7 @@ tafs работят. Вие се наслаждавате.
 • Чат: попитайте taf какво е направил или му кажете какво да прави различно и следете работата му, докато тече.
 • Вие решавате какво наистина се е случило: когато приложение не може да потвърди, че плащане е минало, tafs ви пита „Случи ли се това?“ Нищо не се отчита като свършено по догадка.
 • На часовник с Wear OS плочката на tafs показва колко задържани заявки чакат вас, докато часовникът е отключен, и отваря tafs на часовника.
+• Добавете усложнението „Попитайте tafs“ към циферблата си: докоснете микрофона му и tafs се отваря на отключения ви часовник, готов да слуша. Усложнението никога не показва брой или taf.
 
 ВАШИТЕ ДАННИ
 Никой taf никога не вижда паролите или токените ви. Одобренията се подписват с ключ, пазен в защитения хардуер на телефона ви. Бутонът Спиране спира с едно докосване един taf или всички. Без реклами, без тракери. Изтрийте акаунта си в приложението, в Акаунт, или вижте kiff.dev/bg/tafs/privacy#rights.
@@ -986,7 +989,7 @@ Solo, с 500 кредита на месец, и пакети кредити, к�
 
 **Short description** (74/80): রিফান্ড, ইনভয়েস ও লিড AI এজেন্টদের হাতে দিন। নিয়ন্ত্রণ থাকে আপনার হাতেই।
 
-**Full description** (3107/4000):
+**Full description** (3292/4000):
 
 ```
 ওরা taf করে। আপনি kiff করেন।
@@ -1012,6 +1015,7 @@ tafs দিয়ে আপনি এই কাজগুলো হস্তা�
 • চ্যাট: কোনো taf-কে জিজ্ঞেস করুন সে কী করেছে, বা তাকে বলুন কী অন্যভাবে করতে হবে, আর কাজ চলার সময় তার কাজ দেখুন।
 • আসলে কী ঘটেছে, তা আপনি ঠিক করেন: কোনো অ্যাপ যখন নিশ্চিত করতে পারে না যে পেমেন্ট সম্পন্ন হয়েছে, tafs আপনাকে জিজ্ঞেস করে “এটি কি ঘটেছে?” অনুমানের ভিত্তিতে কিছুই সম্পন্ন বলে গণ্য হয় না।
 • Wear OS ঘড়িতে, ঘড়ি আনলক থাকা অবস্থায় tafs টাইল দেখায় কতগুলো ধরে রাখা কলে আপনাকে প্রয়োজন, এবং ঘড়িতে tafs খোলে।
+• আপনার ঘড়ির ফেসে "tafs-কে জিজ্ঞেস করুন" কমপ্লিকেশন যোগ করুন: এর মাইক্রোফোনে ট্যাপ করুন, আর আপনার আনলক করা ঘড়িতে tafs খুলে শুনতে থাকে। কমপ্লিকেশনটি কখনো কোনো সংখ্যা বা taf দেখায় না।
 
 আপনার ডেটা
 taf কখনও আপনার পাসওয়ার্ড বা টোকেন দেখে না। অনুমোদনগুলো আপনার ফোনের সুরক্ষিত হার্ডওয়্যারে রাখা একটি কী দিয়ে স্বাক্ষরিত হয়। “থামান” এক ট্যাপে একটি taf, বা সবগুলো, থামিয়ে দেয়। কোনো বিজ্ঞাপন নেই, কোনো ট্র্যাকার নেই। অ্যাপে, অ্যাকাউন্ট অংশে, আপনার অ্যাকাউন্ট মুছুন, অথবা kiff.dev/bn/tafs/privacy#rights দেখুন।
@@ -1029,7 +1033,7 @@ tafs-এর শর্তাবলি: https://kiff.dev/bn/tafs/terms
 
 **Short description** (74/80): Delega reemborsaments, factures i leads a agents d'IA. Tu tens el control.
 
-**Full description** (3307/4000):
+**Full description** (3486/4000):
 
 ```
 Ells tafegen. Tu kiffes.
@@ -1055,6 +1059,7 @@ QUÈ VEUS
 • Xat: pregunta a un taf què ha fet, o digues-li què ha de fer diferent, i segueix la seva feina mentre avança.
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que un pagament s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 • En un rellotge Wear OS, el mosaic de tafs mostra quantes crides retingudes et necessiten mentre el rellotge està desbloquejat, i obre tafs al rellotge.
+• Afegeix a l'esfera la complicació «Pregunta a tafs»: toca'n el micròfon i tafs s'obre al rellotge desbloquejat, escoltant. La complicació no mostra mai cap recompte ni cap taf.
 
 LES TEVES DADES
 El taf no veu mai les teves contrasenyes ni els teus tokens. Les aprovacions se signen amb una clau guardada al maquinari segur del teu mòbil. «Bloqueja» atura un taf, o tots, amb un sol toc. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/tafs/privacy#rights.
@@ -1072,7 +1077,7 @@ Privadesa: https://kiff.dev/ca/tafs/privacy
 
 **Short description** (71/80): Předejte refundace, faktury a leady AI agentům. Kontrolu si necháte vy.
 
-**Full description** (3071/4000):
+**Full description** (3254/4000):
 
 ```
 Oni tafují. Vy kiffujete.
@@ -1098,6 +1103,7 @@ CO VIDÍTE
 • Chat: zeptejte se tafu, co udělal, nebo mu řekněte, co má dělat jinak, a sledujte jeho práci průběžně.
 • O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že platba proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
 • Na hodinkách s Wear OS ukazuje dlaždice tafs, kolik zadržených požadavků na vás čeká, dokud jsou hodinky odemčené, a otevře tafs na hodinkách.
+• Přidejte si na ciferník komplikaci „Zeptat se tafs“: klepněte na její mikrofon a tafs se otevře na odemčených hodinkách a bude poslouchat. Komplikace nikdy neukazuje počet ani taf.
 
 VAŠE DATA
 Žádný taf nikdy nevidí vaše hesla ani tokeny. Schválení se podepisují klíčem uloženým v zabezpečeném hardwaru vašeho telefonu. Tlačítko Zastavit zastaví jedním klepnutím jeden taf, nebo všechny. Žádné reklamy, žádné trackery. Účet smažete v aplikaci v části Účet, nebo navštivte kiff.dev/cs/tafs/privacy#rights.
@@ -1115,7 +1121,7 @@ Ochrana soukromí: https://kiff.dev/cs/tafs/privacy
 
 **Short description** (75/80): Anna tagasimaksed, arved ja müügivihjed AI-agentidele. Kontroll jääb sulle.
 
-**Full description** (3051/4000):
+**Full description** (3231/4000):
 
 ```
 Nemad tafivad. Sina kiffid.
@@ -1141,6 +1147,7 @@ MIDA SA NÄED
 • Vestlus: küsi tafilt, mida ta tegi, või ütle, mida teha teisiti, ja jälgi tema tööd jooksvalt.
 • Sina otsustad, mis tegelikult juhtus: kui rakendus ei saa kinnitada, et makse läks läbi, küsib tafs sinult „Kas see juhtus?“ Midagi ei loeta oletuse põhjal tehtuks.
 • Wear OS-i kellal näitab tafsi paan, mitu kinni peetud väljakutset sind vajab, kui kell on lukust lahti, ja avab tafsi kellas.
+• Lisa kella sihverplaadile komplikatsioon „Küsi tafsilt“: puuduta selle mikrofoni ja tafs avaneb su lukust lahti kellas ning kuulab. Komplikatsioon ei näita kunagi arvu ega tafi.
 
 SINU ANDMED
 taf ei näe kunagi sinu paroole ega tokeneid. Kinnitused allkirjastatakse võtmega, mida hoitakse sinu telefoni turvalises riistvaras. „Peata“ peatab ühe tafi või kõik korraga ühe puudutusega. Reklaame ega jälgijaid pole. Kustuta oma konto rakenduses jaotises Konto või vaata kiff.dev/et/tafs/privacy#rights.
@@ -1158,7 +1165,7 @@ Privaatsus: https://kiff.dev/et/tafs/privacy
 
 **Short description** (58/80): העבר החזרים, חשבוניות ולידים לסוכני AI. השליטה נשארת אצלך.
 
-**Full description** (2528/4000):
+**Full description** (2680/4000):
 
 ```
 ה-tafs עובדים. אתה נהנה.
@@ -1184,6 +1191,7 @@ Privaatsus: https://kiff.dev/et/tafs/privacy
 • שיחה: שאל taf מה הוא עשה, או אמור לו מה לעשות אחרת, וצפה בעבודה שלו תוך כדי.
 • אתה מחליט מה באמת קרה: כשאפליקציה לא יכולה לאשר שתשלום עבר, tafs שואל אותך «זה קרה?» שום דבר לא נחשב כבוצע על סמך ניחוש.
 • בשעון Wear OS, האריח של tafs מראה כמה קריאות מוחזקות זקוקות לך כל עוד השעון לא נעול, ופותח את tafs בשעון.
+• אפשר להוסיף לפני השעון את הרכיב „שאלת tafs”: הקשה על המיקרופון שלו פותחת את tafs בשעון כשהוא לא נעול, ו-tafs מקשיב. הרכיב אף פעם לא מציג מספר או taf.
 
 הנתונים שלך
 ה-taf אף פעם לא רואה את הסיסמאות או הטוקנים שלך. האישורים נחתמים במפתח שנשמר בחומרה המאובטחת של הטלפון שלך. «עצירה» עוצרת taf אחד, או את כולם, בהקשה אחת. בלי פרסומות, בלי רכיבי מעקב. מחק את החשבון שלך באפליקציה, תחת חשבון, או ראה kiff.dev/he/tafs/privacy#rights.
@@ -1201,7 +1209,7 @@ Solo, עם 500 קרדיטים בחודש, וחבילות קרדיטים שאף �
 
 **Short description** (71/80): रिफ़ंड, इनवॉइस और लीड AI एजेंट को सौंपें। कंट्रोल आपके हाथ में रहता है।
 
-**Full description** (3062/4000):
+**Full description** (3246/4000):
 
 ```
 वे taf करते हैं। आप kiff करते हैं।
@@ -1227,6 +1235,7 @@ tafs के साथ, आप ये काम सौंप देते है�
 • चैट: किसी taf से पूछें कि उसने क्या किया, या उसे बताएँ कि क्या अलग तरीके से करे, और उसका काम होते हुए देखें।
 • असल में क्या हुआ, यह आप तय करते हैं: जब कोई ऐप पुष्टि नहीं कर पाता कि भुगतान हो गया, तो tafs आपसे पूछता है “क्या यह हुआ?” अनुमान के आधार पर कुछ भी पूरा नहीं माना जाता।
 • Wear OS घड़ी पर, tafs टाइल दिखाती है कि रोकी गई कितनी कॉल को आपकी ज़रूरत है जब तक घड़ी अनलॉक है, और घड़ी पर tafs खोलती है।
+• अपने वॉच फ़ेस में "tafs से पूछें" कॉम्प्लिकेशन जोड़ें: उसके माइक्रोफ़ोन पर टैप करें, और tafs आपकी अनलॉक घड़ी पर सुनते हुए खुलता है। यह कॉम्प्लिकेशन कभी कोई गिनती या taf नहीं दिखाता।
 
 आपका डेटा
 taf कभी आपके पासवर्ड या टोकन नहीं देखता। मंज़ूरियाँ आपके फ़ोन के सुरक्षित हार्डवेयर में रखी एक कुंजी से साइन होती हैं। “रोकें” एक टैप में एक taf को, या सभी को, रोक देता है। न विज्ञापन, न ट्रैकर। ऐप में, खाता के अंतर्गत, अपना खाता हटाएँ, या kiff.dev/hi/tafs/privacy#rights देखें।
@@ -1244,7 +1253,7 @@ tafs की शर्तें: https://kiff.dev/hi/tafs/terms
 
 **Short description** (80/80): Povrate, račune i potencijalne kupce predajte AI agentima. Kontrola ostaje vaša.
 
-**Full description** (3191/4000):
+**Full description** (3375/4000):
 
 ```
 Oni tafaju. Vi kiffate.
@@ -1270,6 +1279,7 @@ Spremno je još: rezervacije, potvrde o plaćanju i zadržavanje kupaca koji otk
 • Razgovor: pitajte tafa što je napravio ili mu recite što da radi drukčije i pratite njegov rad dok traje.
 • Vi odlučujete što se zaista dogodilo: kad aplikacija ne može potvrditi da je plaćanje prošlo, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na temelju nagađanja.
 • Na satu s Wear OS-om pločica tafs pokazuje koliko zadržanih poziva čeka vas dok je sat otključan i otvara tafs na satu.
+• Dodajte na brojčanik komplikaciju „Pitajte tafs”: dodirnite njezin mikrofon i tafs se otvara na vašem otključanom satu, spreman slušati. Komplikacija nikad ne prikazuje broj ni taf.
 
 VAŠI PODACI
 Nijedan taf nikad ne vidi vaše lozinke ni tokene. Odobrenja se potpisuju ključem pohranjenim u sigurnom hardveru vašeg telefona. Gumb Blokirajte jednim dodirom blokira jednog tafa ili sve njih. Bez oglasa, bez alata za praćenje. Izbrišite svoj račun u aplikaciji, u odjeljku Račun, ili posjetite kiff.dev/hr/tafs/privacy#rights.
@@ -1287,7 +1297,7 @@ Privatnost: https://kiff.dev/hr/tafs/privacy
 
 **Short description** (80/80): Add át a visszatérítéseket, számlákat és leadeket AI-ügynököknek. Te irányítasz.
 
-**Full description** (3441/4000):
+**Full description** (3620/4000):
 
 ```
 Ők tafolnak. Te kiffelsz.
@@ -1313,6 +1323,7 @@ AMIT LÁTSZ
 • Csevegés: kérdezd meg a tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp, és kövesd a munkáját menet közben.
 • Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy fizetés teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
 • Wear OS-es órán a tafs csempe megmutatja, hány visszatartott hívás vár rád, amíg az óra fel van oldva, és megnyitja a tafs alkalmazást az órán.
+• Add hozzá az óralaphoz a „Kérdezd a tafst” bővítményt: koppints a mikrofonjára, és a tafs megnyílik a feloldott órádon, és figyel. A bővítmény soha nem mutat számot vagy tafot.
 
 AZ ADATAID
 Egy taf sem látja soha a jelszavaidat vagy tokenjeidet. A jóváhagyások aláírása a telefonod biztonsági hardverében tárolt kulccsal történik. A Leállítás gomb egy koppintással leállít egy tafot vagy az összeset. Nincsenek hirdetések, nincsenek nyomkövetők. A fiókodat az alkalmazásban, a Fiók alatt törölheted, vagy lásd: kiff.dev/hu/tafs/privacy#rights.
@@ -1330,7 +1341,7 @@ Adatvédelem: https://kiff.dev/hu/tafs/privacy
 
 **Short description** (79/80): Հանձնեք վերադարձներ, հաշիվներ և հաճախորդներ AI գործակալներին։ Վերահսկումը՝ ձեզ։
 
-**Full description** (3515/4000):
+**Full description** (3699/4000):
 
 ```
 Նրանք taf են անում։ Դուք kiff եք անում։
@@ -1356,6 +1367,7 @@ tafs-ով դուք հանձնում եք այդ գործերը։ Ասեք Coach-
 • Զրույց: հարցրեք taf-ին, թե ինչ է արել, կամ ասեք, թե ինչն անի այլ կերպ, և հետևեք նրա աշխատանքին ընթացքում։
 • Դուք եք որոշում, թե ինչ է իրականում եղել: երբ հավելվածը չի կարող հաստատել, որ վճարումն անցել է, tafs-ը հարցնում է ձեզ «Սա եղե՞լ է։» Ենթադրությամբ ոչինչ կատարված չի համարվում։
 • Wear OS ժամացույցում tafs-ի սալիկը ցույց է տալիս, թե քանի պահված զանգ է սպասում ձեզ, քանի դեռ ժամացույցն ապակողպված է, և բացում է tafs-ը ժամացույցում։
+• Ավելացրեք «Հարցրեք tafs-ին» տարրը ժամացույցի էկրանին. հպեք դրա խոսափողին, և tafs-ը բացվում է ձեր ապակողպված ժամացույցում՝ լսելու պատրաստ։ Այդ տարրը երբեք ցույց չի տալիս թիվ կամ taf։
 
 ՁԵՐ ՏՎՅԱԼՆԵՐԸ
 taf-ը երբեք չի տեսնում ձեր գաղտնաբառերը կամ թոքենները։ Հաստատումները ստորագրվում են բանալիով, որը պահվում է ձեր հեռախոսի պաշտպանված սարքակազմում։ «Կանգնեցրեք»-ը մեկ հպումով կանգնեցնում է մեկ taf կամ բոլորը։ Ո՛չ գովազդ, ո՛չ հետագծիչներ։ Ջնջեք ձեր հաշիվը հավելվածում՝ «Հաշիվ» բաժնում, կամ տեսեք kiff.dev/hy/tafs/privacy#rights։
@@ -1373,7 +1385,7 @@ tafs-ի պայմաններ: https://kiff.dev/hy/tafs/terms
 
 **Short description** (77/80): Serahkan refund, faktur, dan prospek ke agen AI. Anda tetap memegang kendali.
 
-**Full description** (3730/4000):
+**Full description** (3940/4000):
 
 ```
 Mereka taf. Anda kiff.
@@ -1399,6 +1411,7 @@ YANG ANDA LIHAT
 • Obrolan: tanyakan kepada taf apa yang dilakukannya, atau beri tahu apa yang harus dilakukannya secara berbeda, dan pantau pekerjaannya saat berlangsung.
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa pembayaran berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 • Di jam tangan Wear OS, ubin tafs menampilkan berapa banyak panggilan yang ditahan yang menunggu Anda saat jam tangan tidak terkunci, dan membuka tafs di jam tangan.
+• Tambahkan komplikasi "Tanya tafs" ke tampilan jam Anda: ketuk mikrofonnya, dan tafs terbuka di jam tangan Anda yang tidak terkunci, siap mendengarkan. Komplikasi ini tidak pernah menampilkan jumlah atau taf.
 
 DATA ANDA
 taf tidak pernah melihat kata sandi atau token Anda. Persetujuan ditandatangani dengan kunci yang disimpan di perangkat keras aman ponsel Anda. “Bekukan” menghentikan satu taf, atau semuanya, dengan sekali ketuk. Tanpa iklan, tanpa pelacak. Hapus akun Anda di aplikasi, di bagian “Akun”, atau lihat kiff.dev/id/tafs/privacy#rights.
@@ -1416,7 +1429,7 @@ Privasi: https://kiff.dev/id/tafs/privacy
 
 **Short description** (80/80): გადაეცით თანხის დაბრუნება, ინვოისები და ლიდები AI აგენტებს. კონტროლი თქვენთანაა.
 
-**Full description** (3301/4000):
+**Full description** (3486/4000):
 
 ```
 ისინი taf-ობენ. თქვენ kiff-ობთ.
@@ -1442,6 +1455,7 @@ tafs-ით ამ საქმეებს სხვას გადასც�
 • ჩატი: ჰკითხეთ taf-ს, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვაგვარად, და უყურეთ მის მუშაობას მიმდინარეობისას.
 • თქვენ წყვეტთ, რა მოხდა სინამდვილეში: როცა აპი ვერ ადასტურებს, რომ გადახდა შესრულდა, tafs გეკითხებათ „მოხდა ეს?“ ვარაუდით არაფერი ითვლება შესრულებულად.
 • Wear OS საათზე tafs-ის ფილა აჩვენებს, რამდენი დაკავებული ზარი გელოდებათ, სანამ საათი განბლოკილია, და ხსნის tafs-ს საათზე.
+• დაამატეთ „ჰკითხეთ tafs-ს“ ელემენტი საათის ციფერბლატზე: შეეხეთ მის მიკროფონს და tafs გაიხსნება თქვენს განბლოკილ საათზე, მოსასმენად მზად. ეს ელემენტი არასოდეს აჩვენებს რიცხვს ან taf-ს.
 
 თქვენი მონაცემები
 taf ვერასოდეს ხედავს თქვენს პაროლებს ან ტოკენებს. დამტკიცებებს ხელს აწერს გასაღები, რომელიც თქვენი ტელეფონის დაცულ აპარატურაში ინახება. „გააჩერეთ“ ერთი შეხებით აჩერებს ერთ taf-ს ან ყველას. არც რეკლამა, არც ტრეკერები. წაშალეთ ანგარიში აპში, განყოფილებაში „ანგარიში“, ან იხილეთ kiff.dev/ka/tafs/privacy#rights.
@@ -1459,7 +1473,7 @@ tafs-ის პირობები: https://kiff.dev/ka/tafs/terms
 
 **Short description** (79/80): ប្រគល់ការសងប្រាក់វិញ វិក្កយបត្រ និងអតិថិជនថ្មីឱ្យភ្នាក់ងារ AI។ អ្នកនៅគ្រប់គ្រង។
 
-**Full description** (3138/4000):
+**Full description** (3303/4000):
 
 ```
 ពួកគេ taf។ អ្នក kiff។
@@ -1485,6 +1499,7 @@ taf នីមួយៗធ្វើការក្នុងដែនកំណត�
 • ការសន្ទនា៖ សួរ taf ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីមុន ហើយមើលការងាររបស់វានៅពេលវាកំពុងធ្វើ។
 • អ្នកសម្រេចថាអ្វីពិតជាបានកើតឡើង៖ នៅពេលកម្មវិធីមិនអាចបញ្ជាក់ថាការទូទាត់បានសម្រេច tafs សួរអ្នកថា “តើរឿងនេះបានកើតឡើងឬ?” គ្មានអ្វីត្រូវបានរាប់ថាបានធ្វើរួចដោយការទាយទេ។
 • នៅលើនាឡិកា Wear OS ប្រអប់ tafs បង្ហាញចំនួនការហៅដែលផ្អាកទុកដែលត្រូវការអ្នក ខណៈពេលនាឡិកាត្រូវបានដោះសោ ហើយបើក tafs នៅលើនាឡិកា។
+• បន្ថែមធាតុ «សួរ tafs» ទៅផ្ទៃនាឡិការបស់អ្នក៖ ចុចមីក្រូហ្វូនរបស់វា ហើយ tafs បើកនៅលើនាឡិកាដែលបានដោះសោរបស់អ្នក ដោយកំពុងស្តាប់។ ធាតុនេះមិនដែលបង្ហាញចំនួន ឬ taf ណាមួយទេ។
 
 ទិន្នន័យរបស់អ្នក
 taf មិនដែលឃើញពាក្យសម្ងាត់ ឬ token របស់អ្នកឡើយ។ ការអនុម័តត្រូវបានចុះហត្ថលេខាដោយសោដែលរក្សាទុកក្នុងផ្នែករឹងសុវត្ថិភាពនៃទូរសព្ទរបស់អ្នក។ “បញ្ឈប់” បញ្ឈប់ taf មួយ ឬទាំងអស់ ដោយចុចតែម្តង។ គ្មានការផ្សាយពាណិជ្ជកម្ម គ្មានកម្មវិធីតាមដាន។ លុបគណនីរបស់អ្នកនៅក្នុងកម្មវិធី នៅក្រោម “គណនី” ឬមើល kiff.dev/km/tafs/privacy#rights។
@@ -1502,7 +1517,7 @@ Solo ជាមួយ 500 ក្រេឌីតក្នុងមួយខែ ន
 
 **Short description** (68/80): ມອບວຽກຄືນເງິນ, ໃບແຈ້ງໜີ້ ແລະ ລີດ ໃຫ້ຕົວແທນ AI. ທ່ານຍັງເປັນຜູ້ຄວບຄຸມ.
 
-**Full description** (2802/4000):
+**Full description** (2959/4000):
 
 ```
 tafs ເຮັດວຽກ ທ່ານສະບາຍ.
@@ -1528,6 +1543,7 @@ taf ທຸກຕົວເຮັດວຽກພາຍໃນ Card ທີ່ທ່�
 • ສົນທະນາ: ຖາມ taf ວ່າມັນເຮັດຫຍັງໄປ ຫຼື ບອກໃຫ້ມັນເຮັດແຕກຕ່າງອອກໄປ ແລະ ເບິ່ງວຽກຂອງມັນໃນຂະນະທີ່ດຳເນີນຢູ່.
 • ທ່ານຕັດສິນວ່າເກີດຫຍັງຂຶ້ນແທ້: ເມື່ອແອັບຢືນຢັນບໍ່ໄດ້ວ່າການຈ່າຍເງິນສຳເລັດແລ້ວ tafs ຈະຖາມທ່ານວ່າ “ສິ່ງນີ້ເກີດຂຶ້ນບໍ?” ບໍ່ມີຫຍັງຖືກນັບວ່າສຳເລັດຈາກການເດົາ.
 • ໃນໂມງ Wear OS ໄທລ໌ຂອງ tafs ຈະສະແດງຈຳນວນການໂທທີ່ພັກໄວ້ທີ່ຕ້ອງການທ່ານ ໃນຂະນະທີ່ໂມງປົດລັອກຢູ່ ແລະ ເປີດ tafs ໃນໂມງ.
+• ເພີ່ມອົງປະກອບ "ຖາມ tafs" ໃສ່ໜ້າປັດໂມງຂອງທ່ານ: ແຕະໄມໂຄຣໂຟນຂອງມັນ, ແລ້ວ tafs ຈະເປີດໃນໂມງທີ່ປົດລັອກຂອງທ່ານ ພ້ອມຟັງ. ອົງປະກອບນີ້ບໍ່ເຄີຍສະແດງຈຳນວນ ຫຼື taf ໃດໆ.
 
 ຂໍ້ມູນຂອງທ່ານ
 taf ບໍ່ເຄີຍເຫັນລະຫັດຜ່ານ ຫຼື ໂທເຄັນຂອງທ່ານ. ການອະນຸມັດຖືກລົງນາມດ້ວຍກະແຈທີ່ເກັບໄວ້ໃນຮາດແວທີ່ປອດໄພຂອງໂທລະສັບທ່ານ. “ຢຸດ” ຈະຢຸດ taf ໜຶ່ງຕົວ ຫຼື ທັງໝົດ ດ້ວຍການແຕະຄັ້ງດຽວ. ບໍ່ມີໂຄສະນາ ບໍ່ມີຕົວຕິດຕາມ. ລຶບບັນຊີຂອງທ່ານໃນແອັບ ທີ່ “ບັນຊີ” ຫຼື ເບິ່ງ kiff.dev/lo/tafs/privacy#rights.
@@ -1545,7 +1561,7 @@ Solo ພ້ອມ 500 ເຄຣດິດຕໍ່ເດືອນ ແລະ ແ�
 
 **Short description** (75/80): Perduokite grąžinimus, sąskaitas ir užklausas DI agentams. Kontrolė – jūsų.
 
-**Full description** (3247/4000):
+**Full description** (3455/4000):
 
 ```
 Jie tafina. Jūs kiffinate.
@@ -1571,6 +1587,7 @@ KĄ MATOTE
 • Pokalbis: paklauskite taf, ką jis padarė, arba pasakykite, ką daryti kitaip, ir stebėkite jo darbą realiu laiku.
 • Jūs sprendžiate, kas iš tiesų įvyko: kai programėlė negali patvirtinti, kad mokėjimas praėjo, tafs jūsų klausia „Ar tai įvyko?“ Niekas nelaikoma atlikta spėjant.
 • Wear OS laikrodyje tafs plytelė rodo, kiek sulaikytų iškvietimų laukia jūsų, kol laikrodis atrakintas, ir atidaro tafs laikrodyje.
+• Pridėkite prie laikrodžio ciferblato komplikaciją „Klausti tafs“: palieskite jos mikrofoną, ir tafs atsidaro jūsų atrakintame laikrodyje, pasiruošęs klausytis. Komplikacija niekada nerodo skaičiaus ar taf.
 
 JŪSŲ DUOMENYS
 taf niekada nemato jūsų slaptažodžių ar prieigos raktų. Patvirtinimai pasirašomi raktu, laikomu saugioje jūsų telefono aparatinėje įrangoje. „Sustabdyti“ vienu palietimu sustabdo vieną taf arba visus. Jokių reklamų, jokių sekiklių. Ištrinkite paskyrą programėlėje, skiltyje Paskyra, arba žr. kiff.dev/lt/tafs/privacy#rights.
@@ -1588,7 +1605,7 @@ Privatumas: https://kiff.dev/lt/tafs/privacy
 
 **Short description** (76/80): Nodod atmaksas, rēķinus un potenciālos klientus MI aģentiem. Kontrole – tev.
 
-**Full description** (3002/4000):
+**Full description** (3195/4000):
 
 ```
 Viņi tafo. Tu kiffo.
@@ -1614,6 +1631,7 @@ KO TU REDZI
 • Saruna: pajautā taf, ko tas izdarīja, vai pasaki, ko darīt citādi, un vēro tā darbu reāllaikā.
 • Tu izlem, kas patiesībā notika: kad lietotne nevar apstiprināt, ka maksājums izgāja cauri, tafs tev jautā „Vai tas notika?” Nekas netiek uzskatīts par izdarītu, minot.
 • Wear OS pulkstenī tafs elements rāda, cik aizturētu izsaukumu gaida tevi, kamēr pulkstenis ir atbloķēts, un atver tafs pulkstenī.
+• Pievieno pulksteņa ciparnīcai papildinājumu “Jautāt tafs”: pieskaries tā mikrofonam, un tafs atveras tavā atbloķētajā pulkstenī, gatavs klausīties. Papildinājums nekad nerāda skaitu vai taf.
 
 TAVI DATI
 taf nekad neredz tavas paroles vai marķierus. Apstiprinājumi tiek parakstīti ar atslēgu, kas glabājas tava tālruņa drošajā aparatūrā. „Apturēt” ar vienu pieskārienu aptur vienu taf vai visus. Bez reklāmām, bez izsekotājiem. Dzēs savu kontu lietotnē sadaļā Konts vai skati kiff.dev/lv/tafs/privacy#rights.
@@ -1631,7 +1649,7 @@ Privātums: https://kiff.dev/lv/tafs/privacy
 
 **Short description** (77/80): Препушти ги повратите, фактурите и лидовите на AI агенти. Контролата е твоја.
 
-**Full description** (3307/4000):
+**Full description** (3506/4000):
 
 ```
 tafs работат. Ти уживаш.
@@ -1657,6 +1675,7 @@ tafs работат. Ти уживаш.
 • Разговор: прашај taf што направил или кажи му што да прави поинаку и следи ја неговата работа додека трае.
 • Ти одлучуваш што навистина се случило: кога апликацијата не може да потврди дека плаќањето поминало, tafs те прашува „Дали се случи ова?“ Ништо не се смета за завршено врз основа на претпоставка.
 • На часовник со Wear OS, плочката tafs покажува колку задржани барања те чекаат додека часовникот е отклучен и го отвора tafs на часовникот.
+• Додај ја компликацијата „Прашај tafs“ на бројчаникот: допри го нејзиниот микрофон и tafs се отвора на твојот отклучен часовник, подготвен да слуша. Компликацијата никогаш не покажува број или taf.
 
 ТВОИТЕ ПОДАТОЦИ
 Ниту еден taf никогаш не ги гледа твоите лозинки или токени. Одобрувањата се потпишуваат со клуч што се чува во безбедниот хардвер на твојот телефон. Копчето Запри со еден допир запира еден taf или сите. Без реклами, без следачи. Избриши ја сметката во апликацијата, во Сметка, или види kiff.dev/mk/tafs/privacy#rights.
@@ -1674,7 +1693,7 @@ Solo, со 500 кредити месечно, и пакети кредити ш�
 
 **Short description** (76/80): Буцаан олголт, нэхэмжлэх, харилцагчаа AI агентуудад даатгаарай. Хяналт танд.
 
-**Full description** (3262/4000):
+**Full description** (3452/4000):
 
 ```
 Тэд taf хийнэ. Та kiff хийнэ.
@@ -1700,6 +1719,7 @@ taf бүр таны гарын үсэг зурсан Card-ын хүрээнд а
 • Чат: taf-аас юу хийснийг асуух эсвэл юуг өөрөөр хийхийг хэлж, ажлыг нь явцад нь хараарай.
 • Юу үнэхээр болсныг та шийднэ: төлбөр хийгдсэнийг апп баталж чадахгүй үед tafs танаас “Энэ болсон уу?” гэж асууна. Таамгаар юуг ч хийгдсэнд тооцохгүй.
 • Wear OS цаг дээр tafs-ийн хавтан цагийн түгжээ тайлагдсан үед хэдэн түр барьсан дуудлага таныг хүлээж байгааг харуулж, цаг дээр tafs-ийг нээнэ.
+• Цагны нүүрэнд "tafs-аас асуух" элементийг нэмээрэй: түүний микрофон дээр товшиход tafs таны түгжээ тайлсан цаг дээр нээгдэж, сонсож эхэлнэ. Энэ элемент хэзээ ч тоо эсвэл taf харуулдаггүй.
 
 ТАНЫ ӨГӨГДӨЛ
 taf таны нууц үг, токеныг хэзээ ч хардаггүй. Зөвшөөрлүүдэд таны утасны хамгаалалттай техник хангамжид хадгалсан түлхүүрээр гарын үсэг зурдаг. “Зогсоох” нэг товшилтоор нэг taf-ыг эсвэл бүгдийг нь зогсооно. Зар сурталчилгаагүй, мөрдөгчгүй. Бүртгэлээ аппын “Бүртгэл” хэсэгт устгах, эсвэл дараахыг үзнэ үү: kiff.dev/mn/tafs/privacy#rights.
@@ -1717,7 +1737,7 @@ tafs-ийн нөхцөл: https://kiff.dev/mn/tafs/terms
 
 **Short description** (75/80): रिफन्ड, इनभ्वाइस र लिड AI एजेन्टलाई सुम्पनुहोस्। नियन्त्रण तपाईंसँगै रहन्छ।
 
-**Full description** (3107/4000):
+**Full description** (3309/4000):
 
 ```
 उनीहरू taf गर्छन्। तपाईं kiff गर्नुहुन्छ।
@@ -1743,6 +1763,7 @@ tafs सँग, तपाईं ती कामहरू सुम्पनु�
 • च्याट: कुनै taf लाई त्यसले के गर्‍यो सोध्नुहोस्, वा के फरक तरिकाले गर्ने भन्नुहोस्, र काम हुँदै गर्दा त्यसको काम हेर्नुहोस्।
 • वास्तवमा के भयो, तपाईं निर्णय गर्नुहुन्छ: कुनै एपले भुक्तानी पूरा भयो भनेर पुष्टि गर्न नसक्दा, tafs ले तपाईंलाई सोध्छ “के यो भयो?” अनुमानका आधारमा कुनै पनि कुरा पूरा भएको मानिँदैन।
 • Wear OS घडीमा, घडी अनलक भएसम्म tafs टाइलले कतिवटा रोकिएका कलमा तपाईं चाहिन्छ भनेर देखाउँछ, र घडीमा tafs खोल्छ।
+• आफ्नो घडीको फेसमा "tafs लाई सोध्नुहोस्" कम्प्लिकेसन थप्नुहोस्: यसको माइक्रोफोनमा ट्याप गर्नुहोस्, र tafs तपाईंको अनलक गरिएको घडीमा सुन्दै खुल्छ। यो कम्प्लिकेसनले कहिल्यै कुनै संख्या वा taf देखाउँदैन।
 
 तपाईंको डेटा
 taf ले तपाईंका पासवर्ड वा टोकन कहिल्यै देख्दैन। स्वीकृतिहरू तपाईंको फोनको सुरक्षित हार्डवेयरमा राखिएको कुञ्जीले हस्ताक्षर गरिन्छन्। “रोक्नुहोस्” ले एक ट्यापमा एउटा taf, वा सबैलाई, रोक्छ। न विज्ञापन, न ट्र्याकर। एपमा, खाता अन्तर्गत, आफ्नो खाता मेट्नुहोस्, वा kiff.dev/ne/tafs/privacy#rights हेर्नुहोस्।
@@ -1760,7 +1781,7 @@ tafs का सर्तहरू: https://kiff.dev/ne/tafs/terms
 
 **Short description** (79/80): Predați rambursările, facturile și lead-urile agenților AI. Controlul e al dvs.
 
-**Full description** (3569/4000):
+**Full description** (3768/4000):
 
 ```
 Ei tafează. Dumneavoastră kiffați.
@@ -1786,6 +1807,7 @@ CE VEDEȚI
 • Conversație: întrebați un taf ce a făcut sau spuneți-i ce să facă altfel și urmăriți-i munca pe măsură ce lucrează.
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o plată a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 • Pe un ceas Wear OS, caseta tafs arată câte apeluri reținute vă așteaptă cât timp ceasul este deblocat și deschide tafs pe ceas.
+• Adăugați pe cadranul ceasului complicația „Întrebați tafs”: atingeți microfonul ei, iar tafs se deschide pe ceasul deblocat, gata să asculte. Complicația nu afișează niciodată un număr sau un taf.
 
 DATELE DUMNEAVOASTRĂ
 Taful nu vă vede niciodată parolele sau tokenurile. Aprobările sunt semnate cu o cheie păstrată în hardware-ul securizat al telefonului. „Opriți” oprește un taf, sau pe toate, cu o singură atingere. Fără reclame, fără trackere. Ștergeți-vă contul în aplicație, la Cont, sau consultați kiff.dev/ro/tafs/privacy#rights.
@@ -1803,7 +1825,7 @@ Confidențialitate: https://kiff.dev/ro/tafs/privacy
 
 **Short description** (74/80): Odovzdajte refundácie, faktúry a leady AI agentom. Kontrolu si necháte vy.
 
-**Full description** (3129/4000):
+**Full description** (3310/4000):
 
 ```
 Oni tafujú. Vy kiffujete.
@@ -1829,6 +1851,7 @@ PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
 • Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
 • O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že platba prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
 • Na hodinkách s Wear OS ukazuje dlaždica tafs, koľko pozdržaných požiadaviek na vás čaká, kým sú hodinky odomknuté, a otvorí tafs na hodinkách.
+• Pridajte si na ciferník komplikáciu „Opýtať sa tafs“: ťuknite na jej mikrofón a tafs sa otvorí na odomknutých hodinkách a bude počúvať. Komplikácia nikdy neukazuje počet ani taf.
 
 VAŠE ÚDAJE
 Žiadny taf nikdy nevidí vaše heslá ani tokeny. Schválenia sa podpisujú kľúčom uloženým v zabezpečenom hardvéri vášho telefónu. Tlačidlo Zastaviť zastaví jedným ťuknutím jeden taf alebo všetky. Žiadne reklamy, žiadne sledovače. Účet odstránite v aplikácii v časti Účet, alebo navštívte kiff.dev/sk/tafs/privacy#rights.
@@ -1846,7 +1869,7 @@ Ochrana súkromia: https://kiff.dev/sk/tafs/privacy
 
 **Short description** (78/80): Vračila, račune in potencialne stranke predajte AI agentom. Nadzor ostane vaš.
 
-**Full description** (3134/4000):
+**Full description** (3312/4000):
 
 ```
 Oni tafajo. Vi kiffate.
@@ -1872,6 +1895,7 @@ KAJ VIDITE
 • Klepet: vprašajte tafa, kaj je naredil, ali mu povejte, kaj naj naredi drugače, in sproti spremljajte njegovo delo.
 • Kaj se je res zgodilo, odločite vi: ko aplikacija ne more potrditi, da je plačilo uspelo, vas tafs vpraša „Se je to zgodilo?“ Nič se ne šteje za opravljeno na podlagi ugibanja.
 • Na uri z Wear OS ploščica tafs pokaže, koliko zadržanih zahtev vas čaka, dokler je ura odklenjena, in odpre tafs na uri.
+• Na številčnico ure dodajte dodatek »Vprašaj tafs«: dotaknite se njegovega mikrofona in tafs se odpre na odklenjeni uri ter posluša. Dodatek nikoli ne prikaže števila ali tafa.
 
 VAŠI PODATKI
 Noben taf nikoli ne vidi vaših gesel ali žetonov. Odobritve so podpisane s ključem, shranjenim v varni strojni opremi vašega telefona. Gumb Ustavi z enim dotikom ustavi en taf ali vse. Brez oglasov, brez sledilnikov. Račun izbrišete v aplikaciji pod Račun ali si oglejte kiff.dev/sl/tafs/privacy#rights.
@@ -1889,7 +1913,7 @@ Zasebnost: https://kiff.dev/sl/tafs/privacy
 
 **Short description** (78/80): Delegoni rimbursime, fatura dhe klientë të rinj te agjentë AI. Kontrolli juaj.
 
-**Full description** (3235/4000):
+**Full description** (3431/4000):
 
 ```
 Ata tafojnë. Ju kiffoni.
@@ -1915,6 +1939,7 @@ Të tjera vijnë të gatshme: rezervimet, dëftesat dhe mbajtja e klientëve që
 • Biseda: pyeteni një taf çfarë bëri, ose i thoni çfarë të bëjë ndryshe, dhe ndiqni punën e tij ndërsa ecën.
 • Ju vendosni çfarë ndodhi vërtet: kur një aplikacion nuk mund të konfirmojë se një pagesë kaloi, tafs ju pyet „A ndodhi kjo?“ Asgjë nuk llogaritet e kryer me hamendje.
 • Në një orë Wear OS, pllakëza e tafs tregon sa thirrje të mbajtura ju presin ndërsa ora është e shkyçur dhe hap tafs në orë.
+• Shtoni në fytyrën e orës komplikacionin „Pyesni tafs”: prekni mikrofonin e tij dhe tafs hapet në orën tuaj të shkyçur, gati për të dëgjuar. Komplikacioni nuk tregon kurrë një numër apo një taf.
 
 TË DHËNAT TUAJA
 taf-i nuk i sheh kurrë fjalëkalimet apo token-at tuaj. Miratimet nënshkruhen me një çelës të ruajtur në harduerin e sigurt të telefonit tuaj. „Bllokoni“ ndalon një taf, ose të gjitha, me një prekje. Pa reklama, pa gjurmues. Fshini llogarinë në aplikacion, te Llogaria, ose shihni kiff.dev/sq/tafs/privacy#rights.
@@ -1932,7 +1957,7 @@ Privatësia: https://kiff.dev/sq/tafs/privacy
 
 **Short description** (79/80): Povrate, fakture i potencijalne kupce prepustite AI agentima. Kontrola je vaša.
 
-**Full description** (3188/4000):
+**Full description** (3371/4000):
 
 ```
 Oni tafaju. Vi kiffate.
@@ -1958,6 +1983,7 @@ Spremno je još: rezervacije, potvrde o plaćanju i zadržavanje kupaca koji otk
 • Razgovor: pitajte tafa šta je uradio ili mu recite šta da radi drugačije i pratite njegov rad dok traje.
 • Vi odlučujete šta se zaista dogodilo: kada aplikacija ne može da potvrdi da je plaćanje prošlo, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na osnovu nagađanja.
 • Na satu sa Wear OS-om pločica tafs prikazuje koliko zadržanih poziva čeka vas dok je sat otključan i otvara tafs na satu.
+• Dodajte na brojčanik komplikaciju „Pitajte tafs”: dodirnite njen mikrofon i tafs se otvara na vašem otključanom satu, spreman da sluša. Komplikacija nikad ne prikazuje broj ni taf.
 
 VAŠI PODACI
 Nijedan taf nikad ne vidi vaše lozinke ni tokene. Odobrenja se potpisuju ključem sačuvanim u bezbednom hardveru vašeg telefona. Dugme Blokirajte jednim dodirom blokira jednog tafa ili sve njih. Bez oglasa, bez alata za praćenje. Izbrišite svoj nalog u aplikaciji, u odeljku Nalog, ili posetite kiff.dev/sr/tafs/privacy#rights.
@@ -1975,7 +2001,7 @@ Privatnost: https://kiff.dev/sr/tafs/privacy
 
 **Short description** (68/80): มอบงานคืนเงิน ใบแจ้งหนี้ และลีด ให้เอเจนต์ AI โดยคุณยังเป็นผู้ควบคุม
 
-**Full description** (2680/4000):
+**Full description** (2845/4000):
 
 ```
 tafs ทำงาน คุณสบาย
@@ -2001,6 +2027,7 @@ taf ทุกตัวทำงานภายใน Card ที่คุณล�
 • แชต: ถาม taf ว่าทำอะไรไป หรือบอกให้ทำอะไรต่างออกไป และดูงานของมันขณะดำเนินอยู่
 • คุณตัดสินว่าเกิดอะไรขึ้นจริง: เมื่อแอปยืนยันไม่ได้ว่าการชำระเงินสำเร็จ tafs จะถามคุณว่า “สิ่งนี้เกิดขึ้นหรือไม่” จะไม่มีสิ่งใดถูกนับว่าเสร็จจากการเดา
 • บนนาฬิกา Wear OS ไทล์ของ tafs จะแสดงจำนวนการเรียกที่พักไว้ซึ่งรอคุณอยู่ ขณะที่นาฬิกาปลดล็อกอยู่ และเปิด tafs บนนาฬิกา
+• เพิ่มส่วนเสริม "ถาม tafs" ลงในหน้าปัดนาฬิกา: แตะไมโครโฟนของส่วนเสริมนี้ แล้ว tafs จะเปิดบนนาฬิกาที่ปลดล็อกอยู่และพร้อมฟัง ส่วนเสริมนี้ไม่แสดงจำนวนหรือ taf ใดๆ เลย
 
 ข้อมูลของคุณ
 taf ไม่เคยเห็นรหัสผ่านหรือโทเค็นของคุณ การอนุมัติจะลงนามด้วยกุญแจที่เก็บไว้ในฮาร์ดแวร์ที่ปลอดภัยของโทรศัพท์คุณ “ระงับ” จะหยุด taf ตัวเดียว หรือทั้งหมด ด้วยการแตะครั้งเดียว ไม่มีโฆษณา ไม่มีตัวติดตาม ลบบัญชีของคุณได้ในแอปที่ “บัญชี” หรือดู kiff.dev/th/tafs/privacy#rights
@@ -2020,7 +2047,7 @@ Play offers no Turkmen listing (its list of store listing languages has none), s
 
 **Short description** (77/80): Pul gaýtarma, faktura we müşderileri AI agentlere tabşyryň. Gözegçilik sizde.
 
-**Full description** (3461/4000):
+**Full description** (3636/4000):
 
 ```
 Olar taf edýär. Siz kiff edýärsiňiz.
@@ -2046,6 +2073,7 @@ NÄME GÖRÝÄRSIŇIZ
 • Söhbetdeşlik: taf-dan näme edendigini soraň ýa-da näme başgaça etmelidigini aýdyň we onuň işini dowam edişi ýaly synlaň.
 • Hakykatda näme bolandygyny siz çözýärsiňiz: programma tölegiň geçendigini tassyklap bilmese, tafs sizden “Bu boldumy?” diýip soraýar. Çaklama esasynda hiç zat edildi hasaplanmaýar.
 • Wear OS sagadynda tafs tile-y sagat açyk wagty näçe saklanan çagyryşyň size garaşýandygyny görkezýär we tafs-y sagatda açýar.
+• Sagadyňyzyň ýüzüne «tafs-dan soraň» elementini goşuň: onuň mikrofonyna basyň, we tafs gulpy açyk sagadyňyzda diňläp açylýar. Bu element hiç haçan san ýa-da taf görkezmeýär.
 
 MAGLUMATLARYŇYZ
 taf siziň parollaryňyzy ýa-da tokenleriňizi hiç haçan görmeýär. Tassyklamalar telefonyňyzyň howpsuz enjamynda saklanýan açar bilen gol çekilýär. “Togtatmak” bir taf-y ýa-da hemmesini bir basyşda togtadýar. Mahabat ýok, yzarlaýjy ýok. Hasabyňyzy programmada “Hasap” bölüminde pozuň ýa-da kiff.dev/tk/tafs/privacy#rights salgysyna serediň.
@@ -2063,7 +2091,7 @@ Gizlinlik: https://kiff.dev/tk/tafs/privacy
 
 **Short description** (78/80): İade, fatura ve müşteri adaylarını yapay zekâ ajanlarına verin. Kontrol sizde.
 
-**Full description** (3231/4000):
+**Full description** (3425/4000):
 
 ```
 Onlar taf eder. Siz kiff edersiniz.
@@ -2089,6 +2117,7 @@ NELER GÖRÜRSÜNÜZ
 • Sohbet: bir taf'a ne yaptığını sorun ya da neyi farklı yapmasını istediğinizi söyleyin ve işini ilerledikçe izleyin.
 • Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama ödemenin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
 • Bir Wear OS saatte tafs kutucuğu, saatin kilidi açıkken kaç tutulan çağrının sizi beklediğini gösterir ve tafs'ı saatte açar.
+• Saat kadranınıza "tafs'a sor" komplikasyonunu ekleyin: mikrofonuna dokunun, tafs kilidi açık saatinizde dinlemeye hazır şekilde açılır. Komplikasyon hiçbir zaman bir sayı ya da taf göstermez.
 
 VERİLERİNİZ
 taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, telefonunuzun güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” tek dokunuşla bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/tafs/privacy#rights adresine bakın.
@@ -2106,7 +2135,7 @@ Gizlilik: https://kiff.dev/tr/tafs/privacy
 
 **Short description** (75/80): ریفنڈز، انوائسز اور لیڈز AI ایجنٹس کے حوالے کریں۔ کنٹرول آپ کے پاس رہتا ہے۔
 
-**Full description** (3145/4000):
+**Full description** (3337/4000):
 
 ```
 وہ taf کرتے ہیں۔ آپ kiff کرتے ہیں۔
@@ -2132,6 +2161,7 @@ tafs کے ساتھ، آپ یہ کام سونپ دیتے ہیں۔ Coach کو کا
 • چیٹ: کسی taf سے پوچھیں کہ اس نے کیا کیا، یا اسے بتائیں کہ کیا مختلف طریقے سے کرے، اور اس کا کام ہوتے ہوئے دیکھیں۔
 • اصل میں کیا ہوا، یہ آپ طے کرتے ہیں: جب کوئی ایپ تصدیق نہ کر سکے کہ ادائیگی ہو گئی، تو tafs آپ سے پوچھتا ہے «کیا یہ ہوا؟» اندازے پر کسی چیز کو مکمل نہیں مانا جاتا۔
 • Wear OS گھڑی پر، tafs ٹائل دکھاتی ہے کہ کتنی روکی گئی کالوں کو آپ کی ضرورت ہے جب تک گھڑی اَن لاک ہو، اور گھڑی پر tafs کھولتی ہے۔
+• اپنی گھڑی کے چہرے پر "tafs سے پوچھیں" کمپلیکیشن شامل کریں: اس کے مائیکروفون کو تھپتھپائیں، اور tafs آپ کی اَن لاک گھڑی پر سنتے ہوئے کھلتا ہے۔ یہ کمپلیکیشن کبھی کوئی گنتی یا taf نہیں دکھاتی۔
 
 آپ کا ڈیٹا
 taf کبھی آپ کے پاس ورڈز یا ٹوکنز نہیں دیکھتا۔ منظوریوں پر ایک کلید سے دستخط ہوتے ہیں جو آپ کے فون کے محفوظ ہارڈ ویئر میں رکھی جاتی ہے۔ Halt ایک ٹیپ سے ایک taf کو، یا سب کو، روک دیتا ہے۔ نہ اشتہارات، نہ ٹریکرز۔ اپنا اکاؤنٹ ایپ میں، اکاؤنٹ کے تحت، حذف کریں، یا kiff.dev/ur/tafs/privacy#rights دیکھیں۔
@@ -2149,7 +2179,7 @@ tafs کی شرائط: https://kiff.dev/ur/tafs/terms
 
 **Short description** (76/80): Giao hoàn tiền, hóa đơn và khách tiềm năng cho tác tử AI. Bạn vẫn kiểm soát.
 
-**Full description** (3349/4000):
+**Full description** (3529/4000):
 
 ```
 Chúng taf. Bạn kiff.
@@ -2175,6 +2205,7 @@ NHỮNG GÌ BẠN THẤY
 • Trò chuyện: hỏi một taf xem nó đã làm gì, hoặc bảo nó làm khác đi, và theo dõi công việc của nó khi đang diễn ra.
 • Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận khoản thanh toán đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
 • Trên đồng hồ Wear OS, thẻ thông tin tafs cho biết có bao nhiêu lượt gọi đang giữ cần bạn khi đồng hồ đã mở khóa, và mở tafs trên đồng hồ.
+• Thêm tiện ích "Hỏi tafs" vào mặt đồng hồ: chạm vào micrô của tiện ích, tafs sẽ mở trên đồng hồ đã mở khóa và lắng nghe. Tiện ích này không bao giờ hiển thị số lượng hay taf nào.
 
 DỮ LIỆU CỦA BẠN
 taf không bao giờ thấy mật khẩu hay token của bạn. Các phê duyệt được ký bằng một khóa lưu trong phần cứng bảo mật của điện thoại. “Đóng băng” dừng một taf, hoặc tất cả, chỉ với một lần chạm. Không quảng cáo, không trình theo dõi. Xóa tài khoản trong ứng dụng, tại mục “Tài khoản”, hoặc xem kiff.dev/vi/tafs/privacy#rights.
