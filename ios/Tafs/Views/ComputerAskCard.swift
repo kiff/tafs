@@ -82,8 +82,6 @@ struct ComputerAskCard: View {
             case .approveOnce: return Words.NeedsYou.approveOnce
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
-            case .goBack(let taf, let n):
-                return model.askTafName(taf).map { Words.Version.goBackBody(version: "\(n)", taf: $0) }
             case .trialInstall(let taf):
                 return model.askTafName(taf).map { _ in Words.Version.startTrying }
             }

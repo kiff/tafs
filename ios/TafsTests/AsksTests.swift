@@ -24,7 +24,6 @@ final class AsksTests: XCTestCase {
         case "new_card": return .newCard
         case "extra_room": return .extraRoom(card: text("card"))
         case "switch": return .switchTo(taf: text("taf"), version: n)
-        case "go_back": return .goBack(taf: text("taf"), version: n)
         case "live": return .live(taf: text("taf"), version: n)
         case "trial_install": return .trialInstall(taf: text("taf"))
         case "approve_once": return .approveOnce(exception: text("exception"))
@@ -37,9 +36,9 @@ final class AsksTests: XCTestCase {
         let kiff = try XCTUnwrap(URL(string: try XCTUnwrap(v["kiff"] as? String)))
         let tafs = try XCTUnwrap(URL(string: try XCTUnwrap(v["tafs"] as? String)))
         let kinds = try XCTUnwrap(v["act_kinds"] as? [String])
-        XCTAssertEqual(kinds.count, 7, "the seven acts a phone has a screen for")
+        XCTAssertEqual(kinds.count, 6, "the six acts a phone has a screen for")
         let drawn = try XCTUnwrap(v["drawn"] as? [[String: Any]])
-        XCTAssertGreaterThanOrEqual(drawn.count, 10)
+        XCTAssertGreaterThanOrEqual(drawn.count, 9)
         for c in drawn {
             let want = try XCTUnwrap(act(try XCTUnwrap(c["act"] as? [String: Any])), "a kind this phone knows")
             XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs), want, c["url"] as? String ?? "")

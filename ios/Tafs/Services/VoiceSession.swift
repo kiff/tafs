@@ -644,12 +644,6 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// calls all fell back at 3 s), short enough that a device whose processed tap is only silence still gets a mic.
     static let zerosFor: UInt64 = 10_000_000_000
 
-    /// On an iPad with iPadOS 18.2 or later: the session set to the plain mode with the system's echo-cancelled input, which
-    /// keeps the loudspeaker's echo out of the microphone without voice processing's quieter output. False, with nothing
-    /// asked of the system, anywhere else (the iPhone, the Mac, an older iPad, or a route where the system can't cancel the
-    /// echo), and the call takes voice processing as before.
-    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool { padEchoCancel(session) == 0 }
-
     /// The same, saying why not (the `mic` message's `pad_ec`): nil off an iPad, 0 taken, 1 an iPadOS before 18.2, 2 not
     /// available on this iPad and route, 3 the session refused it. The owner's iPad took the raw microphone (`processed` 3)
     /// on 13 Dec, and nothing said which of these kept it off the echo-cancelled input.
