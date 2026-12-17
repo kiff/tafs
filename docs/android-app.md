@@ -1453,7 +1453,7 @@ its own Install asks for the switch again. It forgets it on Cancel, on Go back, 
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
 **A version with no Card draft goes live signed:** Install sends `POST …/versions/{n}/live` with `KIFF-Device-Signature`, which is
 `kiff.request.v1` over the request and its exact body, signed by the approval key behind the screen lock, as a removal is.
-tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED_VERSION=on`. Backed out of the prompt,
+tafs cloud asks KIFF whether this phone signed it, and refuses an unsigned one. Backed out of the prompt,
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
@@ -2279,7 +2279,7 @@ nothing for that answer and gives the key, then approves the Card, as before.
 **One fingerprint for a connection's tools and its Card** (`tools_and_cards`, Android 1.22). The
 same, for an app signed in to, not given a key: from Coach's card with a Card's draft, on a phone with
 an approval key, Approve asks tafs cloud with `can: ["tools_and_cards"]`. When tafs cloud answers that
-step (only while the connection waits for its added tools, behind `TAFS_TOOLS_AND_CARDS`), the phone
+step (only while the connection waits for its added tools), the phone
 checks the ask as for `key_and_cards`, then builds planque's approve, with the body exactly as tafs
 cloud built it (`PlanqueClient.approveMessage`), and KIFF's draft confirm with one `signed_at`, signs
 both hashes once (`AppModel.toolsAndCards`) and sends the approve, then, only once planque says
