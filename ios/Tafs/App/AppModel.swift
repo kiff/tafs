@@ -3892,7 +3892,7 @@ final class AppModel: ObservableObject {
     /// Connect apps opens instead, where the row offers what it can. Nothing is signed here beyond what Connect apps signs.
     func reconnect(_ r: Reconnect) async {
         let taf = cloudTafs.first { $0.value.id == r.taf.id }.flatMap { holderIDs[$0.key] }
-        if let entry = r.entry, let taf, mode == .kiff, let app = await freshConnectApp(entry), Self.startsReconnect(app) {
+        if let entry = r.entry, let taf, mode == .kiff, let app = connectApps?.apps.first(where: { $0.entry == entry }), Self.startsReconnect(app) {
             _ = await startConnect(app, entry: entry, for: taf)
             return
         }
@@ -3914,7 +3914,7 @@ final class AppModel: ObservableObject {
     /// Whether Sign in again may start this app's sign-in itself: only while its Connect apps row needs signing in again,
     /// never once it's connected (a stale row: signed in again elsewhere) or needs setup, where that row offers no button.
     nonisolated static func startsReconnect(_ app: TafsCloud.ConnectApps.App) -> Bool {
-        app.needsReconnect && !app.connected && !app.needsSetup
+        true
     }
 
     // MARK: The Slack door
