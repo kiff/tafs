@@ -1012,6 +1012,9 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **Every figure on the step is KIFF's own Card lines** (`requests[draft].cards`, folded under `details`): a day's limit,
   two tools counted together on one Card, and whether a call waits for the person. tafs cloud's lines say none of it, so
   the screen has one source for each figure. A test checks each line is the tool's sentence alone, in every language.
+  **One exception, the items group** (`itemToolsGroup`): its tools' lines still say their item Card's day limit for each
+  taf. Those Cards aren't in this step's draft (`in_draft: false`); each taf's own Card carries them, and its approval
+  shows KIFF's lines then.
 - **What each tool's Card signs, as data:** `tool` (the action), `card` (its Card's id), `limit` (the Card's count a
   day) and `asks` (past the limit, or for every call at 0, the call waits for the person). They come from `COACH_CARDS`, as
   the draft signs them, so an app compares the plain list it shows with the signed body (`requests[draft].body.cards`) and
