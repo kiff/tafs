@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import bot.tafs.app.model.HeldMoves
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -74,8 +75,9 @@ class HeldMovesTest {
     compose.onAllNodesWithTag("held-amount").assertCountEquals(1)
   }
 
-  // KIFF's shape only: anything else reads as no `moves`, so the card is as before, never a half-read amount.
-  @Test fun movesNotInKiffsShapeReadsAsNone() {
+  // KIFF's shape only: a `moves` that's there in any other shape reads as KIFF couldn't read it, so the card says so and never
+  // draws the figure worked out from the parameters, the one `moves` replaces.
+  @Test fun movesNotInKiffsShapeReadsAsUnreadNeverTheFigure() {
     for (bad in listOf(
       """{"read":true,"minor":2000,"currency":"EUR","scale":2}""",
       """{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}""",
@@ -84,7 +86,10 @@ class HeldMovesTest {
       """{"read":"yes"}""",
       """["€20.00"]""",
       """{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202E\u200F"}""",
-    )) assertNull(bad, held(bad).moves)
+      """"€20.00"""",
+      "2000",
+      "{}",
+    )) assertEquals(bad, HeldMoves(false), held(bad).moves)
     // Direction characters are taken out of KIFF's amount, as from every line the person signs from.
     assertEquals("€20.00", held("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202E€20.00"}""").moves?.text)
     assertEquals(false, held("""{"read":false}""").moves?.read)
@@ -112,9 +117,21 @@ class HeldMovesTest {
     compose.onNodeWithTag("decision-amount-unread").assertTextEquals(bot.tafs.app.model.Words.NeedsYou.movesUnread)
   }
 
-  @Test fun aBriefDecisionWithNoOrBadMovesHasNone() {
+  @Test fun aBriefDecisionWithNoMovesHasNoneAndABadOneSaysKiffCouldntRead() {
     assertNull(decision(null).moves)
-    assertNull(decision(""""€20.00"""").moves)
-    assertNull(decision("""{"read":true,"text":"€20.00"}""").moves)
+    assertNull(decision("null").moves)
+    assertEquals(HeldMoves(false), decision(""""€20.00"""").moves)
+    assertEquals(HeldMoves(false), decision("""{"read":true,"text":"€20.00"}""").moves)
+  }
+
+  @Test fun aMovesInAnotherShapeDrawsTheUnreadLineAndNoFigure() {
+    val call = held("""{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}""")
+    draw(call)
+    compose.onAllNodesWithTag("held-amount").assertCountEquals(0)
+    compose.onNodeWithTag("held-amount-unread").assertTextEquals(bot.tafs.app.model.Words.NeedsYou.movesUnread)
+  }
+
+  @Test fun aNullMovesIsAnOlderKiffAndTheCardIsAsBefore() {
+    assertNull(held("null").moves)
   }
 }

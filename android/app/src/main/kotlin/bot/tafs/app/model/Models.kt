@@ -534,7 +534,17 @@ object SecondStep {
 @Serializable
 data class HeldMoves(val read: Boolean, val text: String? = null) {
   companion object {
+    /**
+     * KIFF's `moves`: none only when it's absent (or JSON null), for a KIFF before it, so the card is as before. Once it's there,
+     * KIFF's own amount in its exact shape, and anything else is read as KIFF couldn't read it: the figure worked out from the
+     * call's parameters never comes back by way of a shape this app can't read.
+     */
     fun read(v: kotlinx.serialization.json.JsonElement?): HeldMoves? {
+      if (v == null || v is kotlinx.serialization.json.JsonNull) return null
+      return exact(v) ?: HeldMoves(false)
+    }
+
+    private fun exact(v: kotlinx.serialization.json.JsonElement): HeldMoves? {
       val o = v as? kotlinx.serialization.json.JsonObject ?: return null
       val read = (o["read"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content
       if (read == "false") return HeldMoves(false)

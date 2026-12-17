@@ -717,9 +717,10 @@ sheet with no saved workflow says so once, under a Workflow line of its own (`wo
 KIFF's `text` ("€20.00"), and a screen reader says it as "Amount: €20.00" (`needs_you.moves`). With `read: false` (KIFF couldn't
 read an amount in a currency), "KIFF couldn't read the amount." stands in its place (`needs_you.moves_unread`), never a figure
 worked out on the phone, with KIFF's reason as before.
-With no `moves` (a call that isn't money, or an older KIFF), the card is as below. `moves` is read only in KIFF's shape
-(`read`, then `minor`, `currency` as three capitals, `scale` and `text`); anything else is none. Its text loses direction
-characters, as every line the person signs from.
+With no `moves`, absent or JSON `null` (a call that isn't money, or an older KIFF), the card is as below. A `moves` that's there
+reads only in KIFF's shape (`read`, then `minor`, `currency` as three capitals, `scale` and `text`); in any other shape it reads
+as KIFF couldn't read it, so the card says so and never draws the figure worked out from the parameters. Its text loses
+direction characters, as every line the person signs from.
 The same `moves` on a held money call's decision in Your brief (tafs cloud copies KIFF's, `Brief.Decision.moves`) is drawn
 under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
 
