@@ -681,6 +681,10 @@ export const ptBR: Words = {
   pl_claimed: (taf: string, last4: string) => `${taf} já tem seu número de telefone, terminado em ${last4}.`,
   pl_lapsed: "A oferta deste número terminou, e nada foi reservado. O Coach pode propor outro.",
   pl_waiting: (last4: string) => `Um número terminado em ${last4} aguarda aprovação.`,
+  pl_one_intro: (credits, taf) => `Este número custa ${credits} créditos por mês. Ao aprovar, ele fica reservado para ${taf} durante este mês, e nada é cobrado até a reserva ser concluída.`,
+  pl_one_notice: "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Ao aprovar, você confirma que vai publicar esse aviso antes de divulgar o número.",
+  pl_one_claim: (taf, credits) => `Reservar: obtém só este número para a porta de telefone de ${taf}, uma vez, pelos ${credits} créditos deste mês.`,
+  pl_claim_failed: "Não foi possível reservar o número, e nada foi cobrado. O Coach pode propor outro.",
   pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
   pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
 };
