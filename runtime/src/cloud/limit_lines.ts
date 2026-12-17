@@ -34,12 +34,12 @@ interface LineWords {
   /**
    * A money tool's figure, between the limit and what's past it: every call asks the owner first, under the figure too,
    * where a Card covering the call comes home (kiff/cloud's each_call ask is held on it). After `join`. Said only for a
-   * rule with a figure that asks, so its held Card covers the call (noticeLimitLines).
+   * rule that doesn't bound a money call twice, with a figure that asks, so its held Card covers the call (noticeLimitLines).
    */
   moneyAsks: string;
   /**
-   * A money tool whose figures all refuse: KIFF refuses every call, under its figures too, since no held Card takes the
-   * money call's ask (kiff/cloud withOwnerAsk). Its one line, with no figure (noticeLimitLines).
+   * A money tool whose figures all refuse and don't bound a call twice: KIFF refuses every call, under its figures too,
+   * since no held Card takes the money call's ask (kiff/cloud withOwnerAsk). Its one line, with no figure (noticeLimitLines).
    */
   moneyRefused: (title: string) => string;
   /** Between the limit and what happens past it: "; " unless the language's own ("；", "؛ "). */
@@ -488,11 +488,12 @@ function nameOf(s: string | undefined): string | undefined {
  * One figure's line ("Replies: up to 20 a day; past that, it asks you"), or undefined when it can't be said
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
- * A money tool's figure (`money`) never reads as a point under which calls go alone, since KIFF asks the owner before
- * every money call where a Card covering it comes home: a refused one says each one asks first ("Refunds: up to €50.00
- * each time; each one asks you first; past that, it's refused"), and one that asks says every one does, its figure
- * changing nothing the owner sees. `money` is set only for a rule with a figure that asks (noticeLimitLines): with no held
- * Card, KIFF's refused Card refuses the ask itself, so no line may say a call asks.
+ * A money tool's figure under a rule that doesn't bound a call twice (`money`) never reads as a point under which calls
+ * go alone, since KIFF then asks the owner before every money call where a Card covering it comes home: a refused one
+ * says each one asks first ("Refunds: up to €50.00 a day; each one asks you first; past that, it's refused"), and one
+ * that asks says every one does, its figure changing nothing the owner sees. `money` is set only for such a rule with a
+ * figure that asks (noticeLimitLines): with no held Card, KIFF's refused Card refuses the ask itself, so no line may say
+ * a call asks. A rule that bounds it twice is said as any rule.
  */
 export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false): string | undefined {
   const w = WORDS[lang];
@@ -552,7 +553,9 @@ export interface NoticeLimitLine { tool: string; line: string }
  * A rules notice's `limit_lines`, written by tafs cloud from its rules as the approval reads them (rulesOf): one line per
  * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
  * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
- * A money tool's figure that asks says only that every one asks (limitLine), with no figure and so no currency, once.
+ * A money tool's rule that bounds a call twice (a cap on each call's amount and a total above 0) is said figure by figure,
+ * as any rule: KIFF runs the call on its own within its Cards. One that doesn't says every call asks, or is refused:
+ * a figure that asks says only that every one asks (limitLine), with no figure and so no currency, once.
  * A money figure above 0 gets a line only in the currency KIFF's Card holds it in (`unitOf`, from the draft's Cards:
  * rules.ts `cardUnitOf`), with the Card's scale given and the one that currency's figures are in (KIFF reads a figure
  * with no scale at 0), since the Card is the boundary KIFF enforces. The
@@ -575,15 +578,23 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     }
     // A money tool, as cardsFromRules reads one: a rule with a figure on an amount, a checkout's pay aside (its purchase
     // rule decides each purchase, never an ask on every call).
-    // Its figures say each call asks only where a held Card comes home, a figure that asks (rules.ts moneyCardsOf): under a
-    // rule whose figures all refuse, KIFF's refused Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no
-    // line says it asks, and that draft stops at Approve (ask_refused_rules), where the owner is asked. A money tool's lines
+    // Where KIFF asks on every call (a rule not bounded twice, below), its figures say each call asks only where a held
+    // Card comes home, a figure that asks (rules.ts moneyCardsOf): under a rule whose figures all refuse, KIFF's refused
+    // Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no line says it asks, and that draft stops at Approve
+    // (ask_refused_rules), where the owner is asked. A money tool's lines
     // are these alone: the notice's own lines naming it are dropped (handler.ts), so the owner reads no other words for it.
     const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
-    const money = moneyTool && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
-    // Where its figures all refuse, KIFF refuses every call, those under its figures too (no held Card takes the money
-    // call's ask), so a figure would read as a point under which calls go: its one line says every one is refused.
-    if (moneyTool && !money) {
+    // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
+    // on each call's amount and an owner's total above 0 over all its calls, a count or an amount, never one per item
+    // (kiff/cloud BoundedMoney). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
+    // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
+    const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && l.quantity.startsWith("sum("))
+      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined);
+    const money = moneyTool && !bounded && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
+    // Where its figures all refuse and don't bound a call twice, KIFF refuses every call, those under its figures too (no
+    // held Card takes the money call's ask), so a figure would read as a point under which calls go: its one line says
+    // every one is refused.
+    if (moneyTool && !bounded && !money) {
       const w = WORDS[lang];
       const named = nameOf(title);
       if (w && named) out.push({ tool: r.tool, line: w.moneyRefused(named.charAt(0).toLocaleUpperCase(locale(lang)) + named.slice(1)) });

@@ -878,12 +878,14 @@ export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): bo
 function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
-  // Today KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud
-  // proposals_class.go: a money call's owner ask, each_call, which no count or cap answers, on any custody); with none, its
-  // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes on the held Card, as the owner set it; a rule whose figures all
-  // refuse is its refused Card alone, and KIFF refuses every call. The Cards are built from the rule alone, never from the
-  // notice's words: what the owner reads about a money tool is tafs cloud's own limit lines (limit_lines.ts), which say
-  // every call asks, or every one is refused, and the notice's own lines about it are dropped (withoutMoneyLines).
+  // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
+  // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney). Otherwise it asks the owner before every call
+  // where a Card covering it comes home (proposals_class.go: a money call's owner ask, on any custody); with none, its
+  // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
+  // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
+  // from the rule alone, never from the notice's words: what the owner reads about a money tool is tafs cloud's own limit
+  // lines (limit_lines.ts), which say its figures where they bound it twice, and otherwise that every call asks, or every
+  // one is refused; the notice's own lines about it are dropped (withoutMoneyLines).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });

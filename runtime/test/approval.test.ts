@@ -4048,13 +4048,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
       return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
     };
-    // Every refund asks (a count of 0 a day): the refused day's line says its figure, in the Card's EUR.
+    // Held past €5 a refund and refused past €50 a day: KIFF bounds each refund twice across its two Cards, so each
+    // figure is said as the owner agreed it, in the Card's EUR; with no unit on the Cards, neither is said.
     const held = await notice("EUR", true);
     expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" },
-      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; each one asks you first; past that, it's refused" }]);
-    expect((await notice(undefined, true)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" }]);
-    // Its figures all refusing, KIFF refuses every refund: one line, with no figure, whatever the Card's unit.
+    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €5.00 each time; past that, it asks you" },
+      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
+    expect((await notice(undefined, true)).lines ?? []).toEqual([]);
+    // Its one figure a day's total, refused, with no cap on each refund: KIFF refuses every refund. One line, with no
+    // figure, whatever the Card's unit.
     expect((await notice("EUR")).signs).toMatchObject({ card: true });
     for (const unit of ["EUR", undefined]) expect((await notice(unit)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one is refused" }]);
   });

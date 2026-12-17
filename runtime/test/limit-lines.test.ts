@@ -197,25 +197,26 @@ describe("a money figure's line takes its Card's unit", () => {
   };
 
   it("says each figure in the unit its Card holds it in, whatever currency the notice names", () => {
-    expect(lines([held(), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €50.00 each time; each one asks you first; past that, it's refused", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
-    expect(lines([held(), refused()], "de")?.[1]).toBe("Refunds: bis zu 50,00\u00a0€ jedes Mal; er fragt dich immer zuerst; mehr wird abgelehnt");
+    expect(lines([held(), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €50.00 each time; past that, it's refused", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused()], "de")?.[1]).toBe("Refunds: bis zu 50,00\u00a0€ jedes Mal; mehr wird abgelehnt");
     // The notice's own USD never wins over the Card's EUR, and with no Card read it sets no figure.
     expect(lines([held(), refused()])?.join(" ")).not.toMatch(/\$|USD|US\$/);
     expect(noticeLimitLines(notice([refunds]), "en")?.map((l) => l.line)).toEqual(["Refunds: every one asks you first"]);
     // A zero-decimal unit at its own scale: 5000 JPY is JP¥5,000 (en-GB).
-    expect(lines([held("JPY", { scale: 0 })])).toEqual(["Refunds: every one asks you first", "Refunds: up to JP¥5,000 each time; each one asks you first; past that, it's refused"]);
+    expect(lines([held("JPY", { scale: 0 })])).toEqual(["Refunds: every one asks you first", "Refunds: up to JP¥5,000 each time; past that, it's refused"]);
   });
 
-  // KIFF asks before every money call whatever the Card holds (Eval 49994267521, 17 Dec), so a money figure that asks is
-  // never a point under which refunds go alone: its line says every one asks, with no figure, and so no unit to read.
+  // Where the rule doesn't bound a money call twice (no cap on each call, or no owner's total above 0), KIFF asks before
+  // every call whatever the Card holds, so a money figure that asks is never a point under which refunds go alone: its
+  // line says every one asks, with no figure, and so no unit to read.
   it("says a money figure that asks as every one asking, once, with or without its Card", () => {
-    const asks = { ...refunds, limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
-    const card = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, unit: "EUR", scale: 2 }] };
-    expect(noticeLimitLines(notice([asks]), "en", cardUnitOf([grant], [card], [asks as never]))?.map((l) => l.line)).toEqual([
-      "Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
+    // A day's total that asks, with no cap on each call: not bounded twice.
+    const asks = { ...refunds, limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000 }] };
+    const card = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, unit: "EUR", scale: 2 }] };
+    expect(noticeLimitLines(notice([asks]), "en", cardUnitOf([grant], [card], [asks as never]))?.map((l) => l.line)).toEqual(["Refunds: every one asks you first"]);
     expect(noticeLimitLines(notice([asks]), "en")?.map((l) => l.line)).toEqual(["Refunds: every one asks you first"]);
     // Two figures that ask say it once.
-    const both = { ...refunds, limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "ask" }] };
+    const both = { ...refunds, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "ask" }] };
     expect(noticeLimitLines(notice([both]), "en")?.map((l) => l.line)).toEqual(["Refunds: every one asks you first"]);
     const all = noticeLimitLines(notice([asks]), "fr", cardUnitOf([grant], [card], [asks as never]))?.map((l) => l.line).join(" | ") ?? "";
     expect(all).not.toMatch(/au-delà, il vous demande|past that, it asks you/);
@@ -224,14 +225,14 @@ describe("a money figure's line takes its Card's unit", () => {
       .toEqual(["Replies: up to 40 a day; past that, it asks you"]);
   });
 
-  // A rule whose figures all refuse has no held Card (rules.ts moneyCardsOf: its refused Card alone), and with no Card
-  // covering a money call that comes home, KIFF's refused Card refuses the call's ask (kiff/cloud withOwnerAsk): every
-  // refund is refused, so no line may tell the owner each one asks first. With a figure that asks beside it, its held
-  // Card comes home, and the refused figure's line says each one asks first.
+  // A rule whose figures all refuse has no held Card (rules.ts moneyCardsOf: its refused Card alone). Where its figures
+  // don't bound a money call twice, KIFF asks, and with no Card covering the call that comes home, its refused Card
+  // refuses the ask (kiff/cloud withOwnerAsk): every refund is refused, so no line may tell the owner each one asks first.
+  // With a figure that asks beside it, its held Card comes home, and the refused figure's line says each one asks first.
   it("never says a call asks under a money rule whose figures all refuse, in any language", () => {
     const day = { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" };
     const refusedOnly = { ...refunds, limits: [day] };
-    const withHeld = { ...refunds, limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, day] };
+    const withHeld = { ...refunds, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, day] };
     const card = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, unit: "EUR", scale: 2 }] };
     const said = (rule: typeof refunds, lang: never) => noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], [card], [rule as never]))?.map((l) => l.line) ?? [];
     // One line, with no figure: under it nothing runs, so no figure may read as a point under which refunds go.
@@ -252,17 +253,53 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(checked).toBe(LANGUAGES.length);
   });
 
+  // KIFF lets a money call run on its own within a Card set that bounds it twice: a per-call cap on its amount and an
+  // owner's total above 0 over all its calls, read across the Cards covering it (kiff/cloud BoundedMoney). A rule whose
+  // figures give both is said figure by figure, as any rule is: the Card is the rule. Without both, KIFF still asks
+  // before every call (or refuses it, with no held Card), and its lines keep saying so.
+  it("says a money rule bounded twice figure by figure, as any rule", () => {
+    const eur = (quantity: string, window: string, limit: number) => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity, window, limit, unit: "EUR", scale: 2 }] });
+    const capCard = (max: number, on: "owner" | "refuse") => ({ on_exceed: on, grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max, unit: "EUR", scale: 2 }] }] });
+    const say = (limits: unknown[], cards: unknown[], lang: never = "en" as never) => {
+      const rule = { ...refunds, limits };
+      return noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], cards, [rule as never]))?.map((l) => l.line);
+    };
+    const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" };
+    const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" };
+    // Held under €5 each, refused past €50 a day: two Cards, bounded together.
+    const mixed = say([each, day], [capCard(500, "owner"), eur("sum(amount)", "calendar_day", 5000)]);
+    expect(mixed).toEqual(["Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to €50.00 a day; past that, it's refused"]);
+    expect(mixed?.join(" ")).not.toMatch(/asks you first|every one/);
+    // Every figure refused, with a cap and a total: it runs within them, and past either it's refused.
+    const refusedBoth = say([{ ...each, over: "refuse" }, day], [{ ...eur("sum(amount)", "calendar_day", 5000), grants: capCard(500, "refuse").grants }]);
+    expect(refusedBoth).toEqual(["Refunds: up to €5.00 each time; past that, it's refused", "Refunds: up to €50.00 a day; past that, it's refused"]);
+    // A stated 0 is still every one asking, beside the figures that bound it.
+    expect(say([{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { ...each, over: "refuse" }, day], [capCard(500, "owner"), { ...eur("sum(amount)", "calendar_day", 5000), grants: capCard(500, "refuse").grants }]))
+      .toEqual(["Refunds: every one asks you first", "Refunds: up to €5.00 each time; past that, it's refused", "Refunds: up to €50.00 a day; past that, it's refused"]);
+    // In every language, the bounded rule's lines are its figures' plain lines.
+    for (const lang of LANGUAGES as readonly never[]) {
+      const plain = [limitLine(each as never, "ask", { title: "Refunds", currency: "EUR" }, lang), limitLine(day as never, "refuse", { title: "Refunds", currency: "EUR" }, lang)];
+      if (plain.some((p) => !p)) continue;
+      expect(say([each, day], [capCard(500, "owner"), eur("sum(amount)", "calendar_day", 5000)], lang), lang).toEqual(plain);
+    }
+    // Not bounded twice: no cap on each call, or no owner's total above 0 over all calls (a 0, or one per item).
+    expect(say([{ ...each, window: "calendar_day", limit: 10000 }], [])?.[0]).toBe("Refunds: every one asks you first");
+    expect(say([each, { ...day, per: "customer" }], [capCard(500, "owner")])?.[0]).toBe("Refunds: every one asks you first");
+    expect(say([{ ...day }], [eur("sum(amount)", "calendar_day", 5000)])).toEqual(["Refunds: every one is refused"]);
+    expect(say([{ ...each, over: "refuse" }, { ...day, limit: 0 }], [])).toEqual(["Refunds: every one is refused"]);
+  });
+
   it("says none where the Card can't say it exactly", () => {
     // No unit on the Card's figure, one not a currency, or a scale missing or other than the currency's: that figure stays unsaid.
-    expect(lines([held(null), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
-    expect(lines([held("credits"), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
-    expect(lines([held("EUR", { scale: 0 }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
+    expect(lines([held(null), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("credits"), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: 0 }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
     // A unit with no scale: KIFF reads the figure at scale 0 (€5,000.00 on the Card), so the line never says €50.00.
-    expect(lines([held("EUR", { scale: undefined }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
-    expect(lines([held("EUR", { scale: null }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: undefined }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: null }), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
     // Two Cards holding one figure in two units, or a Card holding another figure than the one agreed.
-    expect(lines([held(), held("GBP"), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused"]);
-    expect(lines([held(), refused("EUR", 30000)])).toEqual(["Refunds: every one asks you first", "Refunds: up to €50.00 each time; each one asks you first; past that, it's refused"]);
+    expect(lines([held(), held("GBP"), refused()])).toEqual(["Refunds: every one asks you first", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused("EUR", 30000)])).toEqual(["Refunds: every one asks you first", "Refunds: up to €50.00 each time; past that, it's refused"]);
     // A Card for another tool, or no Card at all.
     expect(lines([{ ...held(), grants: [{ action: "stripe_payout_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR" }] }] }])).toEqual(["Refunds: every one asks you first"]);
     expect(lines([])).toEqual(["Refunds: every one asks you first"]);
@@ -282,8 +319,8 @@ describe("a money figure's line takes its Card's unit", () => {
     cardMoneyLines([mine, theirs], "s1", agreed, [grant], [held(), refused()], "en");
     expect((mine.component as { limit_lines?: unknown }).limit_lines).toEqual([
       { tool: "stripe_refund", line: "Refunds: every one asks you first" },
-      { tool: "stripe_refund", line: "Refunds: up to €50.00 each time; each one asks you first; past that, it's refused" },
-      { tool: "stripe_refund", line: "Refunds: up to €200.00 a day; each one asks you first; past that, it's refused" }]);
+      { tool: "stripe_refund", line: "Refunds: up to €50.00 each time; past that, it's refused" },
+      { tool: "stripe_refund", line: "Refunds: up to €200.00 a day; past that, it's refused" }]);
     expect(theirs.component).toEqual(withLine(notice([refunds]), "en"));
     for (const a of [{ state: "unagreed", notice: "rules-1" }, { state: "none" }, undefined]) {
       const one = shown("s1");
@@ -404,7 +441,8 @@ describe("the limit lines in the languages added together, word for word", () =>
   const base = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD" };
   const refusedOnly = { ...base, limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
   const asksAll = { ...base, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };
-  const withHeld = { ...base, limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, refusedOnly.limits[0]] };
+  // A held Card beside the refused one, with no cap on each call: KIFF doesn't bound the refund twice, so each one asks.
+  const withHeld = { ...base, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, refusedOnly.limits[0]] };
   const refusedCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, unit: "EUR", scale: 2 }] };
   const heldCard = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa" }] };
   const said = (rule: unknown, cards: unknown[], lang: never) => (noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], cards as never, [rule as never]))?.map((l) => plain(l.line)) ?? []);

@@ -609,14 +609,17 @@ things (`runtime/src/cloud/approval.ts`):
   from the app's own terms (`card.window.*`, `card.held.each_call_asks`), since a money tool's notice lines are these
   alone. A figure with no line, or a notice not read whole, keeps the notice's own check (`rules_unsaid`), which stays
   until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
-  draw each line under its rule's row. A money tool's figures (a rule with a figure on an amount, a checkout's pay
-  aside) never read as a point under which calls go alone, since KIFF asks the owner before every money call where a
-  Card covering the call comes home: under a rule with a figure that asks (its held Card), a refused figure's line says
-  each one asks first ("Refunds: up to €50.00 each time; each one asks you
-  first; past that, it's refused"), and a figure that asks says only "Refunds: every one asks you first", once. A rule whose
-  figures all refuse has no held Card, so KIFF refuses every call of it, those under its figures too: its one line says
-  so, with no figure ("Refunds: every one is refused", `moneyRefused`), and its draft stops at Approve
-  (`ask_refused_rules`). A money tool's words are these lines alone: the notice's own lines naming one are dropped before
+  draw each line under its rule's row. A money tool (a rule with a figure on an amount, a checkout's pay aside) whose
+  figures bound each call twice, a cap on each call's amount and a total above 0 over all its calls (never per item),
+  has its figures said as any rule's ("Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to €50.00 a
+  day; past that, it's refused"): KIFF runs a money call on its own within the Cards covering it where they hold both,
+  read together (kiff/cloud `BoundedMoney`). The Card is the rule. Under a money rule without both, KIFF asks the owner
+  before every call where a Card covering it comes home, so its figures never read as a point under which calls go
+  alone: under one with a figure that asks (its held Card), a refused figure's line says each one asks first ("Refunds:
+  up to €50.00 a day; each one asks you first; past that, it's refused"), and a figure that asks says only "Refunds:
+  every one asks you first", once. One whose figures all refuse has no held Card, so KIFF refuses every call of it,
+  those under its figures too: its one line says so, with no figure ("Refunds: every one is refused", `moneyRefused`),
+  and its draft stops at Approve (`ask_refused_rules`). A money tool's words are these lines alone: the notice's own lines naming one are dropped before
   any app draws it (`withoutMoneyLines`), whatever their `kept` says (Approve still reads the notice as stored, a
   connection's line held to the grant's pins), and its Cards are built from the rule alone, never from words. No list of phrases reads what Coach meant. The notice's text and its lines naming
   no tool stay Coach's words, so `draft-the-card@104` says nothing in them may say a money call runs on its own (Eval
