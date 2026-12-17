@@ -201,6 +201,8 @@ describe("a Card's lines by category, checked by id", () => {
     expect(listed("Reads up to 15, 2 an hour")).toBeUndefined();
     expect(listed("Reads up to 15 2 an hour")).toBeUndefined();
     expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1 500 pages a day" } : l)) })).toBeUndefined();
+    // French writes the narrow no-break space: "1\u202f500" is 1500 too.
+    expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Lit jusqu'à 1\u202f500 pages par jour" } : l)) })).toBeUndefined();
   });
 
   it("draws a category as asking only when every tool in it is held: one Card holding a change never speaks for another", () => {

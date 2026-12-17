@@ -21,6 +21,15 @@ describe("a Card that would refuse KIFF's ask", () => {
     expect(askRefusedOff([card("owner", [boards]), card("owner", [boards])])).toBeUndefined();
   });
 
+  // KIFF reads a Card with no on_exceed, or one it doesn't know, as refusing: it doesn't come home, so its ask is refused.
+  it("refuses the ask on a Card with no on_exceed, or one KIFF doesn't know, as KIFF reads it", () => {
+    const { on_exceed: _none, ...bare } = card("owner", [boards]);
+    expect(askRefusedOff([bare])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([card("", [boards])])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([card("later", [boards])])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([bare, card("owner", [boards])])).toEqual({ tool: "trello_list_boards" });
+  });
+
   it("reads only KIFF's own word on the grant: a call KIFF runs, or closes, asks nothing", () => {
     expect(askRefusedOff([card("refuse", [{ action: "trello_get_card", tool_class: "read" }])])).toBeUndefined();
     expect(askRefusedOff([card("refuse", [{ ...boards, gate: "runs" }])])).toBeUndefined();

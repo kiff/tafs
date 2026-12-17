@@ -159,8 +159,9 @@ function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[]; currency?: strin
  */
 function numbersIn(words: string): Array<{ written: string; value: number }> {
   const out: Array<{ written: string; value: number }> = [];
-  for (const m of words.matchAll(/\d+(?:[.,\u00a0 ]\d+)*/g)) {
-    const pieces = m[0].split(/([.,\u00a0 ])/);
+  // A space between digits may be a plain one, a no-break space, or the narrow no-break space French writes ("1 500").
+  for (const m of words.matchAll(/\d+(?:[.,\u00a0\u202f ]\d+)*/g)) {
+    const pieces = m[0].split(/([.,\u00a0\u202f ])/);
     let written = pieces[0]!;
     let whole = pieces[0]!;
     let frac = "";
@@ -168,7 +169,7 @@ function numbersIn(words: string): Array<{ written: string; value: number }> {
     for (let i = 1; i < pieces.length; i += 2) {
       const sep = pieces[i]!;
       const group = pieces[i + 1]!;
-      const space = sep === " " || sep === "\u00a0";
+      const space = sep === " " || sep === "\u00a0" || sep === "\u202f";
       if (group.length === 3 && frac === "") whole += group;
       else if (!space && frac === "") frac = group;
       else {
