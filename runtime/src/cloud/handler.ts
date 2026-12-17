@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -5305,7 +5305,7 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
     const rest = withoutMoneyLines(shown);
     const rules = rulesOf(rest);
     if (!rules) continue;
-    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules));
+    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules), amountArgOf(grants, rules));
     n.component = lines ? { ...rest, limit_lines: lines } : rest;
   }
 }
