@@ -1039,7 +1039,7 @@ When a taf's turn reads its items through the items tools, its answer shows them
 `list_items` and `read_item` gave back, in the order it first read them, at most 20, each served exactly as
 `GET /v1/tafs/{id}/items/{item}` serves it (kind, icon, title with its `by`, state, headline and the rest). An app draws a
 row from the icon, the title and the state or headline, and opens the item on a tap. None comes when the run read none,
-and none while items are off.
+and none while the account's item tools aren't ready.
 
 - **Ids only.** When the items tool answers, tafs cloud keeps the run's item ids (`tenant#items-read#taf#run`, 30 days,
   [data.md](data.md)), never a copy of an item. Each item is read again when the thread is read, so an item that has gone

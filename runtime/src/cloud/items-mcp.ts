@@ -156,7 +156,7 @@ export type ItemCardCheck = (typeof ITEM_CARD_CHECKS)[number];
 /**
  * Why a taf's draft can't be signed for its item Cards, or nothing when it carries none or they're right. A draft that
  * names an item action or an item Card is signed only when tafs cloud's own read says the account's item tools are
- * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
+ * ready (`ready`: itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
  * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
  */
 export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
@@ -167,7 +167,7 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
 export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: boolean): { check: ItemCardCheck; why: string } | undefined {
   const touching = cards.filter(touchesItems);
   if (!touching.length) return undefined;
-  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
+  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here" };
   const seen = new Set<string>();
   for (const raw of touching) {
     const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };

@@ -1336,7 +1336,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const ask = async (items: boolean) => (await (await world(s, { draft: "drf_1" }, { items })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     // Items off, or on with the tools not connected here, or connected elsewhere: not signed.
     expect(await ask(false)).toMatchObject({ outcome: "answered" });
-    expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here/);
     // Coach is never told it may draft the taf again without them (customer zero: it did, and offered a taf that couldn't keep
     // the reminder its rules promised): fixed and drafted again with them, or no approval.
     expect(String((await ask(false)).answer)).toContain("The taf can't keep items yet: say so, and show no approval while its agreed rules say it keeps something; never draft it again without the item Cards.");
@@ -1353,9 +1353,9 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(notReady).toMatchObject({ outcome: "answered", code: "items_not_ready", note: en.approval_items_not_ready });
     expect(notReady.redraft).toBeUndefined();
     s.connections = [];
-    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here/);
     s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
-    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here/);
     // Ready: the item Cards' actions count as given, and the draft goes on to signing.
     s.connections = ours;
     expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
@@ -1395,7 +1395,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
     const t = w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!;
     w.tafs.held.set("t_acme#taf-rrrr0000000000000000", { ...t, removing: true } as never);
-    expect(String((await askIn()).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await askIn()).answer)).toMatch(/item tools aren't connected here/);
     w.tafs.held.set("t_acme#taf-rrrr0000000000000000", t as never);
     expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
     // Setup's own draft (Coach's) is refused before, as another agent's or as Coach's own card; the item check refuses
@@ -5841,11 +5841,11 @@ describe("a taf with no app and its item Cards", () => {
     expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
     const removing = await world(ready(), CARD, { items: true });
     removing.tafs.held.set(`t_acme#${taf.id}`, { ...taf, removing: true } as never);
-    expect(String((await removing.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body.answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await removing.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body.answer)).toMatch(/item tools aren't connected here/);
     // Coach's own agent (Setup is a taf): never.
     const coach = ready();
     coach.drafts.drf_items = { ...REMINDER, agent_id: "setup-acme" };
-    expect(String((await ask(coach)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(coach)).answer)).toMatch(/item tools aren't connected here/);
   });
 
   it("never signs a third Card, item Cards not as tafs cloud gives them, or item Cards while the tools aren't ready", async () => {
@@ -5864,13 +5864,13 @@ describe("a taf with no app and its item Cards", () => {
       expect(r.outcome, name).toBe("answered");
       expect(String(r.answer), name).toMatch(code);
     }
-    expect(String((await ask(ready(), false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(ready(), false)).answer)).toMatch(/item tools aren't connected here/);
     const none = ready();
     none.connections = [];
-    expect(String((await ask(none)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(none)).answer)).toMatch(/item tools aren't connected here/);
     const elsewhere = ready();
     elsewhere.connections = [{ ...OURS[0], url: "https://crm.example/mcp", control: false }, ...OURS.slice(1)];
-    expect(String((await ask(elsewhere)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    expect(String((await ask(elsewhere)).answer)).toMatch(/item tools aren't connected here/);
   });
 
   it("says a failed read of the item tools, on this path and the grant's, and never takes it as no items", async () => {
