@@ -800,7 +800,7 @@ profile's are read (`AppState.profileWordsFor`, by the profile's digest). On And
 
 Coach drafts how a taf runs (what starts it, what it does when it's still busy, where its
 results go) with its `taf_dial` tool, which makes the taf's next version, and nothing runs
-from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. The app draws that
+from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. tafs cloud puts that same card in the chat itself from `taf_dial`'s (or `taf_results`') answer, as `knob-v<N>`, so a version Coach only wrote about still has its card. Coach's own card for that version, shown after, takes its place, so the chat shows one. The app draws that
 card from the taf's knob `draft`, in tafs cloud's words. The apps group `draft.groups` by
 connection and This taf; older responses fall back to words by ring.
 **Confirm** makes it live with the usual version switch (with the fingerprint where the Card

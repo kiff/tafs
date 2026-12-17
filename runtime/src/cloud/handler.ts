@@ -34,7 +34,7 @@ import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
-import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
+import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, LISTED_IF_DRAWN, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
@@ -4311,6 +4311,24 @@ export interface ThreadUsage {
 }
 
 /**
+ * A drafted version's install card, from taf_dial's or taf_results' answer ({taf_id, version}): the same `knob` card Coach
+ * shows ("knob-v<N>"), which the apps already draw. Nothing for an answer that drafted no version.
+ */
+export function knobCardOf(text: unknown): { type: "knob"; id: string; version: number; taf_id: string } | undefined {
+  let a: { taf_id?: unknown; version?: unknown };
+  try { a = JSON.parse(String(text)); } catch { return undefined; }
+  if (typeof a?.taf_id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(a.taf_id)) return undefined;
+  if (typeof a.version !== "number" || !Number.isInteger(a.version) || a.version < 1) return undefined;
+  return { type: "knob", id: `knob-v${a.version}`, version: a.version, taf_id: a.taf_id };
+}
+
+/** Whether a component is the install card for the same taf and version. */
+function sameKnob(c: unknown, k: { version: number; taf_id: string }): boolean {
+  const x = c as { type?: unknown; version?: unknown; taf_id?: unknown } | null;
+  return x?.type === "knob" && Number(x.version) === Number(k.version) && x.taf_id === k.taf_id;
+}
+
+/**
  * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
  * taf's doors step; claimed (the taf has a phone door with this card's own number); or lapsed. A store that can't be read leaves the card waiting
  * while its offer lasts, never claimed.
@@ -4353,6 +4371,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     .then((r) => (runs ? { ...r, events: r.events.filter((e) => runs.has(e.run)) } : r)).catch(() => undefined)));
   const messages: ThreadMessage[] = [];
   const components: ThreadComponent[] = [];
+  /** The install cards tafs cloud added itself (knobCardOf), by id: Coach's own for the same version replaces one. */
+  const ownKnobs = new Set<string>();
   // Words written while a card waited, by where they were recorded: unless Coach showed that card again, they answered it.
   const wroteWhile: Array<{ run: string; seq: number; type: unknown; message: ThreadMessage }> = [];
   const held: ThreadHeld[] = [];
@@ -4463,6 +4483,16 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
           const card = phoneLineCardOf(b.text);
           if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
         }
+        // A version Coach drafted (taf_dial, or results at an app): its install card, tafs cloud's own, so the owner can
+        // approve it even when Coach only wrote about it (16 Dec: no card, nothing to approve). Coach's own card for that
+        // version, shown after, takes its place.
+        if (b.tool === "taf_dial" || b.tool === "taf_results") {
+          const card = knobCardOf(b.text);
+          if (card && !components.some((c) => sameKnob(c.component, card))) {
+            components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+            ownKnobs.add(card.id);
+          }
+        }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
@@ -4470,6 +4500,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         continue;
       }
       if (e.kind === "component") {
+        // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
+        const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
+        if (mine >= 0) components.splice(mine, 1);
         components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) });
         continue;
       }
@@ -12664,7 +12697,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
-  const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now) : [];
+  // A version install's `knob` too, for an app that says it draws it (?can=knob): one that doesn't would count a row it
+  // can't show (16 Dec: the owner saw nothing to approve).
+  const drawn = new Set(cansOf(event).filter((c) => LISTED_IF_DRAWN.has(c)));
+  const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now, drawn) : [];
   const titles = new Map((await Promise.all(waitingChats.map(async (r) => {
     const read = await deps.agents.session(me.tenantID, r.session, ownerKey(me)).catch(() => undefined);
     const events = read?.events ?? [];
@@ -12674,7 +12710,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     }), events.filter((e) => e.kind === "component").map((e) => e.body));
     return [r.session, title.length > CHAT.chatTitle ? title.slice(0, CHAT.chatTitle - 1).trimEnd() + "…" : title] as [string, string];
   }))).filter(([, t]) => t));
-  const coachWaiting = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles) : [];
+  const coachWaiting = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles, drawn) : [];
   const coachWaitingAll = coachWaitingClear(coachWaiting, langOf(event));
   const settingUp = agents.flatMap((agent) => {
     const half = halfMade.get(agent);
@@ -12888,7 +12924,9 @@ async function setAsideCoach(event: HTTPEvent, me: KIFFIdentity, session: string
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   const now = deps.now?.() ?? new Date();
   const paused = coach ? await agentsCall(() => deps.agents.pausedRuns(me.tenantID)) : [];
-  const runs = coach ? waitingRuns(await notEndedHere(deps, me.tenantID, paused), coach.id, me.subject, now)
+  // What Home listed for this app (?can=, as Home reads it): "Set all aside" never ends a chat the app didn't show.
+  const drawn = new Set(cansOf(event).filter((c) => LISTED_IF_DRAWN.has(c)));
+  const runs = coach ? waitingRuns(await notEndedHere(deps, me.tenantID, paused), coach.id, me.subject, now, drawn)
     .filter((r) => session === undefined || r.session === session) : [];
   if (session !== undefined && !runs.length) {
     // The same chat set aside again (a phone resends a POST on a dropped connection): done, marked already.

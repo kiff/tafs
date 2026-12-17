@@ -1,0 +1,1 @@
+- **Coach:** a version Coach drafts always has its install card in the chat, even when Coach only wrote about it, and Needs you lists a Coach chat waiting on an install, with when it lapses, in apps that draw it. See [docs/coach.md](docs/coach.md).

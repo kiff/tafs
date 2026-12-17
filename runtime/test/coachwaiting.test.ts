@@ -95,3 +95,29 @@ describe("since when a line waits", () => {
       .toBe("Refunds: Coach is waiting for your approval since 14 Nov.");
   });
 });
+
+// The owner couldn't approve a version install: Coach waited on its `knob` card, and Needs you listed nothing (16 Dec,
+// an app that didn't draw the card). A held install is listed, with when it lapses, for an app that says it draws it.
+describe("a version install waiting on its approval", () => {
+  const knob = run({ type: "knob", version: 3, taf_id: "taf-1" }, { expires: "2026-11-14T10:10:00Z" });
+  const titled = new Map([["s1", "Pick up each new lead"]]);
+
+  it("is listed as an approval, with its expiry, only for an app that draws it (can=knob)", () => {
+    expect(coachWaitingOf([knob], "coach", "u_ana", now, "en", "UTC", titled)).toEqual([]);
+    const [row] = coachWaitingOf([knob], "coach", "u_ana", now, "en", "UTC", titled, new Set(["knob"]));
+    expect(row).toMatchObject({ session: "s1", run: "r1", expires: "2026-11-14T10:10:00Z" });
+    expect(row!.words.line).toBe("Pick up each new lead: Coach has been waiting for your approval since 09:00.");
+  });
+
+  it("is never listed once it lapsed or was answered", () => {
+    const later = new Date("2026-11-14T10:11:00Z");
+    expect(coachWaitingOf([knob], "coach", "u_ana", later, "en", "UTC", titled, new Set(["knob"]))).toEqual([]);
+    const answered = run({ type: "knob", version: 3, taf_id: "taf-1" }, { answered: true });
+    expect(coachWaitingOf([answered], "coach", "u_ana", now, "en", "UTC", titled, new Set(["knob"]))).toEqual([]);
+  });
+
+  it("gives every row the soonest expiry of what it waits on", () => {
+    const [row] = coachWaitingOf([run({ type: "approval", title: "Connect Gmail" })], "coach", "u_ana", now);
+    expect(row!.expires).toBe("2026-11-20T09:00:00Z");
+  });
+});
