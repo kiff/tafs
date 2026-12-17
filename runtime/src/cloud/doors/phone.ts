@@ -39,8 +39,11 @@ const E164 = /^\+[1-9][0-9]{6,14}$/;
 
 /** Why Connect didn't do it: it denied tafs cloud's role, it refused the call, or it failed. */
 export class PhoneLineError extends Error {
-  constructor(readonly kind: "denied" | "refused" | "failed", message: string) {
-    super(message);
+  /** The kind again, as the typed code errorKind logs (never the message). */
+  readonly code: string;
+  constructor(readonly kind: "denied" | "refused" | "failed", message: string, cause?: unknown) {
+    super(message, cause === undefined ? undefined : { cause });
+    this.code = kind;
   }
 }
 
