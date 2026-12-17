@@ -3892,14 +3892,23 @@ final class AppModel: ObservableObject {
     /// Connect apps opens instead, where the row offers what it can. Nothing is signed here beyond what Connect apps signs.
     func reconnect(_ r: Reconnect) async {
         let taf = cloudTafs.first { $0.value.id == r.taf.id }.flatMap { holderIDs[$0.key] }
-        if let entry = r.entry, let taf {
-            if connectApps == nil { await loadConnectApps() }
-            if let app = connectApps?.apps.first(where: { $0.entry == entry }), Self.startsReconnect(app) {
-                _ = await startConnect(app, entry: entry, for: taf)
-                return
-            }
+        if let entry = r.entry, let taf, mode == .kiff, let app = await freshConnectApp(entry), Self.startsReconnect(app) {
+            _ = await startConnect(app, entry: entry, for: taf)
+            return
         }
         open("connect-apps")
+    }
+
+    /// The Connect apps row for `entry`, from a read made now, never a list kept from earlier: an app signed in again
+    /// elsewhere since then must not start a sign-in. The Connect apps screen's own list and search aren't touched. A read
+    /// that fails, or a row it doesn't list, is nil, and nothing starts.
+    private func freshConnectApp(_ entry: String) async -> TafsCloud.ConnectApps.App? {
+        let gen = accountGeneration
+        let signer = self.signer
+        planque.tenant = kiffTenant
+        let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        guard let page = try? await cloud.connectApps("", proof: proof), gen == accountGeneration else { return nil }
+        return page.apps.first { $0.entry == entry }
     }
 
     /// Whether Sign in again may start this app's sign-in itself: only while its Connect apps row needs signing in again,
