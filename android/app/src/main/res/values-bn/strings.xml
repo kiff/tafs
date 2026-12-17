@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s-এর জন্য ব্যবহারকারীর নাম দিন</string>
     <string name="chrome_release_sensitive">এটি একটি সংবেদনশীল সাইট যা আপনি এই Chrome-এর জন্য অনুমতি দেননি, তাই অনুমতি দেওয়া যাবে না।</string>
     <string name="chrome_release_title">সংরক্ষিত সাইন-ইন পূরণ করবেন?</string>
-    <string name="chrome_release_unreadable">এই পূরণটি পড়া যাচ্ছে না, তাই অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।</string>
+    <string name="chrome_release_unreadable">এই অ্যাপ সংরক্ষিত সাইন-ইন পূরণ করার অনুমতি দেয় না, তাই এই ধাপের অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।</string>
     <string name="chrome_release_username">ব্যবহারকারীর নাম বা ইমেল</string>
     <string name="chrome_remove">জোড়া ছাড়ান</string>
     <string name="chrome_remove_named">%1$s-এর জোড়া ছাড়ান</string>

@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Liberar el usuario para %1$s</string>
     <string name="chrome_release_sensitive">Es un sitio sensible que no permitiste para este Chrome, así que no se puede permitir.</string>
     <string name="chrome_release_title">¿Rellenar un inicio de sesión guardado?</string>
-    <string name="chrome_release_unreadable">Este relleno no se puede leer, así que no se puede permitir. Aún puedes rechazarlo.</string>
+    <string name="chrome_release_unreadable">Esta app no permite rellenar un inicio de sesión guardado, así que este paso no se puede permitir. Aún puedes rechazarlo.</string>
     <string name="chrome_release_username">Usuario o correo</string>
     <string name="chrome_remove">Desvincular</string>
     <string name="chrome_remove_named">Desvincular %1$s</string>

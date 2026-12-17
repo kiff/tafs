@@ -37,7 +37,7 @@
   "chrome.release_prompt_username": "Liberar o nome de usuário para {site}",
   "chrome.release_sensitive": "É um site sensível que você não permitiu para este Chrome, então não pode ser permitido.",
   "chrome.release_title": "Preencher um login salvo?",
-  "chrome.release_unreadable": "Este preenchimento não pode ser lido, então não pode ser permitido. Você ainda pode recusá-lo.",
+  "chrome.release_unreadable": "Este app não permite preencher um login salvo, então esta etapa não pode ser permitida. Você ainda pode recusá-la.",
   "chrome.release_username": "Nome de usuário ou e-mail",
   "chrome.replace_changed": "O que passa para este Chrome mudou, então nada foi emparelhado. Confira e emparelhe de novo.",
   "chrome.replace_moves": "Passa para este Chrome: {sites}",
