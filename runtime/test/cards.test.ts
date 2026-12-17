@@ -55,12 +55,12 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     const act = browserActCard(brief)!;
     expect(act).toEqual({ id: browserActCardID("shop-x"), subject: "shop-x", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "browse_act_hxqb", opens: [{ class: "irreversible" }] }],
-      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }, { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] });
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
     expect(cardsFor(brief).map((c) => c.id)).toEqual([browserActCardID("shop-x")]);
     expect(browseOpensOff([act])).toBeUndefined();
     // Each way off it is what the browser check refuses.
     expect(browseOpensOff([{ ...act, on_exceed: "refuse" }])?.kind).toBe("act");
-    expect(browseOpensOff([{ ...act, aggregates: act.aggregates.slice(1) }])?.kind).toBe("act");
+    expect(browseOpensOff([{ ...act, aggregates: [] }])?.kind).toBe("act");
     expect(browseOpensOff([{ ...act, grants: [{ action: "browse_act_hxqb", opens: [{ class: "irreversible" }, { class: "money" }] }] }])?.kind).toBe("act");
     // A plain read, a pay or a lookup never lands on it.
     expect(cardsFor({ agent: "a", tools: [{ name: "browse_actor_list", readOnly: true, kiffClass: "read" }] })).toEqual([]);
@@ -175,5 +175,14 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     const counted: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" }] }];
     expect(moneyWriteCards(refundsBrief(counted))).toEqual([{ action: "create_refund", unbuilt: "count" }]);
     expect(cardsFor(refundsBrief(counted))).toEqual([]);
+  });
+
+  // KIFF's guard goes where KIFF puts one (cloud's kiffWantsGuard): beside no total of the owner's. A Card carrying it where
+  // KIFF puts none is refused once signed or issued, and one lacking it where KIFF puts one is drafted again.
+  it("carries KIFF's guard exactly where KIFF puts one: the lookups' and the pay's Cards, never the fill and click Card", () => {
+    const guarded = (c: { aggregates: Array<Record<string, unknown>> }) => c.aggregates.some((a) => a.origin === "guard");
+    const shop: Brief = { ...payBrief([within]), tools: [...payBrief([within]).tools, { name: "browse_act", readOnly: false, kiffClass: "irreversible" }, { name: "read_charge", readOnly: true, kiffClass: "money" }] };
+    const verdicts = Object.fromEntries(cardsFor(shop).map((c) => [c.id, guarded(c as { aggregates: Array<Record<string, unknown>> })]));
+    expect(verdicts).toEqual({ [lookupsCardID("shop-x")]: true, [browserActCardID("shop-x")]: false, [payCardID("shop-x", "browse_pay_k3zz")]: true });
   });
 });

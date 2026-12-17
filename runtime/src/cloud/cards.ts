@@ -82,7 +82,7 @@ export const browserActCardID = (agent: string) => `${agent}-browser-acts`;
 /**
  * The browser's fill and click Card: KIFF classes a fill or click irreversible until its class is reviewed, and holds each
  * one for the owner. So its grant opens irreversible calls and nothing else, and its Card asks for every call (a count of
- * 0 a calendar day, held for the owner), beside KIFF's own count: never a count that lets fills run on their own.
+ * 0 a calendar day, held for the owner), with no guard of KIFF's beside it: never a count that lets fills run on their own.
  */
 export function browserActCard(brief: Brief): BuiltCard | undefined {
   const acts = brief.tools.filter(isBrowserAct);
@@ -93,10 +93,9 @@ export function browserActCard(brief: Brief): BuiltCard | undefined {
     domain: "gateway",
     on_exceed: "owner",
     grants: acts.map((t) => ({ action: t.name, opens: [{ class: "irreversible" }] })),
-    aggregates: [
-      { quantity: "count", limit: 0, window: "calendar_day" },
-      { quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" },
-    ],
+    // Its count of 0 is the owner's own total, so KIFF puts no guard beside it (cloud's kiffWantsGuard), and refuses a
+    // signed or issued Card that carries one where it puts none.
+    aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
   };
 }
 
