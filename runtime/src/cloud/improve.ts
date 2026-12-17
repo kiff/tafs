@@ -166,19 +166,19 @@ const RESIGN_OFFER_KEPT_MS = 365 * 24 * 3600 * 1000;
 
 /**
  * cards' ids, when no Improve start has offered to sign these Cards, as they are now, again: the claim is on the account,
- * the agent and the Cards' terms, so a change to any of them offers again. Nothing when the store can't answer, so the
- * same offer is never made at every start.
+ * the agent and the Cards' terms, so a change to any of them offers again. Its key comes with them, for a start refused
+ * after the claim to give it back. Nothing when the store can't answer, so the same offer is never made at every start.
  */
 export async function resignOnce(store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
-  cards: readonly HeldCard[], now: Date): Promise<string[]> {
-  if (!cards.length) return [];
+  cards: readonly HeldCard[], now: Date): Promise<{ ids: string[]; key?: string }> {
+  if (!cards.length) return { ids: [] };
   const sorted = [...cards].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const digest = createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+  const key = `resign_offer#${tenant}#${agent}#${digest}`;
   try {
-    const first = await store.once(`resign_offer#${tenant}#${agent}#${digest}`, new Date(now.getTime() + RESIGN_OFFER_KEPT_MS));
-    return first ? sorted.map((c) => c.id) : [];
+    return await store.once(key, new Date(now.getTime() + RESIGN_OFFER_KEPT_MS)) ? { ids: sorted.map((c) => c.id), key } : { ids: [] };
   } catch {
-    return [];
+    return { ids: [] };
   }
 }
 

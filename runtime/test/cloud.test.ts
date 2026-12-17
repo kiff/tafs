@@ -5462,6 +5462,18 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(await start()).not.toContain("signed before KIFF ran money calls");
   });
 
+  it("gives the offer back when the Improve start it was claimed for is refused, so the next start makes it", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.account.mandates = [{ ...raeCard, grants: [{ ...raeCard.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "signed_before_within" }] } as Mandate];
+    w.agents.fail.set("startRun", new Error("kiff/agents is down"));
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+    expect(refused.status).toBeGreaterThanOrEqual(500);
+    w.agents.fail.delete("startRun");
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+    expect((w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text).toContain("signed before KIFF ran money calls");
+  });
+
   it("gives Setup a Card's limit for each item and its end as KIFF holds them, so a revision keeps both", async () => {
     const w = withSetup();
     w.account.mandates = [{ ...raeCard, valid_until: "2026-11-19T00:00:00Z",
@@ -5543,14 +5555,14 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const now = new Date("2026-12-17T18:00:00Z");
     const a = { id: "card_a", subject: "rae", grants: [{ action: "pay", opens: [{ class: "money" }] }], aggregates: [] };
     const b = { id: "card_b", subject: "rae", grants: [{ action: "refund", opens: [{ class: "money" }] }], aggregates: [] };
-    expect(await resignOnce(store, "t_acme", "rae", [a, b], now)).toEqual(["card_a", "card_b"]);
-    expect(await resignOnce(store, "t_acme", "rae", [b, a], now)).toEqual([]);
-    expect(await resignOnce(store, "t_acme", "rae", [a, { ...b, aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] }], now)).toEqual(["card_a", "card_b"]);
-    expect(await resignOnce(store, "t_other", "rae", [a, b], now)).toEqual(["card_a", "card_b"]);
-    expect(await resignOnce(store, "t_acme", "rae", [], now)).toEqual([]);
+    expect((await resignOnce(store, "t_acme", "rae", [a, b], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_acme", "rae", [b, a], now)).ids).toEqual([]);
+    expect((await resignOnce(store, "t_acme", "rae", [a, { ...b, aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] }], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_other", "rae", [a, b], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_acme", "rae", [], now)).ids).toEqual([]);
     // A store that can't answer offers nothing: never the same offer at every start.
     const broken = { ...store, once: async () => { throw new Error("down"); } };
-    expect(await resignOnce(broken, "t_acme", "bo", [a], now)).toEqual([]);
+    expect((await resignOnce(broken, "t_acme", "bo", [a], now)).ids).toEqual([]);
   });
 
   it("keeps a money opening's within, and adds none to one signed without it", () => {

@@ -10135,33 +10135,40 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   // of them changes (resignOnce); with no store to keep that, not offered.
   const held = heldCards(kiff.mandates, taf.kiffAgent);
   const before = new Set(resignCards(kiff.mandates, taf.kiffAgent));
-  const resign = before.size && deps.coach ? await resignOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => before.has(c.id)), nowOf(deps)) : [];
+  // The claim stands only once a run started with the offer in it: a start refused after it gives the claim back.
+  const offer = before.size && deps.coach ? await resignOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => before.has(c.id)), nowOf(deps)) : { ids: [] };
+  const resign = offer.ids;
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
     ...(newer.length ? { newer } : {}), schedule, ...(resign.length ? { resign } : {}) }, card, calls, text, held, max);
-  const input = context();
-  const ai = await aiBound(event, deps);
-  const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
-  let sent = await withCoachSkills(me, setup, at, input, event, deps);
-  // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
-  // gives up what Coach's own lines around it leave no room for, never the owner's words.
-  // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
-  // either way: what lies between them is swapped.
-  const over = Buffer.byteLength(sent, "utf8") - START_TARGET;
-  const owner = `\n\nThe owner says: ${text}`;
-  const between = (t: string) => t.slice(t.indexOf("\n"), t.length - owner.length);
-  if (over > 0 && input.endsWith(owner) && sent.includes(between(input))) {
-    const fit = context(Buffer.byteLength(input, "utf8") - over);
-    sent = sent.replace(between(input), () => between(fit));
+  try {
+    const input = context();
+    const ai = await aiBound(event, deps);
+    const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
+    let sent = await withCoachSkills(me, setup, at, input, event, deps);
+    // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
+    // gives up what Coach's own lines around it leave no room for, never the owner's words.
+    // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
+    // either way: what lies between them is swapped.
+    const over = Buffer.byteLength(sent, "utf8") - START_TARGET;
+    const owner = `\n\nThe owner says: ${text}`;
+    const between = (t: string) => t.slice(t.indexOf("\n"), t.length - owner.length);
+    if (over > 0 && input.endsWith(owner) && sent.includes(between(input))) {
+      const fit = context(Buffer.byteLength(input, "utf8") - over);
+      sent = sent.replace(between(input), () => between(fit));
+    }
+    // Still past kiff/agents' bound once everything that gives way has: said here, in words, never its bare 400.
+    if (Buffer.byteLength(sent, "utf8") > AGENTS_MAX_INPUT) {
+      console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
+      throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
+    }
+    // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
+    const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+    return { setup: setup.id, session: run.session, new_session: true };
+  } catch (err) {
+    if (offer.key) await deps.coach?.remove(offer.key).catch(() => undefined);
+    throw err;
   }
-  // Still past kiff/agents' bound once everything that gives way has: said here, in words, never its bare 400.
-  if (Buffer.byteLength(sent, "utf8") > AGENTS_MAX_INPUT) {
-    console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
-    throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
-  }
-  // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
-  return { setup: setup.id, session: run.session, new_session: true };
 }
 
 /**
