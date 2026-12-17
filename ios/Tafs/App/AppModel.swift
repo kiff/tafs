@@ -6096,12 +6096,11 @@ final class AppModel: ObservableObject {
         checksNotMoved[tafID] = live.notMoved.map { NotMovedCheck(n: version.n, notMoved: $0) }
         await loadVersions(tafID)
         guard gen == accountGeneration else { return false }
-        // A version that brought a Card changed the taf's limits: the list is read again, so
-        // its page shows the new Card at once, not after the app is reopened.
-        if sw.draft != nil {
-            await refresh()
-            guard gen == accountGeneration else { return false }
-        }
+        // Every install changes what the taf is: a version that brought a Card changed its limits, and any version can
+        // change when it runs. The list is read again, so its page shows the new Card, and Home its next run and state,
+        // at once, not after the app is reopened.
+        await refresh()
+        guard gen == accountGeneration else { return false }
         // Live: now Coach's held install of this version is approved, wherever the install came from (Needs you, the
         // dial, Setup, the taf's page), so it never stays waiting in Needs you. The version is live (`installed`). It's
         // signed with the Face ID this install just took, when it took one (its live POST or its Card signed here);
