@@ -3558,7 +3558,7 @@ function kiffAskOf(event: HTTPEvent): string {
 /**
  * An asked request is always signed and checked, on every one of the 4 routes a computer may ask for (live, switch, go-back
  * and trial install; a door's install is live's): the phone signs
- * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
+ * what it shows, even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */
 async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
@@ -3585,8 +3585,7 @@ const askChecked = new WeakSet<HTTPEvent>();
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
  * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
- * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words), whatever
- * `TAFS_SIGNED_VERSION` says.
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words).
  */
 function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
   if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
@@ -3615,15 +3614,14 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
  * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
- * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
- * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
- * isn't theirs is refused either way.
+ * taken once (`checkSigned`), as a removal is. An unsigned install is refused (403, `signature_required`), and so is a
+ * signature that's there but isn't theirs.
  *
  * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
  * already: a tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
-  const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  const log = (signed: true | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
   approvingSession(event, me, "version_install");
   // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
   // device's own.
@@ -3634,13 +3632,10 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_VERSION === "on") {
-      // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
-      const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
-      console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
-      throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
-    }
-    return log(false);
+    // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
+    const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
+    console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
+    throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   // The approval key, behind the screen lock: never the device key, nor an approval window's tap.

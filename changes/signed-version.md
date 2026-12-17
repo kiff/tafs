@@ -1,0 +1,1 @@
+- Approvals: an install with no signature from the approving phone is always refused. The switch that let one go live unsigned (TAFS_SIGNED_VERSION) was on for every account, and its off path is removed.
