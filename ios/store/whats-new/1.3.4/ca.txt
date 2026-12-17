@@ -21,7 +21,7 @@ QUÈ VEUS
 NOVETATS DE LA 1.3.4
 • Quan tafs cloud ho activi per al teu compte, l'aprovació de Coach mostrarà què pot fer un taf, en els quatre grups de KIFF.
 • Una aprovació de diners mostra l'import que ha llegit KIFF, o diu que KIFF no l'ha pogut llegir.
-• Una aplicació amb la sessió caducada ara apareix a Et necessita i a la pantalla El teu resum, amb Torna a iniciar la sessió a tots dos.
+• Una aplicació amb la sessió caducada ara apareix a Et necessita i a la pantalla El teu resum, i a tots dos hi pots tornar a iniciar la sessió.
 • L'Activitat d'un taf és el seu registre: primer els seus casos i després els remitents que encara no coneix, per dia.
 • Un taf mostra Treballant només durant una execució. Entre execucions, mostra quan tornarà a executar-se.
 • Instal·lar una versió que ha preparat Coach respon a la seva petició, que ja no espera a Et necessita.
