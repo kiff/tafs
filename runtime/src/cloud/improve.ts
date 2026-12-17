@@ -124,8 +124,9 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
         // What the grant opens, how it buys, and the kind it was signed for (kiff/cloud mandates.go's grant view): a
         // revision drafted without them takes them off (the Refunds desk, 15 Dec: a revision dropped the lookups' money
         // opening and KIFF refused every charge lookup). A kind the person lowered (kind_from "person") is left out:
-        // only the person lowers one, on the phone, so Coach's revision carries the tool's class and they pick again.
-        const opens = list((g as Record<string, unknown>).opens).map((o) => only(o, ["class", "argument", "value"]));
+        // only the person lowers one, on the phone, so Coach's revision carries the tool's class and they pick again. A
+        // money opening keeps within (kiff/cloud Opening.Within): without it, a revision would have every call ask again.
+        const opens = list((g as Record<string, unknown>).opens).map((o) => only(o, ["class", "argument", "value", "within"]));
         if (opens.length) gv.opens = opens;
         const purchase = (g as Record<string, unknown>).purchase;
         if (purchase && typeof purchase === "object" && !Array.isArray(purchase)) gv.purchase = purchase;

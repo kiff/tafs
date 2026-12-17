@@ -5505,6 +5505,21 @@ describe("improving a taf (kiff/tafs#107)", () => {
     ]);
   });
 
+  // A money opening signed under the words that it runs on its own within the Card's figures carries within (kiff/cloud
+  // Opening.Within). A revision drafted without it would take that off, so every call would ask again; one signed before
+  // those words has none, and its revision adds none: signing it again under them is the owner's, from its offer.
+  it("keeps a money opening's within, and adds none to one signed without it", () => {
+    const listed = { id: "card_rae", subject: "rae", active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
+      grants: [
+        { action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+        { action: "create_payout", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+      ] };
+    expect(heldCards([listed], "rae")[0]!.grants).toEqual([
+      { action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+      { action: "create_payout", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+    ]);
+  });
+
   // 29 Nov: an Improve with a 431-character message was refused by kiff/agents at 32,295 bytes: five app guides took
   // nearly all of its 32,000. The start is built under START_TARGET: the guides give way first, whole and the least used
   // first, then the taf's own context; the owner's words never.

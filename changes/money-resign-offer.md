@@ -1,1 +1,1 @@
-- **Coach offers to sign a money Card again under its figures:** a Card signed while its line said every refund asks keeps asking; Improve offers once to sign it again with the lines its figures now give.
+- **Coach's improvements keep a money Card's figures running on their own:** when Coach revises a Card whose money tool was signed to run on its own within its figures, the revision keeps that, so its calls don't start asking again.
