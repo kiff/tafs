@@ -31,9 +31,9 @@ What the watch asks and the phone answers is `ios/WatchShared/WatchMessage.swift
 apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the watch's is
 `ios/TafsWatch/PhoneLink.swift`.
 
-- **Ten requests:** Needs you, your tafs, Refuse (naming its held call), Halt (naming its
-  taf), Halt all, Coach (the words dictated on the watch, never audio), Your brief (a read,
-  behind the watch's switch), and the watch v2 pages below (reads). Nothing else decodes, so an
+- **The requests:** Needs you, your tafs, Refuse (naming its held call), Halt (naming its
+  taf), Halt all, Coach (the words dictated on the watch, never audio), and the watch v2 pages
+  below (reads). Nothing else decodes, so an
   approval can't even be asked for.
 - **Refused before anything is read:** an unknown or malformed request, or one missing what
   it names: a taf's page with no taf or an id over 128 characters, a calendar day that isn't
@@ -147,32 +147,10 @@ apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the w
 - **Refused:** without the AI-use consent, "allow AI use in tafs on your phone"; past the
   credits, the app's own words; anything else, "Not sent" and why.
 
-## Your brief (behind a switch)
+## Your brief
 
-Where the phone shows Your brief in Needs you's place, the watch can show it too, in tafs cloud's words, as
-Wear OS's (`docs/watch-wear.md`). It's built and **off**: `NeedsYouModel.briefOnWatch` is `false`, and turns on
-with the owner's yes, as that one line. Off, the watch asks and draws exactly what it did before
-(`NeedsYouModelTests.testTheBriefIsOffAndOffChangesNothing`).
-
-With it on (`NeedsYouModel(briefOn: true)` in the tests):
-- **The read.** After Needs you, the watch asks `brief`. The phone reads `GET /v1/brief` with the session it
-  keeps, as Needs you's read is made, since tafs may be closed (`KeptWatchReading.brief`). A route tafs cloud
-  doesn't serve (404), or a brief with nothing in it, is no brief: the watch shows Needs you. So does a failed
-  read, a phone that doesn't know the request, and no answer. The phone answers `brief` whatever the watch's
-  switch, as answering a read is harmless.
-- **What's sent** (`WatchBrief`, `KeptWatchReading.watchBrief`): the title and its `when` line; the decisions
-  the phone draws, every one tafs cloud sends (it caps them itself and keeps every urgent one), in its order, each with its question, its taf by the phone's name for it,
-  its deadline, why it can't wait, what it's about (`ref` kind and id), and the held call's id when it's about
-  one (`holdID`). **No answers are sent:** decisions are answered on the phone. Then the line for more, Done's
-  heading and its first two cases by name, and the rest line.
-- **What's drawn** (`BriefList`): the brief in Needs you's place, then Your tafs with Halt, unchanged. Each
-  decision says **Approve on your phone**. **Refuse** shows only where the watch's own Needs you read lists the
-  same held call, as Needs you's own row (`HeldCallRow`): the same request, confirmed, behind the passcode.
-  Under it, Needs you's count of what the brief doesn't show, matched item by item, never by number (as the phone's
-  `needsYouBeyondBrief`): each held call no decision names, by KIFF's id, plus the rest of Needs you's count less
-  the brief's steps. A held call the brief names but Needs you no longer lists never hides one it does.
-- **Unchanged:** no keys and nothing signed on the watch; kept in memory and forgotten when the app leaves the
-  screen; no new words (the brief's are tafs cloud's, the rest the watch's own).
+Not on the watch: the owner chose to delete it (17 Dec) rather than turn it on. The phone shows Your brief; the watch
+shows Needs you, as it always has.
 
 ## Version 2 (on since 19 Nov)
 
@@ -182,7 +160,7 @@ Sign out on this watch was live in 8 languages; turned off, a watch shows v1 who
 
 **Step (ii), the pages and Coach's home** (`WatchPagesView`, tested in `WatchPagesTests`):
 - **The pages,** one under the other, moved between with the crown or a swipe: Coach (home), Inbox, Your tafs and
-  Account; Brief after Your tafs only with `NeedsYouModel.briefOnWatch` on, which still waits for the owner's yes. Each
+  Account. Each
   is named with the phone's own word where the phone has the page.
 - **Coach's home:** "Ask Coach" first, which opens v1's Coach screen; then "N unread in Inbox", only once the phone has
   answered and only while something waits (never "0 unread"), a tap going to the Inbox; the line that Coach gets words, never a
