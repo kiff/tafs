@@ -182,14 +182,13 @@ async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGran
  * carried (its tools or its key, on a grant not yet connected), and what Coach does next. `failed: …` stays first, as the
  * apps and the e2e read it.
  */
+const KEY_CARRIED = " Its key wasn't approved either: the new approval carries it with the Card.";
+const TOOLS_CARRIED = " Its tools weren't approved either: the new approval carries them with the Card.";
+
 function closedRefusal(answer: string, code: string, grant: ApprovalGrant): string {
-  const carried = grant.status === "connected" ? ""
-    : takesKey(grant) ? " Its key wasn't approved either: the new approval carries it with the Card."
-    : " Its tools weren't approved either: the new approval carries them with the Card.";
-  const count = code === "count_on_amount" ? ` ${COUNT_NEVER_A_RULE}` : "";
+  const carried = grant.status === "connected" ? "" : takesKey(grant) ? KEY_CARRIED : TOOLS_CARRIED;
   // The owner's agreed limits that refuse KIFF's ask are theirs to decide: Coach asks them, and draws nothing new until then.
-  const next = AGREE_FIRST_CODES.has(code) ? `${AGREE_FIRST} ${SHOW_NOW}` : code === "ask_refused_rules" ? OWNER_DECIDES : DRAW_AGAIN;
-  return `${answer.replace(/\s+$/, "")} ${REFUSAL_CLOSED}${carried}${count} ${next} ${KEEP_THE_REST}`;
+  return `${answer.replace(/\s+$/, "")}${closedTail(code, carried)}`;
 }
 
 function unagreedAnswer(notice: string): string {
@@ -399,10 +398,40 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
  */
 export function withTheRest<D extends { answer?: string }>(d: D, rest: string[], how: { whole?: boolean } = {}): D {
   if (!rest.length || typeof d.answer !== "string") return d;
-  const list = rest.map((r, i) => `(${i + 1}) ${r}`).join(" ");
-  if (how.whole) return { ...d, answer: `${d.answer.trim()} Also, in the same draft: ${list} Draft it again with every one of these fixed at once, and change nothing else.` };
-  const own = d.answer.replace(/\s*Draft it again[^]*$/, "").trim();
-  return { ...d, answer: `${own} Also, in the same draft: ${list} Draft it again with every one of these fixed at once, and change nothing else.` };
+  const own = how.whole ? d.answer.trim() : d.answer.replace(/\s*Draft it again[^]*$/, "").trim();
+  const said = (items: string[], left: number) => {
+    const list = items.map((r, i) => `(${i + 1}) ${r}`).join(" ");
+    const more = left ? ` ${left === 1 ? "One more check refuses" : `${left} more checks refuse`} this draft too; the next check names ${left === 1 ? "it" : "them"}.` : "";
+    return `${own} Also, in the same draft:${list ? ` ${list}` : ""}${more} Draft it again with every one of these fixed at once, and change nothing else.`;
+  };
+  // Coach hears at most ANSWER_MAX characters after "failed: " (agents' bound on a card's answer), with the closed
+  // refusal's own words after this: the fixes that don't fit are counted, and the next check names them (Eval
+  // 50145898202: Setup's lookup and money_cards refusal past the bound stopped the run).
+  const code = (d as { code?: unknown }).code;
+  const room = ANSWER_MAX - closedTailMax(typeof code === "string" ? code : undefined) - "failed: ".length;
+  let kept = rest.length;
+  while (kept > 0 && [...said(rest.slice(0, kept), rest.length - kept)].length > room) kept--;
+  return { ...d, answer: said(rest.slice(0, kept), rest.length - kept) };
+}
+
+/** agents' bound on what follows "failed: " in a card's answer (kiff/agents tool/show/answer.go, MaxOwn). */
+export const ANSWER_MAX = 2000;
+
+/**
+ * The most closedRefusal adds after a refusal with this code (every code when it isn't known): the closed line, what the
+ * approval carried (the longer of the two), the count line, the next step and the rest kept.
+ */
+export function closedTailMax(code?: string): number {
+  return closedTail(code, Math.max(KEY_CARRIED.length, TOOLS_CARRIED.length)).length;
+}
+
+function closedTail(code: string | undefined, carried: number | string): string {
+  const pad = (n: number | string) => (typeof n === "string" ? n : " ".repeat(n));
+  const count = code === undefined || code === "count_on_amount" ? ` ${COUNT_NEVER_A_RULE}` : "";
+  const nexts = code === undefined ? [`${AGREE_FIRST} ${SHOW_NOW}`, OWNER_DECIDES, DRAW_AGAIN]
+    : [AGREE_FIRST_CODES.has(code) ? `${AGREE_FIRST} ${SHOW_NOW}` : code === "ask_refused_rules" ? OWNER_DECIDES : DRAW_AGAIN];
+  const next = nexts.reduce((a, b) => (b.length > a.length ? b : a));
+  return ` ${REFUSAL_CLOSED}${pad(carried)}${count} ${next} ${KEEP_THE_REST}`;
 }
 
 /**

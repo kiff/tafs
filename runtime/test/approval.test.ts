@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, AGREE_FIRST, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor } from "../src/cloud/approval.js";
+import { checkNoApp, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor } from "../src/cloud/approval.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -4835,8 +4835,28 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
       expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
       expect(String(r.answer)).toContain(`Also, in the same draft: (1) ${MONEY_CARDS([REFUSED_CARD(500, 5000)]).slice("failed: ".length)}`);
+      // Within agents' bound on a card's answer, the closed refusal's words included (Eval 50145898202).
+      expect([...String(r.answer).slice("failed: ".length)].length).toBeLessThanOrEqual(ANSWER_MAX);
       expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
       expect(off.s.checks).toEqual([]);
+    });
+
+    // Eval 50145898202, at its longest: the lookup refused, the refund's held and refused Cards given in full, and the list's
+    // rules fix after them. Every answer on that path stays within agents' bound on a card's answer, the closed refusal's
+    // words included: the fixes past it are counted for the next check, never cut mid-Card.
+    it("a refused lookup draft with the refund's held and refused Cards and a rules fix stays within agents' bound", async () => {
+      const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
+      const off = await setUp("refuse", withLookup);
+      setFigures(off.s, 900, [dayTotal(9000)]);
+      (off.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[1]!.on_exceed = "owner";
+      (off.s.drafts.drf_1.cards as unknown[]).push({ id: "c3", subject: "refunds-x", on_exceed: "owner",
+        grants: [{ action: "get_charge_k3", tool_class: "money" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
+      off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Refunds", currency: "EUR", limits: [{ ...EACH, over: "ask" }, DAY] }, { tool: "list_charges", over: "refuse" }, { tool: "get_charge", over: "refuse" }]);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
+      expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
+      expect([...String(r.answer).slice("failed: ".length)].length).toBeLessThanOrEqual(ANSWER_MAX);
+      expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
     });
 
     // KIFF's draft read writes words on each Card for the owner (its lines, each grant's title, each total's and cap's unit
