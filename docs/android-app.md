@@ -226,7 +226,9 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   is given, over the brief with a way back: a held call (`ref.kind: hold`) on its own card in Needs you (`HeldCallCard`), with
   **no answer chosen**, so the person approves there, with the fingerprint asked there and a fresh signature; a step
   (`step`) on its own panel; a taf whose scheduled check couldn't read (`check`, "Open the taf") the taf's page on the tafs tab,
-  by tafs cloud's id in `ref.taf`, where the owner sees why; anything else (a connection, a proposal, no id) Needs you's list. The answer tapped isn't part of
+  by tafs cloud's id in `ref.taf`, where the owner sees why; a connection to sign in again (`connection`, "Sign in again") Connect
+  apps, where that app's row signs in again, never Needs you, which lists no connection; anything else (a proposal, no id)
+  Needs you's list. The answer tapped isn't part of
   the destination; the brief's code signs and sends nothing (`BriefTest`). Answered there, the card goes back to the brief.
 - **Coach's chats that wait on you** (`coach_waiting`, `{count, words}`) are one line under the decisions, in tafs cloud's words
   ("17 Coach chats wait for your answer."), opening Needs you, where each waits with Open and Set aside. It's Needs you's `coach`

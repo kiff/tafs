@@ -8692,6 +8692,12 @@ class AppModel(
       return
     }
     val open = BriefRoutes.destination(decision, answer)
+    // A connection to sign in again opens Connect apps, where its app's row signs in again: never Needs you, which lists none.
+    if (open == BriefRoutes.CONNECT_APPS) {
+      _state.update { it.copy(briefOpen = null) }
+      open(AppRoute.AccountApps)
+      return
+    }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
     BriefRoutes.tafOf(open)?.let { cloudId ->
       _state.update { it.copy(briefOpen = null) }
