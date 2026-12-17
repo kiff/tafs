@@ -826,6 +826,7 @@
     <string name="chrome_pair_match_yes">Da, prikazuje</string>
     <string name="chrome_pair_no_code_read">Kamera nije pročitala kod. Skenirajte ponovo ili umesto toga unesite kod.</string>
     <string name="chrome_pair_not_started">Uparivanje nije moglo da počne: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome se uparuje na telefonu. Otvorite tafs na telefonu, zatim Nalog › Chrome › Uparite Chrome i pratite korake.</string>
     <string name="chrome_pair_prompt">Uparite %1$s sa svojim tafsom</string>
     <string name="chrome_pair_proof_failed">Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.</string>
     <string name="chrome_pair_scan_body">U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu.</string>
@@ -1576,7 +1577,7 @@
         <item quantity="other">Imala je %1$s privitaka, nisu otvoreni.</item>
     </plurals>
     <string name="door_knock_by">● KUCANJE · PUTEM: %1$s</string>
-    <string name="door_knock_didnt_check_out">NIJE PROŠLO Proveru</string>
+    <string name="door_knock_didnt_check_out">NIJE PROŠLO PROVERU</string>
     <string name="door_knock_not_sent">Ništa nije poslato. %1$s</string>
     <string name="door_knock_pair">Uparite: %1$s</string>
     <string name="door_knock_pair_them">Uparite ih</string>
@@ -2115,6 +2116,8 @@
         <item quantity="few">Još %1$s čekaju vas</item>
         <item quantity="other">Još %1$s čeka vas</item>
     </plurals>
+    <string name="needs_you_moves">Iznos: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nije mogao da pročita iznos.</string>
     <string name="needs_you_no_gives_card_room_back">Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: %1$s.</string>
     <string name="needs_you_nothing">Ništa ne čeka vas.</string>
     <string name="needs_you_nothing_sent">Ništa se ne šalje dok ne odobrite.</string>
@@ -2210,7 +2213,7 @@
     <string name="pair_view_only_lead">Ovaj %1$s prikazuje vaše tafove, Čeka vas i Zapisnik. Ne može odobravati dok ga ne dodate pomoću telefona.</string>
     <string name="pair_view_only_title">Samo pregled</string>
     <string name="pair_waiting">Čekanje vašeg telefona…</string>
-    <string name="people_account_people">LJUDI NA Nalogu</string>
+    <string name="people_account_people">LJUDI NA NALOGU</string>
     <string name="people_account_people_title">Ljudi na nalogu</string>
     <string name="people_add_group">+ Grupa</string>
     <string name="people_add_someone">+ Dodajte nekoga u grupu: %1$s</string>
@@ -2276,7 +2279,7 @@
     <string name="people_share_choose_someone">Izaberite nekoga s naloga.</string>
     <string name="people_share_groups">GRUPE</string>
     <string name="people_share_not_shared">%1$s neće biti podeljen</string>
-    <string name="people_share_one_person">Jedna OSOBA</string>
+    <string name="people_share_one_person">JEDNA OSOBA</string>
     <string name="people_share_step1">KORAK 1 OD 2</string>
     <string name="people_share_step2">KORAK 2 OD 2</string>
     <string name="people_share_title">Podelite taf %1$s</string>

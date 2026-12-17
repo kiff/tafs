@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Да, показва</string>
     <string name="chrome_pair_no_code_read">Камерата не прочете код. Сканирайте отново или въведете кода.</string>
     <string name="chrome_pair_not_started">Сдвояването не можа да започне: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome се сдвоява от телефона. Отворете tafs на телефона, след това Акаунт › Chrome › Сдвояване на Chrome и следвайте стъпките.</string>
     <string name="chrome_pair_prompt">Сдвояване на %1$s с вашите tafs</string>
     <string name="chrome_pair_proof_failed">Този код не е създаден от Chrome, който можете да сдвоите. Нищо не е сдвоено.</string>
     <string name="chrome_pair_scan_body">Отворете страничния панел на tafs в своя Chrome и насочете камерата към кода му.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Още %1$s ви чака</item>
         <item quantity="other">Още %1$s ви чакат</item>
     </plurals>
+    <string name="needs_you_moves">Сума: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF не можа да прочете сумата.</string>
     <string name="needs_you_no_gives_card_room_back">„Не“ връща лимита на Card. Отговорът изисква %1$s.</string>
     <string name="needs_you_nothing">Нищо не ви чака.</string>
     <string name="needs_you_nothing_sent">Нищо не се изпраща, докато не одобрите.</string>

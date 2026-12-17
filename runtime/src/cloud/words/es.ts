@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} a las ${t.hm}` : t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("es", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -21,6 +21,9 @@ export const es: Words = {
   push_installed_unattended_body: "La instaló Coach: solo cambiaron sus instrucciones, con las mismas Cards. Puedes volver atrás durante 24 horas, salvo que la versión o sus Cards cambien antes.",
   go_back_label: "Volver atrás",
   go_back_refused: (n: number) => `No se ha vuelto atrás. Instala la versión ${n} desde Versiones.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `A partir de la versión ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `A partir de la versión ${n}: ${missing.length === 1 ? `sin el cambio de la versión ${missing[0]}` : `sin los cambios de las versiones ${new Intl.ListFormat("es", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Tu paso",
   your_step_done: "Hecho",
   your_step_skip: "Omitir",
@@ -161,10 +164,11 @@ export const es: Words = {
   check_dropped_hourly: "Su comprobación no pudo leer la app, así que por ahora se ejecuta sin comprobación, como mucho una vez por hora. Coach puede arreglarla.",
   approval_cards_unread: "La Card aún no se pudo comprobar. Vuelve a leerla y luego apruébala.",
   approval_uncovered: (tool: string) => `Esta Card no cubre «${tool}», que el taf recibió, así que cada llamada se rechazaría. No se aprobó nada. Coach la redacta de nuevo.`,
+  approval_ask_refused: (tool: string) => `Esta Card rechazaría cada llamada de «${tool}», por la que KIFF te pregunta primero. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_items_not_ready: "Esta Card dejaría al taf guardar elementos, pero las herramientas de elementos de tu cuenta aún no están listas. No se aprobó nada.",
   approval_item_cards: "Las Cards de elementos de este borrador no son como las da tafs cloud. No se aprobó nada. Coach lo redacta de nuevo.",
   approval_stray: (tool: string) => `Esta Card también dejaría al taf usar «${tool}», que ninguna conexión suya le da. No se aprobó nada. Coach la redacta de nuevo.`,
-  approval_money_lookups: (tool: string) => `En este borrador, «${tool}» no está en una Card propia que te pregunte antes de cada consulta de pagos. No se aprobó nada. Coach lo redacta de nuevo.`,
+  approval_money_lookups: (tool: string) => `En este borrador, «${tool}» no está en una Card propia para consultar pagos dentro del trabajo. No se aprobó nada. Coach lo redacta de nuevo.`,
   approval_kind_lowered: (tool: string) => `Esta Card dejaría que «${tool}» te pregunte menos de lo que indica KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_browse_act_opens: (tool: string) => `Esta Card no diría que «${tool}» te pregunta en el móvil antes de cada relleno o clic, como hace KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_no_card: `Este borrador no tiene ninguna Card, así que no cubre ninguna herramienta del taf. No se aprobó nada. Coach lo redacta de nuevo.`,
@@ -434,7 +438,7 @@ export const es: Words = {
   brief_hold_question: (taf) => `${taf} espera tu aprobación`,
   brief_hold_meanwhile: "No se hace nada hasta que respondas.",
   brief_step_meanwhile: "Su ejecución espera este paso.",
-  brief_by: (t) => (t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
+  brief_by: (t) => (t.rel ? `${t.day}, antes de las ${t.hm}` : t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
   brief_connection_question: (vendor) => `${vendor}: vuelve a iniciar sesión`,
   brief_sign_in_again: "Volver a iniciar sesión",
   brief_connection_meanwhile: (taf, vendor) => `${taf} no puede acceder a ${vendor} hasta entonces.`,
@@ -1099,6 +1103,7 @@ export const es: Words = {
   ct_taf_door_api: "Preparar una puerta desde otra aplicación",
   ct_taf_dial: "Preparar un cambio en un taf",
   ct_taf_estimate: "Decir lo que un taf usará probablemente",
+  ct_taf_phone_line: "Proponer un número de teléfono para un taf",
   ct_taf_offering: "Leer los planes y paquetes a la venta",
   ct_web_read: "Leer una página web pública",
   ct_taf_labels: "Poner etiquetas a los tafs",
@@ -1210,6 +1215,20 @@ export const es: Words = {
   cts_taf_estimate: "Estimar los créditos de un taf",
   cts_taf_estimate_does: "Decir lo que un taf usará probablemente en un mes, a partir de registros, antes de que lo apruebes. No llama a ninguna app.",
   cts_taf_estimate_why: "Lee las ejecuciones de tus tafs y tu plan.",
+  cts_taf_phone_line: "Proponer un número de teléfono",
+  cts_taf_phone_line_does: "Elige un número libre para la puerta de teléfono de un taf y lo guarda 30 minutos. No reserva ni cobra nada: la línea y su reserva las tienes que aprobar tú.",
+  cts_taf_phone_line_why: "Una propuesta es lo que tendrías que aprobar.",
+  pl_title: (taf) => `Dale a ${taf} un número de teléfono`,
+  pl_intro: (credits) => `Este número cuesta ${credits} créditos al mes una vez reservado. La reserva te pregunta primero, y no se cobra nada hasta que se complete.`,
+  pl_notice: "Quienes llamen deben saber que una IA atiende esta línea, quién eres y cómo contactarte, para qué se atienden sus llamadas, cómo se guardan y qué derechos tienen. Confirma que publicarás ese aviso antes de dar el número.",
+  pl_confirm: "Publicaré este aviso",
+  pl_claim_button: "Reservar este número",
+  pl_open: "Abrir el paso del teléfono",
+  pl_claimed: (taf: string, last4: string) => `${taf} ya tiene su número de teléfono, que termina en ${last4}.`,
+  pl_lapsed: "La oferta de este número terminó y no se reservó nada. Coach puede proponer otro.",
+  pl_waiting: (last4: string) => `Un número que termina en ${last4} espera aprobación.`,
+  pl_claim: "Reservar: obtiene el número para la puerta de teléfono de este taf, solo cuando apruebes la reserva en su Card.",
+  pl_release: "Liberar: devuelve ese número, solo cuando lo apruebes. No se puede deshacer.",
   cts_taf_offering: "Leer los planes",
   cts_taf_offering_does: "Leer los planes y paquetes que tu cuenta puede comprar, y dónde se compra cada uno, para decir lo que cuestan. No compra nada.",
   cts_taf_offering_why: "Lee tu plan y lo que está a la venta para ti.",

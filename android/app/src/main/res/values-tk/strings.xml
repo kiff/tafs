@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Hawa, görkezýär</string>
     <string name="chrome_pair_no_code_read">Kamera kod okamady. Täzeden skanirläň ýa-da onuň ýerine kody ýazyň.</string>
     <string name="chrome_pair_not_started">Goşalamak başlap bilmedi: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome telefondan goşalanýar. tafs-y telefonyňyzda açyň, soňra: Hasap › Chrome › Chrome goşalaň, we ol ýerdäki ädimleri ýerine ýetiriň.</string>
     <string name="chrome_pair_prompt">%1$s-y tafs-laryňyz bilen goşalaň</string>
     <string name="chrome_pair_proof_failed">Bu kody goşalap biljek Chrome-yňyz döretmedi. Hiç zat goşalanmady.</string>
     <string name="chrome_pair_scan_body">Chrome-yňyzda tafs gapdal panelini açyň, soňra kamerany onuň koduna tutuň.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Ýene %1$s size zerur</item>
         <item quantity="other">Ýene %1$s size zerur</item>
     </plurals>
+    <string name="needs_you_moves">Pul möçberi: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF pul möçberini okap bilmedi.</string>
     <string name="needs_you_no_gives_card_room_back">Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek %1$s soraýar.</string>
     <string name="needs_you_nothing">Size hiç zat garaşmaýar.</string>
     <string name="needs_you_nothing_sent">Siz tassyklamaňyzça hiç zat iberilmeýär.</string>

@@ -79,6 +79,8 @@
     "few": "Še {count} vas potrebujejo",
     "other": "Še {count} vas potrebuje"
   },
+  "needs_you.moves": "Znesek: {amount}",
+  "needs_you.moves_unread": "KIFF ni mogel prebrati zneska.",
   "needs_you.no_gives_card_room_back": "Ne vrne njegovi Card prostor. Odgovor zahteva {biometry}.",
   "needs_you.nothing": "Nič ne čaka na vas.",
   "needs_you.nothing_sent": "Nič se ne pošlje, dokler ne odobrite.",

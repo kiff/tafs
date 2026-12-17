@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} um ${t.hm}` : t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("de", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -21,6 +21,9 @@ export const de: Words = {
   push_installed_unattended_body: "Coach hat sie installiert: Nur die Anweisungen haben sich geändert, die Cards sind dieselben. Du kannst 24 Stunden lang zurückgehen, außer sie oder ihre Cards ändern sich vorher.",
   go_back_label: "Zurückgehen",
   go_back_refused: (n: number) => `Es wurde nichts zurückgeholt. Installiere stattdessen Version ${n} unter Versionen.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Auf Basis von Version ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Auf Basis von Version ${n}: ${missing.length === 1 ? `ohne die Änderung aus Version ${missing[0]}` : `ohne die Änderungen aus den Versionen ${new Intl.ListFormat("de", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Dein Schritt",
   your_step_done: "Erledigt",
   your_step_skip: "Überspringen",
@@ -161,10 +164,11 @@ export const de: Words = {
   check_dropped_hourly: "Seine Prüfung konnte die App nicht lesen, daher läuft er vorerst ohne Prüfung, höchstens einmal pro Stunde. Coach kann die Prüfung reparieren.",
   approval_cards_unread: "Die Card konnte noch nicht geprüft werden. Lies sie noch einmal, dann genehmige.",
   approval_uncovered: (tool: string) => `Diese Card deckt „${tool}“ nicht ab, obwohl der taf es bekommen hat, also würde jeder Aufruf davon abgelehnt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
+  approval_ask_refused: (tool: string) => `Diese Card würde jeden Aufruf von „${tool}“ ablehnen, bei dem KIFF dich zuerst fragt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_items_not_ready: "Diese Card würde den taf Elemente aufbewahren lassen, aber die Element-Werkzeuge deines Kontos sind noch nicht bereit. Es wurde nichts genehmigt.",
   approval_item_cards: "Die Element-Cards in diesem Entwurf sind nicht so, wie tafs cloud sie gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_stray: (tool: string) => `Diese Card würde dem taf auch „${tool}“ erlauben, das keine seiner Verbindungen gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
-  approval_money_lookups: (tool: string) => `In diesem Entwurf steht „${tool}“ nicht auf einer eigenen Card, die dich vor jeder Zahlungsabfrage fragt. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
+  approval_money_lookups: (tool: string) => `In diesem Entwurf steht „${tool}“ nicht auf einer eigenen Card für Zahlungsabfragen im Rahmen der Aufgabe. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
   approval_kind_lowered: (tool: string) => `Diese Card würde „${tool}“ dich seltener fragen lassen, als KIFF es vorsieht. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_browse_act_opens: (tool: string) => `Diese Card würde nicht sagen, dass „${tool}“ dich vor jedem Ausfüllen oder Klicken auf deinem Handy fragt, wie KIFF es tut. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_no_card: `Dieser Entwurf enthält keine Card und deckt damit kein Werkzeug des tafs ab. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
@@ -1099,6 +1103,7 @@ export const de: Words = {
   ct_taf_door_api: "Eine Tür aus einer anderen Anwendung entwerfen",
   ct_taf_dial: "Eine Änderung an einem taf entwerfen",
   ct_taf_estimate: "Sagen, was ein taf voraussichtlich verbraucht",
+  ct_taf_phone_line: "Eine Telefonnummer für einen taf vorschlagen",
   ct_taf_offering: "Die Tarife und Pakete im Angebot lesen",
   ct_web_read: "Eine öffentliche Webseite lesen",
   ct_taf_labels: "tafs Labels geben",
@@ -1210,6 +1215,20 @@ export const de: Words = {
   cts_taf_estimate: "Credits eines tafs schätzen",
   cts_taf_estimate_does: "Sagen, was ein taf im Monat voraussichtlich verbraucht, aus echten Läufen, bevor du zustimmst. Er ruft keine App auf.",
   cts_taf_estimate_why: "Er liest die Läufe deiner tafs und deinen Tarif.",
+  cts_taf_phone_line: "Eine Telefonnummer vorschlagen",
+  cts_taf_phone_line_does: "Sucht eine freie Nummer für die Telefon-Tür eines tafs aus und hält sie 30 Minuten frei. Er sichert und berechnet nichts: Die Nummer und das Sichern genehmigst du selbst.",
+  cts_taf_phone_line_why: "Ein Vorschlag ist das, was du genehmigen würdest.",
+  pl_title: (taf) => `Gib ${taf} eine Telefonnummer`,
+  pl_intro: (credits) => `Diese Nummer kostet ${credits} Credits im Monat, sobald sie gesichert ist. Das Sichern fragt dich zuerst, und abgebucht wird nichts, bevor es durchgeht.`,
+  pl_notice: "Anrufer müssen erfahren, dass eine KI diese Nummer beantwortet, wer du bist und wie man dich erreicht, warum ihre Anrufe angenommen werden, wie sie aufbewahrt werden und welche Rechte sie haben. Bestätige, dass du diesen Hinweis veröffentlichst, bevor du die Nummer weitergibst.",
+  pl_confirm: "Ich veröffentliche diesen Hinweis",
+  pl_claim_button: "Diese Nummer sichern",
+  pl_open: "Telefonschritt öffnen",
+  pl_claimed: (taf: string, last4: string) => `${taf} hat seine Telefonnummer, endend auf ${last4}.`,
+  pl_lapsed: "Das Angebot für diese Nummer ist abgelaufen, und nichts wurde gesichert. Coach kann eine andere vorschlagen.",
+  pl_waiting: (last4: string) => `Eine Nummer, die auf ${last4} endet, wartet auf die Freigabe.`,
+  pl_claim: "Sichern: holt die Nummer für die Telefon-Tür dieses tafs, erst wenn du das Sichern auf seiner Card genehmigst.",
+  pl_release: "Freigeben: gibt diese Nummer zurück, erst wenn du es genehmigst. Das lässt sich nicht rückgängig machen.",
   cts_taf_offering: "Tarife lesen",
   cts_taf_offering_does: "Die Tarife und Pakete lesen, die dein Konto kaufen kann, und wo es sie gibt, um zu sagen, was sie kosten. Er kauft nichts.",
   cts_taf_offering_why: "Er liest deinen Tarif und was es für dich zu kaufen gibt.",

@@ -1,10 +1,17 @@
-/** A time as a line says it: hours and minutes, and the weekday when it isn't today ("Fri"), in the language. */
-export interface When { hm: string; day?: string }
+/**
+ * A time as a line says it: hours and minutes, and its day when it isn't today, in the language, by the served date rule
+ * (work.ts dayOf): a weekday ("Fri") or a date ("Sun 13 Dec"); or, with `rel`, the language's own word for yesterday,
+ * which a line says without an article ("gestern um 09:00", never "am gestern").
+ */
+export interface When { hm: string; day?: string; rel?: true }
 
 /** A run's count of its calls, from its record (kiff/agents' `tally`, summed over its tools). */
 export interface Counted { sent: number; held: number; refused: number; failed: number; unknown: number }
 
-const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
+const bare = (t: When) => (t.rel ? `${t.hm} ${t.day}` : t.day ? `${t.day} ${t.hm}` : t.hm);
+/** A time naming a run or a check: "the Wed 09:00 run", and yesterday's as "yesterday's 09:00 run"; `The` starts a line. */
+const the = (t: When) => (t.rel ? `${t.day}'s ${t.hm}` : `the ${bare(t)}`);
+const The = (t: When) => { const x = the(t); return x.charAt(0).toUpperCase() + x.slice(1); };
 const list = (xs: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(xs);
 const day = (d: number) => new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d)));
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
@@ -184,10 +191,11 @@ export const en = {
   check_dropped_hourly: "Its check couldn't read the app, so it runs without the check for now, at most once an hour. Coach can fix the check.",
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
+  approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
-  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own that asks you before each payment lookup. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -392,16 +400,16 @@ export const en = {
   work_replied_at: (t: When) => `Replied at ${bare(t)}`,
   work_reply_not_sent: (why: string) => `Reply not sent: ${why}`,
   work_provider_refused: "the provider didn't take it",
-  work_skipped_busy: (t: When) => `Skipped the ${bare(t)} run: the last one was still working`,
-  work_skipped_late: (t: When) => `Skipped the ${bare(t)} run: it came too late to run`,
-  work_skipped_too_large: (t: When) => `Skipped the ${bare(t)} run: its work was too big for one run`,
-  work_skipped_credits: (t: When) => `Skipped the ${bare(t)} run: your account's tafs wait for credits`,
-  work_skipped_sign_in: (t: When) => `Held the ${bare(t)} run: its saved sign-in at a site stopped working`,
-  work_skipped_switching: (t: When) => `Skipped the ${bare(t)} run: its taf was switching versions`,
-  work_check_failed: (t: When, app?: string) => `The ${bare(t)} check couldn't read ${app ?? "the app"}`,
-  work_check_stuck: (t: When) => `The ${bare(t)} check failed`,
-  work_run_retrying: (t: When) => `The ${bare(t)} run didn't finish: its work goes to the next run`,
-  work_run_unfinished: (t: When) => `The ${bare(t)} run stopped part-way: what it was working on won't be tried again`,
+  work_skipped_busy: (t: When) => `Skipped ${the(t)} run: the last one was still working`,
+  work_skipped_late: (t: When) => `Skipped ${the(t)} run: it came too late to run`,
+  work_skipped_too_large: (t: When) => `Skipped ${the(t)} run: its work was too big for one run`,
+  work_skipped_credits: (t: When) => `Skipped ${the(t)} run: your account's tafs wait for credits`,
+  work_skipped_sign_in: (t: When) => `Held ${the(t)} run: its saved sign-in at a site stopped working`,
+  work_skipped_switching: (t: When) => `Skipped ${the(t)} run: its taf was switching versions`,
+  work_check_failed: (t: When, app?: string) => `${The(t)} check couldn't read ${app ?? "the app"}`,
+  work_check_stuck: (t: When) => `${The(t)} check failed`,
+  work_run_retrying: (t: When) => `${The(t)} run didn't finish: its work goes to the next run`,
+  work_run_unfinished: (t: When) => `${The(t)} run stopped part-way: what it was working on won't be tried again`,
   health_streak: (n: number) => `Its last ${n} scheduled runs couldn't start`,
   health_streak_one: "Its last scheduled run couldn't start",
   health_check_failing: (n: number, since: string, app?: string) => `The scheduled check couldn't read ${app ?? "the app"} ${n} times in a row, since ${since}`,
@@ -553,6 +561,9 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `From version ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
   // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
   version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
   version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
@@ -1236,6 +1247,7 @@ export const en = {
   ct_taf_resume: "Resume a taf's schedule",
   ct_taf_results: "Set where a taf's results go",
   ct_taf_door_api: "Draft a door from another application",
+  ct_taf_phone_line: "Propose a phone number for a taf",
   ct_taf_dial: "Draft a change to a taf",
   ct_taf_estimate: "Say what a taf will likely use",
   ct_taf_offering: "Read the plans and packs on sale",
@@ -1300,6 +1312,20 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
+  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
+  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
+  pl_title: (taf: string) => `Give ${taf} a phone number`,
+  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
+  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
+  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
+  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
+  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
+  pl_confirm: "I'll publish this notice",
+  pl_claim_button: "Get this number",
+  pl_open: "Open the phone step",
+  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
+  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1363,6 +1389,9 @@ export const en = {
   cts_taf_door_api: "Draft a door for an application",
   cts_taf_door_api_does: "Write a door through which your company's own software hands a taf work. Nothing is made from a draft: you approve the door yourself.",
   cts_taf_door_api_why: "A draft is what you'd approve.",
+  cts_taf_phone_line: "Propose a phone number",
+  cts_taf_phone_line_does: "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself.",
+  cts_taf_phone_line_why: "A proposal is what you'd approve.",
   cts_taf_estimate: "Estimate a taf's credits",
   cts_taf_estimate_does: "Say what a taf will likely use in a month, from records, before you approve it. It calls no app.",
   cts_taf_estimate_why: "It reads your tafs' runs and your plan.",

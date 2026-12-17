@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from "node:crypto";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
 import { offerNumbers, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines, servePhoneMCP } from "../src/cloud/doors/phone.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
@@ -225,6 +225,51 @@ describe("the phone door's claim relay: a tenant touches only its own numbers (c
     expect(await w.doors.get(doorKeys.route(`phone:${NUMBER}`))).toBeUndefined();
   });
 
+  // A number's greeting names the business. Every release clears it, whether or not the door's record has one (a greeting set
+  // by hand, or a clear that failed, leaves none on the record), and a claim clears it first, so a number given back and
+  // claimed again never says another business's greeting.
+  it("clears a released number's greeting, with or without one on the door's record", async () => {
+    const w = world();
+    const cleared: string[] = [];
+    Object.assign(w.cfg, { unGreet: async (number: string) => { cleared.push(number); } });
+    await offered(w);
+    await w.call("phone_number_claim", w.claim());
+    cleared.length = 0;
+    await changeDoors(w.doors, "t_desk", "taf-desk", (doors) => doors.map((d) => ({ ...d, greeting: { opening: "Hola, Acme.", language: "es-US" } })));
+    expect((await w.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
+    expect(cleared).toEqual([NUMBER]);
+    const bare = world();
+    const none: string[] = [];
+    Object.assign(bare.cfg, { unGreet: async (number: string) => { none.push(number); } });
+    await offered(bare);
+    await bare.call("phone_number_claim", bare.claim());
+    none.length = 0;
+    expect((await bare.call("phone_number_release", { number: NUMBER, op: `op_${++ops}` })).isError).toBe(false);
+    expect(none).toEqual([NUMBER]);
+  });
+
+  it("clears a claimed number's greeting before it's attached, and a claim whose clear fails is given back and never filed", async () => {
+    const w = world();
+    const order: string[] = [];
+    Object.assign(w.cfg, { unGreet: async (number: string) => { order.push(`clear ${number}`); } });
+    const attach = w.cfg.lines.attach.bind(w.cfg.lines);
+    w.cfg.lines.attach = async (id: string) => { order.push(`attach ${id}`); await attach(id); };
+    await offered(w);
+    expect((await w.call("phone_number_claim", w.claim())).isError).toBe(false);
+    expect(order).toEqual([`clear ${NUMBER}`, "attach line_1"]);
+
+    const f = world();
+    Object.assign(f.cfg, { unGreet: async () => { throw new Error("chutchut down"); } });
+    await offered(f);
+    const a = f.claim();
+    const r = await f.call("phone_number_claim", a);
+    expect(r.isError).toBe(true);
+    expect(f.calls).toContain(`release line_1 ${a.op}-undo`);
+    expect(f.calls.some((c) => c.startsWith("attach"))).toBe(false);
+    expect((await doorsOf(f.doors, "t_desk", "taf-desk")).some((d) => d.kind === "phone")).toBe(false);
+    expect(await f.doors.get(doorKeys.route(`phone:${NUMBER}`))).toBeUndefined();
+  });
+
   it("claims nothing for an agent that's no taf of the permit's account", async () => {
     const w = world();
     await offered(w);
@@ -397,6 +442,9 @@ describe("the phone door's search", () => {
 });
 
 describe("the phone door's claim relay, through tafs cloud (POST /v1/doors/phone/mcp)", () => {
+  // The relay serves only the accounts TAFS_PHONE_TENANTS names (phone-connect.ts phoneLinesOn).
+  beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "t_desk"; });
+  afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
   const HOST = "tafs.test";
   function handlerWorld(phone = true) {
     const w = world();
@@ -419,6 +467,15 @@ describe("the phone door's claim relay, through tafs cloud (POST /v1/doors/phone
     return { w, raw };
   }
   const transport = { "KIFF-Control-Transport": "control-transport-0123456789" };
+
+  it("refuses a permit of an account TAFS_PHONE_TENANTS doesn't name, and claims nothing", async () => {
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    const { w, raw } = handlerWorld();
+    await offered(w);
+    const r = await raw(w.claim(), transport);
+    expect(JSON.stringify(r.body)).toContain("phone lines aren't offered for this account");
+    expect(w.calls.filter((c) => c.startsWith("claim"))).toEqual([]);
+  });
 
   it("is reached only through KIFF's gateway: a valid permit without its control transport claims nothing", async () => {
     const { w, raw } = handlerWorld();

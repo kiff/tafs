@@ -826,6 +826,7 @@
     <string name="chrome_pair_match_yes">כן, היא מציגה</string>
     <string name="chrome_pair_no_code_read">המצלמה לא קראה קוד. אפשר לסרוק שוב, או להקליד את הקוד במקום.</string>
     <string name="chrome_pair_not_started">לא ניתן היה להתחיל את הצימוד: %1$s</string>
+    <string name="chrome_pair_on_phone">צימוד Chrome נעשה מהטלפון. יש לפתוח את tafs בטלפון, ואז חשבון › Chrome › צימוד Chrome, ולפעול לפי השלבים שם.</string>
     <string name="chrome_pair_prompt">צימוד %1$s עם ה-tafs שלך</string>
     <string name="chrome_pair_proof_failed">הקוד הזה לא נוצר על ידי Chrome שאפשר לצמד. שום דבר לא צומד.</string>
     <string name="chrome_pair_scan_body">יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך, ואז לכוון את המצלמה לקוד שלה.</string>
@@ -2115,6 +2116,8 @@
         <item quantity="two">עוד %1$s זקוקים לך</item>
         <item quantity="other">עוד %1$s זקוקים לך</item>
     </plurals>
+    <string name="needs_you_moves">סכום: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF לא הצליח לקרוא את הסכום.</string>
     <string name="needs_you_no_gives_card_room_back">«לא» מחזיר ל-Card שלו את המקום. מענה מבקש %1$s.</string>
     <string name="needs_you_nothing">אף אחד לא זקוק לך.</string>
     <string name="needs_you_nothing_sent">שום דבר לא נשלח עד לאישור שלך.</string>

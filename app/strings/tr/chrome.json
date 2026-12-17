@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Evet, gösteriyor",
   "chrome.pair_no_code_read": "Kamera kod okumadı. Yeniden tarayın veya bunun yerine kodu yazın.",
   "chrome.pair_not_started": "Eşleştirme başlatılamadı: {why}",
+  "chrome.pair_on_phone": "Chrome eşleştirmesi telefondan yapılır. tafs'ı telefonunuzda açın, ardından: Hesap › Chrome › Chrome eşleştir, ve oradaki adımları izleyin.",
   "chrome.pair_prompt": "{name} adlı tarayıcıyı tafs'larınızla eşleştirin",
   "chrome.pair_proof_failed": "Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi.",
   "chrome.pair_scan_body": "Chrome'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun.",

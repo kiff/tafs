@@ -758,6 +758,7 @@
     <string name="chrome_pair_match_yes">បាទ/ចាស បង្ហាញ</string>
     <string name="chrome_pair_no_code_read">កាមេរ៉ាមិនបានអានកូដទេ។ សូមស្កេនម្ដងទៀត ឬវាយកូដជំនួសវិញ។</string>
     <string name="chrome_pair_not_started">មិនអាចចាប់ផ្តើមការផ្គូផ្គងបានទេ៖ %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome ត្រូវបានផ្គូផ្គងពីទូរសព្ទ។ សូមបើក tafs នៅលើទូរសព្ទរបស់អ្នក រួចចូលទៅ គណនី › Chrome › ផ្គូផ្គង Chrome ហើយធ្វើតាមជំហាននៅទីនោះ។</string>
     <string name="chrome_pair_prompt">ផ្គូផ្គង %1$s ជាមួយ taf របស់អ្នក</string>
     <string name="chrome_pair_proof_failed">លេខកូដនេះមិនមែនបង្កើតដោយ Chrome ដែលអ្នកអាចផ្គូផ្គងបានទេ។ គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។</string>
     <string name="chrome_pair_scan_body">បើកផ្ទាំងចំហៀង tafs ក្នុង Chrome របស់អ្នក រួចតម្រង់កាមេរ៉ាទៅលេខកូដរបស់វា។</string>
@@ -1965,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">នៅមាន %1$s ទៀតត្រូវការអ្នក</item>
     </plurals>
+    <string name="needs_you_moves">ចំនួនទឹកប្រាក់៖ %1$s</string>
+    <string name="needs_you_moves_unread">KIFF មិនអាចអានចំនួនទឹកប្រាក់បានទេ។</string>
     <string name="needs_you_no_gives_card_room_back">«ទេ» ឱ្យកន្លែងត្រឡប់ទៅ Card វិញ។ ការឆ្លើយត្រូវការ %1$s។</string>
     <string name="needs_you_nothing">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="needs_you_nothing_sent">គ្មានអ្វីត្រូវបានផ្ញើទេ រហូតដល់អ្នកអនុម័ត។</string>

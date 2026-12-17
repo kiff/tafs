@@ -2,8 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { Notify } from "./agents.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 import { LABEL_COLORS } from "./labels.js";
-import type { CardInForce } from "./kiff.js";
+import type { CardInForce, CardListed } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
+import listedFile from "./coach-listed.json" with { type: "json" };
+import { phoneLinesOn } from "./doors/phone-connect.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -103,6 +105,18 @@ export const TOOLS: ToolDef[] = [
     properties: { taf: TAF },
     required: ["taf"],
     description: "Resumes a taf's paused schedule: it starts on its own again. It never lifts a halt: a halted taf stays halted, and only the person lifts a halt, in tafs. Read tafs_state first, and tell the person, before you ask, whether the taf is halted and how much mail is held. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+  },
+  {
+    name: "taf_phone_line", line: "Propose a phone number for a taf",
+    properties: {
+      taf: TAF,
+      country: { type: "string", description: "The number's country, as the owner asked: CO (Colombia) or EC (Ecuador)." },
+      type: { type: "string", description: "local, or toll_free (Colombia only)." },
+    },
+    required: ["taf", "country", "type"],
+    description: "Proposes a phone number as a taf's phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
+      "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
+      "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
   {
     name: "taf_door_api", line: "Draft a door from another application",
@@ -326,6 +340,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
   { id: "coach-taf-door", actions: ["taf_door_api"], limit: 20, asks: false },
+  // A proposal makes nothing: the number is claimed only by the taf, on its own Card, asked every time.
+  { id: "coach-taf-phone", actions: ["taf_phone_line"], limit: 20, asks: false },
   // A dial draft makes a version and runs nothing: installing it is held above.
   { id: "coach-taf-dial", actions: ["taf_dial"], limit: 20, asks: false },
   // A drive is the person's approval of one request; each look and step goes through KIFF all the same.
@@ -362,7 +378,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
   { id: "run", tools: ["taf_task", "run_stop", "taf_pause", "taf_resume"] },
-  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
+  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api", "taf_phone_line"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
 
@@ -396,7 +412,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -419,7 +435,8 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
-      tools: g.tools.map((t) => {
+      // Only the tools this account is offered (coachOffers): never a row for one it isn't given.
+      tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
         return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
@@ -430,7 +447,38 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
 }
 
 /** A connection in KIFF's gateway, as tafs cloud reads it: `input_schema` is the tool's schema as KIFF kept it when connected. */
-export interface GatewayConnection { name: string; url?: string; control?: boolean; read_only?: unknown; input_schema?: unknown }
+export interface GatewayConnection { name: string; url?: string; control?: boolean; mode?: unknown; read_only?: unknown; input_schema?: unknown }
+
+/**
+ * KIFF's list of Coach's own tools, by name, with each one's kind: coach-listed.json is kiff/cloud's contract/coach.json
+ * byte for byte (its hash pinned in coach.test.ts). After the account's first consent KIFF connects a tool on it with no new
+ * signature (`POST /v1/connections/coach`); any other stays the person's yes. Only KIFF's file changes it.
+ */
+export const COACH_LISTED: ReadonlyMap<string, string> = new Map(listedFile.tools.map((t) => [t.name, t.kind]));
+
+/**
+ * The missing tools KIFF connects on its own (on its list, with the list's read mark: else the gateway refuses the whole
+ * request) and the rest, each in its order.
+ */
+export function coachListed(missing: ToolDef[]): { listed: ToolDef[]; unlisted: ToolDef[] } {
+  const on = (t: ToolDef) => COACH_LISTED.has(t.name) && (COACH_LISTED.get(t.name) === "read") === (t.read === true);
+  return { listed: missing.filter(on), unlisted: missing.filter((t) => !on(t)) };
+}
+
+/**
+ * Whether the account's first consent gave Coach its tools here, as KIFF's gateway decides it (its `coachHome`): the
+ * listed tools it has as the control server in verify mode are all at one address, and that's this server (`mcp`). None
+ * there, or two addresses, is no first consent. The gateway also checks the address is a platform control host.
+ */
+export function coachFirstConsent(there: GatewayConnection[], mcp: string): boolean {
+  let home = "";
+  for (const c of there) {
+    if (!COACH_LISTED.has(c.name) || c.control !== true || c.mode !== "verify" || !c.url) continue;
+    if (home && home !== c.url) return false;
+    home = c.url;
+  }
+  return home === mcp;
+}
 
 /**
  * Whether KIFF kept a tool's schema from before it asked for its chat (SESSION_ARG): kiff/agents then never says the chat,
@@ -453,6 +501,21 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
 }
 
 /**
+ * Which of Coach's tools an account is offered: every one, but the phone line's only where phone lines are offered to it
+ * (TAFS_PHONE_TENANTS, phoneLinesOn), as every other phone path reads it. Counted among Coach's tools everywhere, it put
+ * every account without phone lines back at "Give Coach its tools" (the Play review account, 16 Dec).
+ */
+export function coachOffers(tenant: string | undefined): (tool: string) => boolean {
+  const phone = phoneLinesOn(tenant);
+  return (tool) => tool !== "taf_phone_line" || phone;
+}
+
+/** Coach's Cards an account is offered: those whose every action is a tool it's offered (`coachOffers`). */
+export function coachCardsOffered(offered: (tool: string) => boolean): typeof COACH_CARDS {
+  return COACH_CARDS.filter((c) => c.actions.every(offered));
+}
+
+/**
  * What giving Coach its tools still needs, from the account's connections: the tools to connect, or
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
@@ -460,11 +523,12 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
  * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
  * isn't the tool's, is connected again here, replacing it: `replace` names those.
  */
-export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missing: ToolDef[]; replace: string[]; taken?: string } {
+export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered: (tool: string) => boolean = () => true): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
   const missing: ToolDef[] = [];
   const replace: string[] = [];
   for (const t of TOOLS) {
+    if (!offered(t.name)) continue;
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
@@ -498,14 +562,64 @@ export function coachConnect(missing: ToolDef[], mcp: string, replace: string[] 
   };
 }
 
+/** The ceiling a Card is signed with for KIFF to grow it with Coach's listed tools, with no new signature (kiff/cloud's contract.CardCeilingCoachListed). */
+export const COACH_CEILING = "coach_listed";
+
 /**
- * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, and its day's
- * count. A Card issued before its terms changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as
- * given, so its draft comes back for the owner to revise it with their one confirmation, under the same id. A term the
- * listing doesn't carry isn't compared.
+ * The one Card of Coach's signed with the ceiling: KIFF adds each listed tool newly connected to it, on its terms. One
+ * only: KIFF's re-issue reads the account's Cards once and adds a new tool to every ceiling Card that allows it, so a
+ * second would hold the same tool on other terms.
+ */
+export const COACH_CEILING_CARD = "coach-reads";
+
+/**
+ * Whether a Card may be signed with the ceiling, as KIFF's mandate.Validate checks it (validateCeiling): every action
+ * on KIFF's list, of a kind the ceiling allows, and a stop or a pause (`reduce`) only on a Card that asks the owner on
+ * every call (a count of 0, held for the owner).
+ */
+export function ceilingAllows(card: (typeof COACH_CARDS)[number]): boolean {
+  const everyCall = card.asks && card.limit === 0;
+  return card.actions.length > 0 && card.actions.every((a) => {
+    const kind = COACH_LISTED.get(a);
+    return kind === "read" || kind === "draft" || kind === "trial" || (kind === "reduce" && everyCall);
+  });
+}
+
+/**
+ * Whether Coach's draft signs this Card with the ceiling: the one Card, when KIFF would take it, behind its own switch
+ * (`TAFS_COACH_CEILING=on`). Off until every app's Card step reads `ceiling` on a Card: each reads a Card on an
+ * allowlist of its keys, so a Card carrying it would fail every phone's check, and nothing could be given.
+ */
+export function coachCeilingOn(card: (typeof COACH_CARDS)[number]): boolean {
+  return process.env.TAFS_COACH_CEILING === "on" && card.id === COACH_CEILING_CARD && ceilingAllows(card);
+}
+
+/**
+ * The listed tools Coach has on a Card signed with the ceiling, which KIFF grew it with or will (`grown`, the gateway's
+ * answer to connecting them): given with no Card of their own. Only a Card for Coach in force counts, and never a tool
+ * another Card for Coach held that isn't in force (revoked or ended): the owner took it away, and it stays theirs to
+ * give again, as KIFF never adds it (its coach-cards `heldBefore`).
+ */
+export function coachCeilingGiven(cards: readonly CardListed[], agentID: string, grown: readonly string[] = []): Set<string> {
+  const coach = cards.filter((c) => c.holders.includes(agentID));
+  const ceiling = coach.filter((c) => c.active && c.ceiling === COACH_CEILING);
+  if (!ceiling.length) return new Set();
+  const takenAway = new Set(coach.filter((c) => !c.active).flatMap((c) => c.actions ?? []));
+  return new Set([...ceiling.flatMap((c) => c.actions ?? []), ...grown].filter((a) => COACH_LISTED.has(a) && !takenAway.has(a)));
+}
+
+/**
+ * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, its day's
+ * count, every action it grants, and the ceiling when Coach's draft signs it with one. A Card issued before its terms
+ * changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as given, so its draft comes back for
+ * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared;
+ * KIFF lists no ceiling for a Card that has none.
  */
 export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInForce): boolean {
   if (held.on_exceed !== undefined && held.on_exceed !== (card.asks ? "owner" : "refuse")) return false;
+  // A Card KIFF grew in its ceiling grants more than its own: only one missing an action of its own isn't given.
+  if (held.actions !== undefined && !card.actions.every((a) => held.actions!.includes(a))) return false;
+  if (coachCeilingOn(card) && held.ceiling !== COACH_CEILING) return false;
   if (held.aggregates !== undefined) {
     // The Card's own count a day: never KIFF's safety ceiling (origin "guard"), which KIFF adds and words itself, nor a count per value.
     const day = held.aggregates.filter((a) => a.quantity === "count" && a.window === "calendar_day" && a.origin !== "guard" && !a.per);
@@ -518,15 +632,17 @@ export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInFo
  * The draft of Coach's Cards (KIFF's POST /v1/me/agent-drafts), labelled "Coach", for Coach's KIFF
  * agent: the phone signs and sends it as it is, and a signed submit is the owner's one confirmation.
  */
-export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>): { agent_id: string; label: string; cards: unknown[] } {
+export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, offered: (tool: string) => boolean = () => true): { agent_id: string; label: string; cards: unknown[] } {
   return {
     agent_id: agentID,
     label: "Coach",
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
-    cards: COACH_CARDS.filter((c) => !only || only.has(c.id)).map((c) => ({
+    cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
       id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
+      // Signed once with the ceiling: KIFF then adds each listed tool newly connected to it, with no new signature.
+      ...(coachCeilingOn(c) ? { ceiling: COACH_CEILING } : {}),
     })),
   };
 }

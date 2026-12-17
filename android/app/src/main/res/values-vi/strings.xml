@@ -758,6 +758,7 @@
     <string name="chrome_pair_match_yes">Có, đúng vậy</string>
     <string name="chrome_pair_no_code_read">Máy ảnh không đọc được mã nào. Hãy quét lại, hoặc nhập mã thay thế.</string>
     <string name="chrome_pair_not_started">Không thể bắt đầu ghép đôi: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome được ghép đôi từ điện thoại. Hãy mở tafs trên điện thoại, rồi vào Tài khoản › Chrome › Ghép đôi một Chrome, và làm theo các bước ở đó.</string>
     <string name="chrome_pair_prompt">Ghép đôi %1$s với tafs của bạn</string>
     <string name="chrome_pair_proof_failed">Mã này không phải do một Chrome bạn có thể ghép đôi tạo ra. Không có gì được ghép đôi.</string>
     <string name="chrome_pair_scan_body">Mở bảng bên tafs trong Chrome của bạn, rồi hướng camera vào mã của nó.</string>
@@ -1965,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">Còn %1$s mục cần bạn</item>
     </plurals>
+    <string name="needs_you_moves">Số tiền: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF không đọc được số tiền.</string>
     <string name="needs_you_no_gives_card_room_back">Từ chối trả lại hạn mức cho Card của nó. Trả lời cần %1$s.</string>
     <string name="needs_you_nothing">Không có gì đang chờ bạn.</string>
     <string name="needs_you_nothing_sent">Không có gì được gửi cho đến khi bạn phê duyệt.</string>

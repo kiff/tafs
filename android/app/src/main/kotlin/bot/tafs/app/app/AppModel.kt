@@ -232,6 +232,10 @@ data class TafDoors(
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
   val sendError: String? = null,
+  /** A phone line Coach proposed and the one step it still needs (`phone_connect`), as tafs cloud last read it; null when none. */
+  val phoneConnect: bot.tafs.app.kiff.PhoneConnect? = null,
+  /** Why the phone step didn't go, in the app's or tafs cloud's words. */
+  val phoneError: String? = null,
   val loaded: Boolean = false,
   val busy: Boolean = false,
   val error: String? = null,
@@ -3894,8 +3898,10 @@ class AppModel(
         coachComponents = if (tafId == COACH_CHAT) thread.components else s.coachComponents,
         coachDrives = if (tafId == COACH_CHAT) thread.drives else s.coachDrives,
         tafCards = if (tafId == COACH_CHAT) s.tafCards else s.tafCards + (tafId to thread.components.filter { isTafCard(it.component) }),
-        // A taken card is the thread's once it holds its answer.
-        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null }.map { it.ref }.toSet(),
+        // A taken card is the thread's once it holds its answer, and open again once Coach sends it again under the same id with
+        // other content (showing an id again replaces the card in place): it waits for its own answer, never drawn as taken.
+        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null || takenAs[it.ref]?.let { was -> was != it.component } == true }
+          .map { it.ref }.toSet(),
         coachLines = if (tafId == COACH_CHAT) thread.coachLines else s.coachLines,
       )
     }
@@ -4359,7 +4365,6 @@ class AppModel(
    * One page of a taf's Activity section ([bot.tafs.app.kiff.TafsCloud.activitySection]): no section where tafs cloud serves
    * none yet, so Activity draws its case list; the error in the person's words when the read failed.
    */
-  // Not wired yet: tafs cloud doesn't serve GET /v1/tafs/{id}/activity/sections/{kind}. MainActivity wires it once it does.
   suspend fun loadActivitySection(tafId: String, kind: String, cursor: String?): bot.tafs.app.kiff.SectionRead {
     val id = _state.value.taf(tafId)?.cloudId ?: return bot.tafs.app.kiff.SectionRead()
     return try {
@@ -6733,19 +6738,34 @@ class AppModel(
   }
 
   /**
+   * Whether planque holds [g]'s sign-in, so the approval run again with no tap is answered with its confirm code and no page:
+   * signed in, or connected. A grant only listed may hold none, and running its approval again would open a vendor's page
+   * unasked, so it never counts.
+   */
+  internal fun listSignInHeld(g: bot.tafs.app.kiff.Grant): Boolean = g.signedIn == true || g.connected
+
+  /**
+   * Whether the list's watch runs the approval again by itself: only for a sign-in planque came to hold after this approval
+   * started ([listSignInHeld] now, not when it started). A grant already held then (Sign in again on a connected one) reads
+   * held at once, and running it again would open a new vendor's page with no tap.
+   */
+  internal fun listWatchReruns(heldAtStart: Boolean, now: bot.tafs.app.kiff.Grant): Boolean = !heldAtStart && listSignInHeld(now)
+
+  /**
    * While the sheet's approval waits on the vendor's page, planque's grants are read again (3 s apart for a minute, then 10 s, as
    * for a card). A sign-in that finished with no link back to tafs (the person backed out, then signed in) shows there: planque
    * says it holds the sign-in, and the approval runs again ([reopenSignIn]), which planque answers with its confirm code, no page.
    * Before, nothing on the sheet read planque again, and it stayed on "Approving…".
    */
   private suspend fun watchListSignIn(grantId: String) {
+    val heldAtStart = _state.value.grants.firstOrNull { it.id == grantId }?.let(::listSignInHeld) == true
     for (wait in CARD_GRANT_READ_DELAYS) {
       delay(wait)
       if (!_state.value.vendorPageOpen) continue
       refreshConnections()
       val g = _state.value.grants.firstOrNull { it.id == grantId } ?: continue
-      if (g.signedIn == true || g.connected || g.listed) {
-        reopenSignIn()
+      if (listWatchReruns(heldAtStart, g)) {
+        reopenSignIn(auto = true, grant = grantId)
         return
       }
     }
@@ -6758,6 +6778,7 @@ class AppModel(
       approveFromListOnce(grantId, shownDigest, again)
     } finally {
       watch.cancel()
+      if (noPageFor == grantId) noPageFor = null
     }
   }
 
@@ -7261,6 +7282,11 @@ class AppModel(
           refreshConnections()
           return Connected.Done(_state.value.grants.firstOrNull { it.id == grant.id && it.connected } ?: grant.marked(true))
         }
+        // Run again with no tap: never a vendor's page. Stopped quietly, for the person's own tap.
+        if (noPageFor == grant.id) {
+          noPageFor = null
+          return Connected.Stopped
+        }
         val back = vendorPageOpen { vendorSignIn.signIn(url) }
         val signedIn = PlanqueClient.signedIn(back)
         if (signedIn == null || signedIn.grant != grant.id || signedIn.tenant != tenant) {
@@ -7323,6 +7349,16 @@ class AppModel(
   /** How the approval waiting on a vendor's page now starts again, for [reopenSignIn]; none once it ended. */
   @Volatile private var signInRestart: (() -> Unit)? = null
 
+  /**
+   * The grant an approval run again with no tap is for ([reopenSignIn] with `auto`): its connect opens no vendor's page. If planque
+   * answers it with one after all (the sign-in it held lapsed), the approval stops quietly, the card left to approve again with a
+   * tap. Used once, and cleared when that approval ends.
+   */
+  @Volatile private var noPageFor: String? = null
+
+  /** Bars [grantId]'s next connect from opening a vendor's page, as an approval run again with no tap does. */
+  internal fun barPageFor(grantId: String) { noPageFor = grantId }
+
   private suspend fun <T> restartable(again: () -> Unit, run: suspend () -> T): T {
     signInRestart = again
     try {
@@ -7339,13 +7375,15 @@ class AppModel(
    * signed in with its confirm code (the signed-in path, no page), and any other with a fresh link. Where no approval can run
    * again, the same page opens, as before.
    */
-  fun reopenSignIn() {
-    val again = signInRestart ?: return vendorSignIn.reopen()
+  fun reopenSignIn(auto: Boolean = false, grant: String? = null) {
+    // Run with no tap (the list's watch): only an approval run again, which planque answers with its confirm code, never a page.
+    val again = signInRestart ?: return if (auto) Unit else vendorSignIn.reopen()
     signInRestart = null
     scope.launch {
       vendorSignIn.replace()
       // Once the approval that waited has stopped: only one runs at a time.
       withTimeoutOrNull(REPLACE_WAIT_MS) { _state.first { it.connecting == null } } ?: return@launch
+      if (auto && grant != null) barPageFor(grant)
       again()
     }
   }
@@ -8145,10 +8183,24 @@ class AppModel(
   }
 
   /**
+   * Each taken card's content as it was taken, by its ref: a card Coach sends again under the same id with other content is open
+   * again ([readThread]). Not in [AppState], since nothing draws it; an entry goes once its card is no longer taken.
+   */
+  private val takenAs = java.util.concurrent.ConcurrentHashMap<String, SetupComponent>()
+
+  /** Remembers the card [key] names as it is now, as it's taken; and forgets the cards that are no longer taken. */
+  private fun took(key: String) {
+    val s = _state.value
+    (s.coachComponents + s.tafCards.values.flatten()).firstOrNull { it.ref == key }?.let { takenAs[key] = it.component }
+    takenAs.keys.retainAll(s.cardsTaken + key)
+  }
+
+  /**
    * Coach heard the card's answer from tafs cloud: the card shows it's answered until the thread's words for it come, and
    * the run that paused on it is followed to its end, which reads the thread again.
    */
   private suspend fun coachAnswered(cloudId: String, key: String, session: String?, run: String?) {
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
     session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (COACH_CHAT to clock()), chatEnded = it.chatEnded - COACH_CHAT) }
@@ -8755,6 +8807,7 @@ class AppModel(
       if (kiff.window != null) closeWindow()
       val info = cloud.startDrive(session, task, c.id, tenant) { built -> signer.signApproval(bot.tafs.app.drive.DriveWords.approval(task)) { built() } }
       if (generation != accountGeneration) return
+      took(key)
       _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
       drive.begin(info)
     } catch (e: CancellationException) {
@@ -8852,6 +8905,7 @@ class AppModel(
     if (generation != accountGeneration) return false
     // Taken: the card shows it's answered at once, until the thread's words for it come. In Coach's chat it takes the pin, since its
     // answer starts Coach's next answer.
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key, coachAnsweredCard = if (coach) key else it.coachAnsweredCard) }
     if (coach) answered.session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     // Coach or the taf is at work again: it reads as thinking until its run is followed, and the run's end reads the thread again.
@@ -10607,7 +10661,7 @@ class AppModel(
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
         // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
         val covered = cases?.map { it.id }?.toSet() ?: emptySet()
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, phoneConnect = read.phoneConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -10674,6 +10728,79 @@ class AppModel(
       return false
     } catch (e: Exception) {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(sendError = ErrorWords.of(e)) }
+      return false
+    } finally {
+      kiff.setupSigner = null
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
+  }
+
+  /**
+   * Gives the one step a taf's proposed phone line still needs (`phone_connect`, docs/doors.md, "A line proposed, signed and
+   * claimed"), as tafs cloud reads it from KIFF each time. The step is read again first: one that changed since it was drawn is
+   * drawn again and nothing is signed or sent. Then:
+   * - **notice:** the person confirmed the callers' notice: `POST …/phone/notice`;
+   * - **connect:** the account's two phone relay tools, held to the step's line first (PhoneConnectCheck,
+   *   vectors/phone-connect.json), then signed to KIFF's gateway;
+   * - **card:** the taf's phone Card, held to the line the same way and only as KIFF words it, then submitted behind its own
+   *   fingerprint;
+   * - **claim:** `POST …/phone/claim`, which starts the taf's claim. KIFF holds the line's month and asks the person for the
+   *   claim itself in Needs you, as every call of that Card: the app draws no hold of its own.
+   * Anything looser than the line is refused with nothing signed. The doors are read again after, which draws the next step.
+   */
+  suspend fun givePhoneStep(tafId: String): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
+    val tenant = kiffTenant ?: return false
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    val shown = doorsOf(tafId).phoneConnect ?: return false
+    updateDoors(tafId) { it.copy(busy = true, phoneError = null) }
+    try {
+      val read = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = read.doors, phoneConnect = read.phoneConnect) }
+      val step = read.phoneConnect ?: return true
+      if (step != shown) {
+        updateDoors(tafId) { it.copy(phoneError = VersionWords.OUT_OF_DATE_CARD) }
+        return false
+      }
+      val line = step.checked
+      val ok = when {
+        !step.notice.isNullOrBlank() || step.claim -> true
+        step.connect != null -> bot.tafs.app.kiff.PhoneConnectCheck.connectOk(step.connect.body, cloud.baseUrl)
+        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.PhoneConnectCheck.cardOk(step.card.body, cloudId, tafId, line)
+        else -> false
+      }
+      if (!ok) {
+        updateDoors(tafId) { it.copy(phoneError = CoachWords.ASK_NOT_THIS_CARDS) }
+        return false
+      }
+      when {
+        !step.notice.isNullOrBlank() -> cloud.phoneNotice(cloudId)
+        step.claim -> cloud.phoneClaim(cloudId)
+        else -> {
+          val signer = signer
+          kiff.tenant = tenant
+          kiff.setupSigner = { signer.signConfirmed(it) }
+          step.connect?.let { kiff.connectBatch(it.body) }
+          step.card?.let {
+            approvalReason = step.words.title
+            kiff.submitDraft(it.body)
+          }
+        }
+      }
+      if (generation != accountGeneration) return false
+      val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = after.doors, phoneConnect = after.phoneConnect) }
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { w -> updateDoors(tafId) { it.copy(phoneError = w) } }
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(phoneError = ErrorWords.of(e)) }
       return false
     } finally {
       kiff.setupSigner = null
@@ -10748,6 +10875,28 @@ class AppModel(
     val body = bot.tafs.app.kiff.doorAnswersBody(replies, provenSenders)
     val signature = if (bot.tafs.app.kiff.doorAnswersWidens(replies, provenSenders)) signDoor(tafId, "PATCH", path, body, reason) ?: return else null
     doorWork(tafId) { cloud.setDoorAnswers(path, body, signature) }
+  }
+
+  /**
+   * A phone door's own greeting (docs/doors.md): what every caller hears first, so setting it is signed over the exact request
+   * behind its own fingerprint, in [reason]'s words (tafs cloud's); a closed prompt sends nothing. tafs cloud answers with the
+   * door as it now is, or refuses in its words, and the greeting shown stays as it was.
+   */
+  suspend fun setDoorGreeting(tafId: String, door: Door, opening: String, language: String, reason: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "phone") return
+    val path = cloud.doorPath(cloudId, door.id)
+    val body = bot.tafs.app.kiff.doorGreetingBody(opening.trim(), language)
+    val signature = signDoor(tafId, "PATCH", path, body, reason) ?: return
+    doorWork(tafId) { cloud.setDoorGreeting(path, body, signature) }
+  }
+
+  /** Clearing it: the line's own greeting again, a tap, never signed. */
+  suspend fun clearDoorGreeting(tafId: String, door: Door) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "phone") return
+    val path = cloud.doorPath(cloudId, door.id)
+    doorWork(tafId) { cloud.setDoorGreeting(path, bot.tafs.app.kiff.GREETING_CLEAR_BODY, null) }
   }
 
   // MARK: A door "From another application" (`api`, docs/doors.md): New key, Revoke, open again and Remove, each signed
@@ -12198,6 +12347,11 @@ class AppModel(
     }
     if (generation != accountGeneration) return false
     _state.update { it.copy(halts = it.halts + (tafId.orEmpty() to halt)) }
+    // Resuming the whole account: a taf read as halted while the account was is read again from tafs cloud, so it isn't
+    // still drawn halted after a resume every service took (the Play review account, 16 Dec).
+    if (tafId == null) {
+      _state.value.halts.filter { (id, h) -> id.isNotEmpty() && !h.running }.keys.forEach { refreshHalt(it) }
+    }
     refresh()
     return true
   }

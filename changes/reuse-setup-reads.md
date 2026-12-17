@@ -1,0 +1,1 @@
+- **Coach:** reusing a sign-in the owner already made, Coach asks for the reads it makes while setting up with the reuse, so Setup can read the app before the rules instead of asking the owner for names. See [docs/coach.md](docs/coach.md).

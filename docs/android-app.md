@@ -771,6 +771,9 @@ Home's row for halting every taf shows with tafs to halt, or whenever the accoun
 holds, the row offers **Resume** behind the fingerprint, the halt row's own resume, in place of a
 Retry that can't work. A resume that didn't go says why under it. Resumed, Retry is back
 (`AppState.unsentWaitsOnHalt`).
+**Resume all reads each halted taf again** (`resumeHalt(null)`): once KIFF and tafs cloud have both taken the
+account's resume, every taf still drawn as not running is read again from tafs cloud (`refreshHalt`), so a taf halted only
+because the account was isn't still drawn halted after a resume every service took.
 
 **Run now that finds nothing new is no failure** (`runNowQuiet`): a taf that checks first answers
 `session: null` with `outcome: "quiet"` and tafs cloud's `words`, shown as they are under Run now until
@@ -1112,7 +1115,9 @@ The items are kept in their own flow, not `AppState`, and cleared when the sessi
 **Its row's line** is tafs cloud's: the next run as `next_run_words` ("Next run Mon 08:00", with its day when it isn't
 today; the app's own format only where an older tafs cloud sends none, and after a pause or resume until Home is read
 again), and, when its work's summary has `attention` (a failed check, an unhealthy taf, a run stopped at a cap or failed),
-that summary's `line` in place of "Working" (`KiffMapping.taf`). The same words are its next run in Setup's schedule and
+that summary's `line` in place of "Working" (`KiffMapping.taf`). A taf that's on (`state` `working`) is drawn as Working only
+while its work's `status` is `working`, a run open; on with none open, its face is idle and its line is the work's `line` as
+served ("Next run Thu 19:00"), or the app's own Ready where none is served. A tafs cloud that sends no work is read as before. The same words are its next run in Setup's schedule and
 in Activity's runs panel (`RunsPanel`). Its Cards keep tafs cloud's order, which puts first the
 one that has used the most of its limit; the app sorts none (`Taf.shownCards`). **Its runs** show the first page's
 `skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there. While its
@@ -1124,9 +1129,12 @@ The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the s
 happened, with no buttons. For whoever manages it, it's drawn to take tafs cloud's sections (`RecordSections`): its cases,
 then senders its door doesn't know, each under tafs cloud's title and grouped by the served day, 20 rows a page, the next
 read as a section's end comes into view under one quiet "Loading…" row (one read at a time; each row once, as its newest
-read has it, `ActivitySection.join`; a failed read says why with Try again). **Not read yet:** tafs cloud doesn't serve
-`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, so the app doesn't ask, and the case list below is the record until
-it does (`MainActivity` wires `loadSection` then). A row is
+read has it, `ActivitySection.join`; a failed read says why with Try again). A section stops paging, with no loader,
+when its next cursor is one it has already read a page for (sent back as given, or come round again), so it never shows
+Loading forever or reads without end; a page with no rows draws nothing, its loader included (`RecordPagingTest`). The app reads
+`GET /v1/tafs/{id}/activity/sections/{cases | unknown}` by the taf's tafs cloud id, with each section's own cursor
+(`AppModel.loadActivitySection`, `ActivitySectionReadTest`); a 404 is no section, so the case list below stays the record
+until tafs cloud serves them. A row is
 its title (a case's handle, else its subject), the subject beside a handle, its state as a chip (`line`), where it came
 from (`source_line`) and its time; a tap opens its case or its door (`ActivityRecordScreenshot` draws it in English and
 Arabic). A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's
@@ -1552,6 +1560,28 @@ account's halt only.
 - Beside Halt all's **Resume**, the account's `held_line` says what runs first once it's resumed ("2 messages that came
   in run first, oldest first"), only when tafs cloud sends one. Halt all's words are kept apart from AppState, at its
   size limit (`AppModel.haltWords`, read with the account's halt in `refreshHalt`), and cleared with the account.
+
+## A phone door's greeting
+
+A phone door's own greeting, what every caller hears first (docs/doors.md), is a panel under the door's settings
+(`DoorGreetingPanel`), drawn only on a phone door and only with tafs cloud's whole words for it (`words.greeting`:
+`title`, `line`, `hint`, `fixed_line`, `on_prompt` and the `languages` a greeting can be set in today, each with its
+`name` and its own `fixed_line`; `GreetingText.read`). A language tafs cloud has no sheet words for gets no panel, never
+English in its place, and the app adds no words of its own but **Save**.
+
+- The field takes the opening, one line of at most 300 characters; the languages are tafs cloud's, the one set (or the
+  first) picked. Under them, tafs cloud's own line for the language picked, drawn as it is: callers hear it after the
+  opening, and nobody edits it here.
+- **Save** shows once the opening or its language changed. It signs `PATCH /v1/tafs/{id}/doors/{door}` with
+  `{"greeting": {"opening", "language"}}`, those exact bytes, behind the fingerprint in tafs cloud's `on_prompt` words
+  (`AppModel.setDoorGreeting`); a closed prompt sends nothing. The door tafs cloud answers replaces the one shown; a
+  refusal (no brand name, a language not offered yet) is shown in tafs cloud's words, and the greeting stays as it was.
+- An opening with `<`, `>`, `&`, `{` or `}` (which tafs cloud refuses) is never sent: Save stays off
+  (`greetingHasMarkup`), with tafs cloud's `markup` words under the field when it serves them, and nothing of the app's own
+  when it doesn't.
+- While a greeting is set, tafs cloud's `clear` words go back to the line's own greeting with `{"greeting": null}`, a tap,
+  never signed (`clearDoorGreeting`). Without those words there's no such button. `DoorGreetingTest` and
+  `DoorGreetingPanelTest` cover both.
 
 ## Allow this from now on
 
@@ -3384,6 +3414,14 @@ The API contracts and recent-run history bound are in [api.md](api.md).
 The vendor's sign-in opens in a Custom Tab, from tafs's own screen and in tafs's task (`BrowserVendorSignIn.attach`), and the app waits for planque to send the owner back (`tafs://planque/signed-in`), which also closes the tab. An owner who leaves for another app mid-way (an authenticator, for a code) and comes back to tafs from Recents comes back to the vendor's page. Coming back from the launcher's icon, or after closing the tab, the app is in front with no link: Android closes a tab above tafs's screen there, since that screen is `singleTask`. After a short grace (`VendorWait.RETURN_GRACE_MS`, for a link that arrives just after the resume), the sign-in is marked left (`VendorSignIn.left`, `AppState.vendorPageLeft`), never dropped: the card offers **Open Gmail's sign-in again** and **Cancel**. Open again never opens the same link: a vendor's link is single-use once its sign-in reached planque, so the page would only say it was used. It ends the wait on that page quietly, with nothing answered to Coach or reported to tafs cloud (`VendorSignInReplaced`, `Came.Replaced`), and runs the card's approval again, one fingerprint (`AppModel.reopenSignIn`). Planque decides from there: a grant it holds signed in answers `signed_in` with its confirm code, and the phone confirms it with no page, as any held sign-in; any other gets a fresh link, opened as the first was (Android 1.29.4). Only with no approval to run again does it open the same page. **Cancel while the vendor's page is open ends the sign-in at planque too** (`POST …/grants/{id}/sign-in/cancel`, `PlanqueClient.cancelSignIn`, signed by the device key alone with no prompt, as a disconnect is): every link planque issued before it connects nothing, and a sign-in that came back and nobody confirmed is revoked. Before it, Cancel ended only the phone's wait, so the page's link stayed good for its 60 minutes. A timeout or Open again sends nothing, and a Cancel planque didn't hear leaves its confirm window as the backstop (`ConnectAgainTest`). While it's left, other approvals wait behind it, as they do while any sign-in is open, until the owner reopens the page, taps Cancel, or 60 minutes end the wait as a closed sign-in (`SIGN_IN_WINDOW_MS`, as long as planque's sign-in link works); the card then offers the sign-in again. Only a resume after the tab took the screen counts: the fingerprint dialog before the tab opens doesn't (Android 1.27.10; before it, a resume with no link closed the sign-in, with Google's page still waiting). **The tab gone** (closed with back or its ✕, or closed above tafs's screen by the launcher) marks the sign-in left even when no resume was seen: the tab opens for a result (`MainActivity.vendorTab`), which comes back once the tab is gone, never while it's still there behind another app, and with no link within the grace the card or Connect apps' sheet offers Open again and Cancel (`VendorWait.closed`). It's never left on "Approving…" with no way back (Android 1.30.1; before, a closed tab could leave it there). **A sign-in that starts with tafs off the screen** counts as left too: the owner pressed Home after the fingerprint, while the approval was still on its way, so the tab opened with tafs in the background (or Android blocked it) and no pause of tafs's own followed. Back in tafs, after the same grace, the card offers Open again and Cancel (`VendorWait.start`, which reads whether tafs is paused), never "Opening the sign-in…" with Cancel alone.
 **Cancel ends the sign-in wherever it is** (`AppModel.cancelConnecting`). While the vendor's page waits, its wait ends as a closed sign-in, as before. Before that (the approval still on its way, the fingerprint asked, or a request that never came back), the attempt itself ends: the card goes back to its sign-in, nothing is answered to Coach, and it can be started again. Before, Cancel there did nothing, and the card stayed on "Opening the sign-in…".
 Coming back to tafs before finishing also ends that sign-in, and a link the tab sends later is dropped, with nothing connected: start it again from the card. With tafs and the tab side by side, tafs may never pause, and the wait keeps its 15 minutes.
+
+**Nothing opens a vendor's page without a tap.** While Connect apps' approval waits on the vendor's page, planque is read again,
+and a sign-in finished with no link back runs the approval again by itself (`AppModel.watchListSignIn`). It does so only for a grant planque holds
+signed in or connected (`listSignInHeld`), whose answer is a confirm code and no page, and only once it came to hold it after the
+approval started (`listWatchReruns`): Sign in again on a connection already held would otherwise open a new page at once. A grant only listed may hold no sign-in,
+and its approval would open a page. With no approval to run again, that rerun opens nothing (`reopenSignIn(auto = true)`); Open
+again, a tap, still opens the same page. And that rerun's own approval never opens one either: if planque answers it with a
+page after all (the sign-in it held lapsed), it stops quietly and the card waits for the person's tap (`noPageFor`, used once).
 
 ## Account › Sign-in: the email-code setting
 

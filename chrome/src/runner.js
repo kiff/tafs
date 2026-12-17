@@ -329,6 +329,12 @@ export function siteRefusedWhy(error) {
  * true when [reply] comes later, as Chrome's onMessage wants.
  */
 export function ownerInputMessage(runner, m, sender, reply) {
+  // The person's pointer moving during an aim (page.js, `move`): it pauses the run and nothing else. Never a held submit, and
+  // never anything about a field or a time.
+  if (m.move === true) {
+    if (sender.tab) runner.ownerInput(sender.tab.id, { move: true });
+    return undefined;
+  }
   const at = typeof m.at === "number" && Number.isFinite(m.at) ? m.at : null;
   if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null, at });
   if (m.held === true && sender.tab) {
@@ -954,8 +960,9 @@ export class Runner {
     const run = this.runOfTab(tabId);
     if (!run || run.stopped) return;
     // The tab is the person's once they touch it: what they send is theirs, never the run's held fence's to stop. A send it
-    // stopped from the moment of their touch (`at`, page.js) is theirs too, never counted as the act's.
-    if (run.held) this.dropHeld(run, true, typeof info.at === "number" ? info.at : null);
+    // stopped from the moment of their touch (`at`, page.js) is theirs too, never counted as the act's. Their pointer moving
+    // during an aim (`move`) only pauses: the fence stays held, so the send the taf's own act makes is still stopped.
+    if (run.held && info.move !== true) this.dropHeld(run, true, typeof info.at === "number" ? info.at : null);
     // While a step is handed to the person, their typing in the page is what was asked: it pauses nothing, and a touch after
     // Done or Not now pauses as before.
     if (this.handOpen(run)) return;

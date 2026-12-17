@@ -68,6 +68,10 @@ export interface PhoneMCPConfig {
   tafOf: (tenant: string, agent: string) => Promise<string | undefined>;
   now: () => Date;
   log?: (msg: string, err?: unknown) => void;
+  /** Whether phone lines are offered to the permit's account (TAFS_PHONE_TENANTS); absent, every account the settings serve. */
+  tenantOn?: (tenant: string) => boolean;
+  /** Clears a number's own greeting in the provider (doors/greeting.ts), so a released number never says this business's. */
+  unGreet?: (number: string) => Promise<void>;
 }
 
 const offerKey = (tenant: string, number: string) => `${tenant}#phone-offer#${number}`;
@@ -192,6 +196,7 @@ async function callOnce(name: unknown, rawArgs: unknown, token: string | undefin
   if (!p.approval) return refused("a phone line is claimed or released only once its owner approved it, and this call wasn't held for them");
   // KIFF holds the month before it mints a claim's permit: a permit naming no hold claims nothing.
   if (tool.name === "phone_number_claim" && !p.hold) return refused("KIFF held no credits for this line's month");
+  if (cfg.tenantOn && !cfg.tenantOn(p.tenant)) return refused("phone lines aren't offered for this account");
   const taf = await cfg.tafOf(p.tenant, p.subject);
   if (!taf) return refused("only a taf of this account has a phone door");
   const opKey = `${p.tenant}#phone#op#${p.op}`;
@@ -251,6 +256,9 @@ async function claimOnce(cfg: PhoneMCPConfig, p: Permit, taf: string, number: st
   }
   let routed = false;
   try {
+    // A number given back can come back to anyone with another business's greeting still on it (a release finished by
+    // hand, or a clear that failed): cleared first, and a claim whose clear fails doesn't stand, so it's given back below.
+    if (cfg.unGreet) await cfg.unGreet(number);
     await cfg.lines.attach(lineID);
     // A route written only where none is: two claims of one number never both file it.
     if (!(await cfg.doors.create(doorKeys.route(route), { tenant: p.tenant, taf, door: "phone" }))) throw new Error("route taken");
@@ -298,5 +306,8 @@ async function release(cfg: PhoneMCPConfig, p: Permit, taf: string, number: stri
   }
   await changeDoors(cfg.doors, p.tenant, taf, (doors) => doors.filter((d) => d !== undefined && !(d.kind === "phone" && d.address === number)));
   await cfg.doors.remove(doorKeys.route(route));
+  // Its greeting names this business: cleared, so the number says the line's own if Connect gives it to someone else.
+  // Every release clears it, whether the door's record has one or not: one set by hand, or a clear that failed, isn't there.
+  if (cfg.unGreet) await cfg.unGreet(number).catch((err) => cfg.log?.("phone greeting not cleared", err));
   return text(`Released ${number}: it's no longer this taf's door.`);
 }

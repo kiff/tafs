@@ -1,0 +1,1 @@
+- Android 198 (1.98.0): a taf's Activity in sections, a card Coach sends again, and resumed tafs no longer shown halted, in the store notes.

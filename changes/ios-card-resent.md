@@ -1,0 +1,1 @@
+- iPhone and iPad: a card Coach sends again with new words, such as updated rules to agree to, can be answered at once, without reopening the chat.

@@ -172,6 +172,8 @@ export interface Mandate {
   environment?: string | null;
   /** Its title for people, when KIFF has one for it. */
   title?: string | null;
+  /** What KIFF may add to it with no new signature ("coach_listed"), when it was signed with that. */
+  ceiling?: string | null;
   grants?: { action: string; title?: string | null; per_action_max?: { quantity: string; max: number; unit?: string | null; scale?: number | null }[] | null }[] | null;
   /** per: a total for each value of that argument apart ("for each invoice id"), never the Card's single total. */
   aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null; origin?: string | null }[] | null;
@@ -207,6 +209,8 @@ export interface Held {
   id?: string; kind?: string; action?: string; title?: string; status?: string; count?: number; proposal_id?: string;
   created_at?: string; last_at?: string; accounting_version?: number;
   breaches?: Array<{ outcome?: string; unit?: string; card_unit?: string }>;
+  /** For a held money call, what it moves, as KIFF read it (brief.ts heldMoves reads it). */
+  moves?: unknown;
 }
 
 /** The colours the app has for tafs (`Theme.tafColors`). */

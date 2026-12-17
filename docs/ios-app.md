@@ -109,6 +109,15 @@ message, kept from its knock, reads "Paired · Do it or Ignore this message", ca
 apart from strangers' knocks on the door's own screen. A door shows tafs cloud's words for itself
 (`words`: `state`, `tap`, `settings`); the app's own lines stand in only where it sends none.
 
+**An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
+email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
+replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
+switch, drawn only with its title, line and `on_prompt`. Turning either on is signed over the exact
+`PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
+Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
+tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
+it, with tafs cloud's words.
+
 **A connection its vendor signed out** (`needs_reconnect`): its taf waits on the owner at the
 top of the home list, its row reading planque's `status_words` ("Signed out by Stripe · sign in
 again"; `AppModel.signedOut`, `waitingOnOwner`). A taf newly waiting goes to the top at once;
@@ -2073,6 +2082,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   The open submission's items are read with `include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion`, since App
   Store Connect sends an item's target only when it's named there. An item whose target doesn't come back counts as another
   item and stops the run.
+- **`withdraw` puts a newer build in place of a version waiting for review,** as Remove from Review and a rename do in the
+  console, with no web sign-in. App Store Connect keeps one open version per platform. It takes `version` (the one in review)
+  and `rename_to` (the one it becomes, later than it, not yet made), and writes nothing unless the version is
+  `WAITING_FOR_REVIEW` and the one submission waiting for review holds it alone. It then cancels that submission, reads the
+  version back until it's `DEVELOPER_REJECTED` (12 reads at most), renames it and reads the name back. `prepare` and
+  `submit` take a `DEVELOPER_REJECTED` version as they take a new one, so `prepare` with the new build and `submit` follow.
+  The cancel can't be undone: the version waits at the back of App Review's queue once it's submitted again.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
