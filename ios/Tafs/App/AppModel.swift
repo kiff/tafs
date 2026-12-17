@@ -8738,17 +8738,6 @@ final class AppModel: ObservableObject {
             planqueSetUp(for: tenant)
             return true
         } catch PlanqueClient.PlanqueError.needsKey {
-        } catch PlanqueClient.PlanqueError.server(403, _, _) where planque.lastRefusalCode == KIFFClient.windowRequired && !sessionHasApprovalKey && !retried {
-            // planque takes an enrolment only in a window now, and only the approval key opens one. It's registered once
-            // more and the enrolment asked once more with it; still none, the phone says what's missing and asks nothing again.
-            await registerApprovalKey()
-            guard gen == accountGeneration else { return false }
-            guard sessionHasApprovalKey else {
-                lastError = approvalViewOnly ? approvalKeyLostWords
-                    : noApprovalKeyHere ? Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)") : approvalKeyRefused()
-                return false
-            }
-            return await enrolPlanque(tenant: tenant, gen: gen, retried: true)
         } catch PlanqueClient.PlanqueError.server(409, _, _) where planque.lastRefusalCode == nil {
             // A code-less 409 is an older planque's other device; a coded one (a replayed signature, a changed
             // enrolment) says why below, never "another device".
