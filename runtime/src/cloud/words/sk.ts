@@ -20,10 +20,6 @@ export const sk: Words = {
   hold_run_ended: "Ten beh už skončil, takže sa nič nevykonalo.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Inštalácia tejto verzie zastavila to, čo čakalo na vašu odpoveď: zadržané volanie bolo stiahnuté a správa sa nevykonala. Môžete ju poslať znova.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} je teraz vo verzii ${n}`,
-  push_installed_unattended_body: "Nainštaloval ju Coach: zmenili sa len pokyny, Card zostávajú rovnaké. Do 24 hodín sa môžete vrátiť, ak sa medzitým nezmení ona alebo jej Card.",
-  go_back_label: "Vrátiť späť",
-  go_back_refused: (n: number) => `Nič sa nevrátilo. Namiesto toho nainštalujte verziu ${n} v časti Verzie.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Z verzie ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `Z verzie ${n}: ${missing.length === 1 ? `bez zmeny z verzie ${missing[0]}` : `bez zmien z verzií ${new Intl.ListFormat("sk", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

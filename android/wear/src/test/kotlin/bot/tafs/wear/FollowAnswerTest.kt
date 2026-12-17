@@ -37,7 +37,6 @@ class FollowAnswerTest {
 
   private suspend fun sent(phone: Phone): WatchModel =
     WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true).also {
-      it.tafChatOn = true
       it.refresh()
       it.openTaf("taf_1")
       it.review("Rambouillet", tafId = "taf_1")

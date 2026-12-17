@@ -45,8 +45,6 @@ sealed interface AskAct {
   /** Switching a taf to one of its versions (`POST /v1/tafs/{taf}/versions/{n}/switch`, tafs cloud). */
   data class Switch(val taf: String, val version: Int) : AskAct
 
-  /** Going back from a version (`POST /v1/tafs/{taf}/versions/{n}/go-back`, tafs cloud). */
-  data class GoBack(val taf: String, val version: Int) : AskAct
 
   /** Making a version live (`POST /v1/tafs/{taf}/versions/{n}/live`, tafs cloud). */
   data class Live(val taf: String, val version: Int) : AskAct
@@ -134,7 +132,6 @@ object Asks {
         val n = seg[3].toIntOrNull()?.takeIf { it > 0 && seg[3] == it.toString() } ?: return null
         when (seg[4]) {
           "switch" -> AskAct.Switch(seg[1], n)
-          "go-back" -> AskAct.GoBack(seg[1], n)
           "live" -> AskAct.Live(seg[1], n)
           else -> null
         }

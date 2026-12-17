@@ -284,8 +284,9 @@ class ToolKindsTest {
   @Test fun coachsApprovalDrawsItUnderTheDraftedCard() {
     val coach = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
     assertTrue(coach.contains("val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))
-    // The change sheet only while its switch is on and the draft isn't confirmed; the picks come from the model.
-    assertTrue(coach.contains("onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true)"))
+    // The change sheet only while the draft isn't confirmed, with no switch beside it; the picks come from the model.
+    assertTrue(coach.contains("onPick = if (draft.confirmed != true)"))
+    assertFalse(coach.contains("KindPicking.ON"))
     assertTrue(coach.contains("picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty()"))
   }
 
@@ -420,11 +421,5 @@ class ToolKindsTest {
     val v1 = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "3")
     assertEquals("d1@3", ToolKinds.pickKey(v1))
     assertTrue(ToolKinds.pickKey(v1) != ToolKinds.pickKey(v1.copy(version = "4")))
-  }
-
-  @Test fun theSheetIsOnNowThatTheConfirmSignsThePicks() {
-    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks, which KIFF takes since its
-    // confirm route holds them to the floor, the words and the lines read; the confirm still refuses a pick with no preview read.
-    assertTrue(bot.tafs.app.model.KindPicking.ON)
   }
 }

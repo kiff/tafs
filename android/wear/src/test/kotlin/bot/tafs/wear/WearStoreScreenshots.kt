@@ -121,7 +121,7 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
 
   @androidx.compose.runtime.Composable
   private fun coach(voice: WatchModel.Voice) {
-    val pages = pages(false)
+    val pages = pages()
     WatchPages(read(), null, false, voice = voice, result = null, working = emptyList(), ready = emptyList(), act = actions,
       pages = pages, pager = androidx.wear.compose.foundation.pager.rememberPagerState(initialPage = pages.indexOf(Page.Coach)) { pages.size })
   }
