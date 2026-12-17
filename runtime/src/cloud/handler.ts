@@ -79,6 +79,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
+import { CARD_LINES_LINE, cardLinesOn } from "./card-lines.js";
 import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
 import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
@@ -4396,7 +4397,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }));
   for (const r of read) {
     if (!r) continue;
-    agreements.set(r.session.id, rulesAgreement(r.events));
+    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID) }));
     const carried = continued.get(r.session.id);
     if (carried) {
       messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
@@ -6656,7 +6657,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
-    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event),
+    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
     // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
     keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
@@ -6667,6 +6668,12 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
+    // The Card's lines name each door that replies (card-lines.ts): the doors of the taf the draft's agent is.
+    doorsOf: async (agent) => {
+      const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
+      if (!taf || !deps.doors) return [];
+      return (await doorsOf(deps.doors.store, me.tenantID, taf.id)).filter((d) => d.open && ["email", "whatsapp", "slack", "telegram"].includes(d.kind)).map((d) => ({ id: d.id, replies: d.replies ?? "ask" }));
+    },
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
@@ -6827,7 +6834,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
-    rulesAgreement: async () => rulesAgreement((await conversation()).events),
+    rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
     addedHere: async (grant) => toolsAddedInSession((await conversation()).events, grant),
@@ -6847,7 +6854,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
-    rulesAgreement: async () => rulesAgreement(events),
+    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
   };
 }
 
@@ -7443,7 +7450,8 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
   const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
-  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, itemsReady ? [ITEM_TOOLS_LINE] : []);
+  // Where the Card's lines are on, Coach drafts them and the approval is the agreement (CARD_LINES_LINE).
+  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]);
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */

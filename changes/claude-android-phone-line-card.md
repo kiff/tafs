@@ -1,0 +1,1 @@
+- Android: a phone line Coach proposes comes as a card in Coach's chat and a line in Needs you, in tafs cloud's words, and its button opens the taf's phone step.

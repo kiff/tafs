@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">এর Card সেই জায়গা পেয়েছে যা এই কলের দরকার ছিল, এই মোট রিসেট না হওয়া পর্যন্ত</string>
     <string name="card_card_not_issued">"Card দেওয়া হয়নি। "</string>
     <string name="card_card_revoked">Card প্রত্যাহার করা হয়েছে</string>
+    <string name="card_category_change">কিছু পরিবর্তন করা</string>
+    <string name="card_category_closed">পরিবর্তন, পাঠানো বা ডেটা বাইরে যাওয়া</string>
+    <string name="card_category_data_out">ডেটা বাইরে যাওয়া</string>
+    <string name="card_category_identity">সাইন ইন বা পরিচয়</string>
+    <string name="card_category_money">টাকা</string>
+    <string name="card_category_read">পড়া বা নেভিগেট করা, ফলাফলের পাতাসহ</string>
+    <string name="card_category_search">সাইটের বক্সে খোঁজা, বা ফিল্টার করা</string>
+    <string name="card_category_send">পাঠানো বা প্রকাশ করা</string>
+    <string name="card_category_unclear">অস্পষ্ট</string>
     <string name="card_check_always_asks">%1$s: সবসময় আপনাকে জিজ্ঞেস করে</string>
     <string name="card_check_never_allowed">%1$s: কখনও অনুমোদিত নয়</string>
     <string name="card_check_not_on_card">এই taf-এর Card-এ নেই</string>

@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">El seu Card ha rebut el marge que necessitava aquesta crida, fins que aquest total es reiniciï</string>
     <string name="card_card_not_issued">"El Card no s\'ha emès. "</string>
     <string name="card_card_revoked">Card revocat</string>
+    <string name="card_category_change">Canviar alguna cosa</string>
+    <string name="card_category_closed">Canviar, enviar o dades que surten</string>
+    <string name="card_category_data_out">Dades que surten</string>
+    <string name="card_category_identity">Inici de sessió o identitat</string>
+    <string name="card_category_money">Diners</string>
+    <string name="card_category_read">Llegir o navegar, pàgines de resultats incloses</string>
+    <string name="card_category_search">Cercar al quadre del lloc, o filtrar</string>
+    <string name="card_category_send">Enviar o publicar</string>
+    <string name="card_category_unclear">Poc clar</string>
     <string name="card_check_always_asks">%1$s: sempre et pregunta</string>
     <string name="card_check_never_allowed">%1$s: mai permès</string>
     <string name="card_check_not_on_card">No és al Card d\'aquest taf</string>
