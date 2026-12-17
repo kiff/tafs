@@ -11958,6 +11958,17 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       expect((await start("key_rae", { text: "hi" }, depsOf(w))).status).toBe(404);
       expect((await start("key_rae", { text: " " })).status).toBe(400);
       expect((await call(w, "GET", "/v1/test/setup-start", { token: "key_rae", deps: test })).status).toBe(404);
+      // With the account's connections read (a browser one included), it keeps nothing a person's start keeps: no live sites.
+      const connections = [{ agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites: ["shop-a.example"] }];
+      let read = 0;
+      const withPlanque = { ...test, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+        if (url.endsWith("/connections")) { read++; return new Response(JSON.stringify({ connections }), { status: 200 }); }
+        if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+        return depsOf(w).fetch!(url, init);
+      }) as Deps["fetch"] } as Deps;
+      expect((await start("key_rae", { text: "Answer my supplier emails" }, withPlanque)).status).toBe(200);
+      expect(read).toBeGreaterThan(0);
+      expect(await withPlanque.coach!.get(liveSitesKey("t_acme"))).toBeUndefined();
     } finally {
       if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
     }

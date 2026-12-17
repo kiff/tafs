@@ -7533,7 +7533,7 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
   const [state, held, live, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
-    entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+    entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
     deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
@@ -7703,7 +7703,7 @@ async function liveChatOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<strin
  * may see as home lists them, read with their own session. Best effort: what can't be read is left out, and
  * Coach reads planque's grants itself.
  */
-async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise<{ lines: string[]; guides: AppGuide[] }> {
+async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, keep = true): Promise<{ lines: string[]; guides: AppGuide[] }> {
   if (!deps.planqueBase) return { lines: [], guides: [] };
   try {
     const token = bearer(event);
@@ -7712,8 +7712,8 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
       deps.tafs.list(me.tenantID), readAccess(token, deps.fetch, deps.kiffBase),
     ]);
     const tafs = new Map(records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent)).map((t) => [t.kiffAgent, t.name]));
-    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts).
-    await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
+    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts). A test start keeps nothing.
+    if (keep) await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
     // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one.
     const guides = await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => []);
     // The owner's own Chrome, only while planque offers a taf in one: Coach offers it only then. planque's hosted browser
