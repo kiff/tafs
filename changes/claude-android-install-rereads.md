@@ -1,0 +1,1 @@
+- Android: after a new version of a taf goes live, Home shows its next run and state at once, not after the app is reopened.

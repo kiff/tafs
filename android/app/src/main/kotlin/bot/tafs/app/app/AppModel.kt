@@ -10484,8 +10484,10 @@ class AppModel(
     _state.update { it.copy(movedChecks = it.movedChecks - tafId) }
     noteCheckNotMoved(tafId, version.n, live.notMoved)
     loadVersions(tafId)
-    // A version with a Card of its own issued it: the taf's page reads its Cards again, or it shows the old limits.
-    if (sw.draft != null && generation == accountGeneration) refresh()
+    // Every install changes what the taf is: a version with a Card of its own issued it (the taf's page reads its Cards again,
+    // or it shows the old limits), and any version can change when it runs. So the account is read again, and Home shows the
+    // new version's next run and state at once, never the old one until the app is reopened.
+    if (generation == accountGeneration) refresh()
     return generation == accountGeneration
   }
 

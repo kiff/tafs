@@ -1431,6 +1431,8 @@ tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
+**After any install, the account is read again** (`AppModel.install`, `refresh`), with a Card or without: a version can change
+when its taf runs, so Home shows the new version's next run and state at once, as iPhone and iPad do.
 **A version a plain tap installs** (the switch's `change`, docs/api.md): when tafs cloud's answer says `confirm: tap` for a
 `words` or `narrow` change, the app shows what it changes (`version.tap_words`, or `version.tap_narrow`) and the version's note,
 with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `VersionChange.installsOnTap`). Install sends
