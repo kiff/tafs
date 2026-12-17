@@ -506,6 +506,15 @@
     <string name="card_card_got_room_call_needed">Njegov Card je dobio prostor koji je ovaj poziv tražio, do ponovnog postavljanja tog ukupnog iznosa</string>
     <string name="card_card_not_issued">"Card nije izdat. "</string>
     <string name="card_card_revoked">Card opozvan</string>
+    <string name="card_category_change">Menjanje nečega</string>
+    <string name="card_category_closed">Menjanje, slanje ili podaci koji izlaze</string>
+    <string name="card_category_data_out">Podaci koji izlaze</string>
+    <string name="card_category_identity">Prijava ili identitet</string>
+    <string name="card_category_money">Novac</string>
+    <string name="card_category_read">Čitanje ili kretanje, uključujući stranice sa rezultatima</string>
+    <string name="card_category_search">Pretraga u polju sajta ili filtriranje</string>
+    <string name="card_category_send">Slanje ili objavljivanje</string>
+    <string name="card_category_unclear">Nejasno</string>
     <string name="card_check_always_asks">%1$s: uvek pita vas</string>
     <string name="card_check_never_allowed">%1$s: nikad dozvoljeno</string>
     <string name="card_check_not_on_card">Nije na Cardu ovog tafa</string>

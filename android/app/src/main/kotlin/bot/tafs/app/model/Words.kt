@@ -522,6 +522,17 @@ object Words {
     val cardGotRoomCallNeeded: String get() = Res.s(R.string.card_card_got_room_call_needed)
     val cardNotIssued: String get() = Res.s(R.string.card_card_not_issued)
     val cardRevoked: String get() = Res.s(R.string.card_card_revoked)
+    object Category {
+      val change: String get() = Res.s(R.string.card_category_change)
+      val closed: String get() = Res.s(R.string.card_category_closed)
+      val dataOut: String get() = Res.s(R.string.card_category_data_out)
+      val identity: String get() = Res.s(R.string.card_category_identity)
+      val money: String get() = Res.s(R.string.card_category_money)
+      val read: String get() = Res.s(R.string.card_category_read)
+      val search: String get() = Res.s(R.string.card_category_search)
+      val send: String get() = Res.s(R.string.card_category_send)
+      val unclear: String get() = Res.s(R.string.card_category_unclear)
+    }
     object Check {
       fun alwaysAsks(rule: String): String = Res.s(R.string.card_check_always_asks, rule)
       fun neverAllowed(rule: String): String = Res.s(R.string.card_check_never_allowed, rule)

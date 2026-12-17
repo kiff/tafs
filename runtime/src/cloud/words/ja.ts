@@ -181,6 +181,7 @@ export const ja: Words = {
   approval_rules_missing: (tool: string) => `あなたが合意したルールには、「${tool}」が上限を超えたときにどうするかが書かれていません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_unpinned: (tool: string) => `あなたが合意したルールには、接続が「${tool}」のルールを保持すると書かれていますが、実際には保持していません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_figures: (tool: string) => `このCardには、あなたが合意したルールとは異なる「${tool}」の上限があります。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_card_lines: "このCardの文言が、このCardで許可される内容と一致していませんでした。何も承認されていません。Coachが下書きを作り直します。",
   approval_rules_unsaid: "あなたが合意したルールには、このCardのすべての上限が書かれていませんでした。何も承認されていません。Coachが各上限を含めたルールをもう一度表示するので、先に合意してください。",
   approval_rules_unagreed: "Coachは、表示したルールにあなたが合意する前にこれを作成しました。何も承認されていません。先にルールに合意すると、Coachが下書きを作り直します。",
   approval_rules_required: "Coachは、合意するルールを表示せずにこれを作成しました。何も承認されていません。Coachが先にルールを表示します。",

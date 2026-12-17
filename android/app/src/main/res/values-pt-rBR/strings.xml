@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">O seu Card recebeu a margem de que esta chamada precisava, até esse total ser reposto</string>
     <string name="card_card_not_issued">"O Card não foi emitido. "</string>
     <string name="card_card_revoked">Card revogado</string>
+    <string name="card_category_change">Alterar algo</string>
+    <string name="card_category_closed">Alterar, enviar ou deixar sair dados</string>
+    <string name="card_category_data_out">Dados que saem</string>
+    <string name="card_category_identity">Início de sessão ou identidade</string>
+    <string name="card_category_money">Dinheiro</string>
+    <string name="card_category_read">Ler ou navegar, incluindo páginas de resultados</string>
+    <string name="card_category_search">Pesquisar na caixa do site, ou filtrar</string>
+    <string name="card_category_send">Enviar ou publicar</string>
+    <string name="card_category_unclear">Pouco claro</string>
     <string name="card_check_always_asks">%1$s: sempre pergunta a você</string>
     <string name="card_check_never_allowed">%1$s: nunca permitido</string>
     <string name="card_check_not_on_card">Não está no Card deste taf</string>
@@ -922,7 +931,7 @@
     <string name="coach_card_answer_not_sent">A sua resposta não foi enviada. %1$s</string>
     <string name="coach_card_draft_not_read">Não foi possível ler o rascunho do KIFF deste Card. %1$s</string>
     <string name="coach_card_of">Card de %1$s</string>
-    <string name="coach_card_other_device">Isto precisa de uma versão mais nova de tafs. Abra em outro dispositivo ou atualize o app.</string>
+    <string name="coach_card_other_device">Isso precisa de uma versão mais nova do tafs. Abra em outro dispositivo ou atualize o app.</string>
     <string name="coach_chats_archive">Arquivar</string>
     <string name="coach_chats_archive_body">Sai desta lista em todos os seus dispositivos. Você a encontra em Arquivadas, onde pode abri-la ou restaurá-la.</string>
     <string name="coach_chats_archive_title">Arquivar esta conversa?</string>

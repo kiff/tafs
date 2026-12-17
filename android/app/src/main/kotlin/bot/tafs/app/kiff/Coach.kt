@@ -156,6 +156,12 @@ data class SetupComponent(
    * reader's language, are drawn above the card's buttons. Read leniently: one of another shape is no mark, never a failed card.
    */
   @SerialName("wider") val widerRead: kotlinx.serialization.json.JsonElement? = null,
+  /** A `phone_line` card's last four digits, as tafs cloud serves them: never the number. */
+  val last4: String? = null,
+  /** Where a card opens, as tafs cloud names it (a route in app/routes.json): the app routes there and decides nothing. */
+  val route: String? = null,
+  /** A `phone_line` card's words, tafs cloud's (`title`, `line`, `open`): read apart ([phoneLine]), so words that aren't whole draw no card. */
+  @SerialName("words") val wordsRead: kotlinx.serialization.json.JsonElement? = null,
 ) {
   /** [widerRead]'s words, when tafs cloud sent some. */
   val wider: String?
@@ -169,6 +175,21 @@ data class SetupComponent(
   val taf: SetupTaf?
     get() = (tafValue as? kotlinx.serialization.json.JsonObject)?.let { runCatching { KiffClient.json.decodeFromJsonElement(SetupTaf.serializer(), it) }.getOrNull() }
 
+  /**
+   * A proposed phone line's card (`phone_line`): its title, line and the button's words, every one tafs cloud's and shown without
+   * direction characters, and the route it opens while it waits. Null when the type isn't one, or a word is missing: no card
+   * then, never one in the app's own words.
+   */
+  val phoneLine: PhoneLineCard?
+    get() {
+      if (type != "phone_line") return null
+      val w = wordsRead as? kotlinx.serialization.json.JsonObject ?: return null
+      fun word(k: String) = (w[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.let(KiffMapping::visible)?.trim()?.takeIf { it.isNotEmpty() }
+      val title = word("title") ?: return null
+      val line = word("line") ?: return null
+      return PhoneLineCard(title, line, open = word("open"), route = route?.trim()?.takeIf { it.isNotEmpty() })
+    }
+
   /** A `knob` card's taf id, under `taf_id` or `taf`. */
   val knobTaf: String? get() = tafId ?: (tafValue as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
 
@@ -179,7 +200,9 @@ data class SetupComponent(
     val KINDS = setOf("steps", "notice", "confirm", "questions", "approval", "sign_in", "result", "knob", "app_event", "drive", "door",
       // A taf's own cards in its chat: a setting it hands to Coach (kiff/tafs#476, gap 15), and its own question for the
       // person its run acts for (docs/chat.md "A taf's question"). A kind left out here never reaches the chat.
-      "ask_coach", "ask_owner")
+      "ask_coach", "ask_owner",
+      // A phone line Coach proposed: tafs cloud's own card, which opens the taf's doors step by its route.
+      "phone_line")
   }
 }
 
@@ -194,6 +217,9 @@ data class WireShown(
   /** The card's own key in the thread, unique in it, from tafs cloud. */
   val key: String? = null,
 )
+
+/** A proposed phone line, as its card draws it: [open] and [route] only while it waits; answered, its words alone. */
+data class PhoneLineCard(val title: String, val line: String, val open: String?, val route: String?)
 
 /**
  * A card's answer as kiff/agents recorded it. [by] is "tafs cloud" when tafs cloud answered a result itself, with its [outcome]:

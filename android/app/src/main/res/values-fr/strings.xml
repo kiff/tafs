@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Sa Card a obtenu la marge dont cet appel avait besoin, jusqu\'à la remise à zéro de ce total</string>
     <string name="card_card_not_issued">"La Card n\'a pas été émise. "</string>
     <string name="card_card_revoked">Card révoquée</string>
+    <string name="card_category_change">Modifier quelque chose</string>
+    <string name="card_category_closed">Modifier, envoyer ou faire sortir des données</string>
+    <string name="card_category_data_out">Données qui sortent</string>
+    <string name="card_category_identity">Connexion ou identité</string>
+    <string name="card_category_money">Argent</string>
+    <string name="card_category_read">Lire ou naviguer, pages de résultats comprises</string>
+    <string name="card_category_search">Rechercher dans le champ du site, ou filtrer</string>
+    <string name="card_category_send">Envoyer ou publier</string>
+    <string name="card_category_unclear">Pas clair</string>
     <string name="card_check_always_asks">%1$s : vous demande toujours</string>
     <string name="card_check_never_allowed">%1$s : jamais autorisé</string>
     <string name="card_check_not_on_card">Absent de la Card de ce taf</string>
