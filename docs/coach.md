@@ -102,6 +102,17 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    are its `lines` and KIFF's own preview of the Cards. `given` sends nothing; `taken`
    names the vendor's tool that holds one of Coach's names, and `unknown` asks to try
    again, both sending nothing. A replaced connection's line says what it replaces.
+   **After the account's first consent** (Coach's tools on KIFF's list, `runtime/src/cloud/coach-listed.json`, a copy of
+   kiff/cloud's `contract/coach.json`, already connected here as the control server in verify mode), a missing tool on
+   that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
+   the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
+   every missing tool is to give, as before.
+   A listed tool's own Card isn't asked for either once Coach's Card signed with KIFF's ceiling (`ceiling: "coach_listed"`,
+   on `coach-reads` alone) holds it, or KIFF says it just added it there, unless another Card of Coach's that's revoked or
+   ended held it: that one stays the owner's to give again. A Card in force missing one of its own actions isn't given.
+   Coach's draft signs `coach-reads` with the ceiling only behind `TAFS_COACH_CEILING=on`, off until every app's Card step
+   reads `ceiling` (each checks a Card's keys on an allowlist); with it on, a `coach-reads` held without the ceiling is
+   drafted again with it, once.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was
@@ -1208,7 +1219,11 @@ so such a sign-in lives only as long as the conversation that made it. For a ven
 same kind first, named with the taf that uses it, by reusing its sign-in: `request {reuse: <grant>, name, taf_name,
 tools: []}` and nothing more (planque refuses `entry` or `uses` beside it, `connect-an-app@22`), so the owner approves the new taf's tools alone, with no second sign-in or key (gap 2 of
 kiff/tafs#476, `connect-an-app@4`; planque reuses a managed app's sign-in too). Only when planque refuses
-the reuse does Coach ask for the same kind anew; another kind comes only when the owner picks it. An app
+the reuse does Coach ask for the same kind anew; another kind comes only when the owner picks it. To read a catalog
+app's held sign-in before the rules, Coach doesn't use `reuse`: it requests the app's entry, `request {entry, name,
+taf_name, uses, setup_reads}`, and planque reuses the held sign-in by itself on the catalog route and keeps the reads,
+checked against the app's list; the taf's first tools request then names those reads, read-only (`connect-an-app@46`;
+both the planque tool and planque refuse `setup_reads` beside a `reuse`). An app
 found by search is connected with `request {entry, name, taf_name, uses}`: `uses` names the tools search
 found that the taf will use, so the owner approves only those, for a managed app's sign-in and for a reviewed
 key entry alike (`connect-an-app@10`, with the connection server taking a reviewed entry's `tools` as a
