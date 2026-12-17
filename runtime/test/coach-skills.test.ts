@@ -245,9 +245,9 @@ describe("Coach's skills, as files", () => {
       // check), or Coach says it works only when asked (the lead-triage taf, set up with no watch on its form).
       // draft-the-card at 5,780 (@107), 17 Dec: the kiff_draft step carries the Card's lines on its first draft, and a
       // suffix on one name is that tool's alone (the card-lines e2e: no lines, then the setup read's suffix on every tool).
-      // draft-the-card at 5,860 (@108), 17 Dec: a change carries every Card it doesn't touch as signed, and Coach names each
-      // change, never the rest as unchanged (S7's re-draft). It comes down when Coach reads KIFF's lines back (3.2).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5860, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2580 };
+      // draft-the-card at 5,900 (@108), 17 Dec: a change carries every Card it doesn't touch as signed, and Coach names each
+      // change, the lookups' move included, never the rest as unchanged (S7's re-draft). It comes down when Coach reads KIFF's lines back (3.2).
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5900, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -676,7 +676,7 @@ describe("Coach's core", () => {
 
   it("moves a money lookup kiff_card says its Card refuses onto a Card of its own, unasked, and never says a call count", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup, draft the lookups onto a Card of their own (each grant opens [{class: \"money\"}] alone, the only total KIFF's own count: count, 10000, calendar_day, origin \"guard\"; on_exceed \"owner\") and the Card they leave as its new version without them, every other rule kept; never a new connection, never \"no change\".");
+    expect(body).toContain("One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup, draft the lookups onto a Card of their own (each grant opens [{class: \"money\"}] alone, the only total KIFF's own count: count, 10000, calendar_day, origin \"guard\"; on_exceed \"owner\") and the Card they leave as its new version without them, every other rule kept; never a new connection, never \"no change\", and say it in its own sentence before they approve: the lookups move to a Card of their own and still ask them each time.");
     // It comes after the rule that starts a changed Card from its signed lines, so the Card it leaves keeps them.
     expect(body.indexOf("One change is always made")).toBeGreaterThan(body.indexOf("To change a Card in force, start from kiff_card's"));
     // Each lookup asks for now: the notice says that, never "0 lookups a day" or KIFF's own count.
@@ -791,7 +791,8 @@ describe("Coach's core", () => {
   it("has Coach carry every Card a change doesn't touch as signed, and name each change, never the rest as unchanged", () => {
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Every other Card goes in the draft exactly as kiff_card returns it, term for term, a read's too: never rebuilt from the rules.");
-    expect(body).toContain("Never tell the owner the rest stays as it was: name each change the draft makes, and a change they didn't ask for (one a refusal makes you make) in its own sentence before they approve.");
+    expect(body).toContain("Never tell the owner the rest stays as it was: name each change the draft makes, and a change they didn't ask for (one a refusal makes you make, or the one below this skill always makes) in its own sentence before they approve.");
+    expect(body).toContain("never a new connection, never \"no change\", and say it in its own sentence before they approve: the lookups move to a Card of their own and still ask them each time.");
   });
 
   // The connect batch Eval's introductions replay, 13 Nov, and again on 15 Nov: a sheet row update's "values" (an object of
