@@ -9,7 +9,7 @@ final class HeldMovesTests: XCTestCase {
         let movesKey = moves.map { #","moves":\#($0)"# } ?? ""
         let json = """
         {"id":"ce_7","proposal_id":"p7","subject":"refunds","action":"stripe.refund","entity_id":"call_7","title":"Refund a payment",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"amount","limit":4000}],
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"amount","limit":4000,"unit":"EUR","scale":2}],
           "parameters":\(parameters),"parameter_units":{"amount":{"unit":"EUR","scale":2}},
           "created_at":"2026-12-16T18:00:00Z","expires_at":"2099-12-16T18:10:00Z","accounting_version":1\(movesKey)}
         """
@@ -35,10 +35,12 @@ final class HeldMovesTests: XCTestCase {
     func testTheReasonLineBuildsNoFigureOnceKIFFSendsItsMoves() throws {
         for moves in [#"{"read":false}"#, #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#, #""oops""#] {
             let call = KIFFMapping.held(try held(moves: moves), tafID: UUID())
-            XCTAssertFalse(call.reason.contains("9,999") || call.reason.contains("9999") || call.reason.contains("9.999"), "\(moves): \(call.reason)")
+            XCTAssertFalse(call.reason.contains("999"), "\(moves): \(call.reason)")
         }
         let before = KIFFMapping.held(try held(moves: nil), tafID: UUID())
-        XCTAssertEqual(before.reason, KIFFMapping.moneyReason(try held(moves: nil)), "no moves: the old line")
+        let old = try XCTUnwrap(KIFFMapping.moneyReason(try held(moves: nil)), "the fixture's breach builds the old line")
+        XCTAssertTrue(old.contains("999"), old)
+        XCTAssertEqual(before.reason, old, "no moves: the old line")
     }
 
     func testMovesOfAnotherShapeIsCouldntReadNeverAWorkedOutFigureAndTheHoldStillReads() throws {
