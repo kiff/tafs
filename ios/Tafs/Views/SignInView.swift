@@ -406,11 +406,9 @@ struct SettingsView: View {
                     YourDataSection()
                 }
                 // How tafs works: one entry, the three cards again with the privacy and terms pages (docs/onboarding.md).
-                if Onboarding.on {
-                    Section {
-                        NavigationLink(Words.Onboarding.howItWorks) { HowTafsWorksView() }
-                            .accessibilityIdentifier("howItWorks")
-                    }
+                Section {
+                    NavigationLink(Words.Onboarding.howItWorks) { HowTafsWorksView() }
+                        .accessibilityIdentifier("howItWorks")
                 }
                 // tafs's own pages, in English only for now: outside English the rows say so (Android 1.27.8).
                 Section(Words.Settings.legal) {

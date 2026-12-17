@@ -464,7 +464,7 @@ final class KIFFTests: XCTestCase {
     /// numbers through `Double` and would round them.
     func testAHeldCallsNumbersAreReadAsSent() throws {
         let json = #"{"exceptions":[{"id":"ce_1","subject":"a","action":"x","entity_id":"e","status":"held","breaches":[],"created_at":"2026-11-27T16:00:00Z","arguments":{"long":0.12345678901234567890,"id_like":12345678901234567.89,"big":98765432109876543210987,"huge":1e400,"small":1e-400,"neg":-1E+400,"zero":0e500,"to":"first","to":"last","n":{"a":1.50,"a":2.0}}}]}"#
-        let held = try XCTUnwrap(KIFFClient.heldList(Data(json.utf8)).first)
+        let held = try XCTUnwrap(KIFFClient.heldRead(Data(json.utf8)).calls.first)
         XCTAssertEqual(KIFFMapping.details(of: held), [
             "big: 98765432109876543210987", "huge: 1e400", "id_like: 12345678901234567.89", "long: 0.1234567890123456789",
             "n:", "  a: 2", "neg: -1E+400", "small: 1e-400", "to: last", "zero: 0",
@@ -489,9 +489,9 @@ final class KIFFTests: XCTestCase {
         let breach = try XCTUnwrap(read.calls.first?.breaches.first)
         XCTAssertEqual([breach.outcome, breach.quantity, breach.window], ["limit_reached", "count", "day"])
         XCTAssertEqual([breach.limit, breach.used, breach.draw], [10, 10, 1])
-        XCTAssertEqual(try KIFFClient.heldList(Data(("{\"exceptions\":[" + odd + "]}").utf8)), [], "none read: an empty list, never an error")
+        XCTAssertEqual(try KIFFClient.heldRead(Data(("{\"exceptions\":[" + odd + "]}").utf8)).calls, [], "none read: an empty list, never an error")
         // A body that isn't KIFF's list still fails the read, so it's never taken for "nothing held".
-        XCTAssertThrowsError(try KIFFClient.heldList(Data(#"{"error":"unavailable"}"#.utf8)))
+        XCTAssertThrowsError(try KIFFClient.heldRead(Data(#"{"error":"unavailable"}"#.utf8)).calls)
     }
 
     /// A held call is approved only when everything the owner must see before saying yes reads: KIFF's line, amount, every

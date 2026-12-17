@@ -1,8 +1,8 @@
 # Onboarding
 
-The first run after one sign-in, on iPhone, iPad and Mac (Android follows the same steps). It's built behind
-`Onboarding.on` (`ios/Tafs/Model/Onboarding.swift`), **on in every build**, after the end-to-end test on real devices with
-the owner (K5).
+The first run after one sign-in, on iPhone, iPad and Mac (Android follows the same steps). On iPhone and iPad
+it has no switch (`ios/Tafs/Model/Onboarding.swift`): it shipped on in every build after the end-to-end test on real
+devices with the owner (K5), and its off path is gone.
 
 **K5, the end-to-end pass, is a simulator walk and a device pass:**
 - **A simulator run:** `.github/workflows/ios-k5.yml`, manual. `K5UITests` walks the age line in India, Brazil and
@@ -86,7 +86,7 @@ Behind `ONBOARDING_ON` (`android/app/src/main/kotlin/bot/tafs/app/model/Onboardi
 KIFF's `words` when it sends them, else "Signing in inside the app isn't on yet." (`sign_in.in_app_not_on`), never "didn't work"
 (`ContinueOutcome.NotOn`, as iOS's `KIFFError.signInNotOn`).
 
-**K5** (`BuildConfig.K5`, as iOS's `Onboarding.on`): `ONBOARDING_ON` is on in **every** build, debug and release, since the
+**K5** (`BuildConfig.K5`; iOS has no switch now): `ONBOARDING_ON` is on in **every** build, debug and release, since the
 owner's yes on 22 Nov, so every build for Play has the onboarding and the sign-in inside tafs. CI checks it on every run ("A
 release build has K5"; `K5SwitchTest`). `android.yml` run by hand with `k5` still leaves a debug APK as a run artifact for 7
 days, built without Firebase's settings (alerts off) since the repository is public, for a pass on a test device; a `k5` run

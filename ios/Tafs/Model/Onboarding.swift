@@ -1,11 +1,8 @@
 import Foundation
 
 /// The first run after one sign-in (docs/onboarding.md): the welcome with one tick for the terms, KIFF's sign-in in the
-/// system's own sheet, three cards on how tafs works, and the first Home. On in every build, after the end-to-end test on
-/// real devices with the owner (docs/onboarding.md).
+/// system's own sheet, three cards on how tafs works, and the first Home (docs/onboarding.md).
 enum Onboarding {
-    static let on = true
-
     /// The three cards were seen on this device (Get started or Skip): they show once, after the first sign-in here,
     /// and How tafs works opens them again any time.
     static let cardsSeenKey = "tafs.onboarding-cards-seen"
@@ -21,11 +18,11 @@ enum Onboarding {
     }
 
     /// Whether the three cards follow the celebration after signing in.
-    static func showsCards(on: Bool = Onboarding.on, seen: Bool) -> Bool { on && !seen }
+    static func showsCards(seen: Bool) -> Bool { !seen }
 
-    /// Whether Home with no taf is the first Home (Ask Coach and How tafs works): with the new onboarding on, for
-    /// someone who may use Coach, whatever tafs cloud says there.
-    static func showsFirstHome(on: Bool = Onboarding.on, mayUseCoach: Bool) -> Bool { on && mayUseCoach }
+    /// Whether Home with no taf is the first Home (Ask Coach and How tafs works): for someone who may use Coach,
+    /// whatever tafs cloud says there.
+    static func showsFirstHome(mayUseCoach: Bool) -> Bool { mayUseCoach }
 
     /// The first Home's words: tafs cloud's own empty line when it sends one (its words come first), else the app's
     /// "No tafs yet" and what Coach does.
