@@ -32,6 +32,23 @@ final class ChatTimeTests: XCTestCase {
         XCTAssertFalse(ChatTime.day(date(2026, 11, 18, 9, 0), now: now, calendar: paris, language: Locale(identifier: "de")).isEmpty)
     }
 
+    /// "Answer by" as Android's `answerByWords`: the time alone today, the day with it on any other day, and the year
+    /// only when it isn't this one. A hold can wait for days, and a time alone read as today's.
+    func testADeadlineNamesItsDayWhenItIsntToday() {
+        let now = date(2026, 12, 17, 15, 0)
+        let en = Locale(identifier: "en_US")
+        XCTAssertEqual(ChatTime.deadline(date(2026, 12, 17, 23, 5), now: now, calendar: paris, language: en, twentyFour: true), "23:05")
+        let later = ChatTime.deadline(date(2026, 12, 19, 14, 5), now: now, calendar: paris, language: en, twentyFour: true)
+        XCTAssertTrue(later.hasPrefix("Sat, Dec 19"), later)
+        XCTAssertTrue(later.contains("14:05"), later)
+        XCTAssertFalse(later.contains("2026"), later)
+        let nextYear = ChatTime.deadline(date(2027, 1, 2, 9, 0), now: now, calendar: paris, language: en, twentyFour: true)
+        XCTAssertTrue(nextYear.contains("2027"), nextYear)
+        XCTAssertTrue(ChatTime.deadline(date(2026, 12, 19, 14, 5), now: now, calendar: paris, language: en, twentyFour: false).contains("2:05"))
+        // Tomorrow is another day: never the time alone.
+        XCTAssertNotEqual(ChatTime.deadline(date(2026, 12, 18, 9, 0), now: now, calendar: paris, language: en, twentyFour: true), "09:00")
+    }
+
     /// Five messages over three days: three headers, at the first message of each day, in the account's zone.
     func testAHeaderWhereEachDayStarts() {
         let dates = [date(2026, 11, 18, 9, 0), date(2026, 11, 18, 23, 59), date(2026, 11, 19, 0, 1),
