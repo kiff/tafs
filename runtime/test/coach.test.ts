@@ -58,15 +58,9 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
   });
 
-  it("never signs a Card with a ceiling, whatever tafs cloud's settings say, and counts a Card given by its own terms", () => {
+  it("never signs a Card with a ceiling, and counts a Card given by its own terms", () => {
     // The ceiling is gone (the owner's choice, 17 Dec): a Card never grows without the owner seeing it again.
-    const was = process.env.TAFS_COACH_CEILING;
-    process.env.TAFS_COACH_CEILING = "on";
-    try {
-      expect((coachCardsDraft("setup-acme").cards as Array<Record<string, unknown>>).some((c) => "ceiling" in c)).toBe(false);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_COACH_CEILING; else process.env.TAFS_COACH_CEILING = was;
-    }
+    expect((coachCardsDraft("setup-acme").cards as Array<Record<string, unknown>>).some((c) => "ceiling" in c)).toBe(false);
     // A Card in force missing one of its own actions isn't given; a listing with no grants isn't compared.
     const reads = COACH_CARDS.find((c) => c.id === "coach-reads")!;
     expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);

@@ -4346,9 +4346,7 @@ describe("Setup (kiff/agents#91)", () => {
     const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
     const held = (c: (typeof COACH_CARDS)[number]): Mandate => ({ id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })) });
     const cardOf = (tool: string) => COACH_CARDS.find((c) => c.actions.includes(tool))!;
-    // The old switch set changes nothing: the ceiling is gone (the owner's choice, 17 Dec).
-    process.env.TAFS_COACH_CEILING = "on";
-    try {
+    {
       // A tool newly on KIFF's list, with a Card of its own here that was never signed: connected on its own, and its own
       // Card asked for, alone and with no ceiling.
       w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
@@ -4359,7 +4357,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
       expect(r.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
       expect(JSON.stringify(r.card.body)).not.toContain("ceiling");
-    } finally { delete process.env.TAFS_COACH_CEILING; }
+    }
   });
 
   it("starts once, needs the right to manage Cards and a draft, and never takes a taf's name", async () => {

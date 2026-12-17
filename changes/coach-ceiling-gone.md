@@ -1,1 +1,0 @@
-- **tafs cloud: Coach's Cards are never signed with a ceiling** (the owner's choice): a Card never grows by itself without the owner seeing it again, and a listed tool connected on its own still has its own Card asked for. `TAFS_COACH_CEILING` is gone ([coach.md](../docs/coach.md)).
