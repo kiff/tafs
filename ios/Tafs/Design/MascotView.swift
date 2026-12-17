@@ -47,7 +47,7 @@ enum MascotTiming {
 /// `motion: .still`, so at most one moves at a time.
 /// The body's own motion (`vectors/mascot-motion.json` `body`, `scripts/mascot_body.py`): each state's body still is moved,
 /// scaled and turned about its pivot, as a function of the time since the state began, at the screen's own rate. Drawn only
-/// with tafs cloud's `rich` motion (`TAFS_MASCOT_MOTION=rich`), in place of the float, the breathing and Success's bounce;
+/// with tafs cloud's `rich` motion (served for every account), in place of the float, the breathing and Success's bounce;
 /// the rings, dots and glow stay around it. With `simple`, the default, the mascot floats and breathes as before.
 enum MascotBody {
     struct Pose: Equatable { var dx = 0.0, dy = 0.0, sx = 1.0, sy = 1.0, rot = 0.0 }

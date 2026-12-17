@@ -1,0 +1,1 @@
+- **tafs cloud: the mascot moves with its body motion for every account** (the owner's choice). Home's `look.mascot_motion` is `rich` always, and `TAFS_MASCOT_MOTION` is gone; reduced motion on a device still shows the still alone ([api.md](../docs/api.md)).
