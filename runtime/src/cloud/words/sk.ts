@@ -158,6 +158,7 @@ export const sk: Words = {
   approval_cards_unread: "Card sa zatiaľ nepodarilo skontrolovať. Prečítajte si ju znova a potom schváľte.",
   approval_uncovered: (tool: string) => `Táto Card nepokrýva nástroj „${tool}“, ktorý taf dostal, takže každé jeho volanie by bolo odmietnuté. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_ask_refused: (tool: string) => `Táto Card by odmietla každé volanie nástroja „${tool}“, na ktoré sa KIFF najprv pýta vás. Nič nebolo schválené. Coach ju pripraví znova.`,
+  approval_ask_refused_rules: (tool: string) => `Pravidlá, s ktorými ste súhlasili, odmietajú každé volanie nástroja „${tool}“, na ktoré sa KIFF najprv pýta vás. Nič nebolo schválené a vaše pravidlá sa nezmenili. Coach sa vás opýta, či majú volania pod vašimi limitmi čakať na vás.`,
   approval_items_not_ready: "Táto Card by tafu dovolila ukladať položky, ale nástroje pre položky vo vašom účte ešte nie sú pripravené. Nič nebolo schválené.",
   approval_item_cards: "Card pre položky v tomto návrhu nie sú také, aké ich dáva tafs cloud. Nič nebolo schválené. Coach návrh pripraví znova.",
   approval_stray: (tool: string) => `Táto Card by tafu povolila aj nástroj „${tool}“, ktorý nedáva žiadne jeho pripojenie. Nič nebolo schválené. Coach ju pripraví znova.`,

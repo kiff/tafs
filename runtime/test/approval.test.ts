@@ -4656,7 +4656,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       off.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
       off.rules("rules-1", FIGURED);
       const r = await off.tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("refund_charge_k3") });
+      // The owner's note says their rules stand and Coach asks them; never "Coach drafts it again", which it doesn't here.
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefusedRules("refund_charge_k3") });
+      expect(String(r.note)).not.toContain("drafts it again");
       expect(String(r.answer).startsWith(`failed: ${ASK_REFUSED_BY_RULES("refund_charge_k3")} `)).toBe(true);
       expect(String(r.answer)).not.toContain(DRAW_AGAIN);
       expect(String(r.answer)).toContain("never change them");

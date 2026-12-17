@@ -245,7 +245,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (refusedAsk) {
     // Cards that are the owner's agreed money limits are never redrafted away: the owner decides (ASK_REFUSED_BY_RULES).
     if (await rulesRefuseAsk(refusedAsk.tool, grant, others, draft, ctx)) {
-      return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused_rules" };
+      return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefusedRules(refusedAsk.tool), code: "ask_refused_rules" };
     }
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else.`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
@@ -1166,6 +1166,7 @@ export function approvalWords(lang: Lang = "en") {
     kindLowered: w.approval_kind_lowered,
     moneyLookups: w.approval_money_lookups,
     askRefused: w.approval_ask_refused,
+    askRefusedRules: w.approval_ask_refused_rules,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,

@@ -158,6 +158,7 @@ export const et: Words = {
   approval_cards_unread: "Cardi ei saanud veel kontrollida. Loe see uuesti läbi ja kinnita siis.",
   approval_uncovered: (tool: string) => `See Card ei kata tööriista „${tool}”, mis tafile anti, seega iga selle kutse lükataks tagasi. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_ask_refused: (tool: string) => `See Card lükkaks tagasi iga tööriista „${tool}” kutse, mille kohta KIFF küsib kõigepealt sinult. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
+  approval_ask_refused_rules: (tool: string) => `Reeglid, mis sa kinnitasid, lükkavad tagasi iga tööriista „${tool}” kutse, mille kohta KIFF küsib kõigepealt sinult. Midagi ei kinnitatud ja sinu reeglid jäävad samaks. Coach küsib sinult, kas sinu piiride alla jäävad kutsed peaksid sind ootama.`,
   approval_items_not_ready: "See Card laseks tafil kirjeid hoida, kuid sinu konto kirjete tööriistad pole veel valmis. Midagi ei kinnitatud.",
   approval_item_cards: "Selle mustandi kirjete Cardid ei ole sellised, nagu tafs cloud need annab. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_stray: (tool: string) => `See Card lubaks tafil kasutada ka tööriista „${tool}”, mida ükski tema ühendus ei anna. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
