@@ -8724,9 +8724,10 @@ class AppModel(
   /**
    * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and when tafs cloud
    * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
-   * tafs cloud names by its id ([tafCloudId]). Connect apps reads its list as it opens, so this waits for that read to list
-   * the entry as one that needs signing in again, on the grant it has, at most [SIGN_IN_AGAIN_WAIT_MS]: never a new connection
-   * from a Sign in again (a row signed in again elsewhere isn't one). With no entry, or one the list doesn't hold that way,
+   * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
+   * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
+   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
+   * one). With no entry, or one the read doesn't hold that way,
    * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
    * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
    */
@@ -8738,7 +8739,13 @@ class AppModel(
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
-        _state.first { s -> s.connectApps?.apps.orEmpty().any { it.signsInAgain(wanted) } }.connectApps?.apps.orEmpty().first { it.signsInAgain(wanted) }
+        try {
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          null
+        }
       } ?: return@launch
       if (generation != accountGeneration) return@launch
       startConnectApp(app, tafCloudId?.let(::tafIdForCloud))
