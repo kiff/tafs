@@ -1320,6 +1320,10 @@ export const en = {
   // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
   pl_confirm: "I'll publish this notice",
   pl_claim_button: "Get this number",
+  pl_open: "Open the phone step",
+  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
+  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
