@@ -1,0 +1,8 @@
+Nouveau :
+• Une approbation d'argent affiche le montant lu par KIFF, ou indique que KIFF n'a pas pu le lire.
+• Dans « Vous attend », une réponse retenue peut être mise de côté sans rien envoyer.
+• Un taf n'affiche « En cours » que pendant une exécution ; sinon, sa prochaine exécution.
+• Ce que Coach envoie et que cette version ne sait pas afficher l'indique désormais.
+
+Corrections :
+• Dans « Votre briefing », une app déconnectée ouvre « Connecter des apps » pour se reconnecter.
