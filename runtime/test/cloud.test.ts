@@ -10162,23 +10162,6 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(later).not.toHaveProperty("finish");
   });
 
-  // 16 Dec: Coach waited on a version install's card and the owner saw nothing to approve. It's listed for an app that
-  // says it draws it (?can=knob), with when it lapses, and counted there; an app that doesn't draw it never counts it.
-  it("lists a Coach chat waiting on a version install for an app that draws it, with when it lapses", async () => {
-    const knob = { id: "knob-v3", type: "knob", version: 3, taf_id: "taf-leads" };
-    type Home = { needs_you?: { count: number }; coach_waiting?: Array<Record<string, unknown>> };
-    const home = async (deps: Parameters<typeof handle>[1], can?: string) => JSON.parse((await handle({ rawPath: "/v1/home", ...(can ? { rawQueryString: `can=${can}` } : {}),
-      requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as Home;
-    const { w, run, deps } = await paused(knob);
-    w.account.unsure = 0;
-    const plain = await home(deps);
-    expect(plain.coach_waiting).toBeUndefined();
-    expect(plain.needs_you?.count ?? 0).toBe(0);
-    const drawn = await home(deps, "knob");
-    expect(drawn.coach_waiting).toEqual([expect.objectContaining({ run, expires: expect.any(String) })]);
-    expect(drawn.needs_you?.count).toBe(1);
-  });
-
   it("counts a card Coach waits on its person with in Needs you, and lists it to open that chat: never \"Nothing needs you.\" while Coach waits", async () => {
     const approval = { id: "approve-card-2", type: "approval", grant: "g1", reason: "Approve the reading-only rules" };
     type Home = { needs_you?: { count: number; words: string }; coach_waiting?: Array<Record<string, unknown>> };
@@ -10188,8 +10171,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.unsure = 0;
     const waits = await home(deps);
     const stored = w.agents.runs.find((r) => r.id === run)!;
-    const expires = stored.requirements?.find((q) => q.kind === "card")?.expires;
-    expect(waits.coach_waiting).toEqual([{ taf: COACH, session: stored.session, run, since: w.now.toISOString(), ...(expires && !Number.isNaN(Date.parse(expires)) ? { expires } : {}),
+    expect(waits.coach_waiting).toEqual([{ taf: COACH, session: stored.session, run, since: w.now.toISOString(),
       words: { line: "Coach is waiting for your approval.", open: "Open Coach", set_aside: "Set aside" } }]);
     expect(waits.needs_you).toEqual({ count: 1, words: "1 needs you." });
 

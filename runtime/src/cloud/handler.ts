@@ -34,7 +34,7 @@ import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
-import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, LISTED_IF_DRAWN, waitingCards, waitingRuns } from "./coachwaiting.js";
+import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
@@ -12697,10 +12697,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
-  // A version install's `knob` too, for an app that says it draws it (?can=knob): one that doesn't would count a row it
-  // can't show (16 Dec: the owner saw nothing to approve).
-  const drawn = new Set(cansOf(event).filter((c) => LISTED_IF_DRAWN.has(c)));
-  const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now, drawn) : [];
+  const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now) : [];
   const titles = new Map((await Promise.all(waitingChats.map(async (r) => {
     const read = await deps.agents.session(me.tenantID, r.session, ownerKey(me)).catch(() => undefined);
     const events = read?.events ?? [];
@@ -12710,7 +12707,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     }), events.filter((e) => e.kind === "component").map((e) => e.body));
     return [r.session, title.length > CHAT.chatTitle ? title.slice(0, CHAT.chatTitle - 1).trimEnd() + "…" : title] as [string, string];
   }))).filter(([, t]) => t));
-  const coachWaiting = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles, drawn) : [];
+  const coachWaiting = coach ? coachWaitingOf(coachOpen, coach.id, me.subject, now, langOf(event), me.timeZone ?? "UTC", titles) : [];
   const coachWaitingAll = coachWaitingClear(coachWaiting, langOf(event));
   const settingUp = agents.flatMap((agent) => {
     const half = halfMade.get(agent);
@@ -12924,9 +12921,7 @@ async function setAsideCoach(event: HTTPEvent, me: KIFFIdentity, session: string
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   const now = deps.now?.() ?? new Date();
   const paused = coach ? await agentsCall(() => deps.agents.pausedRuns(me.tenantID)) : [];
-  // What Home listed for this app (?can=, as Home reads it): "Set all aside" never ends a chat the app didn't show.
-  const drawn = new Set(cansOf(event).filter((c) => LISTED_IF_DRAWN.has(c)));
-  const runs = coach ? waitingRuns(await notEndedHere(deps, me.tenantID, paused), coach.id, me.subject, now, drawn)
+  const runs = coach ? waitingRuns(await notEndedHere(deps, me.tenantID, paused), coach.id, me.subject, now)
     .filter((r) => session === undefined || r.session === session) : [];
   if (session !== undefined && !runs.length) {
     // The same chat set aside again (a phone resends a POST on a dropped connection): done, marked already.
@@ -14982,7 +14977,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       try {
         const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
         return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
-          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}: the owner's Confirm on it installs it and you hear it, with any card still to show. Never also call version_install for it: that asks the owner twice` };
+          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
         throw err;
@@ -15046,7 +15041,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
       return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
-        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}: the owner's Confirm on it installs it and you hear it, with any card still to show. Never also call version_install for it: that asks the owner twice` };
+        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -16834,7 +16829,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
   // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
   if (made && Date.parse(made.created) < Date.parse(r.created)) {
-    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then show its knob, which the owner installs. Tell the owner it wakes on its new check only once that version is installed.` };
+    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
   }
   if (made) return { taf_id: made.id };
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.

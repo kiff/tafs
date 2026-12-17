@@ -15,19 +15,8 @@ import { endSentence, wordsIn } from "./words/index.js";
 
 /** The cards a person answers in Coach's chat that count as waiting on them. */
 const WAITS_ON_YOU = new Set(["approval", "sign_in", "questions", "confirm"]);
-/** Of those, the ones that ask for an approval, said as such: a version install's `knob` too, where it's listed. */
-const APPROVES = new Set(["approval", "sign_in", "knob"]);
-/**
- * Cards listed only for an app that says it draws them (`can`, as Home's `?can=`): a version install's `knob`. An app
- * that doesn't draw it would count a row whose card it can't show, so it's left out there, and so is its set-aside.
- */
-export const LISTED_IF_DRAWN: ReadonlySet<string> = new Set(["knob"]);
-const NONE: ReadonlySet<string> = new Set();
-
-/** Whether a card waits on its person: one of WAITS_ON_YOU, or one listed only where it's drawn and the app draws it. */
-function waitsOnYou(type: string, drawn: ReadonlySet<string>): boolean {
-  return WAITS_ON_YOU.has(type) || (LISTED_IF_DRAWN.has(type) && drawn.has(type));
-}
+/** Of those, the ones that ask for an approval, said as such. */
+const APPROVES = new Set(["approval", "sign_in"]);
 
 /** A Coach chat that has waited on its person this long ends on its own (sweepStaleCoach), as if set aside. */
 export const COACH_WAITING_KEPT_MS = 48 * 3600_000;
@@ -39,22 +28,19 @@ export interface CoachWaiting {
   run: string;
   /** When the chat paused for it. */
   since: string;
-  /** When the soonest of what it waits on lapses, as the card says it (kiff/agents ends it then); absent when none says. */
-  expires?: string;
   /** The line names the chat, what it waits for and since when; `set_aside` ends it, as "not now". */
   words: { line: string; open: string; set_aside: string };
 }
 
 /** The cards of a run that wait on its person now, with the connection or draft each names. */
-export function waitingCards(r: Run, now: Date, drawn: ReadonlySet<string> = NONE): Array<{ id: string; type: string; grant?: string; draft?: string; expires?: string }> {
+export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string }> {
   return (r.requirements ?? []).flatMap((q) => {
     if (q.kind !== "card" || q.answered) return [];
     const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown };
-    if (typeof card.type !== "string" || !waitsOnYou(card.type, drawn)) return [];
+    if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) return [];
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) return [];
     return [{ id: typeof card.id === "string" ? card.id : q.call_id, type: card.type,
-      ...(Number.isNaN(expires) ? {} : { expires: q.expires }),
       ...(typeof card.grant === "string" && card.grant ? { grant: card.grant } : {}),
       ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}) }];
   });
@@ -68,11 +54,11 @@ const NAMED_MAX = 80;
  * text. A row then names what waits now ("Which day should it remind you?"), never only the chat's first message, which
  * may be another job's (a new job asked in a finished chat). Undefined when the card says nothing.
  */
-export function waitingOn(r: Run, now: Date, drawn: ReadonlySet<string> = NONE): string | undefined {
+export function waitingOn(r: Run, now: Date): string | undefined {
   for (const q of r.requirements ?? []) {
     if (q.kind !== "card" || q.answered) continue;
     const card = (q.input ?? {}) as { type?: unknown; title?: unknown; text?: unknown; questions?: unknown };
-    if (typeof card.type !== "string" || !waitsOnYou(card.type, drawn)) continue;
+    if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) continue;
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) continue;
     const first = Array.isArray(card.questions) ? (card.questions[0] as { text?: unknown } | undefined)?.text : undefined;
@@ -91,12 +77,12 @@ function shortened(line: string): string {
 }
 
 /** The person's Coach runs that wait on them, one per chat. */
-export function waitingRuns(paused: Run[], coach: string, subject: string, now: Date, drawn: ReadonlySet<string> = NONE): Run[] {
+export function waitingRuns(paused: Run[], coach: string, subject: string, now: Date): Run[] {
   const out = new Map<string, Run>();
   for (const r of paused) {
     if (r.agent !== coach || r.status !== "PAUSED") continue;
     if (r.requester?.kind !== "member" || r.requester.id !== subject) continue;
-    if (!waitingCards(r, now, drawn).length || out.has(r.session)) continue;
+    if (!waitingCards(r, now).length || out.has(r.session)) continue;
     out.set(r.session, r);
   }
   return [...out.values()];
@@ -121,20 +107,18 @@ export function waitedSince(since: string, now: Date, lang: Lang, zone: string):
 }
 
 export function coachWaitingOf(paused: Run[], coach: string, subject: string, now: Date, lang: Lang = "en", zone = "UTC",
-  titles: Map<string, string> = new Map(), drawn: ReadonlySet<string> = NONE): CoachWaiting[] {
+  titles: Map<string, string> = new Map()): CoachWaiting[] {
   const w = wordsIn(lang);
-  return waitingRuns(paused, coach, subject, now, drawn).map((r) => {
-    const cards = waitingCards(r, now, drawn);
-    const approves = cards.some((c) => APPROVES.has(c.type));
-    const expires = cards.flatMap((c) => (c.expires ? [c.expires] : [])).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  return waitingRuns(paused, coach, subject, now).map((r) => {
+    const approves = waitingCards(r, now).some((c) => APPROVES.has(c.type));
     const since = r.updated || r.created;
-    const title = waitingOn(r, now, drawn) ?? titles.get(r.session)?.trim();
+    const title = waitingOn(r, now) ?? titles.get(r.session)?.trim();
     const when = waitedSince(since, now, lang, zone);
     const named = (t: string) => "at" in when
       ? (approves ? w.coach_waiting_named_approval_at(t, when.at) : w.coach_waiting_named_answer_at(t, when.at))
       : (approves ? w.coach_waiting_named_approval(t, when.day) : w.coach_waiting_named_answer(t, when.day));
     const line = title ? endSentence(named(title)) : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
-    return { taf: coach, session: r.session, run: r.id, since, ...(expires ? { expires } : {}), words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
+    return { taf: coach, session: r.session, run: r.id, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
   }).sort((a, b) => a.since.localeCompare(b.since));
 }
 
