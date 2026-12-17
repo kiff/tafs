@@ -23,6 +23,21 @@ final class DoorAnswerSettingsTests: XCTestCase {
         return TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
     }
 
+    func testPairSomeonesSheetIsReadWholeOrNotAtAllAndTheDoorStillReads() throws {
+        let pair = #"{"title":"Pair someone","sections":[{"heading":"What it does","text":"Their mail starts Refunds."},{"heading":"What could go wrong","text":"A paired address can send work."}]}"#
+        let words = #"{"state":"Open","tap":"Tap","settings":"Below","pair_sheet":\#(pair)}"#
+        let d = try door(doorJSON(words: words))
+        XCTAssertEqual(d.words?.pairSheet?.title, "Pair someone")
+        XCTAssertEqual(d.words?.pairSheet?.sections.map(\.heading), ["What it does", "What could go wrong"])
+        XCTAssertNil(try door(doorJSON(words: #"{"state":"Open","tap":"Tap","settings":"Below"}"#)).words?.pairSheet,
+                     "no sheet served: no ⓘ, never the app's own words")
+        for half in [#"{"title":"Pair someone","sections":[]}"#, #"{"sections":[{"heading":"What it does","text":"x"}]}"#, #""nope""#] {
+            let h = try door(doorJSON(words: #"{"state":"Open","tap":"Tap","settings":"Below","pair_sheet":\#(half)}"#))
+            XCTAssertNil(h.words?.pairSheet, half)
+            XCTAssertEqual(h.words?.state, "Open", "a sheet that isn't whole never stops the door's words being read")
+        }
+    }
+
     func testTheSettingsAndTheirWordsAreReadWholeOrNotAtAll() throws {
         let d = try door(doorJSON(proven: true, replies: "auto"))
         XCTAssertTrue(d.hasAnswerSettings)
