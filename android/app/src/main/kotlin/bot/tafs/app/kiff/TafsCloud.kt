@@ -354,12 +354,15 @@ class TafsCloud(
     )
   }
 
-  /** One card as the conversation lists it; null for one the app doesn't know or can't read. */
+  /**
+   * One card as the conversation lists it; null for one the app can't read. A kind this app doesn't know is kept, so the chat
+   * says it's there (open it on another device, or update the app) instead of leaving out what may wait on the person.
+   */
   private fun shown(element: kotlinx.serialization.json.JsonElement): ShownComponent? = runCatching {
     val wire = KiffClient.json.decodeFromJsonElement(WireShown.serializer(), element)
     val component = KiffClient.json.decodeFromJsonElement(SetupComponent.serializer(), wire.component)
     val answer = wire.answer?.let { runCatching { KiffClient.json.decodeFromJsonElement(CardAnswer.serializer(), it) }.getOrNull() }
-    if (component.type !in SetupComponent.KINDS) null else ShownComponent(wire.at, wire.session, wire.run, component, answer, wire.key)
+    ShownComponent(wire.at, wire.session, wire.run, component, answer, wire.key)
   }.getOrNull()
 
   /**

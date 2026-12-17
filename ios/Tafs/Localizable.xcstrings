@@ -227479,6 +227479,17 @@
         }
       }
     },
+    "coach.card_other_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs a newer tafs. Open it on another device, or update the app."
+          }
+        }
+      }
+    },
     "coach.chats.archive": {
       "extractionState": "manual",
       "localizations": {
