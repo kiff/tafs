@@ -387,11 +387,11 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     const gated = (c: MoneyCard) => {
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe",
-        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard" })) };
+        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard", gate_within: [0] })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
-    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"]) {
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }

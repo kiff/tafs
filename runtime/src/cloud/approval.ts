@@ -237,7 +237,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${LOOKUP_CARD_WHOLE(lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = askRefusedOff(draft.cards);
@@ -734,12 +734,20 @@ export const LOOKUPS_STILL_ASK = "Say the lookups still ask the owner each time.
 
 export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 
+/**
+ * The money lookups' Card, whole, said with every lookup refusal whatever it names first: one fix at a time walked Coach
+ * from "opens" to "shared" and back (Setup Eval 50160754833: the lookup refused twice, its Card still the refund's). It
+ * also says the lookup leaves every other Card: on its own right Card and still on the reads' Card, it was "shared" twice
+ * (Setup Eval 50168392323).
+ */
+export const LOOKUP_CARD_WHOLE = (tool: string) => `Its whole Card: "${tool}" on one Card of the money lookups only, and off the reads' Card and every other Card (KIFF reads each Card that covers it); each grant opens [{class: "money"}] only, no per_action_max; its one total KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"); on_exceed "owner".`;
+
 /** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
 export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
-  opens: (tool) => `"${tool}" only reads, but KIFF classes it money (its answers carry payments and their links), so it's closed unless its grant opens money: its grant carries opens [{class: "money"}] and nothing else, with no per_action_max.`,
-  shared: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card is its own: it covers the money lookups alone, never a tool that moves money (a refund's Card's totals would refuse every lookup) or one of another kind.`,
-  count: (tool) => `"${tool}" only reads, but KIFF classes it money: its Card's only total is KIFF's own count (count, 10000, calendar_day, origin "guard"), never a count of 0, a count the owner would see, an amount, or a total per item. No count is shown to the owner.`,
-  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money and asks the owner before each call (its answer holds a receipt link that opens without signing in), and a Card set to refuse refuses that ask: its Card's on_exceed is "owner", so each lookup waits for the owner instead of being refused.`,
+  opens: (tool) => `"${tool}" only reads, but KIFF classes it money (its answers carry payments and their links), so it's closed unless its grant opens money.`,
+  shared: (tool) => `"${tool}" only reads, but KIFF classes it money, so it's on a Card of its own: a refund's Card's totals, or any other tool beside it, would refuse its calls.`,
+  count: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card's only total is KIFF's own count, never one the owner would see.`,
+  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money and asks the owner before each call, and a Card set to refuse refuses that ask.`,
 };
 
 /**
