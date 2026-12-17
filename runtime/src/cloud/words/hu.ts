@@ -20,10 +20,6 @@ export const hu: Words = {
   hold_run_ended: "Az a futás már véget ért, ezért semmi sem történt.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "A verzió telepítése leállította azt, ami a válaszodra várt: a visszatartott hívást visszavontuk, az üzenet pedig nem futott le. Újra elküldheted.",
-  push_installed_unattended: (taf: string, n: number) => `A(z) ${taf} most a(z) ${n}. verzión fut`,
-  push_installed_unattended_body: "A Coach telepítette: csak az utasítások változtak, a Cardok ugyanazok. 24 órán belül visszaállhatsz, hacsak addig nem változik meg a verzió vagy a Cardjai.",
-  go_back_label: "Visszaállás",
-  go_back_refused: (n: number) => `Semmi sem állt vissza. Helyette telepítsd a(z) ${n}. verziót a Verziók között.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `A(z) ${n}. verzióból`,
   version_built_on_missing: (n: number, missing: number[]) => `A(z) ${n}. verzióból: ${missing.length === 1 ? `a(z) ${missing[0]}. verzió módosítása nélkül` : `a(z) ${new Intl.ListFormat("hu", { type: "conjunction" }).format(missing.map((x) => String(x) + "."))} verzió módosításai nélkül`}`,

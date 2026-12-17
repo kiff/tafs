@@ -17,10 +17,6 @@ export const ko: Words = {
   hold_run_ended: "그 실행은 이미 끝났기 때문에 아무것도 실행되지 않았습니다.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "이 버전을 설치하면서 답변을 기다리던 작업이 중지되었습니다. 보류된 호출은 철회되었고 메시지는 실행되지 않았습니다. 다시 보낼 수 있습니다.",
-  push_installed_unattended: (taf: string, n: number) => `${taf}이(가) 버전 ${n}(으)로 바뀌었습니다`,
-  push_installed_unattended_body: "Coach가 설치했습니다. 지침만 바뀌었고 Card는 그대로입니다. 24시간 동안 되돌릴 수 있습니다. 단, 그 전에 이 버전이나 그 Card가 바뀌면 되돌릴 수 없습니다.",
-  go_back_label: "되돌리기",
-  go_back_refused: (n: number) => `되돌린 것은 없습니다. 대신 버전에서 버전 ${n}을(를) 설치하세요.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `버전 ${n} 기반`,
   version_built_on_missing: (n: number, missing: number[]) => `버전 ${n} 기반: ${missing.length === 1 ? `버전 ${missing[0]}의 변경 사항은 포함되지 않음` : `버전 ${new Intl.ListFormat("ko", { type: "conjunction" }).format(missing.map((x) => String(x)))}의 변경 사항은 포함되지 않음`}`,
