@@ -7,13 +7,13 @@
  * - Off unless the account is named in `TAFS_PHONE_LIVE` (accounts joined with "+", or "on").
  * - The opening is tafs cloud's line, never the owner's words alone: it says the caller is talking with an AI assistant
  *   and how the call is kept. It's never the voicemail line (greeting.ts), which would be false on a live call. Only a
- *   language legal-i18n has worded is offered (PHONE_LIVE_LINE); until then every language is refused.
+ *   language whose wording is reviewed is offered (PHONE_LIVE_LINE); until then every language is refused.
  * - The bot's rules are fixed here: take the request and pass it on, never promise, price, book or take a payment, and
  *   offer the voicemail. The taf's purpose is its own summary, cut and without markup. Nothing else: no tools, no Card,
  *   no account data, no caller's history.
  */
 
-/** tafs cloud's live opening, by the language's first part; `{business}` is the account's name. Worded by legal-i18n. */
+/** tafs cloud's live opening, by the language's first part; `{business}` is the account's name. Its wording is reviewed before it is filled. */
 export const PHONE_LIVE_LINE: Readonly<Record<string, string>> = {};
 
 /** How a phone door answers: the voicemail (as built) or the live voice AI. */
@@ -46,8 +46,11 @@ const MAX_PURPOSE = 300;
 const MAX_NAME = 80;
 const said = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
-/** What chutchut keeps for a live door: the opening the caller hears, the bot's rules, and the language. */
-export interface LiveWords { opening: string; instructions: string; language: string }
+/**
+ * What chutchut keeps for a live door: the opening the caller hears, the bot's rules, the taf's purpose (the same cut
+ * summary the rules name, which the flow's AI session also reads on its own), and the language.
+ */
+export interface LiveWords { opening: string; instructions: string; purpose: string; language: string }
 
 /**
  * The live words for a door, in its greeting's language, for the account's business and the taf's purpose (its own
@@ -63,7 +66,7 @@ export function liveWords(language: unknown, business: unknown, purpose: unknown
   if (!what) throw new LiveError(409, "a live line says what the taf is for: give it a summary first", "live_no_purpose");
   if (what.length > MAX_PURPOSE) what = `${what.slice(0, MAX_PURPOSE - 1).replace(/\s+\S*$/, "")}…`;
   const fill = (s: string) => s.replaceAll("{business}", name).replaceAll("{purpose}", what);
-  return { opening: fill(line), instructions: fill(LIVE_RULES), language: lang };
+  return { opening: fill(line), instructions: fill(LIVE_RULES), purpose: what, language: lang };
 }
 
 /** A mode the door can be set to, or why not. */

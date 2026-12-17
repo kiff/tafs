@@ -74,7 +74,7 @@ export interface EmailProvider {
    * A phone door's live words (doors/live.ts), set whole (PUT /phone/live/{number}) or cleared (null: DELETE), so its
    * flow answers with the voice AI, told only these; cleared, it takes voicemail again. Only a provider with phone doors.
    */
-  live?(number: string, words: { opening: string; instructions: string; language: string } | null): Promise<void>;
+  live?(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null): Promise<void>;
 }
 
 /**
@@ -150,7 +150,7 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
         if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
         return parseCall(await res.json());
       },
-      async live(number: string, words: { opening: string; instructions: string; language: string } | null) {
+      async live(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null) {
         if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");
         const res = await doFetch(`${base}/phone/live/${encodeURIComponent(number)}`, words
           ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(words) }
