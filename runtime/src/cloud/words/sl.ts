@@ -174,6 +174,7 @@ export const sl: Words = {
   approval_rules_missing: (tool: string) => `Pravila, s katerimi ste se strinjali, ne povedo nič o tem, kaj „${tool}“ naredi po preseganju omejitve. Nič ni bilo odobreno. Coach vam znova pokaže pravila.`,
   approval_rules_unpinned: (tool: string) => `Pravila, s katerimi ste se strinjali, pravijo, da povezava hrani pravilo za „${tool}“, a ga ne. Nič ni bilo odobreno. Coach vam znova pokaže pravila.`,
   approval_rules_figures: (tool: string) => `Ta Card ima za „${tool}“ omejitev, ki ni tista iz pravil, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_card_lines: "Besede tega Carda se niso ujemale s tem, kar dovoljuje. Nič ni bilo odobreno. Coach ga pripravi znova.",
   approval_rules_unsaid: "Pravila, s katerimi ste se strinjali, niso povedala vsake omejitve, ki jo ta Card vsebuje. Nič ni bilo odobreno. Coach znova pokaže pravila z vsako omejitvijo, da se z njimi najprej strinjate.",
   approval_rules_unagreed: "Coach je to pripravil, preden ste se strinjali s pravili, ki jih je pokazal. Nič ni bilo odobreno. Najprej se strinjajte s pravili in Coach bo to pripravil znova.",
   approval_rules_required: "Coach je to pripravil, ne da bi vam pokazal pravila, s katerimi naj se strinjate. Nič ni bilo odobreno. Coach vam najprej pokaže pravila.",
