@@ -94,22 +94,6 @@ describe("a taf's definition on kiff/agents", () => {
     expect(own.filter((d) => d.tool === "SLACK_SEND_MESSAGE")).toEqual([{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }]);
   });
 
-  // 17 Dec, the owner's lead taf: the draft's subject read "Written by an AI agent.Re: Pilot for invoice filing…". The line goes
-  // in the body only; a subject or title carries it only when the write has no body to carry it.
-  it("puts the AI line in a write's body, never its subject or title, unless it has no body to carry it", () => {
-    const draft = (fields: string[]) => discloseIn({ disclose: [{ tool: "outlook_create_draft", fields }] }).find((d) => d.tool === "outlook_create_draft")?.fields;
-    expect(draft(["subject", "body.content"])).toEqual(["body.content"]);
-    expect(draft(["message.subject", "message.body.content"])).toEqual(["message.body.content"]);
-    expect(draft(["title", "description"])).toEqual(["description"]);
-    expect(draft(["email_subject", "html"])).toEqual(["html"]);
-    // A write whose only text field is its subject or title keeps the line there: otherwise it would carry it nowhere.
-    expect(draft(["subject"])).toEqual(["subject"]);
-    expect(draft(["name", "title"])).toEqual(["name", "title"]);
-    // The definition kiff/agents gets says the same.
-    const def = definition(ID, { ...jobById("chargebacks"), disclose: [{ tool: "outlook_create_draft", fields: ["subject", "body.content"] }] });
-    expect(def.disclose?.in).toContainEqual({ tool: "outlook_create_draft", fields: ["body.content"] });
-  });
-
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.
   it("has kiff/agents put the AI disclosure in a dispute's evidence, never leaving it to the model", () => {
     expect(definition(ID, jobById("chargebacks")).disclose).toEqual({

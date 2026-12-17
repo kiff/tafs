@@ -373,25 +373,9 @@ export const BOT_POSTS: ReadonlyArray<{ tool: string; fields: readonly string[] 
   { tool: "TELEGRAM_ANSWER_CALLBACK_QUERY", fields: ["text"] },
 ];
 
-/** A field whose last part is a subject or title (`subject`, `message.subject`, `email_subject`). */
-const SUBJECT_LIKE = /(^|[._])(subject|title)$/i;
-/** A field that carries a message's own text: its body, message, text, content or the like, anywhere in its path. */
-const BODY_LIKE = /(^|[._])(body|message|text|content|html|description|comment|note|caption|markdown)(s)?([._]|$)/i;
-
-/**
- * A write's fields the line goes in: its body, never its subject or title. In a subject the line pushes "Re:" off the
- * front (mail apps stop threading), is cut off in an inbox list, and changes a subject the person wrote, while the body
- * already opens with it. A write whose only text fields are a subject or title keeps the line there, or it would carry
- * it nowhere (the owner's lead taf, 17 Dec: its draft's subject read "Written by an AI agent.Re: …").
- */
-export function bodyFields(fields: readonly string[]): string[] {
-  const body = fields.some((f) => BODY_LIKE.test(f) && !SUBJECT_LIKE.test(f));
-  return body ? fields.filter((f) => !SUBJECT_LIKE.test(f)) : [...fields];
-}
-
 /** Where the disclosure goes: the job's own sending tools, then each door bot's send tool the job doesn't already name. */
 export function discloseIn(job: Pick<Job, "disclose">): Array<{ tool: string; fields: string[] }> {
-  const own = (job.disclose ?? []).map((d) => ({ tool: d.tool, fields: bodyFields(d.fields) }));
+  const own = (job.disclose ?? []).map((d) => ({ tool: d.tool, fields: [...d.fields] }));
   return [...own, ...BOT_POSTS.filter((b) => !own.some((d) => d.tool === b.tool)).map((b) => ({ tool: b.tool, fields: [...b.fields] }))];
 }
 
