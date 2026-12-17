@@ -2703,10 +2703,12 @@ final class AppModel: ObservableObject {
         [tools.connect?.body, tools.card?.body, tools.together?.connect?.body, tools.together?.draft?.body]
     }
 
-    /// The account's Coach, once tafs cloud says its tools are given; nil before. Only its held
-    /// version_install is an install (kiff/tafs#206).
-    private var coachWithTools: String? {
-        guard coachTools?.given == true, let agent = setupTaf?.kiffAgent, !agent.isEmpty else { return nil }
+    /// The account's Coach: the Setup taf's KIFF agent. A held version_install is Coach's only when KIFF's own record
+    /// says Coach made it (its `subject` is this agent, `KIFFMapping.install`), whatever the state of Coach's tools: that
+    /// state says nothing about whose call it is, and reading it here left a card's install unable to settle Coach's
+    /// hold, which then lapsed (kiff/tafs#206).
+    private var coachAgent: String? {
+        guard let agent = setupTaf?.kiffAgent, !agent.isEmpty else { return nil }
         return agent
     }
 
@@ -3194,7 +3196,7 @@ final class AppModel: ObservableObject {
         }
         // Each open trial is its own entry in the menu, under its taf (kiff/tafs#173).
         for t in home.tafs where t.id != nil { setTrial(t.trial, of: holderID(t.kiffAgent)) }
-        let coach = coachWithTools
+        let coach = coachAgent
         held = exceptions.filter { $0.kind != "card_unit" }.map { KIFFMapping.held($0, tafID: holderID($0.subject), coach: coach) }
         heldUnread = unread
         unanswerable = unanswerable.filter { id, _ in held.contains { $0.id == id } }
