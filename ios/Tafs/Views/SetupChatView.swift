@@ -1486,6 +1486,8 @@ struct SetupComponentView: View {
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)
         case .steps: EmptyView()
+        // A kind this app can't draw: while it waits, it says where to answer it, never nothing (as Android's).
+        case .other: if model.setupThread.answer(to: c.id) == nil { OtherDeviceCard(component: c) }
         }
     }
 
@@ -2374,5 +2376,22 @@ struct KnobDraftCard: View {
             if sw.draft == nil { _ = await model.useVersion(v, of: tafID) } else { reading = v }
             await model.loadKnob(tafID)
         }
+    }
+}
+
+/// A card of a kind this app doesn't draw (a newer tafs cloud's): it says to open it on another device or update the app,
+/// and when its ask ends, in the account's clock, if tafs cloud says. Nothing to tap: it's answered where it can be drawn.
+struct OtherDeviceCard: View {
+    let component: SetupComponent
+
+    var body: some View {
+        Panel {
+            Text(Words.Coach.cardOtherDevice).scaledFont(15).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let expires = component.expires {
+                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

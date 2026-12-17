@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "ยังไม่ได้ส่งคำตอบของคุณ {why}",
   "coach.card_draft_not_read": "อ่านฉบับร่าง Card นี้ของ KIFF ไม่ได้ {why}",
   "coach.card_of": "Card ของ {owner}",
+  "coach.card_other_device": "ต้องใช้ tafs เวอร์ชันใหม่กว่านี้ เปิดในอุปกรณ์อื่น หรืออัปเดตแอป",
   "coach.chats.archive": "เก็บถาวร",
   "coach.chats.archive_body": "มันจะออกจากรายการนี้บนอุปกรณ์ทั้งหมดของคุณ คุณจะพบมันในเก็บถาวร ซึ่งเปิดหรือนำกลับมาได้",
   "coach.chats.archive_title": "เก็บการสนทนานี้ถาวรหรือไม่",
