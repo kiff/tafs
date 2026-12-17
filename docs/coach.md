@@ -317,7 +317,8 @@ then shows its plan. Then, each step behind the owner's yes:
    five minutes later had nothing.
    Every schedule checks first: each firing makes that read without the model, and the
    AI runs only when it lists something new, so a quiet schedule costs nothing. `first:
-   "all"` makes the first check hand the queue already there. Once the owner approves the Card and
+   "all"` makes the first check hand the queue already there; `"new"` hands what comes after the
+   version is installed when the cursor is a time, and an id cursor starts at the first check. Once the owner approves the Card and
    nothing else waits, Coach shows the result that turn (`set-up-a-taf@17`). A door taf's rules come from what
    could go wrong with it (who could be harmed, what could leak, what could commit the business, which deadlines
    apply), never from a count; its plan ends with "Turn on its email door", with "Who may write to it?" asked in the
