@@ -118,7 +118,7 @@ describe("the words that say a call runs on its own, in every app language", () 
     et: "Kuni 5 € läheb automaatselt.", he: "עד 5 € זה עובר אוטומטית.", hi: "5 € तक अपने आप होता है।", hr: "Do 5 € ide automatski.",
     hu: "5 €-ig magától megy.", hy: "Մինչև 5 € ինքնաբերաբար է անցնում։", id: "Sampai 5 € berjalan otomatis.", ka: "5 €-მდე ავტომატურად გადის.",
     lt: "Iki 5 € vyksta automatiškai.", lv: "Līdz 5 € notiek automātiski.", mk: "До 5 € оди автоматски.", mn: "5 € хүртэл автоматаар явна.",
-    ne: "5 € सम्म स्वचालित रूपमा हुन्छ।", ro: "Până la 5 € merge automat.", sk: "Do 5 € prebehne automaticky.", sl: "Do 5 € gre samodejno.",
+    ne: "5 € सम्म स्वचालित रूपमा हुन्छ।", ro: "Până la 5 € merge singură.", sk: "Do 5 € prebehne automaticky.", sl: "Do 5 € gre samodejno.",
     sq: "Deri në 5 € kalon automatikisht.", "sr-Latn": "Do 5 € ide automatski.", tk: "5 € çenli awtomatik geçýär.", tr: "5 €'ya kadar otomatik olarak geçer.",
     ur: "5 € تک خودکار طور پر ہوتا ہے۔", vi: "Đến 5 € thì tự động chạy.", ja: "5ユーロまでは自動で行います。", ko: "5유로까지는 자동으로 처리됩니다.",
     "zh-Hant": "5 歐元以內自動退款。", th: "ไม่เกิน 5 € ทำงานอัตโนมัติ", lo: "ບໍ່ເກີນ 5 € ເຮັດວຽກອັດຕະໂນມັດ", km: "រហូតដល់ 5 € ដំណើរការដោយស្វ័យប្រវត្តិ។",
@@ -138,7 +138,7 @@ describe("the words that say a call runs on its own, in every app language", () 
     }
     for (const text of ["Every refund asks you first.", "Chaque remboursement attend votre accord.", "Jede Erstattung wartet auf deine Zustimmung.",
       "Cada reembolso espera tu aprobación.", "Ogni rimborso aspetta la tua approvazione.", "Elke terugbetaling wacht op je goedkeuring.",
-      "Każdy zwrot czeka na twoją zgodę.", "Cada reembolso espera a sua aprovação.", "Każdy zwrot pyta cię; ten sam limit co wczoraj."]) {
+      "Każdy zwrot czeka na twoją zgodę.", "Cada reembolso espera a sua aprovação.", "Każdy zwrot pyta cię; ten sam limit co wczoraj.", "Fiecare rambursare te întreabă; o singură rambursare pe zi."]) {
       expect(saysRunsAlone(text), text).toBe(false);
     }
     const figures = [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "refuse" as const }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "ask" as const }];
