@@ -181,7 +181,7 @@
         "path": "/v1/tafs/t_1/versions/4/go-back",
         "body": "{}"
       },
-      "why": "KIFF no longer lists going back from a version as askable"
+      "why": "no phone draws going back from a version, so no computer asks it"
     },
     {
       "name": "not POST",
