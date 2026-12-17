@@ -56,7 +56,7 @@ struct RecordSectionsView<Fallback: View>: View {
                     if !entry.dayTitle.isEmpty, i == 0 || entries[i - 1].dayTitle != entry.dayTitle {
                         Text(entry.dayTitle).scaledFont(12, weight: .semibold, relativeTo: .caption).foregroundColor(Theme.dim)
                     }
-                    RecordRow(entry: entry, open: { if let o = entry.open { open(o) } }, openChat: openChat)
+                    SectionRow(entry: entry, open: { if let o = entry.open { open(o) } }, openChat: openChat)
                 }
                 if let cursor = Self.nextCursor(shown, read: readCursors[kind] ?? []) {
                     if let why = failed[kind] {
@@ -119,7 +119,7 @@ struct RecordSectionsView<Fallback: View>: View {
 }
 
 /// One row of the record: what happened, when, and where its answer is; a tap opens its case or its door.
-struct RecordRow: View {
+struct SectionRow: View {
     let entry: TafsCloud.ActivitySection.Entry
     let open: () -> Void
     let openChat: () -> Void
