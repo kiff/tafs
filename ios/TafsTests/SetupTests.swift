@@ -484,7 +484,7 @@ final class SetupTests: XCTestCase {
     func testSignInDoesntWaitOnApprovals() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let onboarding = try String(contentsOf: views.appendingPathComponent("OnboardingView.swift"), encoding: .utf8)
-        XCTAssertTrue(onboarding.contains(".sheet(isPresented: $signingIn) { SignInView().environmentObject(model) }"))
+        XCTAssertTrue(onboarding.contains("Button { signInInApp() } label: {"), "Continue signs in at once")
         XCTAssertFalse(onboarding.contains("SignInGate"))
     }
 

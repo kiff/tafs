@@ -4,7 +4,7 @@ What goes in App Store Connect's **App Review Information** (Notes) for the iPho
 one app (bot.tafs.app, universal purchase). **One product description for both**, so a reviewer on either platform reads the
 same thing; the per-platform lines below are only what differs. The demo account's address and password are **never in
 this repository**: they stay in App Store Connect's own fields. Entered when a build that carries the in-app sign-in
-(onboarding, `Onboarding.on`, [onboarding.md](onboarding.md)) goes to review; until then the live notes describe the older
+(onboarding, [onboarding.md](onboarding.md)) goes to review; until then the live notes describe the older
 sign-in.
 
 ## The notes (English)

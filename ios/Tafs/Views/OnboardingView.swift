@@ -3,7 +3,6 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
     @State private var loading = false
-    @State private var signingIn = false
     /// The one tick for the terms (`Onboarding`): Continue waits on it.
     @State private var tick = ConsentTick()
     /// KIFF's sign-in is open in the system's sheet, or its session is being made.
@@ -41,30 +40,25 @@ struct OnboardingView: View {
 
             Spacer()
 
-            if Onboarding.on { consent }
+            consent
 
             VStack(spacing: 10) {
-                if Onboarding.on {
-                    if let problem {
-                        Text(problem).scaledFont(14).foregroundColor(Theme.no)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button { signInInApp() } label: {
-                        if signingInApp { ProgressView().tint(Theme.ink) } else { Text(Words.Common.continue) }
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!tick.canContinue || signingInApp)
-                    .accessibilityIdentifier("onboarding.continue")
-                    if SignInView.offersPhone() {
-                        // The pairing claim carries the version the tick agreed to, so KIFF records it for this device.
-                        Button(Words.SignIn.withPhone) { pairWithPhone() }
-                            .buttonStyle(OutlineButtonStyle())
-                            .disabled(!tick.canContinue || signingInApp)
-                            .accessibilityIdentifier("onboarding.withPhone")
-                    }
-                } else {
-                    Button(Words.SignIn.withKiff) { signingIn = true }
-                        .buttonStyle(PrimaryButtonStyle())
+                if let problem {
+                    Text(problem).scaledFont(14).foregroundColor(Theme.no)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button { signInInApp() } label: {
+                    if signingInApp { ProgressView().tint(Theme.ink) } else { Text(Words.Common.continue) }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!tick.canContinue || signingInApp)
+                .accessibilityIdentifier("onboarding.continue")
+                if SignInView.offersPhone() {
+                    // The pairing claim carries the version the tick agreed to, so KIFF records it for this device.
+                    Button(Words.SignIn.withPhone) { pairWithPhone() }
+                        .buttonStyle(OutlineButtonStyle())
+                        .disabled(!tick.canContinue || signingInApp)
+                        .accessibilityIdentifier("onboarding.withPhone")
                 }
 
                 Button {
@@ -85,9 +79,7 @@ struct OnboardingView: View {
         .padding(.bottom, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .screenBackground()
-        // Sign-in never waits on Face ID (docs/approvals.md): approvals are set up at Coach's Start.
-        .sheet(isPresented: $signingIn) { SignInView().environmentObject(model) }
-        .task { if Onboarding.on { termsVersion = try? await model.appTermsVersion() } }
+        .task { termsVersion = try? await model.appTermsVersion() }
         // However the pairing sheet closes, the ticked version goes with it: the next claim reads a fresh one.
         .sheet(isPresented: $pairing, onDismiss: { model.pairingClosed() }) {
             NavigationStack {
