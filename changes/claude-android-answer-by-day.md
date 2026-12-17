@@ -1,0 +1,1 @@
+- **Android: "Answer by" names its day when it isn't today.** A held call's line on Home, the overview and the tablet's sidebar, and a Coach card this app can't draw, now read "Answer by Sat, Dec 19, 14:05" (English) when the deadline is on another day in the account's zone, in the language's own order and the device's clock style. Today keeps the time alone.

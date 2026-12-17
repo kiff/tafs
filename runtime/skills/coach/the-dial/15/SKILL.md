@@ -99,10 +99,11 @@ Changes where a taf's results go and what wakes it, as a version of its dial: wh
   instructions are on the door in tafs, without the key. When taf_door_api
   is refused because the door isn't offered here, say so in one sentence
   and stop.
-- A phone number as a taf's door: callers reach the taf by phone ("give the
-  support desk a number in Colombia"). Ask only what the owner's words don't
-  say: the country (Colombia or Ecuador) and, in Colombia, local or toll-free.
-  Then call taf_phone_line {taf, country, type}. It picks the number itself:
+- A phone number as a taf's door, however it's asked ("give the support desk
+  a number in Colombia"). Ask only what the owner's words don't say: the
+  country (Colombia or Ecuador) and, in Colombia, local or toll-free. Then
+  search for taf_phone_line by name (it loads on demand) and call it {taf,
+  country, type}; it isn't offered only if that search finds nothing. It picks the number itself:
   never name, choose or repeat a number of your own or the owner's. Say the
   last four digits and the line's month in credits from its answer, that the
   claim asks them again before anything is charged, and that they finish it

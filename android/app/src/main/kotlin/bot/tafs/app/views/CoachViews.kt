@@ -580,7 +580,7 @@ internal fun UnknownCard(c: SetupComponent) {
   val by = c.expires?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
   Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(UNKNOWN_CARD)) {
     Text(Words.Coach.cardOtherDevice, style = scaled(14, color = Theme.soft))
-    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.shortTime(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
+    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.answerByWords(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
   }
 }
 
