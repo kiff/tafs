@@ -47,14 +47,6 @@ import kotlinx.coroutines.launch
  */
 internal val WATCH_V2: Boolean = BuildConfig.WATCH_V2
 
-/**
- * Chatting with a taf from the watch (docs/watch-wear.md; the owner's picks 1A, 2A and Read more, 20 Nov): a taf opens its own
- * chat, its page and settings after it in its pager. On since Wear 0.4.2 (400,000,007), once the privacy paragraph was live
- * (kiff/cloud#19, 20 Nov). tafs cloud's `TAFS_WATCH_TAF_CHAT` still decides per account: where it's off, a message gets
- * Open on phone, never Coach. It needs v2's review first.
- */
-internal val WATCH_TAF_CHAT: Boolean = true
-
 /** v2's pages, side by side, moved between with a swipe: Coach is home, since talking to Coach is what the wrist is for. */
 internal enum class Page { Coach, Inbox, Tafs, Account }
 
@@ -305,7 +297,6 @@ private fun ScalingLazyListScope.coachHome(
  * Locked, no taf's name shows, only how to unlock.
  */
 private fun ScalingLazyListScope.talkFirst(shown: WatchModel.Shown, act: Actions) {
-  if (!bot.tafs.watchlink.WatchLink.TALK) return
   val tafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs ?: return
   val rows = PinnedTafs.rows(act.pins, act.lately, tafs)
   if (rows.tafs.isEmpty()) return

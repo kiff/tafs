@@ -155,8 +155,6 @@ class WatchModel(
   private val marks: MarkStore? = null,
   /** Everything of an account went (a change of sign-in, a sign-out): the watch's own notifications and recordings go too. */
   private val wiped: () -> Unit = {},
-  /** Talk from the wrist, as [bot.tafs.watchlink.WatchLink.TALK] has it; a test turns it on to read the path it guards. */
-  private val talkOn: Boolean = bot.tafs.watchlink.WatchLink.TALK,
 ) {
   /**
    * Whether what the watch keeps may be drawn yet (docs/watch-wear.md, "What the watch keeps"). Holding a mark, nothing kept is
@@ -268,7 +266,7 @@ class WatchModel(
    * call is written down or logged here. Only while Talk is on, one call at a time, and never from a watch signed out on itself.
    */
   suspend fun talk(tafId: String, open: (bot.tafs.app.kiff.VoiceStart) -> bot.tafs.app.kiff.VoiceSession) {
-    if (!talkOn || _talk.value != null || _signedOutHere.value) return
+    if (_talk.value != null || _signedOutHere.value) return
     _talk.value = Talk.Asking(tafId)
     // The phone's answer: that call's ticket, or the line why there's none.
     val next: Any = when (val asked = ask(WatchRequest.VoiceStart(now(), tafId))) {
@@ -447,11 +445,10 @@ class WatchModel(
       TafChat(history = if (k.lines.isEmpty()) TafChat.History.Reading else TafChat.History.Read(k.lines), turns = k.turns.map { TafTurn(it.said.text, it.said.at, it.ask) })
     } ?: TafChat()
     _taf.value = OpenTaf(tafId, listed, TafRead.Asking, chat)
-    if (tafChatOn) {
-      // Opened here: it's kept (with KEEP_THREADS on), and stays while it's opened within 30 days.
-      keptWrite { all -> all + (tafThread(tafId) to (all[tafThread(tafId)] ?: KeptThread(now())).copy(openedAt = now())) }
-      readTafChat(tafId)
-    }
+    // Opened here: it's kept (with KEEP_THREADS on), and stays while it's opened within 30 days. tafs cloud's
+    // TAFS_WATCH_TAF_CHAT decides per account whether a message is the taf's.
+    keptWrite { all -> all + (tafThread(tafId) to (all[tafThread(tafId)] ?: KeptThread(now())).copy(openedAt = now())) }
+    readTafChat(tafId)
     readTaf(tafId)
   }
 
@@ -1009,9 +1006,6 @@ class WatchModel(
    * taf's chat to its id, so words never go to a taf by a start that wasn't its own.
    */
   private var messaging: String? = null
-
-  /** The switch for chatting with a taf, as [reviewFirst]: off, a taf's page opens as before and no chat is read. */
-  var tafChatOn: Boolean = WATCH_TAF_CHAT
 
   private val _tafChatOff = MutableStateFlow(false)
 

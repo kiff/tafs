@@ -422,10 +422,9 @@ cd android && ./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Scr
 
 ## Talk from the wrist
 
-A call to a taf from the watch, phone near (design/watch-talk-mockup, frames 4, 5, 9 and 10), as the Apple Watch's. It's **on**
-from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impact assessment's flow 5 names the watch. Turned
-off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
-`WatchTalkPhoneTest`, `WatchTalkTest`).
+A call to a taf from the watch, phone near (design/watch-talk-mockup, frames 4, 5, 9 and 10), as the Apple Watch's. It's on
+since Android 187, as the voice impact assessment's flow 5 names the watch, with no switch on the watch or the phone
+(`WatchTalkLinkTest`, `WatchTalkPhoneTest`, `WatchTalkTest`).
 
 - **What it plays:** the taf's voice as media speech (`AndroidVoiceAudio`'s `mediaPlayback`: `USAGE_MEDIA`, outside call mode), not through the watch's call path, which is band-limited and sounded boxed on its speaker. The watch has no echo canceller (`processed` 0), so its echo is held by `EchoGate` either way. The phone keeps the call path (`WatchPlaybackTest`).
 - **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
@@ -871,8 +870,8 @@ which an older watch ignores, and `kind: "taf"`, so the watch keeps none of a ta
 conversation); a phone from before refuses an `ask` with `taf_id` (an unknown field), so the words never reach
 Coach. Nothing of a taf's chat is kept on the watch (`WatchAskTest`, `WatchLinkTest.onlyAMessageToATafCarriesItsTaf`).
 
-**Chatting with a taf, the wrist** (`WATCH_TAF_CHAT`, **on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19);
-tafs cloud's `TAFS_WATCH_TAF_CHAT` still decides per account: where it's off, the chat says so before recording (`taf_chat`)
+**Chatting with a taf, the wrist** (**on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19), with no switch of
+the watch's own; tafs cloud's `TAFS_WATCH_TAF_CHAT` decides per account: where it's off, the chat says so before recording (`taf_chat`)
 and a refused message's words stay in Check before sending, never Coach's;
 the owner's picks of 20 Nov; `TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
 `TafChatScreenTest`). **1A:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is

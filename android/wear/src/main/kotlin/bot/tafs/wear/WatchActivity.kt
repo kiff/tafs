@@ -220,7 +220,7 @@ class WatchActivity : ComponentActivity() {
         // The Talk tile: the same rows as the first screen's Talk, kept for the tile only while unlocked, and the tile drawn again.
         val tileTafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs
         androidx.compose.runtime.LaunchedEffect(pins, lately, tileTafs) {
-          if (bot.tafs.watchlink.WatchLink.TALK && tileTafs != null) {
+          if (tileTafs != null) {
             talkTile.saw(PinnedTafs.rows(pins, lately, tileTafs).tafs, TalkTileService.unlocked(this@WatchActivity))
             TalkTileService.update(this@WatchActivity)
           }
@@ -352,7 +352,7 @@ class WatchActivity : ComponentActivity() {
       intent.removeExtra(EXTRA_CALL)
       intent.removeExtra(EXTRA_CALL_TOKEN)
       // Only the tile's own tap carries the token it drew: another app's intent opens the app, and calls no one.
-      if (bot.tafs.watchlink.WatchLink.TALK && talkTile.claim(id, token, TalkTileService.unlocked(this))) tileCall.value = id
+      if (talkTile.claim(id, token, TalkTileService.unlocked(this))) tileCall.value = id
       TalkTileService.update(this)
     }
     if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true) {

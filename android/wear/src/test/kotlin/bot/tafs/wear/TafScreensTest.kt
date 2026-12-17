@@ -59,8 +59,8 @@ class TafModelTest {
     else -> Asked.Answered(tafsNow)
   }
 
-  // The page alone: a taf's chat, read first with the switch on, has its own tests (TafChatTest).
-  private suspend fun model(phone: Phone, unlocked: Boolean = true) = WatchModel(phone, now = { t }, unlocked = { unlocked }).also { it.tafChatOn = false; it.refresh() }
+  // The page: a taf's chat, read with it, has its own tests (TafChatTest), so these compare the page with the chat set aside.
+  private suspend fun model(phone: Phone, unlocked: Boolean = true) = WatchModel(phone, now = { t }, unlocked = { unlocked }).also { it.refresh() }
 
   // MARK: A taf's page
 
@@ -68,7 +68,7 @@ class TafModelTest {
     val phone = Phone { reads(it) }
     val model = model(phone)
     model.openTaf("taf_1")
-    assertEquals(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page)), model.taf.value)
+    assertEquals(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page)), model.taf.value?.copy(chat = WatchModel.TafChat()))
     // A read, by its id, and nothing else.
     assertEquals(WatchRequest.Taf(t, "taf_1"), phone.asked.last())
     model.closeTaf()
@@ -80,7 +80,7 @@ class TafModelTest {
     lateinit var model: WatchModel
     model = model(Phone { if (it is WatchRequest.Taf) { during = model.taf.value; Asked.Unreachable() } else reads(it) })
     model.openTaf("taf_3")
-    assertEquals(WatchModel.OpenTaf("taf_3", deploys, WatchModel.TafRead.Asking), during)
+    assertEquals(WatchModel.OpenTaf("taf_3", deploys, WatchModel.TafRead.Asking), during?.copy(chat = WatchModel.TafChat()))
     assertEquals("Deploys", during?.name)
     assertTrue("halted, as Your tafs said", during!!.halted)
   }
