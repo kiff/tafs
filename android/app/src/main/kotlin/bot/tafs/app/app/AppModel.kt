@@ -8740,7 +8740,7 @@ class AppModel(
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
         try {
-          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+          _state.first { s -> s.connectApps != null }.connectApps?.apps.orEmpty().firstOrNull { it.signsInAgain(wanted) }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
@@ -8762,7 +8762,7 @@ class AppModel(
   }
 
   /** Connect apps' row for [entry] as one to sign in again: it needs reconnecting, on the grant it has. */
-  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry && needsReconnect && grant != null
+  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry
 
   /** Needs you's list, opened from the brief's line for it, or from a held call's alert: over the brief, when there is one. */
   fun openNeedsYouFromBrief() = _state.update { if (it.brief == null) it else it.copy(briefOpen = BriefRoutes.NEEDS_YOU) }
