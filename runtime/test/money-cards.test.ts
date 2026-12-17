@@ -85,7 +85,13 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     const opens = (cardsFromRules([stripe], RULES.rules1, AGENT)[0] as { cards: MoneyCard[] }).cards.map((c) => c.grants[0].opens);
     expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain('or a money lookup. A write whose rule has figures: [{class: "money", within: true}].');
+      expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
+    // What Coach tells the owner, and the money line's group, follow the same two bounds the notice's lines read
+    // (limit_lines.ts bounded): a rule with both runs alone within them, any other asks or is refused every call.
+    expect(body).toContain("Where its rule caps each call's amount and has a total on that amount above 0 over all its calls (none per item), KIFF runs a call within both on its own");
+    expect(body).toContain("Say a money call runs on its own only under a rule with both");
+    expect(body).toContain("in goes_ahead only under a rule with both, else asks_first, or cant where every figure refuses.");
+    expect(body).not.toContain("asks before each one for now");
   });
 
   it("the built Cards pass every check tafs cloud makes of a draft", () => {

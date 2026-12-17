@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitLine, noticeLimitLines, withoutMoneyLines } from "../src/cloud/limit_lines.js";
-import { amountArgOf, cardUnitOf } from "../src/cloud/rules.js";
+import { amountArgOf, cardsFromRules, cardUnitOf } from "../src/cloud/rules.js";
 import type { ApprovalGrant } from "../src/cloud/approval.js";
 import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -289,53 +289,21 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(say([{ ...each, over: "refuse" }, { ...day, limit: 0 }], [])).toEqual(["Refunds: every one is refused"]);
   });
 
-  it("says a count total's money maximum beside the cap on each call, in every language", () => {
-    // A count of calls beside a cap on each call's amount bounds the money: at most the count times the cap over the
-    // count's window, and that maximum is said in money on the count's line.
+  it("reads a count of calls as no money rule's second bound, since the rules build no money Card with one", () => {
+    // KIFF would take a count of calls beside a cap on each call's amount as bounding the money, but the rules build no
+    // money Card with a count (moneyCardsOf: "count"), so a notice that said its figures would promise Cards never built:
+    // the rule reads as one not bounded twice, and the notice never says a maximum.
     const capCard = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }] }] };
-    const countCard = (limit: number, window = "calendar_day") => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window, limit }] });
+    const countCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
     const say = (limits: unknown[], cards: unknown[], lang: never = "en" as never) => {
       const rule = { ...refunds, limits };
       return noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], cards, [rule as never]))?.map((l) => l.line);
     };
     const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" };
     const ten = { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" };
-    expect(say([each, ten], [capCard, countCard(10)])).toEqual([
-      "Refunds: up to €5.00 each time; past that, it asks you",
-      "Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused",
-    ]);
-    // A count that asks past it, with every figure under it held: the maximum is the count's own.
-    expect(say([{ ...each, over: "refuse" }, { ...ten, limit: 3, over: "ask" }], [{ ...countCard(3), on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }] }] }]))
-      .toEqual(["Refunds: up to €5.00 each time; past that, it's refused", "Refunds: up to 3 a day; so at most €15.00 a day; past that, it asks you"]);
-    // Japanese puts the window first, Arabic the amount, each as its own day line does.
-    expect(say([each, ten], [capCard, countCard(10)], "ja" as never)?.[1]).toBe("Refunds：1日最大10；つまり上限: 1日€50.00；それを超えると拒否されます");
-    expect(say([each, ten], [capCard, countCard(10)], "ar" as never)?.[1]).toBe("Refunds: حتى 10 في اليوم؛ أي بحدّ أقصى \u200f50.00\u00a0€ في اليوم؛ وما يتجاوز ذلك يُرفض");
-    // Every language says it: the count's line carries the maximum, and differs from the count said alone.
-    for (const lang of LANGUAGES as readonly never[]) {
-      const said = say([each, ten], [capCard, countCard(10)], lang)?.[1];
-      const alone = limitLine(ten as never, "refuse", { title: "Refunds" }, lang);
-      expect(said, lang).toBeDefined();
-      expect(said, lang).not.toBe(alone);
-      // The same line with the maximum between the count and what happens past it.
-      expect(said!.length, lang).toBeGreaterThan(alone!.length);
-      expect(said!.endsWith(alone!.slice(-4)), lang).toBe(true);
-    }
-    // Two caps on each call, on two amounts: which one the call's money is, is KIFF's to know (the tool's amount argument),
-    // so no maximum is said, and the count stays unsaid with it.
-    const fee = { quantity: "sum(fee)", window: "call", limit: 900, over: "ask" };
-    const twoCaps = say([each, fee, ten], [{ ...capCard, grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }, { quantity: "sum(fee)", max: 900, unit: "EUR", scale: 2 }] }] }, countCard(10)]);
-    expect(twoCaps?.join(" ")).not.toMatch(/at most|10 a day/);
-    // A count per item bounds each item, not the money: its line says no maximum.
-    const perCustomer = say([each, ten, { quantity: "count", window: "calendar_day", limit: 2, over: "refuse", per: "customer", per_label: "customer" }], [capCard, countCard(10)]);
-    expect(perCustomer?.[2]).toBe("Refunds: up to 2 a day for each customer; past that, it's refused");
-    // A sum total says its own figure, with no maximum beside it.
-    expect(say([each, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }], [capCard, { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000, unit: "EUR", scale: 2 }] }])?.[1])
-      .toBe("Refunds: up to €50.00 a day; past that, it's refused");
-    // No cap on each call: no maximum. A count alone is no money figure; beside a day's sum, the rule isn't bounded twice.
-    expect(say([ten], [countCard(10)])).toEqual(["Refunds: up to 10 a day; past that, it's refused"]);
-    expect(say([ten, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }], [])).toEqual(["Refunds: every one is refused"]);
-    // A cap whose unit the Card doesn't hold: the maximum can't be said exactly, so neither line is.
-    expect(say([each, ten], [{ ...capCard, grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }] }, countCard(10)])).toBeUndefined();
+    expect(cardsFromRules([grant], [{ ...refunds, limits: [each, ten] } as never], "refunds-x")[0]).toMatchObject({ unbuilt: "count" });
+    expect(say([each, ten], [capCard, countCard])).toEqual(["Refunds: every one asks you first", "Refunds: up to 10 a day; each one asks you first; past that, it's refused"]);
+    for (const lang of LANGUAGES as readonly never[]) expect(say([each, ten], [capCard, countCard], lang)?.join(" "), lang).not.toMatch(/€50/);
   });
 
   it("reads a money rule bounded only by sums on the amount the tool's call carries, as KIFF does", () => {
@@ -362,15 +330,14 @@ describe("a money figure's line takes its Card's unit", () => {
     const twice = [tool("amount"), { ...tool("total"), id: "grt_k3bbbbbb", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3bb", title: "Refund", amount_argument: "total" }] } } as unknown as ApprovalGrant];
     const rule2 = { ...refunds, limits: on("sum(amount)") };
     expect(noticeLimitLines(notice([rule2]), "en", cardUnitOf(twice, [card("sum(amount)"), dayCard("sum(amount)")], [rule2 as never]), amountArgOf(twice, [rule2 as never]))?.[0]?.line).toBe("Refunds: every one asks you first");
-    // A count total beside the cap on the amount: bounded, its maximum from that cap; one on a fee bounds nothing.
-    const ten = { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" };
-    const countCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
-    expect(say(tool("amount"), [on("sum(amount)")[0], ten], [card("sum(amount)"), countCard])?.[1]).toBe("Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused");
+    // A day's total on the amount beside a cap on the fee alone bounds nothing on the amount each call: it asks.
+    const ten = on("sum(amount)")[1];
+    const countCard = dayCard("sum(amount)");
     expect(say(tool("amount"), [on("sum(fee)")[0], ten], [card("sum(fee)"), countCard])?.[0]).toBe("Refunds: every one asks you first");
-    // With caps on the fee and on the amount, the maximum is the amount's cap's alone.
+    // With caps on the fee and on the amount, the amount's cap bounds the call, and the day's total says its own figure.
     const fee9 = { quantity: "sum(fee)", window: "call", limit: 900, over: "ask" };
     const both = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }, { quantity: "sum(fee)", max: 900, unit: "EUR", scale: 2 }] }] };
-    expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.[2]).toBe("Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused");
+    expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.[2]).toBe("Refunds: up to €50.00 a day; past that, it's refused");
     // A figure on a number that isn't the call's amount names what it caps, as KIFF's Card does ("fee_cents up to €5.00
     // each"): said as the refund's, a cap on its fee would read as a cap on the money.
     expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.slice(0, 2))

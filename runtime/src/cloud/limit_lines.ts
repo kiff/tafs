@@ -120,10 +120,6 @@ const WINDOWS: Partial<Record<Lang, Record<Window, string>>> = {
   hi: { call: "हर बार", calendar_day: "प्रतिदिन", rolling_1h: "किसी भी घंटे में", rolling_24h: "किसी भी 24 घंटे में", rolling_7d: "किसी भी 7 दिन में", lifetime: "कुल" },
 };
 const win = (lang: Lang, w: Window) => WINDOWS[lang]![w];
-/** The eight languages' and pt-BR's windows, kept beside their lines rather than in WINDOWS. */
-const EIGHT_WINDOWS: Partial<Record<Lang, Record<Window, string>>> = {
-  en: EN_WINDOW, de: DE_WINDOW, fr: FR_WINDOW, es: ES_WINDOW, it: IT_WINDOW, pt: PT_WINDOW, "pt-BR": PT_WINDOW, nl: NL_WINDOW, pl: PL_WINDOW,
-};
 
 /**
  * The lines' words by language: the eight and pt-BR, then the languages whose tafs cloud lines are all written, each in its
@@ -457,58 +453,6 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
 };
 
 // European Portuguese groups and spaces its figures as Portugal does ("1000", "50,00 €"); Intl's bare "pt" is Brazil's.
-/**
- * A count total's money maximum, said after the count on a money rule's line: "so at most {0}", where {0} is the
- * maximum over the count's window, as the language's own sum line says an amount and its window (atMostOf). Each
- * language's words are the same 44 as KIFF's `AtMost` (kiff/cloud cardwords), so the notice and KIFF's Card say one
- * maximum the same way. A colon form where the language's order needs one.
- */
-const AT_MOST: Partial<Record<Lang, string>> = {
-  en: "so at most {0}",
-  de: "also höchstens {0}",
-  fr: "soit au plus {0}",
-  es: "o sea, como máximo {0}",
-  it: "quindi al massimo {0}",
-  nl: "dus hooguit {0}",
-  pl: "czyli najwyżej {0}",
-  pt: "ou seja, no máximo {0}",
-  "pt-BR": "ou seja, no máximo {0}",
-  ar: "أي بحدّ أقصى {0}",
-  he: "כלומר לכל היותר {0}",
-  ur: "یعنی زیادہ سے زیادہ: {0}",
-  bg: "тоест най-много {0}",
-  ca: "és a dir, com a màxim {0}",
-  cs: "tedy nejvýše {0}",
-  el: "δηλαδή το πολύ {0}",
-  et: "seega kõige rohkem {0}",
-  hr: "dakle najviše {0}",
-  hu: "vagyis legfeljebb: {0}",
-  lt: "taigi daugiausia {0}",
-  lv: "tātad ne vairāk kā {0}",
-  ro: "adică cel mult {0}",
-  sk: "teda najviac {0}",
-  sl: "torej največ {0}",
-  az: "yəni ən çoxu: {0}",
-  bn: "অর্থাৎ সর্বোচ্চ: {0}",
-  hi: "यानी अधिकतम: {0}",
-  hy: "այսինքն՝ առավելագույնը {0}",
-  id: "jadi paling banyak {0}",
-  ja: "つまり上限: {0}",
-  ka: "ანუ მაქსიმუმ: {0}",
-  km: "ពោលគឺ យ៉ាងច្រើនបំផុត៖ {0}",
-  ko: "즉 최대: {0}",
-  lo: "ນັ້ນຄື ສູງສຸດ: {0}",
-  mk: "односно најмногу {0}",
-  mn: "өөрөөр хэлбэл дээд тал нь: {0}",
-  ne: "अर्थात् बढीमा: {0}",
-  sq: "pra, më së shumti {0}",
-  "sr-Latn": "dakle, najviše {0}",
-  th: "คือ สูงสุด: {0}",
-  tk: "ýagny iň köp: {0}",
-  tr: "yani en fazla: {0}",
-  vi: "tức là tối đa {0}",
-  "zh-Hant": "也就是最多：{0}",
-};
 
 const locale = (lang: Lang) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
 const CURRENCY = /^[A-Z]{3}$/;
@@ -564,7 +508,7 @@ function nameOf(s: string | undefined): string | undefined {
  * figure that asks (noticeLimitLines): with no held Card, KIFF's refused Card refuses the ask itself, so no line may say
  * a call asks. A rule that bounds it twice is said as any rule.
  */
-export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false, most?: string): string | undefined {
+export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false): string | undefined {
   const w = WORDS[lang];
   // The line starts with the title, so its first letter is a capital, as the notice's own words may not be ("replies to customers").
   const named = nameOf(names.title);
@@ -597,7 +541,7 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
     if (after === undefined) return undefined;
     upTo = `${title}${after}${figure} ${upTo.slice(title.length + after.length)}`;
   }
-  return `${upTo}${join}${most ? `${most}${join}` : ""}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
+  return `${upTo}${join}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
 }
 
 /**
@@ -614,25 +558,6 @@ function moneyOf(minor: number, currency: string | undefined, lang: Lang): strin
   } catch { return undefined; }
 }
 
-/**
- * A count total's money maximum on a rule bounded twice ("so at most €50.00 a day"): the count times the cap on each
- * call's amount (`cap`, in the currency's minor units), over the count's window, in KIFF's own words for it (AT_MOST).
- * The amount and its window are in the order the language's own figure line puts them (upTo): "€50.00 a day", "1日€50.00".
- * Undefined when the language has no words for it, or the money can't be said exactly.
- */
-function atMostOf(count: AgreedLimit, cap: number, currency: string | undefined, lang: Lang): string | undefined {
-  const w = WORDS[lang], words = AT_MOST[lang];
-  if (!w || !words || !(count.window in EN_WINDOW) || count.window === "call") return undefined;
-  const amount = moneyOf(count.limit * cap, currency, lang);
-  if (amount === undefined) return undefined;
-  const window = (EIGHT_WINDOWS[lang] ?? WINDOWS[lang])?.[count.window as Window];
-  if (!window) return undefined;
-  // Where the language's line says the window before the amount, so does its maximum; Japanese writes them together.
-  const probe = w.upTo("", "\u0000", count.window as Window);
-  const first = probe.indexOf(window) >= 0 && probe.indexOf(window) < probe.indexOf("\u0000");
-  const total = first ? `${window}${lang === "ja" ? "" : " "}${amount}` : `${amount} ${window}`;
-  return words.replace("{0}", total);
-}
 
 /**
  * A rules notice with its own lines about a money tool taken out: a money tool's words on the notice are tafs cloud's
@@ -694,16 +619,17 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     // are these alone: the notice's own lines naming it are dropped (handler.ts), so the owner reads no other words for it.
     const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
     // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
-    // on each call's amount and an owner's total above 0 over all its calls, a count or an amount, never one per item
-    // (kiff/cloud BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does
-    // (rules.ts moneyCardsOf). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
+    // on each call's amount and an owner's total above 0 over all its calls, never one per item (kiff/cloud
+    // BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does (rules.ts
+    // moneyCardsOf). KIFF also takes a count of calls as that total, but the rules build no money Card with one
+    // (moneyCardsOf: "count"), so here only a total on the amount bounds it. The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
     // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
     // A sum bounds the call only on the argument its tool carries the amount under (amountOf: the connection's
     // amount_argument, which KIFF reads too); with the grants not read yet, any sum, since no money figure is said then.
     const amount = amountOf?.(r.tool);
     const onAmount = (l: AgreedLimit) => (amountOf ? l.quantity.trim().toLowerCase() === `sum(${amount})` : l.quantity.startsWith("sum("));
     const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && onAmount(l))
-      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && (l.quantity === "count" || onAmount(l)));
+      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && onAmount(l));
     const money = moneyTool && !bounded && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
     // Where its figures all refuse and don't bound a call twice, KIFF refuses every call, those under its figures too (no
     // held Card takes the money call's ask), so a figure would read as a point under which calls go: its one line says
@@ -720,22 +646,11 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
       const held = l.quantity !== "count" ? unitOf?.(r.tool, l) : undefined;
       return held && held.scale !== undefined && held.scale === minorUnit(held.unit) ? held.unit : undefined;
     };
-    // Bounded twice by a count of calls, the money is at most the count times the cap on each call: the count's line says
-    // that maximum, in the cap's currency, as KIFF's Card does (cardwords AtMost).
-    // A total of the owner's only, never one per item; KIFF's own count isn't in the rules. With caps on two amounts,
-    // which one is the call's money is KIFF's to know (the tool's amount argument): no maximum is said, and the count's
-    // line with it.
-    const caps = bounded ? (r.limits ?? []).filter((l) => l.window === "call" && onAmount(l)) : [];
-    const cap = caps.length ? caps[0] : undefined;
     for (const l of r.limits ?? []) {
       const currency = currencyOf(l);
-      const counted = cap && l.quantity === "count" && l.window !== "call" && l.limit > 0 && l.per === undefined;
-      const most = counted && caps.length === 1 ? atMostOf(l, cap.limit, currencyOf(cap), lang) : undefined;
-      // A maximum that can't be said exactly leaves the count unsaid too, so its line never reads as no money bound.
-      if (counted && most === undefined) continue;
       // A sum on a number that isn't the call's amount (or any sum, where the tool names no amount) names that number.
       const side = moneyTool && amountOf && l.quantity !== "count" && !onAmount(l) ? SUM_OF.exec(l.quantity.trim())?.[1]?.trim() : undefined;
-      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}), ...(side ? { figure: side } : {}) }, lang, money, most);
+      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}), ...(side ? { figure: side } : {}) }, lang, money);
       // A money tool's figures that ask all say the same, that every one asks: said once.
       if (line && !out.some((o) => o.tool === r.tool && o.line === line)) out.push({ tool: r.tool, line });
     }
