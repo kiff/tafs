@@ -1,1 +1,2 @@
 - Android: nine pieces of code nothing in the app reached go: a superseded thread-wait helper, an unused door check, a vendor-name helper, a tool-kind helper, a link wrapper, the saved sign-in origin check, an unused knob face, an unused version shape and an unused test tag. Nothing a person sees changes.
+- Android: leaving the app for a vendor's sign-in page, the share sheet or a call no longer ends the fingerprint session, so connecting an app asks for one fingerprint, not two. The session still ends when the screen locks, or by KIFF's own clock.
