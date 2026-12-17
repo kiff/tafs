@@ -165,6 +165,7 @@ export const de: Words = {
   approval_cards_unread: "Die Card konnte noch nicht geprüft werden. Lies sie noch einmal, dann genehmige.",
   approval_uncovered: (tool: string) => `Diese Card deckt „${tool}“ nicht ab, obwohl der taf es bekommen hat, also würde jeder Aufruf davon abgelehnt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_ask_refused: (tool: string) => `Diese Card würde jeden Aufruf von „${tool}“ ablehnen, bei dem KIFF dich zuerst fragt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
+  approval_ask_refused_rules: (tool: string) => `Die Regeln, denen du zugestimmt hast, lehnen jeden Aufruf von „${tool}“ ab, bei dem KIFF dich zuerst fragt. Es wurde nichts genehmigt, und deine Regeln bleiben unverändert. Coach fragt dich, ob Aufrufe unter deinen Limits auf dich warten sollen.`,
   approval_items_not_ready: "Diese Card würde den taf Elemente aufbewahren lassen, aber die Element-Werkzeuge deines Kontos sind noch nicht bereit. Es wurde nichts genehmigt.",
   approval_item_cards: "Die Element-Cards in diesem Entwurf sind nicht so, wie tafs cloud sie gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_stray: (tool: string) => `Diese Card würde dem taf auch „${tool}“ erlauben, das keine seiner Verbindungen gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,

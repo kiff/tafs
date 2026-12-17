@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Your answer wasn't sent. {why}",
   "coach.card_draft_not_read": "KIFF's draft of this Card couldn't be read. {why}",
   "coach.card_of": "{owner|possessive} Card",
+  "coach.card_other_device": "This needs a newer tafs. Open it on another device, or update the app.",
   "coach.chats.archive": "Archive",
   "coach.chats.archive_body": "It leaves this list on all your devices. You'll find it under Archived, where you can open it or put it back.",
   "coach.chats.archive_title": "Archive this conversation?",

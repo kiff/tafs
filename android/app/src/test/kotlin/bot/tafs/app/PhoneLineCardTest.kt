@@ -118,7 +118,8 @@ class PhoneLineCardTest {
     transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
     bot.tafs.app.kiff.TafsCloud(transport, token = "at_1").home()
     val url = transport.requestsTo("GET /v1/home").single().url
-    assertTrue(url, java.net.URI.create(url).query.split("&").contains("can=phone_line"))
+    val can = java.net.URI.create(url).query.split("&").single { it.startsWith("can=") }.removePrefix("can=").split(",")
+    assertTrue(url, "phone_line" in can)
   }
 
   private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String): Int =

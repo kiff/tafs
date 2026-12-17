@@ -166,6 +166,7 @@ export const ja: Words = {
   approval_cards_unread: "Cardをまだ確認できていません。もう一度読んでから承認してください。",
   approval_uncovered: (tool: string) => `このCardはtafに与えられた「${tool}」を対象にしていないため、その呼び出しはすべて拒否されます。何も承認されていません。Coachが下書きを作り直します。`,
   approval_ask_refused: (tool: string) => `このCardでは、KIFFが先にあなたに確認する「${tool}」の呼び出しがすべて拒否されます。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_ask_refused_rules: (tool: string) => `あなたが合意したルールでは、KIFFが先にあなたに確認する「${tool}」の呼び出しがすべて拒否されます。何も承認されておらず、ルールは変わっていません。上限内の呼び出しをあなたの確認待ちにするかどうか、Coachがあなたに尋ねます。`,
   approval_items_not_ready: "このCardではtafが項目を保存できますが、アカウントの項目ツールはまだ準備ができていません。何も承認されていません。",
   approval_item_cards: "この下書きの項目用Cardは、tafs cloudが渡すものと異なります。何も承認されていません。Coachが下書きを作り直します。",
   approval_stray: (tool: string) => `このCardでは、tafのどの接続も提供していない「${tool}」までtafが使えるようになります。何も承認されていません。Coachが下書きを作り直します。`,

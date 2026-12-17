@@ -192,6 +192,7 @@ export const en = {
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
+  approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,

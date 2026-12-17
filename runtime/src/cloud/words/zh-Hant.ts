@@ -159,6 +159,7 @@ export const zhHant: Words = {
   approval_cards_unread: "尚無法檢查 Card。請重新閱讀，再核准。",
   approval_uncovered: (tool: string) => `此 Card 未涵蓋 taf 取得的「${tool}」工具，因此它的每次呼叫都會被拒絕。未核准任何內容。Coach 會重新擬定。`,
   approval_ask_refused: (tool: string) => `此 Card 會拒絕「${tool}」的每次呼叫，而 KIFF 會先詢問你這些呼叫。未核准任何內容。Coach 會重新擬定。`,
+  approval_ask_refused_rules: (tool: string) => `您同意的規則會拒絕「${tool}」的每次呼叫，而 KIFF 會先詢問您這些呼叫。未核准任何內容，您的規則也沒有變更。Coach 會詢問您，在上限內的呼叫是否要等候您處理。`,
   approval_items_not_ready: "此 Card 會讓 taf 保存項目，但您帳號的項目工具尚未就緒。未核准任何內容。",
   approval_item_cards: "此草稿中的項目 Card 與 tafs cloud 提供的不同。未核准任何內容。Coach 會重新擬定。",
   approval_stray: (tool: string) => `此 Card 也會讓 taf 使用「${tool}」工具，而它的任何連線都不提供該工具。未核准任何內容。Coach 會重新擬定。`,

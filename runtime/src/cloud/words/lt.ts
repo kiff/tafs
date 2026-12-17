@@ -159,6 +159,7 @@ export const lt: Words = {
   approval_cards_unread: "Card dar nepavyko patikrinti. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_uncovered: (tool: string) => `Šis Card neapima įrankio „${tool}“, kurį taf gavo, todėl kiekvienas jo iškvietimas būtų atmestas. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_ask_refused: (tool: string) => `Šis Card atmestų kiekvieną įrankio „${tool}“ iškvietimą, dėl kurio KIFF pirmiausia klausia jūsų. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  approval_ask_refused_rules: (tool: string) => `Taisyklės, dėl kurių sutarėte, atmeta kiekvieną įrankio „${tool}“ iškvietimą, dėl kurio KIFF pirmiausia klausia jūsų. Niekas nebuvo patvirtinta, o jūsų taisyklės nepasikeitė. Coach klausia jūsų, ar iškvietimai, neviršijantys jūsų limitų, turėtų laukti jūsų.`,
   approval_items_not_ready: "Šis Card leistų taf saugoti elementus, bet jūsų paskyros elementų įrankiai dar neparuošti. Niekas nebuvo patvirtinta.",
   approval_item_cards: "Šio juodraščio elementų Card nėra tokie, kokius juos duoda tafs cloud. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
   approval_stray: (tool: string) => `Šis Card leistų taf naudoti ir įrankį „${tool}“, kurio nesuteikia nė vienas jo ryšys. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,

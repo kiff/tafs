@@ -36,8 +36,8 @@ data class Brief(
   /** Whether there's anything to draw: a brief with no decision, nothing done and no next move is none, and Needs you stays. */
   val drawable: Boolean get() = decisions.isNotEmpty() || done.isNotEmpty() || nextMove != null
 
-  /** What a decision is about, opened as the app opens each kind today: a held call, a step, a connection or a proposal. */
-  data class Ref(val kind: String = "", val id: String = "", val taf: String = "")
+  /** What a decision is about. A `connection`'s [entry] is the Connect-apps entry its sign-in starts from, when planque names one. */
+  data class Ref(val kind: String = "", val id: String = "", val taf: String = "", val entry: String? = null)
 
   data class Answer(
     val words: String = "",
@@ -65,6 +65,8 @@ data class Brief(
     /** A line under the answers ("Pay the 3 opens three approvals, one after the other."). */
     val note: String? = null,
     val ref: Ref = Ref(),
+    /** On a held money call's decision, what it moves as KIFF served it (`moves`); none for every other decision. */
+    val moves: bot.tafs.app.model.HeldMoves? = null,
   ) {
     /** Coach's pick, drawn first and filled; only with its why. */
     val recommended: Answer? get() = if (why == null) null else answers.firstOrNull { it.recommended }
@@ -137,7 +139,8 @@ data class Brief(
       // `now_why`, as the route serves it; `cant_wait` from an earlier draft reads the same.
       cantWait = c.text("now_why") ?: c.text("cant_wait"),
       note = c.text("note"),
-      ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty()) } ?: Ref(),
+      ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty(), it.text("entry")?.takeIf(String::isNotBlank)) } ?: Ref(),
+      moves = bot.tafs.app.model.HeldMoves.read(c["moves"]),
     )
 
     private fun done(c: JsonObject) = Done(

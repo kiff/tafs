@@ -165,6 +165,7 @@ export const pt: Words = {
   approval_cards_unread: "O Card ainda não pôde ser verificado. Leia-o novamente e depois aprove.",
   approval_uncovered: (tool: string) => `Este Card não cobre «${tool}», que o taf recebeu, por isso cada chamada seria recusada. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_ask_refused: (tool: string) => `Este Card recusaria cada chamada de «${tool}», sobre a qual o KIFF lhe pergunta primeiro. Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_ask_refused_rules: (tool: string) => `As regras que aceitou recusam cada chamada de «${tool}», sobre a qual o KIFF lhe pergunta primeiro. Nada foi aprovado e as suas regras não mudaram. O Coach pergunta-lhe se as chamadas abaixo dos seus limites devem esperar por si.`,
   approval_items_not_ready: "Este Card deixaria o taf guardar elementos, mas as ferramentas de elementos da sua conta ainda não estão prontas. Nada foi aprovado.",
   approval_item_cards: "Os Cards de elementos deste rascunho não são como a tafs cloud os dá. Nada foi aprovado. O Coach volta a redigi-lo.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma ligação sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
