@@ -1888,8 +1888,8 @@ says (`ToolKindsTest.kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall`
 `itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead`). A signed `kind` below `kind_floor`, which KIFF refuses, is drawn
 at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
-reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
-`KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
+reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (no
+switch: on since Android 190): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
 doesn't know whose app marks it read-only) starts open while it's unpicked on a card that may still change, so its why and
 "It only reads" show before any tap, with the drafted kind still chosen until the person picks; a tap closes it
 (`ReadPickOpenTest`). A pick stays in the row's drafted
@@ -2653,8 +2653,8 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
-- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **on from Android
-  182**, on the owner's yes; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): **on since Android
+  182**, on the owner's yes, with no switch; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
   is the activity behind it while it's open (`FLAG_SECURE`): the watched page is never in the recents snapshot, a
   screenshot or a shared screen. A `cloud` connection's sheet on the taf's
   setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a

@@ -163,30 +163,6 @@ internal fun resultsSummary(knob: KnobWire?, state: AppState): List<String> =
   knob?.results.orEmpty().filter { it.on }.map { if (it.place in SetupWords.TAFS_PLACES) SetupWords.placeTitle(it.place!!) else it.label }
     .ifEmpty { listOf(SetupWords.placeTitle("door_reply")) }
 
-/** Its connected apps, read from planque, with "Choose actions" for one signed in with none chosen yet, then "Connect an app…". */
-@Composable
-private fun ConnectedApps(taf: Taf, state: AppState, actions: TafActions, onConnectApps: () -> Unit) {
-  ConnectionsPanel(taf, state, actions.connections)
-  val improve = LocalImproveInCoach.current
-  state.connections(taf.id).filter { it.listed }.forEach { grant ->
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-      Text(grant.vendor, style = scaled(15, color = Theme.ink), modifier = Modifier.weight(1f))
-      improve?.let {
-        Text(
-          SetupWords.CHOOSE_ACTIONS,
-          style = scaled(14, FontWeight.SemiBold, Theme.amberText),
-          modifier = Modifier.heightIn(min = 44.dp).tapping { it(taf.id) }.padding(vertical = 12.dp),
-        )
-      }
-    }
-  }
-  Text(
-    SetupWords.CONNECT_APP,
-    style = scaled(15, FontWeight.SemiBold, Theme.amberText),
-    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onConnectApps).padding(vertical = 12.dp),
-  )
-}
-
 /**
  * Setup › Starts when: its schedule (− and + from its size, and what happens if it's still working), its app events (Approve, or
  * listening), its doors, the follow-ups it set itself, and pausing every start. Changes to the dial wait for one switch.

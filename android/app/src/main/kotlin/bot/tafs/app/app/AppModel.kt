@@ -1406,8 +1406,7 @@ class AppModel(
    * What a setup confirm carries for [draft]'s picks: the kinds by tool and each Card's `kinds_said`, from a preview read for exactly
    * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview.
    */
-  internal fun kindsToConfirm(draft: AgentDraft, on: Boolean = bot.tafs.app.model.KindPicking.ON): KindsToConfirm? {
-    if (!on) return null
+  internal fun kindsToConfirm(draft: AgentDraft): KindsToConfirm? {
     val key = bot.tafs.app.model.ToolKinds.pickKey(draft)
     val picks = _kindPicks.value[key]?.takeIf { it.isNotEmpty() } ?: return null
     val (readFor, preview) = _kindPreviews.value[key] ?: return KindsToConfirm.Refused

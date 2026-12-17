@@ -93,12 +93,10 @@ class RunWatchTest {
   }
 
   @Test fun offeredOnlyForAHostedConnectionOnKiffToWhoeverManagesTheTaf() {
-    assertTrue("on from Android 182, on the owner's yes", RunWatch.ON)
-    assertTrue(RunWatch.offered("cloud", Mode.kiff, manages = true, on = true))
-    assertFalse("the owner's own Chrome", RunWatch.offered("chrome", Mode.kiff, manages = true, on = true))
-    assertFalse("not managing the taf", RunWatch.offered("cloud", Mode.kiff, manages = false, on = true))
-    assertFalse("the sample", RunWatch.offered("cloud", Mode.sample, manages = true, on = true))
-    assertFalse("switched off", RunWatch.offered("cloud", Mode.kiff, manages = true, on = false))
+    assertTrue(RunWatch.offered("cloud", Mode.kiff, manages = true))
+    assertFalse("the owner's own Chrome", RunWatch.offered("chrome", Mode.kiff, manages = true))
+    assertFalse("not managing the taf", RunWatch.offered("cloud", Mode.kiff, manages = false))
+    assertFalse("the sample", RunWatch.offered("cloud", Mode.sample, manages = true))
     assertTrue("on by default", RunWatch.offered("cloud", Mode.kiff, manages = true))
   }
 
