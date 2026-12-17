@@ -519,10 +519,9 @@ things (`runtime/src/cloud/approval.ts`):
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
   (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
   is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
-  Cards, the count and the figure checks below leave a pay to it. Until KIFF's Card lines word a
-  purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
-  limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
-  first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
+  Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
+  only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
+  is the agreed one.
   **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
   rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
   given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted
@@ -586,9 +585,8 @@ things (`runtime/src/cloud/approval.ts`):
   again and show a new approval." in place of "Draft it again now…", and then that nothing waits for the
   owner until Coach shows the rules' confirm, so Coach shows it in the same turn and never ends one on
   "waiting for your approval" with no card to tap (`SHOW_NOW`). With no rules notice in the
-  conversation, the draft is approved as before and one line is logged ("approval rules: none
-  agreed in the conversation"); with `TAFS_RULES_REQUIRED=on` it's refused (`rules_required`),
-  once every Coach run sends them. A conversation that can't be read is read again, never trusted.
+  conversation, the draft is refused (`rules_required`): what happens past each limit is the
+  owner's to agree. A conversation that can't be read is read again, never trusted.
   The check route (`…/check`) checks them in the conversation its caller shows
   (`conversation`, its events), as the e2e does with the setup it runs itself; with none, it
   doesn't, and says so on every answer (`rules_unchecked: true`). Coach sends the
@@ -670,9 +668,7 @@ things (`runtime/src/cloud/approval.ts`):
   draft again without it, changing nothing else. The person reads the rules-figures note (Eval
   43927756622: after a refused draft, Coach signed an hour's €50 held beside the agreed €5 a refund
   and €50 a day refused). A total for each item (`per`) is unagreed unless a figure with the same
-  quantity, window and per names it: on a rule that names a `per` figure, always; on a rule that
-  names none, only with `TAFS_RULES_PER=on`, switched on once Coach's rules carry `per` figures,
-  and until then left to the earlier checks. A count of 0 (each call asks) only asks, so it isn't
+  quantity, window and per names it, on any rule with figures. A count of 0 (each call asks) only asks, so it isn't
   refused here. **A figure the notice's words don't say is refused** (`rules_unsaid`): the owner
   agrees to what they read, so each agreed figure's number, in the Card's units or in hundredths,
   is in the notice's `text` in digits ("€5", "5,00 €", "1.000"), or, for 1, as a word for one that
