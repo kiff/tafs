@@ -106,7 +106,7 @@ export const TOOLS: ToolDef[] = [
       type: { type: "string", description: "local, or toll_free (Colombia only)." },
     },
     required: ["taf", "country", "type"],
-    description: "Proposes a phone number as a taf's phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
+    description: "Gets a taf its own phone number that callers reach it on (a local or toll-free number in Colombia, a local one in Ecuador), proposed as its phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
       "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
       "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
@@ -526,9 +526,6 @@ export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered:
   }
   return { missing, replace };
 }
-
-/** What a replaced connection's line adds, so the owner sees the replacement before signing. */
-export const REPLACES_LINE = "replaces the earlier connection";
 
 /**
  * The batch that connects the missing tools (KIFF's POST /v1/connections/batch), and its lines. The

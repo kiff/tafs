@@ -70,6 +70,11 @@ export interface EmailProvider {
    * it before recording: only a provider with phone doors has it.
    */
   greet?(number: string, greeting: { text: string; busy: string; language: string } | null): Promise<void>;
+  /**
+   * A phone door's live words (doors/live.ts), set whole (PUT /phone/live/{number}) or cleared (null: DELETE), so its
+   * flow answers with the voice AI, told only these; cleared, it takes voicemail again. Only a provider with phone doors.
+   */
+  live?(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null): Promise<void>;
 }
 
 /**
@@ -86,7 +91,17 @@ export interface ReceivedCall {
   heard: boolean;
   transcript: string;
   language?: string;
+  /**
+   * A live call: Connect's voice AI answered it inside the door's live words. Its turns, both sides in order, are the
+   * call's record only: never a run's input, since a caller can steer what the bot says. The run reads `transcript`,
+   * the caller's words alone, as for a voicemail.
+   */
+  mode?: "live";
+  turns?: Array<{ who: "caller" | "assistant"; text: string }>;
 }
+
+const MAX_TURNS = 200;
+const MAX_TURN = 2000;
 
 /** The provider's call, read defensively: a field it doesn't send is empty, and last 4 digits are digits, at most 4. */
 export function parseCall(raw: unknown): ReceivedCall {
@@ -96,7 +111,19 @@ export function parseCall(raw: unknown): ReceivedCall {
   const seconds = typeof r.seconds === "number" && Number.isFinite(r.seconds) && r.seconds >= 0 ? Math.round(r.seconds) : 0;
   const language = s(r.language).trim();
   return { id: s(r.id), door: s(r.door), callerLast4: last4, createdAt: s(r.created_at), seconds, heard: r.heard === true, transcript: s(r.transcript),
-    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}) };
+    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}),
+    ...(r.mode === "live" ? { mode: "live" as const, turns: turnsOf(r.turns) } : {}) };
+}
+
+function turnsOf(raw: unknown): NonNullable<ReceivedCall["turns"]> {
+  if (!Array.isArray(raw)) return [];
+  const out: NonNullable<ReceivedCall["turns"]> = [];
+  for (const t of raw.slice(0, MAX_TURNS)) {
+    const who = (t as { who?: unknown })?.who;
+    const text = (t as { text?: unknown })?.text;
+    if ((who === "caller" || who === "assistant") && typeof text === "string" && text.trim() !== "") out.push({ who, text: text.trim().slice(0, MAX_TURN) });
+  }
+  return out;
 }
 
 export class EmailError extends Error {
@@ -144,6 +171,16 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
         const res = await doFetch(`${base}/calls/${id}`, { headers });
         if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
         return parseCall(await res.json());
+      },
+      async live(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null) {
+        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");
+        const res = await doFetch(`${base}/phone/live/${encodeURIComponent(number)}`, words
+          ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(words) }
+          : { method: "DELETE", headers });
+        // A chutchut from before its live route answers a clear 404: nothing can be live there, so it's cleared. A number's
+        // claim clears it first and is given back when that fails, so this keeps claims working on such a chutchut.
+        if (!words && res.status === 404) return;
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
       },
       async greet(number: string, greeting: { text: string; busy: string; language: string } | null) {
         if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");

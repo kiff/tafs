@@ -156,14 +156,14 @@ hash, as a `v3` does:
 - **Windows' first start** signs Coach's tools batch to the gateway and its Card's draft to KIFF
   this way. The rules above (the time, once only, never a window's tap) hold as for a `v3`.
 
-**Built in tafs cloud** (`approval.ts`, `decideCoded` and `settle`): with `TAFS_KEY_AND_CARDS=on`, a grant that takes
-a key, asked with its Card's draft by a phone that says it can sign the step (`can: ["key_and_cards"]` in the
-approval request's body; an app from before leaves it out and gets the two steps, the flag on or off), gets `{step: "key_and_cards", scheme: "kiff.requests.v1", message: "", key:
+**Built in tafs cloud** (`approval.ts`, `decideCoded` and `settle`): a grant that takes a key, asked with its Card's
+draft by a phone that says it can sign the step (`can: ["key_and_cards"]` in the approval request's body; an app from
+before leaves it out and gets the two steps), gets `{step: "key_and_cards", scheme: "kiff.requests.v1", message: "", key:
 "critical", planque: {grant, body}, kiff: {draft, version}}`, after the same checks as the cards step (the version
 shown, on-demand writes, every tool on a Card). Its report answers Coach `approved` only when the connection server
 says connected (a key grant has no `listed`) and KIFF says the Card is issued; a key that went in with a Card that didn't answers `failed: <app> is
-connected; …`, so Coach's next card asks for the Card alone. The flag stays off until both services take
-`kiff.requests.v1`, and the two steps work as before.
+connected; …`, so Coach's next card asks for the Card alone. Both services take `kiff.requests.v1`, so it's the one way
+a key and its Card are signed, with no setting.
 
 **The phone signs only what it read itself.** The ask's `planque.body.digest` and `kiff.version` are hints for
 building the two requests: the phone puts in them the digest of the grant it read from the connection server, as
@@ -191,7 +191,7 @@ then the Card, as before.
 **A connection's added tools and its Card together (`tools_and_cards`).** The same shape, for an app already
 signed in: Coach adds the taf's tools to a connected grant (the addition waits as `pending`, with what it had in
 `connected`), drafts the Card over them, and shows one approval with the grant and the draft. With
-`TAFS_TOOLS_AND_CARDS=on` and `can: ["tools_and_cards"]`, tafs cloud answers `{step: "tools_and_cards", scheme:
+`can: ["tools_and_cards"]` (no setting), tafs cloud answers `{step: "tools_and_cards", scheme:
 "kiff.requests.v1", message: "", key: "critical", planque: {grant, body: {digest, kiff_profile?}}, kiff: {draft,
 version}}`. The phone builds the two requests it already knows, with one `signed_at`: the connection server's approve
 (`POST …/grants/{grant}/approve`, as the connect step sends it) and KIFF's confirm (as the cards step does), signs

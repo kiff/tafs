@@ -97,7 +97,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_lines", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
+  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -238,7 +238,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = askRefusedOff(draft.cards);
@@ -247,7 +247,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (await rulesRefuseAsk(refusedAsk.tool, grant, others, draft, ctx)) {
       return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefusedRules(refusedAsk.tool), code: "ask_refused_rules" };
     }
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else.`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
   // The reads' Card counts KIFF's own 10,000 a day, never the owner's: drafted unmarked, KIFF draws it as a limit the owner
   // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
@@ -430,6 +430,7 @@ export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
   held_total: "its held limits have no total, and no refused day's total on the amount stands beside them for KIFF's own count: the rules need a day's total on the amount",
   count: "the rules count its calls, and a money tool is limited by its amounts: each call's and a day's total, no count of calls but 0 (every call asks)",
+  unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };
 
 /** A checkout pay's drafted Cards that aren't its agreed rules (payRulesOff), said to Coach with what to draft instead. */
@@ -444,8 +445,6 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
     }
     case "total":
       return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"). Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
-    case "within_limits":
-      return { outcome: "answered", answer: `failed: the rules the owner agreed let "${off.tool}" buy within its limits without asking, and KIFF's Card doesn't show a purchase rule's limits yet, so the owner would sign them unseen. Ask the owner whether each purchase asks them first: if yes, show the rules again with every purchase asking (a count of 0 a calendar day that asks), and draft its purchase rule with mode "ask_each_time". Never put a limit in the taf's instructions instead. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_within_limits" };
     case "ways":
       return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and the rules the owner agreed don't say how they pay, so no paying Card is drafted. Ask the owner how they pay, as its own question: shop_system (a card made for this order, through the shop's system) and card_on_page (the same, on its page), both ticked, then chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), with "If none of these fits, I'll ask you first." as a fixed line, never a choice. Show the rules again with the ways they pick on "${off.tool}"'s rule (ways, in their order), and draft once they tap agree, with those ways in its purchase rule. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
     case "ways_unasked":
@@ -689,6 +688,19 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
   return undefined;
 }
 
+/**
+ * What a refusal that makes Coach change a Card the owner didn't ask about adds: Coach says that change before they
+ * approve. S7's re-draft, 17 Dec: the owner asked for one figure, the money-lookup refusal moved the charge lookups, and
+ * Coach's question still said "everything else unchanged".
+ */
+export const UNASKED_SAID = "This is a change the owner didn't ask for: before they approve, tell them it in its own sentence, and never that the rest stays as it was.";
+
+/**
+ * What Coach says of the money lookups' move: they still wait for the owner each time, since KIFF asks before every
+ * money-class call. The Card's lines don't say it until KIFF draws that ask (tafs#3653's Words read).
+ */
+export const LOOKUPS_STILL_ASK = "Say the lookups still ask the owner each time.";
+
 export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 
 /** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
@@ -837,7 +849,7 @@ export function kindBelowClass(cards: unknown[]): KindLowered | undefined {
 export function stepWithWaiting(step: SignStep, grant: ApprovalGrant, grants: ApprovalGrant[], cards: unknown[] | undefined, ask: { draft?: string }): SignStep | undefined {
   if (step !== "tools_and_cards" && step !== "key_and_cards") return step;
   if (!cards || !appsWaiting(grant, sameTafOf(grant, grants), cards).length) return step;
-  return stepFor(grant, { draft: ask.draft, can: [] }, {});
+  return stepFor(grant, { draft: ask.draft, can: [] });
 }
 
 /**
@@ -1392,7 +1404,7 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
 /**
  * The draft's Cards against the rules the owner agreed in the conversation (rules.ts). With no conversation to read (a
  * caller that draws no card), nothing to check. A conversation that can't be read isn't checked on trust: read again.
- * With no rules shown, a draft is approved as before and logged, unless the rules are required (TAFS_RULES_REQUIRED).
+ * With no rules shown, a draft is refused (`rules_required`): what happens past each limit is the owner's to agree.
  */
 async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
@@ -1405,11 +1417,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state === "none") {
-    if (ctx.rulesRequired) {
-      return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}] and a confirm with agrees naming it, and draft once the owner tapped agree.`, note: W.rulesRequired, code: "rules_required" };
-    }
-    console.log("approval rules: none agreed in the conversation");
-    return undefined;
+    return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}] and a confirm with agrees naming it, and draft once the owner tapped agree.`, note: W.rulesRequired, code: "rules_required" };
   }
   if (agreement.state === "unagreed") {
     return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
@@ -1441,7 +1449,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   // A checkout pay's limits are its purchase rule, as the owner agreed them: never a sum on it, a count of its calls, or a
   // limit moved into the taf's instructions (30 Nov, a test purchase).
-  const pay = payRulesOff([grant, ...others], cards, agreement.rules, ctx.payWithinLimits === true, agreement.ways);
+  const pay = payRulesOff([grant, ...others], cards, agreement.rules, agreement.ways);
   if (pay) return payAnswer(pay, W);
   // KIFF's own count on a read tool is KIFF's, whatever over Coach gave it (readsCountDropped).
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
@@ -1449,7 +1457,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (!off) {
     // A limit the owner never agreed, in any window, is never signed (Eval 43927756622: an hour's €50 held, beside the
     // agreed €5 a refund held and €50 a day refused). Coach hears the one figure to drop, and to change nothing else.
-    const extra = rulesUnnamedFigures([grant, ...others], cards, rules, ctx.rulesPerToTheLetter)[0];
+    const extra = rulesUnnamedFigures([grant, ...others], cards, rules)[0];
     if (extra) {
       const per = (extra.window === "call" ? "each call" : extra.window ? `per ${extra.window}` : "with no window") + (extra.per ? ` for each ${extra.per}` : "");
       return { outcome: "answered", answer: `failed: the draft gives "${extra.tool}" a limit the owner never agreed: ${extra.limit} on ${extra.quantity}, ${per}. The rules they agreed name every limit it has, and a Card carries those alone: no other ceiling, total or count, even as a safety margin. Draft it again without that one, and change nothing else: no new limit, Card or tool in its place.`, note: W.rulesFigures(extra.tool), code: "rules_unagreed_figure" };
@@ -1485,12 +1493,6 @@ export interface DecideContext {
   /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
   sleep?: (ms: number) => Promise<void>;
   /**
-   * Whether a key grant with its Card's draft is asked as one signature (`key_and_cards`): on only once KIFF and the
-   * connection server both take `kiff.requests.v1`, as tafs cloud's `TAFS_KEY_AND_CARDS=on` says. Off, the key and
-   * the Card are signed apart, as before.
-   */
-  keyAndCards?: boolean;
-  /**
    * Whether the account's picture yes holds (consent.ts accountPicturesYes): a browser connection that asks to send the
    * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
    */
@@ -1501,11 +1503,6 @@ export interface DecideContext {
    * then. Unset, or a read that fails, reads as not ready.
    */
   itemsReady?: (agent: string) => Promise<boolean>;
-  /**
-   * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
-   * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.
-   */
-  toolsAndCards?: boolean;
   tenant: string;
   /** The doors of the taf a draft's agent is, with whether each replies: a door that replies has its own line on the Card. */
   doorsOf?: (agent: string) => Promise<Array<{ id: string; replies?: "ask" | "auto" }>>;
@@ -1556,15 +1553,6 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
-  /** A draft with no agreed rules is refused too (TAFS_RULES_REQUIRED=on), once every Coach run sends them. */
-  rulesRequired?: boolean;
-  /** A total for each item no agreed figure names is refused on a rule that names none too (TAFS_RULES_PER=on), once Coach's rules carry them. */
-  rulesPerToTheLetter?: boolean;
-  /**
-   * A checkout pay may buy within its limits without asking (TAFS_PAY_WITHIN_LIMITS=on), once KIFF's Card lines word a
-   * purchase rule, so the owner reads its limits where they sign it. Off, a pay is only ever signed asking each time.
-   */
-  payWithinLimits?: boolean;
 }
 
 /** Where the Card a conversation approved for a connection is noted: one draft per connection, per conversation. */
@@ -1763,7 +1751,7 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
  * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
  */
-export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }, flags: { toolsAndCards?: boolean; keyAndCards?: boolean }): SignStep | undefined {
+export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }): SignStep | undefined {
   if (grant.status === "connected") return ask.draft ? "cards" : undefined;
   if (grant.status === "listed" && !ask.draft) return undefined;
   if (!APPROVABLE.has(grant.status)) return undefined;
@@ -1774,9 +1762,9 @@ export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: strin
   // Only for a phone that draws the card by its mark (`can: signs`): one that draws the Card only for a connected
   // grant would sign it unseen here, and builds already in people's hands don't update with this rule.
   const heldFirst = grant.signed_in === true && grant.declared === true && ask.can?.includes("signs") === true;
-  if (flags.toolsAndCards && ask.can?.includes("tools_and_cards") && !takesKey(grant) && grant.status === "pending" && (added || heldFirst) && ask.draft) return "tools_and_cards";
+  if (ask.can?.includes("tools_and_cards") && !takesKey(grant) && grant.status === "pending" && (added || heldFirst) && ask.draft) return "tools_and_cards";
   // A key grant whose Card is drafted already: the key and the Card under one fingerprint.
-  if (flags.keyAndCards && ask.can?.includes("key_and_cards") && takesKey(grant) && ask.draft) return "key_and_cards";
+  if (ask.can?.includes("key_and_cards") && takesKey(grant) && ask.draft) return "key_and_cards";
   return "connect";
 }
 
@@ -2089,7 +2077,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   }
   // A connected grant's added tools, with the Card's draft over them: the addition's approve and the Card under one
   // fingerprint (docs/secure-connection.md), as a key and its Card are, once planque takes the paired approve.
-  const step = stepFor(grant, ask, ctx);
+  const step = stepFor(grant, ask);
   const combined = (step === "tools_and_cards" || step === "key_and_cards") && ask.draft
     ? await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, true) : undefined;
   if (combined && "outcome" in combined) return combined;

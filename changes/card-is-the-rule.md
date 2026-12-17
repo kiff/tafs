@@ -1,0 +1,1 @@
+A money tool's Cards hold the figures its agreed rules state and nothing else: a connection set up in the chat no longer gets a hidden count of 0 a day, and Cards that would drop a stated figure are not built.
