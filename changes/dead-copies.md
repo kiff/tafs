@@ -1,0 +1,1 @@
+- **Two unused copies removed:** an English copy of a served word and a yes/no wrapper of the hold check. Nothing a person sees changes.
