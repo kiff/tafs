@@ -102,7 +102,7 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
     haltPick: WatchModel.HaltPick? = null,
     account: WatchModel.Reading<WatchReply.AccountPage>? = null,
   ) {
-    val pages = pages(false)
+    val pages = pages()
     WatchPages(
       read, outcome = null, confirmingHaltAll = false, voice = voice, result = null, working = listOf(working), ready = emptyList(), act = act,
       pages = pages, pager = rememberPagerState(initialPage = pages.indexOf(page)) { pages.size }, inbox = inbox, taf = taf, haltPick = haltPick,

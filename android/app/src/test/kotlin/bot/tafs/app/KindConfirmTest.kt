@@ -63,26 +63,25 @@ class KindConfirmTest {
     val m = model()
     val draft = AgentDraft(id = "d1", version = "3")
     val key = ToolKinds.pickKey(draft)
-    assertNull("no picks: the confirm as before", m.kindsToConfirm(draft, on = true))
+    assertNull("no picks: the confirm as before", m.kindsToConfirm(draft))
     transport.answer("GET $draftPath", 200, picked)
     m.pickKind(key, rows, "details", ToolKind.read)
     m.readKindPreview(key)
-    assertEquals(AppModel.KindsToConfirm.Picked(mapOf("details" to "read"), mapOf("rae-refund" to "sha256:ab")), m.kindsToConfirm(draft, on = true))
-    assertNull("the switch off: nothing is carried", m.kindsToConfirm(draft, on = false))
+    assertEquals(AppModel.KindsToConfirm.Picked(mapOf("details" to "read"), mapOf("rae-refund" to "sha256:ab")), m.kindsToConfirm(draft))
     // A Card at another version has no preview: refused, never confirmed with old lines.
     m.pickKind(ToolKinds.pickKey(draft.copy(version = "4")), rows, "details", ToolKind.read)
-    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft.copy(version = "4"), on = true))
+    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft.copy(version = "4")))
     // A preview without the digests KIFF holds the confirm to: refused, never sent without them.
     transport.answer("GET $draftPath", 200, picked.replace(""""kinds_said":"sha256:ab",""", ""))
     m.readKindPreview(key)
-    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft, on = true))
+    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft))
     transport.answer("GET $draftPath", 200, picked)
     m.readKindPreview(key)
-    assertTrue(m.kindsToConfirm(draft, on = true) is AppModel.KindsToConfirm.Picked)
+    assertTrue(m.kindsToConfirm(draft) is AppModel.KindsToConfirm.Picked)
     // The preview fails: none is kept, and the confirm refuses.
     transport.answer("GET $draftPath", 503, "{}")
     m.readKindPreview(key)
-    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft, on = true))
+    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft))
   }
 
   @Test fun theSetupConfirmRefusesPicksWithNoPreviewBeforeTheFingerprint() {

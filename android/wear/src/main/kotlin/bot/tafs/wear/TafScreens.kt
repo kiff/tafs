@@ -57,7 +57,7 @@ internal fun TafScreen(
   outcome: WatchModel.Outcome?,
   act: Actions,
   openInbox: () -> Unit,
-  chat: Boolean = WATCH_TAF_CHAT && WATCH_V2,
+  chat: Boolean = WATCH_V2,
   pager: PagerState = rememberPagerState { if (chat) 3 else 2 },
   /** tafs cloud said chatting with a taf isn't on for this account (row 13): the chat says so in place of its send bar. */
   chatOff: Boolean = false,
@@ -121,8 +121,8 @@ private fun ScalingLazyListScope.tafPage(
         modifier = Modifier.fillMaxWidth())
     }
   }
-  // Talk from the wrist: under its name and state, where Talk is on and the taf isn't halted.
-  if (bot.tafs.watchlink.WatchLink.TALK && page != null && !page.halted) {
+  // Talk from the wrist: under its name and state, where the taf isn't halted.
+  if (page != null && !page.halted) {
     talkButton(open.tafId, open.name, act)
     // Pin keeps it first on the watch's first screen, with Talk (option B: the pins stay on this watch).
     val isPinned = open.tafId in act.pins

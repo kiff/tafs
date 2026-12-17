@@ -119,12 +119,6 @@ fun SettingsSheet(
   onFiles: () -> Unit = {},
   /** Account › Chrome: shown only once planque lists Chromes (`AppState.chromes`), read when Account opens. */
   onChromes: () -> Unit = {},
-  /**
-   * Account › Saved sign-ins: how many this phone keeps (never which sites), or null for no row, which is while sealed fill
-   * is off or planque offers no Chromes (design/saved-signins-mockup frame 1).
-   */
-  savedSignIns: Int? = null,
-  onSavedSignIns: () -> Unit = {},
   onLoadChromes: () -> Unit = {},
   /** Account › Sign-in: read when Account opens and when the app comes back (from KIFF's page), and turned off from here. */
   onLoadCodeSignIn: () -> Unit = {},
@@ -186,10 +180,6 @@ fun SettingsSheet(
             // planque's switch decides: no row while it doesn't offer Chromes. A list it couldn't read keeps the row, where the why
             // shows and the list is read again.
             if (state.chromes != null || state.chromesError != null) Action(Words.Chrome.title, Theme.ink, onChromes)
-            savedSignIns?.let { n ->
-              val title = Words.Settings.SavedSignins.title
-              Action(if (n > 0) "$title · ${Words.Settings.SavedSignins.count(count = n)}" else title, Theme.ink, onSavedSignIns)
-            }
             Action(ConnectAppsWords.TITLE, Theme.ink, onConnectApps)
             // Files, behind its switch: nothing here while it's off.
             FilesAccountRow(onFiles)
