@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "თქვენი პასუხი არ გაიგზავნა. {why}",
   "coach.card_draft_not_read": "KIFF-ის ამ Card-ის დრაფტი ვერ წაიკითხა. {why}",
   "coach.card_of": "Card: {owner}",
+  "coach.card_other_device": "ამისთვის საჭიროა tafs-ის უფრო ახალი ვერსია. გახსენით სხვა მოწყობილობაზე ან განაახლეთ აპი.",
   "coach.chats.archive": "დაარქივება",
   "coach.chats.archive_body": "ის ამ სიიდან გაქრება თქვენს ყველა მოწყობილობაზე. იპოვით „დაარქივებულებში“, სადაც შეგიძლიათ გახსნათ ან დააბრუნოთ.",
   "coach.chats.archive_title": "დაარქივდეს ეს საუბარი?",

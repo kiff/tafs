@@ -1,0 +1,8 @@
+Nowości:
+• Zatwierdzenie płatności pokazuje kwotę odczytaną przez KIFF albo mówi, że KIFF nie mógł jej odczytać.
+• W „Czeka na Ciebie” wstrzymaną odpowiedź można odłożyć bez wysyłania czegokolwiek.
+• Taf pokazuje „Pracuje” tylko w trakcie uruchomienia, a poza nim – kiedy ruszy znowu.
+• Treść od Coacha, której ta wersja nie umie pokazać, teraz to sygnalizuje.
+
+Poprawki:
+• W „Twój przegląd” i „Czeka na Ciebie” wylogowana aplikacja otwiera „Połącz aplikacje”, by zalogować się ponownie.

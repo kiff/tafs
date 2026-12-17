@@ -1,0 +1,8 @@
+Neu:
+• Eine Geldfreigabe zeigt den Betrag, den KIFF gelesen hat, oder dass KIFF ihn nicht lesen konnte.
+• In „Braucht dich“ lässt sich eine zurückgehaltene Antwort beiseitelegen, ohne etwas zu senden.
+• Ein taf zeigt „Arbeitet“ nur während eines Laufs, sonst, wann er als Nächstes läuft.
+• Was Coach schickt und diese Version nicht anzeigen kann, sagt das jetzt.
+
+Korrekturen:
+• In „Dein Briefing“ und „Braucht dich“ öffnet eine abgemeldete App „Apps verbinden“ zum erneuten Anmelden.

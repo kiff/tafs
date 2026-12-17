@@ -897,6 +897,7 @@
     <string name="coach_card_answer_not_sent">您的回覆未傳送。%1$s</string>
     <string name="coach_card_draft_not_read">無法讀取 KIFF 的此 Card 草稿。%1$s</string>
     <string name="coach_card_of">%1$s的 Card</string>
+    <string name="coach_card_other_device">這需要較新版本的 tafs。請在另一部裝置上開啟，或更新 App。</string>
     <string name="coach_chats_archive">封存</string>
     <string name="coach_chats_archive_body">它會從您所有裝置上的這份清單中消失。您可以在「已封存」中找到它，並在那裡開啟或放回。</string>
     <string name="coach_chats_archive_title">要封存這個對話嗎？</string>

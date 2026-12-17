@@ -534,6 +534,9 @@ struct HeldCall: Identifiable, Hashable, Codable {
     var needsRelease: Bool?
     /// KIFF's accounting version for the hold, signed with the answer.
     var accountingVersion: Int?
+    /// What a held money call moves, as KIFF read it (`moves`): drawn in KIFF's words in place of any amount worked out here.
+    /// Optional, so a saved sample from before it still loads.
+    var moves: HeldMoves?
     /// Other answers the Card allows besides approve and refuse ("return first").
     var nextSteps: [String] = []
     /// What the call is on, one line each, as KIFF keeps its arguments. Optional, so a

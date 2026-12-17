@@ -86,8 +86,10 @@ extension TafsCloud {
             /// A line under the answers ("Pay the 3 opens three approvals, one after the other.").
             var note: String?
             var ref = Ref()
+            /// On a held money call's decision, what it moves as KIFF served it (`moves`); none for every other decision.
+            var moves: HeldMoves?
             enum CodingKeys: String, CodingKey {
-                case id, question, answers, why, meanwhile, deadline, urgent, later, note, ref
+                case id, question, answers, why, meanwhile, deadline, urgent, later, note, ref, moves
                 case cantWait = "cant_wait", nowWhy = "now_why"
             }
             private struct LaterWords: Decodable { var words: String? }
@@ -102,6 +104,8 @@ extension TafsCloud {
                 // tafs cloud's route says why it can't wait as `now_why`.
                 cantWait = Brief.text(c, .cantWait) ?? Brief.text(c, .nowWhy); note = Brief.text(c, .note)
                 ref = ((try? c.decodeIfPresent(Ref.self, forKey: .ref)) ?? nil) ?? Ref()
+                // Failing closed, as the held card: a `moves` sent that doesn't read is "couldn't read".
+                moves = c.contains(.moves) ? HeldMoves.present((try? c.decode(JSONValue.self, forKey: .moves)) ?? .null) : nil
             }
             /// Coach's pick, drawn first and filled; only with its why.
             var recommended: Answer? { why == nil ? nil : answers.first { $0.recommended } }

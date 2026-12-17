@@ -718,7 +718,8 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
-- **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
+- **Connect is reached** through one role made for this alone, `kiff-phone-claim`. tafs cloud's own role assumes it for
+  each call: its policy and its boundary each allow `sts:AssumeRole` on that one role and no other sts action. The role
   holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
   (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
 - **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,

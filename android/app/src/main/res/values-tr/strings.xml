@@ -931,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Yanıtınız gönderilmedi. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF\'in bu Card taslağı okunamadı. %1$s</string>
     <string name="coach_card_of">Card: %1$s</string>
+    <string name="coach_card_other_device">Bunun için daha yeni bir tafs sürümü gerekiyor. Başka bir cihazda açın veya uygulamayı güncelleyin.</string>
     <string name="coach_chats_archive">Arşivle</string>
     <string name="coach_chats_archive_body">Tüm cihazlarınızda bu listeden kalkar. Açabileceğiniz veya geri koyabileceğiniz Arşivlenenler\'de bulursunuz.</string>
     <string name="coach_chats_archive_title">Bu sohbet arşivlensin mi?</string>

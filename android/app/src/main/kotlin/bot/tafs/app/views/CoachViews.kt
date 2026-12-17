@@ -566,6 +566,21 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
     "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
+    // A kind this app doesn't know: never nothing, since it may wait on the person. Once answered, it's left out.
+    else -> if (c.type !in bot.tafs.app.kiff.SetupComponent.KINDS && answered == null) UnknownCard(c)
+  }
+}
+
+const val UNKNOWN_CARD = "coach-unknown-card"
+const val UNKNOWN_CARD_BY = "coach-unknown-card-by"
+
+/** A card of a kind this app can't draw: that it's there, to open on another device or after an update, and when it stops waiting. */
+@Composable
+internal fun UnknownCard(c: SetupComponent) {
+  val by = c.expires?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(UNKNOWN_CARD)) {
+    Text(Words.Coach.cardOtherDevice, style = scaled(14, color = Theme.soft))
+    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.shortTime(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
   }
 }
 
@@ -601,7 +616,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+      if (open) DraftCardsView(draft) else if (signed) DraftLinesFolded(draft, scaled(13, color = Theme.soft))
     }
     return
   }
@@ -668,7 +683,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             val picked = picking.picked(kindKey)
             DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
-            ToolKindsSection(
+            // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+            if (reaskCard.asksToolKinds) ToolKindsSection(
               // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
               bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
               picks = picking.picks[kindKey].orEmpty(),
@@ -689,7 +705,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
-                  ToolKindsSection(
+                  // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+                  if (draft.asksToolKinds) ToolKindsSection(
                     // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
                     bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
                     picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
@@ -704,7 +721,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             }
             c.signs?.words?.isNotBlank() == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
-              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
+              draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
           }
         } else if (c.draft == null && c.signs?.card != true && done == null) {

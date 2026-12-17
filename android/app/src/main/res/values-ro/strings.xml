@@ -965,6 +965,7 @@
     <string name="coach_card_answer_not_sent">Răspunsul dvs. nu a fost trimis. %1$s</string>
     <string name="coach_card_draft_not_read">Schița KIFF a acestui Card nu a putut fi citită. %1$s</string>
     <string name="coach_card_of">Cardul pentru %1$s</string>
+    <string name="coach_card_other_device">Pentru asta este nevoie de o versiune mai nouă de tafs. Deschideți pe alt dispozitiv sau actualizați aplicația.</string>
     <string name="coach_chats_archive">Arhivați</string>
     <string name="coach_chats_archive_body">Dispare din această listă pe toate dispozitivele dvs. O găsiți la Arhivate, unde o puteți deschide sau repune.</string>
     <string name="coach_chats_archive_title">Arhivați această conversație?</string>

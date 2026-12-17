@@ -312,12 +312,39 @@ data class HomePhoneLine(
   val route: String = "",
   val words: HomePhoneLineWords = HomePhoneLineWords(),
 ) {
-  /** Drawn only when it's whole: a route to open, and tafs cloud's title, line and button. */
-  val drawable: Boolean get() = route.isNotBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.open.isNotBlank()
+  /** Drawn only when it's whole: its taf, a route to open, and tafs cloud's title, line and button. */
+  val drawable: Boolean get() =
+    !taf?.id.isNullOrBlank() && route.isNotBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.open.isNotBlank()
+
+  /** Its row in Needs you: its taf, its number and its route, so no two lines tafs cloud lists share one. */
+  val key: String get() = "pl|" + taf?.id.orEmpty() + "|" + last4 + "|" + route
 }
 
 @Serializable
 data class HomePhoneLineWords(val title: String = "", val line: String = "", val open: String = "")
+
+/**
+ * A connection a taf uses that needs its owner to sign in again, as Home lists it with `can=reconnect` (docs/api.md, Home): the
+ * brief's own `connection` decision, with its id and words. [entry] is the Connect-apps entry its sign-in starts from; with
+ * none, Sign in again opens Connect apps. Every word is tafs cloud's.
+ */
+@Serializable
+data class HomeReconnect(
+  val kind: String = "",
+  /** Stable, the brief decision's own id (`connection:<taf>:<vendor>`): its row's key in Needs you. */
+  val id: String = "",
+  val taf: YourTurnTaf? = null,
+  val vendor: String = "",
+  val entry: String? = null,
+  val words: HomeReconnectWords = HomeReconnectWords(),
+) {
+  /** Drawn only when it's whole: its id, its taf, and tafs cloud's title, line and button. */
+  val drawable: Boolean get() =
+    id.isNotBlank() && !taf?.id.isNullOrBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.signIn.isNotBlank()
+}
+
+@Serializable
+data class HomeReconnectWords(val title: String = "", val line: String = "", @SerialName("sign_in") val signIn: String = "")
 
 /**
  * A taf's fill and click that KIFF refused because it's closed on its Card (docs/api.md › Needs you, refusals), as tafs cloud
@@ -420,6 +447,9 @@ data class HomeDoorLight(
   /** Replies at this door waiting for the owner to send them, and the newest one's line, as its notification said it. */
   val replies: Int = 0,
   @SerialName("reply_line") val replyLine: String? = null,
+  /** The newest held reply's run, and Set aside's words, when tafs cloud offers it: Needs you's row sets that reply aside. */
+  @SerialName("reply_run") val replyRun: String? = null,
+  @SerialName("reply_set_aside") val replySetAside: String? = null,
 )
 
 /** A mission, as its label carries it on Home: what the filtered list's mission row shows, and the id its log is read by. */
@@ -475,6 +505,8 @@ data class Home(
   @SerialName("your_steps") val yourSteps: List<YourStep>? = null,
   /** Proposed phone lines that wait, for tafs the person manages (a card in Coach's chat too): Needs you draws each, by its route. */
   @SerialName("phone_lines") val phoneLines: List<HomePhoneLine>? = null,
+  /** Connections that need signing in again (`can=reconnect`): Needs you's rows for the brief's `connection` decisions. */
+  val reconnects: List<HomeReconnect>? = null,
   /** Coach's chats waiting on this person for an answer or approval, oldest first (docs/api.md › Coach waiting): Needs you draws them. */
   @SerialName("coach_waiting") val coachWaiting: List<CoachWaiting>? = null,
   /** "Set all aside", when two or more Coach chats wait: drawn only when sent. */
@@ -903,6 +935,8 @@ data class CardException(
   val details: JsonElement? = null,
   val amount: JsonElement? = null,
   @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** For a held money call, what it moves as KIFF read it (KIFF's `moves`), read apart ([bot.tafs.app.model.HeldMoves.read]). */
+  val moves: JsonElement? = null,
   /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
   @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
   /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */

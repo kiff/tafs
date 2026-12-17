@@ -959,6 +959,7 @@ object Words {
     fun cardAnswerNotSent(why: String): String = Res.s(R.string.coach_card_answer_not_sent, why)
     fun cardDraftNotRead(why: String): String = Res.s(R.string.coach_card_draft_not_read, why)
     fun cardOf(owner: String): String = Res.s(R.string.coach_card_of, owner, Words.possessive(owner))
+    val cardOtherDevice: String get() = Res.s(R.string.coach_card_other_device)
     object Chats {
       val archive: String get() = Res.s(R.string.coach_chats_archive)
       val archiveBody: String get() = Res.s(R.string.coach_chats_archive_body)

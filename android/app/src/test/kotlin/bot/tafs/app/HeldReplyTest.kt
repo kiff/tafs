@@ -45,9 +45,9 @@ class HeldReplyTest {
     """{"run":"run_7","door":"door_1","to":"Ben","subject":"Re: refund","text":${KiffClient.json.encodeToString(kotlinx.serialization.json.JsonPrimitive.serializer(), kotlinx.serialization.json.JsonPrimitive(text))},
         "at":"2026-10-28T08:59:00Z","text_sha256":"$sha"${if (words) ""","words":{"line":"Refunds wrote a reply to Ben. It waits for you to send it.","send":"Send","discard":"Don't send","prompt":"Send this reply to Ben","changed":"This reply changed since you read it. Read it again before sending."}""" else ""}}"""
 
-  private fun reads() {
+  private fun reads(home: String = homeBody) {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme"}""")
-    transport.answer("GET /v1/home", 200, homeBody)
+    transport.answer("GET /v1/home", 200, home)
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
     transport.answer("GET /v1/me/access", 200, """{"agents":{"refunds-1":{"use":true,"oversee":true,"manage":true}}}""")
@@ -103,6 +103,23 @@ class HeldReplyTest {
     val message = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/doors/replies/run_7", req.body!!, signedAt)
     assertTrue(verifies(signer.approvalPublicKeyDER, message, sig))
     assertTrue(m.state.value.doors.getValue("refunds-1").replies.isEmpty())
+  }
+
+  // Set aside from Needs you: tafs cloud's action for that reply's run, unsigned (it sends nothing). One that doesn't go is said
+  // in the person's words under the row, and the reply stays held; the next try clears it.
+  @Test fun setAsideAsksTafsCloudForThatRunAndAFailureIsSaid() = runTest {
+    reads(homeBody.replace("\"reply_line\":", "\"reply_run\":\"run_7\",\"reply_set_aside\":\"Set aside\",\"reply_line\":"))
+    transport.answer(reply, 503, """{"error":"unavailable"}""")
+    val m = model()
+    assertEquals("run_7", m.state.value.taf("refunds-1")!!.heldReplyRun)
+    m.setAsideHeldReply("refunds-1")
+    val first = transport.requestsTo(reply).first()
+    assertEquals("set_aside", KiffClient.json.parseToJsonElement(String(first.body!!)).jsonObject.getValue("action").jsonPrimitive.content)
+    assertEquals(false, first.headers.containsKey("KIFF-Device-Signature"))
+    assertTrue(m.setAsideErrors.value.getValue("refunds-1").isNotBlank())
+    transport.answer(reply, 200, """{"run":"run_7","state":"set_aside"}""")
+    m.setAsideHeldReply("refunds-1")
+    assertEquals(emptyMap<String, String>(), m.setAsideErrors.value)
   }
 
   @Test fun closingTheFingerprintSendsNothing() = runTest {

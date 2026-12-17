@@ -1783,6 +1783,8 @@ enum Words {
         static func cardDraftNotRead(why: String) -> String { Words.line("coach.card_draft_not_read", why) }
         /// {owner|possessive} Card
         static func cardOf(owner: String) -> String { Words.line("coach.card_of", owner, Words.possessive(owner)) }
+        /// This needs a newer tafs. Open it on another device, or update the app.
+        static var cardOtherDevice: String { Words.line("coach.card_other_device") }
         enum Chats {
             /// Archive
             static var archive: String { Words.line("coach.chats.archive") }
