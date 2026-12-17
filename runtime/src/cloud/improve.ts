@@ -51,6 +51,8 @@ export interface ImprovedTaf {
   versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
+  /** Its Cards KIFF says ask on money calls only because they were signed before within (resignCards). */
+  resign?: readonly string[];
   /**
    * The versions made since the live one and not live (the last NEWER_SHOWN, oldest first): each with its note and its own
    * job instructions and owner's instructions, as it was made, so a version builds on the one the owner names.
@@ -136,6 +138,24 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
       }),
       aggregates: list(m.aggregates).map((a) => only(a, ["quantity", "limit", "window", "per", "measure", "origin"])),
     });
+  }
+  return out;
+}
+
+/** KIFF's gate_why on a money grant whose Cards bound it but were signed before the words that it runs within them. */
+export const SIGNED_BEFORE_WITHIN = "signed_before_within";
+
+/**
+ * The taf's active Cards that KIFF says ask on a money call only because they were signed before within: one of its
+ * grants serves gate_why signed_before_within. KIFF reads the bounds across the Cards in force; tafs reads only its reason.
+ */
+export function resignCards(mandates: unknown[], agent: string): string[] {
+  const out: string[] = [];
+  for (const raw of mandates) {
+    const m = raw as Record<string, unknown>;
+    const holders = Array.isArray(m.subjects) ? (m.subjects as unknown[]) : [m.subject];
+    if (typeof m.id !== "string" || m.active === false || holders.length !== 1 || holders[0] !== agent) continue;
+    if (list(m.grants).some((g) => (g as Record<string, unknown>).gate_why === SIGNED_BEFORE_WITHIN)) out.push(m.id);
   }
   return out;
 }
@@ -236,6 +256,9 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       ...scheduleLines(taf.schedule),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
+      ...(taf.resign?.length
+        ? [`Its Cards ${taf.resign.join(", ")} ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures. Offer once to sign them again, one approval for them all: draft each again under its id exactly as it is, with "within": true on each money opening, and change nothing else.`]
+        : []),
       ...(held.length
         ? ["Its Cards as KIFF holds them, one a line. To change one, draft it again under the same id; a Card with a new id is a new Card:",
           ...held.map((c) => `- ${JSON.stringify(c)}`)]

@@ -21,7 +21,7 @@ import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
 import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
-import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "../src/cloud/improve.js";
+import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls, resignCards } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
 import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -5508,6 +5508,23 @@ describe("improving a taf (kiff/tafs#107)", () => {
   // A money opening signed under the words that it runs on its own within the Card's figures carries within (kiff/cloud
   // Opening.Within). A revision drafted without it would take that off, so every call would ask again; one signed before
   // those words has none, and its revision adds none: signing it again under them is the owner's, from its offer.
+  // KIFF serves why a money call still asks where its Cards bound it: signed before the words that it runs within them
+  // (gate_why signed_before_within, read across the set by KIFF). Improve names those Cards, once, for Coach to offer
+  // signing them again, one approval for the set; tafs never works out the bounds itself.
+  it("names the Cards KIFF says were signed before within, and only those", () => {
+    const card = (id: string, why?: string, subject = "rae") => ({ id, subject, active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
+      grants: [{ action: `pay_${id}`, opens: [{ class: "money" }], gate: "asks", ...(why ? { gate_why: why } : {}) }] });
+    const mandates = [card("card_a", "signed_before_within"), card("card_b"), card("card_c", "access"),
+      card("card_d", "signed_before_within", "bo"), { ...card("card_e", "signed_before_within"), active: false }];
+    expect(resignCards(mandates, "rae")).toEqual(["card_a"]);
+    expect(resignCards([card("card_b")], "rae")).toEqual([]);
+    const taf = { id: "t1", name: "Refunds", job: "refunds", kiffAgent: "rae" };
+    const said = improveContext({ ...taf, resign: ["card_a"] }, { tools: [], rules: [] }, [], "hi");
+    expect(said).toContain("Its Cards card_a ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures.");
+    expect(said).toContain(`draft each again under its id exactly as it is, with "within": true on each money opening`);
+    expect(improveContext(taf, { tools: [], rules: [] }, [], "hi")).not.toContain("signed before KIFF ran money calls");
+  });
+
   it("keeps a money opening's within, and adds none to one signed without it", () => {
     const listed = { id: "card_rae", subject: "rae", active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
       grants: [
