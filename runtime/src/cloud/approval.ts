@@ -1232,6 +1232,7 @@ export function approvalWords(lang: Lang = "en") {
     rulesMissing: w.approval_rules_missing,
     rulesUnpinned: w.approval_rules_unpinned,
     rulesFigures: w.approval_rules_figures,
+    rulesLineFigure: w.approval_rules_line_figure,
     cardLines: w.approval_card_lines,
     rulesUnsaid: w.approval_rules_unsaid,
     rulesUnagreed: w.approval_rules_unagreed,
@@ -1484,7 +1485,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   // Cards hold the fields, so a figure only the words give would be agreed and held by nothing.
   const figureLine = agreement.figureLineOff;
   if (figureLine) {
-    return { outcome: "answered", answer: `failed: the rules the owner agreed say "${figureLine.text}", but ${figureLine.figure} isn't a limit in "${figureLine.tool}"'s rules, so no Card would hold it. The owner agrees to what they read, and the Cards hold the rules' limits alone. Show the rules again with that figure as a limit in "${figureLine.tool}"'s rules, or the line without it, every other line as it was, and draft once the owner taps agree.`, note: W.rulesFigures(figureLine.tool), code: "rules_line_figure" };
+    const whose = figureLine.tool ? `"${figureLine.tool}"'s rules` : "any of the rules";
+    return { outcome: "answered", answer: `failed: the rules the owner agreed say "${figureLine.text}", but ${figureLine.figure} isn't a limit in ${whose}, so no Card would hold it. The owner agrees to what they read, and the Cards hold the rules' limits alone. Show the rules again with that figure as a limit in the rules of the tool it's for, or the line without it, every other line as it was, and draft once the owner taps agree.`, note: W.rulesLineFigure(figureLine.figure), code: "rules_line_figure" };
   }
   // A line the owner agreed as kept by the connection must be: each tool it names is pinned in its grant, or nothing is
   // signed, and Coach hears which tool, before any signing request reaches the owner.

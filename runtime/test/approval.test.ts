@@ -258,7 +258,9 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
     for (let i = list.length - 1; i >= 0; i--) if (mine(list[i]!)) list.splice(i, 1);
     if (list.some((e) => e.kind === "component" && (e.body as { type?: string; rules?: unknown })?.type === "notice" && Array.isArray((e.body as { rules?: unknown }).rules))) return;
     if (!rules) return;
-    const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.limit} ${l.quantity} a ${l.window}`)).join("; ") || "The rules.";
+    // Each figure as the owner reads it: an amount with its currency, a count as a number (rules_line_figure holds each
+    // to its own kind).
+    const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : l.limit} a ${l.window}`)).join("; ") || "The rules.";
     agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, rules });
     agents.show(run, { type: "confirm", id: `ok-${FIXTURE}`, text: "Agree?", agrees: FIXTURE, options: [{ value: "agree", label: "Agree" }] });
     list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `ok-${FIXTURE}`, type: "confirm", answer: "agree", words: "Agree" } } as never);
@@ -4457,7 +4459,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const more = await stated("Refunds are refused past €50 a day, and over €30 each.");
     const moreAnswer = await check(more.w, { conversation: events(more.w) });
     expect(moreAnswer).toMatchObject({ outcome: "answered", code: "rules_line_figure", redraft: true });
-    expect(String(moreAnswer.answer)).toContain("30 isn't a limit in \"refund_charge\"'s rules");
+    expect(String(moreAnswer.answer)).toContain("30 isn't a limit in any of the rules");
     const kept = await stated("Refunds are refused past €50 a day.");
     expect(await check(kept.w, { conversation: events(kept.w) })).toMatchObject({ outcome: "ok" });
     // No rules shown: refused with the conversation, ok without it (as before).

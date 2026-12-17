@@ -12,33 +12,65 @@ const notice = (lines: unknown[] | undefined, text = "") => ({ text, ...(lines ?
 describe("a notice's figures are its fields' (figureLineOffOf)", () => {
   it("agrees a notice whose every figure a rule carries, in money, its hundredth, a count, or its window", () => {
     expect(figureLineOffOf(notice(undefined, "Refunds over €50 each, or past €200 a day, are refused. At most 3 replies in 24 hours."), REFUNDS)).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, "Refunds over 5000 cents are refused."), REFUNDS)).toBeUndefined();
-    // An amount written without its currency is still the rule's figure.
-    expect(figureLineOffOf(notice(undefined, "Refunds over 50 are refused."), REFUNDS)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Refunds over €50.00 each are refused."), REFUNDS)).toBeUndefined();
     // A digit in a name is the name's.
     expect(figureLineOffOf(notice([{ text: "refund_charge_x7: €50 each", tools: ["refund_charge"], kept: "card" }]), REFUNDS)).toBeUndefined();
   });
 
   it("refuses a figure no rule carries, naming the line, the tool and the figure", () => {
-    expect(figureLineOffOf(notice(undefined, "Refunds over €30 each are refused."), REFUNDS)).toEqual({ text: "Refunds over €30 each are refused.", tool: "refund_charge", figure: 30 });
-    expect(figureLineOffOf(notice(undefined, "Refunds of orders from the last 14 days only."), REFUNDS)).toMatchObject({ figure: 14 });
+    // A line naming no tool is held to every rule, and its finding names none.
+    expect(figureLineOffOf(notice(undefined, "Refunds over €30 each are refused."), REFUNDS)).toEqual({ text: "Refunds over €30 each are refused.", figure: "30" });
+    // The figure as the owner reads it, never another reading of its separators.
+    expect(figureLineOffOf(notice(undefined, "Refunds over €30.00 each are refused."), REFUNDS)).toMatchObject({ figure: "30.00" });
+    expect(figureLineOffOf(notice(undefined, "Refunds of orders from the last 14 days only."), REFUNDS)).toMatchObject({ figure: "14" });
+    // A figure against its currency code is read as one with its sign is: never taken for a name.
+    for (const text of ["Refunds over EUR30 each are refused.", "Refunds over USD30 each are refused.", "Refunds over 30EUR each are refused."]) {
+      expect(figureLineOffOf(notice(undefined, text), REFUNDS), text).toMatchObject({ figure: expect.stringContaining("30") });
+    }
   });
 
   it("holds a line naming tools to those tools' figures alone", () => {
     const line = (text: string, tools: string[]) => notice([{ text, tools, kept: "card" }]);
     // 3 is send_reply's count, not refund_charge's.
-    expect(figureLineOffOf(line("At most 3 refunds a day.", ["refund_charge"]), REFUNDS)).toMatchObject({ tool: "refund_charge", figure: 3 });
+    expect(figureLineOffOf(line("At most 3 refunds a day.", ["refund_charge"]), REFUNDS)).toMatchObject({ tool: "refund_charge", figure: "3" });
     expect(figureLineOffOf(line("At most 3 replies a day.", ["send_reply"]), REFUNDS)).toBeUndefined();
     // €50 is refund_charge's amount, never send_reply's.
-    expect(figureLineOffOf(line("Replies past €50 ask you.", ["send_reply"]), REFUNDS)).toMatchObject({ tool: "send_reply", figure: 50 });
+    expect(figureLineOffOf(line("Replies past €50 ask you.", ["send_reply"]), REFUNDS)).toMatchObject({ tool: "send_reply", figure: "50" });
   });
 
   it("reads only the lines kept on the Card: KIFF's, the instructions' and the connection's hold no Card figure", () => {
     for (const kept of ["kiff", "instructions", "connection"]) {
       expect(figureLineOffOf(notice([{ text: "Replies within 2 hours.", kept }]), REFUNDS), kept).toBeUndefined();
     }
-    expect(figureLineOffOf(notice([{ text: "Replies within 2 hours.", kept: "card" }]), REFUNDS)).toMatchObject({ figure: 2 });
+    expect(figureLineOffOf(notice([{ text: "Replies within 2 hours.", kept: "card" }]), REFUNDS)).toMatchObject({ figure: "2" });
     // KIFF's own count is KIFF's figure, never refused here (guardCountWritten answers it).
     expect(figureLineOffOf(notice(undefined, "KIFF adds its own count of 10000 a day."), REFUNDS)).toBeUndefined();
+  });
+
+  // A window's number is the window only where it's written with its unit: alone, it's a figure the rules must carry.
+  it("holds a window's number only beside its unit: never a bare count that happens to equal it", () => {
+    const counts = (limit: number, window: string): AgreedRule[] => [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "count", window, limit }] }];
+    expect(figureLineOffOf(notice(undefined, "Up to 7 refunds a week."), counts(5, "rolling_7d"))).toMatchObject({ figure: "7" });
+    expect(figureLineOffOf(notice(undefined, "Up to 24 refunds a day."), counts(20, "calendar_day"))).toMatchObject({ figure: "24" });
+    expect(figureLineOffOf(notice(undefined, "Up to 1 refund a day."), counts(3, "calendar_day"))).toMatchObject({ figure: "1" });
+    expect(figureLineOffOf(notice(undefined, "Up to 5 refunds in 7 days."), counts(5, "rolling_7d"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Up to 20 refunds in 24 hours."), counts(20, "calendar_day"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Höchstens 3 Erstattungen in 24 Stunden."), counts(3, "rolling_24h"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "At most 2 refunds in 60 minutes."), counts(2, "rolling_1h"))).toBeUndefined();
+    // Another window's unit isn't this rule's window: 7 days on a calendar day's count is a figure.
+    expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 7 days."), counts(3, "calendar_day"))).toMatchObject({ figure: "7" });
+  });
+
+  // An amount is held by an amount, a count by a count, never one by the other: Coach writes an amount with its currency.
+  it("holds a figure written as money by an amount alone, and one written as a number by a count alone", () => {
+    // One rule: €500 a refund, 30 refunds a day, 5 in an hour: the cases a figure could slip through.
+    const one: AgreedRule[] = [{ tool: "refund_charge", over: "refuse", limits: [
+      { quantity: "sum(amount)", window: "call", limit: 50000 }, { quantity: "count", window: "calendar_day", limit: 30 }, { quantity: "count", window: "rolling_1h", limit: 5 }] }];
+    expect(figureLineOffOf(notice(undefined, "Refunds over 500 are refused."), one)).toMatchObject({ figure: "500" });
+    expect(figureLineOffOf(notice(undefined, "Refunds over €30 are refused."), one)).toMatchObject({ figure: "30" });
+    expect(figureLineOffOf(notice(undefined, "At most €500 refunds a day."), one)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "At most 500 refunds a day."), one)).toMatchObject({ figure: "500" });
+    expect(figureLineOffOf(notice(undefined, "At most 60 refunds an hour."), one)).toMatchObject({ figure: "60" });
+    expect(figureLineOffOf(notice(undefined, "Refunds over €500 are refused; at most 30 a day, and 5 in 1 hour."), one)).toBeUndefined();
   });
 });
