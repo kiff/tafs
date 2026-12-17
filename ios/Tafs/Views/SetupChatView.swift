@@ -2389,7 +2389,7 @@ struct OtherDeviceCard: View {
             Text(Words.Coach.cardOtherDevice).scaledFont(15).foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let expires = component.expires {
-                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedDeadline)")).scaledFont(12).foregroundColor(Theme.soft)
             }
         }
         .accessibilityElement(children: .combine)

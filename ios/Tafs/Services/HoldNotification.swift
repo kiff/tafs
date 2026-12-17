@@ -31,11 +31,15 @@ enum HoldNotification {
     }
 
     /// A deadline in the account's zone, in the device's 12- or 24-hour clock as the app's other times are
-    /// (`ChatTime.time`, kiff/tafs#2195), with the zone's short name when its clock isn't this device's at that
-    /// moment ("14:05 CET", "2:05 PM CET").
-    static func time(_ date: Date, in zone: TimeZone, twentyFour: Bool = ChatTime.deviceUses24Hour()) -> String {
+    /// (`ChatTime.time`, kiff/tafs#2195): the time alone on that zone's today, with its day on another
+    /// (`ChatTime.deadline`), and the zone's short name when its clock isn't this device's at that moment
+    /// ("14:05 CET", "Sat, Dec 19, 2:05 PM CET").
+    static func time(_ date: Date, in zone: TimeZone, now: Date = Date(), twentyFour: Bool = ChatTime.deviceUses24Hour()) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
         let named = zone.secondsFromGMT(for: date) != TimeZone.current.secondsFromGMT(for: date)
-        return ChatTime.time(date, zone: zone, twentyFour: twentyFour) + (named ? zone.abbreviation(for: date).map { " " + $0 } ?? "" : "")
+        return ChatTime.deadline(date, now: now, calendar: calendar, twentyFour: twentyFour)
+            + (named ? zone.abbreviation(for: date).map { " " + $0 } ?? "" : "")
     }
 
     /// Fills in `content` for the hold it names: the hold from KIFF, its taf from tafs cloud,
