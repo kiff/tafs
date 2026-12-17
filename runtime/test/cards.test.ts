@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { browserActCard, browserActCardID, cardsFor, lookupsCard, lookupsCardID, payCard, payCardID, type Brief, type BuiltCard } from "../src/cloud/cards.js";
-import { grantSuffix, payRulesOff, payShapeOff, type AgreedRule } from "../src/cloud/rules.js";
+import { browserActCard, browserActCardID, cardsFor, lookupsCard, lookupsCardID, moneyWriteCards, payCard, payCardID, type Brief, type BuiltCard } from "../src/cloud/cards.js";
+import { cardsFromRules, grantSuffix, moneyCardsOff, payRulesOff, payShapeOff, type AgreedRule } from "../src/cloud/rules.js";
 import { browseOpensOff, moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
 
 // The Eval's Setup (runs 50160754833, 50168392323): a refund server and planque's managed Stripe read. read_charge is the
@@ -109,5 +109,45 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, purchases_per_day: 6 } }] })).toBe("purchase");
     expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, ways: ["shop_page"] } }] })).toBe("purchase");
     expect(payShapeOff([{ ...card, aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])?.kind).toBe("total");
+  });
+
+  // A money write's pair: the phone test's refunds (25 Nov; money-cards.test.ts), each agreed notice as it was carried.
+  const AGENT = "refund-requests-x7";
+  const STRIPE = { id: "grt_Refunds0001", status: "connected", digest: "d", request: { agent: AGENT, tools: [
+    { tool: "create_refund", name: "create_refund", title: "Refund a charge in EUR" },
+    { tool: "list_charges", name: "list_charges", title: "List charges", read_only: true },
+  ] } } as unknown as ApprovalGrant;
+  const EACH = { quantity: "sum(amount)", window: "call", limit: 5000, over: "refuse" as const };
+  const DAY = { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" as const };
+  const EVERY_ONE = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" as const };
+  const READ_RULES = [{ tool: "list_charges", over: "ask" as const }];
+  const NOTICES: Record<string, AgreedRule[]> = {
+    "every one asks, €50 each and €200 a day refused": [{ tool: "create_refund", over: "ask", limits: [EVERY_ONE, EACH, DAY] }, ...READ_RULES],
+    "€50 each and €200 a day refused": [{ tool: "create_refund", over: "ask", limits: [EACH, DAY] }, ...READ_RULES],
+    "€50 each refused, every one asks": [{ tool: "create_refund", over: "ask", limits: [EACH, EVERY_ONE] }, ...READ_RULES],
+  };
+  const refundsBrief = (rules: AgreedRule[]): Brief => ({ agent: AGENT, suffix: grantSuffix(STRIPE.id), rules, tools: [
+    { name: "create_refund", readOnly: false, kiffClass: "money" }, { name: "list_charges", readOnly: true, kiffClass: "read" }] });
+  const readsCard = { id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "list_charges" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] };
+
+  for (const [said, rules] of Object.entries(NOTICES)) {
+    it(`builds a money write's Cards as the rules check does, byte for byte: ${said}`, () => {
+      // Built or not, the builder says what cardsFromRules says: the same Cards, or the same reason there are none.
+      const { tool: _tool, ...want } = cardsFromRules([STRIPE], rules, AGENT)[0]!;
+      expect(moneyWriteCards(refundsBrief(rules))).toEqual([want]);
+      if ("cards" in want) expect(moneyCardsOff([STRIPE], [readsCard, ...cardsFor(refundsBrief(rules))], rules, AGENT)).toBeUndefined();
+    });
+  }
+
+  it("builds a money write's Cards only from an agreed figure on its amount, and says why when its figures give none", () => {
+    expect(moneyWriteCards(refundsBrief([{ tool: "create_refund", over: "ask" }, ...READ_RULES]))).toEqual([]);
+    expect(moneyWriteCards(refundsBrief([]))).toEqual([]);
+    // A count alone on a write is no money write's figure, and a read-only tool is never one, whatever its rule says.
+    expect(moneyWriteCards(refundsBrief([{ tool: "create_refund", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 5 }] }]))).toEqual([]);
+    expect(moneyWriteCards(refundsBrief([{ tool: "list_charges", over: "refuse", limits: [EACH] }]))).toEqual([]);
+    // A count on a money tool's calls beside its amounts: no Card KIFF signs, as the rules check says (count).
+    const counted: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" }] }];
+    expect(moneyWriteCards(refundsBrief(counted))).toEqual([{ action: "create_refund", unbuilt: "count" }]);
+    expect(cardsFor(refundsBrief(counted))).toEqual([]);
   });
 });

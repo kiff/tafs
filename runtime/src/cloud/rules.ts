@@ -876,7 +876,7 @@ export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): bo
   return rest.every((t) => t.startsWith("call\u0000") && refused.includes(t));
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
+export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each

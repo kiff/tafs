@@ -1,12 +1,13 @@
 /**
  * The one Card builder (task force 3.2; design: work#1319, Coach's side work#1318). tafs cloud builds a taf's Cards from
- * its brief, facts that someone other than the model decided, never from Coach's draft. This version builds three cases,
- * the money lookups' Card, the browser's fill and click Card and a browser's pay Card, beside today's path: the precheck still runs, and Coach
+ * its brief, facts that someone other than the model decided, never from Coach's draft. This version builds four cases,
+ * a money write's refused and held Cards, the money lookups' Card, the browser's fill and click Card and a browser's pay
+ * Card, beside today's path: the precheck still runs, and Coach
  * still drafts, until the drafting switch (work#1319 §7 step 4). Its golden test holds each to the Card the precheck
- * prescribes (moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
+ * prescribes (moneyCardsOff, moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
 import type { Way } from "./buy-route.js";
-import { type AgreedRule, isCheckoutPay, KIFF_COUNT_A_DAY, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { type AgreedRule, isCheckoutPay, KIFF_COUNT_A_DAY, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -16,6 +17,8 @@ export interface BriefTool {
   readOnly: boolean;
   /** KIFF's served class for the tool: read, write, irreversible, delete or money. Unset when KIFF hasn't served one. */
   kiffClass?: string;
+  /** planque's mark: a tool the taf's setup reads, never one it runs on its own. */
+  setupReads?: boolean;
 }
 
 export interface Brief {
@@ -123,10 +126,29 @@ export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | Pa
 }
 
 /**
- * The Cards this version builds from the brief: the money lookups' Card, the browser's fill and click Card, and each
- * pay's Card that its answers give, each when the taf has one. A pay still to be answered builds none (payCard says why).
+ * A money write's Cards: a write (not a lookup, a setup read or a pay) whose agreed rule puts a figure on an amount gets
+ * the refused and held pair its figures give, as cardsFromRules builds them today (moneyCardsOf, one reading). A rule
+ * whose figures give no Card KIFF signs builds none and says why (MoneyUnbuilt): that's the person's figure to change.
  */
-export function cardsFor(brief: Brief): BuiltCard[] {
+export function moneyWriteCards(brief: Brief): Array<{ action: string; cards: MoneyCard[] } | { action: string; unbuilt: MoneyUnbuilt }> {
+  const out: Array<{ action: string; cards: MoneyCard[] } | { action: string; unbuilt: MoneyUnbuilt }> = [];
+  for (const t of brief.tools) {
+    if (t.readOnly || t.setupReads || isCheckoutPay({ name: t.name }) || out.some((m) => fold(m.action) === fold(t.name))) continue;
+    const rule = ruleOf({ name: t.name }, brief.suffix ?? "", brief.rules ?? []);
+    if (!rule?.limits?.some((l) => l.quantity.startsWith("sum("))) continue;
+    const built = moneyCardsOf(rule, t.name, brief.agent);
+    out.push(typeof built === "string" ? { action: t.name, unbuilt: built } : { action: t.name, cards: built });
+  }
+  return out;
+}
+
+/**
+ * The Cards this version builds from the brief: each money write's pair, the money lookups' Card, the browser's fill and
+ * click Card, and each pay's Card that its answers give, each when the taf has one. A pay still to be answered, or a
+ * money write whose figures give no Card, builds none (payCard and moneyWriteCards say why).
+ */
+export function cardsFor(brief: Brief): Array<BuiltCard | MoneyCard> {
+  const writes = moneyWriteCards(brief).flatMap((m) => ("cards" in m ? m.cards : []));
   const pays = brief.tools.filter((t) => isCheckoutPay({ name: t.name })).map((t) => payCard(brief, t)).flatMap((r) => ("card" in r ? [r.card] : []));
-  return [lookupsCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined);
+  return [...writes, ...[lookupsCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined)];
 }
