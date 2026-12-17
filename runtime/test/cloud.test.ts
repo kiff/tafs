@@ -9036,6 +9036,16 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(said?.answer?.failed).toContain("taf_dial");
   });
 
+  // A taf whose creation time can't be read isn't taken for this run's own: it's refused the same way, never answered
+  // with its id while what the result changes is dropped (a Security read of the guard above).
+  it("refuses it too when the existing taf's creation time can't be read", async () => {
+    const { w, note, answer } = await paused();
+    w.agents.access.set("u_ana", { cards_manage: true });
+    w.tafs.held.set("t_acme#taf-1ead0000000000000000", { id: "taf-1ead0000000000000000", name: "Refunds", job: "custom", kiffAgent: "refunds-x", nameClaim: "r", created: "not a time" });
+    await note();
+    expect((answer() as { answer?: { failed?: string } } | undefined)?.answer?.failed).toContain("taf_dial");
+  });
+
   // 13 Nov: Coach was told its approval went through, but only the connection was signed, so no card
   // ever asked for the Card. The result waited, unlogged, for a confirm nothing would ask for.
   it("a result whose Card never comes is answered in plain words after 15 minutes, once, so Coach asks for the Card", async () => {
@@ -11087,6 +11097,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // A browser taf's fill went on being refused because fill and click was closed on its Card, while Coach, reading the
   // Card's lines, said the taf already had it. KIFF's refusal names the class closed: taf_check marks that tool, so Coach
   // drafts the opening instead.
+  // 17 Dec, the owner's lead taf: Coach said the newest run was the 01:00Z one, whose Outlook draft failed, and asked the owner
+  // to sign in again, though the 02:15Z run had saved its draft after the owner had signed in. A failure a later call of the same
+  // tool got past is over: it's left out. And the newest run read is said, with its time, so Coach never says it can't see it.
+  it("taf_check leaves out an app's failure a later call of the same tool got past, and says the newest run read", async () => {
+    const w = world();
+    const at = async (time: string, body: unknown) => {
+      const r = await w.agents.api.startRun("t_acme", RAE, "Handle the new lead", {});
+      const stored = w.agents.runs.find((x) => x.id === r.id)!;
+      stored.status = "COMPLETED";
+      stored.created = stored.updated = time;
+      const l = w.agents.events.get(r.session)!;
+      l.push({ session: r.session, run: r.id, seq: l.length + 1, time, kind: "called", body });
+      return r.id;
+    };
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    type Check = { not_done: Array<{ tool: string }>; newest_run?: { started: string; status: string } };
+    await at("2026-12-17T01:00:30.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
+    const failing = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(failing.not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
+    await at("2026-12-17T02:15:40.000Z", { tool: "outlook_create_draft", outcome: "done" });
+    const over = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(over.not_done).toEqual([]);
+    expect(over.newest_run).toMatchObject({ status: "COMPLETED" });
+    expect(over.newest_run!.started).toMatch(/02:15/);
+    // A later failure is still listed: only a call that got past clears it.
+    await at("2026-12-17T02:30:40.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
+    expect((await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check).not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
+  });
+
   it("taf_check marks a call KIFF refused as closed on the Card, from the kept refusal, and only that one", async () => {
     const w = world();
     const run = await w.agents.api.startRun("t_acme", RAE, "Find the tent", {});
@@ -11856,6 +11896,47 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     const theirs = await call(w, "GET", "/v1/record", { token: "viewer", query: "q=checkout" });
     expect(theirs.body.entries.map((e: { call: ActivityCall }) => e.call.proposal_id)).toContain("p-pay");
     expect(theirs.body.entries.every((e: { report?: unknown }) => e.report === undefined)).toBe(true);
+  });
+
+  // Each halt set or lifted through tafs cloud is a log line with the account's kind, never its id.
+  it("logs each halt set and lifted with the account's kind (review, test or customer) and no account or taf id", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.account.calls = calls();
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((l: unknown) => { lines.push(String(l)); });
+    try {
+      const halts = () => lines.filter((l) => /"event":"halt_(set|lifted)"/.test(l)).map((l) => JSON.parse(l));
+      const review = { ...depsOf(w), haltAccounts: { review: ["t_acme"], test: [] } };
+      await call(w, "POST", "/v1/halt", { token: "ana", deps: review });
+      await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review });
+      w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+      expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review })).status).toBe(200);
+      w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+      expect((await call(w, "DELETE", "/v1/halt", { token: "ana", deps: review })).status).toBe(200);
+      expect((await call(w, "POST", "/v1/record/tr-pay/report", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } } })).status).toBe(200);
+      // Unlisted, or nothing set: a customer's.
+      await call(w, "POST", "/v1/halt", { token: "ana" });
+      await call(w, "POST", "/v1/halt", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: ["t_other"], test: [] } } });
+      expect(halts()).toEqual([
+        { event: "halt_set", account: "review", scope: "account", via: "halt" },
+        { event: "halt_set", account: "review", scope: "taf", via: "halt" },
+        { event: "halt_lifted", account: "review", scope: "taf", via: "resume" },
+        { event: "halt_lifted", account: "review", scope: "account", via: "resume" },
+        { event: "halt_set", account: "test", scope: "taf", via: "report" },
+        { event: "halt_set", account: "customer", scope: "account", via: "halt" },
+        { event: "halt_set", account: "customer", scope: "account", via: "halt" },
+      ]);
+      // A refused halt (no right to manage Cards) logs nothing.
+      const before = halts().length;
+      expect((await call(w, "POST", "/v1/halt", { token: "viewer", deps: review })).status).toBe(403);
+      expect(halts()).toHaveLength(before);
+      for (const l of lines.filter((x) => /"event":"halt_/.test(x))) {
+        for (const id of ["t_acme", "t_other", RAE, "rae", "tr-pay", "u_ana"]) expect(l).not.toContain(id);
+      }
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("reports it in KIFF and halts its taf in kiff/agents too, once, and the row then says when", async () => {
