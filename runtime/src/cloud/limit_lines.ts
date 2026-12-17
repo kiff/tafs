@@ -586,7 +586,8 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
     // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
     // on each call's amount and an owner's total above 0 over all its calls, a count or an amount, never one per item
-    // (kiff/cloud BoundedMoney). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
+    // (kiff/cloud BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does
+    // (rules.ts moneyCardsOf). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
     // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
     const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && l.quantity.startsWith("sum("))
       && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined);

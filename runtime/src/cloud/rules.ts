@@ -788,7 +788,7 @@ export interface MoneyCard {
   id: string;
   subject: string;
   domain: "gateway";
-  grants: [{ action: string; opens: [{ class: "money" }]; per_action_max?: Array<{ quantity: string; max: number }> }];
+  grants: [{ action: string; opens: [{ class: "money"; within: true }]; per_action_max?: Array<{ quantity: string; max: number }> }];
   aggregates: Array<{ quantity: string; limit: number; window: string; per?: string; origin?: "guard" }>;
   on_exceed: "owner" | "refuse";
 }
@@ -879,7 +879,8 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCar
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
-  // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney). Otherwise it asks the owner before every call
+  // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney), and each money opening says `within`, the
+  // owner having read the figures as the limits under which it runs (limit_lines.ts): every Card built here says it. Otherwise it asks the owner before every call
   // where a Card covering it comes home (proposals_class.go: a money call's owner ask, on any custody); with none, its
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
@@ -891,7 +892,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCar
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
     id: `${agent}-${action}-${kind}`, subject: agent, domain: "gateway",
-    grants: [{ action, opens: [{ class: "money" }], ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
+    grants: [{ action, opens: [{ class: "money", within: true }], ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
     on_exceed: kind === "refused" ? "refuse" : "owner",
   });
   const refused = limits.filter((l) => over(l) === "refuse");
@@ -1005,7 +1006,7 @@ const UNREAD_NAME_LENGTH = 40;
 const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
 const GRANT_FIELDS = new Set(["action", "opens", "per_action_max"]);
 const CAP_FIELDS = new Set(["quantity", "max"]);
-const OPENING_FIELDS = new Set(["class"]);
+const OPENING_FIELDS = new Set(["class", "within"]);
 const TOTAL_FIELDS = new Set(["quantity", "limit", "window", "per", "measure", "origin"]);
 
 /**
@@ -1027,9 +1028,11 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (!Array.isArray(caps) || !caps.every((c) => within(c, CAP_FIELDS))) return undefined;
     // What the grant opens is part of what limits it: money's alone, or nothing (a money write's call refused unopened).
     const opens = g.opens === undefined ? [] : g.opens;
+    // `within` is part of it too: a money opening without it asks every call (kiff/cloud BoundedMoney), so a draft that
+    // drops it isn't the Cards the rules give. Only `true` says it: any other value keys as none.
     if (!Array.isArray(opens) || !opens.every((o) => within(o, OPENING_FIELDS) && typeof o.class === "string")) return undefined;
     grants.push(JSON.stringify([fold(g.action), (caps as Array<Record<string, unknown>>).map((c) => JSON.stringify([c.quantity, c.max])).sort(),
-      (opens as Array<Record<string, unknown>>).map((o) => fold(o.class)).sort()]));
+      (opens as Array<Record<string, unknown>>).map((o) => `${fold(o.class)}${o.within === true ? "+within" : ""}`).sort()]));
   }
   const totals: string[] = [];
   for (const a of raw.aggregates) {
