@@ -6913,7 +6913,6 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   const conversation = () => (read ??= deps.agents.session(me.tenantID, session, ownerKey(me)));
   return {
     ...ctx,
-    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
@@ -6931,7 +6930,6 @@ const CHECK_EVENTS_MAX = 2000;
 function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>): import("./approval.js").DecideContext {
   return {
     ...ctx,
-    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
   };
 }

@@ -519,10 +519,9 @@ things (`runtime/src/cloud/approval.ts`):
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
   (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
   is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
-  Cards, the count and the figure checks below leave a pay to it. Until KIFF's Card lines word a
-  purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
-  limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
-  first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
+  Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
+  only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
+  is the agreed one.
   **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
   rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
   given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted

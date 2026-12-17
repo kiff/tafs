@@ -1,1 +1,1 @@
-- Approvals: a draft with no rules the owner agreed is always refused (rules_required), and the TAFS_RULES_REQUIRED switch is removed with its off path.
+- Approvals: three switches that were on for every account are removed with their off paths: a draft with no rules the owner agreed is always refused (TAFS_RULES_REQUIRED), a total for each item is always held to the agreed figures (TAFS_RULES_PER), and a checkout pay buys within its limits where the owner agreed it (TAFS_PAY_WITHIN_LIMITS).

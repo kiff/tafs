@@ -4370,9 +4370,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(unsaid.s.checks).toEqual([]);
   });
 
-  // Until KIFF's Card lines word a purchase rule, a pay that would buy within its limits without asking is signed only
-  // with TAFS_PAY_WITHIN_LIMITS=on: unset, the approval decision refuses it and nothing is signed.
-  it("a checkout pay that buys within its limits is signed only with within limits on", async () => {
+  // A pay the owner agreed buys within its limits without asking is signed so, its purchase rule the agreed one.
+  it("signs a checkout pay that buys within its limits where the owner agreed it", async () => {
     const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
       { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRules = [{ tool: "browse_checkout", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
@@ -4382,22 +4381,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const draft = [
       { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
       { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: within }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
-    try {
-      const held = await setUp("refuse", payTools);
-      held.s.drafts.drf_1!.cards = draft;
-      held.rules("rules-1", payRules, true, text);
-      const r = await held.tap();
-      expect(r).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer)).toContain(`failed: the rules the owner agreed let "Pay a checkout" buy within its limits without asking, and KIFF's Card doesn't show a purchase rule's limits yet`);
-      expect(held.s.checks).toEqual([]);
-      process.env.TAFS_PAY_WITHIN_LIMITS = "on";
-      const allowed = await setUp("refuse", payTools);
-      allowed.s.drafts.drf_1!.cards = draft;
-      allowed.rules("rules-1", payRules, true, text);
-      expect(await allowed.tap()).toMatchObject({ outcome: "sign" });
-    } finally {
-      delete process.env.TAFS_PAY_WITHIN_LIMITS;
-    }
+    const allowed = await setUp("refuse", payTools);
+    allowed.s.drafts.drf_1!.cards = draft;
+    allowed.rules("rules-1", payRules, true, text);
+    expect(await allowed.tap()).toMatchObject({ outcome: "sign" });
   });
 
   // Eval 45028072347: the e2e confirms drafts through the check route, which read no conversation, so a draft the phone's
