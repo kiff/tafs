@@ -80,7 +80,7 @@ describe("the phone line's one approval", () => {
     expect(claim.grants).toEqual([{ action: "phone_number_claim", opens: [{ class: "money", within: true }], resources: { parameter: "number", values: [p.number] },
       per_action_max: [{ quantity: "sum(credits)", max: 2000 }] }]);
     // One claim over the Card's whole life, never one a day.
-    expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "lifetime" }]);
+    expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "lifetime", per: "number" }]);
     // Never KIFF's guard: a count the owner set, so a second claim asks.
     expect(JSON.stringify(claim)).not.toContain("guard");
     expect(release).toMatchObject({ id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
