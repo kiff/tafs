@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { briefOf, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
+import { moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
+import { cardsFromRules, type AgreedRule } from "../src/cloud/rules.js";
+
+// The Eval's Setup (run 50168392323): a refund write, a plain read and the charge lookup, on planque's managed Stripe.
+const AGENT = "refunds-x";
+const GRANT: BriefGrant = { id: "grt_k3zz0001", request: { agent: AGENT, tools: [
+  { tool: "create_refund", name: "create_refund_k3zz" },
+  { tool: "list_charges", name: "list_charges_k3zz", read_only: true },
+  { tool: "stripe_api_read", name: "read_charge_k3zz", read_only: true },
+] } };
+// KIFF's served classes, by each tool's KIFF name.
+const CLASSES = new Map([["create_refund_k3zz", "money"], ["list_charges_k3zz", "read"], ["read_charge_k3zz", "money"]]);
+const RULES: AgreedRule[] = [
+  { tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000 }] },
+  { tool: "list_charges", over: "refuse" },
+];
+
+describe("the brief tafs cloud builds from on Agree (briefOf), and the built Cards in place of Coach's (withBuilt)", () => {
+  it("reads each tool with planque's marks, its own grant's suffix and KIFF's class, and builds what cardsFromRules builds", () => {
+    const brief = briefOf(AGENT, [GRANT], CLASSES, RULES);
+    expect(brief.tools).toEqual([
+      { name: "create_refund_k3zz", readOnly: false, kiffClass: "money", suffix: "_k3zz" },
+      { name: "list_charges_k3zz", readOnly: true, kiffClass: "read", suffix: "_k3zz" },
+      { name: "read_charge_k3zz", readOnly: true, kiffClass: "money", suffix: "_k3zz" },
+    ]);
+    const built = cardsFor(brief);
+    const pair = (cardsFromRules([GRANT as unknown as ApprovalGrant], RULES, AGENT)[0] as { cards: unknown[] }).cards;
+    expect(built.slice(0, pair.length)).toEqual(pair);
+    expect(built.map((c) => c.id)).toContain(lookupsCardID(AGENT));
+  });
+
+  it("takes no tool for a lookup or a write by its name: a tool KIFF served no class for has none", () => {
+    const brief = briefOf(AGENT, [GRANT], new Map([["create_refund_k3zz", "money"]]), RULES);
+    expect(brief.tools.find((t) => t.name === "read_charge_k3zz")).not.toHaveProperty("kiffClass");
+    expect(cardsFor(brief).map((c) => c.id)).not.toContain(lookupsCardID(AGENT));
+  });
+
+  it("keeps planque's setup-read mark, and reads a tool on two grants once", () => {
+    const setup: BriefGrant = { id: "grt_aaaa0001", request: { tools: [{ name: "whoami_aaaa", read_only: true, setup_reads: true }, { name: "create_refund_k3zz" }] } };
+    const brief = briefOf(AGENT, [GRANT, setup], CLASSES, RULES);
+    expect(brief.tools.map((t) => t.name)).toEqual(["create_refund_k3zz", "list_charges_k3zz", "read_charge_k3zz", "whoami_aaaa"]);
+    expect(brief.tools.at(-1)).toMatchObject({ setupReads: true, suffix: "_aaaa" });
+  });
+
+  it("puts the built Cards in place of Coach's, never beside: the Eval's third draft then passes the lookup check", () => {
+    // Coach's draft in run 50168392323: the lookup beside list_charges on the reads' Card, the refund on its own.
+    const reads = { id: "c1", subject: AGENT, on_exceed: "refuse", grants: [{ action: "read_charge_k3zz" }, { action: "list_charges_k3zz" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    const refund = { id: "c2", subject: AGENT, on_exceed: "refuse", grants: [{ action: "create_refund_k3zz" }], aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }] };
+    const built = cardsFor(briefOf(AGENT, [GRANT], CLASSES, RULES));
+    const set = withBuilt([reads, refund], built) as Array<{ id: string; grants: Array<{ action: string }> }>;
+    // The reads' Card keeps list_charges alone; Coach's refund Card is gone, the built pair holds it; the lookups' Card is built.
+    expect(set.find((c) => c.id === "c1")!.grants).toEqual([{ action: "list_charges_k3zz" }]);
+    expect(set.find((c) => c.id === "c2")).toBeUndefined();
+    expect(set.filter((c) => c.grants.some((g) => g.action === "read_charge_k3zz")).map((c) => c.id)).toEqual([lookupsCardID(AGENT)]);
+    // As KIFF's draft view shows each grant's class to the lookup check.
+    const shown = set.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, tool_class: CLASSES.get(g.action) })) }));
+    const grants = [{ id: GRANT.id, status: "connected", digest: "d", request: { tools: GRANT.request.tools } }] as unknown as ApprovalGrant[];
+    expect(moneyLookupsOff(shown, grants)).toBeUndefined();
+    // Beside instead of in place: the leftover lookup on the reads' Card is refused (its opening, then shared).
+    const beside = [reads, refund, ...built].map((c) => ({ ...c, grants: (c as typeof reads).grants.map((g) => ({ ...g, tool_class: CLASSES.get(g.action) })) }));
+    expect(["opens", "shared"]).toContain(moneyLookupsOff(beside, grants)?.kind);
+  });
+});
