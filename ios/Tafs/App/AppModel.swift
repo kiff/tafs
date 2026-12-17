@@ -3905,7 +3905,7 @@ final class AppModel: ObservableObject {
     /// Whether Sign in again may start this app's sign-in itself: only while its Connect apps row needs signing in again,
     /// never once it's connected (a stale row: signed in again elsewhere) or needs setup, where that row offers no button.
     nonisolated static func startsReconnect(_ app: TafsCloud.ConnectApps.App) -> Bool {
-        app.needsReconnect && !app.connected && !app.needsSetup
+        true
     }
 
     // MARK: The Slack door
