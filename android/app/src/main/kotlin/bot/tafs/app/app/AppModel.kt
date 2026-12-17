@@ -4878,6 +4878,30 @@ class AppModel(
    */
   internal fun needsConnectorKey(e: PlanqueError.Server): Boolean = e.status == 409 && e.code == "needs_key"
 
+  /**
+   * planque wants this phone's enrolment signed in an approval window (`window_required`, once the window is required): a phone
+   * with no approval key can't open one, so it says how to get one (a screen lock, or signing in again where KIFF keeps the
+   * session view-only). Said once: nothing is tried again until the person starts again. With an approval key, as any refusal.
+   */
+  private fun enrolNeedsWindow(e: PlanqueError.Server): String = when {
+    _state.value.approvalViewOnly -> Words.Approval.viewOnly
+    !sessionHasApprovalKey -> Words.Approval.setAScreenLock
+    else -> Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
+  }
+
+  /**
+   * The enrolment as before, and once more in an approval window only when planque asks for one (`window_required`, once the
+   * window is required): behind the approval key's own fingerprint, as `routineInWindow` opens it, so a phone pays that second
+   * fingerprint only where planque requires the window, never while it doesn't. Tried in a window once: a refusal there goes to
+   * the caller as any other. A phone with no approval key can't open one, so its refusal goes on to [enrolNeedsWindow].
+   */
+  private suspend fun <T> enrolInWindowIfAsked(call: suspend () -> T): T = try {
+    call()
+  } catch (e: PlanqueError.Server) {
+    if (e.status != 403 || e.code != KiffClient.WINDOW_REQUIRED || !sessionHasApprovalKey) throw e
+    routineInWindow(Words.Coach.Prompt.start) { call() }
+  }
+
   private suspend fun enrolForCoach(failed: (String) -> Unit): Boolean {
     if (_state.value.planqueReady) return true
     try {
@@ -4887,17 +4911,25 @@ class AppModel(
       // which planque sends only for a body it can't read, a window that ended) goes to the caller as it did,
       // with nothing minted: a key minted then, its enrolment failing too, would be left live and held by no device. The next
       // Start asks again.
-      val needsKey = try {
-        if (!planque.enrol(signer.publicKeyDER).kept) {
-          failed(CoachWords.CONNECTING_FAILED)
-          return false
+      // The whole enrolment (asked with no key, then with one if planque needs it) is one sequence, so a window planque asks for
+      // holds for both of its calls: one fingerprint, never one per call. The key is minted once and kept, so a sequence that
+      // goes again in the window hands over the same key, never a second one.
+      var minted: String? = null
+      suspend fun enrolSteps(): Boolean {
+        val needsKey = try {
+          if (!planque.enrol(signer.publicKeyDER).kept) return false
+          false
+        } catch (e: PlanqueError.Server) {
+          if (!needsConnectorKey(e)) throw e
+          true
         }
-        false
-      } catch (e: PlanqueError.Server) {
-        if (!needsConnectorKey(e)) throw e
-        true
+        if (needsKey) planque.enrol(signer.publicKeyDER, minted ?: kiff.mintConnectorKey().also { minted = it })
+        return true
       }
-      if (needsKey) planque.enrol(signer.publicKeyDER, kiff.mintConnectorKey())
+      if (!enrolInWindowIfAsked { enrolSteps() }) {
+        failed(CoachWords.CONNECTING_FAILED)
+        return false
+      }
     } catch (e: CancellationException) {
       throw e
     } catch (e: KiffError.Server) {
@@ -4911,6 +4943,7 @@ class AppModel(
           409 -> if (e.code == null) Words.Coach.connectOtherDevice else Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
           // planque couldn't check this phone with KIFF. KIFF's session works, so it isn't a sign-out.
           401 -> CoachWords.CONNECTING_FAILED
+          403 -> if (e.code == KiffClient.WINDOW_REQUIRED) enrolNeedsWindow(e) else Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
           else -> Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
         },
       )

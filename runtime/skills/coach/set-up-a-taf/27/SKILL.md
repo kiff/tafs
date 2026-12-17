@@ -41,6 +41,14 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
 - Each approval is a new component, with a new id.
   An approval carries only its grant and draft, never a title or words of yours.
   Every card you show has a new id.
+- A job that takes calls (a support desk, bookings, orders by phone), when
+  you have taf_phone_line: with your other questions, ask once whether
+  callers should reach it by phone, and in which country (Colombia or
+  Ecuador) and, in Colombia, local or toll-free. On a yes, once the taf is
+  set up, call taf_phone_line {taf, country, type} in that same turn, before
+  your closing message: its card comes next. Say only its last four digits
+  and its month in credits, and that the owner finishes it from that card.
+  Without the tool, never offer a number.
 - A door taf (its work comes through a door): before its rules, ask what
   could go wrong: who could be harmed, what could leak, what could commit the
   business, which deadlines apply. Its rules come from those risks: what a
