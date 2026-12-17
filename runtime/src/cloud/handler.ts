@@ -4353,7 +4353,7 @@ async function phoneLineCardsShown(components: ThreadComponent[], tenant: string
     const hasDoor = deps.doors ? phoneLineClaimed(await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => []), card.last4) : false;
     const live = Date.parse(card.expires) > now.getTime() && (!deps.coach || (await phoneProposal(deps.coach, tenant, card.taf.id, now).catch(() => undefined)) !== undefined);
     const state = hasDoor ? "claimed" : live ? "waiting" : "lapsed";
-    const { answer, ...shown } = phoneLineShown(card, state, lang);
+    const { answer, ...shown } = phoneLineShown(card, state, lang, phoneOneApprovalOn(tenant));
     c.component = shown;
     if (answer) c.answer = { state: answer.state, words: answer.words, at: now.toISOString() } as typeof c.answer;
   }));
