@@ -1,8 +1,9 @@
 /**
  * The one Card builder (task force 3.2; design: work#1319, Coach's side work#1318). tafs cloud builds a taf's Cards from
- * its brief, facts that someone other than the model decided, never from Coach's draft. This first version builds one
- * case, the money lookups' Card, beside today's path: the precheck still runs, and Coach still drafts, until the drafting
- * switch (work#1319 §7 step 4). Its golden test holds it to the Card the precheck prescribes (moneyLookupsOff).
+ * its brief, facts that someone other than the model decided, never from Coach's draft. This version builds two cases,
+ * the money lookups' Card and the browser's fill and click Card, beside today's path: the precheck still runs, and Coach
+ * still drafts, until the drafting switch (work#1319 §7 step 4). Its golden test holds each to the Card the precheck
+ * prescribes (moneyLookupsOff, browseOpensOff).
  */
 import { KIFF_COUNT_A_DAY } from "./rules.js";
 
@@ -60,8 +61,34 @@ export function lookupsCard(brief: Brief): BuiltCard | undefined {
   };
 }
 
-/** The Cards this version builds from the brief: the money lookups' Card, when the taf has a lookup. */
+/** A browser's fill and click: browse_act, or a hosted browser's browse_act_<suffix>. The name is tafs's own tool, not a vendor's. */
+export const isBrowserAct = (t: BriefTool) => /^browse_act(_[a-z0-9]+)?$/.test(fold(t.name));
+
+/** The fill and click Card's id: one per taf. */
+export const browserActCardID = (agent: string) => `${agent}-browser-acts`;
+
+/**
+ * The browser's fill and click Card: KIFF classes a fill or click irreversible until its class is reviewed, and holds each
+ * one for the owner. So its grant opens irreversible calls and nothing else, and its Card asks for every call (a count of
+ * 0 a calendar day, held for the owner), beside KIFF's own count: never a count that lets fills run on their own.
+ */
+export function browserActCard(brief: Brief): BuiltCard | undefined {
+  const acts = brief.tools.filter(isBrowserAct);
+  if (!acts.length) return undefined;
+  return {
+    id: browserActCardID(brief.agent),
+    subject: brief.agent,
+    domain: "gateway",
+    on_exceed: "owner",
+    grants: acts.map((t) => ({ action: t.name, opens: [{ class: "irreversible" }] })),
+    aggregates: [
+      { quantity: "count", limit: 0, window: "calendar_day" },
+      { quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" },
+    ],
+  };
+}
+
+/** The Cards this version builds from the brief: the money lookups' Card and the browser's fill and click Card, each when the taf has one. */
 export function cardsFor(brief: Brief): BuiltCard[] {
-  const lookups = lookupsCard(brief);
-  return lookups ? [lookups] : [];
+  return [lookupsCard(brief), browserActCard(brief)].filter((c): c is BuiltCard => c !== undefined);
 }

@@ -1,1 +1,1 @@
-- **tafs cloud:** builds the money lookups' Card itself from a taf's tools and KIFF's classes, the Card the lookup check prescribes. Not wired in yet; the check still runs.
+- **tafs cloud:** builds the money lookups' Card and the browser's fill and click Card itself, from a taf's tools and KIFF's classes, the Cards the precheck prescribes. Not wired in yet; the check still runs.
