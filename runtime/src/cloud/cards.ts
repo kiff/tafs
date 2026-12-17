@@ -1,11 +1,12 @@
 /**
  * The one Card builder (task force 3.2; design: work#1319, Coach's side work#1318). tafs cloud builds a taf's Cards from
- * its brief, facts that someone other than the model decided, never from Coach's draft. This version builds two cases,
- * the money lookups' Card and the browser's fill and click Card, beside today's path: the precheck still runs, and Coach
+ * its brief, facts that someone other than the model decided, never from Coach's draft. This version builds three cases,
+ * the money lookups' Card, the browser's fill and click Card and a browser's pay Card, beside today's path: the precheck still runs, and Coach
  * still drafts, until the drafting switch (work#1319 §7 step 4). Its golden test holds each to the Card the precheck
- * prescribes (moneyLookupsOff, browseOpensOff).
+ * prescribes (moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
-import { KIFF_COUNT_A_DAY } from "./rules.js";
+import type { Way } from "./buy-route.js";
+import { type AgreedRule, isCheckoutPay, KIFF_COUNT_A_DAY, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -21,9 +22,15 @@ export interface Brief {
   /** The taf's KIFF agent, each Card's subject. */
   agent: string;
   tools: readonly BriefTool[];
+  /** The rules the owner agreed, as the notice's fields carry them (never its words). */
+  rules?: readonly AgreedRule[];
+  /** The grant's suffix, so a rule names a tool before it (browse_pay for browse_pay_k3). */
+  suffix?: string;
+  /** A pay's answers: the ways the owner ticked on the ways question, in order, and its currency and categories. */
+  pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
 }
 
-export interface BuiltGrant { action: string; opens: Array<{ class: string }> }
+export interface BuiltGrant { action: string; opens: Array<{ class: string }>; purchase?: Record<string, unknown> }
 export interface BuiltCard {
   id: string;
   subject: string;
@@ -88,7 +95,38 @@ export function browserActCard(brief: Brief): BuiltCard | undefined {
   };
 }
 
-/** The Cards this version builds from the brief: the money lookups' Card and the browser's fill and click Card, each when the taf has one. */
+/** The pay Card's id: one per pay. */
+export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(tool)}`;
+
+/**
+ * The browser's pay Card, one per pay: its grant opens money and carries the purchase rule the owner's agreed rule gives
+ * (purchaseOf), with their currency and categories, and nothing else: no per_action_max, and no total but KIFF's count,
+ * since a pay's describe and its pay are each a call and a count of calls stops purchases before the rule is read. Held
+ * for the owner. With no rule, no ways, ways they didn't tick or a figure a purchase rule can't hold, it builds nothing
+ * and says why: those are the person's to answer (work#1319 §4), never the builder's.
+ */
+export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
+  const rule = ruleOf({ name: tool.name }, brief.suffix ?? "", brief.rules ?? []);
+  const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
+  if ("kind" in got) return got;
+  if (!brief.pay) return { kind: "purchase", tool: tool.name, want: got.want };
+  const want: PayPurchase = got.want;
+  const { mode, ways, ...limits } = want;
+  return { card: {
+    id: payCardID(brief.agent, tool.name),
+    subject: brief.agent,
+    domain: "gateway",
+    on_exceed: "owner",
+    grants: [{ action: tool.name, opens: [{ class: "money" }], purchase: { mode, currency: brief.pay.currency, categories: [...brief.pay.categories], ...limits, ways } }],
+    aggregates: [{ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" }],
+  } };
+}
+
+/**
+ * The Cards this version builds from the brief: the money lookups' Card, the browser's fill and click Card, and each
+ * pay's Card that its answers give, each when the taf has one. A pay still to be answered builds none (payCard says why).
+ */
 export function cardsFor(brief: Brief): BuiltCard[] {
-  return [lookupsCard(brief), browserActCard(brief)].filter((c): c is BuiltCard => c !== undefined);
+  const pays = brief.tools.filter((t) => isCheckoutPay({ name: t.name })).map((t) => payCard(brief, t)).flatMap((r) => ("card" in r ? [r.card] : []));
+  return [lookupsCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined);
 }

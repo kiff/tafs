@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { browserActCard, browserActCardID, cardsFor, lookupsCard, lookupsCardID, type Brief, type BuiltCard } from "../src/cloud/cards.js";
+import { browserActCard, browserActCardID, cardsFor, lookupsCard, lookupsCardID, payCard, payCardID, type Brief, type BuiltCard } from "../src/cloud/cards.js";
+import { grantSuffix, payRulesOff, payShapeOff, type AgreedRule } from "../src/cloud/rules.js";
 import { browseOpensOff, moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
 
 // The Eval's Setup (runs 50160754833, 50168392323): a refund server and planque's managed Stripe read. read_charge is the
@@ -63,5 +64,50 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(browseOpensOff([{ ...act, grants: [{ action: "browse_act_hxqb", opens: [{ class: "irreversible" }, { class: "money" }] }] }])?.kind).toBe("act");
     // A plain read, a pay or a lookup never lands on it.
     expect(cardsFor({ agent: "a", tools: [{ name: "browse_actor_list", readOnly: true, kiffClass: "read" }] })).toEqual([]);
+  });
+
+  // The pay Card: built from the agreed rule (its fields) and the owner's answers, held to what payRulesOff and payShapeOff
+  // prescribe. The grant id's suffix is how a rule for browse_pay names browse_pay_k3.
+  const PAY_GRANTS = [{ id: "grt_k3zz", status: "connected", digest: "d", request: { tools: [{ tool: "browse_pay", name: "browse_pay_k3zz", title: "Pay a checkout" }] } }] as unknown as ApprovalGrant[];
+  const payBrief = (rules: AgreedRule[], ticked = ["card_on_page", "shop_system"] as const): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"),
+    tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], rules,
+    pay: { ticked: [...ticked], currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] } });
+  const within: AgreedRule = { tool: "browse_pay", over: "refuse", ways: ["card_on_page", "shop_system"], limits: [
+    { quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000 }, { quantity: "count", window: "calendar_day", limit: 3 }] };
+
+  it("builds a pay's Card from its agreed rule and answers, the Card both pay checks prescribe", () => {
+    const brief = payBrief([within]);
+    const built = cardsFor(brief);
+    expect(built).toEqual([{ id: payCardID("shop-x", "browse_pay_k3zz"), subject: "shop-x", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "browse_pay_k3zz", opens: [{ class: "money" }], purchase: { mode: "within_limits", currency: "EUR",
+        categories: ["stationery_stores_office_and_school_supply_stores"], per_purchase: 5000, per_day: 20000, purchases_per_day: 3, ways: ["card_on_page", "shop_system"] } }],
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }]);
+    expect(payRulesOff(PAY_GRANTS, built, [within], ["card_on_page", "shop_system"])).toBeUndefined();
+    expect(payShapeOff(built)).toBeUndefined();
+    expect(browseOpensOff(built)).toBeUndefined();
+    // A rule that asks makes every purchase ask.
+    const asks = cardsFor(payBrief([{ ...within, over: "ask", limits: [] }]));
+    expect((asks[0]!.grants[0]!.purchase as { mode: string }).mode).toBe("ask_each_time");
+    expect(payRulesOff(PAY_GRANTS, asks, [{ ...within, over: "ask", limits: [] }], ["card_on_page", "shop_system"])).toBeUndefined();
+  });
+
+  it("builds no pay Card the person hasn't answered: no rule, no ways, ways they didn't tick, or a figure a purchase can't hold", () => {
+    const tool = { name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" };
+    expect(payCard(payBrief([]), tool)).toMatchObject({ kind: "missing" });
+    expect(payCard(payBrief([{ ...within, ways: [] }]), tool)).toMatchObject({ kind: "ways" });
+    expect(payCard(payBrief([within], ["shop_system", "card_on_page"]), tool)).toMatchObject({ kind: "ways_unasked" });
+    expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "calendar_week", limit: 1 }] }]), tool)).toMatchObject({ kind: "unheld" });
+    expect(cardsFor(payBrief([]))).toEqual([]);
+  });
+
+  it("each way off the built pay Card is what the pay checks refuse", () => {
+    const card = cardsFor(payBrief([within]))[0]!;
+    const g = card.grants[0]!;
+    const off = (c: unknown) => payRulesOff(PAY_GRANTS, [c], [within], ["card_on_page", "shop_system"])?.kind;
+    expect(off({ ...card, grants: [{ ...g, per_action_max: [{ quantity: "count", max: 1 }] }] })).toBe("purchase");
+    expect(off({ ...card, aggregates: [...card.aggregates, { quantity: "count", limit: 6, window: "calendar_day" }] })).toBe("total");
+    expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, purchases_per_day: 6 } }] })).toBe("purchase");
+    expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, ways: ["shop_page"] } }] })).toBe("purchase");
+    expect(payShapeOff([{ ...card, aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])?.kind).toBe("total");
   });
 });
