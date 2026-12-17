@@ -219,9 +219,8 @@ Nothing leaves the watch before Send:
 - **Not in this step:** Ask tafs (`ask` instead of `coach`, below), which waits on the Wear OS slice and tafs cloud's
   iPhone push. Keep for later came later, behind its own switch (below).
 - **Keep for later** (row 8, as Wear OS's `keepForLater`; `CoachModel.keepForLater`, `FileDraftStore`; tested in
-  `CoachModelTests`), **on** (`CoachModel.keepForLaterOn`): it keeps the person's words on the watch, so it was switched on
-  with its sentence in the privacy page's Apple Watch paragraph and the owner's yes. Off, no store is given, and nothing is
-  offered or kept.
+  `CoachModelTests`), **on**, with no switch since: it keeps the person's words on the watch, so it was switched on
+  with its sentence in the privacy page's Apple Watch paragraph and the owner's yes.
   - **Offered** in the review, beside Send, when a Send to Coach got no reply from the phone (no answer, the link failed, or
     not in reach, as Wear OS's "Not sure it arrived"), with the words still the ones sent. Never for a taf's message: nothing
     of a taf's chat is kept on the watch, so that's Send again or close.
@@ -749,7 +748,7 @@ and never to tafs cloud directly.
   and each held call's end time are held in memory only.
 - **v2, behind its switch:** after Sign out on this watch, one empty file, `tafs.signed_out_here`, until Sign in with your
   phone.
-- **Keep for later, behind `CoachModel.keepForLaterOn` (on; row 8, as Wear OS's):** `tafs.draft.json`, one message to
+- **Keep for later (on, no switch since; row 8, as Wear OS's):** `tafs.draft.json`, one message to
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
   the phone takes it, on Delete, on either sign-out, and, as the Inbox, when the app opens or is put away without a passcode. **On with its sentence on the privacy page** and the owner's
   yes.
