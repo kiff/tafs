@@ -521,6 +521,15 @@
     <string name="card_card_got_room_call_needed">Jeho Card dostala prostor, který toto volání potřebovalo, dokud se ten celkový limit nevynuluje</string>
     <string name="card_card_not_issued">"Card nebyla vydána. "</string>
     <string name="card_card_revoked">Card odvolána</string>
+    <string name="card_category_change">Změna něčeho</string>
+    <string name="card_category_closed">Změna, odeslání nebo data odcházející ven</string>
+    <string name="card_category_data_out">Data odcházející ven</string>
+    <string name="card_category_identity">Přihlášení nebo identita</string>
+    <string name="card_category_money">Peníze</string>
+    <string name="card_category_read">Čtení nebo procházení, včetně stránek s výsledky</string>
+    <string name="card_category_search">Hledání v poli webu nebo filtrování</string>
+    <string name="card_category_send">Odeslání nebo zveřejnění</string>
+    <string name="card_category_unclear">Nejasné</string>
     <string name="card_check_always_asks">%1$s: vždy se zeptá vás</string>
     <string name="card_check_never_allowed">%1$s: nikdy nepovoleno</string>
     <string name="card_check_not_on_card">Není na Card tohoto tafu</string>
