@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Liberar el usuario para {site}",
   "chrome.release_sensitive": "Es un sitio sensible que no permitiste para este Chrome, así que no se puede permitir.",
   "chrome.release_title": "¿Rellenar un inicio de sesión guardado?",
-  "chrome.release_unreadable": "Este relleno no se puede leer, así que no se puede permitir. Aún puedes rechazarlo.",
+  "chrome.release_unreadable": "Esta app no permite rellenar un inicio de sesión guardado, así que este paso no se puede permitir. Aún puedes rechazarlo.",
   "chrome.release_username": "Usuario o correo",
   "chrome.remove": "Desvincular",
   "chrome.remove_named": "Desvincular {name}",

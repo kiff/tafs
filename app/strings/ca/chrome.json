@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Allibera el nom d'usuari per a {site}",
   "chrome.release_sensitive": "És un lloc sensible que no has permès per a aquest Chrome, així que no es pot permetre.",
   "chrome.release_title": "Vols omplir un inici de sessió desat?",
-  "chrome.release_unreadable": "Aquest emplenament no es pot llegir, així que no es pot permetre. Encara el pots rebutjar.",
+  "chrome.release_unreadable": "Aquesta app no permet emplenar un inici de sessió desat, així que aquest pas no es pot permetre. Encara el pots rebutjar.",
   "chrome.release_username": "Nom d'usuari o correu",
   "chrome.remove": "Desaparella",
   "chrome.remove_named": "Desaparella {name}",

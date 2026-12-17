@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Atiduoti naudotojo vardą svetainei {site}",
   "chrome.release_sensitive": "Tai jautri svetainė, kurios neleidote šiam Chrome, todėl jo leisti negalima.",
   "chrome.release_title": "Įrašyti išsaugotus prisijungimo duomenis?",
-  "chrome.release_unreadable": "Šio įrašymo neįmanoma perskaityti, todėl jo leisti negalima. Vis tiek galite jį atmesti.",
+  "chrome.release_unreadable": "Ši programa neleidžia įrašyti išsaugotų prisijungimo duomenų, todėl šio veiksmo leisti negalima. Vis tiek galite jį atmesti.",
   "chrome.release_username": "Naudotojo vardas arba el. paštas",
   "chrome.remove": "Atsieti",
   "chrome.remove_named": "Atsieti {name}",

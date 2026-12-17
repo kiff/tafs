@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Liberar o nome de usuário para %1$s</string>
     <string name="chrome_release_sensitive">É um site sensível que você não permitiu para este Chrome, então não pode ser permitido.</string>
     <string name="chrome_release_title">Preencher um login salvo?</string>
-    <string name="chrome_release_unreadable">Este preenchimento não pode ser lido, então não pode ser permitido. Você ainda pode recusá-lo.</string>
+    <string name="chrome_release_unreadable">Este app não permite preencher um login salvo, então esta etapa não pode ser permitida. Você ainda pode recusá-la.</string>
     <string name="chrome_release_username">Nome de usuário ou e-mail</string>
     <string name="chrome_remove">Desassociar</string>
     <string name="chrome_remove_named">Desassociar %1$s</string>

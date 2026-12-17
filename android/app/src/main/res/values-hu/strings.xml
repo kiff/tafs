@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Felhasználónév átadása: %1$s</string>
     <string name="chrome_release_sensitive">Ez egy érzékeny webhely, amelyet nem engedélyezett ehhez a Chrome-hoz, ezért nem engedélyezhető.</string>
     <string name="chrome_release_title">Kitölti a mentett bejelentkezést?</string>
-    <string name="chrome_release_unreadable">Ez a kitöltés nem olvasható, ezért nem engedélyezhető. Elutasítani továbbra is lehet.</string>
+    <string name="chrome_release_unreadable">Ez az alkalmazás nem engedi mentett bejelentkezési adatok kitöltését, ezért ez a lépés nem engedélyezhető. Elutasítani továbbra is lehet.</string>
     <string name="chrome_release_username">Felhasználónév vagy e-mail</string>
     <string name="chrome_remove">Párosítás megszüntetése</string>
     <string name="chrome_remove_named">Párosítás megszüntetése: %1$s</string>
