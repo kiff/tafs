@@ -4321,6 +4321,24 @@ export interface ThreadUsage {
 }
 
 /**
+ * A drafted version's install card, from taf_dial's or taf_results' answer ({taf_id, version}): the same `knob` card Coach
+ * shows ("knob-v<N>"), which the apps already draw. Nothing for an answer that drafted no version.
+ */
+export function knobCardOf(text: unknown): { type: "knob"; id: string; version: number; taf_id: string } | undefined {
+  let a: { taf_id?: unknown; version?: unknown };
+  try { a = JSON.parse(String(text)); } catch { return undefined; }
+  if (typeof a?.taf_id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(a.taf_id)) return undefined;
+  if (typeof a.version !== "number" || !Number.isInteger(a.version) || a.version < 1) return undefined;
+  return { type: "knob", id: `knob-v${a.version}`, version: a.version, taf_id: a.taf_id };
+}
+
+/** Whether a component is the install card for the same taf and version. */
+function sameKnob(c: unknown, k: { version: number; taf_id: string }): boolean {
+  const x = c as { type?: unknown; version?: unknown; taf_id?: unknown } | null;
+  return x?.type === "knob" && Number(x.version) === Number(k.version) && x.taf_id === k.taf_id;
+}
+
+/**
  * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
  * taf's doors step; claimed (the taf has a phone door with this card's own number); or lapsed. A store that can't be read leaves the card waiting
  * while its offer lasts, never claimed.
@@ -4363,6 +4381,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     .then((r) => (runs ? { ...r, events: r.events.filter((e) => runs.has(e.run)) } : r)).catch(() => undefined)));
   const messages: ThreadMessage[] = [];
   const components: ThreadComponent[] = [];
+  /** The install cards tafs cloud added itself (knobCardOf), by id: Coach's own for the same version replaces one. */
+  const ownKnobs = new Set<string>();
   // Words written while a card waited, by where they were recorded: unless Coach showed that card again, they answered it.
   const wroteWhile: Array<{ run: string; seq: number; type: unknown; message: ThreadMessage }> = [];
   const held: ThreadHeld[] = [];
@@ -4473,6 +4493,16 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
           const card = phoneLineCardOf(b.text);
           if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
         }
+        // A version Coach drafted (taf_dial, or results at an app): its install card, tafs cloud's own, so the owner can
+        // approve it even when Coach only wrote about it (16 Dec: no card, nothing to approve). Coach's own card for that
+        // version, shown after, takes its place.
+        if (b.tool === "taf_dial" || b.tool === "taf_results") {
+          const card = knobCardOf(b.text);
+          if (card && !components.some((c) => sameKnob(c.component, card))) {
+            components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+            ownKnobs.add(card.id);
+          }
+        }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
@@ -4480,6 +4510,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         continue;
       }
       if (e.kind === "component") {
+        // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
+        const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
+        if (mine >= 0) components.splice(mine, 1);
         components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) });
         continue;
       }
@@ -6633,7 +6666,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
-    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event),
+    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
     // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
     keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
