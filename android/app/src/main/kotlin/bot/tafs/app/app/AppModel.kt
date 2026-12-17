@@ -1313,6 +1313,10 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
+  private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
+  val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
+
   /**
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
@@ -2035,6 +2039,7 @@ class AppModel(
     coachToolsReadAgain = false
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _phoneLines.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
@@ -2345,6 +2350,7 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
+    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2764,6 +2770,7 @@ class AppModel(
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _phoneLines.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -6738,19 +6745,34 @@ class AppModel(
   }
 
   /**
+   * Whether planque holds [g]'s sign-in, so the approval run again with no tap is answered with its confirm code and no page:
+   * signed in, or connected. A grant only listed may hold none, and running its approval again would open a vendor's page
+   * unasked, so it never counts.
+   */
+  internal fun listSignInHeld(g: bot.tafs.app.kiff.Grant): Boolean = g.signedIn == true || g.connected
+
+  /**
+   * Whether the list's watch runs the approval again by itself: only for a sign-in planque came to hold after this approval
+   * started ([listSignInHeld] now, not when it started). A grant already held then (Sign in again on a connected one) reads
+   * held at once, and running it again would open a new vendor's page with no tap.
+   */
+  internal fun listWatchReruns(heldAtStart: Boolean, now: bot.tafs.app.kiff.Grant): Boolean = !heldAtStart && listSignInHeld(now)
+
+  /**
    * While the sheet's approval waits on the vendor's page, planque's grants are read again (3 s apart for a minute, then 10 s, as
    * for a card). A sign-in that finished with no link back to tafs (the person backed out, then signed in) shows there: planque
    * says it holds the sign-in, and the approval runs again ([reopenSignIn]), which planque answers with its confirm code, no page.
    * Before, nothing on the sheet read planque again, and it stayed on "Approving…".
    */
   private suspend fun watchListSignIn(grantId: String) {
+    val heldAtStart = _state.value.grants.firstOrNull { it.id == grantId }?.let(::listSignInHeld) == true
     for (wait in CARD_GRANT_READ_DELAYS) {
       delay(wait)
       if (!_state.value.vendorPageOpen) continue
       refreshConnections()
       val g = _state.value.grants.firstOrNull { it.id == grantId } ?: continue
-      if (g.signedIn == true || g.connected || g.listed) {
-        reopenSignIn()
+      if (listWatchReruns(heldAtStart, g)) {
+        reopenSignIn(auto = true, grant = grantId)
         return
       }
     }
@@ -6763,6 +6785,7 @@ class AppModel(
       approveFromListOnce(grantId, shownDigest, again)
     } finally {
       watch.cancel()
+      if (noPageFor == grantId) noPageFor = null
     }
   }
 
@@ -7266,6 +7289,11 @@ class AppModel(
           refreshConnections()
           return Connected.Done(_state.value.grants.firstOrNull { it.id == grant.id && it.connected } ?: grant.marked(true))
         }
+        // Run again with no tap: never a vendor's page. Stopped quietly, for the person's own tap.
+        if (noPageFor == grant.id) {
+          noPageFor = null
+          return Connected.Stopped
+        }
         val back = vendorPageOpen { vendorSignIn.signIn(url) }
         val signedIn = PlanqueClient.signedIn(back)
         if (signedIn == null || signedIn.grant != grant.id || signedIn.tenant != tenant) {
@@ -7328,6 +7356,16 @@ class AppModel(
   /** How the approval waiting on a vendor's page now starts again, for [reopenSignIn]; none once it ended. */
   @Volatile private var signInRestart: (() -> Unit)? = null
 
+  /**
+   * The grant an approval run again with no tap is for ([reopenSignIn] with `auto`): its connect opens no vendor's page. If planque
+   * answers it with one after all (the sign-in it held lapsed), the approval stops quietly, the card left to approve again with a
+   * tap. Used once, and cleared when that approval ends.
+   */
+  @Volatile private var noPageFor: String? = null
+
+  /** Bars [grantId]'s next connect from opening a vendor's page, as an approval run again with no tap does. */
+  internal fun barPageFor(grantId: String) { noPageFor = grantId }
+
   private suspend fun <T> restartable(again: () -> Unit, run: suspend () -> T): T {
     signInRestart = again
     try {
@@ -7344,13 +7382,15 @@ class AppModel(
    * signed in with its confirm code (the signed-in path, no page), and any other with a fresh link. Where no approval can run
    * again, the same page opens, as before.
    */
-  fun reopenSignIn() {
-    val again = signInRestart ?: return vendorSignIn.reopen()
+  fun reopenSignIn(auto: Boolean = false, grant: String? = null) {
+    // Run with no tap (the list's watch): only an approval run again, which planque answers with its confirm code, never a page.
+    val again = signInRestart ?: return if (auto) Unit else vendorSignIn.reopen()
     signInRestart = null
     scope.launch {
       vendorSignIn.replace()
       // Once the approval that waited has stopped: only one runs at a time.
       withTimeoutOrNull(REPLACE_WAIT_MS) { _state.first { it.connecting == null } } ?: return@launch
+      if (auto && grant != null) barPageFor(grant)
       again()
     }
   }
