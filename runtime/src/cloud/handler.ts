@@ -14982,7 +14982,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       try {
         const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
         return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
-          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
+          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}: the owner's Confirm on it installs it and you hear it, with any card still to show. Never also call version_install for it: that asks the owner twice` };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
         throw err;
@@ -15046,7 +15046,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
       return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
-        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
+        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}: the owner's Confirm on it installs it and you hear it, with any card still to show. Never also call version_install for it: that asks the owner twice` };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -16834,7 +16834,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
   // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
   if (made && Date.parse(made.created) < Date.parse(r.created)) {
-    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
+    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then show its knob, which the owner installs. Tell the owner it wakes on its new check only once that version is installed.` };
   }
   if (made) return { taf_id: made.id };
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.

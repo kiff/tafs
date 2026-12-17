@@ -158,7 +158,10 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("tafs cloud hands one piece of work on twice at most, and never to a taf that already had it");
     expect(flat).toContain("A taf with nothing for the next one says so in its result, and nothing is handed.");
     expect(flat).toContain("When the why is that the work was already handed on twice, nothing is broken");
-    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), show the knob, then version_install");
+    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), then show the knob: the owner's Confirm on it installs it");
+    // 17 Dec: the owner installed from the card, KIFF's hold on version_install lapsed, and Coach said the install didn't happen.
+    expect(flat).toContain("Never also call version_install for a version whose knob you showed");
+    expect(flat).toContain("read tafs_state for its live version first, and say what runs from that, never \"the install didn't happen\"");
     // Opened from a delivery note: diagnose, propose a version, never retry.
     expect(flat).toContain("read the taf's last request (taf_run) for why");
     expect(flat).toContain("Never retry the delivery yourself: Send again is the owner's, on the taf's page.");

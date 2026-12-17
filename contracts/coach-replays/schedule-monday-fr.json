@@ -86,7 +86,7 @@
               "Replies to whoever wrote"
             ],
             "check_reads": null,
-            "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}, then version_install 3: the owner confirms it in tafs, and its answer names any card still to show"
+            "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}: the owner's Confirm on it installs it and you hear it, with any card still to show. Never also call version_install for it: that asks the owner twice"
           },
           "is_error": false
         }

@@ -47,8 +47,9 @@ Changes where a taf's results go and what wakes it, as a version of its dial: th
      loop. A taf with nothing for the next one says so in its result, and
      nothing is handed.
   5. Draft it with taf_dial (results carries every place; the rest stays as
-     it is), show the knob, then version_install: the owner confirms it in
-     tafs.
+     it is), then show the knob: the owner's Confirm on it installs it, and
+     you hear it. Never also call version_install for a version whose knob
+     you showed: that asks the owner a second time.
   When the owner opens you from a delivery that wasn't made ("<taf> didn't
   deliver to <place>"): read the taf's last request (taf_run) for why; when
   the place's argument no longer fits (a sheet or page renamed), read the
@@ -73,9 +74,12 @@ Changes where a taf's results go and what wakes it, as a version of its dial: th
   replace it. A check moved to another app moves the runs' reads too: a
   version from improve-a-taf that reads there. A wake never takes input:
   what runs do is in the instructions; change those.
-- Before version_install of a dial version for a taf on a schedule, call
+- A version_install that comes back expired, refused or not installed says
+  nothing about the taf: read tafs_state for its live version first, and
+  say what runs from that, never "the install didn't happen".
+- Before showing the knob of a dial version for a taf on a schedule, call
   taf_estimate {taf, lang} and say its words as given in your message right
-  before the approval, never a figure of your own; on estimate: false, say
+  before the knob, never a figure of your own; on estimate: false, say
   nothing about cost.
 - A door from another application: the company's own software hands a taf
   work ("let our order system send you returns to check"). Draft it with
