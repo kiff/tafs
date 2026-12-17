@@ -1,0 +1,88 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { canonical } from "../src/cloud/jcs.js";
+import { PHONE_NOTICE_V, phoneApproveDraft, phoneApproveStep, phoneCardID, phoneReleaseCardID, type PhoneProposal } from "../src/cloud/doors/phone-connect.js";
+import { en } from "../src/cloud/words/en.js";
+import { contract } from "./contract.js";
+
+/*
+ * One approval for a phone line: the notice, the relay's two connections and the line's Cards, on one sheet the person
+ * signs once. These pin the served `approve` step, its Cards and what the one signature covers.
+ */
+
+const taf = { id: "taf-support", name: "KIFF support", kiffAgent: "agent-support" };
+const url = "https://tafs.example/v1/doors/phone/mcp";
+const p: PhoneProposal = { number: "+5716015524", country: "CO", type: "local", credits: 2000, until: "2026-12-17T14:30:00.000Z" };
+const hex = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+
+describe("the phone line's one approval", () => {
+  it("serves one approve step: the notice in full, the last four, the Card's lines, the batch and the Cards, and what is signed", () => {
+    const s = phoneApproveStep(taf, url, [], p, "en");
+    expect(s.step).toBe("approve");
+    expect(s.line).toEqual({ number: p.number, last4: "5524", country: "CO", type: "local", credits: 2000, until: p.until });
+    expect(s.notice).toEqual({ text: en.pl_notice, v: PHONE_NOTICE_V, lang: "en" });
+    expect(s.lines).toEqual([en.pl_claim, en.pl_release]);
+    expect(s.words).toEqual({ title: en.pl_title(taf.name), intro: en.pl_intro(2000), claim_button: en.pl_claim_button });
+    expect(s.connect?.connections.map((c) => (c as { tool: string }).tool)).toEqual(["phone_number_claim", "phone_number_release"]);
+    expect(s.draft).toEqual(phoneApproveDraft(taf, p));
+    // What the one signature covers: the batch, the Cards, the notice's words and the number, so a sheet showing other
+    // words, or another number, doesn't verify.
+    expect(s.sign.request).toBe(canonical({ connections: s.connect!.connections, draft: s.draft, notice: s.notice, number: p.number }));
+    expect(s.sign.digest).toBe(hex(s.sign.request));
+  });
+
+  it("asks for no connection the account already has at this server, and signs an empty batch then", () => {
+    const there = [{ name: "phone_number_claim", url }, { name: "phone_number_release", url }];
+    const s = phoneApproveStep(taf, url, there, p, "en");
+    expect(s.connect).toBeUndefined();
+    expect(JSON.parse(s.sign.request).connections).toEqual([]);
+    const half = phoneApproveStep(taf, url, [{ name: "phone_number_claim", url }, { name: "phone_number_release", url: "https://other.example/x" }], p, "en");
+    expect(half.connect?.connections.map((c) => (c as { tool: string }).tool)).toEqual(["phone_number_release"]);
+  });
+
+  it("changes the digest when the notice's words, the number or the language change", () => {
+    const a = phoneApproveStep(taf, url, [], p, "en");
+    expect(phoneApproveStep(taf, url, [], { ...p, number: "+5716015525" }, "en").sign.digest).not.toBe(a.sign.digest);
+    expect(phoneApproveStep(taf, url, [], p, "en", { ...en, pl_notice: `${en.pl_notice} ` }).sign.digest).not.toBe(a.sign.digest);
+    expect(phoneApproveStep(taf, url, [], p, "fr").sign.digest).not.toBe(a.sign.digest);
+  });
+
+  it("drafts the claim Card for the one number, once, within the month's credits, the count the owner's; release on its own Card, asked every call", () => {
+    const d = phoneApproveDraft(taf, p);
+    expect(d.agent_id).toBe(taf.kiffAgent);
+    const [claim, release] = d.cards as Array<Record<string, unknown>>;
+    expect(claim).toMatchObject({ id: phoneCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
+    expect(claim.grants).toEqual([{ action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] },
+      per_action_max: [{ quantity: "sum(credits)", max: 2000 }] }]);
+    expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "calendar_day" }]);
+    // Never KIFF's guard: a count the owner set, so a second claim asks.
+    expect(JSON.stringify(claim)).not.toContain("guard");
+    expect(release).toMatchObject({ id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
+    expect(release.grants).toEqual([{ action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] } }]);
+    expect(release.aggregates).toEqual([{ quantity: "count", limit: 0, window: "calendar_day" }]);
+    // The claim Card never opens release.
+    expect(JSON.stringify(claim.grants)).not.toContain("phone_number_release");
+  });
+});
+
+describe("the one approval's contract (contracts/flows/phone-approve.json)", () => {
+  it("is the step tafs cloud serves, with the cases each app refuses to sign", () => {
+    const approve = phoneApproveStep(taf, url, [], p, "en");
+    const req = JSON.parse(approve.sign.request) as Record<string, unknown>;
+    const refused = (name: string, request: Record<string, unknown>, digest?: string) => {
+      const r = canonical(request);
+      return { name, sign: { request: r, digest: digest ?? hex(r) } };
+    };
+    contract("flows/phone-approve", "A taf's phone line, approved once: `phone_connect` as the doors read serves it. `approve` is the one sheet: the app checks `sign.request` against `line` and the notice it shows, recomputes `sha256(sign.request)` (the request is RFC 8785 JCS), requires it to equal `sign.digest`, and signs `sign.digest` once. Each of `refuse` is that step with another `sign`: the app signs none of them. After the approval, `claimed` until the doors read shows the number; a claim that didn't go through comes back as `claim_failed`, with no retry.", {
+      approve,
+      refuse: [
+        refused("another number than the line's", { ...req, number: "+5716015525" }),
+        refused("another notice version than the one shown", { ...req, notice: { ...(req.notice as object), v: PHONE_NOTICE_V + 1 } }),
+        refused("other notice words than the ones shown", { ...req, notice: { ...(req.notice as object), text: "Callers are told nothing." } }),
+        refused("a claim Card over the month's credits", { ...req, draft: phoneApproveDraft(taf, { ...p, credits: 4000 }) }),
+        refused("a digest that isn't the request's", req, "0".repeat(64)),
+      ],
+      claimed: { step: "claimed", line: approve.line },
+    });
+  });
+});

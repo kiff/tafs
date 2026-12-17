@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import type { CoachStore } from "../coach.js";
+import { canonical } from "../jcs.js";
+import { wordsIn, type Lang } from "../words/index.js";
 import { en, type Words } from "../words/en.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines } from "./phone.js";
 
@@ -101,6 +104,78 @@ export function phoneCardDraft(taf: { id: string; name: string; kiffAgent: strin
       ],
       aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
     }],
+  };
+}
+
+/** The callers' notice's version, signed with its words: 2 is the notice the one approval confirms. */
+export const PHONE_NOTICE_V = 2;
+
+/** The taf's release Card's id: release has its own Card, asked every call, which the claim Card never opens. */
+export function phoneReleaseCardID(tafID: string): string {
+  return `${phoneCardID(tafID)}-release`;
+}
+
+/**
+ * The line's two Cards for the one approval. The claim Card allows one claim of the named number, within the month's
+ * credits; past that count the owner is asked, so a claim that failed and runs again asks. Its count is the owner's,
+ * never KIFF's guard. Release is on its own Card, asked every call, until a Card can hold a count per grant.
+ */
+export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: string }, p: PhoneProposal): { agent_id: string; label: string; cards: unknown[] } {
+  const number = { parameter: "number", values: [p.number] };
+  return {
+    agent_id: taf.kiffAgent,
+    label: taf.name,
+    cards: [
+      { id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        grants: [{ action: "phone_number_claim", opens: [{ class: "money" }], resources: number, per_action_max: [{ quantity: "sum(credits)", max: p.credits }] }],
+        aggregates: [{ quantity: "count", limit: 1, window: "calendar_day" }] },
+      { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        grants: [{ action: "phone_number_release", opens: [{ class: "money" }], resources: number }],
+        aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+    ],
+  };
+}
+
+/** The relay's connections the account doesn't have at this server yet, as KIFF's control batch takes them. */
+function relayConnections(url: string, there: ReadonlyArray<{ name: string; url?: string }>): unknown[] {
+  return PHONE_CONNECT_TOOLS.filter((t) => !there.some((c) => c.name === t && c.url === url)).map((t) => ({
+    name: t, url, tool: t, mode: "verify", audience: url, control: true, idempotency_argument: "op", resource_argument: "number",
+    ...(t === "phone_number_claim" ? { amount_argument: "credits", amount_unit: "credits" } : {}),
+  }));
+}
+
+/** `phone_connect`'s one step: everything the person agrees to, on one sheet, signed once. */
+export interface PhoneApproveStep {
+  step: "approve";
+  words: { title: string; intro: string; claim_button: string };
+  line: { number: string; last4: string; country: string; type: string; credits: number; until: string };
+  notice: { text: string; v: number; lang: string };
+  lines: string[];
+  connect?: { connections: unknown[] };
+  draft: { agent_id: string; label: string; cards: unknown[] };
+  /** What the one signature covers: the canonical JSON of the batch, the Cards, the notice and the number; its sha256. */
+  sign: { request: string; digest: string };
+}
+
+/**
+ * The one approval for a taf's proposed line: the callers' notice in full, the line, the Cards' lines, the batch for the
+ * relay's tools the account lacks at this server, and the Cards, with what the phone signs once over all of them. The
+ * notice's words and version are inside what is signed, so the record shows which words were agreed.
+ */
+export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, lang: Lang, w: PhoneConnectWords = wordsIn(lang)): PhoneApproveStep {
+  const connections = relayConnections(url, there);
+  const draft = phoneApproveDraft(taf, p);
+  const notice = { text: w.pl_notice, v: PHONE_NOTICE_V, lang };
+  const request = canonical({ connections, draft, notice, number: p.number });
+  return {
+    step: "approve",
+    words: { title: w.pl_title(taf.name), intro: w.pl_intro(p.credits), claim_button: w.pl_claim_button },
+    line: { number: p.number, last4: p.number.slice(-4), country: p.country, type: p.type, credits: p.credits, until: p.until },
+    notice,
+    lines: [w.pl_claim, w.pl_release],
+    ...(connections.length ? { connect: { connections } } : {}),
+    draft,
+    sign: { request, digest: createHash("sha256").update(request, "utf8").digest("hex") },
   };
 }
 

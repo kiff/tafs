@@ -1,0 +1,180 @@
+{
+  "about": "A taf's phone line, approved once: `phone_connect` as the doors read serves it. `approve` is the one sheet: the app checks `sign.request` against `line` and the notice it shows, recomputes `sha256(sign.request)` (the request is RFC 8785 JCS), requires it to equal `sign.digest`, and signs `sign.digest` once. Each of `refuse` is that step with another `sign`: the app signs none of them. After the approval, `claimed` until the doors read shows the number; a claim that didn't go through comes back as `claim_failed`, with no retry. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "approve": {
+      "step": "approve",
+      "words": {
+        "title": "Give KIFF support a phone number",
+        "intro": "This number costs 2000 credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.",
+        "claim_button": "Get this number"
+      },
+      "line": {
+        "number": "+5716015524",
+        "last4": "5524",
+        "country": "CO",
+        "type": "local",
+        "credits": 2000,
+        "until": "2026-12-17T14:30:00.000Z"
+      },
+      "notice": {
+        "text": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
+        "v": 2,
+        "lang": "en"
+      },
+      "lines": [
+        "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
+        "Release: gives that number back, only once you approve it. It can't be undone."
+      ],
+      "connect": {
+        "connections": [
+          {
+            "name": "phone_number_claim",
+            "url": "https://tafs.example/v1/doors/phone/mcp",
+            "tool": "phone_number_claim",
+            "mode": "verify",
+            "audience": "https://tafs.example/v1/doors/phone/mcp",
+            "control": true,
+            "idempotency_argument": "op",
+            "resource_argument": "number",
+            "amount_argument": "credits",
+            "amount_unit": "credits"
+          },
+          {
+            "name": "phone_number_release",
+            "url": "https://tafs.example/v1/doors/phone/mcp",
+            "tool": "phone_number_release",
+            "mode": "verify",
+            "audience": "https://tafs.example/v1/doors/phone/mcp",
+            "control": true,
+            "idempotency_argument": "op",
+            "resource_argument": "number"
+          }
+        ]
+      },
+      "draft": {
+        "agent_id": "agent-support",
+        "label": "KIFF support",
+        "cards": [
+          {
+            "id": "phone-line-support",
+            "subject": "agent-support",
+            "domain": "gateway",
+            "on_exceed": "owner",
+            "hold_expiry": "10m",
+            "grants": [
+              {
+                "action": "phone_number_claim",
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716015524"
+                  ]
+                },
+                "per_action_max": [
+                  {
+                    "quantity": "sum(credits)",
+                    "max": 2000
+                  }
+                ]
+              }
+            ],
+            "aggregates": [
+              {
+                "quantity": "count",
+                "limit": 1,
+                "window": "calendar_day"
+              }
+            ]
+          },
+          {
+            "id": "phone-line-support-release",
+            "subject": "agent-support",
+            "domain": "gateway",
+            "on_exceed": "owner",
+            "hold_expiry": "10m",
+            "grants": [
+              {
+                "action": "phone_number_release",
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716015524"
+                  ]
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "quantity": "count",
+                "limit": 0,
+                "window": "calendar_day"
+              }
+            ]
+          }
+        ]
+      },
+      "sign": {
+        "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.\",\"v\":2},\"number\":\"+5716015524\"}",
+        "digest": "bd99521d6d25b9c6f38159ec4fd2dcab8ab4a9fa879d9fdb5641ea67ce180d8c"
+      }
+    },
+    "refuse": [
+      {
+        "name": "another number than the line's",
+        "sign": {
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.\",\"v\":2},\"number\":\"+5716015525\"}",
+          "digest": "54fc5aa8f141870a22c181936a4327cecadee226026bf7a8d84cf4624bc2d2cb"
+        }
+      },
+      {
+        "name": "another notice version than the one shown",
+        "sign": {
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.\",\"v\":3},\"number\":\"+5716015524\"}",
+          "digest": "a39a65e2c68f777197fa52f64de59201fab8bc2e6e3a0f49453057b12aeabb95"
+        }
+      },
+      {
+        "name": "other notice words than the ones shown",
+        "sign": {
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers are told nothing.\",\"v\":2},\"number\":\"+5716015524\"}",
+          "digest": "eb4fe5189894fab853194bcebffda8d72274e2477818e05192c5bc23f703c358"
+        }
+      },
+      {
+        "name": "a claim Card over the month's credits",
+        "sign": {
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":4000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.\",\"v\":2},\"number\":\"+5716015524\"}",
+          "digest": "796c5f64a52997cf81d540078e389f141b260389485793e04a7cf95d4b676808"
+        }
+      },
+      {
+        "name": "a digest that isn't the request's",
+        "sign": {
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"10m\",\"id\":\"phone-line-support-release\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"lang\":\"en\",\"text\":\"Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.\",\"v\":2},\"number\":\"+5716015524\"}",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "claimed": {
+      "step": "claimed",
+      "line": {
+        "number": "+5716015524",
+        "last4": "5524",
+        "country": "CO",
+        "type": "local",
+        "credits": 2000,
+        "until": "2026-12-17T14:30:00.000Z"
+      }
+    }
+  }
+}
