@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { canonical } from "../src/cloud/jcs.js";
-import { PHONE_NOTICE_V, phoneApproveDraft, phoneApproveStep, phoneCardID, phoneReleaseCardID, type PhoneProposal } from "../src/cloud/doors/phone-connect.js";
+import { PHONE_NOTICE_V, phoneApproveDraft, phoneApproveStep, phoneCardID, phoneClaimCardID, phoneReleaseCardID, type PhoneProposal } from "../src/cloud/doors/phone-connect.js";
 import { en } from "../src/cloud/words/en.js";
 import { contract } from "./contract.js";
 
@@ -61,7 +61,10 @@ describe("the phone line's one approval", () => {
     expect(d.agent_id).toBe(taf.kiffAgent);
     const [claim, release] = d.cards as Array<Record<string, unknown>>;
     // Ends with the offer: a claim after the lapse is outside the Card, so it asks.
-    expect(claim).toMatchObject({ id: phoneCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", valid_until: p.until });
+    // Never the step-by-step flow's Card id: a Card signed there confirmed no notice with it.
+    expect(phoneClaimCardID(taf.id)).not.toBe(phoneCardID(taf.id));
+    expect(phoneReleaseCardID(taf.id)).not.toBe(phoneCardID(taf.id));
+    expect(claim).toMatchObject({ id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", valid_until: p.until });
     expect(claim.grants).toEqual([{ action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] },
       per_action_max: [{ quantity: "sum(credits)", max: 2000 }] }]);
     // One claim over the Card's whole life, never one a day.

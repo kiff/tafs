@@ -138,9 +138,17 @@ export function phoneCardDraft(taf: { id: string; name: string; kiffAgent: strin
 /** The callers' notice's version, signed with its words: 2 is the notice the one approval confirms. */
 export const PHONE_NOTICE_V = 2;
 
+/**
+ * The one approval's claim Card's id: never the step-by-step flow's (`phoneCardID`), so a Card signed in that flow is
+ * never read as the one approval's signature, which also confirmed the callers' notice.
+ */
+export function phoneClaimCardID(tafID: string): string {
+  return `phone-claim-${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
+}
+
 /** The taf's release Card's id: release has its own Card, asked every call, which the claim Card never opens. */
 export function phoneReleaseCardID(tafID: string): string {
-  return `${phoneCardID(tafID)}-release`;
+  return `phone-release-${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
 }
 
 /**
@@ -155,7 +163,7 @@ export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: st
     agent_id: taf.kiffAgent,
     label: taf.name,
     cards: [
-      { id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m", valid_until: p.until,
+      { id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m", valid_until: p.until,
         grants: [{ action: "phone_number_claim", opens: [{ class: "money" }], resources: number, per_action_max: [{ quantity: "sum(credits)", max: p.credits }] }],
         aggregates: [{ quantity: "count", limit: 1, window: "lifetime" }] },
       { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",

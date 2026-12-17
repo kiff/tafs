@@ -83,7 +83,7 @@ import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doo
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
 import { CARD_LINES_LINE, cardLinesOn } from "./card-lines.js";
 import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
-import { approvedPhoneNotice, confirmPhoneNotice, phoneApproveStep, phoneClaimKey, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneOneApprovalOn, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
+import { approvedPhoneNotice, confirmPhoneNotice, phoneApproveStep, phoneClaimCardID, phoneClaimKey, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneOneApprovalOn, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -15571,7 +15571,8 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     const token = bearer(event);
     const url = phoneRelayURL(event, deps);
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
-    const held = await cardNumbersInForce(token, phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+    // Only the one approval's own claim Card: one signed in the step-by-step flow confirmed no notice with it.
+    const held = await cardNumbersInForce(token, phoneClaimCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
     const connected = ["phone_number_claim", "phone_number_release"].every((t) => there.some((c) => c.name === t && c.url === url));
     if (!url || !connected || !(held?.length === 1 && held[0] === p.number)) {
       throw new HTTPError(409, "approve the line first: KIFF doesn't hold its approval for this number", { code: "phone_not_approved" });

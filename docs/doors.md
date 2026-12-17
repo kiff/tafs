@@ -714,10 +714,11 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     - `words` (`title`, `intro`, `claim_button`), `line` (`number`, `last4`, `country`, `type`, `credits`, `until`), the
       callers' `notice` in full (`text`, `v`, `lang`), `lines` (the Cards' lines), `connect` (the batch for whichever relay
       connections the account lacks at this server, absent with both), and `draft`, the line's two Cards:
-      - the claim Card (`phone-line-<taf>`): `phone_number_claim` alone, opening `money`, on the one `number`, capped at
+      - the claim Card (`phone-claim-<taf>`, never the step-by-step flow's `phone-line-<taf>`, so a Card signed there
+        isn't read as this approval): `phone_number_claim` alone, opening `money`, on the one `number`, capped at
         the month's credits, with a count of 1 over the Card's life (`lifetime`), the owner's, and `valid_until` at the
         offer's lapse. So one claim runs within it; a second claim, or one after the lapse, asks.
-      - the release Card (`phone-line-<taf>-release`): `phone_number_release` on that number, a count of 0, so every
+      - the release Card (`phone-release-<taf>`): `phone_number_release` on that number, a count of 0, so every
         release asks. The claim Card never opens it.
     - `cards`: KIFF's words for the Cards over this batch (`POST /v1/connections/batch/preview`), whose
       `contract_digest` and `openings_digest` go into the signed `draft`.
@@ -727,7 +728,8 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
       once, under its device approval. KIFF verifies it, words the draft again, and applies the batch and the Cards
       together, or neither. The notice's words and version are inside what is signed.
     - **The claim** (`POST /v1/tafs/{taf}/phone/claim`), sent by the app once KIFF has answered: tafs cloud reads from
-      KIFF that the two connections are there and the claim Card is in force for this number, never the app's word;
+      KIFF that the two connections are there and the one approval's claim Card is in force for this number, never the
+      app's word or the step-by-step flow's Card;
       records the notice as confirmed with its version; and starts the claim's run, as above. Without that, a 409
       (`phone_not_approved`). Sent again, it answers the claim already started and starts none. The notice route is
       a 409 (`phone_one_approval`): the signature confirms it.
