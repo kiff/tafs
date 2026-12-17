@@ -931,6 +931,7 @@
     <string name="coach_card_answer_not_sent">Përgjigjja juaj nuk u dërgua. %1$s</string>
     <string name="coach_card_draft_not_read">Drafti i KIFF për këtë Card nuk u lexua dot. %1$s</string>
     <string name="coach_card_of">Card-i i: %1$s</string>
+    <string name="coach_card_other_device">Kjo kërkon një version më të ri të tafs. Hapeni në një pajisje tjetër ose përditësoni aplikacionin.</string>
     <string name="coach_chats_archive">Arkivoni</string>
     <string name="coach_chats_archive_body">Del nga kjo listë në të gjitha pajisjet tuaja. Do ta gjeni te Të arkivuarat, ku mund ta hapni ose ta ktheni.</string>
     <string name="coach_chats_archive_title">Ta arkivoni këtë bisedë?</string>

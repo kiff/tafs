@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Përgjigjja juaj nuk u dërgua. {why}",
   "coach.card_draft_not_read": "Drafti i KIFF për këtë Card nuk u lexua dot. {why}",
   "coach.card_of": "Card-i i: {owner}",
+  "coach.card_other_device": "Kjo kërkon një version më të ri të tafs. Hapeni në një pajisje tjetër ose përditësoni aplikacionin.",
   "coach.chats.archive": "Arkivoni",
   "coach.chats.archive_body": "Del nga kjo listë në të gjitha pajisjet tuaja. Do ta gjeni te Të arkivuarat, ku mund ta hapni ose ta ktheni.",
   "coach.chats.archive_title": "Ta arkivoni këtë bisedë?",

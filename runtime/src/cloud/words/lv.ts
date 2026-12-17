@@ -158,6 +158,7 @@ export const lv: Words = {
   approval_cards_unread: "Card vēl nevarēja pārbaudīt. Izlasi to vēlreiz un tad apstiprini.",
   approval_uncovered: (tool: string) => `Šī Card neaptver rīku „${tool}”, kas taf tika dots, tāpēc katrs tā izsaukums tiktu noraidīts. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_ask_refused: (tool: string) => `Šī Card noraidītu katru rīka „${tool}” izsaukumu, par kuru KIFF vispirms jautā jums. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_ask_refused_rules: (tool: string) => `Noteikumi, par kuriem vienojies, noraida katru rīka „${tool}” izsaukumu, par kuru KIFF vispirms jautā tev. Nekas netika apstiprināts, un tavi noteikumi nav mainīti. Coach jautā tev, vai izsaukumiem zem taviem limitiem jāgaida tevi.`,
   approval_items_not_ready: "Šī Card ļautu taf glabāt vienumus, bet tava konta vienumu rīki vēl nav gatavi. Nekas netika apstiprināts.",
   approval_item_cards: "Šī melnraksta vienumu Card nav tādas, kādas tās dod tafs cloud. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
   approval_stray: (tool: string) => `Šī Card ļautu taf izmantot arī rīku „${tool}”, ko nedod neviens tā savienojums. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
