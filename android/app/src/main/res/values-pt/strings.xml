@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">O seu Card recebeu a margem de que esta chamada precisava, até esse total ser reposto</string>
     <string name="card_card_not_issued">"O Card não foi emitido. "</string>
     <string name="card_card_revoked">Card revogado</string>
+    <string name="card_category_change">Alterar algo</string>
+    <string name="card_category_closed">Alterar, enviar ou deixar sair dados</string>
+    <string name="card_category_data_out">Dados que saem</string>
+    <string name="card_category_identity">Início de sessão ou identidade</string>
+    <string name="card_category_money">Dinheiro</string>
+    <string name="card_category_read">Ler ou navegar, incluindo páginas de resultados</string>
+    <string name="card_category_search">Pesquisar na caixa do site, ou filtrar</string>
+    <string name="card_category_send">Enviar ou publicar</string>
+    <string name="card_category_unclear">Pouco claro</string>
     <string name="card_check_always_asks">%1$s: pergunta-lhe sempre</string>
     <string name="card_check_never_allowed">%1$s: nunca permitido</string>
     <string name="card_check_not_on_card">Não está no Card deste taf</string>

@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, ASK_REFUSED, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { checkNoApp, AGREE_FIRST, ASK_REFUSED, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -177,6 +177,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
       fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
+      // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
+      sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
@@ -1093,6 +1095,44 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await ask()).answer ?? "").not.toContain("with no mark");
   });
 
+  // The Card as lines by category (the card-lines design): where they're on for the account, a draft is signed only with
+  // lines that say what its Cards do, checked by id against them; off, a draft is signed as before, with or without lines.
+  it("signs a draft with the Card's lines only where they say what its Cards do, behind TAFS_CARD_LINES", async () => {
+    const s = services();
+    const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (more: Record<string, unknown> = {}) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], ...more }; };
+    const was = process.env.TAFS_CARD_LINES;
+    try {
+      delete process.env.TAFS_CARD_LINES;
+      draw();
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      process.env.TAFS_CARD_LINES = "on";
+      const none = await ask();
+      expect(none).toMatchObject({ outcome: "answered" });
+      expect(String(none.answer)).toContain("failed: the draft carries no lines");
+      draw({ lines });
+      expect(await ask()).toMatchObject({ outcome: "sign" });
+      draw({ lines: [{ ...lines[0], group: "cant" }, lines[1]] });
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain("the line for read is in a group its Cards don't make true: put it under goes_ahead.");
+      // A redraft code: the chat's precheck answers it before the card is drawn, so the owner never approves a Card
+      // whose lines are refused and then its redraft. The owner reads a lines refusal's own words, never another's.
+      expect(REDRAFT_CODES.has("card_lines")).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(r.note).toBe(WORDS.cardLines);
+      expect(r.note).not.toBe(WORDS.rulesFigures("refunds-x"));
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
+  });
+
   it("never signs a draft that lowers a tool's kind below its class", async () => {
     const s = services();
     const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
@@ -1538,6 +1578,46 @@ describe("a half-made connection from an earlier conversation: resumed only for 
       session: "sess1", sessionStarted: async () => NOW.toISOString(), ...over,
     });
     const DRAFT = { grant: "g_1", draft: "drf_1", shown_draft: "v3" };
+
+    // A doors read that fails while the lines are checked: the card is read again, never an error thrown out of the check.
+    it("reads the card again when the taf's doors can't be read for its lines", async () => {
+      const s = services();
+      const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+      const g = grant({ status: "connected" }, { tools });
+      s.grants = [g];
+      const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
+        aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+      const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
+        { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], lines };
+      const was = process.env.TAFS_CARD_LINES;
+      process.env.TAFS_CARD_LINES = "on";
+      try {
+        const doorsOf = async () => { throw new Error("doors store down"); };
+        expect(await checkDraft(DRAFT, ctxOf(s, { doorsOf }), [g as unknown as ApprovalGrant])).toMatchObject({ outcome: "read_again", code: "doors_unread" });
+      } finally {
+        if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+      }
+    });
+
+    // The same on a taf with no app whose draft carries Cards (its item Cards): its lines are checked as an app taf's are,
+    // and a doors read that fails reads the card again, never signs on lines nobody checked.
+    it("reads the card again when a no-app taf's doors can't be read for its item lines", async () => {
+      const s = services();
+      const write = { id: "items-write", subject: "filter-reminder", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
+      const lines = [{ group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
+        { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: "filter-reminder", label: "Water filter", cards: [write], lines };
+      const was = process.env.TAFS_CARD_LINES;
+      process.env.TAFS_CARD_LINES = "on";
+      try {
+        const doorsOf = async () => { throw new Error("doors store down"); };
+        const card = { draft: "drf_items" };
+        expect(await checkNoApp({ draft: "drf_items", shown_draft: "v1", card }, ctxOf(s, { doorsOf, itemsReady: async () => true }))).toMatchObject({ outcome: "read_again", code: "doors_unread" });
+      } finally {
+        if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+      }
+    });
 
     it("another taf's draft over an earlier grant: refused on the read too, before a card is drawn", async () => {
       const s = services();
@@ -2625,6 +2705,19 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
     // Anything else is nothing: the apps read it as not approved.
     for (const other of [undefined, null, 3, "", "Approved", "approve", "approvedish", "signed in", "Declined"]) expect(settledApprovalAnswer(other)).toBeUndefined();
+  });
+
+  // 17 Dec, the desk account: one tap connected Outlook and confirmed its Card, but the connect's report was read before KIFF
+  // issued the Card, so Coach heard "its Card is next" and the owner read "it didn't go through". A draft still a draft is
+  // read again, and a Card the same tap issued is approved.
+  it("reads a draft still a draft again before saying its Card is next, so a Card the same tap issued is approved", async () => {
+    const { s, w, r } = await reused({ status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD });
+    s.grants = [grant({ status: "connected" })];
+    let waits = 0;
+    (s as { onWait?: () => void }).onWait = () => { waits++; s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD }; };
+    const rep = await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "connected" }, SIGNED);
+    expect(rep.body.answer).toBe("approved");
+    expect(waits).toBe(1);
   });
 
   it("says it didn't go through when the Card isn't the draft the card showed, or isn't a draft any more", async () => {
@@ -5316,6 +5409,25 @@ describe("a taf with no app and its item Cards", () => {
     const r = await ask(ready());
     expect(r).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_items|v1", kiff: { draft: "drf_items", version: "v1" } } });
     expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
+  });
+
+  // With the Card's lines on, a taf with no app is checked as one with an app: its item Cards' lines say what they do, by
+  // category and id, or the draft isn't signed (a Security read: the item lines had shown unchecked).
+  it("checks a no-app taf's item lines where the Card's lines are on, as an app taf's are", async () => {
+    const lines = [{ group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
+      { group: "goes_ahead", category: "read", words: "Reads its own items" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const was = process.env.TAFS_CARD_LINES;
+    process.env.TAFS_CARD_LINES = "on";
+    try {
+      expect(await ask(ready())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
+      const withLines = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines }; return s; };
+      expect(await ask(withLines())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+      const wrong = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines: [{ ...lines[0], group: "cant" }, lines[1], lines[2]] }; return s; };
+      expect(await ask(wrong())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
   });
 
   // KIFF's real answer for such a draft (fixtures/kiff-item-draft-view.json, from KIFF's own handlers): its Cards come with

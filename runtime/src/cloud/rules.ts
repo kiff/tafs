@@ -412,7 +412,12 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
  * An agreement also carries the ways the owner last ticked on a ways question before it (waysQuestionOf), by the
  * person's own answer as a confirm's is: a pay's rule names those ways or none is drafted (payRulesOff).
  */
-export function rulesAgreement(events: readonly Event[]): RulesAgreement {
+/**
+ * `approveAgrees`: the Card's lines are on for the account (TAFS_CARD_LINES), so the person agrees once, with the approval's
+ * own tap on the lines they read (one approval per job, no separate Agree): the conversation's newest rules notice is the
+ * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
+ */
+export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
   const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
   let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; ways?: Way[]; said: string[] } | undefined;
@@ -451,6 +456,12 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
     if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
+  if (opts.approveAgrees) {
+    const n = notices.get(newest.id);
+    if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
+      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+    }
+  }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
   return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
