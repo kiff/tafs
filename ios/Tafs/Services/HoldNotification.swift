@@ -23,11 +23,11 @@ enum HoldNotification {
 
     /// "Rae needs you" / "Refund order 42, €150.00 · Over €50 each. Answer by 14:05. Nothing is
     /// sent until you approve."
-    static func words(_ hold: KIFFClient.CardException, taf: String?, zone: TimeZone) -> Lines {
+    static func words(_ hold: KIFFClient.CardException, taf: String?, zone: TimeZone, now: Date = Date()) -> Lines {
         let call = KIFFMapping.held(hold, tafID: UUID())
         let what = [call.proposed.summary, call.proposed.amount?.formatted].compactMap { $0 }.joined(separator: ", ")
         return Lines(title: taf.map { Words.Alert.tafNeedsYou(taf: $0) } ?? Words.Alert.needsYou,
-                     body: Words.Alert.answerNothingSentUntilYou(what: "\(what)", why: "\(call.reason)", zone: "\(time(call.expiresAt, in: zone))"))
+                     body: Words.Alert.answerNothingSentUntilYou(what: "\(what)", why: "\(call.reason)", zone: "\(time(call.expiresAt, in: zone, now: now))"))
     }
 
     /// A deadline in the account's zone, in the device's 12- or 24-hour clock as the app's other times are
@@ -44,7 +44,7 @@ enum HoldNotification {
 
     /// Fills in `content` for the hold it names: the hold from KIFF, its taf from tafs cloud,
     /// the account's zone from KIFF, read at once. Unchanged when the hold isn't readable.
-    static func fill(_ content: UNMutableNotificationContent, kiff: KIFFClient, cloud: TafsCloud) async {
+    static func fill(_ content: UNMutableNotificationContent, kiff: KIFFClient, cloud: TafsCloud, now: Date = Date()) async {
         guard let id = content.userInfo["hold_id"] as? String, kiff.token != nil else { return }
         async let held = try? kiff.heldCalls()
         async let tafs = try? cloud.tafs()
@@ -53,7 +53,7 @@ enum HoldNotification {
         // Coach's own agent is "setup" (AppModel.setupAgent): its holds are named Coach.
         let taf = await tafs?.first { $0.kiffAgent == hold.subject }?.name ?? (hold.subject == "setup" ? Words.Coach.title : nil)
         let zone = await account?.timeZone.flatMap(TimeZone.init(identifier:)) ?? TimeZone(identifier: "UTC")!
-        let words = words(hold, taf: taf, zone: zone)
+        let words = words(hold, taf: taf, zone: zone, now: now)
         content.title = words.title
         content.body = words.body
         // A purchase is never approved from its notification, nor a held install (only its version going live answers

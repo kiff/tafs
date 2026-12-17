@@ -56,7 +56,8 @@ final class HoldNotificationTests: XCTestCase {
         content.title = "A taf needs you"
         content.body = "Refund order waits for your answer."
         content.userInfo = ["hold_id": "ce_1", "open": "needs-you"]
-        await HoldNotification.fill(content, kiff: kiff, cloud: cloud)
+        // The hold's own day, so its deadline is a time alone (ChatTime.deadline).
+        await HoldNotification.fill(content, kiff: kiff, cloud: cloud, now: ISO8601DateFormatter().date(from: "2026-10-14T10:45:00Z")!)
         XCTAssertEqual(content.title, "Rae needs you")
         // On the device's own clock (kiff/tafs#2195): 19:51 on a 24-hour one, 7:51 PM on a 12-hour one.
         let by = ChatTime.deviceUses24Hour() ? "Answer by 19:51" : "Answer by 7:51"
