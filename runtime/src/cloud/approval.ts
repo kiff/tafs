@@ -1213,6 +1213,8 @@ export function approvalWords(lang: Lang = "en") {
     tafCardsUnread: w.cards_unread,
     // A title line: on the one line the apps show, it goes with its own next step, as the step card shows them.
     readsNotSetUp: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}${w.step_reads_next(vendor)}`,
+    /** The first sentence alone, where Coach was already told to go on without those reads (reaskNothingOpensOnRead). */
+    readsNotSetUpAlone: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}`.trimEnd(),
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
     // The fingerprint prompt says what the card said: the taf's name, never a door it may not have (a chat-only taf).
@@ -2372,23 +2374,24 @@ export async function setupReadsNothingOpens(ctx: Pick<ReportContext, "token" | 
 
 /**
  * A re-ask whose reads Setup's read Card can't open (setupReadsNothingOpens), answered as the chat is read: Coach hears
- * why, and the owner's note is the one a re-ask that set nothing up reads. The card is answered with it, never drawn with
+ * why, and the owner's note is the first sentence a re-ask that set nothing up reads. The card is answered with it, never drawn with
  * Approve, so no fingerprint is spent on a Card that opens nothing. Coach goes on without those reads and says so. None
  * for any other approval, or when KIFF's view says something can open.
  */
 /** Whether an approval's answer is a re-ask's reads that open nothing (reaskNothingOpensOnRead): no tap was made. */
 export function nothingOpensAnswer(answer: unknown): boolean {
-  return typeof answer === "string" && /^failed: Setup can't read .{1,2000} on .{1,200}: KIFF doesn't know /.test(answer);
+  return typeof answer === "string" && /^failed: Setup can't read .{1,2000} on .{1,200}: KIFF's view of Setup's read Card has /.test(answer);
 }
 
 export async function reaskNothingOpensOnRead(grant: ApprovalGrant, ctx: Pick<ReportContext, "token" | "fetch" | "kiffBase" | "lang">): Promise<{ answer: `failed: ${string}`; note: string; code: string } | undefined> {
   const tools = await setupReadsNothingOpens(ctx, grant);
   if (!tools) return undefined;
   const vendor = vendorOf(grant);
-  const them = tools.length === 1 ? "it" : "them";
+  const one = tools.length === 1;
   return {
-    answer: `failed: Setup can't read ${tools.join(", ")} on ${vendor}: KIFF doesn't know ${tools.length === 1 ? "this tool" : "these tools"}, so Setup's read Card opens nothing for ${them}, whatever the owner taps. Don't ask the owner to approve it again; set the taf up without reading ${them}, and tell the owner so`,
-    note: approvalWords(ctx.lang).readsNotSetUp(vendor),
+    answer: `failed: Setup can't read ${tools.join(", ")} on ${vendor}: KIFF's view of Setup's read Card has ${one ? "it" : "each of them"} closed, with no "It only reads" to offer, so approving it opens nothing, whatever the owner taps. Don't ask the owner to approve it again; set the taf up without reading ${one ? "it" : "them"}, and tell the owner Setup couldn't be given ${one ? "it" : "those reads"}`,
+    // The first sentence alone: Coach was just told to go on without those reads, so no "Next" for the owner to ask it.
+    note: approvalWords(ctx.lang).readsNotSetUpAlone(vendor),
     code: "setup_reads_nothing_opens",
   };
 }

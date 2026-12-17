@@ -5865,17 +5865,21 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
     const read = await w.call("GET", CHAT, undefined);
     expect(a1(read)?.answer?.state).toBe("answered");
     expect(a1(read)?.component.signs).toBeUndefined();
-    expect(a1(read)?.answer?.words).toBe(WORDS.readsNotSetUp("Stripe"));
+    expect(a1(read)?.answer?.words).toBe(WORDS.readsNotSetUpAlone("Stripe"));
     expect(JSON.stringify(a1(read))).not.toContain("didn't go through");
     // KIFF's view, read with the person's session, for this grant and the re-ask's reads.
     expect(s.setupReadsViewed).toEqual(["grant=g_1&tool=stripe_api_details"]);
     const told = String(w.told()?.answer);
-    expect(told).toMatch(/^failed: Setup can't read stripe_api_details on Stripe: KIFF doesn't know this tool, so Setup's read Card opens nothing for it, whatever the owner taps\./);
-    expect(told).toContain("Don't ask the owner to approve it again; set the taf up without reading it, and tell the owner so");
+    expect(told).toMatch(/^failed: Setup can't read stripe_api_details on Stripe: KIFF's view of Setup's read Card has it closed, with no "It only reads" to offer, so approving it opens nothing, whatever the owner taps\./);
+    expect(told).toContain("Don't ask the owner to approve it again; set the taf up without reading it, and tell the owner Setup couldn't be given it");
+    // It says only what the view shows: a closed tool may be one KIFF knows (a money lookup), so never "doesn't know".
+    expect(told).not.toContain("doesn't know");
+    // The owner's note is the first sentence alone: Coach was already told to go on, so no "Next" sends them to ask it.
+    expect(a1(read)?.answer?.words).toBe("Coach's reads of Stripe couldn't be set up.");
     // Once, across reads: drawn answered again, and Coach is told nothing more.
     const first = w.told();
     const again = await w.call("GET", CHAT, undefined);
-    expect(a1(again)?.answer?.words).toBe(WORDS.readsNotSetUp("Stripe"));
+    expect(a1(again)?.answer?.words).toBe(WORDS.readsNotSetUpAlone("Stripe"));
     expect(w.told()).toBe(first);
   });
 

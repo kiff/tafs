@@ -991,9 +991,11 @@ A re-ask that can't open anything is never offered: as the chat is read, before 
 own view of the Setup's read Card the re-ask would issue (`GET /v1/me/setup-reads/preview`, with the owner's session,
 for at most 10 reads). A tool KIFF doesn't know is closed there, and only the owner saying "It only reads" opens it,
 which KIFF offers where it puts `kind_floor: read` on its grant. When every one of the re-ask's reads is `gate: closed`
-with no such offer, nothing opens whatever the owner taps. So Coach hears why and sets the taf up without those reads,
-and the card is drawn answered with "Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without
-reading Stripe first.", never "it didn't go through", since nothing was tapped (`reaskNothingOpens` in `handler.ts`,
+with no such offer, nothing opens whatever the owner taps. A tool KIFF doesn't know is one case of that, and a known
+one closed there (a money lookup) is another, so Coach is told only what the view shows, never why KIFF closed it. It's
+told to set the taf up without those reads, and the card is drawn answered with "Coach's reads of Stripe couldn't be set
+up.", the first sentence alone, since Coach is already going on without them. It never reads "it didn't go through",
+since nothing was tapped (`reaskNothingOpens` in `handler.ts`,
 `reaskNothingOpensOnRead` in `approval.ts`). It happens once per showing, across phones and reads. A view that isn't
 read, or one where anything opens or is offered, leaves the card as it was, and the tap decides. A Card's approval, a
 first request and someone who can't manage Cards are never checked.
