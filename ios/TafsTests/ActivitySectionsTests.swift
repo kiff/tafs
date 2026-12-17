@@ -29,7 +29,8 @@ final class ActivitySectionsTests: XCTestCase {
     func testASectionIsReadByTheTafsCloudIdWithItsRowsAsServed() async throws {
         let cloud = cloud()
         StubProtocol.responses["GET /v1/tafs/taf_1/activity/sections/cases"] = (200, cases)
-        let section = try XCTUnwrap(try await cloud.activitySection("taf_1", kind: "cases"))
+        let read = try await cloud.activitySection("taf_1", kind: "cases")
+        let section = try XCTUnwrap(read)
         XCTAssertEqual(section.title, "Cases")
         XCTAssertEqual(section.next, "c2")
         let first = section.entries[0]
