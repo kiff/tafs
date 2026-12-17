@@ -1506,7 +1506,7 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
 
 - **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
   port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
-  new Card and extra room; tafs cloud's for a version's switch, go-back and live, and a trial's install). The path is read as
+  new Card and extra room; tafs cloud's for a version's switch and live, and a trial's install). The path is read as
   written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
 - **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
   draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
