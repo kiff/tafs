@@ -107,7 +107,7 @@ export const TOOLS: ToolDef[] = [
     },
     required: ["taf", "country", "type"],
     description: "Gets a taf its own phone number that callers reach it on (a local or toll-free number in Colombia, a local one in Ecuador), proposed as its phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
-      "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
+      "It claims and charges nothing: the owner approves the line in tafs, where it shows the callers' notice, the number and what it costs, and nothing is charged until the claim goes through. " +
       "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
   {
