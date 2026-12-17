@@ -3,7 +3,7 @@ import { limitLine, noticeLimitLines, withoutMoneyLines } from "../src/cloud/lim
 import { cardUnitOf } from "../src/cloud/rules.js";
 import type { ApprovalGrant } from "../src/cloud/approval.js";
 import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
-import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
+import { LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
   const refunds = { title: "Refunds", currency: "EUR" };
@@ -37,12 +37,12 @@ describe("limit lines from the agreed figures", () => {
     // A per-item figure with no item named, no title, and a language without its words.
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Draft invoices" }, "en")).toBeUndefined();
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: " " }, "en")).toBeUndefined();
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "km")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "xx" as never)).toBeUndefined();
   });
-  it("says a line in every language whose tafs cloud lines are all written, in each window, with its own figure", () => {
+  it("says a line in every app language, in each window, with its own figure", () => {
     const windows = ["call", "calendar_day", "rolling_1h", "rolling_24h", "rolling_7d", "lifetime"] as const;
     const locale = (lang: string) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
-    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES]) {
+    for (const lang of LANGUAGES) {
       const money = new Intl.NumberFormat(locale(lang), { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(150);
       const lines = new Set<string>();
       for (const window of windows) {
@@ -87,8 +87,8 @@ describe("limit lines from the agreed figures", () => {
     const cases: [Parameters<typeof limitLine>[3], string, string, string, string, string][] = [
       ["de", "Rückerstattungen", "Bestellung", "Rückerstattungen: bis zu 50,00 € jedes Mal; für mehr fragt er dich",
         "Rückerstattungen: bis zu 1.000 pro Tag pro Bestellung; mehr wird abgelehnt", "Rückerstattungen: fragt dich jedes Mal zuerst"],
-      ["fr", "remboursements", "commande", "Remboursements : jusqu'à 50,00 € à chaque fois; au-delà, il vous demande",
-        "Remboursements : jusqu'à 1 000 par jour par commande; au-delà, c'est refusé", "Remboursements : toujours soumis à votre accord"],
+      ["fr", "remboursements", "commande", "Remboursements : jusqu'à 50,00 € à chaque fois ; au-delà, il vous demande",
+        "Remboursements : jusqu'à 1 000 par jour par commande ; au-delà, c'est refusé", "Remboursements : toujours soumis à votre accord"],
       ["es", "Reembolsos", "pedido", "Reembolsos: hasta 50,00 € cada vez; por encima, te lo pregunta",
         "Reembolsos: hasta 1000 al día por pedido; por encima, se rechaza", "Reembolsos: siempre te lo pregunta antes"],
       ["it", "Rimborsi", "ordine", "Rimborsi: fino a 50,00 € ogni volta; oltre, chiede a te",
@@ -238,7 +238,7 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(said(refusedOnly, "en" as never)).toEqual(["Refunds: every one is refused"]);
     expect(said(withHeld, "en" as never)).toContain("Refunds: up to €200.00 a day; each one asks you first; past that, it's refused");
     let checked = 0;
-    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES] as never[]) {
+    for (const lang of LANGUAGES as readonly never[]) {
       const plain = limitLine(day as never, "refuse", { title: "Refunds", currency: "EUR" }, lang);
       if (!plain) continue;
       const refused = said(refusedOnly, lang), held = said(withHeld, lang);
@@ -249,7 +249,7 @@ describe("a money figure's line takes its Card's unit", () => {
       for (const asks of held) expect(refused, lang).not.toContain(asks);
       checked++;
     }
-    expect(checked).toBe(29);
+    expect(checked).toBe(LANGUAGES.length);
   });
 
   it("says none where the Card can't say it exactly", () => {
