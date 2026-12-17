@@ -62,6 +62,8 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "Herhangi bir 1 günde en fazla 3 iade."), counts(3, "calendar_day"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "Najwyżej 5 zwrotów w ciągu 7 dni."), counts(5, "rolling_7d"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "До 5 възстановявания за 7 дни."), counts(5, "rolling_7d"))).toBeUndefined();
+    // A window's number is the window once per line: a second one is a figure the rules must carry.
+    expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 24 hours, and 24 more on weekends."), counts(3, "rolling_24h"))).toMatchObject({ figure: "24" });
     // Another window's unit isn't this rule's window: 7 days on a calendar day's count is a figure.
     expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 7 days."), counts(3, "calendar_day"))).toMatchObject({ figure: "7" });
   });

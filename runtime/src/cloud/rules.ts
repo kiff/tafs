@@ -312,7 +312,15 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
       ? f.money !== "plain" && f.values.some((v) => v === l.limit || v === l.limit / 100)
       : f.money !== "money" && f.values.includes(l.limit));
     const windows = new Set(named.flatMap((r) => r.limits ?? []).filter(states).flatMap((l) => WINDOW_NUMBERS[fold(l.window)] ?? []));
-    const isWindow = (f: { values: number[] }) => f.values.some((v) => windows.has(v));
+    // Each window's number is the window once per line: a second "24" in the same line is a figure ("3 in 24 hours, and
+    // 24 more on weekends").
+    const used = new Set<number>();
+    const isWindow = (f: { values: number[] }) => {
+      const v = f.values.find((x) => windows.has(x) && !used.has(x));
+      if (v === undefined) return false;
+      used.add(v);
+      return true;
+    };
     // An amount is held by an amount's limit, a count by a count's, never one by the other (payLineOffOf's rule): a figure
     // that may be either is held only where a rule carries it both ways, so Coach writes an amount with its currency.
     const figure = written.find((f) => f.money === "money" ? !holds(f, held.money)
