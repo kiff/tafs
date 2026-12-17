@@ -9,7 +9,7 @@
     <string name="alert_all_halted">Tutti i tuoi tafs bloccati</string>
     <string name="alert_allow_notifications">Consenti le notifiche per tafs in Impostazioni, poi riprova.</string>
     <string name="alert_always">Suono, sempre</string>
-    <string name="alert_answer_nothing_sent_until_you">%1$s · %2$s. Rispondi entro le %3$s. Non viene inviato nulla finché non approvi.</string>
+    <string name="alert_answer_nothing_sent_until_you">%1$s · %2$s. Rispondi entro %3$s. Non viene inviato nulla finché non approvi.</string>
     <string name="alert_answered">Un taf ha risposto a qualcuno</string>
     <string name="alert_approve_once">Approva una volta…</string>
     <string name="alert_blocked_body">Questo %1$s non lo chiede più, quindi gli avvisi di tafs sono disattivati in Impostazioni. Attivali lì perché approvazioni e risposte ti raggiungano.</string>
@@ -1848,7 +1848,7 @@
     <string name="home_overview_subtitle">Oggi, in tutti i tuoi tafs</string>
     <string name="home_overview_title">Panoramica</string>
     <string name="home_plan_line_description">%1$s Apre Piano e utilizzo.</string>
-    <string name="home_reason_answer_by">%1$s · rispondi entro le %2$s</string>
+    <string name="home_reason_answer_by">%1$s · rispondi entro %2$s</string>
     <string name="home_sample_foot">Dati di esempio. Un nuovo taf inizia in Coach.</string>
     <string name="home_sample_label">Cosa ha riferito dopo la sua prova</string>
     <string name="home_see_all_jobs">Vedi tutti i lavori</string>
@@ -1992,7 +1992,7 @@
     <string name="needs_you_allow_switch_off">Se è disattivato, la Card cambia e questa aspetta ancora la tua risposta.</string>
     <string name="needs_you_allow_title">Modifica la Card perché richieste così passino da sole</string>
     <string name="needs_you_answer">Rispondi</string>
-    <string name="needs_you_answer_by">rispondi entro le %1$s</string>
+    <string name="needs_you_answer_by">rispondi entro %1$s</string>
     <string name="needs_you_answer_gone">Questa risposta non è più su tafs cloud.</string>
     <string name="needs_you_answer_in_kiff">Rispondi a questa in KIFF. Le risposte dal telefono arrivano quando KIFF verifica la firma del telefono.</string>
     <string name="needs_you_answer_in_kiff_button">Rispondi in KIFF</string>
