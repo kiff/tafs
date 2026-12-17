@@ -1,0 +1,8 @@
+Novedades:
+• Una aprobación de dinero muestra el monto que KIFF leyó, o dice que KIFF no pudo leerlo.
+• En «Te necesita», una respuesta retenida se puede dejar de lado sin enviar nada.
+• Un taf muestra «Trabajando» solo durante una ejecución; si no, cuándo vuelve a ejecutarse.
+• Lo que Coach envía y esta versión no puede mostrar ahora lo indica.
+
+Correcciones:
+• En «Tu resumen», una app con la sesión terminada abre «Conectar apps» para volver a entrar.

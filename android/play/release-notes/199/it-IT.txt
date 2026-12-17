@@ -1,0 +1,8 @@
+Novità:
+• Un'approvazione di denaro mostra l'importo letto da KIFF, o dice che KIFF non è riuscito a leggerlo.
+• In «Ti aspetta», una risposta trattenuta si può mettere da parte senza inviare nulla.
+• Un taf mostra «In corso» solo durante un'esecuzione; altrimenti, quando parte la prossima.
+• Ciò che Coach invia e questa versione non sa mostrare ora lo dice.
+
+Correzioni:
+• In «Il tuo riepilogo», un'app con l'accesso scaduto apre «Collega app» per accedere di nuovo.

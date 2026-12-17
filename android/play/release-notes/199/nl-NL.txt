@@ -1,0 +1,8 @@
+Nieuw:
+• Een goedkeuring voor geld toont het bedrag dat KIFF las, of zegt dat KIFF het niet kon lezen.
+• In 'Wacht op jou' kun je een vastgehouden antwoord opzijzetten zonder iets te versturen.
+• Een taf toont 'Bezig' alleen tijdens een run, en anders wanneer hij weer draait.
+• Wat Coach stuurt en deze versie niet kan tonen, zegt dat nu.
+
+Verbeteringen:
+• In 'Jouw briefing' opent een uitgelogde app 'Apps koppelen' om opnieuw in te loggen.
