@@ -56,6 +56,16 @@ describe("the phone line's one approval", () => {
     expect(phoneApproveStep(taf, url, [], p, "fr").sign.digest).not.toBe(a.sign.digest);
   });
 
+  it("records the notice in the language its text is in: English where a language has no phone words of its own", () => {
+    const de = phoneApproveStep(taf, url, [], p, "de");
+    expect(de.notice.lang).toBe("de");
+    expect(de.notice.text).not.toBe(en.pl_one_notice);
+    // Azerbaijani serves English phone words: the person reads English and signs English, never a notice recorded as Azerbaijani.
+    const az = phoneApproveStep(taf, url, [], p, "az");
+    expect(az.notice).toEqual({ text: en.pl_one_notice, v: PHONE_NOTICE_V, lang: "en" });
+    expect(az.sign.digest).toBe(phoneApproveStep(taf, url, [], p, "en").sign.digest);
+  });
+
   it("drafts the claim Card for the one number, once, within the month's credits, the count the owner's; release on its own Card, asked every call", () => {
     const d = phoneApproveDraft(taf, p);
     expect(d.agent_id).toBe(taf.kiffAgent);

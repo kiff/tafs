@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { CoachStore } from "../coach.js";
 import { canonical } from "../jcs.js";
-import { wordsIn, type Lang } from "../words/index.js";
+import { hasOwnWords, wordsIn, type Lang } from "../words/index.js";
 import { en, type Words } from "../words/en.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines } from "./phone.js";
 
@@ -213,7 +213,9 @@ export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: str
   const connections = relayConnections(url, there);
   // KIFF's digests from its preview of this batch and draft: at the batch KIFF words them again and refuses any change.
   const draft = { ...phoneApproveDraft(taf, p), ...(kiff.openings_digest ? { openings_digest: kiff.openings_digest } : {}), ...(kiff.contract_digest ? { contract_digest: kiff.contract_digest } : {}) };
-  const notice = { text: w.pl_one_notice, v: PHONE_NOTICE_V, lang };
+  // The notice records the language its text is in: a language with no phone words of its own shows English, and that's
+  // what the person signs.
+  const notice = { text: w.pl_one_notice, v: PHONE_NOTICE_V, lang: hasOwnWords(lang, "pl_one_notice") ? lang : "en" };
   // The notice's words reach KIFF as their digest beside their version: the app shows `notice` and recomputes it.
   const request = canonical({ connections, draft, notice: { v: notice.v, digest: phoneNoticeDigest(notice) } });
   return {
