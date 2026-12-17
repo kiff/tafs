@@ -26,7 +26,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { stepPushLine } from "./step-push-words.js";
-import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { definition, digest, keyRef, ownerNotesIn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
@@ -16516,7 +16516,7 @@ export const YOUR_STEP_REMIND_MS = 24 * 3600_000;
 export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }>> {
   const store = deps.coach;
   // Before tafs have the tool, no run can wait on a step: nothing is read.
-  if (!store || !yourStepOn()) return [];
+  if (!store) return [];
   const now = deps.now?.() ?? new Date();
   const told: Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }> = [];
   for (const tenant of await deps.tafs.tenants()) {

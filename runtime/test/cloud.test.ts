@@ -12191,8 +12191,6 @@ describe("a step a taf handed its owner", () => {
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     return { w, deps };
   };
-  const before = process.env.TAFS_YOUR_STEP;
-  afterEach(() => { if (before === undefined) delete process.env.TAFS_YOUR_STEP; else process.env.TAFS_YOUR_STEP = before; });
 
   it("lists it on Home for Needs you, counted once, with tafs cloud's words and the link's host apart", async () => {
     const { w } = setUp();
@@ -12248,11 +12246,8 @@ describe("a step a taf handed its owner", () => {
     expect((await stepOf()).session).toBeUndefined();
   });
 
-  it("is said to the phones that answer once when it starts waiting, and once more after a day; never before the tool is on", async () => {
-    delete process.env.TAFS_YOUR_STEP;
+  it("is said to the phones that answer once when it starts waiting, and once more after a day", async () => {
     const { w, deps } = setUp();
-    expect(await sweepYourSteps(deps)).toEqual([]);
-    process.env.TAFS_YOUR_STEP = "on";
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: false }]);
     expect(w.pushed).toHaveLength(1);
     expect(w.pushed[0]).toMatchObject({ token: "a".repeat(64), n: { kind: "alert", payload: {
@@ -12271,7 +12266,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("says a step's fixed line in each phone's own language, never English to a phone that has its own", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     w.phones.length = 0;
     w.phones.push({ token: "d".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "", lang: "de" });
@@ -12284,7 +12278,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("reads each account once a pass, its paused runs waiting on a step, never each taf's runs", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     // A run paused on a call KIFF held, not a step: not read as one.
     w.agents.runs.unshift({ ...w.agents.runs.find((r) => r.id === "run_step")!, id: "run_held",
@@ -12300,7 +12293,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("logs an account whose paused runs can't be read, and goes on with the others", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     w.agents.fail.set("pausedRuns", new Error("down"));
     expect(await sweepYourSteps(deps)).toEqual([]);
@@ -12309,7 +12301,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("says only the reminder for a step first seen past a day, and nothing for a halted taf", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp(25 * 60);
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: true }]);
     expect(w.pushed).toHaveLength(1);

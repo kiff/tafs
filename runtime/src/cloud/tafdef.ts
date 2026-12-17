@@ -307,7 +307,7 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // A file it made (a report, a table, a document) handed to the account's Files for 30 days (docs/api.md, Files).
     files: true,
     // "Your step" (yourstep.ts): it hands its owner a step it may never take, once kiff/agents offers the tool.
-    ...(yourStepOn() ? { your_step: true } : {}),
+    your_step: true,
     // The skills it carries (taf-skills.ts), chosen by tafs cloud from its record: none, as before, for most tafs.
     ...(opts.skills?.length ? { skills: opts.skills.map((s) => ({ name: s.name, version: s.version })) } : {}),
   };
@@ -320,14 +320,6 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
  */
 export function askOwnerOn(): boolean {
   return process.env.TAFS_ASK_OWNER === "on";
-}
-
-/**
- * Whether tafs get kiff/agents' your_step tool: on once kiff/agents and KIFF serve hand-offs (TAFS_YOUR_STEP=on).
- * Off, a definition is as before, so turning it on changes each taf's definition, and the upgrade applies it.
- */
-export function yourStepOn(): boolean {
-  return process.env.TAFS_YOUR_STEP === "on";
 }
 
 /**
