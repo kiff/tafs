@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach no longer tells you that a payment lookup before a refund can't move money. The approval's own line for it, "May move money", is the true one: a payment's details include a receipt link. Each lookup still asks you first.
