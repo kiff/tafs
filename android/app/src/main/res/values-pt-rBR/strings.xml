@@ -1848,7 +1848,7 @@
     <string name="home_overview_subtitle">Hoje, em todos os seus tafs</string>
     <string name="home_overview_title">Visão geral</string>
     <string name="home_plan_line_description">%1$s Abre Plano e uso.</string>
-    <string name="home_reason_answer_by">%1$s · responda até às %2$s</string>
+    <string name="home_reason_answer_by">%1$s · responda até %2$s</string>
     <string name="home_sample_foot">Dados de exemplo. Um novo taf começa no Coach.</string>
     <string name="home_sample_label">O que reportou após a execução de teste</string>
     <string name="home_see_all_jobs">Ver todas as tarefas</string>
@@ -1992,7 +1992,7 @@
     <string name="needs_you_allow_switch_off">Desativado, o Card muda e este continua aguardando a sua resposta.</string>
     <string name="needs_you_allow_title">Alterar o Card para que pedidos assim avancem sozinhos</string>
     <string name="needs_you_answer">Responder</string>
-    <string name="needs_you_answer_by">responda até às %1$s</string>
+    <string name="needs_you_answer_by">responda até %1$s</string>
     <string name="needs_you_answer_gone">Esta resposta já não está no tafs cloud.</string>
     <string name="needs_you_answer_in_kiff">Responda a este no KIFF. As respostas a partir do telefone chegam quando o KIFF verificar a assinatura do telefone.</string>
     <string name="needs_you_answer_in_kiff_button">Responder no KIFF</string>
