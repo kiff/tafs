@@ -1,1 +1,1 @@
-- **Coach:** a taf whose creation time can't be read is treated as set up before the conversation, so Coach changes it as an improvement instead of taking a new taf's result for it. See [docs/coach.md](docs/coach.md).
+- **Coach:** a taf whose creation time can't be read is treated as made before this run of Coach, so Coach changes it as an improvement instead of taking a new taf's result for it. See [docs/coach.md](docs/coach.md).
