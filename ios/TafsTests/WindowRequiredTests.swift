@@ -10,7 +10,7 @@ final class WindowRequiredTests: XCTestCase {
     /// The client's routine routes, by the function the app calls.
     static let routine = ["approve", "connectFresh", "confirm", "giveKey", "subscribe", "askPicking", "setPicked", "eraseAccount",
                           "openChromePairing", "claimChromePairing", "confirmChromePairing", "switchChrome", "siteSignIn",
-                          "startRunWatch", "approveReask"]
+                          "startRunWatch", "approveReask", "enrol"]
 
     /// Functions whose every planque call runs inside a window or under the approval key, set by their caller: Coach's
     /// asked call (`useWindow`, else the approval key) and the sign-in's confirm (only through a window).
@@ -112,6 +112,64 @@ final class WindowRequiredTests: XCTestCase {
         }
         XCTAssertGreaterThan(calls, 0, "planque's calls are found")
         XCTAssertEqual(found, [], "a routine planque call with the device key alone")
+    }
+
+    /// planque's routine routes (its docs/routine-routes.json): the method and the path after `accounts/{tenant}/`, `{}` for an id.
+    static let routineRoutes: Set<String> = [
+        "DELETE ", "DELETE finished-grants", "POST chromes/pairings", "POST chromes/pairings/{}/claim", "POST chromes/pairings/{}/confirm",
+        "POST enrolment", "POST grants/{}/approve", "POST grants/{}/confirm", "POST grants/{}/connect-fresh", "POST grants/{}/hands/{}/send",
+        "POST grants/{}/hands/{}/view", "POST grants/{}/key", "POST grants/{}/picked", "POST grants/{}/picking", "POST grants/{}/sign-in",
+        "POST grants/{}/sites", "POST grants/{}/sites/approve", "POST grants/{}/triggers", "POST grants/{}/watch",
+        "PUT chromes/pictures", "PUT chromes/{}/pictures", "PUT grants/{}/chrome",
+    ]
+
+    /// The client's functions that write to a routine route, by their `send(` and `raw(` lines' method and literal path.
+    static func routineWriters(_ client: String) -> Set<String> {
+        let fn = try! NSRegularExpression(pattern: #"^    (?:(?:private|nonisolated|static|public) )*func (\w+)"#)
+        let call = try! NSRegularExpression(pattern: #"(?:send|raw)\("(GET|POST|PUT|DELETE)", "([^"]*)""#)
+        let id = try! NSRegularExpression(pattern: #"\\\((?:[^()]|\([^()]*\))*\)"#)
+        var current = ""
+        var writers: Set<String> = []
+        for line in client.components(separatedBy: "\n") {
+            let range = NSRange(line.startIndex..., in: line)
+            if let m = fn.firstMatch(in: line, range: range), let r = Range(m.range(at: 1), in: line) { current = String(line[r]) }
+            guard let m = call.firstMatch(in: line, range: range), let method = Range(m.range(at: 1), in: line),
+                  let path = Range(m.range(at: 2), in: line) else { continue }
+            let raw = String(line[path])
+            let shape = id.stringByReplacingMatches(in: raw, range: NSRange(raw.startIndex..., in: raw), withTemplate: "{}")
+            if routineRoutes.contains("\(line[method]) \(shape)") { writers.insert(current) }
+        }
+        return writers
+    }
+
+    /// Every client function that writes to one of planque's routine routes is one the check above scans for, so a new
+    /// one (enrolment was missed once) can't go bare unseen.
+    func testEveryClientWriteToARoutineRouteIsScanned() throws {
+        let client = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/KIFF/PlanqueClient.swift")
+        let writers = Self.routineWriters(try String(contentsOf: client, encoding: .utf8))
+        XCTAssertTrue(writers.contains("approve") && writers.contains("enrol"), "the client's routine writers are found")
+        XCTAssertEqual(writers.subtracting(Self.routine), [], "a routine route the check doesn't scan for")
+    }
+
+    /// The plant: a function writing to a routine route is found; a read, and a write to a route that isn't routine, are not.
+    func testTheWriterCheckFindsARoutineRoute() {
+        let client = """
+            func enrol(deviceKey: Data) async throws -> Enrolment {
+                return try await send("POST", "enrolment", body: body)
+            }
+            func channels(grantID: String) async throws -> [Channel] {
+                let data = try await raw("GET", "grants/\\(escaped(grantID))/channels", body: nil)
+            }
+            func cancelSignIn(grantID: String) async throws {
+                _ = try await raw("POST", "grants/\\(escaped(grantID))/sign-in/cancel", body: Data())
+            }
+            func giveKey(_ grant: Grant, key: String) async throws -> Grant {
+                let data = try await raw("POST", "grants/\\(escaped(grant.id))/key", body: body)
+            }
+        """
+        XCTAssertEqual(Self.routineWriters(client), ["enrol", "giveKey"])
+        XCTAssertEqual(Self.routineWriters(client).subtracting(Self.routine.filter { $0 != "enrol" }), ["enrol"], "an unlisted writer is found")
     }
 
     /// The plant: a routine call with nothing around it is found; the same call in a window, or signed by the approval key,
