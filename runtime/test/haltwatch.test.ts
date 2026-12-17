@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { AgentsHalt } from "../src/cloud/agents.js";
 import { haltAccountsFrom, haltLine, kindOfAccount, watchReviewHalts } from "../src/cloud/haltwatch.js";
@@ -65,6 +66,18 @@ describe("a review account left halted is seen within the hour", () => {
     const w = watch({}, { t_c: ["taf_c"] }, []);
     expect(await w.run).toEqual({ read: 0, halted: 0 });
     expect(w.reads).toEqual([]);
+  });
+
+  // The alarm counts lines by the event's name (infra/review-halt-alarm.sh): a name changed here and not there would leave
+  // the alarm silent, so both are read from their sources.
+  it("alarms on exactly the events the sweep logs, and on nothing a customer's halt logs", () => {
+    const script = readFileSync(new URL("../../infra/review-halt-alarm.sh", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../src/cloud/haltwatch.ts", import.meta.url), "utf8");
+    const alarmed = [...script.matchAll(/^\s+"([a-z_]+) [A-Za-z]+ [a-z-]+"$/gm)].map((m) => m[1]);
+    const logged = [...source.matchAll(/event: "(review_[a-z_]+)"/g)].map((m) => m[1]);
+    expect(alarmed).toEqual(["review_account_halted", "review_halt_unread"]);
+    expect([...new Set(logged)].sort()).toEqual([...alarmed].sort());
+    expect(alarmed).not.toContain("halt_set");
   });
 
   it("runs on the tick, in a group of sweeps that write nothing it reads", () => {

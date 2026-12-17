@@ -170,7 +170,10 @@ account's kind and no id (`haltwatch.ts`): `{event: "halt_set" | "halt_lifted", 
 scope: "account" | "taf", via: "halt" | "resume" | "report"}`. The review accounts are `TAFS_VOICE_REVIEW`'s and the test
 accounts `TAFS_TEST_TENANTS`'s. The `review_halts` sweep logs `{event: "review_account_halted", scope, hours}` for a review
 account, or one of its tafs, halted an hour or more, once a tick, and `{event: "review_halt_unread"}` when it can't read
-one. The ops desk's alarm counts `review_account_halted`, so a review account left halted is seen within the hour.
+one. The ops desk's alarm counts `review_account_halted` (and `review_halt_unread`), so a review account left halted is seen
+within the hour: `infra/review-halt-alarm.sh` puts a metric filter on tafs cloud's log group for each, by the event's
+name, and an alarm at one or more in an hour on the ops alert topic. A person runs it once with the account's own
+credentials (`--dry-run` says what it would put); the Infra workflow's role has no CloudWatch or SNS reach.
 
 The groups run side by side, so **no two groups write the same items**. What each sweep writes, read from its code and its
 helpers' (a new sweep goes in the group of any sweep that writes what it does):
