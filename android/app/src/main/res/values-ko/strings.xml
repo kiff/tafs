@@ -888,6 +888,7 @@
     <string name="coach_card_answer_not_sent">답변을 보내지 못했습니다. %1$s</string>
     <string name="coach_card_draft_not_read">이 Card의 KIFF 초안을 읽지 못했습니다. %1$s</string>
     <string name="coach_card_of">%1$s의 Card</string>
+    <string name="coach_card_other_device">새 버전의 tafs가 필요합니다. 다른 기기에서 열거나 앱을 업데이트하세요.</string>
     <string name="coach_chats_archive">보관</string>
     <string name="coach_chats_archive_body">모든 기기에서 이 목록에서 사라집니다. 보관됨에서 찾아 열거나 되돌릴 수 있습니다.</string>
     <string name="coach_chats_archive_title">이 대화를 보관할까요?</string>

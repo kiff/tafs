@@ -888,6 +888,7 @@
     <string name="coach_card_answer_not_sent">Câu trả lời của bạn chưa được gửi. %1$s</string>
     <string name="coach_card_draft_not_read">Không thể đọc bản nháp Card này của KIFF. %1$s</string>
     <string name="coach_card_of">Card của %1$s</string>
+    <string name="coach_card_other_device">Mục này cần phiên bản tafs mới hơn. Hãy mở trên một thiết bị khác, hoặc cập nhật ứng dụng.</string>
     <string name="coach_chats_archive">Lưu trữ</string>
     <string name="coach_chats_archive_body">Nó rời khỏi danh sách này trên mọi thiết bị của bạn. Bạn sẽ thấy nó trong mục Đã lưu trữ, nơi bạn có thể mở hoặc đặt lại.</string>
     <string name="coach_chats_archive_title">Lưu trữ cuộc trò chuyện này?</string>

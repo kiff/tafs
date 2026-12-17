@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Твојот одговор не е испратен. {why}",
   "coach.card_draft_not_read": "Нацртот на KIFF за овој Card не можеше да се прочита. {why}",
   "coach.card_of": "Card на {owner}",
+  "coach.card_other_device": "За ова е потребна понова верзија на tafs. Отвори го на друг уред или ажурирај ја апликацијата.",
   "coach.chats.archive": "Архивирај",
   "coach.chats.archive_body": "Излегува од оваа листа на сите твои уреди. Ќе ја најдеш во Архивирани, каде можеш да ја отвориш или да ја вратиш.",
   "coach.chats.archive_title": "Да се архивира овој разговор?",

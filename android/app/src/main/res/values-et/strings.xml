@@ -922,6 +922,7 @@
     <string name="coach_card_answer_not_sent">Sinu vastust ei saadetud. %1$s</string>
     <string name="coach_card_draft_not_read">KIFFi mustandit sellest Cardist ei õnnestunud lugeda. %1$s</string>
     <string name="coach_card_of">Tafi %1$s Card</string>
+    <string name="coach_card_other_device">Selleks on vaja uuemat tafs-versiooni. Ava see mõnes teises seadmes või uuenda rakendust.</string>
     <string name="coach_chats_archive">Arhiveeri</string>
     <string name="coach_chats_archive_body">See kaob sellest loendist kõigis sinu seadmetes. Leiad selle jaotisest Arhiveeritud, kus saad selle avada või tagasi panna.</string>
     <string name="coach_chats_archive_title">Kas arhiveerida see vestlus?</string>

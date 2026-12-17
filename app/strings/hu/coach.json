@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "A válaszod nem ment el. {why}",
   "coach.card_draft_not_read": "A KIFF vázlatát ehhez a Cardhoz nem sikerült beolvasni. {why}",
   "coach.card_of": "{owner} Cardja",
+  "coach.card_other_device": "Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást.",
   "coach.chats.archive": "Archiválás",
   "coach.chats.archive_body": "Eltűnik erről a listáról az összes eszközödön. Az Archivált részben találod, ahol megnyithatod vagy visszateheted.",
   "coach.chats.archive_title": "Archiválod ezt a beszélgetést?",

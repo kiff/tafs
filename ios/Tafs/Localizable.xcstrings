@@ -227482,10 +227482,262 @@
     "coach.card_other_device": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج هذا إلى إصدار أحدث من tafs. افتحه على جهاز آخر، أو حدّث التطبيق."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun üçün tafs-ın daha yeni versiyası lazımdır. Onu başqa cihazda açın və ya tətbiqi yeniləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това изисква по-нова версия на tafs. Отворете го на друго устройство или актуализирайте приложението."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর জন্য tafs-এর নতুন সংস্করণ দরকার। এটি অন্য ডিভাইসে খুলুন, অথবা অ্যাপ আপডেট করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Això necessita una versió més nova de tafs. Obre-ho en un altre dispositiu o actualitza l'aplicació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K tomu je potřeba novější verze tafs. Otevřete to na jiném zařízení, nebo aktualizujte aplikaci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür braucht es eine neuere Version von tafs. Öffne es auf einem anderen Gerät oder aktualisiere die App."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This needs a newer tafs. Open it on another device, or update the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto necesita una versión más nueva de tafs. Ábrelo en otro dispositivo o actualiza la app."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selleks on vaja uuemat tafs-versiooni. Ava see mõnes teises seadmes või uuenda rakendust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut une version plus récente de tafs. Ouvrez-le sur un autre appareil, ou mettez l'app à jour."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדרשת גרסה חדשה יותר של tafs. יש לפתוח זאת בהתקן אחר, או לעדכן את האפליקציה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սրա համար պետք է tafs-ի ավելի նոր տարբերակ։ Բացեք այն մեկ այլ սարքում կամ թարմացրեք հավելվածը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini memerlukan tafs versi yang lebih baru. Buka di perangkat lain, atau perbarui aplikasi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve una versione più recente di tafs. Aprilo su un altro dispositivo o aggiorna l'app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これには新しいバージョンの tafs が必要です。別のデバイスで開くか、アプリをアップデートしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამისთვის საჭიროა tafs-ის უფრო ახალი ვერსია. გახსენით სხვა მოწყობილობაზე ან განაახლეთ აპი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះត្រូវការ tafs កំណែថ្មីជាងនេះ។ បើកវានៅលើឧបករណ៍ផ្សេង ឬអាប់ដេតកម្មវិធី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전의 tafs가 필요합니다. 다른 기기에서 열거나 앱을 업데이트하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອັນນີ້ຕ້ອງໃຊ້ tafs ລຸ້ນໃໝ່ກວ່າ. ເປີດມັນໃນອຸປະກອນອື່ນ, ຫຼື ອັບເດດແອັບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam reikia naujesnės tafs versijos. Atidarykite tai kitame įrenginyje arba atnaujinkite programėlę."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam vajadzīga jaunāka tafs versija. Atver to citā ierīcē vai atjaunini lietotni."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За ова е потребна понова верзија на tafs. Отвори го на друг уред или ажурирај ја апликацијата."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнд tafs-ын шинэ хувилбар хэрэгтэй. Үүнийг өөр төхөөрөмж дээр нээх эсвэл аппыг шинэчилнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसका लागि tafs को नयाँ संस्करण चाहिन्छ। यसलाई अर्को उपकरणमा खोल्नुहोस्, वा एप अपडेट गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiervoor is een nieuwere versie van tafs nodig. Open het op een ander apparaat of werk de app bij."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wymaga nowszej wersji tafs. Otwórz to na innym urządzeniu lub zaktualizuj aplikację."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto precisa de uma versão mais recente de tafs. Abra noutro dispositivo ou atualize a app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto precisa de uma versão mais nova de tafs. Abra em outro dispositivo ou atualize o app."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru asta este nevoie de o versiune mai nouă de tafs. Deschideți pe alt dispozitiv sau actualizați aplicația."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na toto je potrebná novšia verzia tafs. Otvorte to na inom zariadení alebo aktualizujte aplikáciu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za to potrebujete novejšo različico tafs. Odprite to na drugi napravi ali posodobite aplikacijo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo kërkon një version më të ri të tafs. Hapeni në një pajisje tjetër ose përditësoni aplikacionin."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องใช้ tafs เวอร์ชันใหม่กว่านี้ เปิดในอุปกรณ์อื่น หรืออัปเดตแอป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Munuň üçin tafs-yň täze wersiýasy gerek. Ony başga enjamda açyň ýa-da programmany täzeläň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun için daha yeni bir tafs sürümü gerekiyor. Başka bir cihazda açın veya uygulamayı güncelleyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کے لیے tafs کا نیا ورژن چاہیے۔ اسے کسی اور آلے پر کھولیں، یا ایپ اپ ڈیٹ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này cần phiên bản tafs mới hơn. Hãy mở trên một thiết bị khác, hoặc cập nhật ứng dụng."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這需要較新版本的 tafs。請在另一部裝置上開啟，或更新 App。"
           }
         }
       }
