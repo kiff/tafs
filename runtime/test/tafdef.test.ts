@@ -95,8 +95,8 @@ describe("a taf's definition on kiff/agents", () => {
   });
 
   // 17 Dec, the owner's lead taf: the draft's subject read "Written by an AI agent.Re: Pilot for invoice filing…". The line goes
-  // in the body only; a subject or title carries it only when it's the write's one text field.
-  it("puts the AI line in a write's body, never its subject or title, unless that's its only text field", () => {
+  // in the body only; a subject or title carries it only when the write has no body to carry it.
+  it("puts the AI line in a write's body, never its subject or title, unless it has no body to carry it", () => {
     const draft = (fields: string[]) => discloseIn({ disclose: [{ tool: "outlook_create_draft", fields }] }).find((d) => d.tool === "outlook_create_draft")?.fields;
     expect(draft(["subject", "body.content"])).toEqual(["body.content"]);
     expect(draft(["message.subject", "message.body.content"])).toEqual(["message.body.content"]);

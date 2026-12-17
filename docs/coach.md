@@ -1322,7 +1322,7 @@ Its result's taf carries the name as `writes_for`. kiff/agents then starts each 
 in each text part the message carries (an email's text and its html), said once, in the message's
 language when it's Spanish, French, German, Portuguese or Italian (the definition's `disclose.lines`),
 English otherwise. It goes in a write's body, never its subject or title (`bodyFields`, tafdef.ts): a subject or
-title carries it only when it's the write's one text field, since in a subject it pushes "Re:" off the front and changes
+title carries it only when the write has no body to carry it, since in a subject it pushes "Re:" off the front and changes
 what the person wrote. No message carries "Built with tafs." any more, on WhatsApp, SMS or email (the
 owner's call, 7 Nov), and tafs sends no `credit`. A line has at most the 300 bytes kiff/agents takes, so a
 new `writes_for` is at most `WRITES_FOR_MAX_BYTES` (195 bytes, what the longest language's line leaves), which fits in every language; a name stored before, up to 272, has
