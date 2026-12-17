@@ -191,7 +191,7 @@ then the Card, as before.
 **A connection's added tools and its Card together (`tools_and_cards`).** The same shape, for an app already
 signed in: Coach adds the taf's tools to a connected grant (the addition waits as `pending`, with what it had in
 `connected`), drafts the Card over them, and shows one approval with the grant and the draft. With
-`TAFS_TOOLS_AND_CARDS=on` and `can: ["tools_and_cards"]`, tafs cloud answers `{step: "tools_and_cards", scheme:
+`can: ["tools_and_cards"]` (no setting), tafs cloud answers `{step: "tools_and_cards", scheme:
 "kiff.requests.v1", message: "", key: "critical", planque: {grant, body: {digest, kiff_profile?}}, kiff: {draft,
 version}}`. The phone builds the two requests it already knows, with one `signed_at`: the connection server's approve
 (`POST …/grants/{grant}/approve`, as the connect step sends it) and KIFF's confirm (as the cards step does), signs

@@ -2744,11 +2744,8 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
   const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
   // A connected grant whose new tools wait for their approval: what it had before is in connected.
   const adding = (over: Record<string, unknown> = {}) => grant({ status: "pending", connected: [{ tool: "list_charges" }], ...over });
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
 
-  async function addWorld(on: boolean, can = ["tools_and_cards"]) {
-    if (on) process.env.TAFS_TOOLS_AND_CARDS = "on";
-    else delete process.env.TAFS_TOOLS_AND_CARDS;
+  async function addWorld(can = ["tools_and_cards"]) {
     const s = services();
     s.grants = [adding()];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
@@ -2758,7 +2755,7 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
   }
 
   it("asks the addition's approve and the Card's confirm as one signature, behind the fingerprint", async () => {
-    const { r, w } = await addWorld(true);
+    const { r, w } = await addWorld();
     expect(r.body).toMatchObject({
       outcome: "sign",
       ask: { step: "tools_and_cards", scheme: "kiff.requests.v1", message: "", key: "critical", planque: { grant: "g_1", body: { digest: adding().digest } }, kiff: { draft: "drf_1", version: "v3" } },
@@ -2766,10 +2763,8 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
     expect(w.told()).toBeUndefined();
   });
 
-  it("keeps the two steps for an app that can't sign it, a first connection, a card without a draft, or the flag off", async () => {
-    expect((await addWorld(true, [])).r.body).toMatchObject({ ask: { step: "connect" } });
-    expect((await addWorld(false)).r.body).toMatchObject({ ask: { step: "connect" } });
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
+  it("keeps the two steps for an app that can't sign it, a first connection, or a card without a draft", async () => {
+    expect((await addWorld([])).r.body).toMatchObject({ ask: { step: "connect" } });
     const s = services();
     // A first connection (nothing connected before): its tools come with the sign-in, so the two steps.
     s.grants = [grant()];
@@ -2782,15 +2777,15 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
   });
 
   it("answers approved only when the tools are in and the Card is issued, and says which half didn't", async () => {
-    const both = await addWorld(true);
+    const both = await addWorld();
     both.s.grants = [adding({ status: "connected" })];
     both.s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
     expect((await both.w.call("POST", `${ASK}/${(both.r.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED)).body).toMatchObject({ answer: "approved" });
-    const half = await addWorld(true);
+    const half = await addWorld();
     half.s.grants = [adding({ status: "connected" })];
     const r = await half.w.call("POST", `${ASK}/${(half.r.body.ask as { id: string }).id}`, { result: "failed", why: "the confirm wasn't answered" }, SIGNED);
     expect(r.body.answer).toMatch(/^failed: Stripe is connected; /);
-    const none = await addWorld(true);
+    const none = await addWorld();
     const r2 = await none.w.call("POST", `${ASK}/${(none.r.body.ask as { id: string }).id}`, { result: "failed", why: "the approve was refused" }, SIGNED);
     expect(r2.body.answer).toMatch(/^failed: /);
     expect(r2.body.answer).not.toMatch(/is connected/);
@@ -2802,10 +2797,8 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
 // never signed, and the hand-over waited for a confirm nothing asked for (13 Nov).
 describe("a card with a grant and a draft, signed as the connection alone", () => {
   const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
 
   async function reused(draft: Services["drafts"][string] = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD }) {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     // Its first tools asked, nothing connected before them, and no sign-in held to approve them on.
     s.grants = [grant({ status: "pending" })];
@@ -2921,11 +2914,9 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
 // approving them connects at once, with no sign-in between. So they go with the Card under one fingerprint.
 describe("a held sign-in's first tools and the Card, under one fingerprint", () => {
   const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
   const held = (over: Record<string, unknown> = {}) => grant({ status: "pending", signed_in: true, declared: true, ...over });
 
   async function heldWorld(g = held(), can = ["tools_and_cards", "signs"]) {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     s.grants = [g];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
@@ -2976,7 +2967,6 @@ describe("a held sign-in's first tools and the Card, under one fingerprint", () 
 // What the fingerprint signs is on the card before Approve (signs), from decide's own rule: the apps can't know the
 // step before the tap, and a card that signs the connection alone must never draw the Card as being signed.
 describe("each waiting approval card says what its fingerprint signs", () => {
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const signs = async (w: Awaited<ReturnType<typeof world>>, query?: string, headers: Record<string, string> = {}) => {
     const r = await w.call("GET", CHAT, undefined, headers, query);
@@ -2985,7 +2975,6 @@ describe("each waiting approval card says what its fingerprint signs", () => {
   };
 
   it("marks the Card signed or next exactly as decide then asks, for each kind of grant", async () => {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const w = await world(s, { draft: "drf_1" });
@@ -3089,7 +3078,6 @@ describe("each waiting approval card says what its fingerprint signs", () => {
   // The owner on Android 95: "No fingerprint for the next 4 minutes" showed on a card whose Approve took the fingerprint
   // (the tools and their Card, signed together). Each card says which it is, from the key decide then asks with.
   it("says whether Approve is a tap in the approval window or the fingerprint, as decide then asks", async () => {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const w = await world(s, { draft: "drf_1" });
@@ -3125,14 +3113,12 @@ describe("never signs a Card that allows more than the taf's connections give", 
   const TOOLS = { tools: [{ tool: "refund", name: "refund_k3f9" }] };
   const API = { kind: "api_key", api: { url: "https://example.com/desk/openapi.json", digest: "a".repeat(64), base: "https://desk.example.com/v1", auth: { in: "header", name: "X-Desk-Key" } }, ...TOOLS };
   const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], aggregates: [] }];
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
 
-  for (const [step, flag, made] of [
-    ["tools_and_cards", "TAFS_TOOLS_AND_CARDS", () => grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, TOOLS)],
-    ["key_and_cards", "", () => grant({}, { ...API, tools: [{ tool: "refund", name: "refund_k3f9" }, { tool: "list_charges", name: "list_charges_k3f9" }] })],
+  for (const [step, made] of [
+    ["tools_and_cards", () => grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, TOOLS)],
+    ["key_and_cards", () => grant({}, { ...API, tools: [{ tool: "refund", name: "refund_k3f9" }, { tool: "list_charges", name: "list_charges_k3f9" }] })],
   ] as const) {
     it(`refuses ${step} when the Card also allows a tool no connection of the taf gives, and signs it once another of its connections does`, async () => {
-      if (flag) process.env[flag] = "on";
       const s = services();
       const g = made();
       s.grants = [g];
@@ -3365,7 +3351,7 @@ describe("one signature for a key and its Card (key_and_cards, docs/secure-conne
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const w = await world(s, { draft: "drf_1" });
     const shown = sha256(keyGrant().request);
-    // An app from before (Android up to 67, today's iOS) doesn't say it: the two steps, flag on.
+    // An app from before (Android up to 67, today's iOS) doesn't say it: the two steps.
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: shown, draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ ask: { step: "connect" } });
     // No draft on the card: the key alone.
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: shown, can: ["key_and_cards"] })).body).toMatchObject({ ask: { step: "connect" } });
@@ -3436,7 +3422,6 @@ describe("one signature for a key and its Card (key_and_cards, docs/secure-conne
 // covers a Card whose other app's tools it doesn't approve, and "approved" waits for every app the Card covers.
 describe("a Card over two apps approves every app's tools, or says which waits (P0, 14 Nov)", () => {
   const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
   const gmail = (over: Record<string, unknown> = {}) =>
     grant({ id: "g_1", vendor: "Gmail", signed_in: true, declared: true, ...over }, { server: "gmail.example", tools: [{ tool: "send", name: "send_draft_m1" }] });
   const stripe = (over: Record<string, unknown> = {}) =>
@@ -3445,7 +3430,6 @@ describe("a Card over two apps approves every app's tools, or says which waits (
   const both = { grants: [{ action: "send_draft_m1" }, { action: "list_customers_k3f9" }, { action: "create_coupon_k3f9" }], aggregates: [] };
 
   async function twoApps(stripeNow = stripe()) {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     s.grants = [gmail(), stripeNow];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [both] };
@@ -3500,7 +3484,6 @@ describe("a Card over two apps approves every app's tools, or says which waits (
   // Both apps waiting (Win-back: Gmail a held sign-in, Stripe added tools): each card moves forward, never sending the
   // person to the other. The first tapped is its own connect; the last carries the Card.
   it("Stripe's card, asked with the same draft while Gmail waits too, signs Stripe's tools rather than sending back to Gmail", async () => {
-    process.env.TAFS_TOOLS_AND_CARDS = "on";
     const s = services();
     s.grants = [gmail(), stripe()];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [both] };
@@ -3603,12 +3586,10 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
   });
 
   describe("says whether the chat's read checks the card (checked_on_read), by the chat read's rule", () => {
-    afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
     const g = (over: Record<string, unknown>, request: Record<string, unknown> = {}) => grant(over, { tools, ...request }) as unknown as Parameters<typeof checkedOnReadFor>[0];
     const all = ["tools_and_cards", "key_and_cards", "signs"];
 
     it("for each step: a Card alone, the tools or key with their Card, and never a connection alone", () => {
-      process.env.TAFS_TOOLS_AND_CARDS = "on";
       // A connected grant's Card alone (cards): checked.
       expect(checkedOnReadFor(g({ status: "connected" }), "drf_1", [])).toBe(true);
       // A first connection (connect): never, even with a draft and every step the phone can sign.
@@ -3627,13 +3608,12 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
       expect(checkedOnReadFor(undefined, "drf_1", all)).toBe(false);
     });
 
-    it("by what the phone can sign and the deploy's flags, as the chat's read does", () => {
+    it("by what the phone can sign, as the chat's read does", () => {
       const added = g({ status: "pending", connected: [{ tool: "list_charges" }] });
       const key = g({ status: "pending" }, { kind: "api_key" });
-      // A key and its Card are one signature with no flag; added tools still wait on theirs.
-      expect(checkedOnReadFor(added, "drf_1", all)).toBe(false);
+      // A key and its Card are one signature, and so are added tools and theirs, with no setting.
+      expect(checkedOnReadFor(added, "drf_1", all)).toBe(true);
       expect(checkedOnReadFor(key, "drf_1", all)).toBe(true);
-      process.env.TAFS_TOOLS_AND_CARDS = "on";
       // A phone that can't sign the combined step: the connection alone.
       expect(checkedOnReadFor(added, "drf_1", ["key_and_cards"])).toBe(false);
       expect(checkedOnReadFor(key, "drf_1", ["tools_and_cards"])).toBe(false);
@@ -3642,7 +3622,6 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
     });
 
     it("on the route, with the caller's `can`, on an ok and on a refusal alike", async () => {
-      process.env.TAFS_TOOLS_AND_CARDS = "on";
       const s = services();
       s.grants = [grant({ status: "pending", connected: [{ tool: "list_charges_noyy" }] }, { tools })];
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: card(["refund_charge", "list_charges_noyy"]) };
@@ -4032,14 +4011,12 @@ describe("the chat's read checks a Card signed with its tools or key too, before
   const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], aggregates: [] }];
   const a1 = (r: { body: Record<string, unknown> }) =>
     (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string } }>).find((c) => c.component.id === "a1");
-  afterEach(() => { delete process.env.TAFS_TOOLS_AND_CARDS; });
 
-  for (const [step, flag, made] of [
-    ["tools_and_cards", "TAFS_TOOLS_AND_CARDS", () => grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, TOOLS)],
-    ["key_and_cards", "", () => grant({}, { ...API, tools: [{ tool: "refund", name: "refund_k3f9" }, { tool: "list_charges", name: "list_charges_k3f9" }] })],
+  for (const [step, made] of [
+    ["tools_and_cards", () => grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, TOOLS)],
+    ["key_and_cards", () => grant({}, { ...API, tools: [{ tool: "refund", name: "refund_k3f9" }, { tool: "list_charges", name: "list_charges_k3f9" }] })],
   ] as const) {
     it(`${step}: tells Coach a refusal a redraft mends once, and draws the card answered with no Approve`, async () => {
-      if (flag) process.env[flag] = "on";
       const s = services();
       s.grants = [made()];
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(["send_email_everyone"]) };
@@ -4067,7 +4044,6 @@ describe("the chat's read checks a Card signed with its tools or key too, before
     // 11 Dec (the Android emulator's browser taf): an item Card that isn't as tafs cloud gives it was refused only on the tap,
     // and the person read another refusal's words. The precheck reads the item tools as the tap does, and tells Coach first.
     it(`${step}: tells Coach an item Card that isn't as tafs cloud gives it before the card is drawn`, async () => {
-      if (flag) process.env[flag] = "on";
       const s = services();
       s.grants = [made()];
       const write = { id: "items-write", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] };
@@ -4091,7 +4067,6 @@ describe("the chat's read checks a Card signed with its tools or key too, before
     });
 
     it(`${step}: a draft that passes is drawn as before, the Card signed with it, and a phone that can't sign both checks nothing`, async () => {
-      if (flag) process.env[flag] = "on";
       const s = services();
       s.grants = [made()];
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards([]) };

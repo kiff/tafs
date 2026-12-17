@@ -1,2 +1,3 @@
 - **A key and its Card are signed once, with no setting:** the switch that kept the old two-signature way is removed; every account already used one signature.
 - **An unsigned install is always refused, with no setting:** the switch that let a version go live without the approving phone's signature is removed; it was on for every account.
+- **A connection's added tools and its Card are signed once, with no setting:** the switch that kept two signatures for them is removed; it was on for every account.

@@ -5207,7 +5207,6 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   await markMayDo(me, taf, waiting, grants, messages, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const flags = readFlags();
   const lang = langOf(event);
   for (const c of waiting) {
     const card = c.component as { grant: string; draft?: unknown };
@@ -5236,7 +5235,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         continue;
       }
     }
-    const asked = grant && stepFor(grant, { draft, can }, flags);
+    const asked = grant && stepFor(grant, { draft, can });
     if (!asked) {
       // Approve signs nothing here: decide answers it (already approved, nothing new, past approving). The card says so,
       // so no app names the fingerprint over a tap that asks for none. An app that doesn't know "none" draws it as before.
@@ -5270,7 +5269,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       return other !== undefined && other.id !== grant.id && other.status === "pending" && !!other.request.agent && other.request.agent === grant.request.agent;
     });
     const step = othersWait && (asked === "tools_and_cards" || asked === "key_and_cards")
-      ? stepFor(grant, { draft, can: [] }, {})
+      ? stepFor(grant, { draft, can: [] })
       : stepWithWaiting(asked, grant, grants, info?.cards ?? undefined, { draft });
     if (!step) continue;
     const confirmKey = step === "cards" && draft ? (info ? info.confirmKey ?? null : undefined) : null;
@@ -6737,7 +6736,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
@@ -6871,14 +6869,10 @@ async function draftlessCheck(event: HTTPEvent, grant: string, me: KIFFIdentity,
  */
 export function checkedOnReadFor(grant: ApprovalGrant | undefined, draft: string | undefined, can: string[]): boolean {
   if (!grant || !draft) return false;
-  const step = stepFor(grant, { draft, can }, readFlags());
+  const step = stepFor(grant, { draft, can });
   return step !== undefined && step !== "connect";
 }
 
-/** The deploy's flags for the combined steps, as markSigns and decide read them. */
-function readFlags(): { toolsAndCards: boolean } {
-  return { toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on" };
-}
 
 /** What checkDraft reads with: the person's KIFF session and the phone's planque proof, as sent; nothing is kept. */
 function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import("./approval.js").DecideContext {

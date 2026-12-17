@@ -2277,7 +2277,7 @@ nothing for that answer and gives the key, then approves the Card, as before.
 **One fingerprint for a connection's tools and its Card** (`tools_and_cards`, Android 1.22). The
 same, for an app signed in to, not given a key: from Coach's card with a Card's draft, on a phone with
 an approval key, Approve asks tafs cloud with `can: ["tools_and_cards"]`. When tafs cloud answers that
-step (only while the connection waits for its added tools, behind `TAFS_TOOLS_AND_CARDS`), the phone
+step (only while the connection waits for its added tools), the phone
 checks the ask as for `key_and_cards`, then builds planque's approve, with the body exactly as tafs
 cloud built it (`PlanqueClient.approveMessage`), and KIFF's draft confirm with one `signed_at`, signs
 both hashes once (`AppModel.toolsAndCards`) and sends the approve, then, only once planque says
