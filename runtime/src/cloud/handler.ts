@@ -124,7 +124,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -4934,6 +4934,9 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
     if (next) return w.approval_connected_card_next(why.slice(0, next.index));
     // Coach's re-ask for the rules, before the owner agreed to them: a step, never "it didn't go through".
     if (rulesFirstAnswer(b.answer)) return w.approval_rules_first;
+    // A re-ask whose reads Setup's read Card can't open, answered as the chat was read: no tap was made, so the owner
+    // reads tafs cloud's note alone, never "it didn't go through".
+    if (nothingOpensAnswer(b.answer) && typeof b.note === "string" && b.note) return b.note;
     // A connection from an earlier chat or another taf: tafs cloud's own note says Coach asks for the app again, and
     // nothing more. Nothing failed, so it never reads "it didn't go through".
     if (earlierConnectionAnswer(b.answer)) {
@@ -5228,6 +5231,13 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       }
       if (earlier) {
         c.answer = earlier;
+        continue;
+      }
+      // A re-ask of Setup's reads that KIFF's own view says opens nothing, whatever the owner taps: answered now, before
+      // Approve exists, so no fingerprint is spent on it, and Coach goes on without those reads (b-tc-no-card-that-cant-open).
+      const nothing = await reaskNothingOpens(event, me, taf, c, grant, draft, deps);
+      if (nothing) {
+        c.answer = nothing;
         continue;
       }
     }
@@ -5756,6 +5766,67 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
     return undefined;
   }
   console.log(`approval precheck: ${out.code ?? "resumed"} (earlier connection)`);
+  const told: PrecheckTold = { answer: out.answer, at: now.toISOString(), note: out.note };
+  await deps.coach.put(toldKey, told, kept).catch(() => undefined);
+  await keepApprovalNote(deps, me.tenantID, c.session, component, out.answer, out.note);
+  return shown(told);
+}
+
+const reaskNothingKeys = {
+  claim: (tenant: string, session: string, showing: string) => `${tenant}#reask-nothing-opens#${session}#${showing}`,
+  told: (tenant: string, session: string, showing: string) => `${tenant}#reask-nothing-opens-told#${session}#${showing}`,
+};
+
+/**
+ * A connection's re-ask of Setup's reads (planque's `setup_reads_ask`, no Card draft) whose reads Setup's read Card can't
+ * open, answered as the chat is read, before the card is drawn: KIFF's own view of that Card, read with the person's
+ * session (reaskNothingOpensOnRead), has every grant closed and none offered "It only reads", so whatever the owner taps,
+ * nothing opens (a Setup chat, 17 Dec: the owner approved a re-ask for a lookup KIFF doesn't know, and Setup still
+ * couldn't read it). Coach hears why and goes on without those reads; the card is drawn answered with the owner's note,
+ * never with Approve. A view not read, or one where anything can open, leaves the card as it was, and the tap decides.
+ * Once per showing, across phones and reads (a claim, then the answer kept), as the precheck is; a person who can't
+ * manage Cards or hasn't agreed to AI use sees the card as before.
+ */
+async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, grant: ApprovalGrant, draft: string | undefined, deps: Deps): Promise<CardAnswer | undefined> {
+  if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
+  if (draft || grant.status !== "connected" || !grant.setup_reads_ask?.digest) return undefined;
+  const component = String((c.component as { id?: unknown })?.id ?? "");
+  if (!component) return undefined;
+  const now = nowOf(deps);
+  const lang = langOf(event);
+  const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
+    ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
+  const showing = showingOf(component, c);
+  const toldKey = reaskNothingKeys.told(me.tenantID, c.session, showing);
+  const told0 = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
+  if (told0 && typeof told0.answer === "string" && typeof told0.at === "string") return shown(told0);
+  let out: Awaited<ReturnType<typeof reaskNothingOpensOnRead>>;
+  try {
+    out = await within(reaskNothingOpensOnRead(grant, checkContext(event, me, deps)), SIGNS_READ_MS);
+  } catch {
+    return undefined;
+  }
+  if (!out) return undefined;
+  const claim = reaskNothingKeys.claim(me.tenantID, c.session, showing);
+  const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
+  if (!(await deps.coach.once(claim, kept).catch(() => false))) {
+    const told = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
+    return told && typeof told.answer === "string" && typeof told.at === "string" ? shown(told) : undefined;
+  }
+  const release = () => deps.coach!.remove(claim).catch(() => undefined);
+  try {
+    await requireAIConsent(event, me, deps);
+  } catch {
+    await release();
+    return undefined;
+  }
+  try {
+    await tellCoach(me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
+  } catch (err) {
+    if (!(err instanceof HTTPError && err.status === 409)) await release();
+    return undefined;
+  }
+  console.log(`approval precheck: ${out.code}`);
   const told: PrecheckTold = { answer: out.answer, at: now.toISOString(), note: out.note };
   await deps.coach.put(toldKey, told, kept).catch(() => undefined);
   await keepApprovalNote(deps, me.tenantID, c.session, component, out.answer, out.note);
