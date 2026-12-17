@@ -1470,7 +1470,8 @@ struct StepMark: View {
 struct PhoneLineCard: View {
     let card: SetupComponent.PhoneLine
     let answered: String?
-    let open: (String) -> Void
+    /// Opens the taf's doors step; nil when this person may not open it (the route's `needs`), so no button.
+    let open: (() -> Void)?
 
     var body: some View {
         Panel(stroke: Theme.amber.opacity(0.45)) {
@@ -1478,8 +1479,8 @@ struct PhoneLineCard: View {
             Text(card.line).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             if let answered {
                 Text(answered).scaledFont(13, weight: .medium).foregroundColor(Theme.dim)
-            } else if let route = card.route, let label = card.open {
-                Button(label) { open(route) }.buttonStyle(PrimaryButtonStyle())
+            } else if let open, let label = card.open {
+                Button(label, action: open).buttonStyle(PrimaryButtonStyle())
             }
         }
     }
@@ -1510,7 +1511,8 @@ struct SetupComponentView: View {
         // tafs cloud names; answered, tafs cloud's words for what came of it. A card whose words aren't whole draws nothing.
         case .phoneLine:
             if let line = c.phoneLine {
-                PhoneLineCard(card: line, answered: model.setupThread.answer(to: c.id).map { $0.words ?? $0.text }) { _ = model.open(route: $0) }
+                PhoneLineCard(card: line, answered: model.setupThread.answer(to: c.id).map { $0.words ?? $0.text },
+                              open: line.route.flatMap { (route: String) -> (() -> Void)? in model.mayOpen(route: route) ? { _ = model.open(route: route) } : nil })
             }
         case .steps: EmptyView()
         // A kind this app can't draw: while it waits, it says where to answer it, never nothing (as Android's).

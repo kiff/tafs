@@ -2391,6 +2391,19 @@ final class AppModel: ObservableObject {
         return open(match.route, values: match.values)
     }
 
+    /// Whether this person may open a path in the app map, with nothing opened: a route that matches, a taf the app holds,
+    /// and the route's `needs` met. A button that would open nothing for them (a phone line card's, for someone who doesn't
+    /// manage the taf) isn't drawn, as on the Mac.
+    func mayOpen(route path: String) -> Bool {
+        guard signedIn, let match = AppRoute.match(path) else { return false }
+        var id: UUID?
+        if match.route.parameters.contains("taf") {
+            guard let named = match.values["taf"].flatMap({ tafNamed($0) }) else { return false }
+            id = named
+        }
+        return hasNeeds(of: match.route, taf: id)
+    }
+
     /// Opens a route of the app map with its values. Each route has its case here: a new route
     /// doesn't build until it opens something. Only a screen the person can use opens.
     @discardableResult

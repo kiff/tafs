@@ -150,6 +150,23 @@ final class AppRouteTests: XCTestCase {
         XCTAssertEqual(model.requestedAccountPage, .people)
     }
 
+    /// `mayOpen` answers as `open` would, and opens nothing: a phone line card's button is drawn only for whoever may use it.
+    func testMayOpenAnswersAsOpenWouldAndOpensNothing() async throws {
+        let (manager, _) = try await model()
+        clear(manager)
+        let untouched = requests(manager)
+        for route in AppRoute.allCases {
+            XCTAssertTrue(manager.mayOpen(route: path(route, taf: "depl_1")), route.rawValue)
+        }
+        for path in ["", "nowhere", "taf/depl_9/setup/starts-when", "taf/depl_1/nowhere"] {
+            XCTAssertFalse(manager.mayOpen(route: path), path)
+        }
+        XCTAssertEqual(requests(manager), untouched, "asking opens nothing")
+        let (member, _) = try await model(capabilities: #"["cards.manage"]"#, manages: false)
+        XCTAssertFalse(member.mayOpen(route: "taf/depl_1/setup/starts-when"), "the doors step is a manager's")
+        XCTAssertTrue(member.mayOpen(route: "taf/depl_1/card"), "a taf they use")
+    }
+
     /// The sample: its tafs' pages open; KIFF's screens and a manager's don't.
     func testTheSampleOpensOnlyItsOwnScreens() async throws {
         let model = AppModel(signer: StubSigner())
