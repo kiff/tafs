@@ -15078,6 +15078,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!on) return { taf: taf.name, schedule: "paused", ...next };
     // A resume never lifts a halt: only the person does, in tafs, signed in KIFF. Say so, with the mail it holds.
     const halted = await deps.agents.halted(call.tenant, taf.id).then((h) => h.halted).catch(() => undefined);
+    // An unreadable halt is never answered as a plain "on": the taf may still be halted, and Coach would say it runs.
+    if (halted === undefined) return { taf: taf.name, schedule: "on", ...next, halted: "unknown",
+      note: `whether ${taf.name} is halted couldn't be read: if it is, it still doesn't start, since only the person lifts a halt, in tafs` };
     if (!halted) return { taf: taf.name, schedule: "on", ...next };
     const held_count = deps.doors ? await heldCount(deps.doors.store, call.tenant, [taf.id], deps.now?.() ?? new Date()) : 0;
     return { taf: taf.name, schedule: "on", ...next, halted: true, held_count,

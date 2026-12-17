@@ -902,6 +902,18 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
   });
 
+  // A halt that can't be read is never answered as "on" with nothing said: Coach would tell the person it runs.
+  it("a resume whose halt can't be read says so, and claims neither halted nor free", async () => {
+    const w = world();
+    await w.agents.api.halt(T, RAE);
+    const read = vi.spyOn(w.agents.api, "halted").mockRejectedValue(new Error("agents unavailable"));
+    const out = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(out).toMatchObject({ taf: "Refunds", schedule: "on", halted: "unknown", note: expect.stringContaining("couldn't be read") });
+    expect(out.note).toContain("only the person lifts a halt");
+    read.mockRestore();
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
+  });
+
   it("log one line per call: the tool, how it ended, and the taf's id only when it was named by id", async () => {
     const w = world();
     const lines: Array<Record<string, unknown>> = [];
