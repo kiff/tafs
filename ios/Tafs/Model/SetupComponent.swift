@@ -7,6 +7,8 @@ import Foundation
 struct SetupComponent: Decodable, Equatable {
     enum Kind: String, Decodable {
         case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door, appEvent = "app_event"
+        /// A phone line Coach proposed: tafs cloud's own card, which opens the taf's doors step by its route (as Android's).
+        case phoneLine = "phone_line"
         /// A kind this app doesn't draw (a newer tafs cloud's): kept, so the chat says to open it elsewhere, never left
         /// out in silence (as Android's `UnknownCard`). Its raw value is never one tafs cloud serves.
         case other = "_other"
@@ -93,7 +95,9 @@ struct SetupComponent: Decodable, Equatable {
     let draft: String?
     /// The vendor's host, such as mcp.stripe.com.
     let service: String?
-    let taf: Taf?
+    /// The card's taf, read leniently: one of another shape (a `phone_line`'s `{id, name}`) is none, never the card unread.
+    var tafField: LenientTaf? = nil
+    var taf: Taf? { tafField?.value }
     let tools: [String]?
     /// The card's own button words and note, in the owner's language, as Setup wrote
     /// them (kiff/tafs#75, kiff/agents#112). Only a sign-in and the hand-over carry them;
@@ -173,9 +177,50 @@ struct SetupComponent: Decodable, Equatable {
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
     /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
     var rules: RuleCount? = nil
+    /// Where a card opens, as tafs cloud names it (a route in app/routes.json): the app routes there and decides nothing.
+    var route: String? = nil
+    /// A `phone_line` card's words, tafs cloud's (`title`, `line`, `open`): read apart, so words that aren't whole draw no card.
+    var cardWords: CardWords? = nil
     /// When the card's ask ends, as tafs cloud serves it; read for a card this app can't draw (`Kind.other`).
     var expiresField: ServedTime? = nil
     var expires: Date? { expiresField?.date }
+
+    /// A taf read leniently: a value of another shape reads as none, never the card unread.
+    struct LenientTaf: Decodable, Equatable {
+        let value: Taf?
+        init(from decoder: Decoder) throws { value = try? Taf(from: decoder) }
+    }
+
+    /// A card's own words as tafs cloud serves them, each read apart: one that isn't text is none.
+    struct CardWords: Decodable, Equatable {
+        let title: String?
+        let line: String?
+        let open: String?
+        enum CodingKeys: String, CodingKey { case title, line, open }
+        init(from decoder: Decoder) throws {
+            let c = try? decoder.container(keyedBy: CodingKeys.self)
+            func word(_ k: CodingKeys) -> String? {
+                (try? c?.decodeIfPresent(String.self, forKey: k)).flatMap { $0 }
+                    .map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+            }
+            title = word(.title); line = word(.line); open = word(.open)
+        }
+    }
+
+    /// A proposed phone line's card (`phone_line`): its title, its line, and while it waits the button's words and the route it
+    /// opens, every word tafs cloud's. None when the type isn't one or its title or line is missing: no card then, never one in
+    /// the app's own words (as Android's `phoneLine`).
+    struct PhoneLine: Equatable {
+        let title: String
+        let line: String
+        let open: String?
+        let route: String?
+    }
+    var phoneLine: PhoneLine? {
+        guard type == .phoneLine, let title = cardWords?.title, let line = cardWords?.line else { return nil }
+        let to = route?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return PhoneLine(title: title, line: line, open: cardWords?.open, route: to?.isEmpty == false ? to : nil)
+    }
 
     /// A rules list read only for its length: a value that isn't a list counts as no list, so the notice still draws.
     struct RuleCount: Decodable, Hashable {
@@ -205,8 +250,8 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
-        case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger, route
+        case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires", tafField = "taf", cardWords = "words"
     }
 
     /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's

@@ -1464,6 +1464,27 @@ struct StepMark: View {
     }
 }
 
+/// A proposed phone line (`phone_line`), tafs cloud's own card: its title and line, and while it waits its button, which opens the
+/// taf's doors step by the route tafs cloud names, where the notice, Connect, its Card and "Get this number" are. Answered (claimed,
+/// or its offer lapsed), tafs cloud's words for what came of it, and no button. Every word is tafs cloud's (as Android's).
+struct PhoneLineCard: View {
+    let card: SetupComponent.PhoneLine
+    let answered: String?
+    let open: (String) -> Void
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.45)) {
+            Text(card.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+            Text(card.line).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            if let answered {
+                Text(answered).scaledFont(13, weight: .medium).foregroundColor(Theme.dim)
+            } else if let route = card.route, let label = card.open {
+                Button(label) { open(route) }.buttonStyle(PrimaryButtonStyle())
+            }
+        }
+    }
+}
+
 /// One component in the thread.
 struct SetupComponentView: View {
     @EnvironmentObject private var model: AppModel
@@ -1485,6 +1506,12 @@ struct SetupComponentView: View {
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)
+        // Coach's proposed phone line, tafs cloud's own card: while it waits, its button opens the taf's doors step by the route
+        // tafs cloud names; answered, tafs cloud's words for what came of it. A card whose words aren't whole draws nothing.
+        case .phoneLine:
+            if let line = c.phoneLine {
+                PhoneLineCard(card: line, answered: model.setupThread.answer(to: c.id).map { $0.words ?? $0.text }) { _ = model.open(route: $0) }
+            }
         case .steps: EmptyView()
         // A kind this app can't draw: while it waits, it says where to answer it, never nothing (as Android's).
         case .other: if model.setupThread.answer(to: c.id) == nil { OtherDeviceCard(component: c) }
