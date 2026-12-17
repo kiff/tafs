@@ -315,7 +315,10 @@ enum KIFFMapping {
     /// `coach`: the account's Setup agent, once the app has connected Coach's tools itself; a
     /// held version_install is Coach's only from it (kiff/tafs#206).
     static func held(_ e: KIFFClient.CardException, tafID: UUID, coach: String? = nil) -> HeldCall {
-        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? moneyReason(e) ?? countReason(e)
+        // Once KIFF sends its own view of the amount (`moves`), no figure is built from the call's parameters, here or on
+        // the card: an amount KIFF couldn't read is never shown beside "KIFF couldn't read the amount" (fail-closed).
+        let fromParameters = e.movesField == nil ? moneyReason(e) : nil
+        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? fromParameters ?? countReason(e)
             ?? reasonBreach(e)?.reason ?? e.reason ?? outcomeText(reasonBreach(e)?.outcome)
         // A gateway call is filed under its tool call's id, which says nothing to the owner:
         // what it's on is in its arguments, as KIFF keeps them (kiff/tafs#102).

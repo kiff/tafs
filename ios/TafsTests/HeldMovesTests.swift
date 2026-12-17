@@ -30,6 +30,17 @@ final class HeldMovesTests: XCTestCase {
         XCTAssertEqual(Words.NeedsYou.movesUnread, "KIFF couldn't read the amount.")
     }
 
+    /// With KIFF's `moves` sent and no `reason_text`, the reason line is never one worked out from the parameters: the
+    /// €9,999.00 they carry is never drawn, read or unread. Without `moves`, the old line stays, as before.
+    func testTheReasonLineBuildsNoFigureOnceKIFFSendsItsMoves() throws {
+        for moves in [#"{"read":false}"#, #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#, #""oops""#] {
+            let call = KIFFMapping.held(try held(moves: moves), tafID: UUID())
+            XCTAssertFalse(call.reason.contains("9,999") || call.reason.contains("9999") || call.reason.contains("9.999"), "\(moves): \(call.reason)")
+        }
+        let before = KIFFMapping.held(try held(moves: nil), tafID: UUID())
+        XCTAssertEqual(before.reason, KIFFMapping.moneyReason(try held(moves: nil)), "no moves: the old line")
+    }
+
     func testMovesOfAnotherShapeIsCouldntReadNeverAWorkedOutFigureAndTheHoldStillReads() throws {
         for bad in [#""€20""#, #"{"read":"true","minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#,
                     #"{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}"#,
