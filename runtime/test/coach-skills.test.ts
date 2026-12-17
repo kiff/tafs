@@ -1534,6 +1534,12 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
       expect(body, name).not.toContain("Every card you show has a new id.");
       expect(body, name).not.toContain("version N live]");
     }
+    // Moved, never dropped: every card's new id is the-job's now; the door taf's verify half and "not refused" stay in
+    // set-up-a-taf.
+    expect(job).toContain("Every card you show has a new id;");
+    const setUp = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
+    expect(setUp).toContain("what a reply never says, or only acknowledges and asks to verify,");
+    expect(setUp).toContain("Card not approved yet: not refused;");
   });
 
   // The watch's request (docs/watch-ask.md): its one skill, whatever the account's state; no phone entry ever loads it.

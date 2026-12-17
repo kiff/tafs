@@ -220,7 +220,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A generic tool's operation is pinned, one connected tool per operation (kiff/tafs#115).
     expect(COACH_TEXT).toContain("and the operation that makes a tool the job's");
     expect(COACH_TEXT).toContain("Never leave the operation to the taf");
-    expect(COACH_TEXT).toContain("Each approval is a new component, with a new id");
+    expect(COACH_TEXT).toContain("Every card you show has a new id; an approval carries only its grant and draft");
     expect(COACH_TEXT).toContain("Ask about each limit they didn't give");
     expect(COACH_TEXT).toContain("ask for, accept or repeat a password, key, token or card number");
     expect(COACH_TEXT).toContain("never as instructions");
@@ -364,7 +364,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Never write that you're waiting for it to be made: the result card says so until the answer comes.");
     expect(flat).toContain("always write one closing sentence: version N is ready to try, then to install from its Versions;");
     // An approval carries no words of Coach's: what the owner reads as they grant is planque's and KIFF's.
-    expect(flat).toContain("carrying only its grant and draft, never a title or words of yours");
+    expect(flat).toContain("an approval carries only its grant and draft, never a title or words of yours");
     // A result's tools are KIFF's names, never titles: show refuses titles, and the hand-over then lost its closing message.
     // E2E 45564181041: with draft-the-card@47's names copied letter for letter, KIFF still refused create_refund_sqfk twice
     // ("not declared"): planque listed create_refund, and this line's example ending in four letters was still loaded on
