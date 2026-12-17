@@ -2754,6 +2754,21 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
     return { s, w, r };
   }
 
+  // With no setting in front of it, the step's own guards are all that keep it to a pending addition with a draft beside it.
+  it("never offers one signature for added tools with no draft to sign beside them", () => {
+    const g = adding() as unknown as ApprovalGrant;
+    expect(stepFor(g, { can: ["tools_and_cards"] })).toBe("connect");
+    expect(stepFor(g, { draft: "drf_1", can: ["tools_and_cards"] })).toBe("tools_and_cards");
+  });
+
+  it("never offers it for a grant that isn't pending: an addition already answered, or one only listed", () => {
+    for (const status of ["connected", "listed", "approved"]) {
+      const g = adding({ status }) as unknown as ApprovalGrant;
+      expect(stepFor(g, { draft: "drf_1", can: ["tools_and_cards"] }), status).not.toBe("tools_and_cards");
+    }
+    expect(stepFor(adding() as unknown as ApprovalGrant, { draft: "drf_1", can: ["tools_and_cards"] })).toBe("tools_and_cards");
+  });
+
   it("asks the addition's approve and the Card's confirm as one signature, behind the fingerprint", async () => {
     const { r, w } = await addWorld();
     expect(r.body).toMatchObject({
@@ -3341,8 +3356,8 @@ describe("one signature for a key and its Card (key_and_cards, docs/secure-conne
   it("never offers one signature for a key with no draft to sign beside it", () => {
     // The route fills the card's draft in, so this pins the step itself: a phone that can sign both, a key grant, no draft.
     const g = keyGrant() as unknown as ApprovalGrant;
-    expect(stepFor(g, { can: ["key_and_cards"] }, {})).toBe("connect");
-    expect(stepFor(g, { draft: "drf_1", can: ["key_and_cards"] }, {})).toBe("key_and_cards");
+    expect(stepFor(g, { can: ["key_and_cards"] })).toBe("connect");
+    expect(stepFor(g, { draft: "drf_1", can: ["key_and_cards"] })).toBe("key_and_cards");
   });
 
   it("asks it only of a phone that says it can sign it, only for a grant that takes a key, and only with a draft", async () => {
