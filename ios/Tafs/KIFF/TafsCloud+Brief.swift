@@ -104,7 +104,8 @@ extension TafsCloud {
                 // tafs cloud's route says why it can't wait as `now_why`.
                 cantWait = Brief.text(c, .cantWait) ?? Brief.text(c, .nowWhy); note = Brief.text(c, .note)
                 ref = ((try? c.decodeIfPresent(Ref.self, forKey: .ref)) ?? nil) ?? Ref()
-                moves = HeldMoves.read((try? c.decodeIfPresent(JSONValue.self, forKey: .moves)) ?? nil)
+                // Failing closed, as the held card: a `moves` sent that doesn't read is "couldn't read".
+                moves = c.contains(.moves) ? HeldMoves.present((try? c.decode(JSONValue.self, forKey: .moves)) ?? .null) : nil
             }
             /// Coach's pick, drawn first and filled; only with its why.
             var recommended: Answer? { why == nil ? nil : answers.first { $0.recommended } }

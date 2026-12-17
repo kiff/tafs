@@ -30,17 +30,18 @@ final class HeldMovesTests: XCTestCase {
         XCTAssertEqual(Words.NeedsYou.movesUnread, "KIFF couldn't read the amount.")
     }
 
-    func testMovesOfAnotherShapeIsNoneAndTheHoldStillReads() throws {
+    func testMovesOfAnotherShapeIsCouldntReadNeverAWorkedOutFigureAndTheHoldStillReads() throws {
         for bad in [#""€20""#, #"{"read":"true","minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#,
                     #"{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}"#,
                     #"{"read":true,"minor":-5,"currency":"EUR","scale":2,"text":"€20.00"}"#,
                     #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"  "}"#,
                     #"{"read":true,"minor":2000,"currency":"EUR","text":"€20.00"}"#] {
             let e = try held(moves: bad)
-            XCTAssertNil(e.movesField?.value, bad)
-            XCTAssertNil(KIFFMapping.held(e, tafID: UUID()).moves, bad)
+            XCTAssertEqual(e.movesField?.value, HeldMoves(read: false, text: nil), bad)
+            XCTAssertEqual(KIFFMapping.held(e, tafID: UUID()).moves, HeldMoves(read: false, text: nil), "fails closed: \(bad)")
         }
         XCTAssertNil(KIFFMapping.held(try held(moves: nil), tafID: UUID()).moves, "an older KIFF: as before")
+        XCTAssertNil(KIFFMapping.held(try held(moves: "null"), tafID: UUID()).moves, "JSON null is no moves")
     }
 
     func testKIFFsTextLosesDirectionCharactersBeforeItsDrawn() throws {
@@ -61,8 +62,10 @@ final class HeldMovesTests: XCTestCase {
         let read = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d1","question":"Refund €20?","answers":[{"id":"yes","words":"Refund"}],"moves":{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}}"#.utf8))
         XCTAssertEqual(read.moves, HeldMoves(read: true, text: "€20.00"))
         let none = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d2","question":"Pause it?","answers":[{"id":"yes","words":"Pause"}],"moves":"€20"}"#.utf8))
-        XCTAssertNil(none.moves)
+        XCTAssertEqual(none.moves, HeldMoves(read: false, text: nil), "a moves sent that doesn't read is couldn't read")
         XCTAssertEqual(none.question, "Pause it?", "a moves that doesn't read never fails the decision")
+        let absent = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d3","question":"Pause it?","answers":[{"id":"yes","words":"Pause"}]}"#.utf8))
+        XCTAssertNil(absent.moves, "no moves: as before")
     }
 
     func testVoiceOverSaysTheAmountTheCardDraws() throws {

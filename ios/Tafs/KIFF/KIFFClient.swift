@@ -2612,6 +2612,12 @@ struct HeldMoves: Codable, Hashable {
     let read: Bool
     let text: String?
 
+    /// A `moves` KIFF sent: its reading, or "couldn't read" for any other shape; nil only when none was sent (or null).
+    static func present(_ value: JSONValue?) -> HeldMoves? {
+        guard let value, value != .null else { return nil }
+        return read(value) ?? HeldMoves(read: false, text: nil)
+    }
+
     /// KIFF's `moves` object, or nil for any other shape.
     static func read(_ value: JSONValue?) -> HeldMoves? {
         guard case .object(let o)? = value, case .bool(let read)? = o["read"] else { return nil }
@@ -2625,9 +2631,10 @@ struct HeldMoves: Codable, Hashable {
     }
 }
 
-/// `moves` read apart: a shape that doesn't read is no `moves`, never a failed hold.
+/// `moves` read apart, never failing the hold, and failing closed: a `moves` KIFF sent that doesn't read in its shape is
+/// "couldn't read", so no figure worked out here is ever drawn for a money call. JSON null is no `moves`.
 struct HeldMovesItem: Decodable, Equatable {
     let value: HeldMoves?
-    init(from decoder: Decoder) throws { value = HeldMoves.read(try? JSONValue(from: decoder)) }
+    init(from decoder: Decoder) throws { value = HeldMoves.present(try? JSONValue(from: decoder)) }
 }
 
