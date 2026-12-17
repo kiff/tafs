@@ -140,34 +140,11 @@ cd android && ./gradlew :watchlink:test :wear:testDebugUnitTest :wear:assembleDe
   - Tests: `WatchModelTest` (sent on stopping, retry with the same id, the result card, Reply, the timing, Halt pending),
     `WatchAskTest` (the device key and no prompt, the body, consent, `unsure`, the push), `WatchLinkTest`.
 
-## Your brief (behind a switch)
+## Your brief: not on the watch
 
-Where the phone shows Your brief in Needs you's place, the watch can show it too, in tafs cloud's words. It's built and **off**:
-`BRIEF_ON_WATCH` (`wear/…/WatchModel.kt`) is `false`, and turns on with the owner's yes, as that one line. Off, the watch asks and
-draws exactly what it did before (the same requests, the same screens, the same store screenshots, `WatchModelTest`).
-
-With it on (`WatchModel(briefOn = true)` in the tests):
-- **The read.** After Needs you, the watch asks `brief`; then Your tafs. The phone answers from the brief it already holds
-  (`AppState.brief`, read with Needs you by `AppModel.refresh`, behind the same 10 s `RefreshFloor`): no read of its own, and
-  nothing new goes to tafs cloud or KIFF. The phone answers `brief` whatever the watch's switch, as answering a read is harmless.
-  No brief on the account is `no_brief`, and a phone that doesn't know the path refuses it: either way the watch shows Needs you.
-- **What's sent** (`WatchReply.Brief`, `WatchRelay.brief`): the title and its `when` line ("Morning brief · 08:00 · next at
-  18:00"); the decisions still to answer on the phone (one set aside there isn't), in tafs cloud's order, which puts the urgent
-  first, each with its question, its taf, its deadline in words, why it can't wait, and what it's about (`ref` kind and id); the
-  line for more decisions; tafs cloud's word for urgent; Done's heading and its first two cases by name; the rest line; and the
-  phone's own line for what Needs you holds beyond the brief, so nothing waiting is out of reach.
-- **What's drawn:** the brief in Needs you's place, then Your tafs with Halt, unchanged. Each decision is a card with **Open on
-  phone** (`tafs://open/needs-you`, the one destination the phone takes from the watch: Needs you's list, opened over the brief),
-  and no answer buttons: decisions are answered on the phone. The rest is one card that opens Needs you on the phone.
-- **Refuse, as Needs you has it.** A decision about a held call (`ref` kind `hold`) carries the call's id as Needs you lists it
-  (`hold_id`, the phone matching KIFF's id in `ref`); the watch offers **Refuse** only when its own Needs you read lists that
-  same id as refusable (`Shown.Read.refusable`). It's the same request, sent only with a screen lock set and the watch unlocked.
-- **Unchanged:** the tile (Needs you's count, only while unlocked); a locked watch shows only "A taf needs you"; the brief is
-  kept in memory and forgotten when the watch is put away. No new words: the brief's are tafs cloud's, and Open on phone and
-  Refuse are the watch's own (`WatchBriefScreenTest`, `WatchBriefTest`).
-- **Unlocked only, if it ever leaves the app.** A decision's question and Done's cases can name a person or an amount. They're
-  drawn only inside the app's screen today, so only on an unlocked watch; a tile or complication for the brief would follow the
-  tile's rule: nothing but a count, and only while the watch is unlocked.
+The watch doesn't show Your brief. It was built behind a switch that never shipped on, and on 17 Dec it was deleted
+rather than turned on: the brief stays the phone's (in Needs you's place there). The phone no longer answers a `brief` read, and a
+watch that asked for one would be refused as any unknown path (`WatchLinkTest.theBriefsPathIsGone`).
 
 ## Version 2 (behind a switch, being built)
 
@@ -181,8 +158,8 @@ Account; (vii) the switches for what needs a new server piece (a watch ask as a 
 dismissed state, an ask to one taf, alerts per taf), flipped as each lands.
 
 **Step (ii), what's built** (`WatchPages`, `WatchPagesTest`):
-- **The pages,** side by side, moved between with a swipe, with the page dots at the foot: Coach (home), Inbox, Tafs, Brief and
-  Account. Brief is there only with Your brief on (`BRIEF_ON_WATCH`). The microphone's screens, a result's card and Halting take
+- **The pages,** side by side, moved between with a swipe, with the page dots at the foot: Coach (home), Inbox, Tafs and
+  Account. The microphone's screens, a result's card and Halting take
   the whole face, as in v1.
 - **Coach's home:** the microphone, named "Ask Coach", with the asks at work under it; how many wait in the Inbox ("2 unread in
   Inbox"), which goes there; the line that Coach gets words, never a voice; and **Menu** at the foot.
@@ -364,7 +341,7 @@ to them:
   knows only `needs-you`), so the line says "Approve the call there, in Needs you." and not "on this call". Needs you is
   named as a place, never the sentence's subject: in German and Portuguese the tab's names ("Braucht dich", "Precisa de si") read as
   sentences of their own.
-- **A calendar day:** "Today's calendar", at the foot of the Tafs page (and of Brief, where the brief is on), reads the
+- **A calendar day:** "Today's calendar", at the foot of the Tafs page, reads the
   `calendar` read for today in the account's zone: tafs cloud's line for the day (in red when the account is halted), then each
   event in tafs cloud's order with its time, its taf, its words and "×3" when it happens more than once. **Previous day** and
   **Next day** read the day before or after the one shown; the title is Today only for the day the phone answered as today, else
@@ -445,10 +422,9 @@ cd android && ./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Scr
 
 ## Talk from the wrist
 
-A call to a taf from the watch, phone near (design/watch-talk-mockup, frames 4, 5, 9 and 10), as the Apple Watch's. It's **on**
-from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impact assessment's flow 5 names the watch. Turned
-off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
-`WatchTalkPhoneTest`, `WatchTalkTest`).
+A call to a taf from the watch, phone near (design/watch-talk-mockup, frames 4, 5, 9 and 10), as the Apple Watch's. It's on
+since Android 187, as the voice impact assessment's flow 5 names the watch, with no switch on the watch or the phone
+(`WatchTalkLinkTest`, `WatchTalkPhoneTest`, `WatchTalkTest`).
 
 - **What it plays:** the taf's voice as media speech (`AndroidVoiceAudio`'s `mediaPlayback`: `USAGE_MEDIA`, outside call mode), not through the watch's call path, which is band-limited and sounded boxed on its speaker. The watch has no echo canceller (`processed` 0), so its echo is held by `EchoGate` either way. The phone keeps the call path (`WatchPlaybackTest`).
 - **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
@@ -514,8 +490,8 @@ While the phone shows the sample (signed out, browsing the sample tafs), the wat
 in can reach what the listing shows for the watch. Built from the validated frames (`design/wear-review-ready-mockup` in the
 team's design repository), with three rules so the sample never acts on an account and never stays after a sign-in:
 
-- **The phone answers five reads from the sample, and nothing else** (`WatchRelay.answerForWatch`): Needs you, the tafs, the
-  brief, a taf's page and Account, each read from the sample's own state. Every id in them is `sample:`-prefixed
+- **The phone answers four reads from the sample, and nothing else** (`WatchRelay.answerForWatch`): Needs you, the tafs, a
+  taf's page and Account, each read from the sample's own state. Every id in them is `sample:`-prefixed
   (`WatchLink.SAMPLE_PREFIX`), and the answer carries `sample: true` (`WatchLink.SAMPLE_KEY`) and never an account mark. Every
   other request in the sample, each act among them, is answered signed out and nothing is done.
 - **A request naming a sample id is never acted on, whatever the phone shows** (`WatchLink.namesSample`, checked first in
@@ -721,7 +697,7 @@ be traced on a Play-signed pair with `adb logcat -s tafs.held`. Each step writes
 taf's name, what it wants, an amount, a reason, an id or the account mark:
 - the phone: what it put as `kept/needs-you` (the count, the number of calls, each hold's seconds left, whether a mark went),
   or why it put nothing (signed out, nothing read yet, the watch not served in this sign-in); a put that failed, by its error's
-  name; its answer to the watch's Needs you; and its answer to the watch's brief, with how many held calls the brief names;
+  name; and its answer to the watch's Needs you;
 - the watch: each `kept/needs-you` heard, the mark's standing against the one held (`same`, `other`, `phone-none`,
   `watch-none`) and whether it was taken; what it kept with the app closed (the live calls, whether unlocked, how many new);
   and, open, what the app took (signed out here, the mark heard, a read on screen).
@@ -746,7 +722,6 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
 | `coach` | Sends Coach a message as text (a watch from before Ask tafs; this one never sends it) |
 | `ask` | Ask tafs: `client_id`, `text`, `reply_to`, and `taf_id` to chat with a taf; signed with the device key and sent to tafs cloud, which answers its receipt |
 | `asks` | Reads the watch's asks as tafs cloud has them, updated after `since` (or in the last day) |
-| `brief` | Reads Your brief as the phone shows it, or says there's none (`no_brief`); asked only with the watch's switch on (below) |
 | `taf` | One taf's page (Wear v2), by `taf_id`: its state and job, each Card's title, face (figure and line) and rules as the phone's Card tab draws them, and how many of its calls wait on the person (`taf`); read again within the same floor as Needs you |
 | `calendar` | A calendar day (Wear v2), `day` as `YYYY-MM-DD` or today in the account's zone: tafs cloud's `GET /v1/calendar` for that day alone, its line and that day's events in time order with each taf's name (`calendar`); the phone's own calendar screen keeps its read |
 | `account` | Who is signed in, the account's name and the plan's line as Account shows it (`account`) |
@@ -837,7 +812,7 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   phone nearby and connected." (`watch.linking`, `LinkingScreen`; from 0.4.10 its line waits 500 ms, `LINKING_SHOWN_AFTER_MS`,
   so a phone that confirms the sign-in sooner shows none of it), and goes on trying every 15 s behind it while the app is
   open; tafs missing from the phone says so instead. "Asking your phone…" is v1's only.
-- **The phone answers in time.** A watch read that needs tafs cloud and KIFF read again (Needs you, Your brief, a taf's page,
+- **The phone answers in time.** A watch read that needs tafs cloud and KIFF read again (Needs you, a taf's page,
   past the 10 s floor) runs the app's whole refresh in the app's own scope (`TafsApplication.background`) and waits for it
   at most 3 s when the phone already holds a read, 7 s when it holds none, then answers from what it holds; the read lands for
   the next ask (`WatchRelay.readAgain`, `RefreshFloor.read`, which joins one under way). Before, the phone ran the whole
@@ -899,8 +874,8 @@ which an older watch ignores, and `kind: "taf"`, so the watch keeps none of a ta
 conversation); a phone from before refuses an `ask` with `taf_id` (an unknown field), so the words never reach
 Coach. Nothing of a taf's chat is kept on the watch (`WatchAskTest`, `WatchLinkTest.onlyAMessageToATafCarriesItsTaf`).
 
-**Chatting with a taf, the wrist** (`WATCH_TAF_CHAT`, **on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19);
-tafs cloud's `TAFS_WATCH_TAF_CHAT` still decides per account: where it's off, the chat says so before recording (`taf_chat`)
+**Chatting with a taf, the wrist** (**on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19), with no switch of
+the watch's own; tafs cloud's `TAFS_WATCH_TAF_CHAT` decides per account: where it's off, the chat says so before recording (`taf_chat`)
 and a refused message's words stay in Check before sending, never Coach's;
 the owner's picks of 20 Nov; `TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
 `TafChatScreenTest`). **1A:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is

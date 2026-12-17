@@ -12,7 +12,6 @@ import bot.tafs.watchlink.AskLine
 import bot.tafs.watchlink.CardLine
 import bot.tafs.watchlink.EventLine
 import bot.tafs.watchlink.HeldLog
-import bot.tafs.watchlink.DecisionLine
 import bot.tafs.watchlink.HeldLine
 import bot.tafs.watchlink.TafLine
 import bot.tafs.watchlink.WatchLink
@@ -59,8 +58,6 @@ class WatchRelay(
   private val freshWaitMs: Long = FRESH_WAIT_MS,
   /** How long it waits when it holds none yet: still under the watch's own 10 s, which then asks again by itself. */
   private val firstReadWaitMs: Long = FIRST_READ_WAIT_MS,
-  /** Talk from the wrist, as [WatchLink.TALK] has it; a test turns it on to read the path it guards. */
-  private val talk: Boolean = WatchLink.TALK,
   /**
    * Whether the watch that asked is near this phone now (the Data Layer's `isNearby` for its node, read by [WearRelayService]): a call
    * starts only for a near watch, as the watch itself sends a start only to a near phone. Unknown is not near.
@@ -74,7 +71,7 @@ class WatchRelay(
    */
   /**
    * What the watch is sent: [answerMarked], or, while this phone shows the sample (docs/watch-wear.md, the sample on the watch),
-   * its five reads (Needs you, the tafs, the brief, a taf's page, Account) from the sample, each id `sample:`-prefixed
+   * its four reads (Needs you, the tafs, a taf's page, Account) from the sample, each id `sample:`-prefixed
    * ([WatchLink.SAMPLE_PREFIX]) and the answer marked as the sample with no account mark. Every other request in the sample, each
    * act among them, is answered as signed out and nothing is done ([answer]).
    */
@@ -90,7 +87,6 @@ class WatchRelay(
     val reply = when (request) {
       is WatchRequest.NeedsYou -> sampled(needsYou(state))
       is WatchRequest.Tafs -> sampled(tafs(state))
-      is WatchRequest.Brief -> sampled(brief(state))
       is WatchRequest.Taf -> request.tafId.takeIf(WatchLink::isSampleId)?.removePrefix(WatchLink.SAMPLE_PREFIX)
         ?.let { tafPage(state, it) }?.let { sampled(it) } ?: WatchReply.Failed(Words.Watch.openOnPhone)
       is WatchRequest.Account -> account(state)
@@ -126,7 +122,7 @@ class WatchRelay(
     // answer's path: a phone still restoring its session never makes the watch wait for this.
     background?.launch { signedIn()?.watchUsed() } ?: signedIn()?.watchUsed()
     return when (request) {
-      is WatchRequest.NeedsYou, is WatchRequest.Tafs, is WatchRequest.Brief -> {
+      is WatchRequest.NeedsYou, is WatchRequest.Tafs -> {
         val started = now()
         // A phone woken by the watch restores its session first, which reads tafs cloud and KIFF and can take longer than the
         // watch waits (15 s measured on a Galaxy S23): it goes on in the background, and the watch hears HeldLog.NOT_NOW in time and
@@ -136,7 +132,7 @@ class WatchRelay(
         val model = restored.model ?: return WatchReply.SignedOut
         // Read again: the watch shows what tafs cloud and KIFF say. Holding a read, the phone answers from it at once and the
         // fresh one lands for the next ask (and, for the taf list, as `kept/tafs`); holding none, it waits for one, within the
-        // watch's limit. Within the floor of the last read, that read stands. The brief is the one the phone holds.
+        // watch's limit. Within the floor of the last read, that read stands.
         readAgain(model, waitLeft(started, now(), firstReadWaitMs))
         val state = model.state.value
         when {
@@ -145,11 +141,6 @@ class WatchRelay(
           !state.listLoaded || state.listUnread -> WatchReply.Failed(Words.Watch.openOnPhone)
           request is WatchRequest.NeedsYou -> needsYou(state).also {
             WatchNeedsYou.log(HeldLog.line(HeldLog.PHONE_ANSWERED, it.count, it.calls, now()))
-          }
-          request is WatchRequest.Brief -> brief(state).also { reply ->
-            // With a brief, the watch draws it in Needs you's place: how many of the held calls it names is logged too.
-            val named = (reply as? WatchReply.Brief)?.decisions?.count { it.holdId != null }
-            WatchNeedsYou.log(HeldLog.skipped(HeldLog.PHONE_BRIEF, if (reply is WatchReply.Brief) HeldLog.A_BRIEF else HeldLog.NO_BRIEF, "held" to state.held.size, "held_in_brief" to named))
           }
           else -> tafs(state)
         }
@@ -190,12 +181,11 @@ class WatchRelay(
    * session, by id alone (WatchLink checked them). Nothing is signed: a mark changes no one's power.
    */
   /**
-   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): only while [talk] ([WatchLink.TALK]) is on, only for a watch [near] this phone, and only under this sign-in's
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): only for a watch [near] this phone, and only under this sign-in's
    * own mark (a start without one is never a person's act on this account). The watch gets that call's ticket alone, never this
    * phone's session or key; tafs cloud's refusal is shown in its own words.
    */
   private suspend fun voiceStart(tafId: String, mark: String?): WatchReply {
-    if (!talk) return WatchReply.Failed(Words.Watch.openOnPhone)
     // A start that came through the cloud's relay of the link, not from a watch near this phone: nothing starts.
     if (!near) return WatchReply.Failed(Words.Watch.openOnPhone)
     if (mark == null) return WatchReply.SignedOut
@@ -442,9 +432,6 @@ class WatchRelay(
     internal fun sampled(reply: WatchReply): WatchReply = when (reply) {
       is WatchReply.NeedsYou -> sampled(reply)
       is WatchReply.Tafs -> sampled(reply)
-      is WatchReply.Brief -> reply.copy(decisions = reply.decisions.map { d ->
-        d.copy(id = sample(d.id), refId = d.refId.takeIf { it.isNotEmpty() }?.let(::sample) ?: "", holdId = d.holdId?.let(::sample))
-      })
       is WatchReply.TafPage -> reply.copy(tafId = sample(reply.tafId))
       else -> reply
     }
@@ -589,42 +576,6 @@ class WatchRelay(
         )
       },
     )
-
-    /**
-     * Your brief as the phone shows it in Needs you's place (`AppState.brief`), in tafs cloud's words: the decisions still to answer
-     * here (one set aside on the phone isn't), in tafs cloud's order; Done's heading with its first two cases by name; the rest line,
-     * and the phone's own count of what Needs you holds beyond the brief. A decision about a held call the phone holds names it as
-     * Needs you does ([HeldLine.holdId]), so the watch's Refuse is Needs you's own. No brief: [WatchReply.NoBrief], and the watch
-     * shows Needs you.
-     */
-    fun brief(state: AppState): WatchReply {
-      val brief = state.brief ?: return WatchReply.NoBrief
-      val cases = brief.done.flatMap { it.cases }.map { it.name.ifEmpty { it.words } }.filter { it.isNotEmpty() }
-      return WatchReply.Brief(
-        title = brief.words.titleShown,
-        whenLine = brief.words.`when`.takeIf { it.isNotBlank() },
-        decisions = state.briefDecisions.map { d ->
-          val call = if (d.ref.kind == "hold" && d.ref.id.isNotEmpty()) state.held.firstOrNull { it.kiffId == d.ref.id } else null
-          DecisionLine(
-            id = d.id,
-            question = d.question,
-            taf = state.tafs.firstOrNull { it.cloudId != null && it.cloudId == d.ref.taf }?.name ?: call?.let { state.taf(it.tafId)?.name },
-            deadline = d.deadline,
-            urgent = d.urgent,
-            cantWait = d.cantWait,
-            refKind = d.ref.kind,
-            refId = d.ref.id,
-            holdId = call?.id,
-          )
-        },
-        more = brief.more?.words,
-        urgent = brief.words.urgentShown,
-        done = if (cases.isEmpty()) null else brief.words.doneShown,
-        doneCases = cases.take(2),
-        rest = brief.rest?.words,
-        needsYou = state.briefNeedsYouLine,
-      )
-    }
 
     /**
      * One taf's page as the phone's Card tab draws it: its state and job, each Card's title, face and rules, and how many of its

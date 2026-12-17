@@ -62,30 +62,14 @@ class TafChatModelTest {
 
   private suspend fun model(phone: Phone) =
     WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true).also {
-      it.tafChatOn = true
       it.refresh()
     }
-
-  /** On since Wear 0.4.2, once the privacy paragraph was live (kiff/cloud#19); tafs cloud's own switch still decides per account. */
-  @Test fun theWatchTafChatShipsOn() {
-    assertTrue(WATCH_TAF_CHAT)
-    assertTrue(WatchModel(Phone(::reads), now = { t }).tafChatOn)
-  }
-
   @Test fun openingATafReadsItsLastTurnsFromThePhone() = runTest {
     val phone = Phone(::reads)
     val m = model(phone)
     m.openTaf("taf_1")
     assertEquals(WatchModel.TafChat.History.Read(history), m.taf.value?.chat?.history)
     assertTrue(phone.asked.contains(WatchRequest.TafChat(t, "taf_1")))
-  }
-
-  @Test fun withTheSwitchOffNoChatIsRead() = runTest {
-    val phone = Phone(::reads)
-    val m = model(phone).also { it.tafChatOn = false }
-    m.openTaf("taf_1")
-    assertTrue(phone.asked.none { it is WatchRequest.TafChat })
-    assertEquals(WatchModel.TafChat.History.Reading, m.taf.value?.chat?.history)
   }
 
   /** The words go to the taf the chat is for, titled with its name, and the turn shows in its chat: never Coach's, never the Inbox. */
@@ -176,7 +160,6 @@ class TafChatModelTest {
     val phone = Phone { if (it is WatchRequest.Ask) Asked.Unreachable() else reads(it) }
     val m = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true,
       drafts = object : DraftStore { override fun read() = drafts.lastOrNull(); override fun write(d: WatchModel.Draft) { drafts += d }; override fun clear() { drafts.clear() } })
-    m.tafChatOn = true
     m.refresh()
     m.openTaf("taf_1")
     m.review("Reship order 5098", tafId = "taf_1")

@@ -140,7 +140,6 @@ class MainActivity : FragmentActivity() {
   private var openFromAlert by mutableStateOf<String?>(null)
 
   /** A tapped Go back button's way back (install line B), handed to the model with [openFromAlert]. */
-  private var goBackFromAlert by mutableStateOf<bot.tafs.app.push.Alert.GoBack?>(null)
 
   /** Play's flexible in-app update; null where Play isn't there to ask. */
   private val updates: bot.tafs.app.push.PlayUpdates? by lazy { runCatching { bot.tafs.app.push.PlayUpdates(this) }.getOrNull() }
@@ -188,7 +187,6 @@ class MainActivity : FragmentActivity() {
       answer.await()
     }
     openFromAlert = intent?.getStringExtra(AlertNotifier.EXTRA_OPEN) ?: bot.tafs.app.push.AlertPayload.openedFromWatch(intent?.dataString)
-    takeGoBack(intent)
     deliverSignIn(intent)
     // While Coach drives, the person's input on this window is caught before any view has it (docs/drive.md), and Coach's back
     // is the activity's own: never past the first screen, which would leave the app.
@@ -267,8 +265,6 @@ class MainActivity : FragmentActivity() {
         // pause this activity, and a translucent one never stops it. Its own dialogs and sheets don't pause it.
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { model.stopDrive("left_app") }
         LaunchedEffect(openFromAlert, model) {
-          goBackFromAlert?.let(model::offerGoBack)
-          goBackFromAlert = null
           model.requestOpen(openFromAlert)
           openFromAlert = null
         }
@@ -324,14 +320,7 @@ class MainActivity : FragmentActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     openFromAlert = intent.getStringExtra(AlertNotifier.EXTRA_OPEN) ?: bot.tafs.app.push.AlertPayload.openedFromWatch(intent.dataString)
-    takeGoBack(intent)
     deliverSignIn(intent)
-  }
-
-  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
-  private fun takeGoBack(intent: Intent?) {
-    if (intent == null) return
-    AlertNotifier.goBackOf(intent, bot.tafs.app.push.GoBackKeep.of(this))?.let { goBackFromAlert = it }
   }
 
   /**
@@ -466,7 +455,6 @@ fun RootView(model: AppModel) {
         bot.tafs.app.views.LocalRunEnded provides model.runEnded.collectAsState().value,
         bot.tafs.app.views.LocalKindPicking provides bot.tafs.app.model.KindPicking(model.kindPicks.collectAsState().value, model.kindPreviews.collectAsState().value, model::pickKind, model.reaskCards.collectAsState().value, model::loadReask),
         bot.tafs.app.views.LocalAllowHold provides (if (state.mode == Mode.kiff && state.canManageCards) model::openAllow else null),
-        bot.tafs.app.views.LocalFillRefusal provides model::fillRefusal,
         bot.tafs.app.views.LocalApprovePurchase provides (if (state.mode == Mode.kiff) ({ call, shown -> model.answer(call, bot.tafs.app.model.Answer.ApproveOnce, shownPurchase = shown) }) else null),
         LocalCoachInstalls provides remember(model) {
           CoachInstalls(
@@ -616,7 +604,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
   val planAndReady by model.planAndReady.collectAsState()
   val purchaseConfirm by model.purchaseConfirm.collectAsState()
-  val goBacks by model.goBacks.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   val heldUnread by model.heldUnread.collectAsState()
@@ -638,15 +625,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var deletingAccount by rememberSaveable { mutableStateOf(false) }
   var showingDevices by rememberSaveable { mutableStateOf(false) }
   var showingChromes by rememberSaveable { mutableStateOf(false) }
-  // Account › Saved sign-ins (design/saved-signins-mockup): this phone's store, and how many it keeps, read as Account opens.
-  var showingSavedSignIns by rememberSaveable { mutableStateOf(false) }
-  val savedSignInsContext = androidx.compose.ui.platform.LocalContext.current
-  val savedSignIns = remember { bot.tafs.app.kiff.SavedSignIns.of(savedSignInsContext) }
-  var savedSignInsCount by remember { mutableStateOf(0) }
-  LaunchedEffect(showingSettings) {
-    // Read only where the row shows (sealed fill on): with the switch off, Account never reads this phone's saved sign-ins.
-    if (showingSettings && model.sealedReleaseOn) savedSignInsCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savedSignIns.list().size }
-  }
   var showingBrand by rememberSaveable { mutableStateOf(false) }
   // Files (docs/android-app.md, Files), over tafs cloud's routes.
   val files = remember { bot.tafs.app.files.FilesModel(model.filesStore, bot.tafs.app.model.ErrorWords::of) }
@@ -686,7 +664,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       installTrial = model::installTrial,
       goBack = model::goBackFromTrial,
       moveCheck = model::moveCheck,
-      goBackFromCoach = model::goBackFromCoach,
     )
   }
   // The taf whose open trial is on screen: its chat, in place of the taf's page.
@@ -949,8 +926,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         if (AlertPayload.opensDoor(open)) taf?.id?.let { id -> if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }
         // Back to the chat that asked, after an approval on Needs you: the taf's page on its chat.
         if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }
-        // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
-        if (AlertPayload.opensVersions(open)) versionsTaf = taf?.id
       }
     }
     model.openRequestTaken()
@@ -1363,9 +1338,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onFocused = { settingsFocus = null },
         onFiles = { showingSettings = false; filesFromAccount = true; files.show() },
         onChromes = { showingSettings = false; showingChromes = true },
-        // Only while sealed fill is on and planque offers Chromes: what this phone keeps is for filling in a paired Chrome.
-        savedSignIns = savedSignInsCount.takeIf { model.sealedReleaseOn && state.chromes != null },
-        onSavedSignIns = { showingSettings = false; showingSavedSignIns = true },
         onBrand = { showingSettings = false; showingBrand = true },
         onLoadBrand = { scope.launch { model.loadBrand() } },
         onLoadChromes = { scope.launch { model.refreshChromes() } },
@@ -1390,15 +1362,6 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         busy = state.turningOnAlerts,
         onTurnOn = { alertsIntroOpen = false; scope.launch { model.turnOnAlerts() } },
         onNotNow = { alertsIntroOpen = false },
-      )
-    }
-    if (showingSavedSignIns) {
-      val app = savedSignInsContext.applicationContext as TafsApplication
-      bot.tafs.app.views.SavedSignInsSheet(
-        savedSignIns,
-        // Save's own prompt: a strong biometric only, in this screen's words, so the values' key opens for its 5 s.
-        askToSave = { site -> app.authenticator.authenticateStrong(bot.tafs.app.model.Words.Settings.SavedSignins.prompt, bot.tafs.app.model.Words.Settings.SavedSignins.promptSub(site = site.removePrefix("https://"))) },
-        onClose = { showingSavedSignIns = false; showingSettings = true },
       )
     }
     if (showingChromes) {
@@ -1524,7 +1487,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       if (haltOpen) HaltSheet(haltTaf, state, account, model.haltWords.collectAsState().value, onClose = { haltOpen = false })
     }
     versionsTaf?.let { taf ->
-      VersionsSheet(taf, state, versionActions, onOpenTrial = { versionsTaf = null; trialTaf = taf; tab = Tab.Tafs; openTaf = taf }, onClose = { versionsTaf = null }, goBacks = goBacks)
+      VersionsSheet(taf, state, versionActions, onOpenTrial = { versionsTaf = null; trialTaf = taf; tab = Tab.Tafs; openTaf = taf }, onClose = { versionsTaf = null })
     }
     if (galleryOpen) state.gallery?.let { gallery ->
       bot.tafs.app.views.GallerySheet(
