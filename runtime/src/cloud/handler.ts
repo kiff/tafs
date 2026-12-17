@@ -1,3 +1,4 @@
+import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
@@ -494,6 +495,11 @@ export interface Deps {
   publicURL?: string;
   /** Fetches one public page for Coach's web_read (tests pass one that reaches no network). */
   pageFetch?: PageFetch;
+  /**
+   * The review and test accounts (haltwatch.ts, TAFS_VOICE_REVIEW and TAFS_TEST_TENANTS): a halt's log line says which kind
+   * of account it is, never which account, and the tick reads the review accounts' halts. Unset: every account a customer's.
+   */
+  haltAccounts?: HaltAccounts;
   now?: () => Date;
   /** Waits, between a switch's tries while what blocks it stops (tests pass one that doesn't). */
   sleep?: (ms: number) => Promise<void>;
@@ -2235,6 +2241,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // A halt interrupts (kiff/tafs#210): every phone that answers hears it, through a Focus.
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "halt"));
     await tellChange(me.tenantID, "halted", taf?.id, deps);
     return { halt: view };
   }
@@ -2249,6 +2256,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // The halt's notification is replaced, quietly, so none says halted after a resume (kiff/tafs#236, item 21).
     await tellPhones(deps, me.tenantID, (lang) => resumeNotification(taf, lang));
     await logEvent(deps.events, me.tenantID, { kind: "resumed", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("lifted", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "resume"));
     await tellChange(me.tenantID, "resumed", taf?.id, deps);
     return { halt: haltView({ status: "fulfilled", value: kiff }, runtime) };
   }
@@ -2282,6 +2290,7 @@ async function paymentReportRoute(event: HTTPEvent, trace: string, me: KIFFIdent
     return notHalted;
   }) : notHalted;
   const view = haltView({ status: "fulfilled", value: report.halt }, runtime);
+  console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), "taf", "report"));
   if (taf) {
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", taf: taf.id, name: taf.name }, deps.now?.());
@@ -15997,6 +16006,19 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
     });
   }
   return { took, pending };
+}
+
+/**
+ * The review accounts' halts (haltwatch.ts): a `review_account_halted` line for each halt an hour old or more, which the ops
+ * desk's alarm counts. Reads only; writes nothing.
+ */
+export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halted: number }> {
+  return watchReviewHalts(deps.haltAccounts, {
+    halted: (tenant, taf) => deps.agents.halted(tenant, taf),
+    tafs: async (tenant) => (await deps.tafs.list(tenant)).filter((t) => !t.removing).map((t) => t.id),
+    now: deps.now?.() ?? new Date(),
+    log: (line) => console.log(line),
+  });
 }
 
 /** A removed api door's requests, deleted by the sweep a bounded number a tick (doors/api.ts). */
