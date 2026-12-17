@@ -1,11 +1,11 @@
 ---
 name: the-dial
-description: Changes where a taf's results go and what wakes it, as a version of its dial: the write found, the place picked by name, what goes where, another taf as a place, a delivery that wasn't made. Use when the owner says where a result should land, or opens a delivery note.
+description: Changes where a taf's results go and what wakes it, as a version of its dial: what goes where, another taf as a place, a delivery that wasn't made, a phone number in Colombia or Ecuador. Use when the owner says where a result should land, opens a delivery note, or asks for a phone number for a taf.
 ---
 
 ## When to use
 
-Changes where a taf's results go and what wakes it, as a version of its dial: the write found, the place picked by name, what goes where, another taf as a place, a delivery that wasn't made. Use when the owner says where a result should land, or opens a delivery note.
+Changes where a taf's results go and what wakes it, as a version of its dial: what goes where, another taf as a place, a delivery that wasn't made, a phone number in Colombia or Ecuador. Use when the owner says where a result should land, opens a delivery note, or asks for a phone number for a taf.
 
 ## Procedure
 
