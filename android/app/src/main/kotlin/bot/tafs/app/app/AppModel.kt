@@ -1343,6 +1343,36 @@ class AppModel(
     return CoachDraftCheck(bytes, connections, out)
   }
 
+  /**
+   * A door's or a phone line's Card step as this phone checked it ([bot.tafs.app.kiff.SignCheck]), by the draft's exact bytes (their
+   * own canonical JSON): what KIFF's own preview of those bytes made of them. The step draws only a passed check's lines, and its
+   * send signs only those bytes. Apart from [AppState], at its size limit.
+   */
+  private val _draftChecks = MutableStateFlow<Map<String, bot.tafs.app.kiff.SignCheck.Out>>(emptyMap())
+  val draftChecks: StateFlow<Map<String, bot.tafs.app.kiff.SignCheck.Out>> = _draftChecks
+
+  /**
+   * Checks [body], a draft a step offers to sign for [agent], against KIFF's own preview of its exact bytes
+   * (`POST /v1/me/agent-drafts/preview`, over the connections KIFF has stored), and keeps the result by those bytes.
+   */
+  internal suspend fun checkStepDraft(body: kotlinx.serialization.json.JsonObject, agent: String): bot.tafs.app.kiff.SignCheck.Out {
+    val bytes = bot.tafs.app.kiff.Jcs.canonical(body)
+    val preview = try {
+      kiff.previewDraft(bytes.toByteArray())
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      null
+    }
+    val out = bot.tafs.app.kiff.SignCheck.draft(bytes, preview, bot.tafs.app.kiff.SignCheck.Expected(agent = agent))
+    _draftChecks.update { it + (bytes to out) }
+    return out
+  }
+
+  /** The check kept for [body]'s exact bytes, if any ([checkStepDraft]). */
+  internal fun stepDraftCheck(body: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.SignCheck.Out? =
+    _draftChecks.value[bot.tafs.app.kiff.Jcs.canonical(body)]
+
   /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
@@ -10832,6 +10862,9 @@ class AppModel(
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
         // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
         val covered = cases?.map { it.id }?.toSet() ?: emptySet()
+        // A Card step offered here is checked against KIFF's own preview of its exact bytes before it's drawn (SignCheck).
+        listOfNotNull(read.sendConnect?.card?.body, read.phoneConnect?.card?.body).forEach { checkStepDraft(it, tafId) }
+        if (generation != accountGeneration) return
         updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, phoneConnect = read.phoneConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
@@ -10863,16 +10896,17 @@ class AppModel(
     try {
       val read = cloud.doors(cloudId)
       if (generation != accountGeneration) return false
+      read.sendConnect?.card?.let { checkStepDraft(it.body, tafId) }
       updateDoors(tafId) { it.copy(doors = read.doors, sendConnect = read.sendConnect) }
       val step = read.sendConnect ?: return true
       if (step.connect?.body != shown.connect?.body || step.card?.body != shown.card?.body) {
         updateDoors(tafId) { it.copy(sendError = VersionWords.OUT_OF_DATE_CARD) }
         return false
       }
-      val paired = read.doors.firstOrNull { it.kind == "email" && it.open }?.keys.orEmpty().map { it.id }
       val ok = when {
         step.connect != null -> bot.tafs.app.kiff.DoorSendCheck.connectOk(step.connect.body, cloud.baseUrl, cloudId)
-        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.DoorSendCheck.cardOk(step.card.body, cloudId, tafId, paired)
+        // Shown = signed: only the exact bytes KIFF's own preview, asked by this phone, worded ([bot.tafs.app.kiff.SignCheck]).
+        step.card != null -> stepDraftCheck(step.card.body).let { drawn -> drawn is bot.tafs.app.kiff.SignCheck.Out.Sign && checkStepDraft(step.card.body, tafId) == drawn }
         else -> false
       }
       if (!ok) {
@@ -10885,10 +10919,12 @@ class AppModel(
       step.connect?.let { kiff.connectBatch(it.body) }
       step.card?.let {
         approvalReason = step.words.title
-        kiff.submitDraft(it.body)
+        kiff.submitDraftAsChecked(bot.tafs.app.kiff.Jcs.canonical(it.body).toByteArray())
       }
       if (generation != accountGeneration) return false
       val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      after.sendConnect?.card?.let { checkStepDraft(it.body, tafId) }
       if (generation != accountGeneration) return false
       updateDoors(tafId) { it.copy(doors = after.doors, sendConnect = after.sendConnect) }
       return after.sendConnect == null
@@ -10929,17 +10965,17 @@ class AppModel(
     try {
       val read = cloud.doors(cloudId)
       if (generation != accountGeneration) return false
+      read.phoneConnect?.card?.let { checkStepDraft(it.body, tafId) }
       updateDoors(tafId) { it.copy(doors = read.doors, phoneConnect = read.phoneConnect) }
       val step = read.phoneConnect ?: return true
       if (step != shown) {
         updateDoors(tafId) { it.copy(phoneError = VersionWords.OUT_OF_DATE_CARD) }
         return false
       }
-      val line = step.checked
       val ok = when {
         !step.notice.isNullOrBlank() || step.claim -> true
         step.connect != null -> bot.tafs.app.kiff.PhoneConnectCheck.connectOk(step.connect.body, cloud.baseUrl)
-        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.PhoneConnectCheck.cardOk(step.card.body, cloudId, tafId, line)
+        step.card != null -> stepDraftCheck(step.card.body).let { drawn -> drawn is bot.tafs.app.kiff.SignCheck.Out.Sign && checkStepDraft(step.card.body, tafId) == drawn }
         else -> false
       }
       if (!ok) {
@@ -10956,12 +10992,14 @@ class AppModel(
           step.connect?.let { kiff.connectBatch(it.body) }
           step.card?.let {
             approvalReason = step.words.title
-            kiff.submitDraft(it.body)
+            kiff.submitDraftAsChecked(bot.tafs.app.kiff.Jcs.canonical(it.body).toByteArray())
           }
         }
       }
       if (generation != accountGeneration) return false
       val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      after.phoneConnect?.card?.let { checkStepDraft(it.body, tafId) }
       if (generation != accountGeneration) return false
       updateDoors(tafId) { it.copy(doors = after.doors, phoneConnect = after.phoneConnect) }
       return true

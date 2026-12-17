@@ -747,6 +747,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       addBot = { taf, app, grant -> model.addBotDoor(taf, app, grant) },
       setOpen = { taf, door, open -> model.setDoorOpen(taf, door, open) },
       remove = { taf, door -> model.removeDoor(taf, door) },
+      draftChecks = model.draftChecks,
       api = bot.tafs.app.views.ApiDoorActions(
         newKey = { taf, door, name, reason -> model.newApiKey(taf, door, name, reason) },
         revoke = model::revokeApiKey,
