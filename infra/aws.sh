@@ -223,7 +223,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS, TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS, TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; TAFS_MASCOT_MOTION, how the apps move the mascot: simple, rich, still, or unset for simple; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
@@ -233,11 +233,12 @@ done
 # the same for the builds that read the voice's own turns in a chat, TAFS_VOICE_RELAY_URL,
 # the relay's wss address, and the relay's Entra identity, TAFS_VOICE_RELAY_ISSUERS (";"), TAFS_VOICE_RELAY_AUDIENCE,
 # TAFS_VOICE_RELAY_OBJECT_ID and TAFS_VOICE_RELAY_KEYS_URL, settings and never secrets; and a taf's items, TAFS_ITEMS, and "Download my data", TAFS_DATA_EXPORT, and the taf's running list, TAFS_CHAT_HANDLING, with TAFS_CHAT_HANDLING_TENANTS (";" between tenant ids) for some accounts only, and its state lines, TAFS_CHAT_STATE_LINES, with TAFS_CHAT_STATE_LINES_TENANTS the same way, and the owner's own door message going to their run at work, TAFS_DOOR_STEER, with TAFS_DOOR_STEER_TENANTS the same way,
-# "on" or unset), kept
+# "on" or unset), and the test accounts, TAFS_TEST_TENANTS (";" between tenant ids), which a halt's log line names as
+# test rather than a customer's (haltwatch.ts), kept
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_CEILING TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_CEILING TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -262,6 +263,9 @@ esac
 case "${TAFS_PHONE_TENANTS:-}" in
   *,*|*=*) echo "TAFS_PHONE_TENANTS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
+case "${TAFS_CARD_LINES:-}" in
+  *,*|*=*) echo "TAFS_CARD_LINES can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
+esac
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""
 if [ -n "$TAFS_SECRET_ID" ]; then
@@ -284,6 +288,7 @@ if [ -n "$FCM_SECRET_ID" ]; then
     {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$FCM_SECRET_ARN\"]}"
 fi
 # The function invoking itself, for "Download my data"'s job (runtime/src/cloud/data-export-job.ts): its own ARN only.
+# And assuming the phone door's claim role, kiff-phone-claim, alone (docs/doors.md): its boundary allows that one too.
 aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [$APNS_READ
@@ -294,7 +299,8 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ
+     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
+    {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"
 LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn --output text)

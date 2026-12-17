@@ -620,6 +620,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   val heldUnread by model.heldUnread.collectAsState()
+  val setAsideErrors by model.setAsideErrors.collectAsState()
   // Needs you is read again each time it opens, so a call KIFF held since the last read shows there (docs/approvals.md).
   LaunchedEffect(tab) { if (tab == Tab.NeedsYou && model.state.value.mode == Mode.kiff) model.refresh() }
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
@@ -893,6 +894,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         reopenSignIn = { model.reopenSignIn() },
         signInAgain = model::startSignInAgain,
         improve = model::improveTaf,
+        // A card's route, as tafs cloud names it (a proposed phone line's doors step): Coach closes only once it opened.
+        openRoute = { if (model.open(it)) coachOpen = false },
         openTaf = { coachOpen = false; openTaf = it },
         openVersions = { coachOpen = false; openTaf = it; versionsTaf = it },
         loadProfileWords = { model.readProfileWords(it) },
@@ -1084,6 +1087,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val tafItems by model.tafItems.collectAsState()
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
+  val phoneLines by model.phoneLines.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
@@ -1263,6 +1267,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }) else null,
+            onSetAsideReply = if (state.mode == Mode.kiff) ({ id -> scope.launch { model.setAsideHeldReply(id) } }) else null,
+            setAsideErrors = setAsideErrors,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
             // A cloud browser sign-in that needs the owner: planque's live view to sign in again, Later, or Skip this run.
             onSignIn = if (state.mode == Mode.kiff) ({ item, answer ->
@@ -1276,6 +1282,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             }) else null,
             // Closed on its Card: Coach opens with tafs cloud's ask written in, for the owner to send; the owner signs the change there.
             refusals = refusals,
+            phoneLines = phoneLines,
+            onOpenRoute = { model.open(it) },
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             asks = asks,

@@ -2326,6 +2326,8 @@ final class AppModel: ObservableObject {
     func open(_ destination: String) {
         switch destination {
         case "needs-you": requestedTab = .needsYou
+        // Account › Connect apps, where an app's sign-in is made again (the brief's `connection` decision).
+        case "connect-apps": requestedTab = .account; requestedAccountPage = .apps
         case "usage": usageRequested = true
         case "halt": haltRequestedTaf = nil; haltRequested = true
         case let d where d.hasPrefix("halt:"):
@@ -3362,6 +3364,9 @@ final class AppModel: ObservableObject {
         // A taf whose scheduled check keeps failing (`check`): "Open the taf" opens its page, from tafs
         // cloud's id for it. Without one, Needs you.
         if decision.ref.kind == "check" { return decision.ref.taf.isEmpty ? "needs-you" : "taf:" + decision.ref.taf }
+        // An app's sign-in that ended (`connection`): "Sign in again" opens Connect apps, where that app's row signs in
+        // again, as Android's. Nothing is sent or drawn over the brief.
+        if decision.ref.kind == "connection" { return "connect-apps" }
         guard !decision.ref.id.isEmpty else { return "needs-you" }
         switch decision.ref.kind {
         case "hold":

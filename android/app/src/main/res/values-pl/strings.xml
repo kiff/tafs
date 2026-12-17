@@ -521,6 +521,15 @@
     <string name="card_card_got_room_call_needed">Jego Card dostała zapas, którego potrzebowało to wywołanie, do czasu wyzerowania tej sumy</string>
     <string name="card_card_not_issued">"Card nie została wydana. "</string>
     <string name="card_card_revoked">Card unieważniona</string>
+    <string name="card_category_change">Zmiana czegoś</string>
+    <string name="card_category_closed">Zmiana, wysyłanie lub dane wychodzące</string>
+    <string name="card_category_data_out">Dane wychodzące na zewnątrz</string>
+    <string name="card_category_identity">Logowanie lub tożsamość</string>
+    <string name="card_category_money">Pieniądze</string>
+    <string name="card_category_read">Czytanie lub nawigacja, w tym strony wyników</string>
+    <string name="card_category_search">Wyszukiwanie w polu witryny lub filtrowanie</string>
+    <string name="card_category_send">Wysyłanie lub publikowanie</string>
+    <string name="card_category_unclear">Niejasne</string>
     <string name="card_check_always_asks">%1$s: zawsze pyta Ciebie</string>
     <string name="card_check_never_allowed">%1$s: nigdy niedozwolone</string>
     <string name="card_check_not_on_card">Nie ma tego na Card tego tafa</string>
@@ -2027,7 +2036,7 @@
     <string name="knob_pause">Wstrzymaj</string>
     <string name="knob_raise">Zwiększ</string>
     <string name="knob_reading_draft">Odczytywanie pokrętła przygotowanego przez Coacha…</string>
-    <string name="knob_replaced">To pokrętło zastąpiło nowsze.</string>
+    <string name="knob_replaced">Nowsze pokrętło zastąpiło to.</string>
     <string name="knob_request_title">Prośba</string>
     <string name="knob_resume">Wznów</string>
     <string name="knob_ring_what">Co</string>
