@@ -1063,3 +1063,18 @@ export function memoryDoorStore(now: () => Date): DoorStore & { held: Map<string
     },
   };
 }
+
+/** The approving phone's signature on a taf's removal, as the apps send it (handler.ts removalSigned). */
+export const REMOVAL_SIG: Readonly<Record<string, string>> = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+
+/** REMOVAL_SIG for a DELETE of a taf, nothing for any other request. */
+export function removalSig(method: string, path: string): Record<string, string> {
+  return method === "DELETE" && /^\/v1\/tafs\/[^/]+$/.test(path) ? { ...REMOVAL_SIG } : {};
+}
+
+/** A KIFF fake that also says the person's approval key, behind the screen lock, signed each request it's asked about. */
+export function signsRemovals(f: typeof fetch): typeof fetch {
+  return (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/me/device-signature")
+    ? new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 })
+    : f(url as never, init)) as typeof fetch;
+}

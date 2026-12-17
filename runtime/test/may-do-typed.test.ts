@@ -7,7 +7,7 @@ import { givePageConsent, PAGE_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { typedMark } from "../src/cloud/may-do.js";
 import { maskedCodes } from "../src/cloud/page-codes.js";
 import { maskSecrets } from "../src/cloud/page-secrets.js";
-import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { removalSig, signsRemovals, withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
  * The mark tafs cloud keeps for each message the person typed (the run and a hash of its masked `said`), so a card's
@@ -44,7 +44,7 @@ function deps(w: World) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: withAccess((async () => new Response(JSON.stringify(ME), { status: 200 })) as typeof fetch, ["rae"]),
+    fetch: signsRemovals(withAccess((async () => new Response(JSON.stringify(ME), { status: 200 })) as typeof fetch, ["rae"])),
     now: () => NOW,
     marksKey: async () => w.key,
     // As production erases the account's own items: every key under its prefixes (lambda.ts, account.ts).
@@ -53,7 +53,7 @@ function deps(w: World) {
 }
 
 function event(method: string, path: string, body?: unknown): HTTPEvent {
-  return { rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
+  return { rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
 }
 
 async function call(w: World, method: string, path: string, body?: unknown) {

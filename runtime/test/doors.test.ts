@@ -24,7 +24,7 @@ import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
 import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
-import { fakeAgents, memoryAccounts, memoryCoach, memoryDoorStore, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { removalSig, signsRemovals, fakeAgents, memoryAccounts, memoryCoach, memoryDoorStore, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
 import { contract } from "./contract.js";
 import { AI_CONSENT_VERSION, consentPauseOf } from "../src/cloud/consent.js";
@@ -142,7 +142,7 @@ async function send(w: World, method: string, path: string, opts: { token?: stri
     rawPath: path,
     ...(opts.query ? { rawQueryString: opts.query } : {}),
     requestContext: { http: { method } },
-    headers: { ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}), ...(opts.headers ?? {}) },
+    headers: { ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}), ...removalSig(method, path), ...(opts.headers ?? {}) },
     body: opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
   };
   const r = await handle(event, depsOf(w));
@@ -159,7 +159,7 @@ function depsOf(w: World): Deps {
     push: { get: async () => ({ devices: w.devices, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, payload: n.payload }); return "sent" as const; } },
     forward: async () => undefined,
-    fetch: kiff({ ana: OWNER, ana_key: { ...OWNER, approval_mode: "key" }, max: OTHER, viewer: VIEWER }, () => [...w.tafs.held.values()].map((t) => t.kiffAgent)),
+    fetch: signsRemovals(kiff({ ana: OWNER, ana_key: { ...OWNER, approval_mode: "key" }, max: OTHER, viewer: VIEWER }, () => [...w.tafs.held.values()].map((t) => t.kiffAgent))),
     doors: { store: w.store, secrets: w.secrets, config: async () => w.config },
     events: eventLog(w.store),
     now: w.now,

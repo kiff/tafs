@@ -3494,17 +3494,14 @@ function signedBy(event: HTTPEvent): { signature: string; passkey: string } {
  * signed; a computer's passkey assertion, KIFF-Passkey-Assertion, in its place), and KIFF says whether this phone signed it, each signature taken once (`checkSigned`). tafs cloud holds
  * no device key, and takes only the approval key, behind the screen lock each time (`critical_key_required` for
  * the device key or an approval window). A taf already being removed is finished unsigned: a signed DELETE began it, and the apps finish
- * what's left on their next read. Until both apps sign it, an unsigned DELETE still removes and is logged as
- * such; `TAFS_SIGNED_REMOVE=on` then refuses it (403, `signature_required`). A signature that's there but isn't
- * this phone's is refused either way.
+ * what's left on their next read. An unsigned DELETE is refused (403, `signature_required`), and so is a signature
+ * that's there but isn't this phone's.
  */
 async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
   if (taf.removing) return;
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_REMOVE === "on") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-    console.log(JSON.stringify({ event: "taf_remove", signed: false, taf: taf.id }));
-    return;
+    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   // The approval key, behind the screen lock, each time: never the device key, nor an earlier unlock's window.
@@ -13347,13 +13344,11 @@ const DISCARDED_KEPT_MS = 30 * 24 * 3600_000;
 const DISCARD_REREADS = 3;
 const DISCARD_REREAD_MS = 700;
 
-/** A discard is signed by the phone as a removal is, under the same switch (TAFS_SIGNED_REMOVE). */
+/** A discard is signed by the phone as a removal is: unsigned, it's refused. */
 async function discardSigned(event: HTTPEvent, agent: string, deps: Deps): Promise<void> {
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_REMOVE === "on") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-    console.log(JSON.stringify({ event: "half_made_discard", signed: false, agent }));
-    return;
+    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
