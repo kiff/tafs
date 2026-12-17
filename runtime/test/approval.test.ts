@@ -6,16 +6,12 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkNoApp, AGREE_FIRST, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor } from "../src/cloud/approval.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
-import { CABLE, CABLE_SAID, LIVRE, LIVRE_SAID } from "./may-do-fixtures.js";
-import { typedMark } from "../src/cloud/may-do.js";
-import { maskedCodes } from "../src/cloud/page-codes.js";
-import { maskSecrets } from "../src/cloud/page-secrets.js";
 import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -35,8 +31,6 @@ const COACH = "taf-cccc0000000000000000";
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const PROOF = "t=2026-10-16T12:00:00Z,v1=synthetic,d=dev_1";
 const PROFILE = { kind: "kiff.profile.v1", tools: { refund: { unit: "cents" } } };
-/** tafs cloud's key for marking typed messages (its one secret's `may_do_marks`). */
-const MARKS_KEY = "test-may-do-marks-key-0123456789abcdef";
 
 /** A draft's Cards where a test is about something else: KIFF never shows a draft without them that Approve signs. */
 const ONE_CARD = [{ id: "c1", subject: "refunds-x", grants: [], aggregates: [] }];
@@ -275,7 +269,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
-      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
+      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
       // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
@@ -3874,113 +3868,28 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
   });
 });
 
-// The protect-the-job design, section 3: the card's "What this taf may do" is drawn only when it's the person's and the
-// grant's, read on the phone's read with planque's grants.
-describe("an approval card's \"What this taf may do\" is served with the person's words and the grant's sites, behind TAFS_MAY_DO", () => {
-  // Invariant: the block reaches an app only when the flag is on, the phone's read proved itself to planque, each opened
-  // category's words were typed by the person in that chat before the card, and the card's sites and modes are the grant's
+// An approval card's "What this taf may do" is gone (the owner's choice, 17 Dec): the apps draw KIFF's own lines.
+describe("an approval card's \"What this taf may do\" never reaches an app", () => {
+  // Invariant: whatever block Coach's card carries, the card is served without it, on every read.
   // Category: authorization
-  // Attack: Coach opens a category on words the person never typed, or shows as read-only a site the grant the person
-  // signs lets it act on, and the person approves a card that understates what it allows
-  // Refused: the card is drawn without its block (may_do_words_unsaid, may_do_sites_grant, logged by code)
-  const CHAT = `/v1/tafs/${COACH}/conversation`;
-  const comp = (r: { body: Record<string, unknown> }) =>
-    (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")?.component;
-  const browser = (sites: unknown[]) => grant({ status: "pending", vendor: "shop.example", provider: "browser" }, { browser: { sites } });
-  const GRANTED = ["shop.example", { host: "compare.example", mode: "read" }];
-  const saved = process.env.TAFS_MAY_DO;
-  afterEach(() => {
-    if (saved === undefined) delete process.env.TAFS_MAY_DO;
-    else process.env.TAFS_MAY_DO = saved;
-  });
-  async function read(sites: unknown[], block: unknown, said: string, headers: Record<string, string> = {}, typed: boolean | "another run" | "another key" = true) {
-    const s = services();
-    s.grants = [browser(sites)];
-    const w = await world(s, { may_do: block }, { said });
-    // The mark tafs cloud keeps when the person's send goes out with its said (markTyped): here the run's first message.
-    if (typed) {
-      const mark = { person: "u_ana", session: w.stored.session, run: typed === "another run" ? "run_other" : w.stored.id, mark: typedMark(maskedCodes(maskSecrets(said)), typed === "another key" ? "a-key-tafs-cloud-never-had-0123456789" : MARKS_KEY, "t_acme"), at: NOW.toISOString() };
-      await w.coach.put(typedKey("t_acme", COACH), { marks: [mark] }, new Date(NOW.getTime() + TYPED.keptMs));
+  // Attack: Coach writes a summary of what the taf may do that understates its Card, and the person approves on it
+  // Refused: the block is dropped from the card before any app reads it
+  it("drops the block on a read with the phone's proof, and on one without", async () => {
+    process.env.TAFS_MAY_DO = "on";
+    try {
+      const s = services();
+      s.grants = [grant({ status: "pending", vendor: "shop.example", provider: "browser" }, { browser: { sites: ["shop.example"] } })];
+      const w = await world(s, { may_do: { opened: [{ category: "web", words: "find a cable" }], sites: ["shop.example"] } }, { said: "find a cable" });
+      for (const headers of [{}, { "accept-language": "fr" }]) {
+        const r = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers);
+        const card = (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")?.component;
+        expect(card).toBeDefined();
+        expect(card).not.toHaveProperty("may_do");
+        expect(JSON.stringify(r.body)).not.toContain("find a cable\",\"category");
+      }
+    } finally {
+      delete process.env.TAFS_MAY_DO;
     }
-    return comp(await w.call("GET", CHAT, undefined, headers));
-  }
-
-  it("serves it, in any language, when on and it holds with the chat and the grant; refuses each other case by its code", async () => {
-    process.env.TAFS_MAY_DO = "on";
-    const logs = vi.spyOn(console, "log");
-    const english = await read(GRANTED, CABLE, CABLE_SAID);
-    expect(english?.may_do).toEqual(CABLE);
-    const french = await read([{ host: "librairie.example", mode: "read" }], LIVRE, LIVRE_SAID, { "accept-language": "fr" });
-    expect(french?.may_do).toEqual(LIVRE);
-    // The person asked to find the cable and hear the three best, never to add one to the cart.
-    const unsaid = await read(GRANTED, CABLE, "Can you find a USB-C cable for my laptop? Tell me the three best.");
-    expect(unsaid).toBeDefined();
-    expect(unsaid?.may_do).toBeUndefined();
-    // The same words in the chat, but not as a message the person typed: a line tafs cloud started itself has no mark.
-    const untyped = await read(GRANTED, CABLE, CABLE_SAID, {}, false);
-    expect(untyped).toBeDefined();
-    expect(untyped?.may_do).toBeUndefined();
-    // A mark counts only for its own run: the same words typed in another run don't make this message typed.
-    expect((await read(GRANTED, CABLE, CABLE_SAID, {}, "another run"))?.may_do).toBeUndefined();
-    // A mark made without tafs cloud's key never matches.
-    expect((await read(GRANTED, CABLE, CABLE_SAID, {}, "another key"))?.may_do).toBeUndefined();
-    // The card shows compare.example read-only; the grant's plain host is act-on.
-    const wider = await read(["shop.example", "compare.example"], CABLE, CABLE_SAID);
-    expect(wider).toBeDefined();
-    expect(wider?.may_do).toBeUndefined();
-    const codes = logs.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("may_do_refused"));
-    logs.mockRestore();
-    expect(codes).toEqual([
-      JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "change" }),
-      JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
-      JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
-      JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
-      JSON.stringify({ event: "may_do_refused", code: "may_do_sites_grant", site: 1 }),
-    ]);
-    // Every app that draws the block reads the same answer (contracts/README.md).
-    contract(
-      "approval-may-do",
-      "GET /v1/tafs/{id}/conversation read with the device's planque proof and TAFS_MAY_DO on: a waiting approval card's \"What this taf may do\" (`may_do`). `opened`: the categories the job opened, each with the person's own words for it, found whole in the masked text of a message they typed in that chat before the card (one tafs cloud marked as typed when it went out); `sites`: the grant's sites exactly, each read-only (`read`) or act-on (`act`), a grant's plain host act-on; `lines`: each `{kind, category, text}`, drawn under its kind (goes_ahead, asks_first, hands_to_you, cant) with the category's own name from the shared words (`may_do.category.<id>`) beside Coach's text, and `may_do.unclear_step` after them. `english` and `french` hold; `words_unsaid` (the person never asked for the change), `not_typed` (the same words, in a message the person didn't type) and `sites_not_the_grants` (a read-only site the grant lets it act on) come without the block, drawn as before.",
-      { english, french, words_unsaid: unsaid, not_typed: untyped, sites_not_the_grants: wider },
-    );
-  });
-
-  it("matches the masked words, as said is: a code the person typed never counts as words for a category", async () => {
-    process.env.TAFS_MAY_DO = "on";
-    const typed = `${CABLE_SAID} My verification code is 482193.`;
-    expect((await read(GRANTED, CABLE, typed))?.may_do).toEqual(CABLE);
-    const coded = { ...CABLE, opened: CABLE.opened.map((o, i) => (i === 0 ? { ...o, words: "verification code is 482193" } : o)) };
-    expect((await read(GRANTED, coded, typed))?.may_do).toBeUndefined();
-  });
-
-  // Attack: Coach writes the opened words in its own message before the card, so the person seems to have asked for them
-  it("never counts Coach's own message as the person's words: the block is dropped as unsaid", async () => {
-    process.env.TAFS_MAY_DO = "on";
-    const logs = vi.spyOn(console, "log");
-    const s = services();
-    s.grants = [browser(GRANTED)];
-    const said = "Can you find a USB-C cable for my laptop? Tell me the three best.";
-    const w = await world(s, { may_do: CABLE }, { said, coachSaid: CABLE_SAID });
-    // The person's own message is typed (its mark kept, as read() keeps it); Coach's line before the card has none.
-    const mark = { person: "u_ana", session: w.stored.session, run: w.stored.id, mark: typedMark(maskedCodes(maskSecrets(said)), MARKS_KEY, "t_acme"), at: NOW.toISOString() };
-    await w.coach.put(typedKey("t_acme", COACH), { marks: [mark] }, new Date(NOW.getTime() + TYPED.keptMs));
-    const card = comp(await w.call("GET", CHAT));
-    expect(card).toBeDefined();
-    expect(card?.may_do).toBeUndefined();
-    const codes = logs.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("may_do_refused"));
-    logs.mockRestore();
-    expect(codes).toEqual([JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "change" })]);
-    // The same words typed by the person serve it.
-    expect((await read(GRANTED, CABLE, CABLE_SAID))?.may_do).toEqual(CABLE);
-  });
-
-  it("never serves it with the flag off, or on a read without the phone's proof", async () => {
-    delete process.env.TAFS_MAY_DO;
-    expect((await read(GRANTED, CABLE, CABLE_SAID))?.may_do).toBeUndefined();
-    process.env.TAFS_MAY_DO = "on";
-    expect((await read(GRANTED, CABLE, CABLE_SAID, { "planque-device-signature": "" }))?.may_do).toBeUndefined();
-    const sent = JSON.stringify(await read(GRANTED, CABLE, CABLE_SAID, { "planque-device-signature": "" }));
-    expect(sent).not.toContain("compare.example");
   });
 });
 

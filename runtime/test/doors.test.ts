@@ -5781,39 +5781,6 @@ describe("a mail's Reply-To", () => {
   });
 });
 
-// After every contract above: its runs would change the ids those contracts hold.
-describe("typed marks and doors", () => {
-  // Attack: a run a door or a case starts passes as the person's typed words, so its words open a category on a card's
-  // "What this taf may do"
-  it("a run a door's knock or a case starts writes no typed mark, as the person's own send does", async () => {
-    const typed = (w: World) => [...w.coach!.held.keys()].filter((k) => k.includes("#typed#"));
-    const knocked = async (w: World) => {
-      w.coach = memoryCoach(w.now);
-      w.marksKey = "test-may-do-marks-key-0123456789abcdef";
-      await emailDoor(w, "ask");
-      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Can you change my order?" }));
-      return ((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ id: string }>)[0]!;
-    };
-    // Do it on the knock, from the door.
-    const door = world();
-    const knock = await knocked(door);
-    expect((await send(door, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock.id}`, { token: "ana", body: { action: "do", say: "Change her order to the blue one." } })).body).toMatchObject({ state: "done" });
-    expect(door.agents.runs.length).toBeGreaterThan(0);
-    expect(typed(door)).toEqual([]);
-    // Do it on the same knock, from its case.
-    const cased = world();
-    cased.config.keepCases = true;
-    await knocked(cased);
-    const row = ((await send(cased, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!;
-    expect((await send(cased, "POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { token: "ana", body: { action: "do_it", say: "Change her order to the blue one." } })).status).toBe(200);
-    expect(cased.agents.runs.length).toBeGreaterThan(0);
-    expect(typed(cased)).toEqual([]);
-    // The person typing the same words in the chat is marked: the key is set and marking works here.
-    expect((await send(cased, "POST", `/v1/tafs/${REFUNDS}/messages`, { token: "ana", body: { text: "Change her order to the blue one." } })).status).toBe(200);
-    expect(typed(cased)).toHaveLength(1);
-  });
-});
-
 // Last in the file: its mails take numbers from the file's count, and the contracts above are written from theirs.
 describe("a door set to reply on its own, and the run's record", () => {
   // A refund taf on Stripe's test mode tells Ben his refund went, and its record says KIFF refused it (past its Card): the
