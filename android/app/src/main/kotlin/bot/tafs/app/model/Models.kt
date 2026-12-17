@@ -529,7 +529,8 @@ object SecondStep {
 
 /**
  * What a held money call moves, as KIFF served it (`moves`): [read] with KIFF's own [text] ("€20.00"), or not read, when KIFF
- * couldn't read an amount in a currency. Read only in KIFF's shape ([read]); anything else is none, and the card is as before.
+ * couldn't read an amount in a currency. With no `moves` (absent or null) the card is as before; a `moves` sent in any shape
+ * but KIFF's ([read]) reads as unread, never as the figure worked out from the parameters.
  */
 @Serializable
 data class HeldMoves(val read: Boolean, val text: String? = null) {
