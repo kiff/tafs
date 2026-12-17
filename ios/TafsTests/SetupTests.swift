@@ -261,7 +261,8 @@ final class SetupTests: XCTestCase {
         let batch = try XCTUnwrap(sent("POST", "mcp.test", "/v1/connections/batch").first)
         let draft = try XCTUnwrap(sent("POST", "api.test", "/v1/me/agent-drafts").first)
         XCTAssertEqual(String(decoding: try XCTUnwrap(batch.httpBody), as: UTF8.self), #"{"connections":[{"name":"tafs_state"}]}"#)
-        XCTAssertEqual(String(decoding: try XCTUnwrap(draft.httpBody), as: UTF8.self), #"{"agent_id":"setup","label":"Coach","cards":[{"title":"Coach's reads"}]}"#)
+        XCTAssertEqual(String(decoding: try XCTUnwrap(draft.httpBody), as: UTF8.self), #"{"agent_id":"setup","cards":[{"title":"Coach's reads"}],"label":"Coach"}"#,
+                       "the draft's own canonical bytes, the ones the shown = signed check holds")
         let order = StubProtocol.sent.compactMap { r -> String? in
             guard let p = r.url?.path, r.httpMethod == "POST", ["/v1/connections/batch", "/v1/me/agent-drafts", "/v1/setup"].contains(p) else { return nil }
             return p
