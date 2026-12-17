@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Wpisz kod</string>
     <string name="chrome_paired">%1$s jest powiązany.</string>
     <string name="chrome_paired_setup">Twój Chrome jest powiązany. Twoje tafy mogą w nim pracować na stronach, które zatwierdzisz. Nie musisz niczego zmieniać w Chrome.</string>
+    <string name="chrome_pictures_admin_off">Administrator wyłączył obrazy stron we wszystkich Chrome na tym koncie.</string>
+    <string name="chrome_pictures_deleting">Usuwanie zapisanych obrazów…</string>
     <string name="chrome_pictures_not_yet">Twoje tafy nie robią jeszcze obrazów w Chrome.</string>
     <string name="chrome_pictures_off">Obrazy stron: wyłączone</string>
+    <string name="chrome_pictures_off_all">Wyłącz dla każdego Chrome</string>
+    <string name="chrome_pictures_off_all_note">Obrazy stron przestają powstawać we wszystkich Chrome na tym koncie, a zapisane obrazy są usuwane.</string>
     <string name="chrome_pictures_on">Obrazy stron: włączone</string>
-    <string name="chrome_pictures_stop">Aby je zatrzymać, wycofaj zgodę w %1$s. To zatrzymuje też całe korzystanie z AI.</string>
+    <string name="chrome_pictures_this_chrome">Obrazy z tego Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Wyłączenie usuwa też obrazy zapisane przez ten Chrome.</string>
     <string name="chrome_pictures_turn_on">Aby je włączyć, przejdź do %1$s.</string>
     <string name="chrome_profile_note">tafs działa we własnym profilu Chrome. Loguj się tam tylko na strony, z których mają korzystać Twoje tafs.</string>
     <string name="chrome_refused">Inny Chrome użył tego kodu, więc nic nie zostało powiązane. Zacznij od nowa.</string>
@@ -3508,8 +3513,8 @@
     <string name="version_start_trying">Zacznij próbę</string>
     <string name="version_stop_and_install">Zatrzymaj i zainstaluj</string>
     <string name="version_switch_not_cancelled">Przełączenie nie zostało anulowane. %1$s</string>
-    <string name="version_tap_narrow">Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.</string>
-    <string name="version_tap_words">Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.</string>
+    <string name="version_tap_narrow">Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej.</string>
+    <string name="version_tap_words">Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Wersje</string>
     <string name="version_trial_badge">Próba</string>

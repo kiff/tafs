@@ -947,10 +947,15 @@
     <string name="chrome_pair_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="chrome_paired">تم إقران %1$s.</string>
     <string name="chrome_paired_setup">تم إقران Chrome الخاص بك. تستطيع tafs الخاصة بك العمل هناك على المواقع التي توافق عليها. لا تحتاج إلى تغيير أي شيء في Chrome.</string>
+    <string name="chrome_pictures_admin_off">أوقف مسؤول صور الصفحات لكل Chrome على هذا الحساب.</string>
+    <string name="chrome_pictures_deleting">جارٍ حذف الصور المحفوظة…</string>
     <string name="chrome_pictures_not_yet">لا تلتقط tafs الخاصة بك صورًا في Chrome بعد.</string>
     <string name="chrome_pictures_off">صور الصفحات: متوقفة</string>
+    <string name="chrome_pictures_off_all">إيقاف لكل Chrome</string>
+    <string name="chrome_pictures_off_all_note">تتوقف صور الصفحات لكل Chrome على هذا الحساب، وتُحذف الصور المحفوظة.</string>
     <string name="chrome_pictures_on">صور الصفحات: مفعّلة</string>
-    <string name="chrome_pictures_stop">لإيقافها، اسحب موافقتك في %1$s. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي.</string>
+    <string name="chrome_pictures_this_chrome">صور من Chrome هذا</string>
+    <string name="chrome_pictures_this_chrome_note">إيقاف هذا يحذف أيضًا الصور التي احتفظ بها Chrome هذا.</string>
     <string name="chrome_pictures_turn_on">لتفعيلها، انتقل إلى %1$s.</string>
     <string name="chrome_profile_note">يعمل tafs في ملف Chrome خاص به. سجّل الدخول هناك فقط إلى المواقع التي تريد أن تستخدمها tafs لديك.</string>
     <string name="chrome_refused">استخدم Chrome آخر هذا الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
@@ -3690,8 +3695,8 @@
     <string name="version_start_trying">بدء التجربة</string>
     <string name="version_stop_and_install">إيقافه وتثبيت</string>
     <string name="version_switch_not_cancelled">لم يُلغَ التبديل. %1$s</string>
-    <string name="version_tap_narrow">Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
-    <string name="version_tap_words">هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
+    <string name="version_tap_narrow">Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل.</string>
+    <string name="version_tap_words">هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل.</string>
     <string name="version_that_taf">ذلك الـ taf</string>
     <string name="version_title">النسخ</string>
     <string name="version_trial_badge">تجربة</string>

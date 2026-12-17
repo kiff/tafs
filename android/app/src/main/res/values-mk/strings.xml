@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Внеси го кодот</string>
     <string name="chrome_paired">%1$s е спарен.</string>
     <string name="chrome_paired_setup">Вашиот Chrome е спарен. Вашите tafs можат да работат таму на сајтовите што ќе ги одобрите. Не треба ништо да менувате во Chrome.</string>
+    <string name="chrome_pictures_admin_off">Администратор ги исклучи сликите од страници за секој Chrome на оваа сметка.</string>
+    <string name="chrome_pictures_deleting">Се бришат зачуваните слики…</string>
     <string name="chrome_pictures_not_yet">Вашите tafs сè уште не прават слики во Chrome.</string>
     <string name="chrome_pictures_off">Слики од страници: исклучено</string>
+    <string name="chrome_pictures_off_all">Исклучи за секој Chrome</string>
+    <string name="chrome_pictures_off_all_note">Сликите од страници престануваат за секој Chrome на оваа сметка, а зачуваните слики се бришат.</string>
     <string name="chrome_pictures_on">Слики од страници: вклучено</string>
-    <string name="chrome_pictures_stop">За да ги запрете, повлечете ја согласноста во %1$s. Со тоа запира и секоја употреба на ВИ.</string>
+    <string name="chrome_pictures_this_chrome">Слики од овој Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Со исклучување се бришат и сликите што ги зачувал овој Chrome.</string>
     <string name="chrome_pictures_turn_on">За да ги вклучите, одете во %1$s.</string>
     <string name="chrome_profile_note">tafs работи во свој профил на Chrome. Најави се таму само на сајтовите што сакаш да ги користат твоите tafови.</string>
     <string name="chrome_refused">Друг Chrome го искористи овој код, па ништо не е спарено. Почни одново.</string>
@@ -3326,8 +3331,8 @@
     <string name="version_start_trying">Започни да пробуваш</string>
     <string name="version_stop_and_install">Стопирај го и инсталирај</string>
     <string name="version_switch_not_cancelled">Префрлањето не е откажано. %1$s</string>
-    <string name="version_tap_narrow">Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување.</string>
-    <string name="version_tap_words">Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување.</string>
+    <string name="version_tap_narrow">Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше.</string>
+    <string name="version_tap_words">Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше.</string>
     <string name="version_that_taf">Тој taf</string>
     <string name="version_title">Верзии</string>
     <string name="version_trial_badge">Проба</string>

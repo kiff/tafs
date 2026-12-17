@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">វាយលេខកូដជំនួសវិញ</string>
     <string name="chrome_paired">%1$s ត្រូវបានផ្គូផ្គង។</string>
     <string name="chrome_paired_setup">Chrome របស់អ្នកត្រូវបានផ្គូផ្គង។ taf របស់អ្នកអាចធ្វើការនៅទីនោះលើគេហទំព័រដែលអ្នកយល់ព្រម។ អ្នកមិនចាំបាច់ផ្លាស់ប្ដូរអ្វីក្នុង Chrome ទេ។</string>
+    <string name="chrome_pictures_admin_off">អ្នកគ្រប់គ្រងបានបិទរូបភាពទំព័រសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។</string>
+    <string name="chrome_pictures_deleting">កំពុងលុបរូបភាពដែលបានរក្សាទុក…</string>
     <string name="chrome_pictures_not_yet">taf របស់អ្នកមិនទាន់ថតរូបក្នុង Chrome នៅឡើយទេ។</string>
     <string name="chrome_pictures_off">រូបភាពទំព័រ៖ បិទ</string>
+    <string name="chrome_pictures_off_all">បិទសម្រាប់ Chrome ទាំងអស់</string>
+    <string name="chrome_pictures_off_all_note">រូបភាពទំព័រឈប់សម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ ហើយរូបភាពដែលបានរក្សាទុកត្រូវបានលុប។</string>
     <string name="chrome_pictures_on">រូបភាពទំព័រ៖ បើក</string>
-    <string name="chrome_pictures_stop">ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$s។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។</string>
+    <string name="chrome_pictures_this_chrome">រូបភាពពី Chrome នេះ</string>
+    <string name="chrome_pictures_this_chrome_note">ការបិទវានឹងលុបរូបភាពដែល Chrome នេះបានរក្សាទុកផងដែរ។</string>
     <string name="chrome_pictures_turn_on">ដើម្បីបើកវា សូមចូលទៅ %1$s។</string>
     <string name="chrome_profile_note">tafs ធ្វើការនៅក្នុងប្រូហ្វាល Chrome ផ្ទាល់ខ្លួនរបស់វា។ ចូលនៅទីនោះតែទៅគេហទំព័រដែលអ្នកចង់ឱ្យ taf របស់អ្នកប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_refused">Chrome ផ្សេងបានប្រើលេខកូដនេះ ដូច្នេះគ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ សូមចាប់ផ្តើមឡើងវិញ។</string>
@@ -3235,8 +3240,8 @@
     <string name="version_start_trying">ចាប់ផ្តើមសាកល្បង</string>
     <string name="version_stop_and_install">បញ្ឈប់វា រួចដំឡើង</string>
     <string name="version_switch_not_cancelled">ការផ្លាស់ប្តូរមិនត្រូវបានបោះបង់ទេ។ %1$s</string>
-    <string name="version_tap_narrow">Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។</string>
-    <string name="version_tap_words">កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។</string>
+    <string name="version_tap_narrow">Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។</string>
+    <string name="version_tap_words">កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។</string>
     <string name="version_that_taf">taf នោះ</string>
     <string name="version_title">កំណែ</string>
     <string name="version_trial_badge">សាកល្បង</string>

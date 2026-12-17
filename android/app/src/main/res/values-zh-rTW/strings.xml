@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">改為輸入代碼</string>
     <string name="chrome_paired">%1$s 已配對。</string>
     <string name="chrome_paired_setup">您的 Chrome 已配對。您的 taf 可以在您核准的網站上於那裡作業。您不需要在 Chrome 中變更任何設定。</string>
+    <string name="chrome_pictures_admin_off">管理員已關閉此帳戶中每個 Chrome 的頁面圖片。</string>
+    <string name="chrome_pictures_deleting">正在刪除已保存的圖片…</string>
     <string name="chrome_pictures_not_yet">您的 taf 還不會在 Chrome 中拍攝圖片。</string>
     <string name="chrome_pictures_off">頁面圖片：關閉</string>
+    <string name="chrome_pictures_off_all">為每個 Chrome 關閉</string>
+    <string name="chrome_pictures_off_all_note">此帳戶中每個 Chrome 的頁面圖片都會停止，已保存的圖片也會刪除。</string>
     <string name="chrome_pictures_on">頁面圖片：開啟</string>
-    <string name="chrome_pictures_stop">若要停止，請在「%1$s」中撤回您的同意。這也會停止所有 AI 的使用。</string>
+    <string name="chrome_pictures_this_chrome">來自這個 Chrome 的圖片</string>
+    <string name="chrome_pictures_this_chrome_note">關閉後，這個 Chrome 保存的圖片也會刪除。</string>
     <string name="chrome_pictures_turn_on">若要開啟，請前往「%1$s」。</string>
     <string name="chrome_profile_note">tafs 在它自己的 Chrome 設定檔中運作。請只在該設定檔中登入您想讓 taf 使用的網站。</string>
     <string name="chrome_refused">另一個 Chrome 使用了此代碼，因此未配對任何項目。請重新開始。</string>
@@ -3235,8 +3240,8 @@
     <string name="version_start_trying">開始試用</string>
     <string name="version_stop_and_install">停止並安裝</string>
     <string name="version_switch_not_cancelled">切換未取消。%1$s</string>
-    <string name="version_tap_narrow">這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。</string>
-    <string name="version_tap_words">這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。</string>
+    <string name="version_tap_narrow">這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事。</string>
+    <string name="version_tap_words">這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事。</string>
     <string name="version_that_taf">那個 taf</string>
     <string name="version_title">版本</string>
     <string name="version_trial_badge">試用</string>

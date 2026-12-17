@@ -1533,14 +1533,24 @@ enum Words {
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
         /// Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome.
         static var pairedSetup: String { Words.line("chrome.paired_setup") }
+        /// An admin turned off pictures of pages for every Chrome on this account.
+        static var picturesAdminOff: String { Words.line("chrome.pictures_admin_off") }
+        /// Deleting the pictures kept…
+        static var picturesDeleting: String { Words.line("chrome.pictures_deleting") }
         /// Your tafs don't take pictures in Chrome yet.
         static var picturesNotYet: String { Words.line("chrome.pictures_not_yet") }
         /// Pictures of pages: off
         static var picturesOff: String { Words.line("chrome.pictures_off") }
+        /// Turn off for every Chrome
+        static var picturesOffAll: String { Words.line("chrome.pictures_off_all") }
+        /// Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted.
+        static var picturesOffAllNote: String { Words.line("chrome.pictures_off_all_note") }
         /// Pictures of pages: on
         static var picturesOn: String { Words.line("chrome.pictures_on") }
-        /// To stop them, withdraw your yes in {place}. That stops all AI use too.
-        static func picturesStop(place: String) -> String { Words.line("chrome.pictures_stop", place) }
+        /// Pictures from this Chrome
+        static var picturesThisChrome: String { Words.line("chrome.pictures_this_chrome") }
+        /// Turning this off also deletes the pictures this Chrome kept.
+        static var picturesThisChromeNote: String { Words.line("chrome.pictures_this_chrome_note") }
         /// To turn them on, go to {place}.
         static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
@@ -6605,9 +6615,9 @@ enum Words {
         static var stopAndInstall: String { Words.line("version.stop_and_install") }
         /// The switch wasn't cancelled. {why}
         static func switchNotCancelled(why: String) -> String { Words.line("version.switch_not_cancelled", why) }
-        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before.
         static var tapNarrow: String { Words.line("version.tap_narrow") }
-        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before.
         static var tapWords: String { Words.line("version.tap_words") }
         /// That taf
         static var thatTaf: String { Words.line("version.that_taf") }

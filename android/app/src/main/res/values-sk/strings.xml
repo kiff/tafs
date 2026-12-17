@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Zadať kód</string>
     <string name="chrome_paired">%1$s je spárovaný.</string>
     <string name="chrome_paired_setup">Váš Chrome je spárovaný. Vaše tafy v ňom môžu pracovať na weboch, ktoré schválite. V Chrome nemusíte nič meniť.</string>
+    <string name="chrome_pictures_admin_off">Správca vypol obrázky stránok pre všetky Chromy v tomto účte.</string>
+    <string name="chrome_pictures_deleting">Mažú sa uložené obrázky…</string>
     <string name="chrome_pictures_not_yet">Vaše tafy v Chrome zatiaľ obrázky nerobia.</string>
     <string name="chrome_pictures_off">Obrázky stránok: vypnuté</string>
+    <string name="chrome_pictures_off_all">Vypnúť pre všetky Chromy</string>
+    <string name="chrome_pictures_off_all_note">Obrázky stránok sa zastavia pre všetky Chromy v tomto účte a uložené obrázky sa vymažú.</string>
     <string name="chrome_pictures_on">Obrázky stránok: zapnuté</string>
-    <string name="chrome_pictures_stop">Ak ich chcete zastaviť, odvolajte súhlas v %1$s. Tým sa zastaví aj všetko používanie AI.</string>
+    <string name="chrome_pictures_this_chrome">Obrázky z tohto Chromu</string>
+    <string name="chrome_pictures_this_chrome_note">Vypnutím sa vymažú aj obrázky, ktoré tento Chrome uložil.</string>
     <string name="chrome_pictures_turn_on">Zapnete ich v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje vo vlastnom profile Chromu. Prihláste sa v ňom len na weby, ktoré majú vaše tafy používať.</string>
     <string name="chrome_refused">Tento kód použil iný Chrome, takže sa nič nespárovalo. Začnite znova.</string>
@@ -3508,8 +3513,8 @@
     <string name="version_start_trying">Začať skúšať</string>
     <string name="version_stop_and_install">Zastaviť a nainštalovať</string>
     <string name="version_switch_not_cancelled">Prepnutie sa nezrušilo. %1$s</string>
-    <string name="version_tap_narrow">Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
-    <string name="version_tap_words">Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
+    <string name="version_tap_narrow">Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol.</string>
+    <string name="version_tap_words">Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Verzie</string>
     <string name="version_trial_badge">Skúška</string>

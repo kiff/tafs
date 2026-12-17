@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">コードを入力</string>
     <string name="chrome_paired">%1$sをペアリングしました。</string>
     <string name="chrome_paired_setup">Chromeのペアリングが完了しました。tafsは、あなたが承認したサイトでそのChromeを使って作業できます。Chromeで何かを変更する必要はありません。</string>
+    <string name="chrome_pictures_admin_off">管理者が、このアカウントのすべてのChromeでページの画像をオフにしました。</string>
+    <string name="chrome_pictures_deleting">保存された画像を削除しています…</string>
     <string name="chrome_pictures_not_yet">tafsはまだChromeで画像を撮りません。</string>
     <string name="chrome_pictures_off">ページの画像：オフ</string>
+    <string name="chrome_pictures_off_all">すべてのChromeでオフにする</string>
+    <string name="chrome_pictures_off_all_note">このアカウントのすべてのChromeでページの画像が止まり、保存された画像は削除されます。</string>
     <string name="chrome_pictures_on">ページの画像：オン</string>
-    <string name="chrome_pictures_stop">止めるには、%1$sで同意を取り消してください。AIの利用もすべて止まります。</string>
+    <string name="chrome_pictures_this_chrome">このChromeの画像</string>
+    <string name="chrome_pictures_this_chrome_note">オフにすると、このChromeが保存した画像も削除されます。</string>
     <string name="chrome_pictures_turn_on">オンにするには、%1$sに移動してください。</string>
     <string name="chrome_profile_note">tafsは専用のChromeプロファイルで動作します。そこでは、tafsに使わせたいサイトだけにサインインしてください。</string>
     <string name="chrome_refused">別のChromeがこのコードを使ったため、何もペアリングされませんでした。もう一度やり直してください。</string>
@@ -3235,8 +3240,8 @@
     <string name="version_start_trying">試用を開始</string>
     <string name="version_stop_and_install">止めてインストール</string>
     <string name="version_switch_not_cancelled">切り替えはキャンセルされませんでした。%1$s</string>
-    <string name="version_tap_narrow">このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。</string>
-    <string name="version_tap_words">このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。</string>
+    <string name="version_tap_narrow">このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。</string>
+    <string name="version_tap_words">このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。</string>
     <string name="version_that_taf">そのtaf</string>
     <string name="version_title">バージョン</string>
     <string name="version_trial_badge">試用</string>

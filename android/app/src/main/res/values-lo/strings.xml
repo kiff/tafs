@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">ພິມລະຫັດແທນ</string>
     <string name="chrome_paired">%1$s ຖືກຈັບຄູ່ແລ້ວ.</string>
     <string name="chrome_paired_setup">Chrome ຂອງທ່ານຖືກຈັບຄູ່ແລ້ວ. taf ຂອງທ່ານເຮັດວຽກຢູ່ທີ່ນັ້ນໄດ້ໃນເວັບໄຊທີ່ທ່ານອະນຸມັດ. ທ່ານບໍ່ຈຳເປັນຕ້ອງປ່ຽນຫຍັງໃນ Chrome.</string>
+    <string name="chrome_pictures_admin_off">ຜູ້ດູແລໄດ້ປິດຮູບໜ້າເວັບສຳລັບທຸກ Chrome ໃນບັນຊີນີ້.</string>
+    <string name="chrome_pictures_deleting">ກຳລັງລຶບຮູບທີ່ເກັບໄວ້…</string>
     <string name="chrome_pictures_not_yet">taf ຂອງທ່ານຍັງບໍ່ຖ່າຍຮູບໃນ Chrome.</string>
     <string name="chrome_pictures_off">ຮູບໜ້າເວັບ: ປິດ</string>
+    <string name="chrome_pictures_off_all">ປິດສຳລັບທຸກ Chrome</string>
+    <string name="chrome_pictures_off_all_note">ຮູບໜ້າເວັບຈະຢຸດສຳລັບທຸກ Chrome ໃນບັນຊີນີ້, ແລະ ຮູບທີ່ເກັບໄວ້ຈະຖືກລຶບ.</string>
     <string name="chrome_pictures_on">ຮູບໜ້າເວັບ: ເປີດ</string>
-    <string name="chrome_pictures_stop">ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$s. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ.</string>
+    <string name="chrome_pictures_this_chrome">ຮູບຈາກ Chrome ນີ້</string>
+    <string name="chrome_pictures_this_chrome_note">ການປິດອັນນີ້ຈະລຶບຮູບທີ່ Chrome ນີ້ເກັບໄວ້ນຳ.</string>
     <string name="chrome_pictures_turn_on">ເພື່ອເປີດມັນ, ໄປທີ່ %1$s.</string>
     <string name="chrome_profile_note">tafs ເຮັດວຽກໃນໂປຣໄຟລ໌ Chrome ຂອງມັນເອງ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນສະເພາະເວັບໄຊທີ່ທ່ານຕ້ອງການໃຫ້ taf ຂອງທ່ານໃຊ້.</string>
     <string name="chrome_refused">Chrome ອື່ນໃຊ້ລະຫັດນີ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເລີ່ມໃໝ່.</string>
@@ -3235,8 +3240,8 @@
     <string name="version_start_trying">ເລີ່ມທົດລອງ</string>
     <string name="version_stop_and_install">ຢຸດມັນ ແລ້ວຕິດຕັ້ງ</string>
     <string name="version_switch_not_cancelled">ບໍ່ໄດ້ຍົກເລີກການປ່ຽນ. %1$s</string>
-    <string name="version_tap_narrow">Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
-    <string name="version_tap_words">ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
+    <string name="version_tap_narrow">Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້.</string>
+    <string name="version_tap_words">ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້.</string>
     <string name="version_that_taf">taf ນັ້ນ</string>
     <string name="version_title">ເວີຊັນ</string>
     <string name="version_trial_badge">ທົດລອງ</string>

@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Въвеждане на кода</string>
     <string name="chrome_paired">%1$s е сдвоен.</string>
     <string name="chrome_paired_setup">Вашият Chrome е сдвоен. Вашите tafs могат да работят там в сайтовете, които одобрите. Не е нужно да променяте нищо в Chrome.</string>
+    <string name="chrome_pictures_admin_off">Администратор изключи изображенията на страници за всеки Chrome в този акаунт.</string>
+    <string name="chrome_pictures_deleting">Запазените изображения се изтриват…</string>
     <string name="chrome_pictures_not_yet">Вашите tafs все още не правят изображения в Chrome.</string>
     <string name="chrome_pictures_off">Изображения на страници: изключено</string>
+    <string name="chrome_pictures_off_all">Изключи за всеки Chrome</string>
+    <string name="chrome_pictures_off_all_note">Изображенията на страници спират за всеки Chrome в този акаунт, а запазените изображения се изтриват.</string>
     <string name="chrome_pictures_on">Изображения на страници: включено</string>
-    <string name="chrome_pictures_stop">За да ги спрете, оттеглете съгласието си в %1$s. Това спира и всяко използване на ИИ.</string>
+    <string name="chrome_pictures_this_chrome">Изображения от този Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Изключването изтрива и изображенията, запазени от този Chrome.</string>
     <string name="chrome_pictures_turn_on">За да ги включите, отидете в %1$s.</string>
     <string name="chrome_profile_note">tafs работи в собствен профил на Chrome. Влизайте там само в сайтовете, които искате вашите tafs да използват.</string>
     <string name="chrome_refused">Друг Chrome използва този код, така че нищо не беше сдвоено. Започнете отново.</string>
@@ -3326,8 +3331,8 @@
     <string name="version_start_trying">Започване на пробата</string>
     <string name="version_stop_and_install">Спиране и инсталиране</string>
     <string name="version_switch_not_cancelled">Превключването не беше отменено. %1$s</string>
-    <string name="version_tap_narrow">Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
-    <string name="version_tap_words">Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
+    <string name="version_tap_narrow">Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди.</string>
+    <string name="version_tap_words">Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди.</string>
     <string name="version_that_taf">Този taf</string>
     <string name="version_title">Версии</string>
     <string name="version_trial_badge">Проба</string>

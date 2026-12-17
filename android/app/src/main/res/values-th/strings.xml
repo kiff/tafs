@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">พิมพ์รหัสแทน</string>
     <string name="chrome_paired">จับคู่ %1$s แล้ว</string>
     <string name="chrome_paired_setup">จับคู่ Chrome ของคุณแล้ว taf ของคุณทำงานที่นั่นได้บนเว็บไซต์ที่คุณอนุมัติ คุณไม่ต้องเปลี่ยนอะไรใน Chrome</string>
+    <string name="chrome_pictures_admin_off">ผู้ดูแลระบบปิดภาพหน้าเว็บสำหรับ Chrome ทุกตัวในบัญชีนี้แล้ว</string>
+    <string name="chrome_pictures_deleting">กำลังลบภาพที่เก็บไว้…</string>
     <string name="chrome_pictures_not_yet">taf ของคุณยังไม่ถ่ายภาพใน Chrome</string>
     <string name="chrome_pictures_off">ภาพหน้าเว็บ: ปิด</string>
+    <string name="chrome_pictures_off_all">ปิดสำหรับ Chrome ทุกตัว</string>
+    <string name="chrome_pictures_off_all_note">ภาพหน้าเว็บจะหยุดสำหรับ Chrome ทุกตัวในบัญชีนี้ และภาพที่เก็บไว้จะถูกลบ</string>
     <string name="chrome_pictures_on">ภาพหน้าเว็บ: เปิด</string>
-    <string name="chrome_pictures_stop">หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$s ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย</string>
+    <string name="chrome_pictures_this_chrome">ภาพจาก Chrome นี้</string>
+    <string name="chrome_pictures_this_chrome_note">การปิดตัวเลือกนี้จะลบภาพที่ Chrome นี้เก็บไว้ด้วย</string>
     <string name="chrome_pictures_turn_on">หากต้องการเปิด ให้ไปที่ %1$s</string>
     <string name="chrome_profile_note">tafs ทำงานในโปรไฟล์ Chrome ของมันเอง เข้าสู่ระบบที่นั่นเฉพาะเว็บไซต์ที่คุณต้องการให้ taf ใช้</string>
     <string name="chrome_refused">มี Chrome อื่นใช้รหัสนี้แล้ว จึงยังไม่ได้จับคู่อะไร เริ่มใหม่อีกครั้ง</string>
@@ -3235,8 +3240,8 @@
     <string name="version_start_trying">เริ่มทดลอง</string>
     <string name="version_stop_and_install">หยุดมันแล้วติดตั้ง</string>
     <string name="version_switch_not_cancelled">ยังไม่ได้ยกเลิกการสลับ %1$s</string>
-    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
-    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
+    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้</string>
+    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้</string>
     <string name="version_that_taf">taf นั้น</string>
     <string name="version_title">เวอร์ชัน</string>
     <string name="version_trial_badge">ทดลอง</string>

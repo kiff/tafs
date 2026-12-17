@@ -845,10 +845,15 @@
     <string name="chrome_pair_type_instead">Unesi kod</string>
     <string name="chrome_paired">%1$s je uparen.</string>
     <string name="chrome_paired_setup">Vaš Chrome je uparen. Vaši tafovi ondje mogu raditi na stranicama koje odobrite. U Chromeu ne morate ništa mijenjati.</string>
+    <string name="chrome_pictures_admin_off">Administrator je isključio slike stranica za svaki Chrome na ovom računu.</string>
+    <string name="chrome_pictures_deleting">Brisanje spremljenih slika…</string>
     <string name="chrome_pictures_not_yet">Vaši tafovi u Chromeu još ne snimaju slike.</string>
     <string name="chrome_pictures_off">Slike stranica: isključeno</string>
+    <string name="chrome_pictures_off_all">Isključi za svaki Chrome</string>
+    <string name="chrome_pictures_off_all_note">Slike stranica prestaju za svaki Chrome na ovom računu, a spremljene slike se brišu.</string>
     <string name="chrome_pictures_on">Slike stranica: uključeno</string>
-    <string name="chrome_pictures_stop">Da biste ih zaustavili, povucite privolu u %1$s. Time se zaustavlja i svaka upotreba UI-ja.</string>
+    <string name="chrome_pictures_this_chrome">Slike iz ovog Chromea</string>
+    <string name="chrome_pictures_this_chrome_note">Isključivanjem se brišu i slike koje je ovaj Chrome spremio.</string>
     <string name="chrome_pictures_turn_on">Da biste ih uključili, idite na %1$s.</string>
     <string name="chrome_profile_note">tafs radi u vlastitom Chromeovu profilu. Prijavite se u njemu samo na stranice koje želite da vaši tafovi koriste.</string>
     <string name="chrome_refused">Taj je kôd upotrijebio drugi Chrome pa ništa nije upareno. Počnite ispočetka.</string>
@@ -3417,8 +3422,8 @@
     <string name="version_start_trying">Počnite isprobavati</string>
     <string name="version_stop_and_install">Zaustavite i instalirajte</string>
     <string name="version_switch_not_cancelled">Prebacivanje nije otkazano. %1$s</string>
-    <string name="version_tap_narrow">Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.</string>
-    <string name="version_tap_words">Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.</string>
+    <string name="version_tap_narrow">Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao.</string>
+    <string name="version_tap_words">Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao.</string>
     <string name="version_that_taf">Taj taf</string>
     <string name="version_title">Verzije</string>
     <string name="version_trial_badge">Proba</string>
