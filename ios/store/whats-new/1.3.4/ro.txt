@@ -25,6 +25,7 @@ NOUTĂȚI ÎN 1.3.4
 • Activitatea unui taf este registrul său: întâi cazurile sale, apoi expeditorii pe care încă nu îi cunoaște, pe zile.
 • Un taf arată Lucrează doar în timpul unei rulări. Între rulări, arată când rulează din nou.
 • Instalarea unei versiuni pregătite de Coach răspunde cererii sale, care nu mai așteaptă în Vă așteaptă.
+• Asociați pe cineva și Opriți tot au un ⓘ care le explică. După o oprire, un rând spune ce rulează primul la reluare.
 • Vă așteaptă: răspunsurile pe care tafurile dumneavoastră le rețin ca să le trimiteți dumneavoastră. Fiecare poate fi lăsat deoparte, fără să se trimită nimic.
 • O ușă de e-mail care verifică cine scrie își arată cele două setări de răspuns, fiecare cu starea activată sau nu și un ⓘ care o explică.
 • Ce gestionează un taf: după ce tafs cloud activează acest lucru pentru contul dumneavoastră, un rând din chatul unui taf spune la ce lucrează și cum s-a încheiat o rulare care nu a spus nimic, și deschide toată lista, câte 20.

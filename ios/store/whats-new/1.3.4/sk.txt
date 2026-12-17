@@ -25,6 +25,7 @@ NOVÉ VO VERZII 1.3.4
 • Aktivita tafu je jeho záznam: najprv jeho prípady, potom odosielatelia, ktorých ešte nepozná, po dňoch.
 • Taf ukazuje Pracuje len počas behu. Medzi behmi ukazuje, kedy pobeží nabudúce.
 • Inštalácia verzie, ktorú pripravil Coach, odpovie na jeho žiadosť, takže už nečaká v Čaká na vás.
+• Spárovať niekoho a Zastaviť všetko majú ⓘ, ktoré ich vysvetľuje. Po zastavení riadok povie, čo po obnovení pobeží prvé.
 • Čaká na vás: odpovede, ktoré vaše tafy zadržiavajú, aby ste ich odoslali vy. Každú možno odložiť bokom a nič sa neodošle.
 • E-mailové dvere, ktoré overujú, kto píše, zobrazujú svoje dve nastavenia odpovedí, pri každom, či je zapnuté, a ⓘ, ktoré ho vysvetľuje.
 • Čím sa taf zaoberá: keď to tafs cloud pre váš účet zapne, riadok v chate tafu povie, na čom pracuje a ako skončil beh, ktorý nič nepovedal, a otvorí celý zoznam, po 20.

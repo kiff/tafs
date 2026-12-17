@@ -25,6 +25,7 @@ NIEUW IN 1.3.4
 • De Activiteit van een taf is zijn logboek: eerst zijn zaken, dan afzenders die hij nog niet kent, per dag.
 • Een taf toont Bezig alleen tijdens een run. Tussen runs toont hij wanneer hij weer draait.
 • Een versie installeren die Coach opstelde, beantwoordt het verzoek van Coach, dat dus niet meer in Wacht op jou staat.
+• Iemand koppelen en Alles stilzetten hebben een ⓘ die ze uitlegt. Na het stilzetten zegt een regel wat bij hervatten het eerst draait.
 • Wacht op jou: de antwoorden die je tafs voor jou vasthouden om te versturen. Elk antwoord kun je opzijzetten, en er wordt niets verstuurd.
 • Een e-maildeur die controleert wie schrijft, toont zijn twee antwoordinstellingen, elk met of hij aan staat en een ⓘ die hem uitlegt.
 • Waar een taf mee bezig is: zodra tafs cloud het voor je account aanzet, zegt een regel in de chat van een taf waar hij aan werkt en hoe een run eindigde die niets zei, en opent die de hele lijst, 20 tegelijk.

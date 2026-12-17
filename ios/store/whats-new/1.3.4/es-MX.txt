@@ -25,6 +25,7 @@ NOVEDADES DE LA 1.3.4
 • La Actividad de un taf es su registro: primero sus casos y luego los remitentes que aún no conoce, por día.
 • Un taf muestra Trabajando solo durante una ejecución. Entre ejecuciones, muestra cuándo vuelve a ejecutarse.
 • Instalar una versión que Coach preparó responde a su solicitud, así que ya no espera en Te necesita.
+• Vincular a alguien y Bloquear todo tienen un ⓘ que los explica. Tras un bloqueo, una línea dice qué se ejecuta primero al reanudar.
 • Te necesita: las respuestas que tus tafs retienen para que las envíes tú. Cada una se puede dejar de lado, y no se envía nada.
 • Una puerta de correo que comprueba quién escribe muestra sus dos ajustes de respuesta, cada uno con si está activado y un ⓘ que lo explica.
 • Lo que gestiona un taf: cuando tafs cloud lo active para tu cuenta, una línea en el chat de un taf dirá en qué está trabajando y cómo terminó una ejecución que no dijo nada, y abrirá la lista completa, de 20 en 20.

@@ -25,6 +25,7 @@ NOVO U VERZIJI 1.3.4
 • Aktivnost tafa njegov je zapis: najprije njegovi slučajevi, zatim pošiljatelji koje još ne poznaje, po danima.
 • Taf prikazuje Radi samo tijekom pokretanja. Između pokretanja prikazuje kad se sljedeći put pokreće.
 • Instaliranje verzije koju je pripremio Coach odgovara na njegov zahtjev, pa on više ne čeka u Čeka vas.
+• Uparite nekoga i Blokirajte sve imaju ⓘ koji ih objašnjava. Nakon blokiranja redak kaže što se prvo pokreće pri nastavku.
 • Čeka vas: odgovori koje vaši tafovi zadržavaju da ih vi pošaljete. Svaki se može ostaviti po strani, a ništa se ne šalje.
 • Vrata e-pošte koja provjeravaju tko piše prikazuju svoje dvije postavke odgovora, uz svaku je li uključena i ⓘ koji je objašnjava.
 • Čime se taf bavi: kad tafs cloud to uključi za vaš račun, redak u chatu tafa reći će na čemu radi i kako je završilo pokretanje koje nije ništa reklo te otvoriti cijeli popis, po 20.

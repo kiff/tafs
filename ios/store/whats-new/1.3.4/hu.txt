@@ -25,6 +25,7 @@ AZ 1.3.4 ÚJDONSÁGAI
 • Egy taf Tevékenység része a naplója: előbb az ügyei, aztán a még ismeretlen küldők, naponként.
 • Egy taf csak futás közben mutatja, hogy Dolgozik. Két futás között azt mutatja, mikor fut legközelebb.
 • Ha telepítesz egy Coach által előkészített verziót, az megválaszolja Coach kérését, így az már nem vár a Rád vár listában.
+• A Valaki párosítása és az Összes leállítása mellett ⓘ magyarázza őket. Leállítás után egy sor jelzi, mi fut elsőként a folytatáskor.
 • Rád vár: a válaszok, amelyeket a tafjaid visszatartanak, hogy te küldd el őket. Mindegyik félretehető, és semmi sem megy el.
 • Az az e-mail-ajtó, amely ellenőrzi, ki ír, megmutatja a két válaszbeállítását, mindegyiknél azt, hogy be van-e kapcsolva, és egy ⓘ-t, amely elmagyarázza.
 • Amivel egy taf foglalkozik: amint a tafs cloud bekapcsolja a fiókodban, a taf csevegésének egy sora megmondja, min dolgozik, és hogyan ért véget egy futás, amely nem szólt semmit, és megnyitja a teljes listát, 20-asával.

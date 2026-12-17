@@ -25,6 +25,7 @@ NOVETATS DE LA 1.3.4
 • L'Activitat d'un taf és el seu registre: primer els seus casos i després els remitents que encara no coneix, per dia.
 • Un taf mostra Treballant només durant una execució. Entre execucions, mostra quan tornarà a executar-se.
 • Instal·lar una versió que ha preparat Coach respon a la seva petició, que ja no espera a Et necessita.
+• Aparella algú i Bloqueja-ho tot tenen una ⓘ que els explica. Després d'un bloqueig, una línia diu què s'executa primer en reprendre.
 • Et necessita: les respostes que els teus taf retenen perquè les enviïs tu. Cadascuna es pot deixar de banda, i no s'envia res.
 • Una porta de correu que comprova qui escriu mostra les seves dues opcions de resposta, cadascuna amb si està activada i una ⓘ que l'explica.
 • El que gestiona un taf: quan tafs cloud ho activi per al teu compte, una línia al xat d'un taf dirà en què treballa i com va acabar una execució que no va dir res, i obrirà la llista completa, de 20 en 20.

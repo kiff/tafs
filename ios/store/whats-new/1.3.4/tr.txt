@@ -25,6 +25,7 @@ NELER GÖRÜRSÜNÜZ
 • Bir taf'ın Etkinlik bölümü onun kaydıdır: önce vakaları, sonra henüz tanımadığı gönderenler, güne göre.
 • Bir taf yalnızca bir çalışma sırasında Çalışıyor gösterir. Çalışmalar arasında bir sonraki çalışmasını gösterir.
 • Coach'un hazırladığı bir sürümü yüklemek, Coach'un isteğini yanıtlar; böylece istek artık Sizi bekliyor'da beklemez.
+• Birini eşleştir ve Hepsini dondur'un onları açıklayan bir ⓘ'si var. Dondurduktan sonra bir satır, devam edince önce neyin çalışacağını söyler.
 • Sizi bekliyor: taf'larınızın sizin göndermeniz için beklettiği yanıtlar. Her biri bir kenara bırakılabilir ve hiçbir şey gönderilmez.
 • Kimin yazdığını doğrulayan bir e-posta kapısı iki yanıt ayarını gösterir; her biri açık olup olmadığını ve onu açıklayan bir ⓘ'yi içerir.
 • Bir taf'ın ilgilendiği işler: tafs cloud bunu hesabınız için açtığında, bir taf'ın sohbetindeki bir satır neyle uğraştığını ve hiçbir şey söylemeden biten bir çalıştırmanın nasıl bittiğini söyler, tüm listeyi de 20'şer açar.

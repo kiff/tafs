@@ -25,6 +25,7 @@ NOVIDADES DA 1.3.4
 • A Atividade de um taf é o seu registo: primeiro os seus casos, depois os remetentes que ainda não conhece, por dia.
 • Um taf mostra A trabalhar só durante uma execução. Entre execuções, mostra quando volta a correr.
 • Instalar uma versão que o Coach preparou responde ao pedido dele, que deixa de esperar em Precisa de si.
+• Associar alguém e Bloquear tudo têm um ⓘ que os explica. Depois de um bloqueio, uma linha indica o que corre primeiro ao retomar.
 • Precisa de si: as respostas que os seus tafs retêm para envio por si. Cada uma pode ser posta de parte, sem enviar nada.
 • Uma porta de e-mail que verifica quem escreve mostra as suas duas definições de resposta, cada uma a indicar se está ativa, com um ⓘ que a explica.
 • O que um taf está a tratar: quando o tafs cloud o ativar para a sua conta, uma linha no chat de um taf diz em que está a trabalhar e como terminou uma execução que não disse nada, e abre a lista completa, 20 de cada vez.

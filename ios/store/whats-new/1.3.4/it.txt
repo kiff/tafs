@@ -25,6 +25,7 @@ NOVITÀ DELLA 1.3.4
 • L'Attività di un taf è il suo registro: prima i suoi casi, poi i mittenti che non conosce ancora, per giorno.
 • Un taf mostra In corso solo durante un'esecuzione. Tra un'esecuzione e l'altra, mostra quando parte la prossima.
 • Installare una versione preparata da Coach risponde alla sua richiesta, che non aspetta più in Ti aspetta.
+• Associa qualcuno e Blocca tutto hanno una ⓘ che li spiega. Dopo un blocco, una riga dice cosa parte per primo alla ripresa.
 • Ti aspetta: le risposte che i tuoi tafs trattengono perché sia tu a inviarle. Ognuna si può mettere da parte, senza inviare nulla.
 • Una porta email che verifica chi scrive mostra le sue due impostazioni di risposta, ciascuna con lo stato attivo o no e una ⓘ che la spiega.
 • Ciò di cui si occupa un taf: quando tafs cloud lo attiva per il tuo account, una riga nella chat di un taf dice a cosa sta lavorando e come è finita un'esecuzione che non ha detto nulla, e apre l'elenco completo, 20 alla volta.

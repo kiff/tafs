@@ -25,6 +25,7 @@ NOUVEAUTÉS DE LA 1.3.4
 • L'Activité d'un taf est son historique : d'abord ses dossiers, puis les expéditeurs qu'il ne connaît pas encore, par jour.
 • Un taf n'affiche En cours que pendant une exécution. Entre deux exécutions, il indique quand il s'exécutera ensuite.
 • Installer une version préparée par Coach répond à sa demande, qui n'attend donc plus dans Vous attend.
+• Associer quelqu'un et Tout bloquer ont un ⓘ qui les explique. Après un blocage, une ligne indique ce qui s'exécute en premier à la reprise.
 • Vous attend : les réponses que vos tafs retiennent pour que vous les envoyiez. Chacune peut être mise de côté, sans rien envoyer.
 • Une porte e-mail qui vérifie qui écrit affiche ses deux réglages de réponse, chacun indiquant s'il est activé, avec un ⓘ qui l'explique.
 • Ce dont un taf s'occupe : dès que tafs cloud l'active pour votre compte, une ligne dans le chat d'un taf dit sur quoi il travaille et comment s'est terminée une exécution qui n'a rien dit, et ouvre la liste complète, 20 à la fois.
