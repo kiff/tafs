@@ -21,7 +21,7 @@ CO WIDZISZ
 NOWOŚCI W WERSJI 1.3.4
 • Gdy tafs cloud włączy to dla Twojego konta, zatwierdzenie w Coachu pokaże, co taf może robić, w czterech grupach KIFF.
 • Zatwierdzenie płatności pokazuje kwotę odczytaną przez KIFF albo mówi, że KIFF nie mógł jej odczytać.
-• W Twój przegląd aplikacja, której logowanie wygasło, otwiera Połącz aplikacje, by zalogować się ponownie.
+• Na ekranie Twój przegląd aplikacja, której logowanie wygasło, otwiera Połącz aplikacje, by zalogować się ponownie.
 • Aktywność tafa to jego rejestr: najpierw jego sprawy, potem nadawcy, których jeszcze nie zna, według dni.
 • Taf pokazuje Pracuje tylko w trakcie uruchomienia. Pomiędzy nimi pokazuje, kiedy uruchomi się znowu.
 • Zainstalowanie wersji przygotowanej przez Coacha odpowiada na jego prośbę, która nie czeka już w Czeka na Ciebie.

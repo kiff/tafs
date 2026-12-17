@@ -21,7 +21,7 @@ CO VIDÍTE
 NOVÉ VE VERZI 1.3.4
 • Až to tafs cloud pro váš účet zapne, schválení v Coachovi ukáže, co taf smí, ve čtyřech skupinách KIFF.
 • Schválení platby ukazuje částku, kterou KIFF přečetl, nebo řekne, že ji KIFF přečíst nemohl.
-• Ve Váš přehled otevře aplikace, jejíž přihlášení skončilo, Připojit aplikace, kde se přihlásíte znovu.
+• Na obrazovce Váš přehled otevře aplikace, jejíž přihlášení skončilo, Připojit aplikace, kde se přihlásíte znovu.
 • Aktivita tafu je jeho záznam: nejdřív jeho případy, pak odesílatelé, které ještě nezná, po dnech.
 • Taf ukazuje Pracuje jen během běhu. Mezi běhy ukazuje, kdy poběží příště.
 • Instalace verze, kterou připravil Coach, odpoví na jeho žádost, takže už nečeká v Čeká na vás.
