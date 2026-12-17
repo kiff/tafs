@@ -10,7 +10,6 @@ object SetupWords {
   val OPEN get() = Words.Setup.open
   val EDIT get() = Words.Setup.edit
   val ADD_DOOR get() = Words.Setup.addDoor
-  val CONNECT_APP get() = Words.Setup.connectApp
   val CHOOSE_ACTIONS get() = Words.Setup.chooseActions
   val NO_START get() = Words.Setup.noStart
 
