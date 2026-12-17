@@ -635,7 +635,7 @@ final class SetupTests: XCTestCase {
     }
 
     /// The thread: each component at its first place, at its latest version; the plan is
-    /// pinned, not in the thread; a component the app doesn't know is skipped.
+    /// pinned, not in the thread; a component the app doesn't know is kept, to say it opens on another device.
     func testThreadFoldsComponents() async throws {
         let signer = FaceIDSigner()
         let model = await model(signer: signer)
@@ -653,7 +653,7 @@ final class SetupTests: XCTestCase {
         await model.loadSetup()
         XCTAssertEqual(model.setupThread.plan?.component.steps?.first?.status, "done", "the latest version")
         XCTAssertEqual(model.setupThread.items.map(\.id), [
-            "m|" + model.setupThread.messages[0].id, "m|" + model.setupThread.messages[1].id, "c|s1#which",
+            "m|" + model.setupThread.messages[0].id, "m|" + model.setupThread.messages[1].id, "c|s1#which", "c|s1#future",
         ])
         XCTAssertEqual(model.setupThread.session, "s1")
         Keychain.delete(AppModel.planqueAccount)

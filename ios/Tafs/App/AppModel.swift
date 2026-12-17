@@ -35,6 +35,9 @@ final class AppModel: ObservableObject {
     /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
     /// that waits"), less those put off or skipped here while tafs cloud answers.
     @Published var signInNeeds: [SignInNeed] = []
+    /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
+    /// again", with its row in Needs you.
+    @Published var reconnects: [Reconnect] = []
     /// planque's live sign-in view, open now (Sign in again); nil when none is.
     @Published var siteSignInView: SiteSignInView?
     /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
@@ -850,7 +853,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; reconnects = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -2705,10 +2708,12 @@ final class AppModel: ObservableObject {
         [tools.connect?.body, tools.card?.body, tools.together?.connect?.body, tools.together?.draft?.body]
     }
 
-    /// The account's Coach, once tafs cloud says its tools are given; nil before. Only its held
-    /// version_install is an install (kiff/tafs#206).
-    private var coachWithTools: String? {
-        guard coachTools?.given == true, let agent = setupTaf?.kiffAgent, !agent.isEmpty else { return nil }
+    /// The account's Coach: the Setup taf's KIFF agent. A held version_install is Coach's only when KIFF's own record
+    /// says Coach made it (its `subject` is this agent, `KIFFMapping.install`), whatever the state of Coach's tools: that
+    /// state says nothing about whose call it is, and reading it here left a card's install unable to settle Coach's
+    /// hold, which then lapsed (kiff/tafs#206).
+    private var coachAgent: String? {
+        guard let agent = setupTaf?.kiffAgent, !agent.isEmpty else { return nil }
         return agent
     }
 
@@ -3164,6 +3169,7 @@ final class AppModel: ObservableObject {
         repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
+        reconnects = home.reconnects?.items ?? []
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3196,7 +3202,7 @@ final class AppModel: ObservableObject {
         }
         // Each open trial is its own entry in the menu, under its taf (kiff/tafs#173).
         for t in home.tafs where t.id != nil { setTrial(t.trial, of: holderID(t.kiffAgent)) }
-        let coach = coachWithTools
+        let coach = coachAgent
         held = exceptions.filter { $0.kind != "card_unit" }.map { KIFFMapping.held($0, tafID: holderID($0.subject), coach: coach) }
         heldUnread = unread
         unanswerable = unanswerable.filter { id, _ in held.contains { $0.id == id } }
@@ -3880,6 +3886,37 @@ final class AppModel: ObservableObject {
             lastError = Words.Connect.couldNotConnected(vendor: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))", why: "\(error.localizedDescription)")
             return nil
         }
+    }
+
+    /// Sign in again on a reconnect's row: the sign-in starts from its Connect apps entry, for its taf, as that app's row in
+    /// Connect apps starts it, only while that row still says it needs signing in again (`startsReconnect`). Otherwise (no
+    /// entry, an app the list doesn't have or that's connected or needs setup by now, a taf this phone doesn't list)
+    /// Connect apps opens instead, where the row offers what it can. Nothing is signed here beyond what Connect apps signs.
+    func reconnect(_ r: Reconnect) async {
+        let taf = cloudTafs.first { $0.value.id == r.taf.id }.flatMap { holderIDs[$0.key] }
+        if let entry = r.entry, let taf, mode == .kiff, let app = await freshConnectApp(entry), Self.startsReconnect(app) {
+            _ = await startConnect(app, entry: entry, for: taf)
+            return
+        }
+        open("connect-apps")
+    }
+
+    /// The Connect apps row for `entry`, from a read made now, never a list kept from earlier: an app signed in again
+    /// elsewhere since then must not start a sign-in. The Connect apps screen's own list and search aren't touched. A read
+    /// that fails, or a row it doesn't list, is nil, and nothing starts.
+    private func freshConnectApp(_ entry: String) async -> TafsCloud.ConnectApps.App? {
+        let gen = accountGeneration
+        let signer = self.signer
+        planque.tenant = kiffTenant
+        let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        guard let page = try? await cloud.connectApps("", proof: proof), gen == accountGeneration else { return nil }
+        return page.apps.first { $0.entry == entry }
+    }
+
+    /// Whether Sign in again may start this app's sign-in itself: only while its Connect apps row needs signing in again,
+    /// never once it's connected (a stale row: signed in again elsewhere) or needs setup, where that row offers no button.
+    nonisolated static func startsReconnect(_ app: TafsCloud.ConnectApps.App) -> Bool {
+        app.needsReconnect && !app.connected && !app.needsSetup
     }
 
     // MARK: The Slack door
@@ -6094,12 +6131,11 @@ final class AppModel: ObservableObject {
         checksNotMoved[tafID] = live.notMoved.map { NotMovedCheck(n: version.n, notMoved: $0) }
         await loadVersions(tafID)
         guard gen == accountGeneration else { return false }
-        // A version that brought a Card changed the taf's limits: the list is read again, so
-        // its page shows the new Card at once, not after the app is reopened.
-        if sw.draft != nil {
-            await refresh()
-            guard gen == accountGeneration else { return false }
-        }
+        // Every install changes what the taf is: a version that brought a Card changed its limits, and any version can
+        // change when it runs. The list is read again, so its page shows the new Card, and Home its next run and state,
+        // at once, not after the app is reopened.
+        await refresh()
+        guard gen == accountGeneration else { return false }
         // Live: now Coach's held install of this version is approved, wherever the install came from (Needs you, the
         // dial, Setup, the taf's page), so it never stays waiting in Needs you. The version is live (`installed`). It's
         // signed with the Face ID this install just took, when it took one (its live POST or its Card signed here);
@@ -11798,10 +11834,11 @@ final class AppModel: ObservableObject {
     }
 
     /// Whether Coach's card drew the Card it would sign: the draft was read, the card shows its
-    /// lines (limits and all, the same `lines` the card draws, so none means nothing drawn), and
-    /// it's at the version shown.
+    /// lines (KIFF's lines by category when it serves them, else the Cards' own `lines`, limits and all: none means
+    /// nothing drawn), and it's at the version shown.
     nonisolated static func cardDrawn(_ draft: KIFFClient.AgentDraft?, shownDraft: String?) -> Bool {
-        guard let draft, let shownDraft, !draft.lines.isEmpty, draft.noTools != true else { return false }
+        guard let draft, let shownDraft, draft.noTools != true,
+              !(draft.mayDo?.isEmpty ?? true) || !draft.lines.isEmpty else { return false }
         return draft.version == shownDraft
     }
 
