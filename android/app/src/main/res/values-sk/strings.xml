@@ -2037,7 +2037,7 @@
     <string name="knob_pause">Pozastaviť</string>
     <string name="knob_raise">Zvýšiť</string>
     <string name="knob_reading_draft">Načítavam číselník, ktorý navrhol Coach…</string>
-    <string name="knob_replaced">Tento číselník nahradil novší.</string>
+    <string name="knob_replaced">Novší číselník nahradil tento.</string>
     <string name="knob_request_title">Žiadosť</string>
     <string name="knob_resume">Obnoviť</string>
     <string name="knob_ring_what">Čo</string>

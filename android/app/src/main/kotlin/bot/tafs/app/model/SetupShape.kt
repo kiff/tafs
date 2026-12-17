@@ -273,7 +273,7 @@ data class SetupShape(
 
       // The latest draft an approval names that KIFF has shown the app; Coach's own no-tools draft isn't the taf's Card.
       val draft = shown.filter { it.type == "approval" }.mapNotNull { c -> c.draft?.let { drafts[it] } }.lastOrNull { it.noTools != true }
-      val card = draft?.let { Card(it.agentId, cardTitle(it), it.cardLines.flatten(), it.confirmed) }
+      val card = draft?.let { Card(it.agentId, cardTitle(it), it.readLines, it.confirmed) }
 
       return SetupShape(name, title, steps, tools, card)
     }

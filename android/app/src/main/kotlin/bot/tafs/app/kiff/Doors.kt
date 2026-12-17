@@ -476,6 +476,10 @@ internal data class DoorResponse(val door: Door)
 @Serializable
 internal data class KnockAnswered(val state: String = "")
 
+/** A held reply set aside, as tafs cloud answers it: its run and "set_aside". */
+@kotlinx.serialization.Serializable
+data class HeldReplySetAside(val run: String = "", val state: String = "")
+
 /** A door's message or its answer: which door, who wrote and the email's subject; on the answer, whether it went back. */
 @Serializable
 data class WireDoorMark(
