@@ -8,6 +8,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -185,9 +186,13 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
       try {
         coroutineScope {
           if (!played) launch {
-            val start = withFrameNanos { it }
+            // A looping state's frames are an infinite animation's, so a test's clock (and any other InfiniteAnimationPolicy)
+            // can stop them; a state that plays once and rests runs on the ordinary frame clock and ends.
+            val next: suspend () -> Long =
+              if (plays == null) ({ withInfiniteAnimationFrameNanos { it } }) else ({ withFrameNanos { it } })
+            val start = next()
             while (true) {
-              val frame = withFrameNanos { it }
+              val frame = next()
               val s = if (plays != null) (System.nanoTime() - began) / 1e9 else (frame - start) / 1e9
               if (MascotBody.played(state, s)) { seconds.doubleValue = 0.0; played = true; resting = true; break }
               seconds.doubleValue = s
