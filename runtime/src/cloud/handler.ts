@@ -7519,13 +7519,13 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
 /**
  * `POST /v1/test/setup-start` {text, has_taf?, agent?}: a test account's first Setup chat as tafs cloud would start it,
  * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
- * TAFS_TEST_TENANTS, signed in with its key or a person: any other gets 404. It starts and writes nothing; the e2e,
+ * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
  * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
  * of its own, which the e2e keeps in kiff/agents and tafs cloud has no record of; `agent` names its Setup ("setup").
  */
 async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: string; skills: SkillRef[] }> {
   if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await whoIs(bearer(event), deps.fetch, deps.kiffBase);
+  const me = await person(event, deps);
   if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
   const body = parseBody(event);
   const text = typeof body.text === "string" ? body.text : "";
