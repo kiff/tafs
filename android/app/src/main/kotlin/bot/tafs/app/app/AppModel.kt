@@ -8725,8 +8725,10 @@ class AppModel(
    * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and when tafs cloud
    * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
    * tafs cloud names by its id ([tafCloudId]). Connect apps reads its list as it opens, so this waits for that read to list
-   * the entry, at most [SIGN_IN_AGAIN_WAIT_MS]. With no entry, or one the list doesn't hold, Connect apps stays open as it is,
-   * where the app's row signs in again. Nothing is answered or sent from the brief or Needs you. A second tap replaces the wait.
+   * the entry as one that needs signing in again, on the grant it has, at most [SIGN_IN_AGAIN_WAIT_MS]: never a new connection
+   * from a Sign in again (a row signed in again elsewhere isn't one). With no entry, or one the list doesn't hold that way,
+   * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
+   * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
    */
   fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
     open(AppRoute.AccountApps)
@@ -8736,7 +8738,7 @@ class AppModel(
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
-        _state.first { s -> s.connectApps?.apps.orEmpty().any { it.entry == wanted } }.connectApps?.apps.orEmpty().first { it.entry == wanted }
+        _state.first { s -> s.connectApps?.apps.orEmpty().any { it.signsInAgain(wanted) } }.connectApps?.apps.orEmpty().first { it.signsInAgain(wanted) }
       } ?: return@launch
       if (generation != accountGeneration) return@launch
       startConnectApp(app, tafCloudId?.let(::tafIdForCloud))
@@ -8745,6 +8747,15 @@ class AppModel(
 
   /** The wait [signInAgainOnConnectApps] runs for Connect apps' list, while it runs. */
   private var connectAppsSignInJob: Job? = null
+
+  /** Connect apps closed: a sign-in still waited for isn't started later, over another screen. */
+  fun endConnectAppsSignIn() {
+    connectAppsSignInJob?.cancel()
+    connectAppsSignInJob = null
+  }
+
+  /** Connect apps' row for [entry] as one to sign in again: it needs reconnecting, on the grant it has. */
+  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry && needsReconnect && grant != null
 
   /** Needs you's list, opened from the brief's line for it, or from a held call's alert: over the brief, when there is one. */
   fun openNeedsYouFromBrief() = _state.update { if (it.brief == null) it else it.copy(briefOpen = BriefRoutes.NEEDS_YOU) }

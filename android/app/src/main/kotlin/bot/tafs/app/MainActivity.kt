@@ -1424,6 +1424,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       )
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {
+    // However Connect apps closes, a Sign in again still waiting for its list ends with it.
+    LaunchedEffect(showingConnectApps) { if (!showingConnectApps) model.endConnectAppsSignIn() }
     if (showingConnectApps) {
       // Connect is for whoever manages the account's Cards; anyone else sees what's connected.
       bot.tafs.app.views.ConnectAppsSheet(

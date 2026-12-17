@@ -139,6 +139,29 @@ class ReconnectTest {
     assertNull("the wait is over: nothing opens later on its own", m.state.value.listApproval)
   }
 
+  // Signed in again elsewhere, with Home not read again yet: the row is connected now, so Sign in again starts nothing, and
+  // never a new connection.
+  @Test fun aRowThatNoLongerNeedsSigningInAgainNeverStartsANewConnection() = runTest {
+    val m = model(backgroundScope)
+    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    transport.answer(apps, 200, """{"apps":[{"entry":"outlook@1","vendor":"Outlook","title":"Outlook","state":"connected","grant":"g_out"}]}""")
+    m.loadConnectApps()
+    advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
+    runCurrent()
+    assertNull(m.state.value.listApproval)
+    assertTrue("no connection is started", transport.requests.none { it.method == "POST" && it.url.contains("/connect/apps") })
+  }
+
+  @Test fun closingConnectAppsEndsTheWaitSoNothingOpensLater() = runTest {
+    val m = model(backgroundScope)
+    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.endConnectAppsSignIn()
+    transport.answer(apps, 200, listing())
+    m.loadConnectApps()
+    runCurrent()
+    assertNull("closed before the list came: nothing opens over another screen", m.state.value.listApproval)
+  }
+
   @Test fun yourBriefsSignInAgainStartsTheSignInByItsEntry() = runTest {
     val m = model(backgroundScope)
     val decision = Brief.Decision(id = "connection:taf_1:Outlook", question = "Outlook needs you to sign in again.",
