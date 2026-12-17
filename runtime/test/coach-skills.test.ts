@@ -54,11 +54,15 @@ describe("Coach's skills, as files", () => {
     expect(description).toMatch(/Colombia/);
     expect(description).toMatch(/Ecuador/);
     expect(description).toMatch(/asks for a phone number/);
-    expect(dial.body).toContain("Then call taf_phone_line {taf, country, type}");
+    // Seam 13: on "get it a number" Coach read the-dial, never searched for the deferred tool, and said it wasn't
+    // available. The skill says to search for it by name first, whatever the owner's words.
+    const plain = dial.body.replace(/\s+/g, " ");
+    expect(plain).toContain("A phone number as a taf's door, however it's asked");
+    expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@46", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@105", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@27", "set-up-a-taf@27", "the-dial@14", "the-tafs@5", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@46", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@105", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@27", "set-up-a-taf@27", "the-dial@15", "the-tafs@5", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -231,13 +235,15 @@ describe("Coach's skills, as files", () => {
       // for it, "May move money", is true (a Setup chat told the owner the lookups "can't move money").
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
       // connect-an-app at 2,670 (@46), 16 Dec: a catalog app's held sign-in read before the rules goes by its entry with setup_reads (planque reuses the sign-in), never reuse, and the first tools request names those reads read-only.
+      // the-dial at 2,580 (@15), 17 Dec: search for the deferred phone tool by name before saying it isn't offered (seam
+      // 13: "get it a number" read the-dial and never searched).
       // the-dial at 2,570 (@13), 17 Dec: after an install that lapsed, was refused or didn't install, tafs_state first (the
       // owner installed from the card, the held ask lapsed, and Coach said the install didn't happen).
       // set-up-a-taf at 2,840 (@27), 17 Dec: a job that takes calls is offered a phone number with the setup's questions, and
         // taf_phone_line's card comes next once it's set up (work#1200 §4.4), only where the tool is offered.
       // set-up-a-taf at 2,700 (@26), 16 Dec: a job that starts when something happens wakes on it (the app's event, else a
       // check), or Coach says it works only when asked (the lead-triage taf, set up with no watch on its form).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5710, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2570 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5710, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -365,7 +371,7 @@ describe("Coach's core", () => {
     // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
     // reaching a taf by voice "depends on its doors in tafs". 2,700 with who Coach is (Gabi, an AI, never the
     // model or its maker), asked its name: with none, the voice once said a model's name. 2,710 since 17 Dec: the map's
-    // line for the-dial@14 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
+    // line for the-dial@15 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
     // couldn't give the support desk a number, and never read the skill that does.
     expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2710);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
@@ -609,7 +615,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
   });
 
-  // In earlier runs (the-dial@14), Coach asked for a channel's id, said a door made at install still waited for
+  // In earlier runs (the-dial@15), Coach asked for a channel's id, said a door made at install still waited for
   // approval, and offered the owner's own Slack after they declined the bot.
   it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
@@ -1679,7 +1685,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@14"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@15"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@5"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@2"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -1727,7 +1733,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
 
   it("proposes a phone line only through taf_phone_line, which picks the number, and never says the full number", () => {
     const body = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("taf_phone_line {taf, country, type}");
+    expect(body).toContain("call it {taf, country, type}");
     expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
     expect(body).toContain("Never say the full number.");
     expect(body).toContain("confirm the callers' notice");
