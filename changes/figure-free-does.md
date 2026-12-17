@@ -1,0 +1,1 @@
+- Coach's tools step: each tool's line says what it does and why, with no figure. Every figure on the step is KIFF's own Card lines, so the screen has one source for each.

@@ -516,7 +516,6 @@ export const ptBR: Words = {
   cts_g_run: "Colocá-los para trabalhar por você",
   cts_g_build_line: "Redigir e experimentar a próxima versão de um taf. Colocá-la em produção, e mudar para onde vão os resultados, esperam sempre por você.",
   cts_g_drive: "Ajudar enquanto conduz o app",
-  cts_up_to_asks: (n) => `Até ${n} por dia; depois disso, espera por você de cada vez.`,
   cts_tafs_state: "Ver seus tafs",
   cts_tafs_state_does: "Ler cada taf, suas versões e as execuções em aberto.",
   cts_tafs_state_why: "Lê sua conta.",

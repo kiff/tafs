@@ -397,24 +397,14 @@ export interface CoachToolsStep {
 }
 
 /**
- * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each
- * tool's limit is its Card's (COACH_CARDS), never written by hand: a Card's limit a day, counted with
- * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
- * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
+ * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
+ * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
+ * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
  */
 export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
-  const limit = (tool: string): string => {
-    const card = COACH_CARDS.find((c) => c.actions.includes(tool));
-    if (!card) return "";
-    if (card.limit === 0) return card.asks ? w.cts_always_asks : "";
-    const other = card.actions.find((a) => a !== tool);
-    if (card.asks) return w.cts_up_to_asks(n(card.limit));
-    return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
-  };
   // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
   // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
   if (opts.newOnly) {
@@ -429,7 +419,7 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
       tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
-        return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
+        return { name: word(`cts_${t}`), does: word(`cts_${t}_does`), why: word(`cts_${t}_why`),
           tool: t, card: card.id, limit: card.limit, asks: card.asks, in_draft: !opts.drafted || opts.drafted.has(card.id) };
       }),
     })),
