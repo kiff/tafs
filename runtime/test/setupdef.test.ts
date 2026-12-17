@@ -125,7 +125,7 @@ describe("Setup's definition on kiff/agents", () => {
   it("hands over again after a failed start, with the same draft", () => {
     expect(COACH_TEXT).toContain("no taf exists: say so in one sentence");
     expect(COACH_TEXT).toContain("never submit a second draft for that agent");
-    expect(COACH_TEXT).toContain("For any other reason, say what failed and ask\n  the owner what to do");
+    expect(COACH_TEXT).toContain("For any other reason, say what failed and ask the owner what to do");
     // Only after a failed result: between an approved Card and the hand-over, the draft is confirmed and unclaimed too
     // (set-up-a-taf@17).
     expect(COACH_TEXT).toContain("Only after a failed result does a confirmed, unclaimed draft mean the taf didn't start.");
@@ -371,7 +371,7 @@ describe("Setup's definition on kiff/agents", () => {
     // every Setup start. No example name: copied, never built.
     expect(flat).toContain("and tools: the tools' names in KIFF as planque's status lists them, letter for letter, never their titles or the owner's words for them.");
     expect(flat).not.toContain("post_reply_k3f9");
-    expect(flat).toContain("(also after a refusal shown again)");
+    expect(flat).toContain("(also when re-shown after a refusal)");
     // Text before a tool call comes back as an empty progress note on Opus 5.5: the plan first, the closing text last.
     expect(flat).toContain("Show the plan with its last steps done first, then end the turn with that message as text, no tool call after: text before one isn't shown.");
     expect(flat).toContain("The same for an improvement's version: the plan first, the sentence last.");

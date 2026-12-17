@@ -1283,7 +1283,15 @@ describe("Coach's core", () => {
     const connect = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
     expect(connect).toContain("A connection is for the taf the owner picks: not said, ask; never pick one, even the only one.");
     expect(connect).toContain('ask only "What should the new taf do with <app>?", with no sign-in before the job is agreed.');
-    expect(connect).toContain("Who keeps a connection: only its line's `holds:` words in [tafs connections], as given; with none, say nothing, never your words, the app's maker, or whether it was tested.");
+    // Who keeps a connection, and the route order, hold wherever Coach connects an app: in the-job, which a setup and an
+    // improvement both load, so an improvement that adds an app has them too (on main, the on-demand skill covered both).
+    const job = COACH_SKILLS.find((k) => k.name === "the-job")!.body.replace(/\s+/g, " ");
+    expect(job).toContain("Who keeps a connection: only its line's `holds:` words in [tafs connections], as given; with none, say nothing, never your words, the app's maker, or whether it was tested.");
+    expect(job).toContain("a key only with no sign-in or if the owner asks; never restate a key sheet's words.");
+    for (const entry of ["free", "recipe", "door", "improve"] as const) {
+      const refs = startSkills(entry);
+      if (refs.some((r) => r.startsWith("connect-an-app@"))) expect(refs, entry).toContain("the-job@1");
+    }
     expect(COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ")).toContain("holds the sign-in only in its connection line's `holds:` words; with none, say nothing.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it. Asked for any site, or for Full, say "For now, a taf works only on the sites you list." and ask which ones.');
