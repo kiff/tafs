@@ -19,6 +19,12 @@ export interface LineNames {
   currency?: string;
   /** A per-item figure's item, in the notice's words ("order"). */
   perLabel?: string;
+  /**
+   * The number a money tool's `sum(…)` figure is on, where that isn't the call's amount ("fee"): its line names it beside
+   * the title ("Refunds (fee): up to €9.00 each time"), as KIFF's Card names a cap on a side number, so it never reads as
+   * a figure on the money.
+   */
+  figure?: string;
 }
 
 /** A figure's window, as a line says it. */
@@ -537,6 +543,12 @@ export function minorUnit(code: string): number | undefined {
  * no control, format or direction character, which could reorder or hide the figure beside it ("40" read as "04"),
  * keeping the joiners words need, and its spaces made one. Empty when nothing readable is left, so the rule gets no line.
  */
+/** A `sum(…)` figure's number: `sum(fee)` is on `fee`. */
+const SUM_OF = /^sum\(([^()]+)\)$/i;
+
+/** Languages that set a name in full-width brackets, with no space before them. */
+const FULL_WIDTH: ReadonlySet<Lang> = new Set<Lang>(["ja", "zh-Hant"]);
+
 function nameOf(s: string | undefined): string | undefined {
   return s === undefined ? undefined : line(s);
 }
@@ -562,7 +574,11 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
   const per = l.per !== undefined ? nameOf(names.perLabel) : undefined;
   if (l.per !== undefined && !per) return undefined;
   const over = l.over ?? ruleOver;
-  if (l.limit === 0 || (money && over === "ask")) return w.none(title, over, per);
+  // Every call asks: said once for the tool, whichever number the figure is on.
+  if (money && over === "ask") return w.none(title, over, per);
+  const figure = nameOf(names.figure);
+  const titled = figure ? `${title}${FULL_WIDTH.has(lang) ? `（${figure}）` : ` (${figure})`}` : title;
+  if (l.limit === 0) return w.none(titled, over, per);
   let amount: string;
   if (l.quantity === "count") {
     amount = new Intl.NumberFormat(locale(lang)).format(l.limit);
@@ -572,7 +588,7 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
     amount = said;
   }
   const join = w.join ?? "; ";
-  return `${w.upTo(title, amount, l.window as Window, per)}${join}${most ? `${most}${join}` : ""}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
+  return `${w.upTo(titled, amount, l.window as Window, per)}${join}${most ? `${most}${join}` : ""}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
 }
 
 /**
@@ -708,7 +724,9 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
       const most = counted && caps.length === 1 ? atMostOf(l, cap.limit, currencyOf(cap), lang) : undefined;
       // A maximum that can't be said exactly leaves the count unsaid too, so its line never reads as no money bound.
       if (counted && most === undefined) continue;
-      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang, money, most);
+      // A sum on a number that isn't the call's amount (or any sum, where the tool names no amount) names that number.
+      const side = moneyTool && amountOf && l.quantity !== "count" && !onAmount(l) ? SUM_OF.exec(l.quantity.trim())?.[1]?.trim() : undefined;
+      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}), ...(side ? { figure: side } : {}) }, lang, money, most);
       // A money tool's figures that ask all say the same, that every one asks: said once.
       if (line && !out.some((o) => o.tool === r.tool && o.line === line)) out.push({ tool: r.tool, line });
     }

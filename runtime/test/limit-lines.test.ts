@@ -371,6 +371,23 @@ describe("a money figure's line takes its Card's unit", () => {
     const fee9 = { quantity: "sum(fee)", window: "call", limit: 900, over: "ask" };
     const both = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }, { quantity: "sum(fee)", max: 900, unit: "EUR", scale: 2 }] }] };
     expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.[2]).toBe("Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused");
+    // A figure on a number that isn't the call's amount names what it caps, as KIFF's Card does ("fee_cents up to €5.00
+    // each"): said as the refund's, a cap on its fee would read as a cap on the money.
+    expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.slice(0, 2))
+      .toEqual(["Refunds: up to €5.00 each time; past that, it asks you", "Refunds (fee): up to €9.00 each time; past that, it asks you"]);
+    const feeDay = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(fee)", window: "calendar_day", limit: 5000, unit: "EUR", scale: 2 }] };
+    expect(say(tool("amount"), [on("sum(amount)")[0], ten, { quantity: "sum(fee)", window: "calendar_day", limit: 5000, over: "refuse" }], [card("sum(amount)"), countCard, feeDay])?.[2])
+      .toBe("Refunds (fee): up to €50.00 a day; past that, it's refused");
+    // Where KIFF asks on every call, a total on the fee says so beside its name; the figures that ask say it once, unnamed.
+    expect(say(tool("amount"), [fee9, { quantity: "sum(fee)", window: "calendar_day", limit: 5000, over: "refuse" }], [{ on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(fee)", max: 900, unit: "EUR", scale: 2 }] }] }, feeDay]))
+      .toEqual(["Refunds: every one asks you first", "Refunds (fee): up to €50.00 a day; each one asks you first; past that, it's refused"]);
+    // A tool that names no amount: which number is the money isn't known, so each sum names its own.
+    expect(say(tool(), on("sum(amount)"), [card("sum(amount)"), dayCard("sum(amount)")])?.[1]).toBe("Refunds (amount): up to €50.00 a day; each one asks you first; past that, it's refused");
+    // A cap of 0 on the fee refuses only calls that carry a fee: named too.
+    expect(say(tool("amount"), [on("sum(amount)")[0], ten, { quantity: "sum(fee)", window: "call", limit: 0, over: "refuse" }], [card("sum(amount)"), countCard])?.[2]).toBe("Refunds (fee): never");
+    // In Japanese and Chinese, the name sits in full-width brackets; the notice's own figures with no money keep their line.
+    const ja = noticeLimitLines(notice([{ ...refunds, limits: [on("sum(amount)")[0], fee9, ten] }]), "ja", cardUnitOf([tool("amount")], [both, countCard], [{ ...refunds, limits: [on("sum(amount)")[0], fee9, ten] } as never]), amountArgOf([tool("amount")], [{ ...refunds, limits: [] } as never]));
+    expect(ja?.[1]?.line.startsWith("Refunds（fee）")).toBe(true);
   });
 
   it("says none where the Card can't say it exactly", () => {
