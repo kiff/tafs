@@ -1,0 +1,1 @@
+- **tafs cloud:** a new taf's result for a taf set up before that conversation is refused with the way to change it (an improvement, and its wake with the dial), never accepted with its schedule dropped, so Coach never tells the owner about a check that isn't set.

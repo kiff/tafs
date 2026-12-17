@@ -190,6 +190,7 @@ export const en = {
   check_dropped_hourly: "Its check couldn't read the app, so it runs without the check for now, at most once an hour. Coach can fix the check.",
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
+  approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
@@ -206,6 +207,7 @@ export const en = {
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_card_lines: "This Card's words didn't match what it allows. Nothing was approved. Coach drafts it again.",
   approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
   approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
   approval_rules_required: "Coach drafted this without showing you the rules to agree to. Nothing was approved. Coach shows you the rules first.",
@@ -1319,6 +1321,10 @@ export const en = {
   // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
   pl_confirm: "I'll publish this notice",
   pl_claim_button: "Get this number",
+  pl_open: "Open the phone step",
+  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
+  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a

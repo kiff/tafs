@@ -109,6 +109,15 @@ message, kept from its knock, reads "Paired · Do it or Ignore this message", ca
 apart from strangers' knocks on the door's own screen. A door shows tafs cloud's words for itself
 (`words`: `state`, `tap`, `settings`); the app's own lines stand in only where it sends none.
 
+**An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
+email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
+replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
+switch, drawn only with its title, line and `on_prompt`. Turning either on is signed over the exact
+`PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
+Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
+tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
+it, with tafs cloud's words.
+
 **A connection its vendor signed out** (`needs_reconnect`): its taf waits on the owner at the
 top of the home list, its row reading planque's `status_words` ("Signed out by Stripe · sign in
 again"; `AppModel.signedOut`, `waitingOnOwner`). A taf newly waiting goes to the top at once;

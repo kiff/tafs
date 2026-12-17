@@ -220,6 +220,9 @@ fun NeedsYouView(
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
   onSignIn: ((bot.tafs.app.kiff.SignInItem, SignInAnswer) -> Unit)? = null,
+  /** Proposed phone lines that wait (AppModel.phoneLines): each opens the taf's doors step by tafs cloud's route. */
+  phoneLines: List<bot.tafs.app.kiff.HomePhoneLine> = emptyList(),
+  onOpenRoute: (String) -> Unit = {},
   /** A taf's fill and click refused because it's closed on its Card, as tafs cloud lists them (AppModel.refusals). */
   refusals: List<bot.tafs.app.kiff.RefusalItem> = emptyList(),
   /** Its one action: Coach, with tafs cloud's message written in for the owner to send. Null in the sample: no such rows. */
@@ -294,6 +297,7 @@ fun NeedsYouView(
     }
     // A row being set aside goes at once, so one full swipe takes on the first try (the owner's sprang back and looked
     // untouched until tafs cloud answered); a refusal brings it back, with why.
+    items(phoneLines, key = { "pl|" + (it.taf?.id ?: "") + "|" + it.last4 }) { line -> PhoneLinePanel(line, onOpenRoute) }
     items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
     // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
     items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
@@ -302,7 +306,7 @@ fun NeedsYouView(
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -1105,3 +1109,13 @@ const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
 const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
 const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
 const val BROWSER_STEP = "needs-you.browser-step"
+
+/** A proposed phone line that waits: tafs cloud's title and line, and its button, which opens the taf's doors step by its route. */
+@Composable
+internal fun PhoneLinePanel(line: bot.tafs.app.kiff.HomePhoneLine, onOpenRoute: (String) -> Unit) {
+  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("phone-line-" + line.last4)) {
+    Text(bot.tafs.app.kiff.KiffMapping.visible(line.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(bot.tafs.app.kiff.KiffMapping.visible(line.words.line), style = scaled(14, color = Theme.soft))
+    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(line.words.open), { onOpenRoute(line.route) }, Modifier.testTag("phone-line-open-" + line.last4))
+  }
+}

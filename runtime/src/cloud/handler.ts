@@ -1,10 +1,13 @@
+import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { payWayWords } from "./pay-way-words.js";
+import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
@@ -14,7 +17,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
-import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -68,7 +71,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachCeilingGiven, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -78,6 +81,7 @@ import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type Dele
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
 import { CARD_LINES_LINE, cardLinesOn } from "./card-lines.js";
+import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
 import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
@@ -96,7 +100,7 @@ import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, ty
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -492,6 +496,11 @@ export interface Deps {
   publicURL?: string;
   /** Fetches one public page for Coach's web_read (tests pass one that reaches no network). */
   pageFetch?: PageFetch;
+  /**
+   * The review and test accounts (haltwatch.ts, TAFS_VOICE_REVIEW and TAFS_TEST_TENANTS): a halt's log line says which kind
+   * of account it is, never which account, and the tick reads the review accounts' halts. Unset: every account a customer's.
+   */
+  haltAccounts?: HaltAccounts;
   now?: () => Date;
   /** Waits, between a switch's tries while what blocks it stops (tests pass one that doesn't). */
   sleep?: (ms: number) => Promise<void>;
@@ -2233,6 +2242,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // A halt interrupts (kiff/tafs#210): every phone that answers hears it, through a Focus.
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "halt"));
     await tellChange(me.tenantID, "halted", taf?.id, deps);
     return { halt: view };
   }
@@ -2247,6 +2257,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // The halt's notification is replaced, quietly, so none says halted after a resume (kiff/tafs#236, item 21).
     await tellPhones(deps, me.tenantID, (lang) => resumeNotification(taf, lang));
     await logEvent(deps.events, me.tenantID, { kind: "resumed", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+    console.log(haltLine("lifted", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "resume"));
     await tellChange(me.tenantID, "resumed", taf?.id, deps);
     return { halt: haltView({ status: "fulfilled", value: kiff }, runtime) };
   }
@@ -2280,6 +2291,7 @@ async function paymentReportRoute(event: HTTPEvent, trace: string, me: KIFFIdent
     return notHalted;
   }) : notHalted;
   const view = haltView({ status: "fulfilled", value: report.halt }, runtime);
+  console.log(haltLine("set", kindOfAccount(deps.haltAccounts, me.tenantID), "taf", "report"));
   if (taf) {
     await tellPhones(deps, me.tenantID, (lang) => haltNotification(taf, view.state === "halted", lang));
     await logEvent(deps.events, me.tenantID, { kind: "halted", taf: taf.id, name: taf.name }, deps.now?.());
@@ -2903,7 +2915,8 @@ const SETUP_NAME_CLAIM = " setup";
  * lines, and `card`, Coach's Cards' draft to sign and submit (that submit is the confirmation),
  * with KIFF's own words for each Card from its preview; `taken` when a vendor's tool holds
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
- * phone of the account agrees.
+ * phone of the account agrees. After the account's first consent, a missing tool on KIFF's list is
+ * connected on its own (coachListedOnTheirOwn) and never asked for.
  */
 async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
@@ -2913,16 +2926,20 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
   const mcp = `${self}/v1/mcp`;
   const token = bearer(event);
   try {
-    const [there, active] = await Promise.all([
+    const [there, cards] = await Promise.all([
       gatewayConnections(token, deps.fetch, deps.kiffGateway),
-      cardsInForce(token, deps.fetch, deps.kiffBase),
+      cardsListed(token, deps.fetch, deps.kiffBase),
     ]);
+    const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
     const offered = coachOffers(me?.tenantID);
-    const plan = coachToolsPlan(there, mcp, offered);
-    if (plan.taken) return { state: "taken", taken: plan.taken };
-    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
-    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
+    const found = coachToolsPlan(there, mcp, offered);
+    if (found.taken) return { state: "taken", taken: found.taken };
+    const { grown, ...plan } = await coachListedOnTheirOwn(token, there, found, mcp, deps);
+    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given. A Card whose
+    // tools Coach's Card signed with the ceiling holds, or KIFF just grew it with (coachCeilingGiven), isn't asked for.
+    const inCeiling = coachCeilingGiven(cards, setup.kiffAgent, grown);
+    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return (!h || !coachCardHeld(c, h)) && !c.actions.every((a) => inCeiling.has(a)); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
@@ -2962,6 +2979,31 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     }
     throw err;
   }
+}
+
+/** What giving Coach its tools still needs to connect (coachToolsPlan's, with no name taken). */
+type CoachPlan = Omit<ReturnType<typeof coachToolsPlan>, "taken">;
+
+/**
+ * Coach's missing tools on KIFF's list, connected on their own once the account's first consent gave Coach its tools here
+ * (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the batch's body for them
+ * alone, and no new signature. What's left is the rest, still the person's yes; `grown`, the tools KIFF then added to
+ * Coach's Card signed with the ceiling. Before the first consent, or when the gateway refuses, nothing is taken off:
+ * every missing tool is to give, as before.
+ */
+async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan & { grown: string[] }> {
+  if (!plan.missing.length || !coachFirstConsent(there, mcp)) return { ...plan, grown: [] };
+  const { listed, unlisted } = coachListed(plan.missing);
+  if (!listed.length) return { ...plan, grown: [] };
+  let grown: string[];
+  try {
+    ({ grown } = await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway));
+  } catch (err) {
+    console.error(`coach's listed tools: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
+    return { ...plan, grown: [] };
+  }
+  const left = new Set(unlisted.map((t) => t.name));
+  return { missing: unlisted, replace: plan.replace.filter((n) => left.has(n)), grown };
 }
 
 /**
@@ -4278,6 +4320,26 @@ export interface ThreadUsage {
   cost_micro_usd: number;
 }
 
+/**
+ * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
+ * taf's doors step; claimed (the taf has a phone door with this card's own number); or lapsed. A store that can't be read leaves the card waiting
+ * while its offer lasts, never claimed.
+ */
+async function phoneLineCardsShown(components: ThreadComponent[], tenant: string, deps: Deps, lang: Lang): Promise<void> {
+  const cards = components.filter((c) => (c.component as { type?: unknown } | null)?.type === "phone_line");
+  if (!cards.length) return;
+  const now = deps.now?.() ?? new Date();
+  await Promise.all(cards.map(async (c) => {
+    const card = c.component as PhoneLineCard;
+    const hasDoor = deps.doors ? phoneLineClaimed(await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => []), card.last4) : false;
+    const live = Date.parse(card.expires) > now.getTime() && (!deps.coach || (await phoneProposal(deps.coach, tenant, card.taf.id, now).catch(() => undefined)) !== undefined);
+    const state = hasDoor ? "claimed" : live ? "waiting" : "lapsed";
+    const { answer, ...shown } = phoneLineShown(card, state, lang);
+    c.component = shown;
+    if (answer) c.answer = { state: answer.state, words: answer.words, at: now.toISOString() } as typeof c.answer;
+  }));
+}
+
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
@@ -4405,6 +4467,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A call KIFF held, where it was held: the app reads the call itself from KIFF.
         const b = (e.body ?? {}) as { tool?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; call_id?: unknown; text?: unknown };
         steps.result(b.call_id, b.text);
+        // A phone line Coach proposed: a card of tafs cloud's own in Coach's chat, which opens the taf's doors step
+        // (doors/phone-card.ts). Its state is read once, below, for every such card in the thread.
+        if (b.tool === "taf_phone_line") {
+          const card = phoneLineCardOf(b.text);
+          if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+        }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
@@ -4573,6 +4641,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   const shown = components.slice(-CHAT.maxThread);
   await markConnected(me.tenantID, shown, deps, lang);
   retriedResults(shown, deps.now?.() ?? new Date(), lang);
+  waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
@@ -4590,6 +4659,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }
   }
   const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
 }
 
@@ -4877,6 +4947,23 @@ export function retriedResults(components: ThreadComponent[], now: Date, lang: L
     if (made) c.answer!.outcome = "taf_id" in made.answer!.outcome! ? { taf_id: made.answer!.outcome.taf_id } : { ...made.answer!.outcome! };
     else if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
+  }
+}
+
+/**
+ * A ways question's options (rules.ts waysQuestionOf) drawn in tafs cloud's words for their values (pay-way-words.ts),
+ * never the labels Coach wrote: what the owner reads beside a box is the way its tick signs, in English where tafs has no
+ * words for the reader's language yet. The card's other questions are left as shown.
+ */
+export function waysQuestionWords(components: ThreadComponent[], lang: Lang): void {
+  const words = payWayWords(lang);
+  for (const c of components) {
+    const card = c.component as Record<string, unknown> | null | undefined;
+    const question = card ? waysQuestionOf(card) : undefined;
+    if (!card || !question) continue;
+    c.component = { ...card, questions: (card.questions as Array<Record<string, unknown>>).map((q) => q.id !== question ? q : {
+      ...q, options: (q.options as Array<Record<string, unknown>>).map((o) => ({ ...o, label: words[o.value as Way] })),
+    }) };
   }
 }
 
@@ -12674,6 +12761,16 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
+  // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
+  // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
+  const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) && cansOf(event).includes("phone_line") ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
+    const p = await phoneProposal(deps.coach!, me.tenantID, t.id, now).catch(() => undefined);
+    if (!p) return undefined;
+    const last4 = p.number.replace(/\D/g, "").slice(-4);
+    const claimed = phoneLineClaimed(await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(() => []), last4);
+    return { taf: { id: t.id, name: t.name }, last4, until: p.until, claimed };
+  })).then((all) => all.filter((x): x is NonNullable<typeof x> => x !== undefined)), now, langOf(event)) : [];
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the rest below. A knock
   // from someone not paired isn't one (the 15 Dec ruling): it waits on nothing of the owner's, and stays on the
@@ -12681,8 +12778,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
+      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -12709,7 +12806,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -15362,6 +15459,7 @@ async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
     tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
     tenantOn: phoneLinesOn,
+    ...(cfg.email?.greet ? { unGreet: (number: string) => cfg.email!.greet!(number, null) } : {}),
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
@@ -15916,6 +16014,19 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
     });
   }
   return { took, pending };
+}
+
+/**
+ * The review accounts' halts (haltwatch.ts): a `review_account_halted` line for each halt an hour old or more, which the ops
+ * desk's alarm counts. Reads only; writes nothing.
+ */
+export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halted: number }> {
+  return watchReviewHalts(deps.haltAccounts, {
+    halted: (tenant, taf) => deps.agents.halted(tenant, taf),
+    tafs: async (tenant) => (await deps.tafs.list(tenant)).filter((t) => !t.removing).map((t) => t.id),
+    now: deps.now?.() ?? new Date(),
+    log: (line) => console.log(line),
+  });
 }
 
 /** A removed api door's requests, deleted by the sweep a bounded number a tick (doors/api.ts). */
@@ -16711,6 +16822,12 @@ interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
+  // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
+  // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
+  // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
+  if (made && Date.parse(made.created) < Date.parse(r.created)) {
+    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
+  }
   if (made) return { taf_id: made.id };
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
   const undisclosed = await sendingCheck(tenant, taf.agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);
@@ -17242,6 +17359,13 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 6 && method === "POST" && a === "replies") {
     if (body.action === "send") await doorSigned(event, me, deps);
     return answerHeldReply(ctx, owner, taf, decodeURIComponent(b ?? ""), body);
+  }
+  // A phone door's greeting: what every caller hears first, so setting it takes the phone's signature; clearing it
+  // goes back to the line's own greeting and is always safe.
+  if (parts.length === 5 && method === "PATCH" && a && body.greeting !== undefined) {
+    if (body.open !== undefined || body.replies !== undefined || body.proven_senders !== undefined) throw new HTTPError(400, "change the greeting on its own");
+    if (body.greeting !== null) await doorSigned(event, me, deps);
+    return setGreeting(ctx, owner, taf, a, body);
   }
   // How the door answers: sending replies on its own, or running for any proven sender, writes to people outside with
   // no one reading first, so turning either on takes the phone's signature; turning it off is always safe.
