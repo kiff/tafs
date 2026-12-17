@@ -242,10 +242,6 @@ export const ar: Partial<Words> = {
   ],
   hold_run_ended: "كان ذلك التشغيل قد انتهى، لذا لم يعمل أي شيء.",
   switch_stopped: "أوقف تثبيت هذا الإصدار ما كان ينتظر ردّك: سُحب استدعاؤه المعلّق ولم تُنفّذ رسالته. يمكنك إرسالها مرة أخرى.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} على الإصدار ${n} الآن`,
-  push_installed_unattended_body: "ثبّته Coach: تغيّرت تعليماته فقط، وبقيت Card كما هي. يمكنك الرجوع خلال 24 ساعة، ما لم يتغيّر هو أو Card الخاصة به قبل ذلك.",
-  go_back_label: "رجوع",
-  go_back_refused: (n: number) => `لم يُرجَع أي شيء. ثبّت النسخة ${n} من «النسخ» بدلًا من ذلك.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `من النسخة ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `من النسخة ${n}: ${missing.length === 1 ? `لا تتضمن تغيير النسخة ${missing[0]}` : `لا تتضمن تغييرات النسخ ${new Intl.ListFormat("ar", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
