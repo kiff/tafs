@@ -247,9 +247,11 @@ describe("Coach's skills, as files", () => {
       // suffix on one name is that tool's alone (the card-lines e2e: no lines, then the setup read's suffix on every tool).
       // connect-an-app at 4,610 (@47), 17 Dec: name-the-tools merged into it (the task force's 3.6 E), under the two's 4,920
       // (2,670 + 2,250): one skill for connecting an app and naming its tools; only what both said twice is said once.
+      // At 4,690, 17 Dec: a grant made in the conversation is never requested again, and a Card names each action as
+      // planque's status lists it, suffix included (Eval 50102118218: a request every turn, the vendor's names drafted first).
       // draft-the-card at 5,900 (@108), 17 Dec: a change carries every Card it doesn't touch as signed, and Coach names each
       // change, the lookups' move included, never the rest as unchanged (S7's re-draft). It comes down when Coach reads KIFF's lines back (3.2).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4610, "draft-the-card": 5900, "a-browser-taf": 3370, "the-dial": 2580 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4690, "draft-the-card": 5900, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -1763,5 +1765,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
     expect(body).toContain("Never say the full number.");
     expect(body).toContain("confirm the callers' notice");
+  });
+
+  // Eval 50102118218 (card lines on, 17 Dec): every turn began with a planque request for the same connection, tools
+  // already granted were asked again after a refused approval, and each cycle's first kiff_draft named the vendor's tools
+  // (create_refund), refused as not declared, before the grant's own names (create_refund_02sv). The rules that stop each.
+  it("goes on with the grant it made, and drafts each action by the grant's own name", () => {
+    const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    expect(connect).toContain("A grant made in this conversation is never requested again, whatever came back (an answer, a refused approval): go on with planque status {grant}, and add its tools with tools {grant}.");
+    expect(connect).toContain("A Card names each action as planque's status lists it for the grant, its suffix included (create_refund_02sv), never as the vendor's tool (create_refund).");
   });
 });
