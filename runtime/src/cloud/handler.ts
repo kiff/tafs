@@ -102,6 +102,7 @@ import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursor
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
+import type { EmailProvider } from "./doors/email.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -15580,14 +15581,21 @@ async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
     tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
     tenantOn: phoneLinesOn,
-    // A number claimed or given back keeps nobody else's words: its greeting and its live words (doors/live.ts) cleared.
-    ...(cfg.email?.greet ? { unGreet: async (number: string) => {
-      await cfg.email!.greet!(number, null);
-      if (cfg.email!.live) await cfg.email!.live(number, null);
-    } } : {}),
+    ...(cfg.email?.greet ? { unGreet: numberCleared(cfg.email) } : {}),
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * A number claimed or given back keeps nobody else's words: its greeting and its live words (doors/live.ts) cleared at
+ * chutchut, the greeting first. Either clear failing fails it, so a claim whose clear fails is given back (doors/phone.ts).
+ */
+export function numberCleared(email: Pick<EmailProvider, "greet" | "live">): (number: string) => Promise<void> {
+  return async (number) => {
+    if (email.greet) await email.greet(number, null);
+    if (email.live) await email.live(number, null);
+  };
 }
 
 /**
