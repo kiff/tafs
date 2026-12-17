@@ -1451,7 +1451,7 @@ its own Install asks for the switch again. It forgets it on Cancel, on Go back, 
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
 **A version with no Card draft goes live signed:** Install sends `POST …/versions/{n}/live` with `KIFF-Device-Signature`, which is
 `kiff.request.v1` over the request and its exact body, signed by the approval key behind the screen lock, as a removal is.
-tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED_VERSION=on`. Backed out of the prompt,
+tafs cloud asks KIFF whether this phone signed it, and refuses an unsigned one. Backed out of the prompt,
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
