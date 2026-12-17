@@ -10610,7 +10610,8 @@ final class AppModel: ObservableObject {
         if KIFFClient.cardsUnworded(body: draftRequest.body, drawn: draftRequest.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
         let draft: KIFFClient.AgentDraft
         if start.together, let connectRequest = start.connect {
-            guard let sent = try await sendTogether(connectRequest, draftRequest, tenant: tenant, gen: gen) else { return nil }
+            guard let sent = try await sendTogether(connectRequest, draftRequest, draftBody: try JCS.canonical(draftRequest.body),
+                                                    tenant: tenant, gen: gen) else { return nil }
             draft = sent
         } else {
             draft = try await kiff.submitDraftAnswered(try JCS.canonical(draftRequest.body))
@@ -10626,11 +10627,13 @@ final class AppModel: ObservableObject {
     /// The tools batch and a Cards' draft, as tafs cloud built them, each in full with one
     /// `signed_at`, signed once by the approval key over both hashes (`kiff.requests.v1`), under
     /// the Face ID that just confirmed the step: the batch first, the draft once it answered.
+    /// `draftBody`: the exact bytes to sign for the draft when they're the ones a shown = signed check passed (Coach's first
+    /// start, its canonical form); nil signs the draft as tafs cloud wrote it.
     private func sendTogether(_ connectRequest: TafsCloud.CoachStart.Request, _ draftRequest: TafsCloud.CoachStart.Request,
-                              tenant: String, gen: Int) async throws -> KIFFClient.AgentDraft? {
+                              draftBody: Data? = nil, tenant: String, gen: Int) async throws -> KIFFClient.AgentDraft? {
         let signedAt = SigningTime.next()
         let batch = try kiff.prepare(method: connectRequest.method, path: connectRequest.path, body: connectRequest.body, gateway: true, signedAt: signedAt)
-        let cards = try kiff.prepare(method: draftRequest.method, path: draftRequest.path, body: try JCS.canonical(draftRequest.body), gateway: false,
+        let cards = try kiff.prepare(method: draftRequest.method, path: draftRequest.path, body: draftBody ?? draftRequest.body, gateway: false,
                                      signedAt: signedAt)
         let batchHash = RequestsTogether.hash(batch.message), cardsHash = RequestsTogether.hash(cards.message)
         let signature = try signer.signApprovalConfirmed(RequestsTogether.message(tenant: tenant, signedAt: signedAt, batchHash, cardsHash))
