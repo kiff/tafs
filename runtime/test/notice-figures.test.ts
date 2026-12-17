@@ -64,6 +64,14 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "До 5 възстановявания за 7 дни."), counts(5, "rolling_7d"))).toBeUndefined();
     // A window's number is the window once per line: a second one is a figure the rules must carry.
     expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 24 hours, and 24 more on weekends."), counts(3, "rolling_24h"))).toMatchObject({ figure: "24" });
+    // As many times as the line states a figure a limit in that window carries: two limits each "in 24 hours", or one
+    // said twice, hold both 24s.
+    const replies: AgreedRule[] = [{ tool: "send_reply", over: "refuse", limits: [{ quantity: "count", window: "rolling_24h", limit: 3 }] },
+      { tool: "refund_charge", over: "refuse", limits: [{ quantity: "count", window: "rolling_24h", limit: 5 }, { quantity: "sum(amount)", window: "rolling_24h", limit: 10000 }] }];
+    for (const text of ["At most 3 replies in 24 hours. At most 5 refunds in 24 hours.", "24時間で返信は最大3件。24時間で返金は最大5件。",
+      "Up to 5 refunds in 24 hours and €100 in 24 hours.", "Up to 3 replies in 24 hours; past 3 in 24 hours, KIFF asks you."]) {
+      expect(figureLineOffOf(notice(undefined, text), replies), text).toBeUndefined();
+    }
     // Another window's unit isn't this rule's window: 7 days on a calendar day's count is a figure.
     expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 7 days."), counts(3, "calendar_day"))).toMatchObject({ figure: "7" });
   });

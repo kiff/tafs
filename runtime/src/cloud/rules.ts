@@ -308,17 +308,21 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     // figure its rule carries for that window: a bare number that equals one is a figure like any other ("24 a day"
     // against a count of 20). No word list decides it.
     const amountOf = (l: AgreedLimit) => l.quantity.startsWith("sum(");
-    const states = (l: AgreedLimit) => written.some((f) => amountOf(l)
+    const stated = (l: AgreedLimit) => written.filter((f) => amountOf(l)
       ? f.money !== "plain" && f.values.some((v) => v === l.limit || v === l.limit / 100)
-      : f.money !== "money" && f.values.includes(l.limit));
-    const windows = new Set(named.flatMap((r) => r.limits ?? []).filter(states).flatMap((l) => WINDOW_NUMBERS[fold(l.window)] ?? []));
-    // Each window's number is the window once per line: a second "24" in the same line is a figure ("3 in 24 hours, and
-    // 24 more on weekends").
-    const used = new Set<number>();
+      : f.money !== "money" && f.values.includes(l.limit)).length;
+    // Each window's number is the window as many times as the line states a figure a limit in that window carries: a
+    // further one is a figure ("3 in 24 hours, and 24 more on weekends"), while two limits each "in 24 hours", or one
+    // said twice, hold both.
+    const windows = new Map<number, number>();
+    for (const l of named.flatMap((r) => r.limits ?? [])) {
+      const n = stated(l);
+      if (n) for (const w of WINDOW_NUMBERS[fold(l.window)] ?? []) windows.set(w, (windows.get(w) ?? 0) + n);
+    }
     const isWindow = (f: { values: number[] }) => {
-      const v = f.values.find((x) => windows.has(x) && !used.has(x));
+      const v = f.values.find((x) => (windows.get(x) ?? 0) > 0);
       if (v === undefined) return false;
-      used.add(v);
+      windows.set(v, windows.get(v)! - 1);
       return true;
     };
     // An amount is held by an amount's limit, a count by a count's, never one by the other (payLineOffOf's rule): a figure
