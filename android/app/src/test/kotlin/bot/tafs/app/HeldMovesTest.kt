@@ -15,6 +15,8 @@ import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.model.Res
 import bot.tafs.app.views.HeldCallCard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -53,6 +55,28 @@ class HeldMovesTest {
         "arguments":{"charge":"ch_1"}${moves?.let { ",\"moves\":$it" } ?: ""}}]}""",
     ).exceptions.single(),
   )
+
+  // No `reason_text`, and a breach the phone could word a figure from (a limit in EUR at scale 2): the case where the reason
+  // badge would otherwise say "€9,999.00 is over the €40.00 limit", worked out from the parameters.
+  private fun heldNoReason(moves: String?) = KiffMapping.held(
+    KiffClient.json.decodeFromString<CardExceptions>(
+      """{"exceptions":[{"id":"ce_2","subject":"taf_1","action":"create_refund","title":"Refund a payment","status":"held",
+        "created_at":"2026-11-28T19:00:00Z","parameters":{"amount":999900},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
+        "breaches":[{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":4000,"unit":"EUR","scale":2}],
+        "arguments":{"charge":"ch_1"}${moves?.let { ",\"moves\":$it" } ?: ""}}]}""",
+    ).exceptions.single(),
+  )
+
+  @Test fun withKiffsMovesTheReasonCarriesNoFigureWorkedOutFromTheParameters() {
+    val read = heldNoReason("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}""")
+    val unread = heldNoReason("""{"read":false}""")
+    val nullMoves = heldNoReason("null")
+    val none = heldNoReason(null)
+    // The fixture does build the parameters' figure, where KIFF sends no `moves` (absent or null).
+    assertTrue(none.reason, none.reason.contains("9,999") || none.reason.contains("9999"))
+    assertTrue(nullMoves.reason, nullMoves.reason.contains("9,999") || nullMoves.reason.contains("9999"))
+    for (call in listOf(read, unread)) assertFalse(call.reason, call.reason.contains("999"))
+  }
 
   @Test fun anAmountKiffReadIsDrawnInKiffsWordsAndSaidWithItsLabel() {
     val call = held("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}""")

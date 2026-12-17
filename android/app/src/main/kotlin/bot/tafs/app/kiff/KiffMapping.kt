@@ -422,8 +422,11 @@ object KiffMapping {
     val breach = reasonBreach(e)
     // A held purchase draws KIFF's words for its case, and signs the case as the answer's last line (docs/purchases.md).
     val purchase = PurchaseHold.read(e.purchase)
-    // KIFF's own words first; the app's only where KIFF sends none.
-    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: moneyReason(e) ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
+    // KIFF's own words first; the app's only where KIFF sends none. A held money call that carries KIFF's `moves` (read or not)
+    // takes its amount from KIFF alone: no figure is worked out from the call's parameters then, not even in the reason.
+    val noMoves = e.moves == null || e.moves is kotlinx.serialization.json.JsonNull
+    val fromParameters = if (noMoves) moneyReason(e) else null
+    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: fromParameters ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
