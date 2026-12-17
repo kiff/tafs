@@ -112,6 +112,9 @@ describe("the one approval's contract (contracts/flows/phone-approve.json)", () 
         refused("a digest that isn't the request's", req, "0".repeat(64)),
       ],
       claimed: { step: "claimed", line: approve.line },
+      // Two presses at once (a double tap, two devices): one starts the claim's run, the other gets this 409. The app
+      // reads it as claimed, never as an error: the claim is under way and waits in Needs you.
+      claim_started: { status: 409, code: "phone_claim_started", read_as: "claimed" },
     });
   });
 });

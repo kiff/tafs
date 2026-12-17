@@ -190,6 +190,11 @@
         "credits": 2000,
         "until": "2026-12-17T14:30:00.000Z"
       }
+    },
+    "claim_started": {
+      "status": 409,
+      "code": "phone_claim_started",
+      "read_as": "claimed"
     }
   }
 }
