@@ -101,7 +101,8 @@ import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, ty
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
+import type { EmailProvider } from "./doors/email.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -15559,10 +15560,21 @@ async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
     tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
     tenantOn: phoneLinesOn,
-    ...(cfg.email?.greet ? { unGreet: (number: string) => cfg.email!.greet!(number, null) } : {}),
+    ...(cfg.email?.greet ? { unGreet: numberCleared(cfg.email) } : {}),
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * A number claimed or given back keeps nobody else's words: its greeting and its live words (doors/live.ts) cleared at
+ * chutchut, the greeting first. Either clear failing fails it, so a claim whose clear fails is given back (doors/phone.ts).
+ */
+export function numberCleared(email: Pick<EmailProvider, "greet" | "live">): (number: string) => Promise<void> {
+  return async (number) => {
+    if (email.greet) await email.greet(number, null);
+    if (email.live) await email.live(number, null);
+  };
 }
 
 /**
@@ -16133,6 +16145,12 @@ export async function sweepReviewHalts(deps: Deps): Promise<{ read: number; halt
 export async function sweepGoneAPI(deps: Deps): Promise<{ doors: number; removed: number; left: number }> {
   if (!deps.doors) return { doors: 0, removed: 0, left: 0 };
   return sweepGoneAPIDoors(doorContext(deps));
+}
+
+/** The live phone doors: one whose account TAFS_PHONE_LIVE no longer names goes back to voicemail, and changed words are served again (doors.ts). */
+export async function sweepLive(deps: Deps): Promise<{ doors: number; cleared: number; served: number }> {
+  if (!deps.doors) return { doors: 0, cleared: 0, served: 0 };
+  return sweepLiveDoors(doorContext(deps));
 }
 
 /** The door replies a provider didn't take, tried again by the sweep once their wait is over. */
@@ -17461,6 +17479,13 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 6 && method === "POST" && a === "replies") {
     if (body.action === "send") await doorSigned(event, me, deps);
     return answerHeldReply(ctx, owner, taf, decodeURIComponent(b ?? ""), body);
+  }
+  // How a phone door answers: live has the voice AI talk with every caller, so turning it on takes the phone's signature;
+  // back to voicemail is always safe.
+  if (parts.length === 5 && method === "PATCH" && a && body.mode !== undefined) {
+    if (Object.keys(body).length !== 1) throw new HTTPError(400, "change the mode on its own");
+    if (body.mode === "live") await doorSigned(event, me, deps);
+    return setPhoneMode(ctx, owner, taf, a, body);
   }
   // A phone door's greeting: what every caller hears first, so setting it takes the phone's signature; clearing it
   // goes back to the line's own greeting and is always safe.
