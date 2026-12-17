@@ -2013,8 +2013,9 @@ struct SetupApproval: View {
                     // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
                     let picksKey = AppModel.kindPicksKey(draft)
                     let shown = model.kindPreviews[picksKey] ?? draft
-                    // KIFF's lines by category when the draft carries them (design/card-lines-apple-mockup), else its Cards' lines.
-                    if let mayDo = shown.mayDo ?? draft.mayDo, !mayDo.isEmpty {
+                    // KIFF's lines by category when what's signed carries them (design/card-lines-apple-mockup), else its Cards'
+                    // lines. Only `shown`'s: with picks, the preview is what's signed, never the un-picked draft's groups.
+                    if let mayDo = shown.mayDo, !mayDo.isEmpty {
                         MayDoLinesView(lines: mayDo).opacity(next ? 0.6 : 1)
                     } else {
                         ForEach(Array(shown.lines.enumerated()), id: \.offset) { _, line in

@@ -1,8 +1,8 @@
 import XCTest
 @testable import Tafs
 
-/// A draft's lines as KIFF serves them (`lines`, design/card-lines.md, cloud#733), read leniently and grouped in the
-/// approval's order (design/card-lines-apple-mockup).
+/// A draft's lines as KIFF serves them (`lines`, design/card-lines.md, cloud#733), read whole or not at all and grouped
+/// in the approval's order (design/card-lines-apple-mockup).
 @MainActor
 final class CardLinesTests: XCTestCase {
     private func draft(_ lines: String) throws -> KIFFClient.AgentDraft {
@@ -10,21 +10,38 @@ final class CardLinesTests: XCTestCase {
         return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
     }
 
-    func testTheLinesAreReadInTheApprovalsOrderAndABrokenLineIsLeftOutNeverTheDraft() throws {
+    func testTheLinesAreReadInTheApprovalsOrder() throws {
         let d = try draft(#"""
         [{"group":"cant","category":"money","words":"Pay or place an order"},
          {"group":"goes_ahead","category":"read","words":"Read product pages"},
          {"group":"goes_ahead","category":"search","words":"Search a shop's box"},
-         {"group":"hands_to_you","category":"identity","words":"Signing in to a shop"},
-         {"group":"later","category":"read","words":"x"},
-         {"group":"asks_first","category":"","words":"y"},
-         {"group":"asks_first","category":"unclear"},
-         42]
+         {"group":"hands_to_you","category":"identity","words":"Signing in to a shop"}]
         """#)
         let groups = try XCTUnwrap(d.mayDo).groups
         XCTAssertEqual(groups.map(\.0), [.goesAhead, .handsToYou, .cant], "only groups with a line, in order")
         XCTAssertEqual(groups[0].1.map(\.words), ["Read product pages", "Search a shop's box"])
         XCTAssertEqual(groups[0].1.map(\.category), ["read", "search"])
+    }
+
+    /// One line that doesn't read (a group KIFF doesn't name, no category, no words, not an object) and none are kept: the
+    /// approval draws the Cards' lines, never a list with a permission missing. The draft still reads.
+    func testOneLineThatDoesntReadKeepsNoneAndTheDraftStillReads() throws {
+        let good = #"{"group":"goes_ahead","category":"read","words":"Read product pages"}"#
+        for bad in [#"{"group":"later","category":"read","words":"x"}"#, #"{"group":"asks_first","category":"","words":"y"}"#,
+                    #"{"group":"asks_first","category":"unclear"}"#, "42"] {
+            let d = try draft("[\(good),\(bad)]")
+            XCTAssertEqual(d.mayDo?.isEmpty, true, bad)
+            XCTAssertEqual(d.id, "d1", "the draft still reads")
+        }
+        XCTAssertEqual(try draft("[\(good)]").mayDo?.lines.count, 1)
+    }
+
+    /// With picks, the preview is what's signed: the approval draws only its lines, never the un-picked draft's groups.
+    func testTheApprovalDrawsOnlyWhatsSignedsLines() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(src.contains("if let mayDo = shown.mayDo, !mayDo.isEmpty {"))
+        XCTAssertFalse(src.contains("shown.mayDo ?? draft.mayDo"))
     }
 
     func testADraftWithNoLinesOrLinesOfAnotherShapeIsDrawnFromItsCards() throws {
