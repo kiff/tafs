@@ -8762,7 +8762,7 @@ final class AppModel: ObservableObject {
         do {
             let key = try await kiff.mintConnectorKey()
             guard gen == accountGeneration else { return false }
-            _ = try await routineInWindow { try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: key) }
+            _ = try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: key)
         } catch KIFFClient.KIFFError.server(403, _, _) {
             lastError = Words.Coach.connectAdminOnly
             return false
