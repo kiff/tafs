@@ -1,0 +1,1 @@
+- **Download my data is always served:** the switch that could hide it is removed; it was on for every account.

@@ -419,7 +419,7 @@ export interface Deps {
    */
   sealedClaim?: { key: () => Promise<string | undefined>; open: HPKEOpen };
   /**
-   * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
+   * "Download my data" (data-export-job.ts): how the job starts, Lambda's invoke of this same function.
    * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
    */
   dataExport?: { invoke: (payload: DataExportPayload) => Promise<void> };
