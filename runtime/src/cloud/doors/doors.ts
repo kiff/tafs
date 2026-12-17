@@ -2168,6 +2168,9 @@ export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number
   if (!items.length || !live) return { doors: items.length, cleared: 0, served: 0 };
   // First what each entry is now: its words if it stays live, none if it goes back to voicemail.
   const now: Array<{ e: LiveEntry; door?: Door; words?: LiveWords }> = [];
+  // An entry that couldn't be read this sweep is decided on the next; until then its number counts as live, so another
+  // entry going back to voicemail never clears the words a door still live may be using.
+  const unread = new Set<string>();
   for (const e of items) {
     try {
       const door = (await doorsOf(store, e.tenant, e.taf)).find((d) => d.id === e.door && d.kind === "phone");
@@ -2183,12 +2186,13 @@ export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number
       }
       now.push({ e, door, words });
     } catch (err) {
+      unread.add(e.number);
       console.error("phone live sweep:", errorKind(err));
     }
   }
   // Then each change: a number is cleared only when no entry that stays live holds it (another account's, after a
   // give-back and a new claim), and a door goes back to voicemail only once its number's words are cleared.
-  const kept = new Set(now.filter((x) => x.words).map((x) => x.e.number));
+  const kept = new Set([...now.filter((x) => x.words).map((x) => x.e.number), ...unread]);
   const gone: LiveEntry[] = [];
   const served = new Map<string, string>();
   for (const { e, door, words } of now) {

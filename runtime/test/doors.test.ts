@@ -7301,9 +7301,16 @@ describe("a phone door's call", () => {
       await w.store.put(doorKeys.liveList(), { items: [...(((await w.store.get(doorKeys.liveList())) as { items: unknown[] }).items), { tenant: "t_other", taf: MAXTAF, door: "phone", number: NUMBER }] });
       process.env.TAFS_PHONE_LIVE = "t_other";
       const before = lives.length;
-      expect(await sweepLive(deps())).toEqual({ doors: 2, cleared: 1, served: 1 });
+      // The other door can't be read this sweep: its number counts as live, so this one going back to voicemail
+      // clears nothing on NUMBER; the other is decided on the next sweep and its words served then.
+      const get = w.tafs.get.bind(w.tafs);
+      w.tafs.get = async (tenant: string, id: string) => { if (tenant === "t_other") throw new Error("the table is down"); return get(tenant, id); };
+      expect(await sweepLive(deps())).toEqual({ doors: 2, cleared: 1, served: 0 });
+      w.tafs.get = get;
       expect(lives.slice(before).filter(([, x]) => x === null)).toEqual([]);
       expect(await mode()).toBe("voicemail");
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 1 });
+      expect(lives.slice(before).filter(([, x]) => x === null)).toEqual([]);
     } finally {
       delete lines.es;
       delete process.env.TAFS_PHONE_LIVE;
