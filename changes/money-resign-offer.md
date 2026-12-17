@@ -1,0 +1,1 @@
+- **Coach offers to sign a money Card again under its figures:** a Card signed while its line said every refund asks keeps asking; Improve offers once to sign it again with the lines its figures now give.
