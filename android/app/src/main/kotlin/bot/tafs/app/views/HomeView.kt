@@ -6,7 +6,7 @@ import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
 import bot.tafs.app.model.ListOrder
 import androidx.compose.runtime.SideEffect
-import bot.tafs.app.model.shortTime
+import bot.tafs.app.model.answerByWords
 import bot.tafs.app.model.dayTitle
 import bot.tafs.app.model.localDate
 import androidx.compose.foundation.BorderStroke
@@ -423,7 +423,7 @@ private fun NeedsYouStrip(call: HeldCall, taf: Taf, onClick: () -> Unit) {
     Dot(Theme.amber, 10.dp)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text("${taf.name}: ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      Text("${call.reason} · " + Words.NeedsYou.answerBy(shortTime(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Text("${call.reason} · " + Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     Text(Words.NeedsYou.answer, style = scaled(14, FontWeight.Medium, Theme.amberText))
   }

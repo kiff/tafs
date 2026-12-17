@@ -56,7 +56,8 @@ class UnknownCardTest {
     val c = KiffClient.json.decodeFromString(SetupComponent.serializer(), """{"type":"install_later","id":"x1","expires":"2026-12-17T00:34:52Z"}""")
     compose.setContent { TafsTheme { UnknownCard(c) } }
     compose.onNodeWithTag(UNKNOWN_CARD).assertIsDisplayed()
-    compose.onNodeWithTag(UNKNOWN_CARD_BY).assertTextEquals(Words.NeedsYou.answerBy(bot.tafs.app.model.shortTime(java.time.Instant.parse("2026-12-17T00:34:52Z"))))
+    // The card's own words for its time, whatever today is where the test runs: the day rule itself is AnswerByDayTest's.
+    compose.onNodeWithTag(UNKNOWN_CARD_BY).assertTextEquals(Words.NeedsYou.answerBy(bot.tafs.app.model.answerByWords(java.time.Instant.parse("2026-12-17T00:34:52Z"))))
   }
 
   @Test fun withNoTimeItSaysOnlyWhereToOpenIt() = saysOnlyWhere(null)
