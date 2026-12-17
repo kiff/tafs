@@ -5067,7 +5067,17 @@ class AppModel(
     // by this phone, worded ([bot.tafs.app.kiff.SignCheck]), and the tools batch signed with it connects only the step's tools,
     // as Coach's own control server here ([bot.tafs.app.kiff.CardStepCheck.batchMatches]). Otherwise nothing is signed.
     val checked = _coachDraftCheck.value
-    val draftBytes = bot.tafs.app.kiff.Jcs.canonical(draftRequest.body)
+    // A body JCS can't write (a number past what it holds exactly) is never signed: the start fails, as an out-of-date Card.
+    val draftBytes = bot.tafs.app.kiff.SignCheck.keyOf(draftRequest.body) ?: run {
+      failed(VersionWords.OUT_OF_DATE_CARD)
+      return false
+    }
+    val connectBytes = start.connect?.body?.let {
+      bot.tafs.app.kiff.SignCheck.keyOf(it) ?: run {
+        failed(VersionWords.OUT_OF_DATE_CARD)
+        return false
+      }
+    }
     // Until tafs cloud's step stops writing Card figures into its own lines (`does`), those stay held to the draft as well
     // ([bot.tafs.app.kiff.CardStepCheck]): no step where neither check holds.
     if (start.words?.title?.isNotBlank() == true && (!start.cardStepSigns || !start.batchSigns(cloud.mcpUrl))) {
@@ -5075,7 +5085,7 @@ class AppModel(
       return false
     }
     if (checked == null || checked.bytes != draftBytes || checked.out !is bot.tafs.app.kiff.SignCheck.Out.Sign ||
-      (start.connect != null && checked.connections != start.connect?.body?.let { bot.tafs.app.kiff.Jcs.canonical(it) })
+      (start.connect != null && checked.connections != connectBytes)
     ) {
       failed(VersionWords.OUT_OF_DATE_CARD)
       return false

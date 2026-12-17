@@ -34,9 +34,9 @@ class CoachStartTogetherTest {
   private val step = """{"title":"Coach's tools","intro":"What Coach may do","groups":[],"details":"","ask":"Give Coach these tools?","give":"Start Coach","not_now":"Not now","row":"Coach's tools"}"""
   private val coach = """{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}"""
 
-  private fun start(pair: Boolean = true, draftPath: String = "/v1/me/agent-drafts"): String {
+  private fun start(pair: Boolean = true, draftPath: String = "/v1/me/agent-drafts", draft: String = draftBody): String {
     val connect = """{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true,"body":$batchBody,"lines":["See your tafs"]}"""
-    val draft = """{"id":"draft","method":"POST","path":"$draftPath","body":$draftBody,"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"""
+    val draft = """{"id":"draft","method":"POST","path":"$draftPath","body":$draft,"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"""
     val scheme = if (pair) "kiff.requests.v1" else "kiff.request.v1"
     return """{"state":"to_give","scheme":"$scheme","agent_id":"setup","requests":[${if (pair) "$connect," else ""}$draft],"coach_tools_step":$step}"""
   }
@@ -245,6 +245,26 @@ class CoachStartTogetherTest {
       .filter { it in listOf("/v1/me/device/approval-key", "/v1/connections/batch") }
     assertEquals(listOf("/v1/me/device/approval-key", "/v1/me/device/approval-key", "/v1/connections/batch"), order)
     assertEquals("setup_1", m.state.value.coachCloudId)
+  }
+
+  /**
+   * A draft whose bytes JCS can't write (an integer past 2^53 - 1) is refused at Send, as an out-of-date Card: nothing is asked
+   * or sent, and nothing throws. Fails when the start writes the draft's bytes before it reads them as writable (plant:
+   * `Jcs.canonical(draftRequest.body)` in place of `SignCheck.keyOf` in `startCoachTogether`).
+   */
+  @Test fun aDraftJcsCantWriteIsRefusedAtSendAndNothingThrows() = runTest {
+    val unwritable = draftBody.replace("""{"action":"tafs_state"}""", """{"action":"tafs_state","limit":9007199254740993}""")
+    assertNotEquals(draftBody, unwritable)
+    reads("""{"setup":null,"tools":null,"start":${start(draft = unwritable)}}""")
+    val m = model()
+    m.loadCoach()
+    startAnswers()
+    assertFalse(m.startCoach())
+    assertTrue("no fingerprint asked", auth.fingerprints.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/setup").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
   }
 
   @Test fun noSignatureWhileKiffHoldsNoApprovalKeyForThisPhone() = runTest {
