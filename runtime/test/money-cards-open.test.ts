@@ -14,7 +14,8 @@ const RULES = [{ tool: "stripe_refund", over: "refuse", currency: "EUR",
 // Asks past €204 a refund, refused past €408 a day: a held Card beside a refused one.
 const HELD = [{ tool: "stripe_refund", over: "ask", currency: "EUR",
   limits: [{ quantity: "sum(amount)", window: "call", limit: 20400 }, { quantity: "sum(amount)", window: "calendar_day", limit: 40800, over: "refuse" }] }] as never;
-const MONEY = [{ class: "money" }];
+// Each says `within`: KIFF answers it by its bounds (kiff/cloud BoundedMoney), the figures the owner read as limits.
+const MONEY = [{ class: "money", within: true }];
 type Card = { on_exceed: string; grants: Array<Record<string, unknown>> };
 const cardsOf = (rules: never) => (cardsFromRules([grant], rules, "agt_refunds", "Every refund asks you first.")[0] as { cards: Card[] }).cards;
 const without = (cards: Card[]) => cards.map((c) => ({ ...c, grants: c.grants.map(({ opens: _o, ...g }) => g) }));

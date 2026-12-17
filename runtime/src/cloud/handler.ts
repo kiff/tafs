@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -57,7 +57,7 @@ import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, 
 import { allowOffer } from "./allow.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
-import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
+import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reencodeLogo } from "./logos.js";
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
@@ -186,6 +186,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
+ *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
  *   POST /v1/tafs/{id}/pause | resume | run
@@ -881,6 +882,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
     }
+    if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -901,7 +903,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks app words record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
+  "unarchive usage versions work webhooks app words test setup-start record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -5281,7 +5283,7 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
     const rest = withoutMoneyLines(shown);
     const rules = rulesOf(rest);
     if (!rules) continue;
-    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules));
+    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules), amountArgOf(grants, rules));
     n.component = lines ? { ...rest, limit_lines: lines } : rest;
   }
 }
@@ -7486,12 +7488,45 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     itemsReadyFor(event, deps).catch(() => false)]);
+  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  if (start.skills.length) at.skills = start.skills;
+  return start.text;
+}
+
+/**
+ * `POST /v1/test/setup-start` {text, has_taf?, agent?}: a test account's first Setup chat as tafs cloud would start it,
+ * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
+ * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
+ * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
+ * of its own, which the e2e keeps in kiff/agents and tafs cloud has no record of; `agent` names its Setup ("setup").
+ */
+async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: string; skills: SkillRef[] }> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const text = typeof body.text === "string" ? body.text : "";
+  if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
+  const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
+  const entry = entryOf(text);
+  const [state, held, live, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
+    entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
+    deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
+    itemsReadyFor(event, deps).catch(() => false)]);
+  if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
+  return startOf(me, text, entry, state, held, live?.skills, itemsReady);
+}
+
+/**
+ * A first chat's start: the skills it opens with and its first message, from what the start read. One place for a
+ * person's start (coachStart) and a test account's (testSetupStart), so the e2e is told what an owner's Coach is.
+ */
+function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: CoachState, held: { lines: string[]; guides: AppGuide[] }, named: Parameters<typeof asNamed>[1], itemsReady: boolean): { text: string; skills: SkillRef[] } {
   // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
-  const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), live?.skills);
-  if (skills.length) at.skills = skills;
+  const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), named);
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
   // Where the Card's lines are on, Coach drafts them and the approval is the agreement (CARD_LINES_LINE).
-  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]);
+  return { skills, text: withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]) };
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */
@@ -7645,7 +7680,7 @@ async function liveChatOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<strin
  * may see as home lists them, read with their own session. Best effort: what can't be read is left out, and
  * Coach reads planque's grants itself.
  */
-async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise<{ lines: string[]; guides: AppGuide[] }> {
+async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, keep = true): Promise<{ lines: string[]; guides: AppGuide[] }> {
   if (!deps.planqueBase) return { lines: [], guides: [] };
   try {
     const token = bearer(event);
@@ -7654,8 +7689,8 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
       deps.tafs.list(me.tenantID), readAccess(token, deps.fetch, deps.kiffBase),
     ]);
     const tafs = new Map(records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent)).map((t) => [t.kiffAgent, t.name]));
-    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts).
-    await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
+    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts). A test start keeps nothing.
+    if (keep) await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
     // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one.
     const guides = await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => []);
     // The owner's own Chrome, only while planque offers a taf in one: Coach offers it only then. planque's hosted browser
