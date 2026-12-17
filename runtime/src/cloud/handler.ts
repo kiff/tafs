@@ -83,7 +83,7 @@ import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doo
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
 import { CARD_LINES_LINE, cardLinesOn } from "./card-lines.js";
 import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
-import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
+import { approvedPhoneNotice, confirmPhoneNotice, phoneApproveStep, phoneClaimKey, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneOneApprovalOn, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -15500,6 +15500,12 @@ async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors:
   if (!p) return {};
   const token = bearer(event);
   try {
+    if (phoneOneApprovalOn(tenant)) {
+      // One sheet, signed once at KIFF; once its claim has started, `claimed` until the doors read shows the number.
+      const line = { number: p.number, last4: p.number.slice(-4), country: p.country, type: p.type, credits: p.credits, until: p.until };
+      if (await deps.coach.get(`${phoneClaimKey(tenant, taf.id, p)}#run`)) return { phone_connect: { step: "claimed", line } };
+      return { phone_connect: phoneApproveStep(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, langOf(event)) };
+    }
     const step = phoneLineConnect(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, wordsIn(langOf(event)));
     if (!step.card) return { phone_connect: step };
     // In force for this number: claim. In force for another (a proposal made again since), the Card is drafted again, as
@@ -15530,14 +15536,35 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   const now = deps.now?.() ?? new Date();
   const p = await phoneProposal(deps.coach, me.tenantID, taf.id, now);
   if (!p) throw new HTTPError(404, "no phone line is proposed for this taf, or its offer lapsed: ask Coach again", { code: "phone_line_lapsed" });
+  const one = phoneOneApprovalOn(me.tenantID);
+  const claimKey = phoneClaimKey(me.tenantID, taf.id, p);
   if (step === "notice") {
+    // With one approval the notice is confirmed by the signature that approves the line, never by a press of its own.
+    if (one) throw new HTTPError(409, "the callers' notice is confirmed by approving the line", { code: "phone_one_approval" });
     await confirmPhoneNotice(deps.coach, me.tenantID, taf.id, now);
     return { notice_confirmed: true };
   }
-  if (!p.notice_confirmed) throw new HTTPError(409, "confirm the callers' notice first", { code: "phone_notice_unconfirmed" });
-  const held = await cardNumbersInForce(bearer(event), phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
-  if (!(held?.length === 1 && held[0] === p.number)) {
-    throw new HTTPError(409, "approve the taf's phone Card for this number first", { code: "phone_card_missing" });
+  if (one) {
+    // An approval sent again (a dropped answer, a second device) answers the claim already started, never a second one.
+    const started = (await deps.coach.get(`${claimKey}#run`)) as { id: string; status: string } | undefined;
+    if (started) return { run: started.id, status: started.status, line: { country: p.country, type: p.type, credits: p.credits } };
+    // KIFF verified the one signature and holds what it approved: the relay's two connections at this server, and the claim
+    // Card for this number. tafs cloud reads both from KIFF, never from the app's word.
+    const token = bearer(event);
+    const url = phoneRelayURL(event, deps);
+    const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
+    const held = await cardNumbersInForce(token, phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+    const connected = ["phone_number_claim", "phone_number_release"].every((t) => there.some((c) => c.name === t && c.url === url));
+    if (!url || !connected || !(held?.length === 1 && held[0] === p.number)) {
+      throw new HTTPError(409, "approve the line first: KIFF doesn't hold its approval for this number", { code: "phone_not_approved" });
+    }
+    await approvedPhoneNotice(deps.coach, me.tenantID, taf.id, now);
+  } else {
+    if (!p.notice_confirmed) throw new HTTPError(409, "confirm the callers' notice first", { code: "phone_notice_unconfirmed" });
+    const held = await cardNumbersInForce(bearer(event), phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+    if (!(held?.length === 1 && held[0] === p.number)) {
+      throw new HTTPError(409, "approve the taf's phone Card for this number first", { code: "phone_card_missing" });
+    }
   }
   // The run's words name the number, but they don't pick it: the Card allows that one number and KIFF refuses any other.
   const text = `Claim the phone number your Card names, with phone_number_claim: country ${p.country}, type ${p.type}, number ${p.number}, credits ${p.credits}. Call it once and nothing else, then say what it answered.`;
@@ -15548,7 +15575,6 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
   // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
   // a run kiff/agents refused moves on, so that press can be made again with no new proposal.
-  const claimKey = `${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`;
   const attempt = Number((await deps.coach.get(`${claimKey}#attempt`)) ?? 0);
   if (!(await deps.coach.once(`${claimKey}#${attempt}`, new Date(p.until)))) {
     throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
@@ -15561,6 +15587,7 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     if (err instanceof AgentsError && err.status < 500) await deps.coach!.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
     throw err;
   }));
+  if (one) await deps.coach.put(`${claimKey}#run`, { id: run.id, status: run.status }, new Date(p.until));
   return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 

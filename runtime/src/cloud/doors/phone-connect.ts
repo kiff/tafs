@@ -33,6 +33,18 @@ export function phoneLinesOn(tenant?: string): boolean {
   return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
 }
 
+/**
+ * Whether a phone line is approved once (`TAFS_PHONE_ONE_APPROVAL`, accounts as `TAFS_PHONE_TENANTS` takes them): one
+ * sheet and one signature for the notice, the relay's connections and the line's Cards, then the claim tafs cloud starts.
+ * Every other account keeps today's steps.
+ */
+export function phoneOneApprovalOn(tenant?: string): boolean {
+  const v = (process.env.TAFS_PHONE_ONE_APPROVAL ?? "").trim();
+  if (v === "on") return true;
+  if (!v || v === "off" || !tenant) return false;
+  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
+}
+
 /** The month of a line in credits, as KIFF prices it (cloud's `phone_lines.json`): KIFF refuses a claim naming any other. */
 export const PHONE_LINE_CREDITS: Readonly<Record<(typeof PHONE_LINES)[number], number>> = { "CO:local": 2000, "EC:local": 4000, "CO:toll_free": 5000 };
 
@@ -50,6 +62,8 @@ export interface PhoneProposal {
   until: string;
   /** When the person confirmed the callers' notice, for this proposal. */
   notice_confirmed?: string;
+  /** The notice's version the one approval confirmed (PHONE_NOTICE_V), with its words in what was signed. */
+  notice_v?: number;
 }
 
 const proposalKey = (tenant: string, taf: string) => `${tenant}#phone#proposal#${taf}`;
@@ -88,6 +102,20 @@ export async function confirmPhoneNotice(store: CoachStore, tenant: string, taf:
   const confirmed = { ...p, notice_confirmed: now.toISOString() };
   await store.put(proposalKey(tenant, taf), confirmed, new Date(p.until));
   return confirmed;
+}
+
+/** The one approval confirmed the notice of this version for the taf's live proposal: kept on it, until it lapses. */
+export async function approvedPhoneNotice(store: CoachStore, tenant: string, taf: string, now: Date): Promise<PhoneProposal | undefined> {
+  const p = await phoneProposal(store, tenant, taf, now);
+  if (!p) return undefined;
+  const approved = { ...p, notice_confirmed: p.notice_confirmed ?? now.toISOString(), notice_v: PHONE_NOTICE_V };
+  await store.put(proposalKey(tenant, taf), approved, new Date(p.until));
+  return approved;
+}
+
+/** Where a proposal's claim is kept once started: its number and offer, so a line proposed again is claimed afresh. */
+export function phoneClaimKey(tenant: string, taf: string, p: Pick<PhoneProposal, "number" | "until">): string {
+  return `${tenant}#phone#claimrun#${taf}#${p.number}#${p.until}`;
 }
 
 /** The taf's phone Card, as tafs cloud drafts it for the person to sign, never Coach. */

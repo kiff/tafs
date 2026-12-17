@@ -445,3 +445,57 @@ describe("a proposed line in Home's Needs you", () => {
     expect((await viewer.call("GET", "/v1/home?can=phone_line", "vi")).body.phone_lines).toBeUndefined();
   });
 });
+
+describe("one approval (TAFS_PHONE_ONE_APPROVAL): the sheet, then the claim tafs cloud starts", () => {
+  beforeEach(() => { process.env.TAFS_PHONE_ONE_APPROVAL = "t_desk"; });
+  afterEach(() => { delete process.env.TAFS_PHONE_ONE_APPROVAL; });
+
+  it("serves the one approve step in place of today's four, with no notice press of its own", async () => {
+    const w = world();
+    await w.propose();
+    const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(step.step).toBe("approve");
+    expect(step.line).toMatchObject({ number: "+5716011234", last4: "1234", credits: 2000 });
+    expect(step.connect.connections).toHaveLength(2);
+    expect(step.draft.cards.map((c: { id: string }) => c.id)).toEqual(["phone-line-dddd0000000000000000", "phone-line-dddd0000000000000000-release"]);
+    expect(step.sign.digest).toMatch(/^[0-9a-f]{64}$/);
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`)).status).toBe(409);
+  });
+
+  it("starts the claim once KIFF holds the connections and the claim Card for this number, once however often it's pressed", async () => {
+    const before = world();
+    await before.propose();
+    const r0 = await before.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r0.status, r0.body.code]).toEqual([409, "phone_not_approved"]);
+    const other = world({ connected: true, inForce: true, inForceFor: "+5716019999" });
+    await other.propose();
+    expect((await other.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_not_approved");
+    // The claim Card alone isn't the approval: the relay's two connections are in it too.
+    const unconnected = world({ inForce: true });
+    await unconnected.propose();
+    expect((await unconnected.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_not_approved");
+    expect([...before.agents.calls, ...other.agents.calls, ...unconnected.agents.calls].filter((c) => c.startsWith("startRun"))).toEqual([]);
+
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(w.agents.saids.at(-1)?.text).toContain("number +5716011234, credits 2000");
+    // A re-sent approval (a flaky network) answers what was started, and never starts a second claim.
+    const again = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([again.status, again.body.run]).toEqual([200, r.body.run]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+    // The notice is recorded as confirmed by that approval, with the version the sheet showed.
+    expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2 });
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toEqual({ step: "claimed", line: expect.objectContaining({ last4: "1234" }) });
+  });
+
+  it("leaves today's four steps to every account it doesn't name", async () => {
+    process.env.TAFS_PHONE_ONE_APPROVAL = "t_other";
+    const w = world();
+    await w.propose();
+    const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(step.step).toBeUndefined();
+    expect(step.notice).toBeTruthy();
+  });
+});
