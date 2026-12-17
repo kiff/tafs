@@ -104,11 +104,14 @@ export async function confirmPhoneNotice(store: CoachStore, tenant: string, taf:
   return confirmed;
 }
 
-/** The one approval confirmed the notice of this version for the taf's live proposal: kept on it, until it lapses. */
+/**
+ * The one approval confirmed the notice of this version for the taf's live proposal: kept on it, until it lapses. Its
+ * time is this approval's, never an earlier press of the step-by-step flow's notice, which confirmed another version.
+ */
 export async function approvedPhoneNotice(store: CoachStore, tenant: string, taf: string, now: Date): Promise<PhoneProposal | undefined> {
   const p = await phoneProposal(store, tenant, taf, now);
   if (!p) return undefined;
-  const approved = { ...p, notice_confirmed: p.notice_confirmed ?? now.toISOString(), notice_v: PHONE_NOTICE_V };
+  const approved = { ...p, notice_confirmed: now.toISOString(), notice_v: PHONE_NOTICE_V };
   await store.put(proposalKey(tenant, taf), approved, new Date(p.until));
   return approved;
 }

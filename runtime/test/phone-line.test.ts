@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
+import { confirmPhoneNotice, PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
 import { en } from "../src/cloud/words/en.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -517,6 +517,15 @@ describe("one approval (TAFS_PHONE_ONE_APPROVAL): the sheet, then the claim tafs
     // The notice is recorded as confirmed by that approval, with the version the sheet showed.
     expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2 });
     expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toEqual({ step: "claimed", line: expect.objectContaining({ last4: "1234" }) });
+  });
+
+  it("records the notice as confirmed at the one approval, never at an earlier press of the step-by-step notice", async () => {
+    const w = world({ connected: true, inForce: true, inForceID: ONE });
+    await w.propose();
+    // Pressed in the step-by-step flow (the earlier notice) before the switch went on for this account.
+    await confirmPhoneNotice(w.coach, "t_desk", TAF, new Date("2026-12-16T09:58:00Z"));
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(200);
+    expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2, notice_confirmed: NOW.toISOString() });
   });
 
   it("says claim_failed once the claim's run ended with no phone door, with no retry; while it runs or waits, claimed", async () => {
