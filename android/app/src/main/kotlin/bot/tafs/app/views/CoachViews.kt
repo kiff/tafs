@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -367,12 +368,17 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
     listOf(words.lines.allows, words.lines.asks, words.lines.sign, words.lines.stop).forEach {
       Text(it, style = scaled(14, color = Theme.soft))
     }
-    // Coach's tools in plain words: each group, each tool with what it does and its limit.
+    // KIFF's own lines for the exact bytes Give signs, from this phone's preview ([bot.tafs.app.kiff.SignCheck]). With no check
+    // that passed, no figure is drawn anywhere on the step: not the Cards, and not a tool's line, which carries its Card's limit
+    // in tafs cloud's words until that goes (docs/coach.md); and Give isn't offered.
+    val checked = chats.draftCheck?.collectAsState()?.value
+    val signs = checked?.out as? bot.tafs.app.kiff.SignCheck.Out.Sign
+    // Coach's tools in plain words: each group, each tool with what it does.
     tools.step?.groups?.forEach { g ->
       Text(g.name, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 4.dp))
       g.tools.forEach { t ->
         Text(t.name, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        if (t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
+        if (signs != null && start.cardStepSigns && t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
       }
     }
     // Exactly what the fingerprint signs: the Cards in KIFF's own words, folded.
@@ -381,17 +387,14 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
       style = scaled(13, FontWeight.SemiBold, Theme.amberText),
       modifier = Modifier.heightIn(min = 44.dp).tapping { folded = !folded }.padding(vertical = 10.dp).testTag(CARD_STEP_EXACT),
     )
-    if (!folded) tools.card?.let { card ->
-      card.cardTitle?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
-      card.words.forEach { (title, lines) ->
-        if (title.isNotEmpty()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        lines.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
-      }
+    if (!folded) signs?.let { s ->
+      tools.card?.cardTitle?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+      s.lines.forEach { lines -> lines.forEach { Text(it, style = scaled(13, color = Theme.soft)) } }
     }
     // Why the last Approve didn't go ("Sign in with KIFF again…"), above the button: under it, inside this capped scroll, it was
     // drawn off screen and Approve looked like it did nothing.
     StepError(state)
-    if (start.cardStepSigns) {
+    if (start.cardStepSigns && signs != null) {
       bot.tafs.app.design.PrimaryButton(
         if (state.startingCoach) Words.Common.starting else words.give(biometry),
         { scope.launch { chats.giveTools() } },

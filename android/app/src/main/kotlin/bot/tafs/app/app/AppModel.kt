@@ -1313,6 +1313,36 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /**
+   * Coach's first start as this phone checked it ([bot.tafs.app.kiff.SignCheck]): the draft's exact bytes (their own canonical
+   * JSON), KIFF's own preview of them asked with this phone's session, and what the check made of the two. The step draws only
+   * [CoachDraftCheck.out]'s lines, and Give signs only [CoachDraftCheck.bytes]. Apart from [AppState], at its size limit.
+   */
+  data class CoachDraftCheck(val bytes: String, val connections: String?, val out: bot.tafs.app.kiff.SignCheck.Out)
+
+  private val _coachDraftCheck = MutableStateFlow<CoachDraftCheck?>(null)
+  val coachDraftCheck: StateFlow<CoachDraftCheck?> = _coachDraftCheck
+
+  /**
+   * Checks [start]'s draft against KIFF's own preview of its exact bytes: with its batch, `POST /v1/connections/batch/preview`
+   * over both; alone, `POST /v1/me/agent-drafts/preview`. A preview that fails is a refusal ("preview"), and nothing is signed.
+   */
+  internal suspend fun checkCoachDraft(start: bot.tafs.app.kiff.CoachStart): CoachDraftCheck? {
+    val d = start.draft ?: return null
+    val bytes = bot.tafs.app.kiff.Jcs.canonical(d.body)
+    val connections = start.connect?.body?.let { bot.tafs.app.kiff.Jcs.canonical(it) }
+    val preview = try {
+      if (start.together && connections != null) kiff.previewBatch(connections.toByteArray(), bytes.toByteArray())
+      else kiff.previewDraft(bytes.toByteArray())
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      null
+    }
+    val out = bot.tafs.app.kiff.SignCheck.draft(bytes, preview, bot.tafs.app.kiff.SignCheck.Expected(agent = start.agentId))
+    return CoachDraftCheck(bytes, connections, out)
+  }
+
   /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
@@ -4575,6 +4605,9 @@ class AppModel(
           coachTools = if (coach == null) start?.tools else setup.tools, chatErrors = it.chatErrors - COACH_CHAT,
         )
       }
+      // Shown = signed: KIFF's own words for the draft's exact bytes, asked by this phone, before the step is drawn.
+      val checked = start?.let { checkCoachDraft(it) }
+      if (generation == accountGeneration) _coachDraftCheck.value = checked
     }
     loadRecipes()
   }
@@ -4997,11 +5030,20 @@ class AppModel(
     }
     val draftRequest = start.draft ?: return false
     if (_state.value.startingCoach) return false
-    // Shown = signed (docs/coach.md, "Coach's tools step"): once tafs cloud sends the Card step, its plain list must be exactly
-    // what the draft signs ([bot.tafs.app.kiff.CardStepCheck]), whatever the screen drew, and the tools batch signed with it
-    // must connect only the step's tools, as Coach's own control server here ([bot.tafs.app.kiff.CardStepCheck.batchMatches]).
-    // Otherwise nothing is signed.
+    // Shown = signed (docs/coach.md, "Coach's tools step"): the draft is signed only as the exact bytes KIFF's own preview, asked
+    // by this phone, worded ([bot.tafs.app.kiff.SignCheck]), and the tools batch signed with it connects only the step's tools,
+    // as Coach's own control server here ([bot.tafs.app.kiff.CardStepCheck.batchMatches]). Otherwise nothing is signed.
+    val checked = _coachDraftCheck.value
+    val draftBytes = bot.tafs.app.kiff.Jcs.canonical(draftRequest.body)
+    // Until tafs cloud's step stops writing Card figures into its own lines (`does`), those stay held to the draft as well
+    // ([bot.tafs.app.kiff.CardStepCheck]): no step where neither check holds.
     if (start.words?.title?.isNotBlank() == true && (!start.cardStepSigns || !start.batchSigns(cloud.mcpUrl))) {
+      failed(VersionWords.OUT_OF_DATE_CARD)
+      return false
+    }
+    if (checked == null || checked.bytes != draftBytes || checked.out !is bot.tafs.app.kiff.SignCheck.Out.Sign ||
+      (start.connect != null && checked.connections != start.connect?.body?.let { bot.tafs.app.kiff.Jcs.canonical(it) })
+    ) {
       failed(VersionWords.OUT_OF_DATE_CARD)
       return false
     }
@@ -5030,7 +5072,7 @@ class AppModel(
         val signature = signer.signApproval(Words.Coach.Prompt.start) {
           val signedAt = kiff.nextSignedAt()
           val b = kiff.prepare(connectRequest.method, connectRequest.path, connectRequest.body, gateway = true, signedAt = signedAt)
-          val c = kiff.prepare(draftRequest.method, draftRequest.path, draftRequest.body, gateway = false, signedAt = signedAt)
+          val c = kiff.prepare(draftRequest.method, draftRequest.path, draftBytes.toByteArray(), gateway = false, signedAt = signedAt)
           batch = b
           cards = c
           KiffClient.requestsMessage(tenant, signedAt, b.hash, c.hash)
@@ -5048,7 +5090,7 @@ class AppModel(
         // Every tool connected already: the draft alone, behind its own fingerprint, taken first; then the enrolment; then the draft.
         var alone: KiffClient.Prepared? = null
         val signature = signer.signApproval(Words.Coach.Prompt.start) {
-          kiff.prepare(draftRequest.method, draftRequest.path, draftRequest.body, gateway = false, signedAt = kiff.nextSignedAt()).also { alone = it }.message
+          kiff.prepare(draftRequest.method, draftRequest.path, draftBytes.toByteArray(), gateway = false, signedAt = kiff.nextSignedAt()).also { alone = it }.message
         }
         val d = alone ?: return false
         if (!enrolForCoach(failed)) return false

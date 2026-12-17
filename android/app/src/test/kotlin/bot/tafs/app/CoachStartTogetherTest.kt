@@ -55,7 +55,12 @@ class CoachStartTogetherTest {
     transport.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
     transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
     transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    // KIFF's own preview of the draft's exact bytes, asked by the phone (SignCheck): the same Card, worded, with its digest.
+    transport.answer("POST /v1/connections/batch/preview", 200, preview)
+    transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
   }
+
+  private val preview = """{"agent_id":"setup","label":"Coach","card_title":"Coach's Cards","cards":[{"id":"coach-reads","lines":["See your tafs, up to 500 a day"]}],"contract_digest":"sha256:abc"}"""
 
   private fun startAnswers() {
     transport.answer("POST /v1/connections/batch", 200, "{}")
