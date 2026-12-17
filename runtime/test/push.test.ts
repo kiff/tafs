@@ -6,6 +6,8 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
 import { apsFor } from "../src/cloud/levels.js";
+import { briefZoneKey } from "../src/cloud/brief.js";
+import { memoryCoach } from "./fakes.js";
 import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
 import { askEndedNotification, changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
@@ -106,7 +108,7 @@ function fakeContinue(order: string[] = [], status = 202) {
   return c;
 }
 
-function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }>; fetch?: typeof fetch }) {
+function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }>; fetch?: typeof fetch; coach?: ReturnType<typeof memoryCoach> }) {
   const event: HTTPEvent = { rawPath: path, rawQueryString: opts.query, requestContext: { http: { method } }, headers: opts.headers ?? {}, body: opts.body };
   const accounts = opts.accounts ?? new Map();
   return handle(event, {
@@ -119,6 +121,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
     push: opts.push,
     tafs: { list: async () => opts.tafs ?? [] },
     apns: opts.apns ?? fakeAPNs(),
+    ...(opts.coach ? { coach: opts.coach } : {}),
     ...(opts.androidPush === undefined ? {} : { androidPush: opts.androidPush }),
     fetch: opts.fetch ?? kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
     now: () => opts.now ?? NOW,
@@ -1141,9 +1144,9 @@ describe("phone alert choices and unregistering", () => {
   });
 });
 
-// Your brief (design v2.1 §7): only the truly urgent alert at once. Behind TAFS_BRIEF_HELD_WAIT, a held call that can
-// wait for the next brief goes in it; the owner turns it on.
-describe("a held call that can wait for the brief (TAFS_BRIEF_HELD_WAIT)", () => {
+// Your brief (design v2.1 §7): only the truly urgent alert at once. A held call that can wait for the next brief goes
+// in it, for every account (the owner's choice, 17 Dec).
+describe("a held call that can wait for the brief", () => {
   const at = new Date("2026-10-15T09:00:00Z"); // 11:00 in Paris (summer): the next brief is 18:00 Paris, 16:00 UTC.
   it("fails closed: waits only when the brief's times are known, it expires at or after the next brief, and KIFF says it may wait", () => {
     const later = { id: "h", expires_at: "2026-10-16T09:00:00Z", money_out: false, can_wait: true };
@@ -1203,6 +1206,24 @@ describe("a held call that can wait for the brief (TAFS_BRIEF_HELD_WAIT)", () =>
     await receiveAlert(sig(answered), answered, { ...deps, heldWaits: async () => true });
     expect(sent.every((x) => x.endsWith(":background"))).toBe(true);
     expect(sent.length).toBeGreaterThan(0);
+  });
+
+  it("is on for every account through KIFF's alert route, with no setting: only the brief's times decide", async () => {
+    const was = process.env.TAFS_BRIEF_HELD_WAIT;
+    delete process.env.TAFS_BRIEF_HELD_WAIT;
+    try {
+      const coach = memoryCoach(() => NOW);
+      // Expires after the next brief, and KIFF says it may wait.
+      const body = held({ hold: { id: "hold_1", status: "pending", expires_at: "2026-10-17T09:00:00Z", can_wait: true } });
+      const apns = fakeAPNs();
+      // The account's brief times never read: at once, as ever.
+      expect((await call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": sig(body) }, push: account(), apns, coach })).body).not.toHaveProperty("waiting_for_brief");
+      await coach.put(briefZoneKey("t_acme"), { zone: "Europe/Paris" }, new Date("2027-01-01"));
+      const again = held({ event_id: "evt_9", hold: { id: "hold_9", status: "pending", expires_at: "2026-10-17T09:00:00Z", can_wait: true } });
+      expect((await call("POST", "/v1/kiff/alerts", { body: again, headers: { "KIFF-Signature": sig(again) }, push: account(), apns, coach })).body).toEqual({ waiting_for_brief: "hold_9" });
+    } finally {
+      if (was !== undefined) process.env.TAFS_BRIEF_HELD_WAIT = was;
+    }
   });
 });
 

@@ -1913,8 +1913,8 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
     keep: (key, until) => deps.slots.keep(key, until),
     release: (key) => deps.slots.release(key),
     now,
-    // Held calls that can wait for the brief go in it, not on the phones now: off until the owner turns it on.
-    ...(process.env.TAFS_BRIEF_HELD_WAIT === "on" && deps.coach ? {
+    // Held calls that can wait for the brief go in it, not on the phones now (the owner's choice, 17 Dec).
+    ...(deps.coach ? {
       heldWaits: async (t: string, hold: Parameters<typeof heldWaitsForBrief>[0]) => {
         const kept = (await deps.coach!.get(briefZoneKey(t)).catch(() => undefined)) as { zone?: unknown } | undefined;
         return heldWaitsForBrief(hold, typeof kept?.zone === "string" ? kept.zone : undefined, now);
