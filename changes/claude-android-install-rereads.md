@@ -1,0 +1,2 @@
+- Android: after a new version of a taf goes live, Home shows its next run and state at once, not after the app is reopened.
+- Android: Your brief's "Sign in again" opens Connect apps, where that app signs in again, instead of a Needs you list with nothing to act on.

@@ -13,6 +13,8 @@ object BriefRoutes {
   private const val HOLD = "hold:"
   private const val STEP = "step:"
   private const val TAF = "taf:"
+  /** Connect apps, where a connection that needs its owner to sign in again has its own Sign in again. */
+  const val CONNECT_APPS = "connect-apps"
 
   /** The change a brief's alert, or an urgent one, asks the open app to read again. */
   const val BRIEF_CHANGE = "brief"
@@ -21,7 +23,9 @@ object BriefRoutes {
    * Where [decision] is answered, whichever [answer] was tapped: a held call opens on its own card in Needs you with **no answer
    * chosen**, so the person approves on KIFF's card, with the fingerprint asked there and a fresh signature; a step opens on its own
    * panel; a taf whose scheduled check couldn't read (`check`, answered "Open the taf") opens the taf's page, by tafs cloud's id in
-   * `ref.taf`, where the owner sees why; anything else (a connection, a proposal, or no id) opens Needs you's list. The answer tapped
+   * `ref.taf`, where the owner sees why; a connection that needs its owner to sign in again (`connection`, answered "Sign in again")
+   * opens Connect apps, where that app's row has its own Sign in again; anything else (a proposal, or no id) opens Needs you's
+   * list, which lists no connection, so a sign-in never lands where nothing can be done. The answer tapped
    * is deliberately not part of the destination.
    */
   @Suppress("UNUSED_PARAMETER")
@@ -32,6 +36,7 @@ object BriefRoutes {
       "hold" -> HOLD + id
       "step" -> STEP + id
       "check" -> decision.ref.taf.takeIf { it.isNotEmpty() }?.let { TAF + it } ?: NEEDS_YOU
+      "connection" -> CONNECT_APPS
       else -> NEEDS_YOU
     }
   }

@@ -1,0 +1,1 @@
+- **iPhone and iPad: the brief's "Sign in again" opens Connect apps.** An app whose sign-in ended now leads to Account › Connect apps, where its row signs in again, instead of Needs you, where there was nothing to do.

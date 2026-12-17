@@ -1,0 +1,1 @@
+- **Polish, Czech and Slovak: a replaced dial says a newer one replaced it.** The line put "this dial" first in a form that also reads as the subject, so it read as "this dial replaced a newer one". It now names the newer dial first, as every other language does.

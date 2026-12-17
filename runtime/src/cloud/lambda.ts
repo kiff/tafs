@@ -31,6 +31,7 @@ import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
 import { doorSteerFrom } from "./doors/steer.js";
+import { haltAccountsFrom } from "./haltwatch.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
@@ -881,7 +882,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**
