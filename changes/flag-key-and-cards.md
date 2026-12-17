@@ -1,0 +1,1 @@
+- **A key and its Card are signed once, with no setting:** the switch that kept the old two-signature way is removed; every account already used one signature.

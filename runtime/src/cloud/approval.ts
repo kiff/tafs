@@ -1486,12 +1486,6 @@ export interface DecideContext {
   /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
   sleep?: (ms: number) => Promise<void>;
   /**
-   * Whether a key grant with its Card's draft is asked as one signature (`key_and_cards`): on only once KIFF and the
-   * connection server both take `kiff.requests.v1`, as tafs cloud's `TAFS_KEY_AND_CARDS=on` says. Off, the key and
-   * the Card are signed apart, as before.
-   */
-  keyAndCards?: boolean;
-  /**
    * Whether the account's picture yes holds (consent.ts accountPicturesYes): a browser connection that asks to send the
    * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
    */
@@ -1764,7 +1758,7 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
  * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
  */
-export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }, flags: { toolsAndCards?: boolean; keyAndCards?: boolean }): SignStep | undefined {
+export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }, flags: { toolsAndCards?: boolean }): SignStep | undefined {
   if (grant.status === "connected") return ask.draft ? "cards" : undefined;
   if (grant.status === "listed" && !ask.draft) return undefined;
   if (!APPROVABLE.has(grant.status)) return undefined;
@@ -1777,7 +1771,7 @@ export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: strin
   const heldFirst = grant.signed_in === true && grant.declared === true && ask.can?.includes("signs") === true;
   if (flags.toolsAndCards && ask.can?.includes("tools_and_cards") && !takesKey(grant) && grant.status === "pending" && (added || heldFirst) && ask.draft) return "tools_and_cards";
   // A key grant whose Card is drafted already: the key and the Card under one fingerprint.
-  if (flags.keyAndCards && ask.can?.includes("key_and_cards") && takesKey(grant) && ask.draft) return "key_and_cards";
+  if (ask.can?.includes("key_and_cards") && takesKey(grant) && ask.draft) return "key_and_cards";
   return "connect";
 }
 

@@ -6742,8 +6742,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
-    keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
@@ -6883,8 +6881,8 @@ export function checkedOnReadFor(grant: ApprovalGrant | undefined, draft: string
 }
 
 /** The deploy's flags for the combined steps, as markSigns and decide read them. */
-function readFlags(): { keyAndCards: boolean; toolsAndCards: boolean } {
-  return { keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on", toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on" };
+function readFlags(): { toolsAndCards: boolean } {
+  return { toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on" };
 }
 
 /** What checkDraft reads with: the person's KIFF session and the phone's planque proof, as sent; nothing is kept. */
