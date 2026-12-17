@@ -50,7 +50,6 @@ class WatchSampleTest {
     when (r) {
       is WatchRequest.NeedsYou -> Asked.Answered(sampleNeedsYou, null, sample = true)
       is WatchRequest.Tafs -> Asked.Answered(sampleTafs, null, sample = true)
-      is WatchRequest.Brief -> Asked.Answered(WatchReply.Failed("No brief"), null, sample = true)
       // An act the watch would send anyway: the phone does nothing with it.
       else -> Asked.Answered(WatchReply.SignedOut)
     }
@@ -183,7 +182,7 @@ class WatchSampleTest {
     m.halt("sample:t1")
     assertEquals(WatchModel.Outcome.NotDone(Words.Watch.signInOnPhone), m.outcome.value)
     // Nothing but the sample's own reads reached the phone.
-    assertTrue(phone.asked.toString(), phone.asked.all { it is WatchRequest.NeedsYou || it is WatchRequest.Tafs || it is WatchRequest.Brief || it is WatchRequest.Taf || it is WatchRequest.Account })
+    assertTrue(phone.asked.toString(), phone.asked.all { it is WatchRequest.NeedsYou || it is WatchRequest.Tafs || it is WatchRequest.Taf || it is WatchRequest.Account })
     assertTrue("still the sample", m.sample.value)
     nothingKept()
   }

@@ -102,25 +102,8 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
 | `regions.json` | The same screens in Japan (JPY, no minor digits) and in Arabic (right to left) |
 
-## Android (M1, on the example data)
+## Android
 
-`android/.../kiff/Commerce.kt` decodes every object with the app's own decoder; `views/CommerceViews.kt` draws the
-screens; `CommerceContractTest` reads every fixture and `CommerceScreens` draws each screen on a phone
-(pictures in `docs/screenshots/android/commerce/`, redrawn with `-PphoneScreenshots`).
-
-- **Money** is written from `*_minor` at the contract's `minor_unit_digits`, which must agree with ISO 4217; a currency
-  outside the table is never shown.
-- **`approval.words` stay raw JSON**, so their hash is over the words as sent; Approve shows only when they hash to
-  `words_sha256` and `approve_on` has `phone_biometric`, and every key is drawn: a row of `lines` or `charges` holds only
-  `name`, `amount` and, when there is one, `quantity`, each as text (any other field, or a quantity that isn't text, means
-  no Approve, as on the Mac). Otherwise the shared "Approve on your phone" line stands in its
-  place. Approving signs KIFF's purchase answer (`CommerceCheckout.answerMessage`, the contract's vector); M1 calls no route.
-- **A product is drawn only when its link is a clean https address on its shop's registrable domain** (the contract's
-  `links` rule, the chat's own link checks). Opening it goes through the ask-first sheet.
-- **A refusal is acted on by `code`** (the contract's ten, held to its `refusal_codes`); an unknown code is drawn by its
-  words with no button.
-- **The app's own lines** are `commerce.json`'s: "from …" on a price its options change, "was …" from `prior_30d_minor`
-  (only when higher), the unit price ("… per 1 kg", `item` in words), "The shop didn't state who sells this" for a null
-  seller (on the detail, and on the approval where its seller line would be), "Approve on your phone" where this phone
-  can't approve, at most eight cards with "Show N more", "Still checking …" for the shops still answering, and Take a
-  photo / Choose a photo. A missing `card_currency` offers no Approve, as another currency doesn't.
+Android draws no commerce screen. Its first screens, drawn on the example data, were never wired to a served answer, and
+were deleted as unused with their decoder and tests. A product item that is validated later draws what tafs cloud serves
+then.

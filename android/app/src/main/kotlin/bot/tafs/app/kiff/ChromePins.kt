@@ -10,9 +10,8 @@ import kotlinx.serialization.json.long
 
 /**
  * The signing key of each Chrome this phone paired, pinned at the pairing (docs/chrome.md, "Release v2 and the seal"):
- * the key the extension proved with the typed code, kept under the `chrome_id` planque answered the confirm with. The
- * phone takes an extension's encryption key only under this key's signature ([ChromeSealKey]), never a key from planque's
- * record. A Chrome paired before the pin has none, so nothing is sealed to it until it's paired again.
+ * the key the extension proved with the typed code, kept under the `chrome_id` planque answered the confirm with, never a key
+ * from planque's record. A Chrome paired before the pin has none.
  *
  * Kept on this phone only: its file is out of cloud backup and device transfer (res/xml), so a new phone pairs again.
  */

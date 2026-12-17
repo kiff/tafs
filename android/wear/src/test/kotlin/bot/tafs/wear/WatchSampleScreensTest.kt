@@ -47,7 +47,7 @@ class WatchSampleScreensTest {
 
   private fun show(shown: WatchModel.Shown, act: Actions, page: Page = Page.Tafs) = compose.setContent {
     MaterialTheme {
-      val pages = pages(false)
+      val pages = pages()
       WatchPages(
         shown, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = act,
         pages = pages, pager = rememberPagerState(initialPage = pages.indexOf(page)) { pages.size },
