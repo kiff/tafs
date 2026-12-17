@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Libérer le nom d'utilisateur pour {site}",
   "chrome.release_sensitive": "C'est un site sensible que vous n'avez pas autorisé pour ce Chrome, il ne peut donc pas être autorisé.",
   "chrome.release_title": "Remplir un identifiant enregistré ?",
-  "chrome.release_unreadable": "Ce remplissage est illisible, il ne peut donc pas être autorisé. Vous pouvez toujours le refuser.",
+  "chrome.release_unreadable": "Cette app n'autorise pas le remplissage d'un identifiant enregistré, cette étape ne peut donc pas être autorisée. Vous pouvez toujours la refuser.",
   "chrome.release_username": "Nom d'utilisateur ou e-mail",
   "chrome.remove": "Dissocier",
   "chrome.remove_named": "Dissocier {name}",

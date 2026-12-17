@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "לשחרר את שם המשתמש עבור {site}",
   "chrome.release_sensitive": "זה אתר רגיש שלא אישרת ל-Chrome הזה, ולכן אי אפשר לאשר אותו.",
   "chrome.release_title": "למלא פרטי התחברות שמורים?",
-  "chrome.release_unreadable": "אי אפשר לקרוא את המילוי הזה, ולכן אי אפשר לאשר אותו. עדיין אפשר לסרב לו.",
+  "chrome.release_unreadable": "האפליקציה הזו לא מאפשרת מילוי של פרטי התחברות שמורים, ולכן אי אפשר לאשר את השלב הזה. עדיין אפשר לסרב לו.",
   "chrome.release_username": "שם משתמש או אימייל",
   "chrome.remove": "ביטול צימוד",
   "chrome.remove_named": "ביטול צימוד של {name}",

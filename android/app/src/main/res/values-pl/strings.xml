@@ -902,7 +902,7 @@
     <string name="chrome_release_prompt_username">Udostępnij nazwę użytkownika dla %1$s</string>
     <string name="chrome_release_sensitive">To wrażliwa witryna, na którą nie zezwolono dla tego Chrome, więc nie można na nie zezwolić.</string>
     <string name="chrome_release_title">Wypełnić zapisane dane logowania?</string>
-    <string name="chrome_release_unreadable">Tego wypełnienia nie da się odczytać, więc nie można na nie zezwolić. Nadal możesz je odrzucić.</string>
+    <string name="chrome_release_unreadable">Ta aplikacja nie pozwala wypełniać zapisanych danych logowania, więc nie można zezwolić na ten krok. Nadal możesz go odrzucić.</string>
     <string name="chrome_release_username">Nazwa użytkownika lub e-mail</string>
     <string name="chrome_remove">Usuń powiązanie</string>
     <string name="chrome_remove_named">Usuń powiązanie z %1$s</string>

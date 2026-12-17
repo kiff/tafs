@@ -1960,8 +1960,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 A held Chrome step whose `browser` block carries `sealed_fill` (or a plain `fill`) is a sign-in fill. Allowing it takes a
 release signed by the phone's approval key (docs/chrome.md, "never an allowing answer without its release"), and iPhone
 and iPad don't draw the release card yet. So such a hold offers **no Approve once, no Extra room and no "Allow this from
-now on"**, only Refuse, with `chrome.release_unreadable` ("This fill can't be read, so it can't be allowed. You can still
-refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
+now on"**, only Refuse, with `chrome.release_unreadable` ("This app doesn't allow filling a saved sign-in, so this step
+can't be allowed. You can still refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
 can't be drawn, and a block of the wrong shape never fails the hold. KIFF's `can_approve_once` doesn't override it
 (`KIFFMapping.held`; `HoldAllow.allowable`, the one rule behind Allow, its sheet's open and confirm; `AppModel.answer`, which signs no allowing answer for a fill whoever asks). A `browser` block that isn't an object counts as a fill: never allowed on a guess. Before sign-in fills are turned on, the server refuses an allow without a release too, from any client. Tests: `BrowserStepCardTests.testASignInFillOffersNoApproveOnceUntilTheReleaseCardExists`,
 `AllowFromNowOnTests.testAHeldCallKeepsItsAgentAndItsBreaches`,

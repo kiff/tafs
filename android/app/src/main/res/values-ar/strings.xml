@@ -970,7 +970,7 @@
     <string name="chrome_release_prompt_username">تسليم اسم المستخدم لـ %1$s</string>
     <string name="chrome_release_sensitive">هذا موقع حساس لم تسمح به لهذا Chrome، لذا لا يمكن السماح به.</string>
     <string name="chrome_release_title">هل تريد ملء بيانات تسجيل دخول محفوظة؟</string>
-    <string name="chrome_release_unreadable">لا يمكن قراءة هذا الملء، لذا لا يمكن السماح به. لا يزال بإمكانك رفضه.</string>
+    <string name="chrome_release_unreadable">لا يسمح هذا التطبيق بملء بيانات تسجيل دخول محفوظة، لذا لا يمكن السماح بهذه الخطوة. لا يزال بإمكانك رفضها.</string>
     <string name="chrome_release_username">اسم المستخدم أو البريد الإلكتروني</string>
     <string name="chrome_remove">إلغاء الإقران</string>
     <string name="chrome_remove_named">إلغاء إقران %1$s</string>

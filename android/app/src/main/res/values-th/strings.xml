@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">ปล่อยชื่อผู้ใช้ให้ %1$s</string>
     <string name="chrome_release_sensitive">นี่คือเว็บไซต์ที่มีความอ่อนไหวซึ่งคุณยังไม่ได้อนุญาตสำหรับ Chrome นี้ จึงอนุญาตไม่ได้</string>
     <string name="chrome_release_title">กรอกข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ไหม</string>
-    <string name="chrome_release_unreadable">อ่านการกรอกนี้ไม่ได้ จึงอนุญาตไม่ได้ คุณยังปฏิเสธได้</string>
+    <string name="chrome_release_unreadable">แอปนี้ไม่อนุญาตให้กรอกข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้ จึงอนุญาตขั้นตอนนี้ไม่ได้ คุณยังปฏิเสธได้</string>
     <string name="chrome_release_username">ชื่อผู้ใช้หรืออีเมล</string>
     <string name="chrome_remove">ยกเลิกการจับคู่</string>
     <string name="chrome_remove_named">ยกเลิกการจับคู่ %1$s</string>

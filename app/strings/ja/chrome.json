@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "{site} にユーザー名を渡す",
   "chrome.release_sensitive": "このChromeで許可していない重要なサイトのため、許可できません。",
   "chrome.release_title": "保存したサインイン情報を入力しますか？",
-  "chrome.release_unreadable": "この入力は読み取れないため、許可できません。拒否はできます。",
+  "chrome.release_unreadable": "このアプリでは保存済みのサインイン情報を入力できないため、この手順は許可できません。拒否はできます。",
   "chrome.release_username": "ユーザー名またはメール",
   "chrome.remove": "ペアリングを解除",
   "chrome.remove_named": "{name}のペアリングを解除",

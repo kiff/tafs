@@ -1579,7 +1579,7 @@ enum Words {
         static var releaseSensitive: String { Words.line("chrome.release_sensitive") }
         /// Fill a saved sign-in?
         static var releaseTitle: String { Words.line("chrome.release_title") }
-        /// This fill can't be read, so it can't be allowed. You can still refuse it.
+        /// This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it.
         static var releaseUnreadable: String { Words.line("chrome.release_unreadable") }
         /// Username or email
         static var releaseUsername: String { Words.line("chrome.release_username") }

@@ -89,20 +89,6 @@
       "body_sha256": "1dc85f7e26f1ee8f3a0697023cb93e066e07163261d6e7718ef46fc4dc688c18"
     },
     {
-      "name": "going back to a version",
-      "request": {
-        "method": "POST",
-        "path": "/v1/tafs/t_1/versions/4/go-back",
-        "body": "{}"
-      },
-      "ask": {
-        "method": "POST",
-        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/4/go-back",
-        "body": "{}"
-      },
-      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
-    },
-    {
       "name": "a version made live",
       "request": {
         "method": "POST",
@@ -188,6 +174,15 @@
     }
   ],
   "never_asked": [
+    {
+      "name": "going back to a version",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/4/go-back",
+        "body": "{}"
+      },
+      "why": "no phone draws going back from a version, so no computer asks it"
+    },
     {
       "name": "not POST",
       "request": {

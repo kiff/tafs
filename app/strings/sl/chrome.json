@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Sprosti uporabniško ime za {site}",
   "chrome.release_sensitive": "To je občutljivo spletno mesto, ki ga za ta Chrome niste dovolili, zato je ni mogoče dovoliti.",
   "chrome.release_title": "Izpolnim shranjeno prijavo?",
-  "chrome.release_unreadable": "Te izpolnitve ni mogoče prebrati, zato je ni mogoče dovoliti. Še vedno jo lahko zavrnete.",
+  "chrome.release_unreadable": "Ta aplikacija ne dovoli izpolnjevanja shranjene prijave, zato tega koraka ni mogoče dovoliti. Še vedno ga lahko zavrnete.",
   "chrome.release_username": "Uporabniško ime ali e-pošta",
   "chrome.remove": "Prekini seznanitev",
   "chrome.remove_named": "Prekini seznanitev: {name}",

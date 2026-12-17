@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "{site}에 사용자 이름 제공",
   "chrome.release_sensitive": "이 Chrome에 허용하지 않은 민감한 사이트라 허용할 수 없습니다.",
   "chrome.release_title": "저장된 로그인 정보를 입력할까요?",
-  "chrome.release_unreadable": "이 입력을 읽을 수 없어 허용할 수 없습니다. 거부는 계속 할 수 있습니다.",
+  "chrome.release_unreadable": "이 앱은 저장된 로그인 정보 입력을 허용하지 않으므로 이 단계를 허용할 수 없습니다. 거부는 계속 할 수 있습니다.",
   "chrome.release_username": "사용자 이름 또는 이메일",
   "chrome.remove": "페어링 해제",
   "chrome.remove_named": "{name} 페어링 해제",

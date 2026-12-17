@@ -1,0 +1,1 @@
+- **A step that fills a saved sign-in says why it can't be allowed:** on iPhone, iPad and Android, the line under such a step said the fill "can't be read". It now says the app doesn't allow filling a saved sign-in, which is why only Refuse is offered, in every language.
