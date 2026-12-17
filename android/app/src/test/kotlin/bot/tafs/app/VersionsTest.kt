@@ -154,7 +154,10 @@ class VersionsTest {
     m.loadVersions("refunds-1")
     val version = m.state.value.versions["refunds-1"]!![1]
     assertTrue(m.prepareSwitch(version, "refunds-1")!!.draft == null)
+    val homeReads = transport.requestsTo("GET /v1/home").size
     assertTrue(m.useVersion(version, "refunds-1"))
+    // With no Card of its own, the account is still read again: a new schedule's next run shows on Home at once.
+    assertTrue("the account is read again after the install", transport.requestsTo("GET /v1/home").size > homeReads)
     assertEquals(listOf("Use version 2 of Refunds"), auth.asked)
     // The install is the phone's signed act: the approval key over the `…/live` request and its exact body (docs/api.md).
     val request = sent(live2).single()

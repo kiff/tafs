@@ -119,6 +119,22 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(AppModel.destination(of: unknown, answer: decision.answers[0]), "needs-you")
     }
 
+    /// An app's sign-in that ended (`ref.kind: connection`): "Sign in again" opens Account › Connect apps, where that
+    /// app's row signs in again, as Android's; nothing is sent from the brief.
+    func testAConnectionDecisionOpensConnectApps() async throws {
+        let model = await kiffModel()
+        var decision = try brief(Self.liveBrief).decisions[0]
+        decision.ref = .init(kind: "connection", id: "outlook", taf: "depl_1")
+        let destination = AppModel.destination(of: decision, answer: decision.answers[0])
+        XCTAssertEqual(destination, "connect-apps")
+        model.open(destination)
+        XCTAssertEqual(model.requestedTab, .account)
+        XCTAssertEqual(model.requestedAccountPage, .apps)
+        XCTAssertTrue(StubProtocol.sent.allSatisfy { $0.httpMethod == "GET" }, "nothing is sent from the brief")
+        decision.ref = .init(kind: "connection", id: "", taf: "")
+        XCTAssertEqual(AppModel.destination(of: decision, answer: decision.answers[0]), "connect-apps", "with no vendor named too")
+    }
+
     /// A taf whose scheduled check keeps failing (`ref.kind: check`): "Open the taf" opens that taf's page,
     /// found by tafs cloud's id; a taf the app doesn't list, or no id, opens Needs you.
     func testACheckDecisionOpensItsTaf() async throws {

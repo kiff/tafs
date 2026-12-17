@@ -177,6 +177,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
       fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
+      // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
+      sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
@@ -2703,6 +2705,19 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
     // Anything else is nothing: the apps read it as not approved.
     for (const other of [undefined, null, 3, "", "Approved", "approve", "approvedish", "signed in", "Declined"]) expect(settledApprovalAnswer(other)).toBeUndefined();
+  });
+
+  // 17 Dec, the desk account: one tap connected Outlook and confirmed its Card, but the connect's report was read before KIFF
+  // issued the Card, so Coach heard "its Card is next" and the owner read "it didn't go through". A draft still a draft is
+  // read again, and a Card the same tap issued is approved.
+  it("reads a draft still a draft again before saying its Card is next, so a Card the same tap issued is approved", async () => {
+    const { s, w, r } = await reused({ status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD });
+    s.grants = [grant({ status: "connected" })];
+    let waits = 0;
+    (s as { onWait?: () => void }).onWait = () => { waits++; s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD }; };
+    const rep = await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "connected" }, SIGNED);
+    expect(rep.body.answer).toBe("approved");
+    expect(waits).toBe(1);
   });
 
   it("says it didn't go through when the Card isn't the draft the card showed, or isn't a draft any more", async () => {
