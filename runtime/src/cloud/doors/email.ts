@@ -91,7 +91,17 @@ export interface ReceivedCall {
   heard: boolean;
   transcript: string;
   language?: string;
+  /**
+   * A live call: Connect's voice AI answered it inside the door's live words. Its turns, both sides in order, are the
+   * call's record only: never a run's input, since a caller can steer what the bot says. The run reads `transcript`,
+   * the caller's words alone, as for a voicemail.
+   */
+  mode?: "live";
+  turns?: Array<{ who: "caller" | "assistant"; text: string }>;
 }
+
+const MAX_TURNS = 200;
+const MAX_TURN = 2000;
 
 /** The provider's call, read defensively: a field it doesn't send is empty, and last 4 digits are digits, at most 4. */
 export function parseCall(raw: unknown): ReceivedCall {
@@ -101,7 +111,19 @@ export function parseCall(raw: unknown): ReceivedCall {
   const seconds = typeof r.seconds === "number" && Number.isFinite(r.seconds) && r.seconds >= 0 ? Math.round(r.seconds) : 0;
   const language = s(r.language).trim();
   return { id: s(r.id), door: s(r.door), callerLast4: last4, createdAt: s(r.created_at), seconds, heard: r.heard === true, transcript: s(r.transcript),
-    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}) };
+    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}),
+    ...(r.mode === "live" ? { mode: "live" as const, turns: turnsOf(r.turns) } : {}) };
+}
+
+function turnsOf(raw: unknown): NonNullable<ReceivedCall["turns"]> {
+  if (!Array.isArray(raw)) return [];
+  const out: NonNullable<ReceivedCall["turns"]> = [];
+  for (const t of raw.slice(0, MAX_TURNS)) {
+    const who = (t as { who?: unknown })?.who;
+    const text = (t as { text?: unknown })?.text;
+    if ((who === "caller" || who === "assistant") && typeof text === "string" && text.trim() !== "") out.push({ who, text: text.trim().slice(0, MAX_TURN) });
+  }
+  return out;
 }
 
 export class EmailError extends Error {
