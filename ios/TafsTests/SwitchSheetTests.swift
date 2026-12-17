@@ -38,6 +38,26 @@ final class SwitchSheetTests: XCTestCase {
         }
     }
 
+    /// `GET /v1/halt` as tafs cloud serves it (runtime/test/doors.test.ts): Halt all's sheet and Resume's line sit beside
+    /// `halt`, not in it, and the app reads both from there.
+    func testHaltAllsSheetAndResumesLineAreReadBesideTheHalt() throws {
+        let served = #"{"halt":{\#(halt)},"held_count":2,"sheet":\#(sheet),"held_line":"2 messages wait: they run as soon as you resume, oldest first."}"#
+        let h = try TafsCloud.haltAnswer(Data(served.utf8))
+        XCTAssertEqual(h.sheet?.title, "Pause every start")
+        XCTAssertEqual(h.sheet?.sections.count, 2)
+        XCTAssertEqual(h.heldLine, "2 messages wait: they run as soon as you resume, oldest first.")
+        XCTAssertEqual(h.state, .running)
+        let bare = try TafsCloud.haltAnswer(Data(#"{"halt":{\#(halt)},"held_count":0}"#.utf8))
+        XCTAssertNil(bare.sheet, "no sheet served: no ⓘ")
+        XCTAssertNil(bare.heldLine, "nothing waits: no line, never the app's own")
+        for odd in [#""held_line":"  ""#, #""held_line":7"#, #""sheet":{"title":"Halt all","sections":[]}"#] {
+            let o = try TafsCloud.haltAnswer(Data("{\"halt\":{\(halt)},\(odd)}".utf8))
+            XCTAssertNil(o.heldLine, odd)
+            XCTAssertNil(o.sheet, odd)
+            XCTAssertEqual(o.state, .running, "neither ever stops the halt being read")
+        }
+    }
+
     func testAHaltReadsAsBeforeTheSheet() throws {
         let h = try halted(#"{"state":"halted","halted_at":null,"runtime":true,"kiff":true,"planque":false,"account":true,"stopped":3}"#)
         XCTAssertEqual(h, TafsCloud.Halt(state: .halted, haltedAt: nil, runtime: true, kiff: true, planque: false, account: true, stopped: 3))
