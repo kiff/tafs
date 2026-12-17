@@ -1503,6 +1503,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // Two apps: the Card comes once, on the last app's approval, as connect-an-app says it; test or live is the owner's, as
     // the skill that names the tools says ("Test or live is the owner's choice, never yours").
     expect(job).toContain("then one approval for its tools and the Card (with two apps, the Card comes once, on the last one's)");
+    // One approval per taf: a first app's sign-in, then one approval; an app already signed in, one approval alone.
+    expect(job).toContain("A first app: its sign-in, then one approval for its tools and the Card");
+    expect(job).toContain("an app already signed in: one approval.");
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(connect).toContain("Two apps: the first's approval has its tools, the last's the Card, each once");
     expect(COACH_SKILLS.some((k) => k.body.replace(/\s+/g, " ").includes("Test or live is the owner's choice, never yours"))).toBe(true);
