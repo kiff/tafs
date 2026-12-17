@@ -39,7 +39,6 @@ class AsksTest {
     "new_card" -> AskAct.NewCard
     "extra_room" -> AskAct.ExtraRoom(a.s("card"))
     "switch" -> AskAct.Switch(a.s("taf"), a.s("version").toInt())
-    "go_back" -> AskAct.GoBack(a.s("taf"), a.s("version").toInt())
     "live" -> AskAct.Live(a.s("taf"), a.s("version").toInt())
     "trial_install" -> AskAct.TrialInstall(a.s("taf"))
     else -> error("an act kind this app doesn't know: ${a.s("kind")}")
