@@ -5,4 +5,4 @@ Novidades:
 • O que o Coach envia e esta versão não consegue mostrar agora avisa.
 
 Correções:
-• Em “Seu resumo” e “Precisa de você”, um app desconectado abre o próprio login em “Conectar apps”.
+• Em “Seu resumo” e “Precisa de você”, um app desconectado abre “Conectar apps” para entrar de novo.
