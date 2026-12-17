@@ -8728,7 +8728,8 @@ final class AppModel: ObservableObject {
         // answer (not reached, a 5xx, a refused signature, a 400 for a body it couldn't read) mints nothing: a
         // second enrolment would likely fail too and leave the key live. It says why, and the next Start asks again.
         do {
-            let standing = try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: nil)
+            // Enrolment is one of planque's routine routes: in a window, or under the approval key, as every other one is.
+            let standing = try await routineInWindow { try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: nil) }
             guard gen == accountGeneration else { return false }
             guard standing.kept == true else {
                 lastError = Words.Coach.connectingFailed
@@ -8750,7 +8751,7 @@ final class AppModel: ObservableObject {
         do {
             let key = try await kiff.mintConnectorKey()
             guard gen == accountGeneration else { return false }
-            _ = try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: key)
+            _ = try await routineInWindow { try await planque.enrol(deviceKey: signer.publicKeyDER, connectorKey: key) }
         } catch KIFFClient.KIFFError.server(403, _, _) {
             lastError = Words.Coach.connectAdminOnly
             return false
