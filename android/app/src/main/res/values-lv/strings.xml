@@ -845,10 +845,15 @@
     <string name="chrome_pair_type_instead">Ievadīt kodu</string>
     <string name="chrome_paired">%1$s ir savienots pārī.</string>
     <string name="chrome_paired_setup">Tavs Chrome ir savienots pārī. Tavi taf tur var strādāt vietnēs, kuras apstiprini. Chrome nekas nav jāmaina.</string>
+    <string name="chrome_pictures_admin_off">Administrators izslēdza lapu attēlus visiem šī konta Chrome.</string>
+    <string name="chrome_pictures_deleting">Saglabātie attēli tiek dzēsti…</string>
     <string name="chrome_pictures_not_yet">Tavi taf pārlūkā Chrome vēl neuzņem attēlus.</string>
     <string name="chrome_pictures_off">Lapu attēli: izslēgti</string>
+    <string name="chrome_pictures_off_all">Izslēgt visiem Chrome</string>
+    <string name="chrome_pictures_off_all_note">Lapu attēli tiek apturēti visiem šī konta Chrome, un saglabātie attēli tiek dzēsti.</string>
     <string name="chrome_pictures_on">Lapu attēli: ieslēgti</string>
-    <string name="chrome_pictures_stop">Lai tos apturētu, atsauc savu piekrišanu: %1$s. Tas aptur arī jebkādu MI izmantošanu.</string>
+    <string name="chrome_pictures_this_chrome">Attēli no šī Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Izslēdzot šo, tiek dzēsti arī attēli, ko saglabāja šis Chrome.</string>
     <string name="chrome_pictures_turn_on">Lai tos ieslēgtu, atver %1$s.</string>
     <string name="chrome_profile_note">tafs strādā savā Chrome profilā. Piesakies tur tikai vietnēs, kuras vēlies, lai tavi taf izmanto.</string>
     <string name="chrome_refused">Šo kodu izmantoja cits Chrome, tāpēc nekas netika savienots pārī. Sāc no jauna.</string>

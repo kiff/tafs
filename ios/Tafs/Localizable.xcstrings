@@ -198286,6 +198286,532 @@
         }
       }
     },
+    "chrome.pictures_admin_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف مسؤول صور الصفحات لكل Chrome على هذا الحساب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator bu hesabdakı bütün Chrome-lar üçün səhifə şəkillərini bağladı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор изключи изображенията на страници за всеки Chrome в този акаунт."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একজন অ্যাডমিন এই অ্যাকাউন্টের প্রতিটি Chrome-এর জন্য পেজের ছবি বন্ধ করেছেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador ha desactivat les imatges de les pàgines per a tots els Chrome d'aquest compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správce vypnul obrázky stránek pro všechny Chromy v tomto účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Admin hat Bilder von Seiten für jedes Chrome in diesem Konto ausgeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An admin turned off pictures of pages for every Chrome on this account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador desactivó las imágenes de las páginas en todos los Chrome de esta cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administraator lülitas selle konto kõigis Chrome'ides lehtede pildid välja."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrateur a désactivé les images des pages pour tous les Chrome de ce compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של דפים כובו על ידי מנהל בכל Chrome בחשבון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक एडमिन ने इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद कर दी हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike stranica za svaki Chrome na ovom računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy admin kikapcsolta az oldalképeket a fiók minden Chrome-jában."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ադմինիստրատորն անջատել է էջերի նկարները այս հաշվի բոլոր Chrome-ների համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seorang admin menonaktifkan gambar halaman untuk setiap Chrome di akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un amministratore ha disattivato le immagini delle pagine per ogni Chrome di questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者が、このアカウントのすべてのChromeでページの画像をオフにしました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადმინისტრატორმა გამორთო გვერდების სურათები ამ ანგარიშის ყველა Chrome-ისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកគ្រប់គ្រងបានបិទរូបភាពទំព័រសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자가 이 계정의 모든 Chrome에서 페이지 이미지를 껐습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຜູ້ດູແລໄດ້ປິດຮູບໜ້າເວັບສຳລັບທຸກ Chrome ໃນບັນຊີນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administratorius išjungė puslapių vaizdus visuose šios paskyros „Chrome“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrators izslēdza lapu attēlus visiem šī konta Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор ги исклучи сликите од страници за секој Chrome на оваа сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Админ энэ бүртгэлийн бүх Chrome дээр хуудасны зургийг унтраасан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एडमिनले यो खाताका हरेक Chrome का लागि पेजका तस्बिर बन्द गर्नुभयो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een beheerder heeft afbeeldingen van pagina's uitgezet voor elke Chrome in dit account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator wyłączył obrazy stron we wszystkich Chrome na tym koncie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens das páginas em todos os Chrome desta conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens das páginas em todos os Chrome desta conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrator a dezactivat imaginile paginilor pentru fiecare Chrome din acest cont."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správca vypol obrázky stránok pre všetky Chromy v tomto účte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrbnik je izklopil slike strani za vsak Chrome v tem računu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një administrator çaktivizoi pamjet e faqeve për çdo Chrome në këtë llogari."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike stranica za svaki Chrome na ovom nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ดูแลระบบปิดภาพหน้าเว็บสำหรับ Chrome ทุกตัวในบัญชีนี้แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlaryny ýapdy."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yönetici bu hesaptaki her Chrome için sayfa görüntülerini kapattı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر ایڈمن نے بند کر دی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một quản trị viên đã tắt hình ảnh trang cho mọi Chrome trong tài khoản này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理員已關閉此帳戶中每個 Chrome 的頁面圖片。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_deleting": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ حذف الصور المحفوظة…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saxlanmış şəkillər silinir…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазените изображения се изтриват…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রাখা ছবিগুলো মুছে ফেলা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'estan esborrant les imatges guardades…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mažou se uložené obrázky…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Bilder werden gelöscht…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting the pictures kept…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrando las imágenes guardadas…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvestatud pilte kustutatakse…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression des images conservées…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחיקת התמונות השמורות מתבצעת…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रखी गई तस्वीरें मिटाई जा रही हैं…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje spremljenih slika…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az elmentett képek törlése folyamatban…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված նկարները ջնջվում են…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghapus gambar yang disimpan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione delle immagini conservate…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存された画像を削除しています…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახული სურათები იშლება…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំពុងលុបរូបភាពដែលបានរក្សាទុក…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관된 이미지를 삭제하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກຳລັງລຶບຮູບທີ່ເກັບໄວ້…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinami išsaugoti vaizdai…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabātie attēli tiek dzēsti…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се бришат зачуваните слики…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан зургуудыг устгаж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राखिएका तस्बिर मेटाइँदै…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaarde afbeeldingen worden gewist…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuwanie zapisanych obrazów…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A apagar as imagens guardadas…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagando as imagens salvas…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se șterg imaginile păstrate…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mažú sa uložené obrázky…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje shranjenih slik…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po fshihen pamjet e ruajtura…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje sačuvanih slika…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังลบภาพที่เก็บไว้…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan suratlar pozulýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan görüntüler siliniyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رکھی گئی تصاویر مٹائی جا رہی ہیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang xóa các hình ảnh đã lưu…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在刪除已保存的圖片…"
+          }
+        }
+      }
+    },
     "chrome.pictures_not_yet": {
       "extractionState": "manual",
       "localizations": {
@@ -198812,6 +199338,532 @@
         }
       }
     },
+    "chrome.pictures_off_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف لكل Chrome"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün Chrome-lar üçün bağla"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключи за всеки Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতিটি Chrome-এর জন্য বন্ধ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva-ho per a tots els Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout pro všechny Chromy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für jedes Chrome ausschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off for every Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar en todos los Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lülita välja kõigis Chrome'ides"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver pour tous les Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כיבוי בכל Chrome"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर Chrome के लिए बंद करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključi za svaki Chrome"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolás minden Chrome-ban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անջատել բոլոր Chrome-ների համար"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktifkan untuk setiap Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva per ogni Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのChromeでオフにする"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთვა ყველა Chrome-ისთვის"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បិទសម្រាប់ Chrome ទាំងអស់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 Chrome에서 끄기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປິດສຳລັບທຸກ Chrome"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išjungti visuose „Chrome“"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izslēgt visiem Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исклучи за секој Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүх Chrome дээр унтраах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हरेक Chrome का लागि बन्द गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitzetten voor elke Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłącz dla każdego Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar em todos os Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar em todos os Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivează pentru fiecare Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnúť pre všetky Chromy"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izklopi za vsak Chrome"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaktivizo për çdo Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključi za svaki Chrome"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสำหรับ Chrome ทุกตัว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähli Chrome-lar üçin ýap"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Chrome için kapat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر Chrome کے لیے بند کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt cho mọi Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為每個 Chrome 關閉"
+          }
+        }
+      }
+    },
+    "chrome.pictures_off_all_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتوقف صور الصفحات لكل Chrome على هذا الحساب، وتُحذف الصور المحفوظة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesabdakı bütün Chrome-lar üçün səhifə şəkilləri dayanır və saxlanmış şəkillər silinir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображенията на страници спират за всеки Chrome в този акаунт, а запазените изображения се изтриват."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অ্যাকাউন্টের প্রতিটি Chrome-এ পেজের ছবি নেওয়া বন্ধ হয়, আর রাখা ছবিগুলো মুছে ফেলা হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les imatges de les pàgines s'aturen per a tots els Chrome d'aquest compte, i les imatges guardades s'esborren."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránek se zastaví pro všechny Chromy v tomto účtu a uložené obrázky se smažou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder von Seiten stoppen für jedes Chrome in diesem Konto, und die gespeicherten Bilder werden gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes de las páginas se detienen en todos los Chrome de esta cuenta y las imágenes guardadas se borran."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehtede pildid peatuvad selle konto kõigis Chrome'ides ja salvestatud pildid kustutatakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images des pages s'arrêtent pour tous les Chrome de ce compte, et les images conservées sont supprimées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צילום תמונות של דפים נעצר בכל Chrome בחשבון הזה, והתמונות השמורות נמחקות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद हो जाती हैं, और रखी गई तस्वीरें मिटा दी जाती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica prestaju za svaki Chrome na ovom računu, a spremljene slike se brišu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az oldalképek leállnak a fiók minden Chrome-jában, az elmentett képek pedig törlődnek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Էջերի նկարները դադարում են այս հաշվի բոլոր Chrome-ների համար, իսկ պահված նկարները ջնջվում են։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar halaman berhenti untuk setiap Chrome di akun ini, dan gambar yang disimpan dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le immagini delle pagine si fermano per ogni Chrome di questo account e le immagini conservate vengono eliminate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのすべてのChromeでページの画像が止まり、保存された画像は削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გვერდების სურათები ჩერდება ამ ანგარიშის ყველა Chrome-ისთვის, ხოლო შენახული სურათები იშლება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបភាពទំព័រឈប់សម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ ហើយរូបភាពដែលបានរក្សាទុកត្រូវបានលុប។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 모든 Chrome에서 페이지 이미지가 중단되고, 보관된 이미지는 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮູບໜ້າເວັບຈະຢຸດສຳລັບທຸກ Chrome ໃນບັນຊີນີ້, ແລະ ຮູບທີ່ເກັບໄວ້ຈະຖືກລຶບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapių vaizdai sustabdomi visuose šios paskyros „Chrome“, o išsaugoti vaizdai ištrinami."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapu attēli tiek apturēti visiem šī konta Chrome, un saglabātie attēli tiek dzēsti."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сликите од страници престануваат за секој Chrome на оваа сметка, а зачуваните слики се бришат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бүртгэлийн бүх Chrome дээр хуудасны зураг зогсож, хадгалсан зургууд устгагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो खाताका हरेक Chrome मा पेजका तस्बिर रोकिन्छन्, र राखिएका तस्बिर मेटिन्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van pagina's stoppen voor elke Chrome in dit account, en de bewaarde afbeeldingen worden gewist."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy stron przestają powstawać we wszystkich Chrome na tym koncie, a zapisane obrazy są usuwane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens das páginas param em todos os Chrome desta conta, e as imagens guardadas são apagadas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens das páginas param em todos os Chrome desta conta, e as imagens salvas são apagadas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imaginile paginilor se opresc pentru fiecare Chrome din acest cont, iar imaginile păstrate se șterg."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránok sa zastavia pre všetky Chromy v tomto účte a uložené obrázky sa vymažú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike strani se ustavijo za vsak Chrome v tem računu, shranjene slike pa se izbrišejo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamjet e faqeve ndalen për çdo Chrome në këtë llogari dhe pamjet e ruajtura fshihen."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica prestaju za svaki Chrome na ovom nalogu, a sačuvane slike se brišu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าเว็บจะหยุดสำหรับ Chrome ทุกตัวในบัญชีนี้ และภาพที่เก็บไว้จะถูกลบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlary togtaýar we saklanan suratlar pozulýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesaptaki her Chrome için sayfa görüntüleri durur ve saklanan görüntüler silinir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر رک جاتی ہیں، اور رکھی گئی تصاویر مٹا دی جاتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh trang dừng lại cho mọi Chrome trong tài khoản này, và các hình ảnh đã lưu bị xóa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳戶中每個 Chrome 的頁面圖片都會停止，已保存的圖片也會刪除。"
+          }
+        }
+      }
+    },
     "chrome.pictures_on": {
       "extractionState": "manual",
       "localizations": {
@@ -199075,265 +200127,528 @@
         }
       }
     },
-    "chrome.pictures_stop": {
+    "chrome.pictures_this_chrome": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لإيقافها، اسحب موافقتك في %1$@. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي."
+            "value": "صور من Chrome هذا"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onları dayandırmaq üçün %1$@ bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır."
+            "value": "Bu Chrome-dan şəkillər"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "За да ги спрете, оттеглете съгласието си в %1$@. Това спира и всяко използване на ИИ."
+            "value": "Изображения от този Chrome"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এগুলো থামাতে %1$@-এ আপনার সম্মতি প্রত্যাহার করুন। এতে AI-এর সব ব্যবহারও থেমে যায়।"
+            "value": "এই Chrome থেকে ছবি"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per aturar-les, retira el teu consentiment a %1$@. Això també atura tot l'ús de la IA."
+            "value": "Imatges d'aquest Chrome"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokud je chcete zastavit, odvolejte souhlas v %1$@. Tím se zastaví i veškeré používání AI."
+            "value": "Obrázky z tohoto Chromu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um sie zu stoppen, widerrufe deine Zustimmung unter %1$@. Damit endet auch jede Nutzung der KI."
+            "value": "Bilder aus diesem Chrome"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To stop them, withdraw your yes in %1$@. That stops all AI use too."
+            "value": "Pictures from this Chrome"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para detenerlas, retira tu consentimiento en %1$@. Eso también detiene todo uso de la IA."
+            "value": "Imágenes de este Chrome"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nende peatamiseks võtke oma nõusolek tagasi: %1$@. See peatab ka kogu tehisintellekti kasutamise."
+            "value": "Pildid sellest Chrome'ist"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les arrêter, retirez votre accord dans %1$@. Cela arrête aussi toute utilisation de l'IA."
+            "value": "Images de ce Chrome"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$@. זה עוצר גם כל שימוש ב-AI."
+            "value": "תמונות מה-Chrome הזה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इन्हें रोकने के लिए %1$@ में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।"
+            "value": "इस Chrome से तस्वीरें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Da biste ih zaustavili, povucite privolu u %1$@. Time se zaustavlja i svaka upotreba UI-ja."
+            "value": "Slike iz ovog Chromea"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A leállításukhoz vond vissza a hozzájárulásodat itt: %1$@. Ez minden MI-használatot is leállít."
+            "value": "Képek ebből a Chrome-ból"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դրանք դադարեցնելու համար հետ վերցրեք ձեր համաձայնությունը այստեղ՝ %1$@։ Դա դադարեցնում է նաև AI-ի ամբողջ օգտագործումը։"
+            "value": "Նկարներ այս Chrome-ից"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untuk menghentikannya, tarik persetujuan Anda di %1$@. Itu juga menghentikan semua penggunaan AI."
+            "value": "Gambar dari Chrome ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per fermarle, ritira il tuo consenso in %1$@. Questo ferma anche ogni uso dell'IA."
+            "value": "Immagini da questo Chrome"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "止めるには、%1$@で同意を取り消してください。AIの利用もすべて止まります。"
+            "value": "このChromeの画像"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$@. ეს აჩერებს AI-ის ყველა გამოყენებასაც."
+            "value": "სურათები ამ Chrome-იდან"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$@។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។"
+            "value": "រូបភាពពី Chrome នេះ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "중지하려면 %1$@에서 동의를 철회하세요. AI 사용도 모두 중지됩니다."
+            "value": "이 Chrome의 이미지"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$@. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ."
+            "value": "ຮູບຈາກ Chrome ນີ້"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kad juos sustabdytumėte, atšaukite sutikimą: %1$@. Tai sustabdo ir bet kokį DI naudojimą."
+            "value": "Vaizdai iš šio „Chrome“"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lai tos apturētu, atsauc savu piekrišanu: %1$@. Tas aptur arī jebkādu MI izmantošanu."
+            "value": "Attēli no šī Chrome"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "За да ги запрете, повлечете ја согласноста во %1$@. Со тоа запира и секоја употреба на ВИ."
+            "value": "Слики од овој Chrome"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тэдгээрийг зогсоохын тулд %1$@ хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно."
+            "value": "Энэ Chrome-ын зураг"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यिनलाई रोक्न %1$@ मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।"
+            "value": "यो Chrome बाट तस्बिर"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om ze te stoppen, trek je je toestemming in via %1$@. Dan stopt ook alle gebruik van de AI."
+            "value": "Afbeeldingen uit deze Chrome"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aby je zatrzymać, wycofaj zgodę w %1$@. To zatrzymuje też całe korzystanie z AI."
+            "value": "Obrazy z tego Chrome"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para as parar, retire o seu consentimento em %1$@. Isso também para toda a utilização da IA."
+            "value": "Imagens deste Chrome"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para interrompê-las, retire seu consentimento em %1$@. Isso também interrompe todo o uso da IA."
+            "value": "Imagens deste Chrome"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ca să le opriți, retrageți-vă acordul în %1$@. Asta oprește și orice utilizare a IA."
+            "value": "Imagini din acest Chrome"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ak ich chcete zastaviť, odvolajte súhlas v %1$@. Tým sa zastaví aj všetko používanie AI."
+            "value": "Obrázky z tohto Chromu"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Če jih želite ustaviti, prekličite privolitev v %1$@. S tem se ustavi tudi vsa uporaba UI."
+            "value": "Slike iz tega Chroma"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Për t'i ndalur, tërhiqni pëlqimin tuaj te %1$@. Kjo ndal edhe çdo përdorim të IA-së."
+            "value": "Pamjet nga ky Chrome"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Da biste ih zaustavili, povucite saglasnost u %1$@. Time se zaustavlja i svaka upotreba VI."
+            "value": "Slike iz ovog Chrome-a"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$@ ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย"
+            "value": "ภาพจาก Chrome นี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olary saklamak üçin %1$@ bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar."
+            "value": "Bu Chrome-dan suratlar"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durdurmak için %1$@ bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur."
+            "value": "Bu Chrome'dan görüntüler"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "انہیں روکنے کے لیے %1$@ میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔"
+            "value": "اس Chrome سے تصاویر"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$@. Việc này cũng dừng mọi việc sử dụng AI."
+            "value": "Hình ảnh từ Chrome này"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "若要停止，請在「%1$@」中撤回您的同意。這也會停止所有 AI 的使用。"
+            "value": "來自這個 Chrome 的圖片"
+          }
+        }
+      }
+    },
+    "chrome.pictures_this_chrome_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف هذا يحذف أيضًا الصور التي احتفظ بها Chrome هذا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu bağlamaq bu Chrome-un saxladığı şəkilləri də silir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключването изтрива и изображенията, запазени от този Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি বন্ধ করলে এই Chrome যে ছবিগুলো রেখেছে সেগুলোও মুছে যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ho desactives, també s'esborren les imatges que ha guardat aquest Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnutím se smažou i obrázky, které tento Chrome uložil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du das ausschaltest, werden auch die Bilder gelöscht, die dieses Chrome gespeichert hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning this off also deletes the pictures this Chrome kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al desactivarlo, también se borran las imágenes que guardó este Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui selle välja lülitad, kustutatakse ka pildid, mis see Chrome salvestas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver cette option supprime aussi les images conservées par ce Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כיבוי של זה מוחק גם את התמונות שה-Chrome הזה שמר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे बंद करने पर इस Chrome में रखी गई तस्वीरें भी मिट जाती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključivanjem se brišu i slike koje je ovaj Chrome spremio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha kikapcsolod, az ebben a Chrome-ban elmentett képek is törlődnek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա անջատելը ջնջում է նաև այն նկարները, որոնք պահել է այս Chrome-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menonaktifkan ini juga menghapus gambar yang disimpan Chrome ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivandolo, si eliminano anche le immagini conservate da questo Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフにすると、このChromeが保存した画像も削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამის გამორთვა ასევე შლის სურათებს, რომლებიც ამ Chrome-მა შეინახა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការបិទវានឹងលុបរូបភាពដែល Chrome នេះបានរក្សាទុកផងដែរ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끄면 이 Chrome이 보관한 이미지도 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການປິດອັນນີ້ຈະລຶບຮູບທີ່ Chrome ນີ້ເກັບໄວ້ນຳ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai išjungus, ištrinami ir šio „Chrome“ išsaugoti vaizdai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izslēdzot šo, tiek dzēsti arī attēli, ko saglabāja šis Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Со исклучување се бришат и сликите што ги зачувал овој Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнийг унтраавал энэ Chrome-ын хадгалсан зургууд мөн устна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसलाई बन्द गर्दा यो Chrome ले राखेका तस्बिर पनि मेटिन्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je dit uitzet, worden ook de afbeeldingen gewist die deze Chrome heeft bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłączenie usuwa też obrazy zapisane przez ten Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar isto também apaga as imagens que este Chrome guardou."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar isso também apaga as imagens que este Chrome salvou."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivarea șterge și imaginile păstrate de acest Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnutím sa vymažú aj obrázky, ktoré tento Chrome uložil."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če to izklopite, se izbrišejo tudi slike, ki jih je shranil ta Chrome."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaktivizimi i kësaj fshin edhe pamjet që ka ruajtur ky Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključivanjem se brišu i slike koje je ovaj Chrome sačuvao."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การปิดตัวเลือกนี้จะลบภาพที่ Chrome นี้เก็บไว้ด้วย"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muny ýapmak bu Chrome-yň saklan suratlaryny hem pozýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu kapatmak, bu Chrome'un sakladığı görüntüleri de siler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسے بند کرنے سے اس Chrome کی رکھی گئی تصاویر بھی مٹ جاتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt mục này cũng xóa các hình ảnh mà Chrome này đã lưu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉後，這個 Chrome 保存的圖片也會刪除。"
           }
         }
       }
