@@ -1,5 +1,5 @@
 /**
- * A halt that nobody sees (b-tc-review-halt-alarm): a store review account halted by a person's Halt all and left so for
+ * A halt that nobody sees: a store review account halted by a person's Halt all and left so for
  * days, while the stores' reviewers could run nothing. Two lines in tafs cloud's log, each with no account or taf id:
  *
  * - `{"event":"halt_set"|"halt_lifted","account":"review"|"test"|"customer","scope":"account"|"taf","via":…}`, at each halt

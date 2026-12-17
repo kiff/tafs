@@ -24,7 +24,7 @@ function watch(halts: Record<string, AgentsHalt>, tafs: Record<string, string[]>
   return { run, lines, reads };
 }
 
-describe("a review account left halted is seen within the hour (b-tc-review-halt-alarm)", () => {
+describe("a review account left halted is seen within the hour", () => {
   it("reads the review accounts from TAFS_VOICE_REVIEW and the test ones from TAFS_TEST_TENANTS, a list read wrong as none", () => {
     expect(haltAccountsFrom({ TAFS_VOICE_REVIEW: " t_play ; t_apple;", TAFS_TEST_TENANTS: "t_b" })).toEqual({ review: ["t_play", "t_apple"], test: ["t_b"] });
     expect(haltAccountsFrom({})).toEqual({ review: [], test: [] });

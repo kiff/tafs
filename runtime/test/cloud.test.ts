@@ -11858,7 +11858,7 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     expect(theirs.body.entries.every((e: { report?: unknown }) => e.report === undefined)).toBe(true);
   });
 
-  // b-tc-review-halt-alarm: each halt set or lifted through tafs cloud is a log line with the account's kind, never its id.
+  // Each halt set or lifted through tafs cloud is a log line with the account's kind, never its id.
   it("logs each halt set and lifted with the account's kind (review, test or customer) and no account or taf id", async () => {
     const w = world();
     w.now = new Date("2026-11-05T10:00:00Z");
