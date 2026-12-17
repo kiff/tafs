@@ -12712,6 +12712,10 @@ describe("GET /v1/brief and Later", () => {
     const plain = await get("/v1/home");
     expect(plain.reconnects).toBeUndefined();
     expect(home.needs_you.count).toBe(plain.needs_you.count + 1);
+    // A viewer can't sign in again for a taf: no row, and nothing counted, even when the app draws it.
+    const viewer = await get("/v1/home?can=reconnect", "viewer");
+    expect(viewer.reconnects).toBeUndefined();
+    expect(viewer.needs_you.count).toBe((await get("/v1/home", "viewer")).needs_you.count);
   });
 
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {
