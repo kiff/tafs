@@ -1003,7 +1003,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Say only what the taf will do (it reads your sheet's rows); never narrow what it or its connection can do in words (\"only\", \"just\", \"read-only\", or the language's own forms): its Card is the limit.");
     // It holds for the plan and the first card too: one rule with no "before and during a sign-in" on it (connect-an-app@47
-    // merged "What a sign-in allows is the card's to show" into it, legal-i18n's wording).
+    // merged "What a sign-in allows is the card's to show" into it, without the time limit).
     expect(body).toContain("Never say what a sign-in covers, in a message or an option: the card shows it; if asked, say so.");
     expect(body).not.toContain("Before and during a sign-in, never say");
     // No skill tells Coach to describe a sign-in's access: neither harmless nor wider.
