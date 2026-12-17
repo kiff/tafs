@@ -4056,16 +4056,10 @@ describe("Setup (kiff/agents#91)", () => {
     const older = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
     const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
     const extra = (d: Partial<Deps>) => { (w as { extra?: Partial<Deps> }).extra = d; };
-    // Items off, or on with no configured address (never a request's Host header): Coach's tools alone.
+    // No configured address (never a request's Host header): Coach's tools alone.
     expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
-    extra({ items: { on: true } });
-    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
-    extra({ items: { on: false }, publicURL: "https://tafs.test" });
-    const off = await tools();
-    expect(names(off)).toEqual(TOOLS.map((t) => t.name));
-    expect(off.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
-    // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
-    extra({ items: { on: true }, publicURL: "https://tafs.test" });
+    // With one: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
+    extra({ publicURL: "https://tafs.test" });
     // An app that doesn't check them gets Coach's tools as before items, step and batch alike: its check would refuse the
     // whole batch, and the person couldn't give Coach anything.
     const old = await older();
@@ -4150,7 +4144,7 @@ describe("Setup (kiff/agents#91)", () => {
 
   it("gives a first start the item tools with Coach's, under one signature, only to an app that checks them", async () => {
     const w = world();
-    (w as { extra?: Partial<Deps> }).extra = { items: { on: true }, publicURL: "https://tafs.test" };
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
     const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
     process.env.TAFS_COACH_START_ONE = "on";
     try {
@@ -4163,7 +4157,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect(connect.lines.slice(TOOLS.length)).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
       const group = start.coach_tools_step.groups.at(-1);
       expect(group.tools.map((t: { tool: string; in_draft: boolean }) => [t.tool, t.in_draft])).toEqual(ITEM_CONNECTIONS.map((t) => [t.name, false]));
-      contract("setup-start-items", "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
+      contract("setup-start-items", "GET /v1/setup's first start for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
       // An app that doesn't: the first start as before items, so a new account still gets Coach.
       const before = await read({});
       expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));

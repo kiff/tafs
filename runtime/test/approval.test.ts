@@ -278,7 +278,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
       // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
-      ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
+      ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
@@ -1321,7 +1321,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   });
 
   // The item Cards (items-mcp.ts ITEM_CARDS) ride the taf's own draft once the account's item tools are connected here:
-  // signed only on tafs cloud's own read that they are (TAFS_ITEMS on, all four ours at /v1/items/mcp), and only exactly as
+  // signed only on tafs cloud's own read that they are (all four ours at /v1/items/mcp), and only exactly as
   // tafs cloud gives them. With that read their actions count as given; without it the draft isn't signed.
   it("signs a draft's item Cards only when the account's item tools are ready, and only exactly as tafs cloud gives them", async () => {
     const s = services();

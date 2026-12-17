@@ -416,7 +416,7 @@ describe("Coach's core", () => {
   // the owner agreed was refused twice. A held write's rule is never asked as a number (draft-the-card@55).
   // A managed app is never held for being new to tafs: its writes are the owner's choice on the Card, per write, with
   // Typed items (#3): a taf's draft carries two item Cards, exactly these, only on tafs cloud's start-context line, which
-  // tafs cloud writes from its own read of the account's connections (TAFS_ITEMS on, itemToolsPlan with nothing missing or
+  // tafs cloud writes from its own read of the account's connections (itemToolsPlan with nothing missing or
   // taken), never Coach's guess. In the taf's own draft (one KIFF draft is one agent's), refused past a day's count, never held
   // (draft-the-card@76).
   it("adds the two item Cards to a taf's own draft only on tafs cloud's line, exactly, refused and never held", () => {

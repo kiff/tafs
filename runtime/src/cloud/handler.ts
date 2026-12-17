@@ -442,11 +442,6 @@ export interface Deps {
   /** Voice calls with a taf (voice.ts): the switch, the relay, and the calls' records. None: no call starts. */
   voice?: VoiceDeps;
   /**
-   * A taf's items (items.ts): off until every app draws them and their privacy words are live. Off, or missing: the
-   * item tools and routes answer not found.
-   */
-  items?: { on: boolean };
-  /**
    * "What I'm handling" beside the taf's chat (handling.ts: TAFS_CHAT_HANDLING, and TAFS_CHAT_HANDLING_TENANTS for some
    * accounts only). Off, missing, or an account not in the list: the conversation read serves no `handling` field, and
    * nothing else in the chat changes. `true` is on for every account.
@@ -6663,7 +6658,7 @@ export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): bo
  * still given).
  */
 function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
-  if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
+  if (!deps.publicURL || !checksItemTools(event)) return [];
   const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
   return plan.taken ? [] : plan.missing;
 }
@@ -6692,13 +6687,13 @@ function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof I
 }
 
 /**
- * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
+ * Whether the account's item tools are ready, on tafs cloud's own read: every one of the four
  * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
  * A read that fails reads as not ready.
  */
 async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
   // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
-  if (!deps.items?.on || !deps.publicURL) return false;
+  if (!deps.publicURL) return false;
   const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${deps.publicURL}/v1/items/mcp`);
   return !plan.taken && plan.missing.length === 0;
 }
@@ -7497,7 +7492,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+    itemsReadyFor(event, deps).catch(() => false)]);
   // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
   const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), live?.skills);
   if (skills.length) at.skills = skills;
@@ -15584,7 +15579,7 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether items are on.
   await fromGateway(event, deps);
-  if (!deps.items?.on || !deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  if (!deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};
@@ -15649,7 +15644,7 @@ function lastTafMessageOfRuns(messages: readonly ThreadMessage[]): Map<string, T
  * Put on the run's last taf message in view. Nothing here is ever a reason the thread fails.
  */
 async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps, messages: ThreadMessage[], access: Map<string, Access> | undefined): Promise<void> {
-  if (!deps.items?.on || !deps.coach) return;
+  if (!deps.coach) return;
   const lastOf = lastTafMessageOfRuns(messages);
   if (!lastOf.size) return;
   const store = deps.coach;
@@ -15678,7 +15673,7 @@ async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, dep
  * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
  */
 async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
-  if (!deps.items?.on || !deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
+  if (!deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
   const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
   if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
   const manages = access.get(taf.kiffAgent)?.manage === true;
