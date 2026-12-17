@@ -647,7 +647,7 @@ export interface NoticeLimitLine { tool: string; line: string }
  * it gets none. A notice that isn't read whole, or a figure a line can't say exactly, gets none, and keeps the notice's
  * own check (`rules_unsaid`). Undefined when there's no line.
  */
-export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, unitOf?: (tool: string, l: AgreedLimit) => CardUnit | undefined): NoticeLimitLine[] | undefined {
+export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, unitOf?: (tool: string, l: AgreedLimit) => CardUnit | undefined, amountOf?: (tool: string) => string | undefined): NoticeLimitLine[] | undefined {
   const rules = rulesOf(notice);
   if (!rules) return undefined;
   const given = notice.rules as Array<Record<string, unknown>>;
@@ -673,8 +673,12 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     // (kiff/cloud BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does
     // (rules.ts moneyCardsOf). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
     // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
-    const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && l.quantity.startsWith("sum("))
-      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined);
+    // A sum bounds the call only on the argument its tool carries the amount under (amountOf: the connection's
+    // amount_argument, which KIFF reads too); with the grants not read yet, any sum, since no money figure is said then.
+    const amount = amountOf?.(r.tool);
+    const onAmount = (l: AgreedLimit) => (amountOf ? l.quantity.trim().toLowerCase() === `sum(${amount})` : l.quantity.startsWith("sum("));
+    const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && onAmount(l))
+      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && (l.quantity === "count" || onAmount(l)));
     const money = moneyTool && !bounded && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
     // Where its figures all refuse and don't bound a call twice, KIFF refuses every call, those under its figures too (no
     // held Card takes the money call's ask), so a figure would read as a point under which calls go: its one line says
@@ -696,7 +700,7 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     // A total of the owner's only, never one per item; KIFF's own count isn't in the rules. With caps on two amounts,
     // which one is the call's money is KIFF's to know (the tool's amount argument): no maximum is said, and the count's
     // line with it.
-    const caps = bounded ? (r.limits ?? []).filter((l) => l.window === "call" && l.quantity.startsWith("sum(")) : [];
+    const caps = bounded ? (r.limits ?? []).filter((l) => l.window === "call" && onAmount(l)) : [];
     const cap = caps.length ? caps[0] : undefined;
     for (const l of r.limits ?? []) {
       const currency = currencyOf(l);

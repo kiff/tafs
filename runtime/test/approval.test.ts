@@ -3997,7 +3997,7 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
 
 describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
-  const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge" },
+  const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
     { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
   const cards = (refund: string) => [
     { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [] },

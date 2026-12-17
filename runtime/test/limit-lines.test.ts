@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitLine, noticeLimitLines, withoutMoneyLines } from "../src/cloud/limit_lines.js";
-import { cardUnitOf } from "../src/cloud/rules.js";
+import { amountArgOf, cardUnitOf } from "../src/cloud/rules.js";
 import type { ApprovalGrant } from "../src/cloud/approval.js";
 import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -188,7 +188,7 @@ describe("a money figure's line takes its Card's unit", () => {
   // figure that asks says none: "every one asks you first"). With every figure refusing, no line says one (refusedOnly).
   const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD",
     limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 5000, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
-  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund" }] } } as unknown as ApprovalGrant;
+  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund", amount_argument: "amount" }] } } as unknown as ApprovalGrant;
   const held = (unit: unknown = "EUR", more: Record<string, unknown> = {}) => ({ on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit, scale: 2, ...more }] }] });
   const refused = (unit: unknown = "EUR", limit = 20000) => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit, unit, scale: 2 }] });
   const lines = (cards: unknown[], lang: "en" | "de" = "en") => {
@@ -336,6 +336,41 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(say([ten, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }], [])).toEqual(["Refunds: every one is refused"]);
     // A cap whose unit the Card doesn't hold: the maximum can't be said exactly, so neither line is.
     expect(say([each, ten], [{ ...capCard, grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }] }, countCard(10)])).toBeUndefined();
+  });
+
+  it("reads a money rule bounded only by sums on the amount the tool's call carries, as KIFF does", () => {
+    // KIFF bounds a money call only by sums on the argument the connection's tool names as its amount (kiff/cloud
+    // BoundedMoney, the gateway's amount_arg): a cap or a total on any other figure bounds nothing, and the call asks.
+    const tool = (amount?: string) => ({ id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund", ...(amount ? { amount_argument: amount } : {}) }] } }) as unknown as ApprovalGrant;
+    const card = (q: string, cap = true) => ({ on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", ...(cap ? { per_action_max: [{ quantity: q, max: 500, unit: "EUR", scale: 2 }] } : {}) }] });
+    const dayCard = (q: string) => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: q, window: "calendar_day", limit: 5000, unit: "EUR", scale: 2 }] });
+    const say = (g: ApprovalGrant, limits: unknown[], cards: unknown[]) => {
+      const rule = { ...refunds, limits };
+      return noticeLimitLines(notice([rule]), "en", cardUnitOf([g], cards, [rule as never]), amountArgOf([g], [rule as never]))?.map((l) => l.line);
+    };
+    const on = (q: string) => [{ quantity: q, window: "call", limit: 500, over: "ask" }, { quantity: q, window: "calendar_day", limit: 5000, over: "refuse" }];
+    // Both on the amount: its figures, as any rule's.
+    expect(say(tool("amount"), on("sum(amount)"), [card("sum(amount)"), dayCard("sum(amount)")]))
+      .toEqual(["Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to €50.00 a day; past that, it's refused"]);
+    // Both on a fee the refund carries beside its amount: KIFF asks before every one.
+    expect(say(tool("amount"), on("sum(fee)"), [card("sum(fee)"), dayCard("sum(fee)")])?.[0]).toBe("Refunds: every one asks you first");
+    // A cap on the amount and a total on the fee: the day isn't bounded, so it asks too.
+    expect(say(tool("amount"), [on("sum(amount)")[0], on("sum(fee)")[1]], [card("sum(amount)"), dayCard("sum(fee)")])?.[0]).toBe("Refunds: every one asks you first");
+    // A tool that names no amount: KIFF can't bound it, so every one asks.
+    expect(say(tool(), on("sum(amount)"), [card("sum(amount)"), dayCard("sum(amount)")])?.[0]).toBe("Refunds: every one asks you first");
+    // The same tool on two connections whose tools name two amounts: which one KIFF reads isn't one, so every one asks.
+    const twice = [tool("amount"), { ...tool("total"), id: "grt_k3bbbbbb", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3bb", title: "Refund", amount_argument: "total" }] } } as unknown as ApprovalGrant];
+    const rule2 = { ...refunds, limits: on("sum(amount)") };
+    expect(noticeLimitLines(notice([rule2]), "en", cardUnitOf(twice, [card("sum(amount)"), dayCard("sum(amount)")], [rule2 as never]), amountArgOf(twice, [rule2 as never]))?.[0]?.line).toBe("Refunds: every one asks you first");
+    // A count total beside the cap on the amount: bounded, its maximum from that cap; one on a fee bounds nothing.
+    const ten = { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" };
+    const countCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
+    expect(say(tool("amount"), [on("sum(amount)")[0], ten], [card("sum(amount)"), countCard])?.[1]).toBe("Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused");
+    expect(say(tool("amount"), [on("sum(fee)")[0], ten], [card("sum(fee)"), countCard])?.[0]).toBe("Refunds: every one asks you first");
+    // With caps on the fee and on the amount, the maximum is the amount's cap's alone.
+    const fee9 = { quantity: "sum(fee)", window: "call", limit: 900, over: "ask" };
+    const both = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }, { quantity: "sum(fee)", max: 900, unit: "EUR", scale: 2 }] }] };
+    expect(say(tool("amount"), [on("sum(amount)")[0], fee9, ten], [both, countCard])?.[2]).toBe("Refunds: up to 10 a day; so at most €50.00 a day; past that, it's refused");
   });
 
   it("says none where the Card can't say it exactly", () => {
@@ -486,7 +521,7 @@ describe("the limit lines in the languages added together, word for word", () =>
   const day = { quantity: "sum(amount)", window: "calendar_day", limit: 15000 } as const;
   const perDay = { quantity: "count", window: "calendar_day", limit: 1000, per: "order_id" } as const;
   const notice = (rules: unknown[]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules });
-  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund" }] } } as unknown as ApprovalGrant;
+  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund", amount_argument: "amount" }] } } as unknown as ApprovalGrant;
   const base = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD" };
   const refusedOnly = { ...base, limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
   const asksAll = { ...base, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };

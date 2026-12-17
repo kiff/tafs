@@ -1211,6 +1211,27 @@ export interface CardUnit { unit: string; scale?: number }
  * or the connection names. A count, a figure no Card holds, one on two units, or one a Card holds at another figure has
  * none, and its line stays unsaid (`rules_unsaid`).
  */
+/**
+ * The argument each rule's tool carries its amount under, as the connection's tool names it (`amount_argument`): the one
+ * KIFF reads a money call's amount from (kiff/cloud: the gateway's amount_arg, from the same definition) and bounds it
+ * by. Undefined for a tool that names none, or whose granted tools under one rule name two.
+ */
+export function amountArgOf(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[]): (tool: string) => string | undefined {
+  return (tool) => {
+    const found = new Set<string>();
+    for (const g of grants) {
+      const suffix = grantSuffix(g.id);
+      for (const t of g.request.tools ?? []) {
+        if (ruleOf(t, suffix, rules)?.tool !== tool) continue;
+        const a = (t as { amount_argument?: unknown }).amount_argument;
+        found.add(typeof a === "string" ? a.trim().toLowerCase() : "");
+      }
+    }
+    const [only] = [...found];
+    return found.size === 1 && only ? only : undefined;
+  };
+}
+
 export function cardUnitOf(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): (tool: string, l: AgreedLimit) => CardUnit | undefined {
   return (tool, l) => {
     if (!l.quantity.startsWith("sum(")) return undefined;
