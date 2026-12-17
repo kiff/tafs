@@ -131,6 +131,21 @@ class BriefTest {
     assertNull(m.state.value.briefOpen)
   }
 
+  // Needs you lists no connection, so "Sign in again" on a connection lands on Connect apps, where its app's row signs in again.
+  @Test fun signInAgainOnAConnectionOpensConnectAppsAndSendsNothing() = runTest {
+    reads()
+    val m = model()
+    val connection = m.state.value.briefDecisions.single().copy(
+      id = "connection:id_a-1:outlook", ref = Brief.Ref("connection", "outlook", "id_a-1"),
+      answers = listOf(Brief.Answer(words = "Sign in again", answer = "sign_in")),
+    )
+    val before = transport.requests.size
+    m.answerBrief(connection, connection.answers[0])
+    assertEquals("Connect apps opens", bot.tafs.app.model.AppRoute.AccountApps, m.state.value.requestedRoute?.route)
+    assertNull("nothing is drawn over the brief, and never Needs you", m.state.value.briefOpen)
+    assertEquals("nothing is sent from the brief", before, transport.requests.size)
+  }
+
   @Test fun openTheTafOpensTheTafsPageAndSendsNothing() = runTest {
     reads()
     val m = model()
@@ -155,7 +170,7 @@ class BriefTest {
     assertEquals("step:ho_1", BriefRoutes.destination(decision.copy(ref = Brief.Ref("step", "ho_1")), decision.answers[0]))
     assertEquals("ho_1", BriefRoutes.stepOf("step:ho_1"))
     assertEquals(BriefRoutes.NEEDS_YOU, BriefRoutes.destination(decision.copy(ref = Brief.Ref("proposal", "p1")), decision.answers[0]))
-    assertEquals(BriefRoutes.NEEDS_YOU, BriefRoutes.destination(decision.copy(ref = Brief.Ref("connection", "g1")), decision.answers[0]))
+    assertEquals(BriefRoutes.CONNECT_APPS, BriefRoutes.destination(decision.copy(ref = Brief.Ref("connection", "outlook", "id_a-1")), decision.answers[0]))
     assertEquals(BriefRoutes.NEEDS_YOU, BriefRoutes.destination(decision.copy(ref = Brief.Ref("hold", "")), decision.answers[0]))
     // A taf whose scheduled check couldn't read: "Open the taf" opens its page, by tafs cloud's id; with no taf, Needs you.
     assertEquals("refunds-1", BriefRoutes.tafOf(BriefRoutes.destination(decision.copy(ref = Brief.Ref("check", "refunds-1", "refunds-1")), decision.answers[0])))

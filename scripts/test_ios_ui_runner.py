@@ -176,6 +176,9 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
                 self.assertIsNone(regex.fullmatch(wrong), (name, wrong))
             self.assertIn('echo "runner=$LABEL"', check, name)
             self.assertIn('echo "runner=macos-26"', check, name)
+            # The label given decides, not the variable: the release chain registers its runner after the dispatch.
+            self.assertIn('if [ -n "$LABEL" ]; then echo "runner=$LABEL"', check, name)
+            self.assertNotIn('if [ "$CLOUD_MAC" = "on" ]; then echo "runner=', check, name)
 
     def test_the_comment_says_why_it_moved(self):
         lines = job(self.text, "ui-tests")
