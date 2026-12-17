@@ -104,7 +104,9 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
   summary: one short line on what the taf does now, in the owner's language,
   only if this change changes what it does, never the job's general words,
   try: one task to try it with that uses the change, in the owner's words (for a
-  read: "look up ticket 4410 and say who it's waiting on")}. The plan for an improvement ends with
+  read: "look up ticket 4410 and say who it's waiting on")}, and one
+  sentence: it is the taf's new version, to try and then install. Never
+  say it's live: the owner decides. The plan for an improvement ends with
   trying it and installing it, the owner's step: it stays to do in the plan
   you show with the result, never done, since only the owner can do it.
 - For an improvement, tafs cloud makes the version and answers your result

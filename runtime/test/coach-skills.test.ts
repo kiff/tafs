@@ -1476,8 +1476,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
 
   // the-job conducts a setup and an improvement alike: one truth (the job as said), what's the owner's, the approvals, plain
   // words and the closing. It replaces what set-up-a-taf and improve-a-taf each said their own way, so a start never loads
-  // more than before it: 60,000 characters for a setup, 52,816 for an improvement (main at c82c8a9, without A's @108).
-  const START_MAX: Record<string, number> = { free: 60_000, recipe: 60_000, door: 60_000, improve: 52_816 };
+  // more than before it: 60,481 characters for a setup, 53,297 for an improvement (main with draft-the-card@108).
+  const START_MAX: Record<string, number> = { free: 60_481, recipe: 60_481, door: 60_481, improve: 53_297 };
   for (const [entry, max] of Object.entries(START_MAX)) {
     it(`starts ${entry} with the-job, in at most ${max} characters`, () => {
       const refs = startSkills(entry as "free");
