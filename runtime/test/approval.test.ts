@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, AGREE_FIRST, ASK_REFUSED, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { checkNoApp, AGREE_FIRST, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -4625,6 +4625,50 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`${MONEY_CARDS([REFUSED_CARD(500, 5000)])} These are the owner's rules as agreed`);
       expect(String(r.answer)).toContain(DRAW_AGAIN);
       expect(off.s.checks).toEqual([]);
+    });
+
+    // The Setup Eval 49973540407: "each refund waits for you, and past the day's total it's refused" gives two Cards, held and
+    // refused, both over the refund, and KIFF shows each grant's gate "asks" (money). KIFF holds the ask on the held Card and the
+    // refused Card beside it takes none (kiff/cloud#690): ask_refused refused it anyway, money_cards demanded the refused Card
+    // back, and Coach ended by telling the owner a refund past their limit now waits for them.
+    const ASKS_AND_REFUSES = [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, { tool: "list_charges", over: "refuse" }];
+    const asKiffShows = (card: { grants: Array<Record<string, unknown>> }) => ({ ...card, grants: card.grants.map((g) => ({ ...g, gate: "asks" })) });
+    const LIST_CARD = { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] };
+    it("signs a money tool's held and refused Cards as the owner's rules give them, the refused one kept (Setup Eval 49973540407)", async () => {
+      const ok = await setUp("refuse");
+      ok.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(undefined, 5000)), asKiffShows(HELD_CARD(500)), LIST_CARD] };
+      ok.rules("rules-1", ASKS_AND_REFUSES);
+      expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+      // The owner's refused Card dropped: money_cards gives it back, and never asks the owner to change a rule for it.
+      const dropped = await setUp("refuse");
+      dropped.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(HELD_CARD(500)), LIST_CARD] };
+      dropped.rules("rules-1", ASKS_AND_REFUSES);
+      const r = await dropped.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`${MONEY_CARDS([REFUSED_CARD(undefined, 5000), HELD_CARD(500)])} These are the owner's rules as agreed`);
+      expect(String(r.answer)).toContain("never ask them to change a rule for it");
+    });
+
+    // The owner's rules give the refund only a refused Card: KIFF asks before each money call and nothing holds the ask, so every
+    // refund would be refused. That's the owner's to decide: Coach never redrafts their refused limit into one that waits for them.
+    it("asks the owner, and changes nothing, when the Cards that refuse KIFF's ask are the owner's agreed limits", async () => {
+      const off = await setUp("refuse");
+      off.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
+      off.rules("rules-1", FIGURED);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("refund_charge_k3") });
+      expect(String(r.answer).startsWith(`failed: ${ASK_REFUSED_BY_RULES("refund_charge_k3")} `)).toBe(true);
+      expect(String(r.answer)).not.toContain(DRAW_AGAIN);
+      expect(String(r.answer)).toContain("never change them");
+      expect(String(r.answer)).toContain("Until then, change nothing.");
+      expect(String(r.answer)).not.toContain("Draft it again");
+      expect(REDRAFT_CODES.has("ask_refused_rules")).toBe(true);
+      // A Card that isn't the owner's limit (rules not agreed on it): the redraft that adds a held Card, as before.
+      const plain = await setUp("refuse");
+      plain.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
+      const asked = await plain.tap();
+      expect(String(asked.answer).startsWith(`failed: ${ASK_REFUSED("refund_charge_k3")}`)).toBe(true);
+      expect(String(asked.answer)).toContain(DRAW_AGAIN);
     });
 
     // Setup alone (49801994722), replayed the other way round: money_cards refuses first, and another tool's rules fix comes
