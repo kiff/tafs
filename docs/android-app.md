@@ -715,6 +715,17 @@ sheet with no saved workflow says so once, under a Workflow line of its own (`wo
 
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
 
+**A held money call's amount is KIFF's own** (`moves` on the held call, `HeldMoves`): with `read: true`, the large figure is
+KIFF's `text` ("€20.00"), and a screen reader says it as "Amount: €20.00" (`needs_you.moves`). With `read: false` (KIFF couldn't
+read an amount in a currency), "KIFF couldn't read the amount." stands in its place (`needs_you.moves_unread`), never a figure
+worked out on the phone, with KIFF's reason as before.
+With no `moves`, absent or JSON `null` (a call that isn't money, or an older KIFF), the card is as below. A `moves` that's there
+reads only in KIFF's shape (`read`, then `minor`, `currency` as three capitals, `scale` and `text`); in any other shape it reads
+as KIFF couldn't read it, so the card says so and never draws the figure worked out from the parameters. Its text loses
+direction characters, as every line the person signs from.
+The same `moves` on a held money call's decision in Your brief (tafs cloud copies KIFF's, `Brief.Decision.moves`) is drawn
+under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
+
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
@@ -1224,6 +1235,17 @@ none), drawn as sent (`WorkRequest.credits`). A run KIFF hasn't counted yet has 
 line: the phone counts nothing.
 
 ## When something doesn't go through
+
+**A held call answered elsewhere.** When KIFF refuses an answer with a conflict (409: answered on another device, or its hold
+ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
+tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
+
+**A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
+line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
+`{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
+One that doesn't go is said under the row in the person's words (`AppModel.setAsideErrors`, `ErrorWords`), and the reply
+stays held; the next try clears it.
+The reply stays in the doors list to send or answer later (docs/doors.md).
 
 One KIFF refusal is shown in KIFF's own words: a new sign-in from where KIFF isn't offered (403, `code:
 region_unsupported`, `ErrorWords.KIFF_WORDED`). Its `message` says so in the app's language (the request's
@@ -1768,6 +1790,22 @@ An approval made on **Needs you** opens the chat that asked, at the request
   `AppState`, which is at its size limit.
 - **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
   and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, as lines
+
+When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
+Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
+KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
+know keeps its line with no label, never a guessed one. Each line's words (and its door) lose their direction characters as
+they're read (`KiffMapping.visible`, as every signing screen reads KIFF's lines), so a served line can't reorder an amount or a
+payee. The lines are read all or nothing (`DraftLines`): a line in a group this build doesn't know, with no words (or none
+left once direction characters are out), or not an object, and the draft is drawn from its Cards as before, never with a line
+(a Can't) missing. With lines, Coach's approval draws no row per tool under them (`AgentDraft.asksToolKinds` gates every
+`ToolKindsSection`). The groups stay in every view: a folded or signed approval draws each group's heading over its lines
+(`DraftLinesFolded`), and Setup's shape, the Card the fingerprint signs, reads them group by group, each under its heading
+(`AgentDraft.readLines`), so a Can't line never reads as a permission. The approval signs the draft's version as before; the lines are part of it, so the
+app adds nothing to what's signed.
 
 ## What this taf may do, by kind
 

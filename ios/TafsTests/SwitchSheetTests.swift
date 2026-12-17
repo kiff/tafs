@@ -3,6 +3,7 @@ import XCTest
 
 /// A switch's ⓘ sheet (`TafsCloud.SwitchSheet`): read whole or not at all, in tafs cloud's words and order, on Halt all
 /// (`GET /v1/halt` `sheet`) and Pause every start (`GET …/knob` `pause_sheet`).
+@MainActor
 final class SwitchSheetTests: XCTestCase {
     private let sheet = #"{"title":"Pause every start","sections":[{"heading":"What it does","text":"Nothing starts Refunds until you resume."},{"heading":"What could go wrong","text":"A refund waits."}]}"#
     private let halt = #""state":"running","runtime":false,"kiff":false,"planque":false,"account":false"#
@@ -35,6 +36,26 @@ final class SwitchSheetTests: XCTestCase {
             let h = try halted("{\(halt),\"sheet\":\(half)}")
             XCTAssertNil(h.sheet, half)
             XCTAssertEqual(h.state, .running, "a sheet that isn't whole never stops the halt being read")
+        }
+    }
+
+    /// `GET /v1/halt` as tafs cloud serves it (runtime/test/doors.test.ts): Halt all's sheet and Resume's line sit beside
+    /// `halt`, not in it, and the app reads both from there.
+    func testHaltAllsSheetAndResumesLineAreReadBesideTheHalt() throws {
+        let served = #"{"halt":{\#(halt)},"held_count":2,"sheet":\#(sheet),"held_line":"2 messages wait: they run as soon as you resume, oldest first."}"#
+        let h = try TafsCloud.haltAnswer(Data(served.utf8))
+        XCTAssertEqual(h.sheet?.title, "Pause every start")
+        XCTAssertEqual(h.sheet?.sections.count, 2)
+        XCTAssertEqual(h.heldLine, "2 messages wait: they run as soon as you resume, oldest first.")
+        XCTAssertEqual(h.state, .running)
+        let bare = try TafsCloud.haltAnswer(Data(#"{"halt":{\#(halt)},"held_count":0}"#.utf8))
+        XCTAssertNil(bare.sheet, "no sheet served: no ⓘ")
+        XCTAssertNil(bare.heldLine, "nothing waits: no line, never the app's own")
+        for odd in [#""held_line":"  ""#, #""held_line":7"#, #""sheet":{"title":"Halt all","sections":[]}"#] {
+            let o = try TafsCloud.haltAnswer(Data("{\"halt\":{\(halt)},\(odd)}".utf8))
+            XCTAssertNil(o.heldLine, odd)
+            XCTAssertNil(o.sheet, odd)
+            XCTAssertEqual(o.state, .running, "neither ever stops the halt being read")
         }
     }
 
