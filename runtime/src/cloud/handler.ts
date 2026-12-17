@@ -1,3 +1,4 @@
+import { reconnectsOf } from "./reconnects.js";
 import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
@@ -12766,7 +12767,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A step's link shows only for one of its taf's own vendors, from planque's list of the account's connections,
   // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
-  const conns = stepping && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
+  // Also read for an app that draws Needs you's reconnects (?can=reconnect), whose rows come from the same list.
+  const reconnecting = cansOf(event).includes("reconnect");
+  const conns = (stepping || reconnecting) && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
@@ -12794,6 +12797,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
+  // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
+  const reconnects = reconnecting ? reconnectsOf(conns, tafs.filter(managed), langOf(event)) : [];
   // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
   // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
   // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
@@ -12811,8 +12817,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines;
+      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length, reconnects: reconnects.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines + parts.reconnects;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -12839,7 +12845,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -13083,12 +13089,13 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return d ? [d] : [];
     }),
     ...tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, lang).map((st) => stepDecision(st, tafOf(t), dw)))),
-    // One per taf and app, however many connections planque lists for them.
-    ...[...new Map(conns.flatMap((c) => {
+    // One per taf and app, however many connections planque lists for them: the one that names its sign-in's entry, if any.
+    ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
       const d = t ? connectionDecision(c, tafOf(t), dw) : undefined;
-      return d ? [[d.id, d] as const] : [];
-    })).values()],
+      if (d && (!seen.has(d.id) || (!seen.get(d.id)!.ref.entry && d.ref.entry))) seen.set(d.id, d);
+      return seen;
+    }, new Map<string, BriefDecisionIn>()).values()],
     // A scheduled check that couldn't read at its last firings in a row (health.ts check_failing, counted across a version
     // switch, which neither fails nor recovers): the taf finds no new work, so it's the owner's to see now.
     ...tafs.flatMap((t, i) => {

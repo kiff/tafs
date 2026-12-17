@@ -85,15 +85,31 @@ extension TafsCloud {
         }
 
         /// Where the door stands, what a tap on it does, and that its settings are below; on an email door that proves who
-        /// writes, its two answer settings' words (`proven_senders`, `replies`), each drawn only when whole.
+        /// writes, its two answer settings' words (`proven_senders`, `replies`), each drawn only when whole, and Pair
+        /// someone's ⓘ sheet (`pair_sheet`), whole or none, as on Android.
         struct Words: Decodable, Equatable {
             let state: String
             let tap: String
             let settings: String
             var provenSenders: SettingText? = nil
             var replies: SettingText? = nil
+            var pairSheet: SwitchSheet? = nil
 
-            enum CodingKeys: String, CodingKey { case state, tap, settings, provenSenders = "proven_senders", replies }
+            enum CodingKeys: String, CodingKey { case state, tap, settings, provenSenders = "proven_senders", replies, pairSheet = "pair_sheet" }
+            init(state: String, tap: String, settings: String, provenSenders: SettingText? = nil, replies: SettingText? = nil, pairSheet: SwitchSheet? = nil) {
+                self.state = state; self.tap = tap; self.settings = settings
+                self.provenSenders = provenSenders; self.replies = replies; self.pairSheet = pairSheet
+            }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                state = try c.decode(String.self, forKey: .state)
+                tap = try c.decode(String.self, forKey: .tap)
+                settings = try c.decode(String.self, forKey: .settings)
+                provenSenders = try c.decodeIfPresent(SettingText.self, forKey: .provenSenders)
+                replies = try c.decodeIfPresent(SettingText.self, forKey: .replies)
+                // A sheet that isn't whole is none, and never stops the door's words being read.
+                pairSheet = c.switchSheet(forKey: .pairSheet)
+            }
         }
 
         /// One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, the Face ID prompt's

@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppModel
@@ -210,6 +212,10 @@ fun NeedsYouView(
   onSetAside: ((String?) -> Unit)? = null,
   /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
+  /** Sets a taf's newest held reply aside (tafs cloud's Set aside, nothing sent). Null where it can't be done: no Set aside. */
+  onSetAsideReply: ((String) -> Unit)? = null,
+  /** A Set aside that didn't go, by taf: why, in the person's words. */
+  setAsideErrors: Map<String, String> = emptyMap(),
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
@@ -341,7 +347,11 @@ fun NeedsYouView(
       // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
       if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
       // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
-      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf -> KnockedRow(taf, taf.heldReplyLine!!, "replying-") { onOpenKnocks(taf.id) } }
+      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
+        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
+        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
+      }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
     items(state.unsure, key = { "u|" + it.proposal }) { call ->
@@ -426,7 +436,19 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase whose words can't be read: said so, never drawn as an ordinary call, never approved.
         Text(Words.Purchase.unreadable, style = scaled(14, color = Theme.soft))
       } else {
-        call.proposed.amount?.let { Text(it.formatted, style = scaled(44, FontWeight.Bold, Theme.ink, display = true)) }
+        // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency, said as "Amount: …"; when KIFF
+        // couldn't, that's said in its place, never a figure worked out here. With no `moves`, as before.
+        val moves = call.moves
+        val amountStyle = scaled(44, FontWeight.Bold, Theme.ink, display = true)
+        when {
+          moves?.read == true && moves.text != null -> Text(
+            moves.text,
+            style = amountStyle,
+            modifier = Modifier.testTag("held-amount").semantics { contentDescription = Words.NeedsYou.moves(moves.text) },
+          )
+          moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
+          else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
+        }
         Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
@@ -755,6 +777,9 @@ private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
   line: String = Words.NeedsYou.knocks(count = taf.knocks),
   tag: String = "knocked-",
+  /** A second action under the line, in tafs cloud's words: a held reply's Set aside. */
+  setAside: Pair<String, () -> Unit>? = null,
+  setAsideError: String? = null,
   open: () -> Unit,
 ) {
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag(tag + taf.id).tapping(onClickLabel = Words.NeedsYou.opensWhereYouAnswer(taf = taf.name)) { open() }) {
@@ -765,6 +790,14 @@ private fun KnockedRow(
         Text(line, style = scaled(14, color = Theme.soft))
       }
       bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
+    }
+    setAside?.let { (words, act) ->
+      Text(
+        words,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.testTag("set-aside-reply-" + taf.id).heightIn(min = 44.dp).tapping(onClickLabel = words) { act() },
+      )
+      setAsideError?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag("set-aside-error-" + taf.id)) }
     }
   }
 }

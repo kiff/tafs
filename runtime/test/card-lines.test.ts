@@ -78,7 +78,7 @@ describe("a Card's lines by category, checked by id", () => {
   });
 
   it("refuses Goes ahead where every call is held, and Asks you first where calls run within figures", () => {
-    const held = [{ ...REFUND_CARDS[0]!, on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }, REFUND_CARDS[1]!];
+    const held = [{ ...REFUND_CARDS[0]!, on_exceed: "owner", aggregates: [...REFUND_CARDS[0]!.aggregates, { quantity: "count", limit: 0, window: "calendar_day" }] }, REFUND_CARDS[1]!];
     expect(refunds({ cards: held })).toMatchObject({ code: "line_group", category: "money" });
     expect(refunds({ cards: held, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "asks_first" as const } : l)) })).toBeUndefined();
     expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "asks_first" as const } : l)) })).toMatchObject({ code: "line_group" });
@@ -90,8 +90,13 @@ describe("a Card's lines by category, checked by id", () => {
     const lines = (group: CardLine["group"]) => REFUND_LINES.map((l) => (l.category === "read" ? { ...l, group } : l));
     expect(refunds({ cards: shut, lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
     expect(refunds({ cards: shut, lines: lines("cant") })).toBeUndefined();
-    // One Card that lets calls through is enough for Goes ahead.
-    expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toBeUndefined();
+    // Every covering Card applies (KIFF's mandate Request): one that refuses every call shuts the tool, whatever another
+    // Card lets through, so the line stays under Can't.
+    expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
+    // KIFF reads a Card with no on_exceed as one that refuses (no policy), so at 0 it shuts too; one that comes home asks.
+    const { on_exceed: _gone, ...noPolicy } = shut[0]!;
+    expect(refunds({ cards: [noPolicy, REFUND_CARDS[0]], lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
+    expect(refunds({ cards: [{ ...shut[0]!, on_exceed: "owner" }, REFUND_CARDS[0]], lines: lines("cant") })).toEqual({ code: "line_group", category: "read", want: ["asks_first"] });
   });
 
   it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {
@@ -182,11 +187,22 @@ describe("a Card's lines by category, checked by id", () => {
 
   it("reads a decimal mark before one or two digits, and a thousands group before three", () => {
     const rules = [{ tool: "browse_read", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 15 }] }];
-    const say = (words: string) => shop({ rules, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words } : l)) });
+    const counted = (limit: number) => [{ ...SHOP_CARDS[0]!, aggregates: [{ quantity: "count", limit, window: "calendar_day" }] }];
+    const say = (words: string) => shop({ cards: counted(15), rules, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words } : l)) });
     expect(say("Reads 1.5 pages")).toMatchObject({ code: "line_figure", figure: "1.5" });
     expect(say("Reads up to 15 pages a day")).toBeUndefined();
     const big = [{ tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 1500 }] }];
-    expect(shop({ rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1.500 pages a day" } : l)) })).toBeUndefined();
+    expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1.500 pages a day" } : l)) })).toBeUndefined();
+    // A list of counts is two numbers, never a decimal (a Words read: "items 1, 2" read as 1.2 loops Coach's redraft), and a
+    // space joins digits only before exactly three ("1 500" is 1500; "15 2" is 15 and 2).
+    const two = [{ tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 15 }, { quantity: "count", window: "rolling_1h", limit: 2 }] }];
+    const both = [{ ...SHOP_CARDS[0]!, aggregates: [{ quantity: "count", limit: 15, window: "calendar_day" }, { quantity: "count", limit: 2, window: "rolling_1h" }] }];
+    const listed = (words: string) => shop({ cards: both, rules: two, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words } : l)) });
+    expect(listed("Reads up to 15, 2 an hour")).toBeUndefined();
+    expect(listed("Reads up to 15 2 an hour")).toBeUndefined();
+    expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1 500 pages a day" } : l)) })).toBeUndefined();
+    // French writes the narrow no-break space: "1\u202f500" is 1500 too.
+    expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Lit jusqu'à 1\u202f500 pages par jour" } : l)) })).toBeUndefined();
   });
 
   it("draws a category as asking only when every tool in it is held: one Card holding a change never speaks for another", () => {
@@ -204,16 +220,35 @@ describe("a Card's lines by category, checked by id", () => {
   });
 
   // Two probes from the Security read: a tool no rule knows, left unheld, and a read that may hand out access.
+  // tafs cloud's own item tools come with no class on their fixed Cards (draft-the-card's exact bodies): they're known by
+  // name, a write of the taf's own items as a change and a read of them as a read, never as a tool no rule knows.
+  it("knows tafs cloud's own item tools by name: writing items is a change, reading them is a read", () => {
+    const items = [
+      { id: "items-write", subject: "agt_shop", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
+      { id: "items-read", subject: "agt_shop", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+    ];
+    expect(categoryOf({ action: "tafs_create_item" }, false)).toBe("change");
+    expect(categoryOf({ action: "tafs_read_item" }, false)).toBe("read");
+    const lines: CardLine[] = [
+      { group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
+      { group: "goes_ahead", category: "read", words: "Reads its own items" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" },
+    ];
+    expect(cardLinesOff({ cards: items, tools: [], rules: [], lines, doors: [] })).toBeUndefined();
+  });
+
   it("refuses a tool no rule knows that runs unheld: no line can say what it does", () => {
     const unknown = (onExceed: string, limit: number) => [{ id: "u", subject: "agt_shop", domain: "gateway", on_exceed: onExceed,
       grants: [{ action: "acme_thing", tool_class: "irreversible", kind_unknown: true }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] }];
     const lines = (group: CardLine["group"]): CardLine[] => [{ group, category: "unclear", words: "Anything it can't read clearly asks you first" }];
     expect(cardLinesOff({ cards: unknown("refuse", 50), tools: [], rules: [], lines: lines("cant"), doors: [] })).toMatchObject({ code: "unclear_unheld" });
     expect(cardLinesOff({ cards: unknown("owner", 0), tools: [], rules: [], lines: lines("asks_first"), doors: [] })).toBeUndefined();
+    // Shut (refused at 0 a day): it never runs, so nothing runs unheld, and its one line is under Can't.
+    expect(cardLinesOff({ cards: unknown("refuse", 0), tools: [], rules: [], lines: lines("cant"), doors: [] })).toBeUndefined();
   });
 
   it("draws a tool whose calls may hand out access as data leaving, asking each time, never going ahead", () => {
-    const share = [{ id: "d", subject: "agt_shop", domain: "gateway", on_exceed: "refuse",
+    const share = [{ id: "d", subject: "agt_shop", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "drive_get_file_x1y2", tool_class: "read", gate: "asks", gate_why: "access" }],
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
     const base: CardLine[] = [{ group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
@@ -221,6 +256,24 @@ describe("a Card's lines by category, checked by id", () => {
     expect(off("asks_first")).toBeUndefined();
     expect(off("goes_ahead")).toMatchObject({ code: "line_not_live", category: "data_out" });
     expect(cardLinesOff({ cards: share, tools: [], rules: [], lines: [...base, { group: "goes_ahead", category: "read", words: "Reads files" }], doors: [] })).toMatchObject({ code: "line_missing", category: "data_out" });
+  });
+
+  // KIFF asks the owner (gate "asks") only where a Card covering the call comes home (on_exceed "owner"); with none, a Card
+  // set to refuse refuses that ask. So a line can't say "asks you first" over Cards that would refuse it.
+  it("refuses a line whose figure is another kind of call's: a line promises only its own calls' limits", () => {
+    // The owner agreed 20 sends a day, held on the send's Card; a read line that says "up to 20" promises a limit no read has.
+    const send = { id: "s2", subject: AGENT, domain: "gateway", on_exceed: "refuse", grants: [{ action: "gmail_send_rfnd", tool_class: "send" }],
+      aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] };
+    const rules = [...REFUND_RULES, { tool: "gmail_send", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }];
+    const lines = (read: string, sends: string): CardLine[] => [...REFUND_LINES.map((l) => (l.category === "read" ? { ...l, words: read } : l)),
+      { group: "goes_ahead", category: "send", words: sends }];
+    const tools = [...REFUND_TOOLS, { name: "gmail_send_rfnd" }];
+    expect(refunds({ cards: [...REFUND_CARDS, send], tools, rules, lines: lines("Looks up the payments the job needs", "Sends up to 20 emails a day") })).toBeUndefined();
+    expect(refunds({ cards: [...REFUND_CARDS, send], tools, rules, lines: lines("Looks up to 20 payments a day", "Sends the emails the job needs") }))
+      .toMatchObject({ code: "figure_elsewhere", figure: "20", category: "read" });
+    // KIFF's own count is never a line's figure, even where a rule happens to agree the same number.
+    expect(refunds({ rules: [...REFUND_RULES, { tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }],
+      lines: lines("Looks up to 10000 payments a day", "x").slice(0, 3) })).toMatchObject({ code: "figure_elsewhere", category: "read" });
   });
 
   // Where the lines are on (TAFS_CARD_LINES), Coach is told so in its start, by the exact line its skill names.
@@ -250,7 +303,9 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ cards, lines: money("asks_first") })).toMatchObject({ code: "line_group", category: "money" });
     expect(refunds({ cards, lines: money("goes_ahead") })).toBeUndefined();
     const payAlone = [REFUND_CARDS[1]!, pay];
-    expect(refunds({ cards: payAlone, lines: money("hands_to_you") })).toBeUndefined();
+    // With the refund's Card gone, no line says its figures: the pay's own line hands the checkout over.
+    const handed = REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "hands_to_you" as const, words: "Hands you the checkout to pay" } : l));
+    expect(refunds({ cards: payAlone, rules: [], lines: handed })).toBeUndefined();
     expect(refunds({ cards: payAlone, lines: money("goes_ahead") })).toMatchObject({ code: "line_group", category: "money" });
   });
 
@@ -283,10 +338,13 @@ describe("a Card's lines by category, checked by id", () => {
     const perOrder = [{ ...REFUND_RULES[0]!, limits: [...REFUND_RULES[0]!.limits, { quantity: "sum(amount)", window: "lifetime", limit: 30000, per: "order" }] }];
     expect(refunds({ rules: perOrder })).toMatchObject({ code: "money_figures_unsaid", figure: "300" });
     const perOrderWords = REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds a payment, up to €204 each, €408 a day and €300 an order, one refund per payment" } : l));
-    expect(refunds({ rules: perOrder, lines: perOrderWords })).toBeUndefined();
+    expect(refunds({ cards: perOrderCard, rules: perOrder, lines: perOrderWords })).toBeUndefined();
     // Each rule's amounts in its own currency: a second rule in yen is said in yen, never scaled as euros.
     const twoCurrencies = [...REFUND_RULES, { tool: "stripe_payout", over: "refuse" as const, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 1500 }] }];
-    const both = (words: string) => refunds({ rules: twoCurrencies, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
+    const payout = { id: "y", subject: AGENT, domain: "gateway", on_exceed: "refuse",
+      grants: [{ action: "stripe_payout_rfnd", tool_class: "money", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 1500 }] }],
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    const both = (words: string) => refunds({ cards: [...REFUND_CARDS, payout], rules: twoCurrencies, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
     expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥1500")).toBeUndefined();
     expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥15")).toMatchObject({ code: "money_figures_unsaid", figure: "1500" });
   });
@@ -302,7 +360,8 @@ describe("a Card's lines by category, checked by id", () => {
 
   // A tool that hands out access on some calls only: those ask (data_out), and its other calls are its class's own line.
   it("draws a tool that hands out on some calls as data_out and as its own class, each in the group its gate makes true", () => {
-    const sharing = [{ ...SHOP_CARDS[0]!, aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }],
+    // Its Card comes home (over: owner), so KIFF's ask for the calls that hand out is held for the owner, never refused.
+    const sharing = [{ ...SHOP_CARDS[0]!, on_exceed: "owner", aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }],
       grants: [...SHOP_CARDS[0]!.grants, { action: "acme_share_list", tool_class: "write", gate: "asks", gate_why: "access", gate_else: "limits" }] }];
     const out: CardLine = { group: "asks_first", category: "data_out", words: "Asks you before it shares a link to the list" };
     const change = (group: CardLine["group"], words: string): CardLine => ({ group, category: "change", words });
