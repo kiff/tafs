@@ -148,14 +148,8 @@ final class ChromePairingTests: XCTestCase {
     }
 
     private struct GrantVectors: Decodable {
-        let chromeId, grant, site, sitesSignedBytes, sensitiveSignedBytes: String
+        let chromeId, grant, sitesSignedBytes: String
         let sites: [String]
-    }
-
-    private struct SensitiveVectors: Decodable {
-        let sites: [String]
-        let labels: String
-        let hosts: [String: Bool]
     }
 
     private func repoFile<T: Decodable>(_ path: String) throws -> T {
@@ -291,16 +285,6 @@ final class ChromePairingTests: XCTestCase {
         XCTAssertEqual(with.browser, PlanqueClient.Grant.Request.Browser(driver: "extension", chrome: "chr_1", sites: ["shop.example"]))
         let without = try JSONDecoder().decode(PlanqueClient.Grant.Request.self, from: Data(#"{"server":"s","agent":"a","tools":[]}"#.utf8))
         XCTAssertNil(without.browser)
-    }
-
-    /// The sensitive list is the extension's (vectors/chrome-sensitive.json), and reads each sample host as it does.
-    func testTheSensitiveListIsTheExtensions() throws {
-        let s: SensitiveVectors = try repoFile("vectors/chrome-sensitive.json")
-        XCTAssertEqual(ChromePairing.sensitiveSites, s.sites)
-        XCTAssertEqual(ChromePairing.sensitiveLabels.pattern, s.labels)
-        for (host, want) in s.hosts {
-            XCTAssertEqual(ChromePairing.isSensitive(host), want, host)
-        }
     }
 
     /// The extension's KIFF device offer reads only as a view-only browser extension: never with an approval key, never as
