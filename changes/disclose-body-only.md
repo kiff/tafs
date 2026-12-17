@@ -1,0 +1,1 @@
+- **The AI line goes in the body, never the subject:** a write that has a body keeps its subject as written; the line goes in the subject or title only when that is the write's one text field. Before, a draft's subject could read "Written by an AI agent.Re: …".
