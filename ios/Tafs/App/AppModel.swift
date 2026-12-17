@@ -35,6 +35,9 @@ final class AppModel: ObservableObject {
     /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
     /// that waits"), less those put off or skipped here while tafs cloud answers.
     @Published var signInNeeds: [SignInNeed] = []
+    /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
+    /// again", with its row in Needs you.
+    @Published var reconnects: [Reconnect] = []
     /// planque's live sign-in view, open now (Sign in again); nil when none is.
     @Published var siteSignInView: SiteSignInView?
     /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
@@ -850,7 +853,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; reconnects = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -3166,6 +3169,7 @@ final class AppModel: ObservableObject {
         repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
+        reconnects = home.reconnects?.items ?? []
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3882,6 +3886,37 @@ final class AppModel: ObservableObject {
             lastError = Words.Connect.couldNotConnected(vendor: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))", why: "\(error.localizedDescription)")
             return nil
         }
+    }
+
+    /// Sign in again on a reconnect's row: the sign-in starts from its Connect apps entry, for its taf, as that app's row in
+    /// Connect apps starts it, only while that row still says it needs signing in again (`startsReconnect`). Otherwise (no
+    /// entry, an app the list doesn't have or that's connected or needs setup by now, a taf this phone doesn't list)
+    /// Connect apps opens instead, where the row offers what it can. Nothing is signed here beyond what Connect apps signs.
+    func reconnect(_ r: Reconnect) async {
+        let taf = cloudTafs.first { $0.value.id == r.taf.id }.flatMap { holderIDs[$0.key] }
+        if let entry = r.entry, let taf, mode == .kiff, let app = await freshConnectApp(entry), Self.startsReconnect(app) {
+            _ = await startConnect(app, entry: entry, for: taf)
+            return
+        }
+        open("connect-apps")
+    }
+
+    /// The Connect apps row for `entry`, from a read made now, never a list kept from earlier: an app signed in again
+    /// elsewhere since then must not start a sign-in. The Connect apps screen's own list and search aren't touched. A read
+    /// that fails, or a row it doesn't list, is nil, and nothing starts.
+    private func freshConnectApp(_ entry: String) async -> TafsCloud.ConnectApps.App? {
+        let gen = accountGeneration
+        let signer = self.signer
+        planque.tenant = kiffTenant
+        let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        guard let page = try? await cloud.connectApps("", proof: proof), gen == accountGeneration else { return nil }
+        return page.apps.first { $0.entry == entry }
+    }
+
+    /// Whether Sign in again may start this app's sign-in itself: only while its Connect apps row needs signing in again,
+    /// never once it's connected (a stale row: signed in again elsewhere) or needs setup, where that row offers no button.
+    nonisolated static func startsReconnect(_ app: TafsCloud.ConnectApps.App) -> Bool {
+        app.needsReconnect && !app.connected && !app.needsSetup
     }
 
     // MARK: The Slack door

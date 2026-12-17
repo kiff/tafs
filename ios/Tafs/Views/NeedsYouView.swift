@@ -25,7 +25,11 @@ struct NeedsYouView: View {
                 }
                 // A saved sign-in that needs the owner, soon or stopped and holding a run (docs/api.md, "Needs you, and the
                 // run that waits"), in tafs cloud's words, as on the Mac and Android.
-                ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
+                Group {
+                    ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
+                    // An app a taf uses whose sign-in ended (the brief's "Sign in again"), in tafs cloud's words, as on Android.
+                    ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id("reconnect|" + r.id) }
+                }
                 // A reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
                 // A knock waits on nothing of the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
                 let replying = model.tafs.filter(\.waitsInNeedsYou)
@@ -33,7 +37,7 @@ struct NeedsYouView: View {
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
