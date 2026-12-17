@@ -17,7 +17,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeLimitLines } from "./limit_lines.js";
+import { noticeLimitLines, withoutMoneyLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -4818,7 +4818,9 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
   // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is dropped.
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
-    const { limit_lines: _given, ...rest } = c as Record<string, unknown>;
+    const { limit_lines: _given, ...given } = c as Record<string, unknown>;
+    // A money tool's words are its limit lines alone: the notice's own lines about one are dropped (withoutMoneyLines).
+    const rest = withoutMoneyLines(given);
     const lines = noticeLimitLines(rest, lang);
     return lines ? { ...rest, limit_lines: lines } : rest;
   }
@@ -5294,7 +5296,8 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
   for (const n of components) {
     const c = n.component as Record<string, unknown> | null | undefined;
     if (n.session !== session || !c || c.type !== "notice" || c.id !== agreement.notice || !("rules" in c)) continue;
-    const { limit_lines: _shown, ...rest } = c;
+    const { limit_lines: _shown, ...shown } = c;
+    const rest = withoutMoneyLines(shown);
     const rules = rulesOf(rest);
     if (!rules) continue;
     const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules));

@@ -19,12 +19,14 @@ WAT JE ZIET
 • Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
 
 NIEUW IN 1.3.4
+• Zodra tafs cloud het voor je account aanzet, toont de goedkeuring van Coach wat een taf mag, in de vier groepen van KIFF.
+• Een goedkeuring voor geld toont het bedrag dat KIFF las, of zegt dat KIFF het niet kon lezen.
+• Een app waarvan de aanmelding verliep, staat nu in Wacht op jou en in Jouw briefing, telkens met Opnieuw inloggen.
+• De Activiteit van een taf is zijn logboek: eerst zijn zaken, dan afzenders die hij nog niet kent, per dag.
+• Een taf toont Bezig alleen tijdens een run. Tussen runs toont hij wanneer hij weer draait.
+• Een versie installeren die Coach opstelde, beantwoordt het verzoek van Coach, dat dus niet meer in Wacht op jou staat.
+• Iemand koppelen en Alles stilzetten hebben een ⓘ die ze uitlegt. Na het stilzetten zegt een regel wat bij hervatten het eerst draait.
+• Wacht op jou: de antwoorden die je tafs voor jou vasthouden om te versturen. Elk antwoord kun je opzijzetten, en er wordt niets verstuurd.
+• Een e-maildeur die controleert wie schrijft, toont zijn twee antwoordinstellingen, elk met of hij aan staat en een ⓘ die hem uitlegt.
 • Waar een taf mee bezig is: zodra tafs cloud het voor je account aanzet, zegt een regel in de chat van een taf waar hij aan werkt en hoe een run eindigde die niets zei, en opent die de hele lijst, 20 tegelijk.
 • Een computer die je vanaf dit apparaat hebt toegevoegd, vraagt dit apparaat goed te keuren wat hij zelf niet kan goedkeuren, en dit apparaat laat precies zien wat je ondertekent.
-• Mijn gegevens downloaden toont Klaar, ook als de grootte van het bestand nog niet bekend is.
-
-NIEUW IN 1.3.3
-• Praten laat een korte toon horen als het begint te luisteren, en zachte tikjes terwijl de taf werkt.
-• Als je een installatie goedkeurt, staat een tool die KIFF niet kent als ‘onbekend’ gemarkeerd. Markeert de app hem als alleen-lezen, dan kun je ‘Hij leest alleen’ zeggen.
-• Met CarPlay start een tik op een taf nu zijn gesprek, ook als de auto tafs heeft geopend. Lukt dat niet, dan zegt het scherm van de auto waarom.
-• Mijn gegevens downloaden meldt het als je sessie afloopt tijdens het voorbereiden, en geeft het bestand de naam van de dag waarop je het vroeg.

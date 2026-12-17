@@ -1,4 +1,4 @@
-import { type AgreedLimit, type CardUnit, rulesOf } from "./rules.js";
+import { type AgreedLimit, type CardUnit, isCheckoutPay, rulesOf } from "./rules.js";
 import type { Lang } from "./words/index.js";
 import { line } from "./plain.js";
 
@@ -30,6 +30,17 @@ interface LineWords {
   none: (title: string, over: "ask" | "refuse", per?: string) => string;
   /** What happens past the figure. */
   past: (over: "ask" | "refuse") => string;
+  /**
+   * A money tool's figure, between the limit and what's past it: every call asks the owner first, under the figure too,
+   * where a Card covering the call comes home (kiff/cloud's each_call ask is held on it). After `join`. Said only for a
+   * rule with a figure that asks, so its held Card covers the call (noticeLimitLines).
+   */
+  moneyAsks: string;
+  /**
+   * A money tool whose figures all refuse: KIFF refuses every call, under its figures too, since no held Card takes the
+   * money call's ask (kiff/cloud withOwnerAsk). Its one line, with no figure (noticeLimitLines).
+   */
+  moneyRefused: (title: string) => string;
   /** Between the limit and what happens past it: "; " unless the language's own ("；", "؛ "). */
   join?: string;
 }
@@ -97,6 +108,8 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     upTo: (title, amount, window, per) => `${title}: up to ${amount} ${EN_WINDOW[window]}${per ? ` for each ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "never" : "every one asks you first"}${per ? ` for each ${per}` : ""}`,
     past: (over) => (over === "refuse" ? "past that, it's refused" : "past that, it asks you"),
+    moneyAsks: "each one asks you first",
+    moneyRefused: (title) => `${title}: every one is refused`,
   },
   // The per label is the notice's own noun ("Bestellung", "commande"), so each language puts it where a bare noun reads
   // right: after "pro", "par", "por", "per"; Polish, whose cases would change the noun, after a colon.
@@ -104,41 +117,57 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     upTo: (title, amount, window, per) => `${title}: bis zu ${amount} ${DE_WINDOW[window]}${per ? ` pro ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nie" : "fragt dich jedes Mal zuerst"}${per ? ` (pro ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "mehr wird abgelehnt" : "für mehr fragt er dich"),
+    moneyAsks: "er fragt dich immer zuerst",
+    moneyRefused: (title) => `${title}: wird jedes Mal abgelehnt`,
   },
   fr: {
     upTo: (title, amount, window, per) => `${title} : jusqu'à ${amount} ${FR_WINDOW[window]}${per ? ` par ${per}` : ""}`,
     none: (title, over, per) => `${title} : ${over === "refuse" ? "jamais" : "toujours soumis à votre accord"}${per ? ` (par ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "au-delà, c'est refusé" : "au-delà, il vous demande"),
+    moneyAsks: "il vous demande votre accord à chaque fois",
+    moneyRefused: (title) => `${title} : c'est refusé à chaque fois`,
   },
   es: {
     upTo: (title, amount, window, per) => `${title}: hasta ${amount} ${ES_WINDOW[window]}${per ? ` por ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nunca" : "siempre te lo pregunta antes"}${per ? ` (por ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "por encima, se rechaza" : "por encima, te lo pregunta"),
+    moneyAsks: "siempre te lo pregunta antes",
+    moneyRefused: (title) => `${title}: se rechaza siempre`,
   },
   it: {
     upTo: (title, amount, window, per) => `${title}: fino a ${amount} ${IT_WINDOW[window]}${per ? ` per ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "mai" : "chiede sempre prima a te"}${per ? ` (per ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "oltre, viene rifiutato" : "oltre, chiede a te"),
+    moneyAsks: "chiede sempre prima a te",
+    moneyRefused: (title) => `${title}: viene rifiutato ogni volta`,
   },
   pt: {
     upTo: (title, amount, window, per) => `${title}: até ${amount} ${PT_WINDOW[window]}${per ? ` por ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nunca" : "pergunta-lhe sempre antes"}${per ? ` (por ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "acima disso, é recusado" : "acima disso, pergunta-lhe"),
+    moneyAsks: "pergunta-lhe sempre antes",
+    moneyRefused: (title) => `${title}: é sempre recusado`,
   },
   "pt-BR": {
     upTo: (title, amount, window, per) => `${title}: até ${amount} ${PT_WINDOW[window]}${per ? ` por ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nunca" : "sempre pergunta a você antes"}${per ? ` (por ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "acima disso, é recusado" : "acima disso, pergunta a você"),
+    moneyAsks: "sempre pergunta a você antes",
+    moneyRefused: (title) => `${title}: é sempre recusado`,
   },
   nl: {
     upTo: (title, amount, window, per) => `${title}: tot ${amount} ${NL_WINDOW[window]}${per ? ` per ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nooit" : "vraagt het je altijd eerst"}${per ? ` (per ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "daarboven wordt het geweigerd" : "daarboven vraagt het je"),
+    moneyAsks: "het vraagt je altijd eerst",
+    moneyRefused: (title) => `${title}: wordt altijd geweigerd`,
   },
   pl: {
     upTo: (title, amount, window, per) => `${title}: do ${amount} ${PL_WINDOW[window]}${per ? ` (osobno dla każdej pozycji: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nigdy" : "zawsze najpierw pyta Ciebie"}${per ? ` (osobno dla każdej pozycji: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "powyżej tej granicy jest odrzucane" : "powyżej tej granicy pyta Ciebie"),
+    moneyAsks: "zawsze najpierw pyta Ciebie",
+    moneyRefused: (title) => `${title}: za każdym razem jest odrzucane`,
   },
   // The per label goes where a bare noun reads right in each: after "마다", "ごと", "لكل", "לכל", "ہر … کے لیے", "untuk
   // setiap", "cho mỗi", "每"; in the languages whose cases would change the noun, after a colon, as Polish.
@@ -146,104 +175,144 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     upTo: (title, amount, window, per) => `${title}: ${win("ko", window)} 최대 ${amount}${per ? ` (${per}마다)` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "절대 하지 않음" : "매번 먼저 나에게 물음"}${per ? ` (${per}마다)` : ""}`,
     past: (over) => (over === "refuse" ? "그 이상은 거부됨" : "그 이상은 나에게 물음"),
+    moneyAsks: "매번 먼저 나에게 물음",
+    moneyRefused: (title) => `${title}: 매번 거부됨`,
   },
   ja: {
     upTo: (title, amount, window, per) => `${title}：${win("ja", window)}最大${amount}${per ? `（${per}ごと）` : ""}`,
     none: (title, over, per) => `${title}：${over === "refuse" ? "決して行わない" : "毎回まずあなたに確認"}${per ? `（${per}ごと）` : ""}`,
     past: (over) => (over === "refuse" ? "それを超えると拒否されます" : "それを超えるとあなたに確認します"),
+    moneyAsks: "毎回まずあなたに確認します",
+    moneyRefused: (title) => `${title}：毎回拒否されます`,
     join: "；",
   },
   et: {
     upTo: (title, amount, window, per) => `${title}: kuni ${amount} ${win("et", window)}${per ? ` (iga kohta eraldi: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "mitte kunagi" : "küsib iga kord enne sinult"}${per ? ` (iga kohta eraldi: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "üle selle keeldutakse" : "üle selle küsib sinult"),
+    moneyAsks: "küsib iga kord enne sinult",
+    moneyRefused: (title) => `${title}: keeldutakse iga kord`,
   },
   lt: {
     upTo: (title, amount, window, per) => `${title}: iki ${amount} ${win("lt", window)}${per ? ` (atskirai kiekvienam: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "niekada" : "kiekvieną kartą pirma paklausia jūsų"}${per ? ` (atskirai kiekvienam: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "viršijus atmetama" : "viršijus paklausia jūsų"),
+    moneyAsks: "kiekvieną kartą pirma paklausia jūsų",
+    moneyRefused: (title) => `${title}: kiekvieną kartą atmetama`,
   },
   lv: {
     upTo: (title, amount, window, per) => `${title}: līdz ${amount} ${win("lv", window)}${per ? ` (par katru atsevišķi: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nekad" : "katru reizi vispirms jautā tev"}${per ? ` (par katru atsevišķi: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "virs tā tiek atteikts" : "virs tā jautā tev"),
+    moneyAsks: "katru reizi vispirms jautā tev",
+    moneyRefused: (title) => `${title}: katru reizi tiek atteikts`,
   },
   cs: {
     upTo: (title, amount, window, per) => `${title}: až ${amount} ${win("cs", window)}${per ? ` (zvlášť pro každou položku: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nikdy" : "pokaždé se nejdřív zeptá"}${per ? ` (zvlášť pro každou položku: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "nad tuto mez je to zamítnuto" : "nad tuto mez se zeptá"),
+    moneyAsks: "pokaždé se nejdřív zeptá",
+    moneyRefused: (title) => `${title}: pokaždé je to zamítnuto`,
   },
   sk: {
     upTo: (title, amount, window, per) => `${title}: až ${amount} ${win("sk", window)}${per ? ` (zvlášť pre každú položku: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nikdy" : "zakaždým sa najprv spýta"}${per ? ` (zvlášť pre každú položku: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "nad túto hranicu je to zamietnuté" : "nad túto hranicu sa spýta"),
+    moneyAsks: "zakaždým sa najprv spýta",
+    moneyRefused: (title) => `${title}: zakaždým je to zamietnuté`,
   },
   sl: {
     upTo: (title, amount, window, per) => `${title}: do ${amount} ${win("sl", window)}${per ? ` (za vsako postavko posebej: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nikoli" : "vsakič najprej vpraša"}${per ? ` (za vsako postavko posebej: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "nad tem je zavrnjeno" : "nad tem vpraša"),
+    moneyAsks: "vsakič najprej vpraša",
+    moneyRefused: (title) => `${title}: vsakič je zavrnjeno`,
   },
   hu: {
     upTo: (title, amount, window, per) => `${title}: legfeljebb ${amount} ${win("hu", window)}${per ? ` (tételenként külön: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "soha" : "minden alkalommal előbb megkérdez"}${per ? ` (tételenként külön: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "e fölött elutasítja" : "e fölött megkérdez"),
+    moneyAsks: "minden alkalommal előbb megkérdez",
+    moneyRefused: (title) => `${title}: minden alkalommal elutasítja`,
   },
   ro: {
     upTo: (title, amount, window, per) => `${title}: până la ${amount} ${win("ro", window)}${per ? ` (separat pentru fiecare: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "niciodată" : "vă întreabă mai întâi de fiecare dată"}${per ? ` (separat pentru fiecare: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "peste această limită, se refuză" : "peste această limită, vă întreabă"),
+    moneyAsks: "vă întreabă mai întâi de fiecare dată",
+    moneyRefused: (title) => `${title}: se refuză de fiecare dată`,
   },
   bg: {
     upTo: (title, amount, window, per) => `${title}: до ${amount} ${win("bg", window)}${per ? ` (отделно за всеки: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "никога" : "всеки път първо пита вас"}${per ? ` (отделно за всеки: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "над това се отхвърля" : "над това пита вас"),
+    moneyAsks: "всеки път първо пита вас",
+    moneyRefused: (title) => `${title}: всеки път се отхвърля`,
   },
   hr: {
     upTo: (title, amount, window, per) => `${title}: do ${amount} ${win("hr", window)}${per ? ` (posebno za svaku stavku: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "nikad" : "svaki put prvo pita vas"}${per ? ` (posebno za svaku stavku: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "iznad toga se odbija" : "iznad toga pita vas"),
+    moneyAsks: "svaki put prvo pita vas",
+    moneyRefused: (title) => `${title}: svaki put se odbija`,
   },
   tr: {
     upTo: (title, amount, window, per) => `${title}: ${win("tr", window)} en fazla ${amount}${per ? ` (her biri için ayrı: ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "asla" : "her seferinde önce size sorar"}${per ? ` (her biri için ayrı: ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "bunun üstü reddedilir" : "bunun üstünde size sorar"),
+    moneyAsks: "her seferinde önce size sorar",
+    moneyRefused: (title) => `${title}: her seferinde reddedilir`,
   },
   id: {
     upTo: (title, amount, window, per) => `${title}: hingga ${amount} ${win("id", window)}${per ? ` untuk setiap ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "tidak pernah" : "selalu bertanya dulu kepada Anda"}${per ? ` untuk setiap ${per}` : ""}`,
     past: (over) => (over === "refuse" ? "lebih dari itu, ditolak" : "lebih dari itu, bertanya kepada Anda"),
+    moneyAsks: "selalu bertanya dulu kepada Anda",
+    moneyRefused: (title) => `${title}: selalu ditolak`,
   },
   vi: {
     upTo: (title, amount, window, per) => `${title}: tối đa ${amount} ${win("vi", window)}${per ? ` cho mỗi ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "không bao giờ" : "lần nào cũng hỏi bạn trước"}${per ? ` cho mỗi ${per}` : ""}`,
     past: (over) => (over === "refuse" ? "vượt quá mức đó sẽ bị từ chối" : "vượt quá mức đó sẽ hỏi bạn"),
+    moneyAsks: "lần nào cũng hỏi bạn trước",
+    moneyRefused: (title) => `${title}: lần nào cũng bị từ chối`,
   },
   th: {
     upTo: (title, amount, window, per) => `${title}: สูงสุด ${amount} ${win("th", window)}${per ? ` (แยกต่อ${per})` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "ไม่ทำเด็ดขาด" : "ถามคุณก่อนทุกครั้ง"}${per ? ` (แยกต่อ${per})` : ""}`,
     past: (over) => (over === "refuse" ? "เกินกว่านั้นจะถูกปฏิเสธ" : "เกินกว่านั้นจะถามคุณ"),
+    moneyAsks: "ถามคุณก่อนทุกครั้ง",
+    moneyRefused: (title) => `${title}: ถูกปฏิเสธทุกครั้ง`,
   },
   "zh-Hant": {
     upTo: (title, amount, window, per) => `${title}：${win("zh-Hant", window)}最多 ${amount}${per ? `（每${per}）` : ""}`,
     none: (title, over, per) => `${title}：${over === "refuse" ? "絕不" : "每次都先詢問您"}${per ? `（每${per}）` : ""}`,
     past: (over) => (over === "refuse" ? "超過即拒絕" : "超過即先詢問您"),
+    moneyAsks: "每次都先詢問您",
+    moneyRefused: (title) => `${title}：每次都拒絕`,
     join: "；",
   },
   ar: {
     upTo: (title, amount, window, per) => `${title}: حتى ${amount} ${win("ar", window)}${per ? ` لكل ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "أبدًا" : "يسألك أولًا في كل مرة"}${per ? ` لكل ${per}` : ""}`,
     past: (over) => (over === "refuse" ? "وما يتجاوز ذلك يُرفض" : "وما يتجاوز ذلك يسألك عنه"),
+    moneyAsks: "يسألك أولًا في كل مرة",
+    moneyRefused: (title) => `${title}: يُرفض في كل مرة`,
     join: "؛ ",
   },
   he: {
     upTo: (title, amount, window, per) => `${title}: עד ${amount} ${win("he", window)}${per ? ` לכל ${per}` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "אף פעם" : "שואל אותך קודם בכל פעם"}${per ? ` לכל ${per}` : ""}`,
     past: (over) => (over === "refuse" ? "מעבר לזה, נדחה" : "מעבר לזה, שואל אותך"),
+    moneyAsks: "בכל פעם נדרש אישור מראש",
+    moneyRefused: (title) => `${title}: נדחה בכל פעם`,
   },
   ur: {
     upTo: (title, amount, window, per) => `${title}: ${win("ur", window)} زیادہ سے زیادہ ${amount}${per ? ` (ہر ${per} کے لیے الگ)` : ""}`,
     none: (title, over, per) => `${title}: ${over === "refuse" ? "کبھی نہیں" : "ہر بار پہلے آپ سے پوچھتا ہے"}${per ? ` (ہر ${per} کے لیے الگ)` : ""}`,
     past: (over) => (over === "refuse" ? "اس سے زیادہ مسترد ہو جاتا ہے" : "اس سے زیادہ پر آپ سے پوچھتا ہے"),
+    moneyAsks: "ہر بار پہلے آپ سے پوچھا جاتا ہے",
+    moneyRefused: (title) => `${title}: ہر بار مسترد ہو جاتا ہے`,
     join: "؛ ",
   },
 };
@@ -287,11 +356,16 @@ function nameOf(s: string | undefined): string | undefined {
 }
 
 /**
- * One figure's line ("Refunds: up to €50.00 each time; past that, it asks you"), or undefined when it can't be said
+ * One figure's line ("Replies: up to 20 a day; past that, it asks you"), or undefined when it can't be said
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
+ * A money tool's figure (`money`) never reads as a point under which calls go alone, since KIFF asks the owner before
+ * every money call where a Card covering it comes home: a refused one says each one asks first ("Refunds: up to €50.00
+ * each time; each one asks you first; past that, it's refused"), and one that asks says every one does, its figure
+ * changing nothing the owner sees. `money` is set only for a rule with a figure that asks (noticeLimitLines): with no held
+ * Card, KIFF's refused Card refuses the ask itself, so no line may say a call asks.
  */
-export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang): string | undefined {
+export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false): string | undefined {
   const w = WORDS[lang];
   // The line starts with the title, so its first letter is a capital, as the notice's own words may not be ("replies to customers").
   const named = nameOf(names.title);
@@ -301,7 +375,7 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
   const per = l.per !== undefined ? nameOf(names.perLabel) : undefined;
   if (l.per !== undefined && !per) return undefined;
   const over = l.over ?? ruleOver;
-  if (l.limit === 0) return w.none(title, over, per);
+  if (l.limit === 0 || (money && over === "ask")) return w.none(title, over, per);
   let amount: string;
   if (l.quantity === "count") {
     amount = new Intl.NumberFormat(locale(lang)).format(l.limit);
@@ -317,7 +391,29 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
     } catch { return undefined; }
     amount = fmt.format(l.limit / 10 ** digits);
   }
-  return `${w.upTo(title, amount, l.window as Window, per)}${w.join ?? "; "}${w.past(over)}`;
+  const join = w.join ?? "; ";
+  return `${w.upTo(title, amount, l.window as Window, per)}${join}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
+}
+
+/**
+ * A rules notice with its own lines about a money tool taken out: a money tool's words on the notice are tafs cloud's
+ * alone, its limit lines (noticeLimitLines), so nothing Coach writes about one reaches the owner, whatever it says. A
+ * money tool is one whose rule has a figure on an amount, a checkout's pay aside, as noticeLimitLines reads it. Any line
+ * naming one goes, whatever its `kept` says (Coach writes that too): only what the owner is shown changes, and Approve
+ * still reads the notice as stored, a connection's line held to the grant's pins (rules.ts unpinnedConnection). Unchanged
+ * when nothing goes.
+ */
+export function withoutMoneyLines(notice: Record<string, unknown>): Record<string, unknown> {
+  const rules = rulesOf(notice);
+  if (!rules || !Array.isArray(notice.lines)) return notice;
+  const fold = (t: string) => t.trim().toLowerCase();
+  const money = new Set(rules.filter((r) => !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("))).map((r) => fold(r.tool)));
+  if (!money.size) return notice;
+  const lines = (notice.lines as unknown[]).filter((l) => {
+    const line = (l ?? {}) as Record<string, unknown>;
+    return !(Array.isArray(line.tools) && line.tools.some((t) => typeof t === "string" && money.has(fold(t))));
+  });
+  return lines.length === notice.lines.length ? notice : { ...notice, lines };
 }
 
 /** One limit line on a rules notice, for the apps to draw under its rule: the tool it limits, and the line. */
@@ -327,6 +423,7 @@ export interface NoticeLimitLine { tool: string; line: string }
  * A rules notice's `limit_lines`, written by tafs cloud from its rules as the approval reads them (rulesOf): one line per
  * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
  * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
+ * A money tool's figure that asks says only that every one asks (limitLine), with no figure and so no currency, once.
  * A money figure above 0 gets a line only in the currency KIFF's Card holds it in (`unitOf`, from the draft's Cards:
  * rules.ts `cardUnitOf`), with the Card's scale given and the one that currency's figures are in (KIFF reads a figure
  * with no scale at 0), since the Card is the boundary KIFF enforces. The
@@ -347,13 +444,30 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     for (const l of Array.isArray(raw.limits) ? (raw.limits as Array<Record<string, unknown>>) : []) {
       if (typeof l?.per === "string" && typeof l.per_label === "string") labels.set(l.per, l.per_label);
     }
+    // A money tool, as cardsFromRules reads one: a rule with a figure on an amount, a checkout's pay aside (its purchase
+    // rule decides each purchase, never an ask on every call).
+    // Its figures say each call asks only where a held Card comes home, a figure that asks (rules.ts moneyCardsOf): under a
+    // rule whose figures all refuse, KIFF's refused Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no
+    // line says it asks, and that draft stops at Approve (ask_refused_rules), where the owner is asked. A money tool's lines
+    // are these alone: the notice's own lines naming it are dropped (handler.ts), so the owner reads no other words for it.
+    const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
+    const money = moneyTool && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
+    // Where its figures all refuse, KIFF refuses every call, those under its figures too (no held Card takes the money
+    // call's ask), so a figure would read as a point under which calls go: its one line says every one is refused.
+    if (moneyTool && !money) {
+      const w = WORDS[lang];
+      const named = nameOf(title);
+      if (w && named) out.push({ tool: r.tool, line: w.moneyRefused(named.charAt(0).toLocaleUpperCase(locale(lang)) + named.slice(1)) });
+      return;
+    }
     for (const l of r.limits ?? []) {
       // A money figure's currency is its Card's unit alone, given with the scale the currency's figures are in: never the
       // notice's own. A Card with no scale is read by KIFF at scale 0, so a line at the currency's decimals would differ.
       const held = l.quantity !== "count" ? unitOf?.(r.tool, l) : undefined;
       const currency = held && held.scale !== undefined && held.scale === minorUnit(held.unit) ? held.unit : undefined;
-      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang);
-      if (line) out.push({ tool: r.tool, line });
+      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang, money);
+      // A money tool's figures that ask all say the same, that every one asks: said once.
+      if (line && !out.some((o) => o.tool === r.tool && o.line === line)) out.push({ tool: r.tool, line });
     }
   });
   return out.length ? out : undefined;

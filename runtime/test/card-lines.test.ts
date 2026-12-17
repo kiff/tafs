@@ -247,6 +247,23 @@ describe("a Card's lines by category, checked by id", () => {
     expect(cardLinesOff({ cards: unknown("refuse", 0), tools: [], rules: [], lines: lines("cant"), doors: [] })).toBeUndefined();
   });
 
+  it("never says a category goes ahead when none of its calls does: a shut tool beside a held one asks first", () => {
+    const zero = { quantity: "count", limit: 0, window: "calendar_day" };
+    const cards = [
+      { id: "a", subject: "agt_shop", domain: "gateway", on_exceed: "refuse", grants: [{ action: "gmail_send_a1b2", tool_class: "send" }], aggregates: [zero] },
+      { id: "b", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "slack_post_c3d4", tool_class: "send" }], aggregates: [zero] },
+    ];
+    const lines = (group: CardLine["group"]): CardLine[] => [
+      { group, category: "send", words: "Sends messages" }, { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const off = (group: CardLine["group"]) => cardLinesOff({ cards, tools: [], rules: [], lines: lines(group), doors: [] });
+    // gmail's every call is refused, slack's every call waits for the owner: no send goes ahead.
+    expect(off("goes_ahead")).toMatchObject({ code: "line_group", category: "send", want: ["asks_first"] });
+    expect(off("asks_first")).toBeUndefined();
+    // With a tool that does go ahead beside the shut one, the category goes ahead.
+    const open = [cards[0]!, { ...cards[1]!, aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] }];
+    expect(cardLinesOff({ cards: open, tools: [], rules: [], lines: [{ group: "goes_ahead", category: "send", words: "Sends messages" }, lines("cant")[1]!], doors: [] })).toBeUndefined();
+  });
+
   it("draws a tool whose calls may hand out access as data leaving, asking each time, never going ahead", () => {
     const share = [{ id: "d", subject: "agt_shop", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "drive_get_file_x1y2", tool_class: "read", gate: "asks", gate_why: "access" }],
