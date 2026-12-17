@@ -7,6 +7,7 @@ import { hasOwnWords, LANGUAGE_NAMES, type Lang, type Words, wordsIn } from "../
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
+import { LiveError, liveWords, type LiveWords, phoneLiveOn, phoneMode, type PhoneMode } from "./live.js";
 import type { Kit } from "../brand.js";
 import type { ApprovalGrant } from "../approval.js";
 import { hasLongLinkRun } from "../linkruns.js";
@@ -1711,7 +1712,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     today: today.keys, limit: DOOR.keysPerDay, resting: today.keys >= DOOR.keysPerDay,
     others_today: today.others, others_limit: DOOR.othersPerDay,
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
-    ...(d.kind === "phone" ? { greeting: d.greeting ?? null } : {}),
+    ...(d.kind === "phone" ? { greeting: d.greeting ?? null, mode: d.mode ?? "voicemail" } : {}),
     words: { ...doorWords(d, app, today, lang, taf), ...(d.kind === "phone" && business ? (() => { const g = greetingWords(lang, d.greeting, business); return g ? { greeting: g } : {}; })() : {}) },
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
     ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}),
@@ -2132,6 +2133,146 @@ export async function setGreeting(ctx: DoorsContext, owner: Owner, taf: Taf, id:
   return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
+/** A phone door set live, on the sweep's list: where it is, its number, and a hash of the words chutchut holds for it. */
+interface LiveEntry { tenant: string; taf: string; door: string; number: string; served?: string }
+
+const servedHash = (w: LiveWords) => createHash("sha256").update(JSON.stringify(w)).digest("hex").slice(0, 32);
+// A phone door's id is "phone" on every taf, and a number is on one door at a time: an entry is its account's number.
+const sameLive = (a: LiveEntry, b: Pick<LiveEntry, "tenant" | "number">) => a.tenant === b.tenant && a.number === b.number;
+
+/** A door put on the live list (its words now at chutchut), or taken off it (`off`, its words cleared there). */
+async function noteLive(ctx: DoorsContext, e: Pick<LiveEntry, "tenant" | "number"> & Partial<LiveEntry>, off = false): Promise<void> {
+  await update<{ items: LiveEntry[] }>(ctx.doors.store, doorKeys.liveList(), (read) => {
+    const items = (read?.items ?? []).filter((x) => !sameLive(x, e));
+    if (!off) items.push(e as LiveEntry);
+    return items.length ? { items } : undefined;
+  });
+}
+
+/**
+ * The 5-minute sweep over the live phone doors (TAFS_PHONE_LIVE is the off switch, not only the gate to turn one on):
+ * - a door whose account the flag no longer names, whose taf or door is gone, whose number moved, or whose words can't be
+ *   served any more (no summary, no business, a language no longer offered) goes back to voicemail: its words cleared at
+ *   chutchut first, then the door's mode, then it's off the list. When chutchut doesn't take the clear, it stays on the
+ *   list, live in its record, and the next tick tries again;
+ * - a door still live whose words changed (the brand's name, the taf's summary, the greeting's language) has them
+ *   served again, so the bot never says an old name.
+ * A number an entry that stays live holds (another account's, after a give-back and a new claim) is never cleared, and
+ * a door whose number moved is never served on the old one.
+ */
+export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number; cleared: number; served: number }> {
+  const { store } = ctx.doors;
+  const items = ((await store.get(doorKeys.liveList())) as { items?: LiveEntry[] } | undefined)?.items ?? [];
+  const cfg = await ctx.doors.config();
+  const live = cfg.email?.live;
+  if (!items.length || !live) return { doors: items.length, cleared: 0, served: 0 };
+  // First what each entry is now: its words if it stays live, none if it goes back to voicemail.
+  const now: Array<{ e: LiveEntry; door?: Door; words?: LiveWords }> = [];
+  // An entry that couldn't be read this sweep is decided on the next; until then its number counts as live, so another
+  // entry going back to voicemail never clears the words a door still live may be using.
+  const unread = new Set<string>();
+  for (const e of items) {
+    try {
+      const door = (await doorsOf(store, e.tenant, e.taf)).find((d) => d.id === e.door && d.kind === "phone");
+      // A door whose number moved (given back, another claimed) is never served on the old one: that number may be
+      // someone else's now.
+      const taf = door?.mode === "live" && door.address === e.number && phoneLiveOn(e.tenant) ? await ctx.tafs.get(e.tenant, e.taf) : undefined;
+      let words: LiveWords | undefined;
+      if (taf && !taf.removing) {
+        const kit = (await brandOf(ctx, e.tenant))?.kit;
+        try { words = liveWords(door!.greeting?.language, kit?.name || kit?.company.legal_name, taf.summary); } catch (err) {
+          if (!(err instanceof LiveError)) throw err;
+        }
+      }
+      now.push({ e, door, words });
+    } catch (err) {
+      unread.add(e.number);
+      console.error("phone live sweep:", errorKind(err));
+    }
+  }
+  // Then each change: a number is cleared only when no entry that stays live holds it (another account's, after a
+  // give-back and a new claim), and a door goes back to voicemail only once its number's words are cleared.
+  const kept = new Set([...now.filter((x) => x.words).map((x) => x.e.number), ...unread]);
+  const gone: LiveEntry[] = [];
+  const served = new Map<string, string>();
+  for (const { e, door, words } of now) {
+    try {
+      if (!words) {
+        if (!kept.has(e.number)) await live.call(cfg.email, e.number, null);
+        if (door?.mode === "live") {
+          await changeDoors(store, e.tenant, e.taf, (doors) => doors.map((d) => {
+            if (d.id !== e.door) return d;
+            const { mode: _live, ...rest } = d;
+            return rest;
+          }));
+        }
+        gone.push(e);
+      } else if (servedHash(words) !== e.served) {
+        await live.call(cfg.email, e.number, words);
+        served.set(`${e.tenant}#${e.number}`, servedHash(words));
+      }
+    } catch (err) {
+      console.error("phone live sweep:", errorKind(err));
+    }
+  }
+  if (gone.length || served.size) {
+    await update<{ items: LiveEntry[] }>(store, doorKeys.liveList(), (read) => {
+      const next = (read?.items ?? []).filter((x) => !gone.some((g) => sameLive(x, g) && g.taf === x.taf))
+        .map((x) => (served.has(`${x.tenant}#${x.number}`) ? { ...x, served: served.get(`${x.tenant}#${x.number}`) } : x));
+      return next.length ? { items: next } : undefined;
+    });
+  }
+  console.log(JSON.stringify({ event: "phone_live_sweep", doors: items.length, cleared: gone.length, served: served.size }));
+  return { doors: items.length, cleared: gone.length, served: served.size };
+}
+
+/**
+ * How a phone door answers, set by someone who manages the taf (design/live-voice-connect.md §2): `mode: "live"` has its
+ * flow answer with the voice AI, told only the door's live words (doors/live.ts: tafs cloud's opening in the greeting's
+ * language, the fixed rules, the business and the taf's summary); `mode: "voicemail"` clears them, and the flow takes
+ * messages as built. Live only where the account is offered it (TAFS_PHONE_LIVE). chutchut keeps the words first: a mode
+ * it didn't take is never shown as the door's.
+ */
+export async function setPhoneMode(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
+  const cfg = await ctx.doors.config();
+  const door = (await doorsOf(ctx.doors.store, owner.tenant, taf.id)).find((d) => d.id === id);
+  if (!door) throw new DoorError(404, "no such door");
+  if (door.kind !== "phone") throw new DoorError(409, "only a phone door answers calls");
+  let mode: PhoneMode;
+  try { mode = phoneMode(body.mode); } catch (err) {
+    if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
+    throw err;
+  }
+  if (!cfg.email?.live) throw new DoorError(503, "live calls aren't offered here");
+  if (mode === "live") {
+    if (!phoneLiveOn(owner.tenant)) throw new DoorError(409, "live calls aren't offered to this account", "live_off");
+    let words: LiveWords;
+    try {
+      const kit = (await brandOf(ctx, owner.tenant))?.kit;
+      words = liveWords(door.greeting?.language, kit?.name || kit?.company.legal_name, taf.summary);
+    } catch (err) {
+      if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
+      throw err;
+    }
+    // Listed before chutchut has the words, with no hash yet: if the list can't be written, nothing is live; if chutchut
+    // then fails, the sweep finds a door that isn't live and clears its number, or one still live from before whose
+    // words it hasn't served, and serves them. The hash is written only once chutchut took the words.
+    const entry: LiveEntry = { tenant: owner.tenant, taf: taf.id, door: id, number: door.address };
+    await noteLive(ctx, entry);
+    await cfg.email.live(door.address, words);
+    await noteLive(ctx, { ...entry, served: servedHash(words) });
+  } else {
+    await cfg.email.live(door.address, null);
+    await noteLive(ctx, { tenant: owner.tenant, taf: taf.id, door: id, number: door.address }, true);
+  }
+  const d = await withDoor(ctx, owner, taf, id, (x, doors) => doors.map((y) => {
+    if (y.id !== x.id) return y;
+    const { mode: _old, ...rest } = y;
+    return mode === "live" ? { ...rest, mode } : rest;
+  }));
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
+}
+
 /** Pairs a sender with a door that can prove who writes. */
 export async function pair(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
   const cfg = await ctx.doors.config();
@@ -2189,6 +2330,11 @@ async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, do
   if (door.kind === "whatsapp" && door.phoneNumberID) await ctx.doors.secrets.remove(whatsappSecretName(cfg.secretsPrefix, tenant, door.phoneNumberID));
   // A phone door's greeting names this business: cleared with the door, best effort (the flow says the line's own).
   if (door.kind === "phone" && cfg.email?.greet) await cfg.email.greet(door.address, null).catch((err) => console.error("phone greeting not cleared:", errorKind(err)));
+  if (door.kind === "phone" && cfg.email?.live) {
+    const cleared = await cfg.email.live(door.address, null).then(() => true, (err) => { console.error("phone live words not cleared:", errorKind(err)); return false; });
+    // Off the live list only once chutchut has the words cleared; if it didn't, the sweep clears them (sweepLiveDoors).
+    if (cleared) await noteLive(ctx, { tenant, number: door.address }, true);
+  }
   if (door.kind === "email" && opts.retire) await ctx.doors.store.put(doorKeys.route(door.route), { retired: true }, addDays(ctx.now, DOOR.retiredDays));
   else await ctx.doors.store.remove(doorKeys.route(door.route));
 }

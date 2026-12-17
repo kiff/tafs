@@ -183,6 +183,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-1` | deletions | the account's deletion record; its items, erased; its index id; halts it at kiff/agents |
 | `tick-1` | handovers | Coach's hand-over items; a taf's entry, when a hand-over makes its new version |
 | `tick-1` | replies | a door's reply items |
+| `tick-1` | live_doors | a phone door's mode, back to voicemail, and its words at chutchut (cleared or served again); its own list of live doors |
 | `tick-1` | deliveries | a run's delivery records |
 | `tick-1` | open_items | the expiry (only) of a taf's items that aren't done, and of its items index; its own mark per account |
 | `tick-2` | failing | its own notice keys (once per schedule); phones' alerts |
