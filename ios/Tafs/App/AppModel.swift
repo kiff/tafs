@@ -3659,7 +3659,7 @@ final class AppModel: ObservableObject {
                 // Needs you's own read of KIFF, by the hold's id; a hold this phone can't approve whole gets no frame.
                 guard let call = held.first(where: { $0.kiffID == id }), Self.askableHeld(call, now: clock()) else { return nil }
                 return .held(call)
-            case .newCard, .extraRoom, .goBack, .trialInstall:
+            case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
         } catch {
