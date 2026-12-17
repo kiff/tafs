@@ -349,7 +349,7 @@ class TafScreensTest {
     outcome: WatchModel.Outcome? = null,
   ) = compose.setContent {
     MaterialTheme {
-      val pages = pages(false)
+      val pages = pages()
       WatchPages(
         shown, outcome = outcome, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
         pages = pages, pager = rememberPagerState(initialPage = pages.indexOf(page)) { pages.size }, taf = taf, haltPick = haltPick,
@@ -395,7 +395,7 @@ class TafScreensTest {
     )
     compose.setContent {
       MaterialTheme {
-        val pages = pages(false)
+        val pages = pages()
         WatchPages(
           read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = act,
           pages = pages, pager = rememberPagerState(initialPage = pages.indexOf(Page.Tafs)) { pages.size }, taf = taf,

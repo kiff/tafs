@@ -38,7 +38,6 @@ class WatchPayloadAuditTest {
     val state = testModel().state.value.copy(mode = Mode.kiff)
     val total = audit("needs-you", WatchRelay.needsYou(state), 4_000) +
       audit("tafs", WatchRelay.tafs(state), 4_000) +
-      audit("brief", WatchRelay.brief(state), 6_000) +
       audit("account", WatchRelay.account(state), 2_000)
     println("watch payload · first open, all pages · $total B")
   }

@@ -1,7 +1,6 @@
 package bot.tafs.wear
 
 import bot.tafs.watchlink.AskLine
-import bot.tafs.watchlink.DecisionLine
 import bot.tafs.watchlink.HeldLine
 import bot.tafs.watchlink.HeldLog
 import bot.tafs.watchlink.NotAccepted
@@ -14,12 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
 import bot.tafs.watchlink.InboxMarkIds
-
-/**
- * Your brief on the watch (docs/watch-wear.md, Your brief): off. With it off the watch asks and shows exactly what it did before;
- * on, it asks the phone for the brief too and shows it in Needs you's place. It turns on with the owner's yes, as this one line.
- */
-internal const val BRIEF_ON_WATCH = false
 
 /** How long the phone may fail to answer while the last read stays on screen, before it's called unreachable (row 44, D). */
 internal const val UNREACHABLE_AFTER_MS = 30_000L
@@ -137,8 +130,6 @@ class WatchModel(
   private val newClientId: () -> String = ::randomClientId,
   /** Which ended asks were opened, for the process's life only: never written to disk. */
   private val seen: MutableSet<String> = SeenAsks.ids,
-  /** Whether the watch asks for Your brief and shows it ([BRIEF_ON_WATCH]); a test passes it rather than flipping the switch. */
-  private val briefOn: Boolean = BRIEF_ON_WATCH,
   /**
    * Wear v2's microphone (docs/watch-wear.md, Version 2): Start, then Stop or the 30 s limit, then the words to check, sent only on
    * Send. Off (v1), what's heard goes the moment the person stops. A test passes it rather than flipping [WATCH_V2].
@@ -178,26 +169,15 @@ class WatchModel(
     /** Asking the phone, with nothing to show yet. */
     data object Asking : Shown
 
-    /**
-     * The phone's Needs you and Your tafs, in its words; and its brief, shown in Needs you's place, when the switch is on and the
-     * account has one.
-     */
+    /** The phone's Needs you and Your tafs, in its words. */
     data class Read(
       val needsYou: NeedsYouRead,
       val tafs: TafsRead?,
-      val brief: WatchReply.Brief? = null,
       /** What's shown is the last read (kept, or from before a short drop), and a fresh one is on its way (row 44, D). */
       val updating: Boolean = false,
       /** The watch's own tries all went unanswered: what's shown stays, with this small line and Try again (never a screen). */
       val unreachable: LinkFailure? = null,
-    ) : Shown {
-      /**
-       * The hold [decision] may be refused by, from the wrist: only a held call Needs you's own read lists as refusable, matched by
-       * its hold id, so the brief offers Refuse exactly where Needs you does. Null for any other: it's Open on phone.
-       */
-      fun refusable(decision: DecisionLine): String? =
-        decision.holdId?.takeIf { id -> needsYou.calls.any { it.holdId == id && it.refusable } }
-    }
+    ) : Shown
 
     /** The phone isn't signed in to tafs. */
     data object SignedOut : Shown
@@ -851,9 +831,9 @@ class WatchModel(
     return heard(phone.ask(request, mark))
   }
 
-  /** The reads the phone answers from its sample: Needs you, the tafs, the brief, a taf's page and Account. */
+  /** The reads the phone answers from its sample: Needs you, the tafs, a taf's page and Account. */
   private fun sampleRead(request: WatchRequest): Boolean = request is WatchRequest.NeedsYou || request is WatchRequest.Tafs ||
-    request is WatchRequest.Brief || request is WatchRequest.Taf || request is WatchRequest.Account
+    request is WatchRequest.Taf || request is WatchRequest.Account
 
   private fun heard(asked: Asked): Asked {
     (asked as? Asked.Answered)?.let { answered ->
@@ -1551,7 +1531,7 @@ class WatchModel(
   private val _shown = MutableStateFlow<Shown>(Shown.Asking)
   val shown: StateFlow<Shown> = _shown.asStateFlow()
 
-  /** Reads Needs you, then Your brief (with the switch on), then Your tafs, from the phone. Your tafs not answering leaves Needs you shown, without the tafs. */
+  /** Reads Needs you, then Your tafs, from the phone. Your tafs not answering leaves Needs you shown, without the tafs. */
   suspend fun refresh() {
     // Signed out on this watch: nothing is read until the person signs in on it again, and an answer that lands after is dropped.
     if (_signedOutHere.value) return
@@ -1596,8 +1576,6 @@ class WatchModel(
     }
     failingSince = null
     lastFailed = false
-    // Your brief, only with the switch on: none, or a phone that can't say (an older one), and Needs you stays, as today.
-    val brief = if (briefOn) (ask(WatchRequest.Brief(now())) as? Asked.Answered)?.reply as? WatchReply.Brief else null
     val read = (ask(WatchRequest.Tafs(now())) as? Asked.Answered)?.let { it.reply as? WatchReply.Tafs }
       ?.also { if (it.zone != null) WatchChatTime.use(it.zone) }?.let { TafsRead(it.tafs, it.allHalted) }
     if (_signedOutHere.value) return
@@ -1606,7 +1584,7 @@ class WatchModel(
     tafsMissed = read == null
     val tafs = read ?: lastTafs(kept)
     if (kept && unlocked() && keeps()) cache?.save(needsYou, tafs)
-    show(Shown.Read(needsYou, tafs, brief))
+    show(Shown.Read(needsYou, tafs))
     // The phone answered: a message kept for later goes now.
     sendKept()
   }

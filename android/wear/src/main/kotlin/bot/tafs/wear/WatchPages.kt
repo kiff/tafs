@@ -56,10 +56,10 @@ internal val WATCH_V2: Boolean = BuildConfig.WATCH_V2
 internal val WATCH_TAF_CHAT: Boolean = true
 
 /** v2's pages, side by side, moved between with a swipe: Coach is home, since talking to Coach is what the wrist is for. */
-internal enum class Page { Coach, Inbox, Tafs, Brief, Account }
+internal enum class Page { Coach, Inbox, Tafs, Account }
 
-/** The pages in order; Brief only with Your brief on the watch ([BRIEF_ON_WATCH]), which waits for the owner's yes. */
-internal fun pages(briefOn: Boolean = BRIEF_ON_WATCH): List<Page> = Page.entries.filter { it != Page.Brief || briefOn }
+/** The pages in order. */
+internal fun pages(): List<Page> = Page.entries
 
 /** Each page's name, in the menu and on its header: the phone's own word where the phone has the page. */
 internal val Page.title: String
@@ -67,7 +67,6 @@ internal val Page.title: String
     Page.Coach -> Words.Coach.title
     Page.Inbox -> Words.Watch.Page.inbox
     Page.Tafs -> Words.Home.title
-    Page.Brief -> Words.Watch.Page.brief
     Page.Account -> Words.Settings.title
   }
 
@@ -221,7 +220,6 @@ internal fun WatchPages(
           else -> if (notRead(shown, act)) {
             when (page) {
               Page.Tafs -> { tafsPage(shown as WatchModel.Shown.Read, act); calendarDoor { over = Over.Calendar } }
-              Page.Brief -> { briefPage(shown as WatchModel.Shown.Read, act); calendarDoor { over = Over.Calendar } }
               else -> Unit
             }
           }
@@ -491,16 +489,6 @@ private fun ScalingLazyListScope.tafsPage(shown: WatchModel.Shown.Read, act: Act
         Text(taf.state, style = MaterialTheme.typography.bodySmall, color = if (taf.halted) Look.danger else Look.dim)
       }
     }
-  }
-}
-
-/** Your brief, as v1 draws it in Needs you's place; with none from the phone, its way there. */
-private fun ScalingLazyListScope.briefPage(shown: WatchModel.Shown.Read, act: Actions) {
-  val brief = shown.brief
-  if (brief != null) {
-    briefItems(brief, shown, act)
-  } else {
-    item { Button(onClick = { act.openOnPhone("needs-you") }, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.openOnPhone) } }
   }
 }
 

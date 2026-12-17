@@ -94,7 +94,7 @@ class WatchBackTest {
     haltPick: () -> WatchModel.HaltPick? = { null },
   ) = compose.setContent {
     MaterialTheme {
-      val pages = pages(false)
+      val pages = pages()
       WatchPages(
         read, outcome = outcome, confirmingHaltAll = false, voice = voice, result = result, working = emptyList(), ready = emptyList(), act = act,
         pages = pages, pager = rememberPagerState(initialPage = pages.indexOf(page)) { pages.size }, taf = taf(), haltPick = haltPick(),
@@ -137,7 +137,7 @@ class WatchBackTest {
     compose.setContent {
       MaterialTheme {
         val pick by model.haltPick.collectAsState()
-        val pages = pages(false)
+        val pages = pages()
         WatchPages(read, null, false, null, null, emptyList(), emptyList(), act, pages = pages, pager = rememberPagerState { pages.size }, haltPick = pick)
       }
     }
@@ -232,7 +232,7 @@ class WatchBackTest {
     compose.setContent {
       MaterialTheme {
         val voice by model.voice.collectAsState()
-        WatchPages(read, null, false, voice, null, emptyList(), emptyList(), act, pages = pages(false))
+        WatchPages(read, null, false, voice, null, emptyList(), emptyList(), act, pages = pages())
       }
     }
     compose.onNodeWithText(Words.Watch.review).assertExists()

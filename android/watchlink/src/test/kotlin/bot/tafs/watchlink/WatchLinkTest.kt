@@ -53,7 +53,6 @@ class WatchLinkTest {
       WatchRequest.Ask(now, "w_7f3a9c23", "Refund order 1182", tafId = "refunds-1"),
       WatchRequest.Asks(now),
       WatchRequest.Asks(now, since = "2026-11-16T19:00:00.000Z"),
-      WatchRequest.Brief(now),
       WatchRequest.Taf(now, "taf_1"),
       WatchRequest.Calendar(now),
       WatchRequest.Calendar(now, day = "2026-11-19"),
@@ -159,16 +158,9 @@ class WatchLinkTest {
     refused(NotAccepted.MALFORMED, WatchLink.COACH, """{"made_at":$now,"text":"hi","audio":"AAAA"}""")
   }
 
-  /** The brief is a read, checked as the others: its path, exactly its body, and only while it's fresh. */
-  @Test fun theBriefIsAReadCheckedAsTheOthers() {
-    assertEquals("/tafs/watch/v1/brief", WatchLink.BRIEF)
-    assertEquals(WatchLink.Accepted.Yes(WatchRequest.Brief(now)), accept(WatchLink.BRIEF, """{"made_at":$now}"""))
-    refused(NotAccepted.MALFORMED, WatchLink.BRIEF, """{"made_at":$now,"answer":"approve"}""")
-    refused(NotAccepted.MALFORMED, WatchLink.BRIEF, """{}""")
-    refused(NotAccepted.TOO_OLD, WatchLink.BRIEF, """{"made_at":${now - 31_000}}""")
-    refused(NotAccepted.FROM_THE_FUTURE, WatchLink.BRIEF, """{"made_at":${now + 6_000}}""")
-    // An answer to a decision is never a watch request.
-    refused(NotAccepted.UNKNOWN_PATH, WatchLink.PREFIX + "brief/answer", """{"made_at":$now}""")
+  /** The watch's brief is gone, its path with it: a watch that asks for one is refused as any unknown path. */
+  @Test fun theBriefsPathIsGone() {
+    refused(NotAccepted.UNKNOWN_PATH, WatchLink.PREFIX + "brief", """{"made_at":$now}""")
   }
 
   @Test fun repliesRoundTripAndANewerKindIsNotGuessed() {
@@ -181,22 +173,6 @@ class WatchLinkTest {
       WatchReply.SignedOut,
       WatchReply.Coach("Done. Refunds pause until Monday.", long = false),
       WatchReply.Refused(NotAccepted.TOO_OLD),
-      WatchReply.Brief(
-        title = "Your brief",
-        whenLine = "Morning brief · 08:00 · next at 18:00",
-        decisions = listOf(
-          DecisionLine("d1", "Pay bill 0412?", "Bill pay", "by Fri 12:00", urgent = true, cantWait = "It expires before the next brief.", refKind = "hold", refId = "ce_1", holdId = "hold_1"),
-          DecisionLine("d2", "Sign in to the bank again?", refKind = "connection", refId = "bank"),
-        ),
-        more = "2 more decisions",
-        urgent = "Urgent",
-        done = "Done since last evening",
-        doneCases = listOf("Atelier Dubois", "Brio"),
-        rest = "14 more wait and need nothing now",
-        needsYou = "1 needs you",
-      ),
-      WatchReply.Brief(title = "Your brief"),
-      WatchReply.NoBrief,
     )
     for (reply in replies) assertEquals(reply, WatchLink.decodeReply(WatchLink.encodeReply(reply)))
     assertNull(WatchLink.decodeReply("""{"kind":"approve_here"}""".encodeToByteArray()))
