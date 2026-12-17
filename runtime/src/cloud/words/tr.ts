@@ -1189,7 +1189,7 @@ export const tr: Words = {
   cts_taf_pause_does: "Bir taf'ın zamanlamasını duraklatır.",
   cts_taf_pause_why: "Duraklatılmış bir taf, sürdürülene kadar hiçbir şey yapmaz.",
   cts_taf_resume: "Bir zamanlamayı sürdürün",
-  cts_taf_resume_does: "Bir taf'ın duraklatılmış zamanlamasını sürdürür. Durdurulmuş bir taf'ı asla yeniden başlatmaz.",
+  cts_taf_resume_does: "Bir taf'ın duraklatılmış zamanlamasını sürdürür. Dondurulmuş bir taf'ı asla çözmez.",
   cts_taf_resume_why: "Sürdürülen bir taf yeniden kendiliğinden başlar.",
   cts_taf_dial: "Bir değişiklik taslağı yazın",
   cts_taf_dial_does: "Bir taf'ın sonraki sürümünü yazar: onu neyin başlattığını, adımlarını, sonuçların nereye gittiğini. Bir taslaktan hiçbir şey çalışmaz.",

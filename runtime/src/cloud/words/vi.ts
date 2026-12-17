@@ -1189,7 +1189,7 @@ export const vi: Words = {
   cts_taf_pause_does: "Tạm dừng lịch của một taf.",
   cts_taf_pause_why: "Một taf bị tạm dừng không làm gì cho đến khi được tiếp tục.",
   cts_taf_resume: "Tiếp tục một lịch",
-  cts_taf_resume_does: "Tiếp tục lịch đang tạm dừng của một taf. Không bao giờ mở lại một taf đã bị dừng.",
+  cts_taf_resume_does: "Tiếp tục lịch đang tạm dừng của một taf. Không bao giờ gỡ đóng băng một taf đã bị đóng băng.",
   cts_taf_resume_why: "Một taf được tiếp tục sẽ tự chạy lại.",
   cts_taf_dial: "Soạn một thay đổi",
   cts_taf_dial_does: "Viết phiên bản tiếp theo của một taf: điều gì khởi động nó, các bước của nó, kết quả được gửi đến đâu. Không có gì chạy từ một bản nháp.",

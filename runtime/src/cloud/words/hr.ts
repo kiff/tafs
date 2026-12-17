@@ -1189,7 +1189,7 @@ export const hr: Words = {
   cts_taf_pause_does: "Pauzira raspored tafa.",
   cts_taf_pause_why: "Pauzirani taf ne radi ništa dok se ne nastavi.",
   cts_taf_resume: "Nastaviti raspored",
-  cts_taf_resume_does: "Nastavlja pauzirani raspored tafa. Nikad ne pokreće zaustavljeni taf.",
+  cts_taf_resume_does: "Nastavlja pauzirani raspored tafa. Nikad ne deblokira blokirani taf.",
   cts_taf_resume_why: "Nastavljeni taf ponovno počinje sam.",
   cts_taf_dial: "Sastaviti promjenu",
   cts_taf_dial_does: "Piše sljedeću verziju tafa: što je pokreće, njezine korake, kamo idu rezultati. Iz nacrta se ništa ne izvodi.",

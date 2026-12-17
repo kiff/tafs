@@ -1093,7 +1093,7 @@ export const et: Words = {
   ct_taf_check: "Kontrolli, mis tafil viga on",
   ct_taf_task: "Anna tafile ülesanne või sõnum",
   ct_run_stop: "Peata tafi käivitus",
-  ct_taf_pause: "Peata tafi ajakava",
+  ct_taf_pause: "Pane tafi ajakava pausile",
   ct_taf_resume: "Jätka tafi ajakava",
   ct_taf_results: "Sea, kuhu tafi tulemused lähevad",
   ct_taf_door_api: "Koosta uks mõnest teisest rakendusest",

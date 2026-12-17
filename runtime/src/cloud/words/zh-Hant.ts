@@ -1189,7 +1189,7 @@ export const zhHant: Words = {
   cts_taf_pause_does: "暫停 taf 的排程。",
   cts_taf_pause_why: "被暫停的 taf 在繼續之前什麼也不做。",
   cts_taf_resume: "恢復排程",
-  cts_taf_resume_does: "恢復 taf 已暫停的排程。絕不會解除已停止的 taf。",
+  cts_taf_resume_does: "恢復 taf 已暫停的排程。絕不會解凍已凍結的 taf。",
   cts_taf_resume_why: "恢復後的 taf 會再次自行開始。",
   cts_taf_dial: "擬定變更",
   cts_taf_dial_does: "撰寫 taf 的下一個版本：由什麼啟動、它的步驟、結果送到哪裡。草稿不會執行任何東西。",

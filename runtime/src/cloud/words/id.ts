@@ -1189,7 +1189,7 @@ export const id: Words = {
   cts_taf_pause_does: "Menjeda jadwal sebuah taf.",
   cts_taf_pause_why: "Taf yang dijeda tidak melakukan apa-apa sampai dilanjutkan.",
   cts_taf_resume: "Lanjutkan sebuah jadwal",
-  cts_taf_resume_does: "Melanjutkan jadwal sebuah taf yang dijeda. Tidak pernah menjalankan lagi taf yang dihentikan.",
+  cts_taf_resume_does: "Melanjutkan jadwal sebuah taf yang dijeda. Tidak pernah mencairkan taf yang dibekukan.",
   cts_taf_resume_why: "Taf yang dilanjutkan mulai berjalan sendiri lagi.",
   cts_taf_dial: "Susun sebuah perubahan",
   cts_taf_dial_does: "Menulis versi taf berikutnya: apa yang memulainya, langkah-langkahnya, ke mana hasil dikirim. Tidak ada yang berjalan dari sebuah draf.",
