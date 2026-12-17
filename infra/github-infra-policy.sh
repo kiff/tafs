@@ -15,7 +15,8 @@
 # kiff/agents' key and alert secrets, made, set, described and deleted (never read);
 # and reading exactly the secrets its live policy reads today (READS, a JSON array of
 # their ARNs, which infra/github-infra.sh takes from that policy): never a guess at a
-# name, so the boundary is never narrower than the policy, nor wider.
+# name, so the boundary is never narrower than the policy, nor wider. And assuming the
+# phone door's one claim role, kiff-phone-claim (docs/doors.md), the only sts action.
 tafs_lambda_boundary() {
   local region=$1 account=$2 reads=$3
   local secret="arn:aws:secretsmanager:$region:$account:secret"
@@ -33,6 +34,7 @@ tafs_lambda_boundary() {
  {"Sid":"ItselfOnly","Effect":"Allow","Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:$region:$account:function:tafs-cloud"},
  {"Sid":"AgentsKeys","Effect":"Allow","Action":["secretsmanager:CreateSecret","secretsmanager:PutSecretValue","secretsmanager:DeleteSecret","secretsmanager:DescribeSecret"],
   "Resource":["$secret:agents/*","$secret:agents-accounts/*"]},
+ {"Sid":"PhoneClaimRole","Effect":"Allow","Action":"sts:AssumeRole","Resource":"arn:aws:iam::$account:role/kiff-phone-claim"},
  {"Sid":"TheSecretsItReadsToday","Effect":"Allow","Action":"secretsmanager:GetSecretValue","Resource":$reads}
 ]}
 POLICY
