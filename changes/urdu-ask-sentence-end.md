@@ -1,0 +1,1 @@
+- **tafs cloud: in Urdu, the message a refused step's button writes for you to send Coach ends its sentences with "۔".** It ended them with a Latin full stop, as every language without its own mark in that list did ([docs/chat.md](../docs/chat.md)).

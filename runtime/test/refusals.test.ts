@@ -103,6 +103,7 @@ describe("a refusal card: what it says", () => {
     }
     expect(askOf("Rae", "T", "A", "ja")).toBe("Rae: T。A。");
     expect(askOf("Rae", "T", "A", "hi")).toBe("Rae: T। A।");
+    expect(askOf("Rae", "T", "A", "ur")).toBe("Rae: T۔ A۔");
     expect(askOf("Rae", "T", "A", "de")).toBe("Rae: T. A.");
   });
 });

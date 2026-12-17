@@ -90,7 +90,7 @@ export function signedSiteOf(url: string | undefined, sites: readonly string[]):
 }
 
 /** A sentence's end, in the languages that don't end one with a full stop. */
-const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ " };
+const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ ", ur: "۔ " };
 
 /**
  * The message the card's button writes in Coach for the owner to send: the taf, the card's own title and its button's
