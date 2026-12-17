@@ -8,14 +8,15 @@ import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type Ph
 /**
  * A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0 and §0b, steps 1 to 3): Coach proposes
  * a line for a taf from the search, the person confirms the callers' notice and signs the taf's phone Card, and the taf
- * claims the number that Card names. The claim itself is the relay's (phone.ts): KIFF decides it, asked every call.
+ * claims the number that Card names. The claim itself is the relay's (phone.ts): KIFF decides it. In these steps it's
+ * asked every call; in the one approval (`phoneApproveDraft`) the one claim runs within its Card's bounds.
  *
  * - **The proposal** is tafs cloud's, never Coach's words: the first number the search offered this account for the
  *   line, its month in credits as KIFF prices it, kept for the offer's own 30 minutes. Proposing again replaces it.
  * - **`phone_connect`**, on the taf's doors read while a proposal is live: the notice to confirm first, then the two
  *   connections the account's tafs cloud serves (`phone_number_claim` and `phone_number_release`, named exactly as
  *   KIFF's class table and credit hold name them, one each per account), then the taf's phone Card, drafted here.
- * - **The Card** opens money on both tools for this taf alone, asks every call (a count of 0 a calendar day, held for
+ * - **The Card** (these steps' own, never the one approval's) opens money on both tools for this taf alone, asks every call (a count of 0 a calendar day, held for
  *   the owner), and names the one number on `number`, so a claim of any other number is refused by KIFF whatever a
  *   run's words say. The claim's credits are capped at the line's month.
  */
