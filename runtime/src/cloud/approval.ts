@@ -455,6 +455,14 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
   }
 }
 
+/**
+ * Said with every money_cards refusal: the Cards it gives are drafted as they are, on the tools already granted. The
+ * setup Eval at 082b4cb (agents run 50027493494): told to draft exactly the refused tool's Cards, Coach asked for its tools
+ * again (seven tools profiles planque refused), then drafted the actions under other names than the Cards gave, which
+ * KIFF doesn't declare, and never showed a new approval.
+ */
+export const MONEY_CARDS_AS_GIVEN = "Its tools are already granted: never request them again, and name each action exactly as these Cards name it, adding or dropping nothing.";
+
 /** Said with every money refusal: what a refusal names is what the rules need, never a rule the owner can't have. */
 export const MONEY_NEVER_CANT = "Never tell the owner a rule can't be set: this names only what the rules need for KIFF to sign them.";
 
@@ -490,7 +498,7 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   // first time, where it otherwise reads as Coach drafting the wrong Cards again and again.
   const unread = unreadGrantFields(draft.cards ?? []);
   if (unread.length) console.log(JSON.stringify({ event: "money_cards_unread_fields", tool: off.action, fields: unread }));
-  return { outcome: "answered", answer: `failed: "${off.tool}" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "${off.action}", the other Cards as they are, and nothing else changed: ${JSON.stringify(off.cards)}.${copiedCap(off.cards) ? " The held Card carries each call's refused cap too: KIFF needs every Card on a money tool to limit its amount, and a call past it is refused." : ""} These are the owner's rules as agreed: never ask them to change a rule for it.`, note: W.rulesFigures(off.tool), code: "money_cards", given: { action: off.action.trim().toLowerCase(), cards: off.cards } };
+  return { outcome: "answered", answer: `failed: "${off.tool}" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "${off.action}", the other Cards as they are, and nothing else changed: ${JSON.stringify(off.cards)}.${copiedCap(off.cards) ? " The held Card carries each call's refused cap too: KIFF needs every Card on a money tool to limit its amount, and a call past it is refused." : ""} These are the owner's rules as agreed: never ask them to change a rule for it. ${MONEY_CARDS_AS_GIVEN}`, note: W.rulesFigures(off.tool), code: "money_cards", given: { action: off.action.trim().toLowerCase(), cards: off.cards } };
 }
 
 /**
