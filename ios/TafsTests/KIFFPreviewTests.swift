@@ -3,6 +3,7 @@ import XCTest
 
 /// KIFF's own previews of what the phone would sign (3.1, shown = signed), as Android's `previewDraft` and `previewBatch`: each
 /// reads KIFF's words for exact bytes, stores nothing, and is never signed, since it grants nothing.
+@MainActor
 final class KIFFPreviewTests: XCTestCase {
     private func client() -> KIFFClient {
         StubProtocol.responses = [:]
