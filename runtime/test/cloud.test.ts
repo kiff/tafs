@@ -11858,6 +11858,47 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     expect(theirs.body.entries.every((e: { report?: unknown }) => e.report === undefined)).toBe(true);
   });
 
+  // Each halt set or lifted through tafs cloud is a log line with the account's kind, never its id.
+  it("logs each halt set and lifted with the account's kind (review, test or customer) and no account or taf id", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.account.calls = calls();
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((l: unknown) => { lines.push(String(l)); });
+    try {
+      const halts = () => lines.filter((l) => /"event":"halt_(set|lifted)"/.test(l)).map((l) => JSON.parse(l));
+      const review = { ...depsOf(w), haltAccounts: { review: ["t_acme"], test: [] } };
+      await call(w, "POST", "/v1/halt", { token: "ana", deps: review });
+      await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review });
+      w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+      expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review })).status).toBe(200);
+      w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+      expect((await call(w, "DELETE", "/v1/halt", { token: "ana", deps: review })).status).toBe(200);
+      expect((await call(w, "POST", "/v1/record/tr-pay/report", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } } })).status).toBe(200);
+      // Unlisted, or nothing set: a customer's.
+      await call(w, "POST", "/v1/halt", { token: "ana" });
+      await call(w, "POST", "/v1/halt", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: ["t_other"], test: [] } } });
+      expect(halts()).toEqual([
+        { event: "halt_set", account: "review", scope: "account", via: "halt" },
+        { event: "halt_set", account: "review", scope: "taf", via: "halt" },
+        { event: "halt_lifted", account: "review", scope: "taf", via: "resume" },
+        { event: "halt_lifted", account: "review", scope: "account", via: "resume" },
+        { event: "halt_set", account: "test", scope: "taf", via: "report" },
+        { event: "halt_set", account: "customer", scope: "account", via: "halt" },
+        { event: "halt_set", account: "customer", scope: "account", via: "halt" },
+      ]);
+      // A refused halt (no right to manage Cards) logs nothing.
+      const before = halts().length;
+      expect((await call(w, "POST", "/v1/halt", { token: "viewer", deps: review })).status).toBe(403);
+      expect(halts()).toHaveLength(before);
+      for (const l of lines.filter((x) => /"event":"halt_/.test(x))) {
+        for (const id of ["t_acme", "t_other", RAE, "rae", "tr-pay", "u_ana"]) expect(l).not.toContain(id);
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("reports it in KIFF and halts its taf in kiff/agents too, once, and the row then says when", async () => {
     const w = world();
     w.now = new Date("2026-11-05T10:00:00Z");
