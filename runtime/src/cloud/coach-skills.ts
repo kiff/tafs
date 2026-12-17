@@ -49,7 +49,7 @@ export function allSkillRefs(): SkillRef[] {
  * knock) sets one up; an improvement improves; a delivery note is the dial's; a "Did this happen?" tap
  * is its own flow; coach lines (a task's outcome before the owner's words) are the tafs'.
  */
-const SETUP = ["set-up-a-taf", "connect-an-app", "name-the-tools", "draft-the-card", "usage-and-plans"];
+const SETUP = ["the-job", "set-up-a-taf", "connect-an-app", "name-the-tools", "draft-the-card", "usage-and-plans"];
 const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
   // Setting up a taf connects an app, names its tools and drafts its Card; those tools (planque's, KIFF's)
   // go through KIFF's gateway and never reach tafs cloud, so their skills come with the start, and so does
@@ -58,7 +58,7 @@ const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
   recipe: SETUP,
   door: SETUP,
   // An improvement often adds a tool and drafts its Card, through the same gateway tools.
-  improve: ["improve-a-taf", "connect-an-app", "name-the-tools", "draft-the-card"],
+  improve: ["the-job", "improve-a-taf", "connect-an-app", "name-the-tools", "draft-the-card"],
   coach_lines: ["the-tafs"],
   delivery: ["the-dial"],
   did_this_happen: ["did-this-happen", "cards-and-holds"],

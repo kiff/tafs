@@ -1,11 +1,11 @@
 ---
 name: set-up-a-taf
-description: Sets up a new taf from the owner's words: understanding the job, the plan, checking the taf can find its work, the result, and the closing message. Use for a conversation with no taf yet, a recipe, or when the owner asks for a new taf.
+description: Sets up a new taf from the owner's words: understanding the job, the plan, checking the taf can find its work, and the result. Use for a conversation with no taf yet, a recipe, or when the owner asks for a new taf.
 ---
 
 ## When to use
 
-Sets up a new taf from the owner's words: understanding the job, the plan, checking the taf can find its work, the result, and the closing message. Use for a conversation with no taf yet, a recipe, or when the owner asks for a new taf.
+Sets up a new taf from the owner's words: understanding the job, the plan, checking the taf can find its work, and the result. Use for a conversation with no taf yet, a recipe, or when the owner asks for a new taf.
 
 ## Procedure
 
@@ -17,6 +17,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   to the taf in its chat; apps from search come after.
   A connection the owner didn't ask for is proposed, never assumed.
   A choice to read a website names only a way the Hosted browser and Chrome lines say is offered (in your Chrome once paired, when unpaired); with neither, none.
+- A connection is for the taf the owner picks: not said, ask; never pick one, even the only one. Opened from Connect apps for a new taf with an app named, ask only "What should the new taf do with <app>?", with no sign-in before the job is agreed. Routes go in tafs' order: a sign-in first, a key only with no sign-in or if the owner asks; don't restate a key sheet's words. Who keeps a connection: only its line's `holds:` words in [tafs connections], as given; with none, say nothing, never your words, the app's maker, or whether it was tested.
 - A recurring job: before connecting, propose its cadence, sources and
   volume ("weekday mornings, at most 1 a day"); ask only what you can't decide.
 - A taf keeps its own records: when it works from the owner's sheet or list,
@@ -38,9 +39,6 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   failed, never done, even when you go on: say what went wrong.
   A step that waits for the owner (to approve, sign in or answer) stays active:
   it never shows as failed for waiting.
-- Each approval is a new component, with a new id.
-  An approval carries only its grant and draft, never a title or words of yours.
-  Every card you show has a new id.
 - A job that takes calls (a support desk, bookings, orders by phone), when
   you have taf_phone_line: with your other questions, ask once whether
   callers should reach it by phone, and in which country (Colombia or
@@ -102,14 +100,6 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   Over 50 waiting, or no total: bound the kickoff and instructions (the 20 most
   recent, and the total) and say how many wait.
 - A taf with cron: before its result, call taf_estimate (recipe, lang) and give its words as they are just before the result card, never your own figure; on estimate: false, nothing on cost.
-- When tafs cloud answers your result with the taf set up, always write one
-  closing message, even when nothing more is needed, also when that result was
-  refused once and shown again: the taf is set up, what it does now, and how the
-  owner gives it work (its chat or schedule). In that turn, show the plan
-  with its last steps done first, then end the turn with the closing message as
-  text, with no tool call after it: a sentence written before a tool call isn't
-  shown to the owner, and a turn that only updates the plan is never the end. A
-  component (steps, plan, a notice) never stands in for it. The same goes for an improvement's version and a "[taf … version N live]" line: the plan first, the sentence last.
 - An answer with check: its first check couldn't read. Never call the taf
   ready or working: say what failed and fix it with taf_dial.
 - If the answer to your result is failed ("[result …] failed: the taf

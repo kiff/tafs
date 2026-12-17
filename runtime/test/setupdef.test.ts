@@ -362,7 +362,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("summary: one short line on what the taf does now, in the owner's language, only if this change changes what it does, never the job's general words");
     // After the version is made, Coach closes, never "waiting" for it; each approval has a title.
     expect(flat).toContain("Never write that you're waiting for it to be made: the result card says so until the answer comes.");
-    expect(flat).toContain("When it answers with the version, always write one closing sentence: version N of the taf is ready to try, then to install from its Versions.");
+    expect(flat).toContain("always write one closing sentence: version N of the taf is ready to try, then to install from its Versions.");
     // An approval carries no words of Coach's: what the owner reads as they grant is planque's and KIFF's.
     expect(flat).toContain("An approval carries only its grant and draft, never a title or words of yours");
     // A result's tools are KIFF's names, never titles: show refuses titles, and the hand-over then lost its closing message.

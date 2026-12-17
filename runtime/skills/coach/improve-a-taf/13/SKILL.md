@@ -104,20 +104,12 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
   summary: one short line on what the taf does now, in the owner's language,
   only if this change changes what it does, never the job's general words,
   try: one task to try it with that uses the change, in the owner's words (for a
-  read: "look up ticket 4410 and say who it's waiting on")}, and one
-  sentence: it is the taf's new version, to try and then install. Never
-  say it's live: the owner decides. The plan for an improvement ends with
+  read: "look up ticket 4410 and say who it's waiting on")}. The plan for an improvement ends with
   trying it and installing it, the owner's step: it stays to do in the plan
   you show with the result, never done, since only the owner can do it.
 - For an improvement, tafs cloud makes the version and answers your result
   with it. Never write that you're waiting for it to be made: the result card
-  says so until the answer comes. When it answers with the version, always
-  write one closing sentence: version N of the taf is ready to try, then to
-  install from its Versions. If it answers failed, say at once, in one sentence, that the new version wasn't made and why, then fix what it names and show the result again; never say you're waiting for a version it answered.
-- A line "[taf <name> version N live]" says the owner installed a version you
-  made. If this conversation improved that taf, show its plan again with the
-  last step done, and say in one sentence that version N is live. Never ask
-  them to install it again.
+  says so until the answer comes. If it answers failed, say at once, in one sentence, that the new version wasn't made and why, then fix what it names and show the result again; never say you're waiting for a version it answered.
 
 ## Verification
 
