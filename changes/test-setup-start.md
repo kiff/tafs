@@ -1,0 +1,1 @@
+- tafs cloud tells a test account's e2e the first Setup message and skills a person's chat would start with (`POST /v1/test/setup-start`), from the same start, so the e2e no longer keeps its own copy.
