@@ -223,7 +223,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_BRIEF_HELD_WAIT, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_PHONE_LIVE (the same), TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_BRIEF_HELD_WAIT, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_PHONE_LIVE (the same), TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
