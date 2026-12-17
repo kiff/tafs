@@ -761,6 +761,9 @@ words are gone (no summary, no business, a language no longer offered). It clear
 door's mode; when chutchut doesn't take it, the door stays live in its record and the next tick tries again. A door still
 live whose words changed (the brand's name, the taf's summary, the greeting's language) has them served again on that
 sweep, so the bot never names an old one.
+A door is listed before chutchut gets its words, so a list write that fails leaves nothing live. A door whose number
+moved (given back, another claimed) is never served on the old number, and a number that a door staying live holds
+(another account's, after a give-back and its own claim) is never cleared for another entry.
 
 ## Live calls (design, not built)
 

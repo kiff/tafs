@@ -7235,6 +7235,72 @@ describe("a phone door's call", () => {
     }
   });
 
+  // A live door's number is checked against Connect's numbers moving between accounts: words are never served on a
+  // number the door no longer has, and a number another account's door holds live is never cleared. And the door is
+  // listed before chutchut gets its words, so a failed list write leaves nothing live that the flag can't reach.
+  it("never serves or clears live words on a number another door now holds, and lists a door before it goes live", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const lives: Array<[string, unknown]> = [];
+    w.config.email!.greet = async () => {};
+    w.config.email!.live = async (number, words) => { lives.push([number, words]); };
+    const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+    const deps = () => {
+      const base = depsOf(w);
+      return { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch } as Deps;
+    };
+    const live = async () => (await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/phone`, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...SIGNED }, body: JSON.stringify({ mode: "live" }) }, deps())).statusCode;
+    const mode = async () => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { id: string }) => d.id === "phone").mode;
+    const summary = (tenant: string, taf: string, text: string) => w.tafs.held.set(`${tenant}#${taf}`, { ...(w.tafs.held.get(`${tenant}#${taf}`) as object), summary: text } as never);
+    const lines = PHONE_LIVE_LINE as Record<string, string>;
+    lines.es = "Habla con un asistente de inteligencia artificial que atiende las llamadas de {business}.";
+    process.env.TAFS_PHONE_LIVE = "t_acme+t_other";
+    const OTHER = "+5716019999";
+    try {
+      await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => (d.id === "phone" ? { ...d, greeting: { opening: "Hola.", language: "es-US" } } : d)));
+      w.brand = brandStore();
+      summary("t_acme", REFUNDS, "Answers refund questions for orders");
+
+      // The list can't be written: nothing reaches chutchut, and the door isn't live.
+      const swap = w.store.swap.bind(w.store);
+      w.store.swap = async (key, prev, next, until) => (key === doorKeys.liveList() ? false : swap(key, prev, next, until));
+      expect(await live()).toBe(409);
+      expect(lives).toEqual([]);
+      expect(await mode()).toBe("voicemail");
+      w.store.swap = swap;
+
+      // Live on NUMBER; then the door's number moves to OTHER (given back, another claimed) while its words change.
+      expect(await live()).toBe(200);
+      await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => (d.id === "phone" ? { ...d, address: OTHER, route: `phone:${OTHER}` } : d)));
+      summary("t_acme", REFUNDS, "Answers questions about returns");
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 1, served: 0 });
+      // Nothing served on NUMBER, which may be someone else's now; only its old words cleared.
+      expect(lives.filter(([n, x]) => n === NUMBER && x !== null)).toHaveLength(1);
+      expect(lives.at(-1)).toEqual([NUMBER, null]);
+      expect(await mode()).toBe("voicemail");
+
+      // Another account's door is live on NUMBER (after a give-back and its own claim), and this one's is listed on it
+      // too, but this account is out of the flag: its door goes back to voicemail, and NUMBER's words stay.
+      await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => (d.id === "phone" ? { ...d, address: NUMBER, route: `phone:${NUMBER}` } : d)));
+      expect(await live()).toBe(200);
+      await w.brand!.put("t_other#brand#kit", await w.brand!.get("t_acme#brand#kit"), new Date(Date.now() + 86_400_000));
+      summary("t_other", MAXTAF, "Takes orders by phone");
+      await changeDoors(w.store, "t_other", MAXTAF, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString(), mode: "live" as const, greeting: { opening: "Hola.", language: "es-US" } }]);
+      await w.store.put(doorKeys.liveList(), { items: [...(((await w.store.get(doorKeys.liveList())) as { items: unknown[] }).items), { tenant: "t_other", taf: MAXTAF, door: "phone", number: NUMBER }] });
+      process.env.TAFS_PHONE_LIVE = "t_other";
+      const before = lives.length;
+      expect(await sweepLive(deps())).toEqual({ doors: 2, cleared: 1, served: 1 });
+      expect(lives.slice(before).filter(([, x]) => x === null)).toEqual([]);
+      expect(await mode()).toBe("voicemail");
+    } finally {
+      delete lines.es;
+      delete process.env.TAFS_PHONE_LIVE;
+    }
+  });
+
   // A phone door's own greeting (design/phone-door-module.md §3.2): the owner's opening, then tafs cloud's own line
   // that an AI answers and how the call is kept, set in chutchut first; setting it takes the phone's signature.
   it("sets a phone door's greeting in chutchut, the owner's opening then tafs cloud's line, and clears it", async () => {

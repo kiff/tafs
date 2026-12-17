@@ -2157,7 +2157,8 @@ async function noteLive(ctx: DoorsContext, e: Pick<LiveEntry, "tenant" | "number
  *   list, live in its record, and the next tick tries again;
  * - a door still live whose words changed (the brand's name, the taf's summary, the greeting's language) has them
  *   served again, so the bot never says an old name.
- * A number another entry still holds isn't cleared for this one.
+ * A number an entry that stays live holds (another account's, after a give-back and a new claim) is never cleared, and
+ * a door whose number moved is never served on the old one.
  */
 export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number; cleared: number; served: number }> {
   const { store } = ctx.doors;
@@ -2165,11 +2166,13 @@ export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number
   const cfg = await ctx.doors.config();
   const live = cfg.email?.live;
   if (!items.length || !live) return { doors: items.length, cleared: 0, served: 0 };
-  const gone: LiveEntry[] = [];
-  const served = new Map<string, string>();
+  // First what each entry is now: its words if it stays live, none if it goes back to voicemail.
+  const now: Array<{ e: LiveEntry; door?: Door; words?: LiveWords }> = [];
   for (const e of items) {
     try {
       const door = (await doorsOf(store, e.tenant, e.taf)).find((d) => d.id === e.door && d.kind === "phone");
+      // A door whose number moved (given back, another claimed) is never served on the old one: that number may be
+      // someone else's now.
       const taf = door?.mode === "live" && door.address === e.number && phoneLiveOn(e.tenant) ? await ctx.tafs.get(e.tenant, e.taf) : undefined;
       let words: LiveWords | undefined;
       if (taf && !taf.removing) {
@@ -2178,8 +2181,20 @@ export async function sweepLiveDoors(ctx: DoorsContext): Promise<{ doors: number
           if (!(err instanceof LiveError)) throw err;
         }
       }
+      now.push({ e, door, words });
+    } catch (err) {
+      console.error("phone live sweep:", errorKind(err));
+    }
+  }
+  // Then each change: a number is cleared only when no entry that stays live holds it (another account's, after a
+  // give-back and a new claim), and a door goes back to voicemail only once its number's words are cleared.
+  const kept = new Set(now.filter((x) => x.words).map((x) => x.e.number));
+  const gone: LiveEntry[] = [];
+  const served = new Map<string, string>();
+  for (const { e, door, words } of now) {
+    try {
       if (!words) {
-        if (!items.some((o) => o !== e && o.number === e.number)) await live.call(cfg.email, e.number, null);
+        if (!kept.has(e.number)) await live.call(cfg.email, e.number, null);
         if (door?.mode === "live") {
           await changeDoors(store, e.tenant, e.taf, (doors) => doors.map((d) => {
             if (d.id !== e.door) return d;
@@ -2235,8 +2250,10 @@ export async function setPhoneMode(ctx: DoorsContext, owner: Owner, taf: Taf, id
       if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
       throw err;
     }
-    await cfg.email.live(door.address, words);
+    // Listed before chutchut has the words: if the list can't be written, nothing is live; if chutchut then fails, the
+    // sweep finds a listed door that isn't live and clears its number.
     await noteLive(ctx, { tenant: owner.tenant, taf: taf.id, door: id, number: door.address, served: servedHash(words) });
+    await cfg.email.live(door.address, words);
   } else {
     await cfg.email.live(door.address, null);
     await noteLive(ctx, { tenant: owner.tenant, taf: taf.id, door: id, number: door.address }, true);
