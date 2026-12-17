@@ -2411,7 +2411,7 @@ whole: a new account's two calls (with no key, then with the minted one) both ri
 never one per call. Coach's first start
 signs KIFF's tools and Cards together under one approval-key fingerprint, and Android's key gives one signature per prompt, so
 the window is a second fingerprint: it comes only once planque requires the window, and turning that on for Android is the
-owner's to decide. The connector key is minted once, outside the call that may go again. A phone with no approval key here
+owner's to decide. The connector key is minted once and kept (`minted`), so the sequence that goes again in the window hands over the same key, never a second one. A phone with no approval key here
 can't open a window: planque's `window_required` reads "Set a screen lock on this phone to approve" (or, where KIFF keeps the
 session view-only, "Sign in again on this phone to approve…"), once, with nothing tried again.
 
