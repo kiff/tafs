@@ -223,7 +223,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_BRIEF_HELD_WAIT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_BRIEF_HELD_WAIT, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; TAFS_MASCOT_MOTION, how the apps move the mascot: simple, rich, still, or unset for simple; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
@@ -238,7 +238,7 @@ done
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_COACH_START_ONE TAFS_COACH_CEILING TAFS_COACH_TALKS_FIRST TAFS_BRIEF_HELD_WAIT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_COACH_START_ONE TAFS_COACH_CEILING TAFS_COACH_TALKS_FIRST TAFS_BRIEF_HELD_WAIT TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -256,9 +256,6 @@ case "${DOORS_OWN_MAIL_DOMAINS:-}" in
 esac
 case "${TAFS_QONTO_ACCOUNTS:-}" in
   *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;
-esac
-case "${TAFS_API_DOORS:-}" in
-  *,*|*=*) echo "TAFS_API_DOORS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
 case "${TAFS_PHONE_TENANTS:-}" in
   *,*|*=*) echo "TAFS_PHONE_TENANTS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;

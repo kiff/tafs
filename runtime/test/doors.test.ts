@@ -1,5 +1,4 @@
 import { createHash, createHmac } from "node:crypto";
-import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
@@ -2257,11 +2256,8 @@ describe("an api door's keys and signed steps", () => {
     };
     return { asked, kiffSays, call };
   }
-  const withFlag = async (f: () => Promise<void>) => {
-    const was = process.env.TAFS_API_DOORS;
-    process.env.TAFS_API_DOORS = "on";
-    try { await f(); } finally { if (was === undefined) delete process.env.TAFS_API_DOORS; else process.env.TAFS_API_DOORS = was; }
-  };
+  /** Runs a test's body: kept for the many tests that wrap theirs in it. */
+  const withFlag = async (f: () => Promise<void>) => { await f(); };
   const doorsPath = `/v1/tafs/${REFUNDS}/doors`;
   /**
    * The body the apps sign for a draft Coach made and tafs cloud keeps (design 4): only such a body makes an api door.
@@ -2276,30 +2272,6 @@ describe("an api door's keys and signed steps", () => {
   };
   /** Every key record the store holds: hashes, never a key. */
   const storeText = (w: World) => JSON.stringify([...w.store.held.entries()]);
-
-  it("is offered only with TAFS_API_DOORS on, for every account or the accounts it lists", async () => {
-    const w = world();
-    const s = signing(w);
-    expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(400);
-    expect(s.asked).toEqual([]);
-    const was = process.env.TAFS_API_DOORS;
-    try {
-      process.env.TAFS_API_DOORS = "t_other";
-      expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(400);
-      expect(s.asked).toEqual([]);
-      // Several accounts are joined with "+" (or ";"), which infra/aws.sh passes to Lambda whole; a comma it refuses,
-      // but one set by hand is still read.
-      for (const list of ["t_other+t_acme", "t_other; t_acme", "t_other,t_acme"]) {
-        process.env.TAFS_API_DOORS = list;
-        expect(apiDoorsOn("t_acme"), list).toBe(true);
-        expect(apiDoorsOn("t_acm"), list).toBe(false);
-      }
-      process.env.TAFS_API_DOORS = "t_other+t_acme";
-      expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(200);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_API_DOORS; else process.env.TAFS_API_DOORS = was;
-    }
-  });
 
   it("makes the door and its first key only signed, shows the key once, and keeps only its hash", () => withFlag(async () => {
     const w = world();
@@ -2629,9 +2601,8 @@ describe("an api door's keys and signed steps", () => {
       expect((await s.call("GET", doorsPath)).body.doors).toEqual([]);
     }));
 
-    it("refuses an instruction for a field, a second api door, and anything while the door isn't offered", async () => {
+    it("refuses an instruction for a field and a second api door", async () => {
       const w = world();
-      await expect(draftOf(w, DRAFT)).rejects.toThrow(/isn't offered here yet/);
       await withFlag(async () => {
         await expect(draftOf(w, { ...DRAFT, fields: [{ name: "system_prompt", type: "string", max: 200 }] })).rejects.toThrow(/can't be a field/);
         await expect(draftOf(w, { ...DRAFT, outcomes: [] })).rejects.toThrow(/outcomes/);
@@ -2641,17 +2612,6 @@ describe("an api door's keys and signed steps", () => {
       });
     });
 
-    it("drafts only for an account the flag lists, so another account's Coach drafts nothing", async () => {
-      const was = process.env.TAFS_API_DOORS;
-      try {
-        process.env.TAFS_API_DOORS = "t_other";
-        await expect(draftOf(world(), DRAFT)).rejects.toThrow(/isn't offered here yet/);
-        process.env.TAFS_API_DOORS = "t_other,t_acme";
-        expect((await draftOf(world(), DRAFT)).draft_id).toBeTruthy();
-      } finally {
-        if (was === undefined) delete process.env.TAFS_API_DOORS; else process.env.TAFS_API_DOORS = was;
-      }
-    });
   });
 
   // The caller's side: another application hands the taf work with a key, and reads back how it went (design 2.1–3.6).
@@ -2769,15 +2729,6 @@ describe("an api door's keys and signed steps", () => {
       expect((await c.api("POST", `/v1/doors/api/${theirs.body.door.id}/requests`, { idem: "x", body: { input: { order: "A", reason: "late" } } })).status).toBe(404);
       // The key opens nothing else: tafs cloud's other routes don't take it.
       expect((await c.api("GET", `/v1/tafs/${REFUNDS}/doors`)).status).toBe(401);
-      // Off: nothing is there.
-      delete process.env.TAFS_API_DOORS;
-      expect((await c.submit("off")).status).toBe(404);
-      // On for other accounts only: this account's door is as if it weren't there; on for it, it takes work.
-      process.env.TAFS_API_DOORS = "t_other";
-      expect((await c.submit("listed-other")).status).toBe(404);
-      process.env.TAFS_API_DOORS = "t_other, t_acme";
-      expect((await c.submit("listed")).status).not.toBe(404);
-      process.env.TAFS_API_DOORS = "on";
     }));
 
     it("takes a key only when its lookup and the door's record agree: a lookup left behind a revoke opens nothing", () => withFlag(async () => {

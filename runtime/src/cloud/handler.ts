@@ -103,7 +103,7 @@ import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, ser
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
-import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
+import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
 
 /**
@@ -293,7 +293,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
  *   POST /v1/tafs/{id}/doors            {app, code?, phone_number_id?, waba_id?}: turn a door on (a taf has none until then)
- *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once (TAFS_API_DOORS)
+ *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once
  *   PATCH /v1/tafs/{id}/doors/{door}    {open}
  *   DELETE /v1/tafs/{id}/doors/{door}
  *   POST /v1/tafs/{id}/doors/{door}/check  a Slack door made at install: whether its Slack app is in the channel now (Check again)
@@ -304,7 +304,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
  *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
  *   POST /v1/doors/email | /v1/doors/whatsapp | /v1/doors/call  the doors' webhooks (no sign-in: each provider's signature is the check; a call's is chutchut's, and the call is read back from it)
- *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
+ *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
  *   GET  /doors/whatsapp/connect        the page WhatsApp's signup runs in
  */
@@ -15049,7 +15049,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   if (name === "taf_door_api") {
     // A door from another application, drafted: it makes nothing. The owner reads it in tafs and makes it with their
     // signed approval (POST …/doors {kind: "api", draft}), and its key is shown to them once, never to Coach.
-    if (!apiDoorsOn(call.tenant) || !deps.doors) throw new ToolRefusal("a door from another application isn't offered here yet: say so, and draft nothing");
+    if (!deps.doors) throw new ToolRefusal("a door from another application isn't offered here yet: say so, and draft nothing");
     if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no doors");
     let draft: APIDraft;
@@ -17385,7 +17385,6 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   // application hand the taf work is signed on the phone. Pausing isn't: stopping is always safe.
   const kind = a && a !== "knocks" ? await doorKindOf(ctx, me.tenantID, taf.id, a) : undefined;
   if (parts.length === 4 && method === "POST" && body.kind === "api") {
-    if (!apiDoorsOn(me.tenantID)) throw new HTTPError(400, "that door isn't offered here");
     await doorSigned(event, me, deps);
     // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, it's the read's
     // body byte for byte (canonical), with no key the apps don't draw (vectors/door-draft-keys.json), and it's used once.
