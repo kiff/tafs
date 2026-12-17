@@ -557,6 +557,25 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// With planque's window required, a phone with no approval key is refused its enrolment (`403 window_required`). It
+    /// tries the key once more and, still without one, says what's missing: it doesn't ask planque again, and nothing goes
+    /// to KIFF. (The plant: without the refusal's handling it says the generic error, and the words differ.)
+    func testAnEnrolmentRefusedForTheWindowSaysWhatsMissingOnce() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON())
+        await model.loadSetup()
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (403, #"{"error":"this needs the phone's approval key","code":"window_required"}"#)
+        StubProtocol.sent = []
+        let given = await model.giveCoachTools()
+        XCTAssertFalse(given)
+        XCTAssertEqual(sent("POST", "planque.test", "/v1/accounts/t_01/enrolment").count, 1, "asked once, never again")
+        XCTAssertTrue(sent("POST", "mcp.test", "/v1/connections/batch").isEmpty, "no batch")
+        XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "no draft")
+        XCTAssertEqual(model.coachToolsError, Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)"))
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// With every tool connected, tafs cloud sends the draft alone: it goes signed as any setup
     /// call, under the same one Face ID. That's also the retry once KIFF refused a draft after the
     /// batch went in: the next Start reads it, and the pair is never sent again.

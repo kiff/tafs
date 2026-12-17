@@ -845,10 +845,15 @@
     <string name="chrome_pair_type_instead">הקלדת הקוד במקום</string>
     <string name="chrome_paired">%1$s מוצמד.</string>
     <string name="chrome_paired_setup">ה-Chrome שלך מוצמד. ה-taf שלך יכולים לעבוד בו באתרים שאושרו על ידך. אין צורך לשנות שום דבר ב-Chrome.</string>
+    <string name="chrome_pictures_admin_off">תמונות של דפים כובו על ידי מנהל בכל Chrome בחשבון הזה.</string>
+    <string name="chrome_pictures_deleting">מחיקת התמונות השמורות מתבצעת…</string>
     <string name="chrome_pictures_not_yet">ה-taf שלך עדיין לא מצלמים תמונות ב-Chrome.</string>
     <string name="chrome_pictures_off">תמונות של דפים: כבוי</string>
+    <string name="chrome_pictures_off_all">כיבוי בכל Chrome</string>
+    <string name="chrome_pictures_off_all_note">צילום תמונות של דפים נעצר בכל Chrome בחשבון הזה, והתמונות השמורות נמחקות.</string>
     <string name="chrome_pictures_on">תמונות של דפים: מופעל</string>
-    <string name="chrome_pictures_stop">כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$s. זה עוצר גם כל שימוש ב-AI.</string>
+    <string name="chrome_pictures_this_chrome">תמונות מה-Chrome הזה</string>
+    <string name="chrome_pictures_this_chrome_note">כיבוי של זה מוחק גם את התמונות שה-Chrome הזה שמר.</string>
     <string name="chrome_pictures_turn_on">כדי להפעיל אותן, יש לעבור אל %1$s.</string>
     <string name="chrome_profile_note">tafs פועל בפרופיל Chrome משלו. כדאי להיכנס שם רק לאתרים שה-taf שלך אמורים להשתמש בהם.</string>
     <string name="chrome_refused">Chrome אחר השתמש בקוד הזה, ולכן שום דבר לא הוצמד. יש להתחיל מחדש.</string>

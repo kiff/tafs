@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Въвеждане на кода</string>
     <string name="chrome_paired">%1$s е сдвоен.</string>
     <string name="chrome_paired_setup">Вашият Chrome е сдвоен. Вашите tafs могат да работят там в сайтовете, които одобрите. Не е нужно да променяте нищо в Chrome.</string>
+    <string name="chrome_pictures_admin_off">Администратор изключи изображенията на страници за всеки Chrome в този акаунт.</string>
+    <string name="chrome_pictures_deleting">Запазените изображения се изтриват…</string>
     <string name="chrome_pictures_not_yet">Вашите tafs все още не правят изображения в Chrome.</string>
     <string name="chrome_pictures_off">Изображения на страници: изключено</string>
+    <string name="chrome_pictures_off_all">Изключи за всеки Chrome</string>
+    <string name="chrome_pictures_off_all_note">Изображенията на страници спират за всеки Chrome в този акаунт, а запазените изображения се изтриват.</string>
     <string name="chrome_pictures_on">Изображения на страници: включено</string>
-    <string name="chrome_pictures_stop">За да ги спрете, оттеглете съгласието си в %1$s. Това спира и всяко използване на ИИ.</string>
+    <string name="chrome_pictures_this_chrome">Изображения от този Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Изключването изтрива и изображенията, запазени от този Chrome.</string>
     <string name="chrome_pictures_turn_on">За да ги включите, отидете в %1$s.</string>
     <string name="chrome_profile_note">tafs работи в собствен профил на Chrome. Влизайте там само в сайтовете, които искате вашите tafs да използват.</string>
     <string name="chrome_refused">Друг Chrome използва този код, така че нищо не беше сдвоено. Започнете отново.</string>

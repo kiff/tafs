@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Кодыг бичих</string>
     <string name="chrome_paired">%1$s хослогдсон.</string>
     <string name="chrome_paired_setup">Таны Chrome хослогдсон. Таны tafs тэнд таны зөвшөөрсөн сайтууд дээр ажиллаж чадна. Chrome дээр юу ч өөрчлөх шаардлагагүй.</string>
+    <string name="chrome_pictures_admin_off">Админ энэ бүртгэлийн бүх Chrome дээр хуудасны зургийг унтраасан.</string>
+    <string name="chrome_pictures_deleting">Хадгалсан зургуудыг устгаж байна…</string>
     <string name="chrome_pictures_not_yet">Таны tafs Chrome дээр одоогоор зураг авдаггүй.</string>
     <string name="chrome_pictures_off">Хуудасны зураг: унтраалттай</string>
+    <string name="chrome_pictures_off_all">Бүх Chrome дээр унтраах</string>
+    <string name="chrome_pictures_off_all_note">Энэ бүртгэлийн бүх Chrome дээр хуудасны зураг зогсож, хадгалсан зургууд устгагдана.</string>
     <string name="chrome_pictures_on">Хуудасны зураг: асаалттай</string>
-    <string name="chrome_pictures_stop">Тэдгээрийг зогсоохын тулд %1$s хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно.</string>
+    <string name="chrome_pictures_this_chrome">Энэ Chrome-ын зураг</string>
+    <string name="chrome_pictures_this_chrome_note">Үүнийг унтраавал энэ Chrome-ын хадгалсан зургууд мөн устна.</string>
     <string name="chrome_pictures_turn_on">Тэдгээрийг асаахын тулд %1$s руу очно уу.</string>
     <string name="chrome_profile_note">tafs өөрийн Chrome профайлд ажилладаг. Таны taf-уудад ашиглуулахыг хүссэн сайтуудад л тэнд нэвтэрнэ үү.</string>
     <string name="chrome_refused">Өөр Chrome энэ кодыг ашигласан тул юу ч хослуулаагүй. Дахин эхлүүлнэ үү.</string>
