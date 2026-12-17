@@ -10,7 +10,7 @@ final class WindowRequiredTests: XCTestCase {
     /// The client's routine routes, by the function the app calls.
     static let routine = ["approve", "connectFresh", "confirm", "giveKey", "subscribe", "askPicking", "setPicked", "eraseAccount",
                           "openChromePairing", "claimChromePairing", "confirmChromePairing", "switchChrome", "siteSignIn",
-                          "startRunWatch", "approveReask", "enrol"]
+                          "startRunWatch", "approveReask"]
 
     /// Functions whose every planque call runs inside a window or under the approval key, set by their caller: Coach's
     /// asked call (`useWindow`, else the approval key) and the sign-in's confirm (only through a window).
