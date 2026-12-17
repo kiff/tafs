@@ -62,6 +62,13 @@ class AnswerByDayTest {
     val said = answerByWords(at, today)
     assertTrue(said, said.contains("18"))
     assertTrue(said, said.contains("00:30"))
+    assertTrue(said, !said.contains("2026"))
+  }
+
+  @Test fun aDeadlineInAnotherYearSaysItsYear() {
+    // A hold made on 30 Dec that waits into January: its day alone would read as this year's.
+    val said = answerByWords(Instant.parse("2027-01-02T13:05:00Z"), LocalDate.parse("2026-12-30"))
+    assertTrue(said, said.contains("2027") && said.contains("Jan") && said.contains("2") && said.contains("14:05"))
   }
 
   @Test fun onATwelveHourDeviceTheDayKeepsThatClock() {

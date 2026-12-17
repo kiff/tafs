@@ -1689,7 +1689,7 @@ account's clock). Once answered it's left out.
 **"Answer by" names its day when it isn't today** (`answerByWords`, `model/AccountTime.kt`), wherever it's drawn: a held
 call's line on Home, the overview and the tablet's sidebar, and this panel. On the account's today it's the time alone
 ("Answer by 14:05"). On any other day, in the account's zone, it's the platform's pattern for the language with the device's
-clock style (`getBestDateTimePattern`, skeleton `EEEdMMM` with `Hm` or `hm`): "Answer by Sat, Dec 19, 14:05" in English,
+clock style (`getBestDateTimePattern`, skeleton `EEEdMMM` with `Hm` or `hm`, and `y` when it falls in another year): "Answer by Sat, Dec 19, 14:05" in English,
 "sam. 19 déc., 14:05" in French. A hold or a card can wait for days, and the time alone read as today's. No words of the app's
 change. A card that doesn't read at all (no id, not an object) is still left out, and
 the thread still reads.
