@@ -5,6 +5,7 @@
  * and hands it to Setup as the first message's context, so the app assembles
  * nothing.
  */
+import { createHash } from "node:crypto";
 import type { CardSummary, Money, Rule } from "./home.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
 
@@ -158,6 +159,27 @@ export function resignCards(mandates: unknown[], agent: string): string[] {
     if (list(m.grants).some((g) => (g as Record<string, unknown>).gate_why === SIGNED_BEFORE_WITHIN)) out.push(m.id);
   }
   return out;
+}
+
+/** How long one offer to sign a set of Cards again stands: a year, or until one of the Cards changes. */
+const RESIGN_OFFER_KEPT_MS = 365 * 24 * 3600 * 1000;
+
+/**
+ * cards' ids, when no Improve start has offered to sign these Cards, as they are now, again: the claim is on the account,
+ * the agent and the Cards' terms, so a change to any of them offers again. Nothing when the store can't answer, so the
+ * same offer is never made at every start.
+ */
+export async function resignOnce(store: { once(key: string, expiresAt: Date): Promise<boolean> }, tenant: string, agent: string,
+  cards: readonly HeldCard[], now: Date): Promise<string[]> {
+  if (!cards.length) return [];
+  const sorted = [...cards].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const digest = createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+  try {
+    const first = await store.once(`resign_offer#${tenant}#${agent}#${digest}`, new Date(now.getTime() + RESIGN_OFFER_KEPT_MS));
+    return first ? sorted.map((c) => c.id) : [];
+  } catch {
+    return [];
+  }
 }
 
 function amount(m: Money | null): string {

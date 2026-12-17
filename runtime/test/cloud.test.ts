@@ -21,7 +21,7 @@ import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
 import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
-import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls, resignCards } from "../src/cloud/improve.js";
+import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls, resignCards, resignOnce } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
 import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -5450,6 +5450,18 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first).not.toContain("card_old");
   });
 
+  it("names a Card KIFF says was signed before within at the first Improve start, and not at the next", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.account.mandates = [{ ...raeCard, grants: [{ ...raeCard.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "signed_before_within" }] } as Mandate];
+    const start = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+      return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    };
+    expect(await start()).toContain("Its Cards card_rae ask before every money call only because they were signed before KIFF ran money calls");
+    expect(await start()).not.toContain("signed before KIFF ran money calls");
+  });
+
   it("gives Setup a Card's limit for each item and its end as KIFF holds them, so a revision keeps both", async () => {
     const w = withSetup();
     w.account.mandates = [{ ...raeCard, valid_until: "2026-11-19T00:00:00Z",
@@ -5523,6 +5535,22 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(said).toContain("Its Cards card_a ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures.");
     expect(said).toContain(`draft each again under its id exactly as it is, with "within": true on each money opening`);
     expect(improveContext(taf, { tools: [], rules: [] }, [], "hi")).not.toContain("signed before KIFF ran money calls");
+  });
+
+  // One offer per set of Cards: once an Improve start named them, no later one does until one of them changes.
+  it("offers to sign Cards again once, and again only when one of them changes", async () => {
+    const store = memoryCoach(() => new Date("2026-12-17T18:00:00Z"));
+    const now = new Date("2026-12-17T18:00:00Z");
+    const a = { id: "card_a", subject: "rae", grants: [{ action: "pay", opens: [{ class: "money" }] }], aggregates: [] };
+    const b = { id: "card_b", subject: "rae", grants: [{ action: "refund", opens: [{ class: "money" }] }], aggregates: [] };
+    expect(await resignOnce(store, "t_acme", "rae", [a, b], now)).toEqual(["card_a", "card_b"]);
+    expect(await resignOnce(store, "t_acme", "rae", [b, a], now)).toEqual([]);
+    expect(await resignOnce(store, "t_acme", "rae", [a, { ...b, aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] }], now)).toEqual(["card_a", "card_b"]);
+    expect(await resignOnce(store, "t_other", "rae", [a, b], now)).toEqual(["card_a", "card_b"]);
+    expect(await resignOnce(store, "t_acme", "rae", [], now)).toEqual([]);
+    // A store that can't answer offers nothing: never the same offer at every start.
+    const broken = { ...store, once: async () => { throw new Error("down"); } };
+    expect(await resignOnce(broken, "t_acme", "bo", [a], now)).toEqual([]);
   });
 
   it("keeps a money opening's within, and adds none to one signed without it", () => {

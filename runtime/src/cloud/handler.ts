@@ -30,7 +30,7 @@ import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.j
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -10096,10 +10096,14 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     ...(taf.job === CUSTOM && taf.howBy?.[String(v.n)] ? { how: taf.howBy[String(v.n)] } : {}),
     ...(typeof got.definition.instructions === "string" && ownerNotesIn(got.definition.instructions) ? { notes: ownerNotesIn(got.definition.instructions) } : {}),
   }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
+  // Cards KIFF says ask on money calls only because they were signed before within: offered once to sign again, until one
+  // of them changes (resignOnce); with no store to keep that, not offered.
+  const held = heldCards(kiff.mandates, taf.kiffAgent);
+  const before = new Set(resignCards(kiff.mandates, taf.kiffAgent));
+  const resign = before.size && deps.coach ? await resignOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => before.has(c.id)), nowOf(deps)) : [];
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}), schedule, resign: resignCards(kiff.mandates, taf.kiffAgent) }, card, calls, text,
-    heldCards(kiff.mandates, taf.kiffAgent), max);
+    ...(newer.length ? { newer } : {}), schedule, ...(resign.length ? { resign } : {}) }, card, calls, text, held, max);
   const input = context();
   const ai = await aiBound(event, deps);
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
