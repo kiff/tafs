@@ -1402,15 +1402,11 @@ final class KIFFClient {
 
     private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
 
-    /// The held list as KIFF sends it, each call's arguments read from KIFF's own bytes (`HeldArgumentsReader`), so a
-    /// number keeps every digit sent; a call whose bytes don't read keeps what `JSONDecoder` read.
-    /// Each held call is read on its own: one of a shape this app doesn't read is left out, never the others, so Needs
-    /// you never loses every call KIFF holds (nor the whole refresh) to one. Only a body that isn't KIFF's list throws.
-    static func heldList(_ data: Data) throws -> [CardException] {
-        try heldRead(data).calls
-    }
-
-    /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// The held list as KIFF sends it, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// Each call's arguments are read from KIFF's own bytes (`HeldArgumentsReader`), so a number keeps every digit sent; a
+    /// call whose bytes don't read keeps what `JSONDecoder` read. Each held call is read on its own: one of a shape this app
+    /// doesn't read is left out, never the others, so Needs you never loses every call KIFF holds (nor the whole refresh)
+    /// to one. Only a body that isn't KIFF's list throws.
     static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
         struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
         let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(data)

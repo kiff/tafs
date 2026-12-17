@@ -143,11 +143,6 @@ enum FilesGrouping {
         max(0, Int((file.goesAt.timeIntervalSince(now) / 86_400).rounded(.down)))
     }
 
-    /// How many go within the week.
-    static func goingThisWeek(_ files: [DeliveredFile], now: Date) -> Int {
-        files.filter { daysLeft($0, now: now) <= 7 }.count
-    }
-
     private static func newestFirst(_ files: [DeliveredFile]) -> [DeliveredFile] {
         // Stable for files of one run: the name breaks the tie, so the order never moves between reads.
         files.sorted { $0.runAt != $1.runAt ? $0.runAt > $1.runAt : $0.name < $1.name }

@@ -1188,16 +1188,18 @@ without asking; any other send asks you") is drawn in place of what any other ad
 own daily count (`DoorSendConnect.anyOtherLine`, `DoorSendCheck.answerLimit`). With no rule, no Card to read it from (the batch
 step), no slot or a count that doesn't read, the other line is drawn as before: the app never says a count it can't read. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
 (`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
-signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
-cases):
-- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
-  `/v1/doors/mcp`, `op` and `to`, and no other key;
-- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
-  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+signed. Then:
+- **the batch** is held to the step's words (`DoorSendCheck.connectOk`, against the shared `vectors/door-send-connect.json`):
+  only this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's `/v1/doors/mcp`,
+  `op` and `to`, and no other key. It stays the phone's own check until KIFF's batch preview names the connections back.
+- **the Cards** are what KIFF says they are, never tafs cloud's words: each time the doors are read, the phone asks KIFF to
+  preview the draft's exact bytes (their own canonical JSON, `POST /v1/me/agent-drafts/preview`) and checks the answer
+  (`AppModel.checkStepDraft`, `SignCheck.draft`: the same agent, the same digests, every Card worded). The step draws KIFF's
+  lines from that answer and nothing else, and offers Approve only on a check that passed. Before signing, the check is made
+  again and must equal the one drawn, and the draft goes as exactly those bytes (`submitDraftAsChecked`).
 
-Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
-submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
-(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
+Anything else is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint, whose prompt is the step's title (`SignCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first

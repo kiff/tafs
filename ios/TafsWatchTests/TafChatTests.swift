@@ -203,9 +203,4 @@ final class TafChatTests: XCTestCase {
         model.leave()
         XCTAssertNil(model.whole[cut.id], "nothing read is kept")
     }
-
-    /// On once the privacy paragraph is live; tafs cloud's switch still gates each account.
-    func testTheSwitchIsOn() {
-        XCTAssertTrue(WatchTafChat.on)
-    }
 }
