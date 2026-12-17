@@ -73,6 +73,10 @@ struct HaltScreen: View {
                         .buttonStyle(OutlineButtonStyle())
                         .confirming()
                         .disabled(busy)
+                        // What runs first once it's resumed, in tafs cloud's words, only when something waits (`held_line`).
+                        if let line = h.heldLine {
+                            Text(line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 if let error = model.haltError(tafID) {
