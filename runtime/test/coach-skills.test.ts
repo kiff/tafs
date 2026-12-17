@@ -1490,8 +1490,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   it("says once what a setup and an improvement share: the job is the one truth, and only the owner's decisions are asked", () => {
     const job = COACH_SKILLS.find((k) => k.name === "the-job")!.body.replace(/\s+/g, " ");
     expect(job).toContain("The job, as the owner said it, is the one truth: what they want done, where its work comes from, every figure they gave.");
-    expect(job).toContain("Only these are the owner's to decide: the job, money and its limits, what may leave the account, and their signature. Settle the rest yourself, without asking");
+    expect(job).toContain("Only these are the owner's to decide: the job, money and its limits, what may leave the account, test or live where the app has both, and their signature. Settle the rest yourself, without asking");
     expect(job).toContain("Every word the owner reads comes from their own words, an app's display names, KIFF's lines or tafs' own names");
+    // Two apps: the Card comes once, on the last app's approval, as connect-an-app says it; test or live is the owner's, as
+    // the skill that names the tools says ("Test or live is the owner's choice, never yours").
+    expect(job).toContain("then one approval for its tools and the Card (with two apps, the Card comes once, on the last one's)");
+    const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    expect(connect).toContain("Two apps: the first's approval has its tools, the last's the Card, each once");
+    expect(COACH_SKILLS.some((k) => k.body.replace(/\s+/g, " ").includes("Test or live is the owner's choice, never yours"))).toBe(true);
     // Said once: the closing message and the approvals' ids are the-job's, no longer set-up-a-taf's or improve-a-taf's.
     for (const name of ["set-up-a-taf", "improve-a-taf"]) {
       const body = COACH_SKILLS.find((k) => k.name === name)!.body.replace(/\s+/g, " ");
