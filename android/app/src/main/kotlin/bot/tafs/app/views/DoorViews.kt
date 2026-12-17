@@ -188,10 +188,10 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
   doors.error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   val checks = actions.draftChecks?.collectAsState()?.value.orEmpty()
   doors.sendConnect?.let { step ->
-    SendConnectStep(step, doors.busy, doors.sendError, step.card?.let { checks[bot.tafs.app.kiff.Jcs.canonical(it.body)] }) { scope.launch { actions.giveDoorTools(taf.id) } }
+    SendConnectStep(step, doors.busy, doors.sendError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.giveDoorTools(taf.id) } }
   }
   doors.phoneConnect?.let { step ->
-    PhoneConnectStep(step, doors.busy, doors.phoneError, step.card?.let { checks[bot.tafs.app.kiff.Jcs.canonical(it.body)] }) { scope.launch { actions.givePhoneStep(taf.id) } }
+    PhoneConnectStep(step, doors.busy, doors.phoneError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.givePhoneStep(taf.id) } }
   }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->

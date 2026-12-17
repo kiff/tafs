@@ -1329,8 +1329,9 @@ class AppModel(
    */
   internal suspend fun checkCoachDraft(start: bot.tafs.app.kiff.CoachStart): CoachDraftCheck? {
     val d = start.draft ?: return null
-    val bytes = bot.tafs.app.kiff.Jcs.canonical(d.body)
-    val connections = start.connect?.body?.let { bot.tafs.app.kiff.Jcs.canonical(it) }
+    val refused = { CoachDraftCheck("", null, bot.tafs.app.kiff.SignCheck.Out.Refuse("canonical")) }
+    val bytes = bot.tafs.app.kiff.SignCheck.keyOf(d.body) ?: return refused()
+    val connections = start.connect?.body?.let { bot.tafs.app.kiff.SignCheck.keyOf(it) ?: return refused() }
     val preview = try {
       if (start.together && connections != null) kiff.previewBatch(connections.toByteArray(), bytes.toByteArray())
       else kiff.previewDraft(bytes.toByteArray())
@@ -1356,7 +1357,7 @@ class AppModel(
    * (`POST /v1/me/agent-drafts/preview`, over the connections KIFF has stored), and keeps the result by those bytes.
    */
   internal suspend fun checkStepDraft(body: kotlinx.serialization.json.JsonObject, agent: String): bot.tafs.app.kiff.SignCheck.Out {
-    val bytes = bot.tafs.app.kiff.Jcs.canonical(body)
+    val bytes = bot.tafs.app.kiff.SignCheck.keyOf(body) ?: return bot.tafs.app.kiff.SignCheck.Out.Refuse("canonical")
     val preview = try {
       kiff.previewDraft(bytes.toByteArray())
     } catch (e: CancellationException) {
@@ -1371,7 +1372,7 @@ class AppModel(
 
   /** The check kept for [body]'s exact bytes, if any ([checkStepDraft]). */
   internal fun stepDraftCheck(body: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.SignCheck.Out? =
-    _draftChecks.value[bot.tafs.app.kiff.Jcs.canonical(body)]
+    bot.tafs.app.kiff.SignCheck.keyOf(body)?.let { _draftChecks.value[it] }
 
   /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
@@ -4629,6 +4630,8 @@ class AppModel(
         AccountTime.use(zone)
         _state.update { s -> s.copy(kiffAccount = s.kiffAccount?.copy(timeZone = zone), timeZoneOffer = s.timeZoneOffer?.takeIf { it != zone }) }
       }
+      // A new start is drawn with no check until its own comes back: never the last start's lines under this one.
+      if (_state.value.coachStart != start) _coachDraftCheck.value = null
       _state.update {
         it.copy(
           coachCloudId = coach?.id, coachAgent = coach?.kiffAgent, coachChecked = true, coachStart = start,

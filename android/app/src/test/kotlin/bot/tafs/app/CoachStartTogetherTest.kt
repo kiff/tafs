@@ -30,7 +30,7 @@ class CoachStartTogetherTest {
   private val t0 = Instant.parse("2026-11-13T09:00:00Z")
 
   private val batchBody = """{"connections":[{"name":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","tool":"tafs_state","read_only":true}]}"""
-  private val draftBody = """{"agent_id":"setup","label":"Coach","contract_digest":"sha256:abc","cards":[{"id":"coach-reads","grants":[{"action":"tafs_state"}]}]}"""
+  private val draftBody = """{"agent_id":"setup","label":"Coach","contract_digest":"sha256:abc","cards":[{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]}]}"""
   private val step = """{"title":"Coach's tools","intro":"What Coach may do","groups":[],"details":"","ask":"Give Coach these tools?","give":"Start Coach","not_now":"Not now","row":"Coach's tools"}"""
   private val coach = """{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}"""
 
@@ -107,7 +107,7 @@ class CoachStartTogetherTest {
     val scoped = start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","resources":{"parameter":"taf","values":["t1"]}}]""")
     assertFalse("scoped, a title alone", CoachStart.read(json(scoped.replace(""""lines":["See your tafs, up to 500 a day"]""", """"lines":[]""")))!!.startable)
     // A Card the preview leaves out is never signed either.
-    val two = start().replace("""{"id":"coach-reads","grants":[{"action":"tafs_state"}]}""", """{"id":"coach-reads","grants":[{"action":"tafs_state"}]},{"id":"coach-more","grants":[{"action":"taf_results"}]}""")
+    val two = start().replace("""{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]}""", """{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]},{"id":"coach-more","subject":"setup","grants":[{"action":"taf_results"}]}""")
     assertFalse("two Cards, one drawn", CoachStart.read(json(two))!!.startable)
     // Two drawn, but one as a title alone: fewer Cards with KIFF's lines than the body carries, whatever they grant.
     val twoTitled = two.replace(""""cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]""", """"cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]},{"title":"Results"}]""")
