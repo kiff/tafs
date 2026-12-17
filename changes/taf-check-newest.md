@@ -1,0 +1,1 @@
+- **Coach's check of a taf reads the newest run:** an app's failure that a later call of the same tool got past is left out, so Coach no longer asks the owner to sign in again after they already have, and the check says the newest run's time.
