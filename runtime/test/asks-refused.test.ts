@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { askRefusedOff, ASK_REFUSED } from "../src/cloud/approval.js";
 
 // KIFF asks the owner before some calls (its draft says gate "asks": an unreviewed irreversible call, a money-class call),
-// and holds that ask only where a Card covering the call comes home (on_exceed "owner"). Beside a Card set to refuse alone,
-// the ask is refused, so every call is: the lead-triage taf's board read, 16 Dec, refused as class_asks_owner on a reads Card.
+// and holds that ask on a Card covering the call that comes home (on_exceed "owner"); a Card set to refuse beside it takes no
+// ask (kiff/cloud#690, mandate withOwnerAsk). Where every covering Card is set to refuse, the ask is refused, so every call
+// is: the lead-triage taf's board read, 16 Dec, refused as class_asks_owner on a reads Card.
 const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
 const card = (on_exceed: string, grants: unknown[]) => ({ id: "c", subject: "agt_t", domain: "gateway", on_exceed, grants, aggregates: [guard] });
 const boards = { action: "trello_list_boards", tool_class: "irreversible", gate: "asks" };
@@ -15,9 +16,13 @@ describe("a Card that would refuse KIFF's ask", () => {
 
   it("signs it where a Card covering the call holds it for the owner", () => {
     expect(askRefusedOff([card("owner", [boards])])).toBeUndefined();
-    // Every Card covering a call applies (KIFF's mandate Request): one set to refuse refuses the ask, whatever another
-    // that comes home would do, so the call goes only on Cards that all come home.
-    expect(askRefusedOff([card("refuse", [boards]), card("owner", [boards])])).toEqual({ tool: "trello_list_boards" });
+    // A Card that comes home takes KIFF's ask, and one set to refuse beside it takes none (kiff/cloud#690): a money tool's
+    // held Card beside its ceilings, as the owner's rules give them (the Setup Eval 49973540407), in either order.
+    expect(askRefusedOff([card("refuse", [boards]), card("owner", [boards])])).toBeUndefined();
+    expect(askRefusedOff([card("owner", [boards]), card("refuse", [boards])])).toBeUndefined();
+    // Only for the tool the Card that comes home covers: another tool on the Card set to refuse alone is still refused.
+    const sync = { action: "trello_sync", tool_class: "irreversible", gate: "asks" };
+    expect(askRefusedOff([card("refuse", [boards, sync]), card("owner", [boards])])).toEqual({ tool: "trello_sync" });
     expect(askRefusedOff([card("owner", [boards]), card("owner", [boards])])).toBeUndefined();
   });
 
@@ -27,7 +32,8 @@ describe("a Card that would refuse KIFF's ask", () => {
     expect(askRefusedOff([bare])).toEqual({ tool: "trello_list_boards" });
     expect(askRefusedOff([card("", [boards])])).toEqual({ tool: "trello_list_boards" });
     expect(askRefusedOff([card("later", [boards])])).toEqual({ tool: "trello_list_boards" });
-    expect(askRefusedOff([bare, card("owner", [boards])])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([bare, card("later", [boards])])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([bare, card("owner", [boards])])).toBeUndefined();
   });
 
   it("reads only KIFF's own word on the grant: a call KIFF runs, or closes, asks nothing", () => {
@@ -43,7 +49,10 @@ describe("a Card that would refuse KIFF's ask", () => {
   });
 
   it("tells Coach the fix in the Card's own terms", () => {
-    expect(ASK_REFUSED("trello_list_boards")).toContain('only on Cards whose on_exceed is "owner": every Card covering a call applies');
+    expect(ASK_REFUSED("trello_list_boards")).toContain('Add "trello_list_boards" to a Card whose on_exceed is "owner", beside the Cards there');
+    // Never an instruction to take the tool off a Card set to refuse: that Card may be the owner's agreed limit.
+    expect(ASK_REFUSED("trello_list_boards")).not.toContain("only on Cards");
+    expect(ASK_REFUSED("trello_list_boards")).toContain("keeps refusing what goes past its own figures");
     expect(ASK_REFUSED("trello_list_boards")).toContain("trello_list_boards");
   });
 });

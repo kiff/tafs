@@ -158,6 +158,7 @@ export const id: Words = {
   approval_cards_unread: "Card belum bisa diperiksa. Baca lagi, lalu setujui.",
   approval_uncovered: (tool: string) => `Card ini tidak mencakup "${tool}", yang diberikan kepada taf, jadi setiap panggilannya akan ditolak. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_ask_refused: (tool: string) => `Card ini akan menolak setiap panggilan "${tool}", yang selalu ditanyakan KIFF kepada Anda terlebih dahulu. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
+  approval_ask_refused_rules: (tool: string) => `Aturan yang Anda setujui menolak setiap panggilan "${tool}", yang selalu ditanyakan KIFF kepada Anda terlebih dahulu. Tidak ada yang disetujui, dan aturan Anda tidak berubah. Coach menanyakan kepada Anda apakah panggilan di bawah batas Anda harus menunggu Anda.`,
   approval_items_not_ready: "Card ini akan mengizinkan taf menyimpan butir, tetapi alat butir di akun Anda belum siap. Tidak ada yang disetujui.",
   approval_item_cards: "Card butir dalam draf ini tidak sesuai dengan yang diberikan tafs cloud. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_stray: (tool: string) => `Card ini juga akan mengizinkan taf memakai "${tool}", yang tidak diberikan oleh koneksi mana pun miliknya. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
