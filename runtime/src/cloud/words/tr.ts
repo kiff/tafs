@@ -20,10 +20,6 @@ export const tr: Words = {
   hold_run_ended: "O çalıştırma zaten bitmişti, bu yüzden hiçbir şey yapılmadı.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Bu sürümü yüklemek, yanıtınızı bekleyen şeyi durdurdu: bekletilen çağrı geri çekildi ve mesaj çalıştırılmadı. Yeniden gönderebilirsiniz.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} artık ${n}. sürümde`,
-  push_installed_unattended_body: "Coach yükledi: yalnızca talimatlar değişti, Card'lar aynı. Bu sürüm veya Card'ları daha önce değişmezse 24 saat içinde geri dönebilirsiniz.",
-  go_back_label: "Geri dön",
-  go_back_refused: (n: number) => `Hiçbir şey geri alınmadı. Bunun yerine Sürümler'den ${n}. sürümü kurun.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `${n}. sürümden`,
   version_built_on_missing: (n: number, missing: number[]) => `${n}. sürümden: ${missing.length === 1 ? `${missing[0]}. sürümdeki değişikliği içermiyor` : `${new Intl.ListFormat("tr", { type: "conjunction" }).format(missing.map((x) => String(x) + "."))} sürümlerdeki değişiklikleri içermiyor`}`,

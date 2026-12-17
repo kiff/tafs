@@ -1907,7 +1907,7 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
-**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **on** as planque's
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): as planque's
 watch is (`PLANQUE_WATCH`: the covered picture of the latest step, never a payment page, nothing kept). On a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
 manages the taf. It opens a view-only sheet with the
 covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words. The picture is drawn only while the app is in front and the screen isn't captured: in the app switcher's snapshot, or while the screen is recorded, mirrored or on AirPlay, a plain cover takes its place, so nothing of the page is kept (`RunWatchView.showsPicture`).
@@ -1960,8 +1960,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 A held Chrome step whose `browser` block carries `sealed_fill` (or a plain `fill`) is a sign-in fill. Allowing it takes a
 release signed by the phone's approval key (docs/chrome.md, "never an allowing answer without its release"), and iPhone
 and iPad don't draw the release card yet. So such a hold offers **no Approve once, no Extra room and no "Allow this from
-now on"**, only Refuse, with `chrome.release_unreadable` ("This fill can't be read, so it can't be allowed. You can still
-refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
+now on"**, only Refuse, with `chrome.release_unreadable` ("This app doesn't allow filling a saved sign-in, so this step
+can't be allowed. You can still refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
 can't be drawn, and a block of the wrong shape never fails the hold. KIFF's `can_approve_once` doesn't override it
 (`KIFFMapping.held`; `HoldAllow.allowable`, the one rule behind Allow, its sheet's open and confirm; `AppModel.answer`, which signs no allowing answer for a fill whoever asks). A `browser` block that isn't an object counts as a fill: never allowed on a guess. Before sign-in fills are turned on, the server refuses an allow without a release too, from any client. Tests: `BrowserStepCardTests.testASignInFillOffersNoApproveOnceUntilTheReleaseCardExists`,
 `AllowFromNowOnTests.testAHeldCallKeepsItsAgentAndItsBreaches`,

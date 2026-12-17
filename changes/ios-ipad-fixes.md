@@ -1,0 +1,2 @@
+- **iPhone and iPad: Read aloud speaks.** A result card's ▶ Read aloud now sets the device's audio for speech first. After dictation, or with the silent switch on, it used to play nothing.
+- **iPhone and iPad: a door's held-reply buttons have room around their words.** "Answer them yourself" and "Ignore" no longer touch their outline.

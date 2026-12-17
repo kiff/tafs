@@ -20,10 +20,6 @@ export const et: Words = {
   hold_run_ended: "See käivitus oli juba lõppenud, seega midagi ei tehtud.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Selle versiooni paigaldamine peatas selle, mis ootas sinu vastust: ootel kõne võeti tagasi ja sõnumit ei täidetud. Saad selle uuesti saata.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} on nüüd versioonil ${n}`,
-  push_installed_unattended_body: "Coach paigaldas selle: muutusid ainult juhised, Card'id on samad. Saad 24 tunni jooksul tagasi minna, kui see või selle Card'id vahepeal ei muutu.",
-  go_back_label: "Mine tagasi",
-  go_back_refused: (n: number) => `Midagi ei läinud tagasi. Paigalda selle asemel versioon ${n} jaotisest Versioonid.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Versioonist ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `Versioonist ${n}: ${missing.length === 1 ? `ilma versiooni ${missing[0]} muudatuseta` : `ilma versioonide ${new Intl.ListFormat("et", { type: "conjunction" }).format(missing.map((x) => String(x)))} muudatusteta`}`,

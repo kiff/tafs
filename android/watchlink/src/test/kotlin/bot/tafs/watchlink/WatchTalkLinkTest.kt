@@ -51,8 +51,4 @@ class WatchTalkLinkTest {
     assertFalse("\"open\"" in WatchLink.encodeReply(plain).decodeToString())
     assertEquals(plain, WatchLink.decodeReply(WatchLink.encodeReply(plain, mark)))
   }
-
-  @Test fun talkIsOn() {
-    assertTrue("the voice impact assessment names the watch", WatchLink.TALK)
-  }
 }

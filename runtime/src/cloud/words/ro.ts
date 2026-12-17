@@ -20,10 +20,6 @@ export const ro: Words = {
   hold_run_ended: "Rularea aceea se încheiase deja, așa că nu s-a făcut nimic.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Instalarea acestei versiuni a oprit ceea ce aștepta răspunsul dvs.: apelul reținut a fost retras, iar mesajul nu a fost executat. Îl puteți trimite din nou.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} este la versiunea ${n}`,
-  push_installed_unattended_body: "A instalat-o Coach: s-au schimbat doar instrucțiunile, cu aceleași Carduri. Puteți reveni timp de 24 de ore, dacă nu se schimbă înainte versiunea sau Cardurile ei.",
-  go_back_label: "Revenire",
-  go_back_refused: (n: number) => `Nu s-a revenit la nimic. Instalați în schimb versiunea ${n} din Versiuni.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Din versiunea ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `Din versiunea ${n}: ${missing.length === 1 ? `fără modificarea din versiunea ${missing[0]}` : `fără modificările din versiunile ${new Intl.ListFormat("ro", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

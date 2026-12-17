@@ -64,12 +64,6 @@ class WatchSampleTest {
     val needsYou = relay.sent(WatchRequest.NeedsYou(now))
     assertTrue(needsYou.sample)
     assertTrue((needsYou.reply as WatchReply.NeedsYou).calls.all { it.holdId.startsWith(s) })
-    val brief = relay.sent(WatchRequest.Brief(now))
-    assertTrue(brief.sample)
-    (brief.reply as? WatchReply.Brief)?.decisions?.forEach { d ->
-      assertTrue(d.id.startsWith(s))
-      d.holdId?.let { assertTrue(it.startsWith(s)) }
-    }
     assertTrue(relay.sent(WatchRequest.Account(now)).sample)
     // A sample taf's page, by the id the watch was given.
     val page = relay.sent(WatchRequest.Taf(now, list.first().tafId))

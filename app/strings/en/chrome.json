@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Release the username for {site}",
   "chrome.release_sensitive": "This is a sensitive site you haven't allowed for this Chrome, so it can't be allowed.",
   "chrome.release_title": "Fill a saved sign-in?",
-  "chrome.release_unreadable": "This fill can't be read, so it can't be allowed. You can still refuse it.",
+  "chrome.release_unreadable": "This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it.",
   "chrome.release_username": "Username or email",
   "chrome.remove": "Unpair",
   "chrome.remove_named": "Unpair {name}",

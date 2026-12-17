@@ -364,7 +364,7 @@ class AccountScreensTest {
     account: WatchModel.Reading<WatchReply.AccountPage>? = null,
     signedOutHere: Boolean = false,
   ) {
-    val pages = pages(false)
+    val pages = pages()
     compose.setContent {
       MaterialTheme {
         WatchPages(

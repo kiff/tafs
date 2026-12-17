@@ -902,7 +902,7 @@
     <string name="chrome_release_prompt_username">Atiduoti naudotojo vardą svetainei %1$s</string>
     <string name="chrome_release_sensitive">Tai jautri svetainė, kurios neleidote šiam Chrome, todėl jo leisti negalima.</string>
     <string name="chrome_release_title">Įrašyti išsaugotus prisijungimo duomenis?</string>
-    <string name="chrome_release_unreadable">Šio įrašymo neįmanoma perskaityti, todėl jo leisti negalima. Vis tiek galite jį atmesti.</string>
+    <string name="chrome_release_unreadable">Ši programa neleidžia įrašyti išsaugotų prisijungimo duomenų, todėl šio veiksmo leisti negalima. Vis tiek galite jį atmesti.</string>
     <string name="chrome_release_username">Naudotojo vardas arba el. paštas</string>
     <string name="chrome_remove">Atsieti</string>
     <string name="chrome_remove_named">Atsieti %1$s</string>

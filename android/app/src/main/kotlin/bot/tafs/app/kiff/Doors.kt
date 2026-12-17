@@ -304,9 +304,6 @@ data class PhoneConnect(
   @Serializable
   data class Line(val number: String = "", val country: String = "", val type: String = "", val credits: Long = 0, val until: String = "")
 
-  /** The line the batch and the Card are checked against. */
-  val checked: PhoneLine get() = PhoneLine(number = line.number, country = line.country, type = line.type, credits = line.credits)
-
   /** How many of the four steps this read offers: a step is drawn only when it's exactly one. */
   val steps: Int get() = listOf(!notice.isNullOrBlank(), connect != null, card != null, claim).count { it }
 }

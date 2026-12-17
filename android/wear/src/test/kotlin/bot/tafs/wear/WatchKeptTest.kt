@@ -215,7 +215,7 @@ class WatchKeptTest {
 
   // MARK: A taf's chat (row 13)
 
-  private fun tafChat(answer: (WatchRequest.Ask) -> Asked) = model(Phone { r -> if (r is WatchRequest.Ask) answer(r) else reads(r) }).apply { tafChatOn = true }
+  private fun tafChat(answer: (WatchRequest.Ask) -> Asked) = model(Phone { r -> if (r is WatchRequest.Ask) answer(r) else reads(r) })
 
   /** Typed words in a taf's chat (the keyboard's result) reach Check before sending, named for the taf, even after a put-away. */
   @Test fun typedWordsInATafsChatReachCheckBeforeSendingAndSurviveAPutAway() = runTest {

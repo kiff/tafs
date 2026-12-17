@@ -20,10 +20,6 @@ export const lv: Words = {
   hold_run_ended: "Šī palaišana jau bija beigusies, tāpēc nekas netika izdarīts.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Šīs versijas instalēšana apturēja to, kas gaidīja tavu atbildi: aizturētais zvans tika atsaukts, un ziņa netika izpildīta. Vari to nosūtīt vēlreiz.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} tagad ir ${n}. versijā`,
-  push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien pa to laiku nemainās tā vai tās Card.",
-  go_back_label: "Atgriezties",
-  go_back_refused: (n: number) => `Nekas netika atgriezts. Tā vietā instalē versiju ${n} sadaļā Versijas.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `No versijas ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `No versijas ${n}: ${missing.length === 1 ? `bez versijas ${missing[0]} izmaiņām` : `bez versiju ${new Intl.ListFormat("lv", { type: "conjunction" }).format(missing.map((x) => String(x)))} izmaiņām`}`,

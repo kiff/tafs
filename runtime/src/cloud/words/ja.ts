@@ -20,10 +20,6 @@ export const ja: Words = {
   hold_run_ended: "その実行はすでに終了していたため、何も実行されませんでした。",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "このバージョンをインストールしたため、あなたの回答を待っていたものが停止しました。保留中の呼び出しは取り下げられ、メッセージは実行されませんでした。もう一度送信できます。",
-  push_installed_unattended: (taf: string, n: number) => `${taf}はバージョン${n}になりました`,
-  push_installed_unattended_body: "Coachがインストールしました。変わったのは指示だけで、Cardは同じです。24時間以内なら元に戻せます。ただし、その前にこのバージョンかそのCardが変わった場合は戻せません。",
-  go_back_label: "元に戻す",
-  go_back_refused: (n: number) => `元に戻ったものはありません。代わりに「バージョン」からバージョン${n}をインストールしてください。`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `バージョン${n}を基に作成`,
   version_built_on_missing: (n: number, missing: number[]) => `バージョン${n}を基に作成：${missing.length === 1 ? `バージョン${missing[0]}の変更は含まれていません` : `バージョン${new Intl.ListFormat("ja", { type: "conjunction" }).format(missing.map((x) => String(x)))}の変更は含まれていません`}`,

@@ -65,6 +65,8 @@ class CoachChatActions(
   val giveTools: suspend () -> Boolean = { false },
   /** The tools step asked at the end of a first Start was put off: the one-line row opens it again. */
   val notNowTools: () -> Unit = {},
+  /** Coach's first start as this phone checked it against KIFF's own preview ([bot.tafs.app.app.AppModel.coachDraftCheck]). */
+  val draftCheck: kotlinx.coroutines.flow.StateFlow<bot.tafs.app.app.AppModel.CoachDraftCheck?>? = null,
 )
 
 /**

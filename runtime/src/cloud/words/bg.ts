@@ -20,10 +20,6 @@ export const bg: Words = {
   hold_run_ended: "Това изпълнение вече беше приключило, затова нищо не беше направено.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Инсталирането на тази версия спря това, което чакаше вашия отговор: задържаното извикване беше оттеглено, а съобщението не беше изпълнено. Можете да го изпратите отново.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} вече е на версия ${n}`,
-  push_installed_unattended_body: "Coach я инсталира: промениха се само инструкциите, а Card са същите. Можете да се върнете в рамките на 24 часа, освен ако междувременно не се промени тя или нейните Card.",
-  go_back_label: "Върни назад",
-  go_back_refused: (n: number) => `Нищо не е върнато. Вместо това инсталирайте версия ${n} от „Версии“.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `От версия ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `От версия ${n}: ${missing.length === 1 ? `без промяната от версия ${missing[0]}` : `без промените от версии ${new Intl.ListFormat("bg", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

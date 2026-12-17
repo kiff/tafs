@@ -737,8 +737,9 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
     (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
     `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
-    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
-    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    is sent. The relay batch is held to `line` before any signature (`PhoneConnectCheck.connectOk`, the batch cases of
+    `vectors/phone-connect.json`). The phone Card is drawn and signed only as KIFF's own preview of its exact bytes words it
+    (`SignCheck.draft`, the same check as Coach's tools step), and anything else is refused with nothing signed. Connect and card are approved with the
     fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
     every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,

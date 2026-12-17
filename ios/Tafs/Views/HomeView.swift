@@ -419,7 +419,7 @@ struct HomeView: View {
                     .scaledFont(14, weight: .semibold)
                     .foregroundColor(Theme.ink)
                     .oneLineUnlessLarge()
-                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
+                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedDeadline)"))
                     .scaledFont(13)
                     .foregroundColor(Theme.soft)
             }

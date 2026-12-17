@@ -33,8 +33,6 @@ protocol WatchReading {
     func tafChat(_ id: String) async throws -> [WatchChatLine]?
     /// v2 (W2): Coach's answer so far to the words the ticket names, read once, and whether Coach is still at it.
     func coachRead(_ ticket: WatchCoachTicket) async -> WatchReply
-    /// Your brief, as tafs cloud sends it; nil when the account has none.
-    func brief() async throws -> WatchBrief?
     /// One taf's page (watch v2), by tafs cloud's id; nil for a taf the phone doesn't list.
     func tafPage(_ id: String) async throws -> WatchTafPage?
     /// A calendar day (watch v2), `YYYY-MM-DD`, or today in the account's zone with none.
@@ -65,8 +63,6 @@ protocol WatchReading {
 }
 
 extension WatchReading {
-    /// No brief: the watch shows Needs you, as it always has.
-    func brief() async throws -> WatchBrief? { nil }
     /// A reader without W2's two steps: the watch sends as v1 does.
     func coachSend(text: String, messageID: UUID, after: WatchCoachTicket?) async -> WatchReply { WatchReply(.notYet) }
     /// A Send that replies to nothing.
@@ -260,13 +256,6 @@ enum WatchRelay {
             } catch {
                 return WatchReply(.failed, line: Words.Watch.phoneCouldNotReachCloud)
             }
-        case .brief:
-            // Read only: nothing is answered or signed from the brief, on the phone or the wrist.
-            do {
-                return WatchReply(.ok, brief: try await reading.brief())
-            } catch {
-                return WatchReply(.failed, line: Words.Watch.phoneCouldNotReachCloud)
-            }
         case .taf, .calendar, .account:
             // The watch v2 pages: reads only, nothing answered or signed.
             do {
@@ -369,7 +358,7 @@ struct KeptWatchReading: WatchReading {
                 return WatchNeedsYou.Call(id: hold.id, taf: taf, what: what,
                                           summary: WatchRelay.withoutAmount(call.proposed.summary, amount: call.proposed.amount),
                                           reason: call.reason,
-                                          answerBy: HoldNotification.time(call.expiresAt, in: zone), ends: call.expiresAt)
+                                          answerBy: HoldNotification.time(call.expiresAt, in: zone, now: now), ends: call.expiresAt)
             }
         let count = await home?.needsYou?.count ?? calls.count
         return WatchNeedsYou(count: max(count, calls.count), calls: calls, at: now)
@@ -405,39 +394,6 @@ struct KeptWatchReading: WatchReading {
             tafs.append(WatchTaf(id: taf.id, name: taf.name, line: line, halted: halted, paused: !halted && taf.paused))
         }
         return tafs
-    }
-
-    /// Your brief, read with the session the app keeps, as Needs you is (the app may be closed): tafs
-    /// cloud's `GET /v1/brief`, unfiltered. A route tafs cloud doesn't serve yet (404) is no brief, as on
-    /// the phone. Each decision goes with its words and none of its answers; a held call's names its id.
-    func brief() async throws -> WatchBrief? {
-        let read: TafsCloud.Brief
-        do {
-            read = try await cloud.brief(label: nil)
-        } catch let e as TafsCloud.CloudError where e.status == 404 {
-            return nil
-        }
-        let names = (try? await cloud.tafs()) ?? []
-        return Self.watchBrief(read, tafNames: Dictionary(names.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }))
-    }
-
-    /// The brief as the wrist gets it, from tafs cloud's: nil when there's nothing in it, as the phone shows
-    /// Needs you then. Every word is tafs cloud's; the taf's name is the phone's, by tafs cloud's id.
-    nonisolated static func watchBrief(_ brief: TafsCloud.Brief, tafNames: [String: String]) -> WatchBrief? {
-        let usable = brief.decisions.filter(\.usable)
-        guard !usable.isEmpty || !brief.done.isEmpty else { return nil }
-        // All of them: tafs cloud caps the decisions itself and keeps every urgent one, and `more` counts the rest.
-        let decisions = usable.map { d in
-            WatchBrief.Decision(id: d.id, question: d.question, taf: tafNames[d.ref.taf], deadline: d.deadline, urgent: d.urgent,
-                                cantWait: d.cantWait, refKind: d.ref.kind, refID: d.ref.id,
-                                holdID: d.ref.kind == "hold" && !d.ref.id.isEmpty ? d.ref.id : nil)
-        }
-        let cases = brief.done.flatMap(\.cases).map { $0.name.isEmpty ? $0.words : $0.name }.filter { !$0.isEmpty }
-        func words(_ s: String) -> String? { s.isEmpty ? nil : s }
-        return WatchBrief(title: brief.words.title, when: words(brief.words.when), urgent: words(brief.words.urgent),
-                          decisions: decisions, more: brief.more.flatMap { words($0.words) },
-                          done: brief.done.isEmpty ? nil : words(brief.words.done),
-                          doneCases: Array(cases.prefix(WatchBrief.wristCases)), rest: brief.rest.flatMap { words($0.words) })
     }
 
     /// One taf's page, read as Home reads it: tafs cloud's list with each Card's use, the taf's halt and the

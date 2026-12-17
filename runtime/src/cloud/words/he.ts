@@ -240,10 +240,6 @@ export const he: Partial<Words> = {
   ],
   hold_run_ended: "ההפעלה הזו כבר הסתיימה, ולכן שום דבר לא פעל.",
   switch_stopped: "התקנת הגרסה הזו עצרה את מה שחיכה לתשובה שלך: הקריאה המוחזקת שלו נמשכה וההודעה שלו לא בוצעה. אפשר לשלוח אותה שוב.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} בגרסה ${n} עכשיו`,
-  push_installed_unattended_body: "Coach התקין אותה: רק ההוראות השתנו, וה-Cards נשארו כפי שהיו. אפשר לחזור אחורה במשך 24 שעות, אלא אם היא או ה-Cards שלה ישתנו לפני כן.",
-  go_back_label: "חזרה אחורה",
-  go_back_refused: (n: number) => `שום דבר לא חזר אחורה. במקום זאת, התקינו את גרסה ${n} מתוך גרסאות.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `מגרסה ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `מגרסה ${n}: ${missing.length === 1 ? `בלי השינוי מגרסה ${missing[0]}` : `בלי השינויים מגרסאות ${new Intl.ListFormat("he", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
