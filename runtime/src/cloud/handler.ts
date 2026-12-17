@@ -16490,7 +16490,7 @@ export const YOUR_STEP_REMIND_MS = 24 * 3600_000;
  */
 export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }>> {
   const store = deps.coach;
-  // Before tafs have the tool, no run can wait on a step: nothing is read.
+  // With no store for Coach, nothing is kept to read.
   if (!store) return [];
   const now = deps.now?.() ?? new Date();
   const told: Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }> = [];
@@ -17930,8 +17930,6 @@ async function wholeCatalog(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
     return undefined;
   }
 }
-
-/** Whether the apps that connect today are read from planque's catalog (`proved`), not CONNECTS_TODAY: dark until planque and kiff.dev read it too. */
 
 /** The recipes the account's tafs were built from (#671 keeps it on the taf): Setup and tafs being removed aside. */
 async function runningRecipes(me: KIFFIdentity, deps: Deps): Promise<{ live: boolean; running: Set<string> }> {

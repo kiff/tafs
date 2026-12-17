@@ -101,7 +101,7 @@ export async function apiDoorRequest(req: { method: string; path: string; query:
   const key = KEY_FORM.exec(req.header("authorization").trim())?.[1];
   if (!key) return refused(401, "unauthorized", "send the door's key as Authorization: Bearer tafs_api_…");
   const found = await keyedDoor(ctx, key, doorID!);
-  // Off for the door's account answers as a door that isn't there.
+  // No door holds that key: answered as a door that isn't there.
   if (!found) return refused(404, "not_found", "not found");
   // Its door removed, or being removed (the mark goes first, its keys after): a poll, a request and a replay of an
   // Idempotency-Key are each the same 404, so nothing it kept is read again.
