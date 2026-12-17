@@ -1,0 +1,1 @@
+- Android: nine pieces of code nothing in the app reached go: a superseded thread-wait helper, an unused door check, a vendor-name helper, a tool-kind helper, a link wrapper, the saved sign-in origin check, an unused knob face, an unused version shape and an unused test tag. Nothing a person sees changes.

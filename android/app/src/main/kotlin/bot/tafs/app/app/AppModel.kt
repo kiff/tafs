@@ -887,12 +887,6 @@ data class AppState(
   fun issuer(taf: Taf): String = if (mode != Mode.kiff || manages(taf.id)) taf.card.issuedBy else accountLabel ?: Words.Card.issuedByAccount
 
   /**
-   * Doors are tafs cloud's, and only where it offers one: a taf it runs, that this person manages: who may give it work
-   * and from where is the manager's to say.
-   */
-  fun hasDoors(tafId: String): Boolean = mode == Mode.kiff && doorsOffered.isNotEmpty() && taf(tafId)?.cloudId != null && manages(tafId)
-
-  /**
    * A taf's connections: the grants made for its KIFF agent that are connected, or whose sign-in planque holds while Coach chooses
    * the tools, so the owner can see and end them.
    */
@@ -13265,17 +13259,6 @@ class AppModel(
         .filter { !isNoAppCard(it.component) || noAppWords(it.component) == null }
         .filter { c -> c.component.grant.let { g -> g == null || grants.none { it.id == g } } }
         .map { it.component.id }
-        .toSet()
-
-    /**
-     * The grants that an unanswered approval or sign-in card in the thread waits on: planque doesn't list them yet. While one
-     * does, planque's grants are read again, as iOS's thread reads do.
-     */
-    fun grantsCardsWaitOn(components: List<ShownComponent>, grants: List<Grant>): Set<String> =
-      components.asSequence()
-        .filter { it.answer == null && (it.component.type == "approval" || it.component.type == "sign_in") }
-        .mapNotNull { it.component.grant }
-        .filter { g -> grants.none { it.id == g } }
         .toSet()
 
     /**
