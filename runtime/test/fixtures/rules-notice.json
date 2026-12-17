@@ -1,5 +1,5 @@
 {
-  "about": "Pinned from kiff/agents tool/show/testdata/rules-notice.json (agents#905, d6cb29f): the rules notice's shape, as show takes it (tool/show/rules.go). tafs cloud reads the notice at Approve and pins this file (runtime/test/fixtures/rules-notice.json, this repo's commit named there): a change here changes both.",
+  "about": "Pinned from kiff/agents tool/show/testdata/rules-notice.json (agents#905, merged at 143a3b5): the rules notice's shape, as show takes it (tool/show/rules.go). tafs cloud reads the notice at Approve and pins this file (runtime/test/fixtures/rules-notice.json, this repo's commit named there): a change here changes both.",
   "max_rules": 64,
   "max_rule_limits": 4,
   "max_rule_tool": 128,
