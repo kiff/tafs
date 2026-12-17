@@ -307,20 +307,24 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   window is held (`SetupComponent.windowWords`, `SetupApproval.approveLine`), and names Face ID
   anywhere else.
 - **Closing.** When the screen turns off the app closes it at once (`POST /v1/me/window/{id}/close`,
-  device-signed); before a drive starts too. Both phones close it at once when the app leaves
-  the foreground: the window's words and its taf or setup are forgotten on the phone before
-  anything else runs, and the close goes to KIFF after, so a quick return never finds it held
-  (`AppModel.dropWindow` on Android; `wentToBackground` and `screenLocked` on iPhone and iPad).
+  device-signed); before a drive starts too. On Android, leaving the app doesn't close it: a
+  vendor's sign-in page, the share sheet or a call doesn't end the fingerprint session, only the
+  screen locking and KIFF's own clock do (`wentToBackground` keeps it, `screenLocked` drops it).
+  The iPhone and iPad still close it at once when the app leaves the foreground, until they follow:
+  the window's words and its taf or setup are forgotten on the phone before anything else runs, and
+  the close goes to KIFF after (`AppModel.dropWindow` on Android; `wentToBackground` and
+  `screenLocked` on iPhone and iPad).
   It's the app that sees the background or a lock, not KIFF: a window the close never reached
   ends at KIFF's own time. The app forgets it at sign-out and at a new sign-in. KIFF ends it itself at sign-out,
   at its cap (15 minutes from the fingerprint), on a halt or a new approval key. Whether a window
   is open is never decided on the phone: an ended one comes back as `window_required`.
-- **A sign-in's confirm, after the vendor's page.** That page takes the screen, so the window a connection's step opened has
-  closed by the time the vendor sends the person back, and a confirm signed in it is refused (planque's confirm is a routine
-  route). On Android, Coach's step (`makeAskedCall`) confirms with the **approval key behind its own fingerprint**, in the step's
-  own words, outside any window (`AppModel.confirmAfterVendor`, `PlanqueClient.confirmWithApprovalKey`): one more fingerprint,
-  and the window is never held open across the vendor's page. A step that rode no window, or a phone with no approval key,
-  confirms as before. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
+- **A sign-in's confirm, after the vendor's page.** On Android the session goes on while that page has the screen, so Coach's
+  step (`makeAskedCall`) confirms as a tap in the window it rode: connecting asks for one fingerprint
+  (`AppModel.confirmAfterVendor`). Only when KIFF's clock ended the window meanwhile does planque refuse the confirm
+  (`window_required`, at the signature, before it reads the code); then the confirm asks for its **own fingerprint**, in the
+  step's own words, and the approval key signs it with the same code (`PlanqueClient.confirmWithApprovalKey`). A step that rode
+  no window, or a phone with no approval key, confirms as before. On iPhone and iPad the window closes on leaving, so the
+  confirm there is still the approval key's, behind its own fingerprint. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
   a new sign-in each time. A connection outside Coach's step (Connect again, Connect apps) opens a new window for the confirm
   instead (`ConnectWindowTest`). The iPhone and iPad follow.
 

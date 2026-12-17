@@ -219,7 +219,7 @@ class MainActivity : FragmentActivity() {
             app.changeListener = null
           }
         }
-        // The approval window (kiff/tafs#494) closes after 30 s in the background, and at once when the screen turns off.
+        // The fingerprint session (KIFF's approval window) ends when the screen turns off, or by KIFF's idle clock: never on leaving the app.
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { model.wentToBackground() }
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { model.cameToForeground() }
         DisposableEffect(model) {

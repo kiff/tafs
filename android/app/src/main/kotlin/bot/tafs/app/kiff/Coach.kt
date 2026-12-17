@@ -498,9 +498,6 @@ data class CoachStart(
   }
 }
 
-@Serializable
-internal data class CreatedVersion(val version: Int)
-
 /**
  * Coach's tools as KIFF has them, from tafs cloud (`GET /v1/setup`'s `tools`), read each time so every phone of the account
  * agrees: `given`, `to_give` with what's left, `taken` (a vendor's tool holds one of Coach's names) or `unknown` (KIFF didn't

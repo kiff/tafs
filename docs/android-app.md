@@ -3300,7 +3300,7 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **An approval card whose grant planque doesn't list yet** ("Reading what it asks for…") reads the grants again, three
   seconds apart for the first minute and ten seconds apart after (`CARD_GRANT_READ_DELAYS`, Android 1.29.5; before, three
   seconds throughout), until planque lists it or the card is answered: tafs cloud can write the card as the grant is made
-  (`readApprovals`, `AppModel.grantsCardsWaitOn`). Before Android 1.27.8, it waited for another tab to read them. Until
+  (`readApprovals`, `AppModel.cardsWaiting`). Before Android 1.27.8, it waited for another tab to read them. Until
   Android 1.29.4 it read them three times only, so a grant planque listed after nine seconds, with Coach's run done, left
   the card on that line until the chat was opened again. It reads for ten minutes at most, 74 reads, counted on the
   phone.
