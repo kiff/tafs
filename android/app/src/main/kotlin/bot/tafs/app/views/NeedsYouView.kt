@@ -841,7 +841,6 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.ExtraRoom -> Words.NeedsYou.extraRoom
   is bot.tafs.app.kiff.AskAct.Switch -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
-  is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
   // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
   is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
