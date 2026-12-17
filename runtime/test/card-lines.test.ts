@@ -312,6 +312,16 @@ describe("a Card's lines by category, checked by id", () => {
     expect(skill).toContain(`"${CARD_LINES_LINE}"`);
   });
 
+  // The card-lines e2e (17 Dec): Coach drafted with the setup read's suffix on tools returned without one, and with no
+  // lines, learning they were needed only from the failed approval. The step that calls kiff_draft says both itself.
+  it("has Coach's kiff_draft step name each tool as returned and carry the lines on its first draft", () => {
+    const skill = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    const step = skill.slice(skill.indexOf("(kiff_draft) over the connected tools"), skill.indexOf("then show a new approval"));
+    expect(step).toContain("every kiff_draft carries its `lines`, the first one included");
+    expect(skill).toContain("exactly as `tools` and planque's status return each one");
+    expect(skill).toContain("is that tool's alone");
+  });
+
   // The Code read's two probes: money drawn as asking while an app's money tool runs unheld, and a closed line not under Can't.
   it("draws money as its Cards do: asking or handed only when every money tool is the browser's pay", () => {
     const pay = { id: "p", subject: AGENT, domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_4vxj", tool_class: "money" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
