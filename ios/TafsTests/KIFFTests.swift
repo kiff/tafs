@@ -645,6 +645,18 @@ final class KIFFTests: XCTestCase {
         XCTAssertNil(blank.workLine, "so its runs say the app's own words")
     }
 
+    /// After any install the taf list is read again, not only after one that brought a Card: a dial-only version changes
+    /// when the taf runs, and Home must show its new next run at once (the owner saw "Next run 19:00" after a */15 install).
+    func testEveryInstallReadsTheTafListAgain() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(src.range(of: "checksNotMoved[tafID] = live.notMoved.map"))
+        let end = try XCTUnwrap(src.range(of: "if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n)"))
+        let after = String(src[start.upperBound..<end.lowerBound])
+        XCTAssertTrue(after.contains("await refresh()"), "the list is read again after the install")
+        XCTAssertFalse(after.contains("if sw.draft != nil {"), "for every install, not only one with a Card")
+    }
+
     /// "Working" only while a run is open (tafs cloud's (2b)): a scheduled taf that's on between runs reads ready, in tafs
     /// cloud's `work.line`; one with a run open reads working; a list without `work` keeps `state` as before.
     func testAScheduledTafReadsWorkingOnlyWhileARunIsOpen() throws {
