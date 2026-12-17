@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s का लागि प्रयोगकर्ता नाम दिनुहोस्</string>
     <string name="chrome_release_sensitive">यो तपाईंले यस Chrome का लागि अनुमति नदिएको संवेदनशील साइट हो, त्यसैले अनुमति दिन सकिँदैन।</string>
     <string name="chrome_release_title">सुरक्षित गरिएको साइन-इन भर्ने हो?</string>
-    <string name="chrome_release_unreadable">यो भराइ पढ्न सकिँदैन, त्यसैले अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
+    <string name="chrome_release_unreadable">यो एपले सुरक्षित गरिएको साइन-इन भर्न अनुमति दिँदैन, त्यसैले यो चरणलाई अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <string name="chrome_release_username">प्रयोगकर्ता नाम वा इमेल</string>
     <string name="chrome_remove">जोडी हटाउनुहोस्</string>
     <string name="chrome_remove_named">%1$s को जोडी हटाउनुहोस्</string>

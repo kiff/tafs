@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Nodot lietotājvārdu vietnei {site}",
   "chrome.release_sensitive": "Šī ir sensitīva vietne, kuru šim Chrome neatļāvi, tāpēc to nevar atļaut.",
   "chrome.release_title": "Aizpildīt saglabātu pierakstīšanos?",
-  "chrome.release_unreadable": "Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Tu joprojām vari to noraidīt.",
+  "chrome.release_unreadable": "Šī lietotne neļauj aizpildīt saglabātus pieteikšanās datus, tāpēc šo soli nevar atļaut. Tu joprojām vari to noraidīt.",
   "chrome.release_username": "Lietotājvārds vai e-pasts",
   "chrome.remove": "Atvienot",
   "chrome.remove_named": "Atvienot {name}",

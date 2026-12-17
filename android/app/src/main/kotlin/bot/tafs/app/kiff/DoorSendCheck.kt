@@ -16,8 +16,6 @@ import kotlinx.serialization.json.longOrNull
  */
 object DoorSendCheck {
   val CONNECTION_KEYS = setOf("name", "url", "tool", "mode", "audience", "control", "idempotency_argument", "resource_argument")
-  val CARD_KEYS = setOf("id", "subject", "domain", "on_exceed", "hold_expiry", "grants", "aggregates")
-  val GRANT_KEYS = setOf("action", "opens", "resources")
   private val TOOLS = setOf("door_answer", "door_send")
   private const val SCOPE_MAX = 100
 
@@ -49,55 +47,9 @@ object DoorSendCheck {
   }
 
   /**
-   * Whether `card.body` is the taf's door Cards and nothing looser: at most one Card per tool, each one grant on the tool's action,
-   * opening `irreversible` only, held for the owner past its room, one count a calendar day. door_answer's lists exactly the
-   * door's [paired] addresses on `to` (any order, 1 to 100) and any count; door_send's has no scope and a count of 0.
-   */
-  fun cardOk(body: JsonElement?, tafId: String, agent: String, paired: List<String>): Boolean {
-    val sfx = suffix(tafId) ?: return false
-    val o = body as? JsonObject ?: return false
-    if (text(o["agent_id"]) != agent || agent.isBlank()) return false
-    if (!setOf("agent_id", "label", "cards").containsAll(o.keys)) return false
-    o["label"]?.let { if (text(it) == null) return false }
-    val cards = o["cards"] as? JsonArray ?: return false
-    if (cards.isEmpty()) return false
-    val pairedSet = paired.map { it.lowercase() }.toSet()
-    val seen = mutableSetOf<String>()
-    for (e in cards) {
-      val card = e as? JsonObject ?: return false
-      if (!CARD_KEYS.containsAll(card.keys)) return false
-      if (text(card["subject"]) != agent || text(card["domain"]) != "gateway" || text(card["on_exceed"]) != "owner") return false
-      card["hold_expiry"]?.let { if (text(it) == null) return false }
-      val grants = card["grants"] as? JsonArray ?: return false
-      val g = grants.singleOrNull() as? JsonObject ?: return false
-      if (!GRANT_KEYS.containsAll(g.keys)) return false
-      val action = text(g["action"]) ?: return false
-      val tool = TOOLS.firstOrNull { action == "${it}_$sfx" } ?: return false
-      if (!seen.add(tool)) return false
-      if (text(card["id"]) != tool.replace('_', '-') + "-" + sfx) return false
-      val opens = g["opens"] as? JsonArray ?: return false
-      if (opens.size != 1 || (opens[0] as? JsonObject)?.let { it.keys == setOf("class") && text(it["class"]) == "irreversible" } != true) return false
-      val agg = (card["aggregates"] as? JsonArray)?.singleOrNull() as? JsonObject ?: return false
-      if (agg.keys != setOf("quantity", "limit", "window") || text(agg["quantity"]) != "count" || text(agg["window"]) != "calendar_day") return false
-      val limit = (agg["limit"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull ?: return false
-      if (limit < 0) return false
-      when (tool) {
-        "door_answer" -> {
-          val r = g["resources"] as? JsonObject ?: return false
-          if (r.keys != setOf("parameter", "values") || text(r["parameter"]) != "to") return false
-          val values = (r["values"] as? JsonArray)?.map { text(it)?.lowercase() ?: return false } ?: return false
-          if (values.isEmpty() || values.size > SCOPE_MAX || values.size != values.toSet().size || values.toSet() != pairedSet) return false
-        }
-        "door_send" -> if (g.containsKey("resources") || limit != 0L) return false
-      }
-    }
-    return true
-  }
-
-  /**
    * The daily count of the draft's door_answer Card (its one aggregate's `limit`), for the step's rule; null when the draft has no
-   * door_answer Card, or its count doesn't read as a whole number of 0 or more. Read for the words only: [cardOk] still decides
-   * whether the draft is signed.
+   * door_answer Card, or its count doesn't read as a whole number of 0 or more. Read for the words only: what's signed is held by
+   * [SignCheck.draft].
    */
   fun answerLimit(body: JsonElement?): Long? {
     val cards = (body as? JsonObject)?.get("cards") as? JsonArray ?: return null

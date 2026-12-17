@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moneyLookupsOff, withTheRest } from "../src/cloud/approval.js";
+import { ANSWER_MAX, closedTailMax, moneyLookupsOff, withTheRest } from "../src/cloud/approval.js";
 import { rulesMismatch, rulesUnnamedFigures } from "../src/cloud/rules.js";
 
 /*
@@ -60,6 +60,27 @@ describe("a browser's fill and click, replayed", () => {
 });
 
 describe("one answer for every fix (withTheRest)", () => {
+  // Eval 50145898202: Setup's lookup refusal with its refund's exact Cards after it passed agents' bound on a card's
+  // answer (2,000 characters after "failed: "), and the run stopped there. The fixes that fit are said; the rest are
+  // counted, and the next check names them. The closed refusal's own words still fit after it.
+  it("keeps the answer within agents' bound, saying the fixes that fit and counting the rest", () => {
+    const first = { outcome: "answered" as const, note: "n", answer: `failed: "get_charge_k3" only reads, but KIFF classes it money. Draft it again that way, and change nothing else.` };
+    const long = (n: number) => `fix ${n}: ${"the exact Card goes here. ".repeat(30)}`.trim();
+    const out = withTheRest(first, [long(1), long(2), long(3)]);
+    const why = String(out.answer).slice("failed: ".length);
+    expect([...why].length + closedTailMax()).toBeLessThanOrEqual(ANSWER_MAX);
+    expect(out.answer).toContain(`(1) ${long(1)}`);
+    expect(out.answer).not.toContain(long(3));
+    expect(out.answer).toMatch(/(One more check refuses|\d more checks refuse) this draft too; the next check names (it|them)\./);
+    expect(out.answer).toMatch(/Draft it again with every one of these fixed at once, and change nothing else\.$/);
+    const whole = withTheRest(first, [long(1), long(2), long(3)], { whole: true });
+    expect([...String(whole.answer).slice("failed: ".length)].length + closedTailMax()).toBeLessThanOrEqual(ANSWER_MAX);
+    // Short fixes all fit, with no count line.
+    const short = withTheRest(first, ["fix one.", "fix two."]);
+    expect(short.answer).toContain("(1) fix one. (2) fix two.");
+    expect(short.answer).not.toContain("more check");
+  });
+
   // A lookup's refusal, then the rules' refusal of another tool: the second comes in the first's answer.
   it("puts the other checks' refusals after the first, with one instruction for all of them", () => {
     const first = { outcome: "answered" as const, note: "n", answer: `failed: "get_charge_k3" only reads, but KIFF classes it money, so its grant opens money. Draft it again that way, and change nothing else.` };

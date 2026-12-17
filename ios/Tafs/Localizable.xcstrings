@@ -204341,259 +204341,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يمكن قراءة هذا الملء، لذا لا يمكن السماح به. لا يزال بإمكانك رفضه."
+            "value": "لا يسمح هذا التطبيق بملء بيانات تسجيل دخول محفوظة، لذا لا يمكن السماح بهذه الخطوة. لا يزال بإمكانك رفضها."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurma oxuna bilmir, ona görə icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz."
+            "value": "Bu tətbiq saxlanmış giriş məlumatını doldurmağa icazə vermir, ona görə bu addıma icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Това попълване не може да бъде прочетено, затова не може да се разреши. Все пак можете да го откажете."
+            "value": "Това приложение не позволява попълване на запазени данни за вход, затова тази стъпка не може да се разреши. Все пак можете да я откажете."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই পূরণটি পড়া যাচ্ছে না, তাই অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।"
+            "value": "এই অ্যাপ সংরক্ষিত সাইন-ইন পূরণ করার অনুমতি দেয় না, তাই এই ধাপের অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquest emplenament no es pot llegir, així que no es pot permetre. Encara el pots rebutjar."
+            "value": "Aquesta app no permet emplenar un inici de sessió desat, així que aquest pas no es pot permetre. Encara el pots rebutjar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toto vyplnění nelze přečíst, proto ho nelze povolit. Stále ho můžete odmítnout."
+            "value": "Tato aplikace nepovoluje vyplnění uloženého přihlášení, proto tento krok nelze povolit. Stále ho můžete odmítnout."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Eingabe ist nicht lesbar und kann daher nicht erlaubt werden. Ablehnen kannst du sie trotzdem."
+            "value": "Diese App erlaubt nicht, gespeicherte Anmeldedaten einzugeben, daher kann dieser Schritt nicht erlaubt werden. Ablehnen kannst du ihn trotzdem."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This fill can't be read, so it can't be allowed. You can still refuse it."
+            "value": "This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este relleno no se puede leer, así que no se puede permitir. Aún puedes rechazarlo."
+            "value": "Esta app no permite rellenar un inicio de sesión guardado, así que este paso no se puede permitir. Aún puedes rechazarlo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seda täitmist ei saa lugeda, seega ei saa seda lubada. Keelduda saad ikka."
+            "value": "See rakendus ei luba salvestatud sisselogimisandmeid täita, seega ei saa seda sammu lubada. Keelduda saad ikka."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce remplissage est illisible, il ne peut donc pas être autorisé. Vous pouvez toujours le refuser."
+            "value": "Cette app n'autorise pas le remplissage d'un identifiant enregistré, cette étape ne peut donc pas être autorisée. Vous pouvez toujours la refuser."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אי אפשר לקרוא את המילוי הזה, ולכן אי אפשר לאשר אותו. עדיין אפשר לסרב לו."
+            "value": "האפליקציה הזו לא מאפשרת מילוי של פרטי התחברות שמורים, ולכן אי אפשר לאשר את השלב הזה. עדיין אפשר לסרב לו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "भरने का यह अनुरोध पढ़ा नहीं जा सकता, इसलिए इसकी अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।"
+            "value": "यह ऐप सहेजे गए साइन-इन को भरने की अनुमति नहीं देता, इसलिए इस चरण की अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo ispunjavanje ne može se pročitati, pa se ne može dopustiti. I dalje ga možete odbiti."
+            "value": "Ova aplikacija ne dopušta ispunjavanje spremljene prijave, pa se ovaj korak ne može dopustiti. I dalje ga možete odbiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a kitöltés nem olvasható, ezért nem engedélyezhető. Elutasítani továbbra is lehet."
+            "value": "Ez az alkalmazás nem engedi mentett bejelentkezési adatok kitöltését, ezért ez a lépés nem engedélyezhető. Elutasítani továbbra is lehet."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս լրացումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։"
+            "value": "Այս հավելվածը թույլ չի տալիս լրացնել պահված մուտքի տվյալները, ուստի այս քայլը հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pengisian ini tidak bisa dibaca, jadi tidak bisa diizinkan. Anda tetap bisa menolaknya."
+            "value": "Aplikasi ini tidak mengizinkan pengisian info masuk yang tersimpan, jadi langkah ini tidak bisa diizinkan. Anda tetap bisa menolaknya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa compilazione non è leggibile, quindi non può essere consentita. Puoi comunque rifiutarla."
+            "value": "Questa app non consente di compilare un accesso salvato, quindi questo passaggio non può essere consentito. Puoi comunque rifiutarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この入力は読み取れないため、許可できません。拒否はできます。"
+            "value": "このアプリでは保存済みのサインイン情報を入力できないため、この手順は許可できません。拒否はできます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ შევსების წაკითხვა შეუძლებელია, ამიტომ მისი დაშვება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ."
+            "value": "ეს აპი არ უშვებს შენახული შესვლის მონაცემების შევსებას, ამიტომ ამ ნაბიჯის დაშვება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មិនអាចអានការបំពេញនេះបានទេ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។"
+            "value": "កម្មវិធីនេះមិនអនុញ្ញាតឱ្យបំពេញព័ត៌មានចូលគណនីដែលបានរក្សាទុកទេ ដូច្នេះមិនអាចអនុញ្ញាតជំហាននេះបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 입력을 읽을 수 없어 허용할 수 없습니다. 거부는 계속 할 수 있습니다."
+            "value": "이 앱은 저장된 로그인 정보 입력을 허용하지 않으므로 이 단계를 허용할 수 없습니다. 거부는 계속 할 수 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ສາມາດອ່ານການຕື່ມນີ້ໄດ້ ຈຶ່ງອະນຸຍາດບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້."
+            "value": "ແອັບນີ້ບໍ່ອະນຸຍາດໃຫ້ຕື່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້ ຈຶ່ງອະນຸຍາດຂັ້ນຕອນນີ້ບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šio įrašymo neįmanoma perskaityti, todėl jo leisti negalima. Vis tiek galite jį atmesti."
+            "value": "Ši programa neleidžia įrašyti išsaugotų prisijungimo duomenų, todėl šio veiksmo leisti negalima. Vis tiek galite jį atmesti."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Tu joprojām vari to noraidīt."
+            "value": "Šī lietotne neļauj aizpildīt saglabātus pieteikšanās datus, tāpēc šo soli nevar atļaut. Tu joprojām vari to noraidīt."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ова пополнување не може да се прочита, па не може да се дозволи. Сѐ уште можете да го одбиете."
+            "value": "Оваа апликација не дозволува пополнување зачувана најава, па овој чекор не може да се дозволи. Сѐ уште можете да го одбиете."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ бөглөлтийг уншиж чадахгүй тул зөвшөөрөх боломжгүй. Та татгалзаж болно."
+            "value": "Энэ апп хадгалсан нэвтрэх мэдээллийг бөглөхийг зөвшөөрдөггүй тул энэ алхмыг зөвшөөрөх боломжгүй. Та татгалзаж болно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो भराइ पढ्न सकिँदैन, त्यसैले अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।"
+            "value": "यो एपले सुरक्षित गरिएको साइन-इन भर्न अनुमति दिँदैन, त्यसैले यो चरणलाई अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze invulling is niet leesbaar, dus kan ze niet worden toegestaan. Weigeren kan nog altijd."
+            "value": "Deze app staat het invullen van opgeslagen inloggegevens niet toe, dus deze stap kan niet worden toegestaan. Weigeren kan nog altijd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tego wypełnienia nie da się odczytać, więc nie można na nie zezwolić. Nadal możesz je odrzucić."
+            "value": "Ta aplikacja nie pozwala wypełniać zapisanych danych logowania, więc nie można zezwolić na ten krok. Nadal możesz go odrzucić."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este preenchimento não pode ser lido, por isso não pode ser permitido. Pode sempre recusá-lo."
+            "value": "Esta app não permite preencher um início de sessão guardado, por isso este passo não pode ser permitido. Pode sempre recusá-lo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este preenchimento não pode ser lido, então não pode ser permitido. Você ainda pode recusá-lo."
+            "value": "Este app não permite preencher um login salvo, então esta etapa não pode ser permitida. Você ainda pode recusá-la."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Această completare nu poate fi citită, deci nu poate fi permisă. O poți refuza în continuare."
+            "value": "Această aplicație nu permite completarea unei autentificări salvate, deci acest pas nu poate fi permis. Îl poți refuza în continuare."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toto vyplnenie sa nedá prečítať, preto ho nemožno povoliť. Stále ho môžete odmietnuť."
+            "value": "Táto aplikácia nepovoľuje vyplnenie uloženého prihlásenia, preto tento krok nemožno povoliť. Stále ho môžete odmietnuť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te izpolnitve ni mogoče prebrati, zato je ni mogoče dovoliti. Še vedno jo lahko zavrnete."
+            "value": "Ta aplikacija ne dovoli izpolnjevanja shranjene prijave, zato tega koraka ni mogoče dovoliti. Še vedno ga lahko zavrnete."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky plotësim nuk mund të lexohet, ndaj nuk mund të lejohet. Mund ta refuzoni gjithsesi."
+            "value": "Ky aplikacion nuk lejon plotësimin e një hyrjeje të ruajtur, ndaj ky hap nuk mund të lejohet. Mund ta refuzoni gjithsesi."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo popunjavanje ne može da se pročita, pa ne može da se dozvoli. I dalje možete da ga odbijete."
+            "value": "Ova aplikacija ne dozvoljava popunjavanje sačuvane prijave, pa ovaj korak ne može da se dozvoli. I dalje možete da ga odbijete."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อ่านการกรอกนี้ไม่ได้ จึงอนุญาตไม่ได้ คุณยังปฏิเสธได้"
+            "value": "แอปนี้ไม่อนุญาตให้กรอกข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้ จึงอนุญาตขั้นตอนนี้ไม่ได้ คุณยังปฏิเสธได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurmany okap bolmaýar, şonuň üçin oňa rugsat berip bolmaýar. Ony henizem ret edip bilersiňiz."
+            "value": "Bu programma ýatda saklanan giriş maglumatyny doldurmaga rugsat bermeýär, şonuň üçin bu ädime rugsat berip bolmaýar. Ony henizem ret edip bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurma okunamıyor, bu yüzden izin verilemez. Yine de reddedebilirsiniz."
+            "value": "Bu uygulama kayıtlı bir oturum açma bilgisinin doldurulmasına izin vermez, bu yüzden bu adıma izin verilemez. Yine de reddedebilirsiniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔"
+            "value": "یہ ایپ محفوظ کردہ سائن اِن بھرنے کی اجازت نہیں دیتی، اس لیے اس مرحلے کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không đọc được lần điền này nên không thể cho phép. Bạn vẫn có thể từ chối."
+            "value": "Ứng dụng này không cho phép điền thông tin đăng nhập đã lưu nên không thể cho phép bước này. Bạn vẫn có thể từ chối."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法讀取這次填入，因此無法允許。你仍可拒絕。"
+            "value": "此應用程式不允許填入已儲存的登入資訊，因此無法允許這個步驟。你仍可拒絕。"
           }
         }
       }

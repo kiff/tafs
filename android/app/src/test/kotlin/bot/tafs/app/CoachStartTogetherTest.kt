@@ -30,13 +30,13 @@ class CoachStartTogetherTest {
   private val t0 = Instant.parse("2026-11-13T09:00:00Z")
 
   private val batchBody = """{"connections":[{"name":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","tool":"tafs_state","read_only":true}]}"""
-  private val draftBody = """{"agent_id":"setup","label":"Coach","contract_digest":"sha256:abc","cards":[{"id":"coach-reads","grants":[{"action":"tafs_state"}]}]}"""
+  private val draftBody = """{"agent_id":"setup","label":"Coach","contract_digest":"sha256:abc","cards":[{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]}]}"""
   private val step = """{"title":"Coach's tools","intro":"What Coach may do","groups":[],"details":"","ask":"Give Coach these tools?","give":"Start Coach","not_now":"Not now","row":"Coach's tools"}"""
   private val coach = """{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}"""
 
-  private fun start(pair: Boolean = true, draftPath: String = "/v1/me/agent-drafts"): String {
+  private fun start(pair: Boolean = true, draftPath: String = "/v1/me/agent-drafts", draft: String = draftBody): String {
     val connect = """{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true,"body":$batchBody,"lines":["See your tafs"]}"""
-    val draft = """{"id":"draft","method":"POST","path":"$draftPath","body":$draftBody,"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"""
+    val draft = """{"id":"draft","method":"POST","path":"$draftPath","body":$draft,"card_title":"Coach's Cards","cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]}"""
     val scheme = if (pair) "kiff.requests.v1" else "kiff.request.v1"
     return """{"state":"to_give","scheme":"$scheme","agent_id":"setup","requests":[${if (pair) "$connect," else ""}$draft],"coach_tools_step":$step}"""
   }
@@ -55,7 +55,12 @@ class CoachStartTogetherTest {
     transport.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
     transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
     transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    // KIFF's own preview of the draft's exact bytes, asked by the phone (SignCheck): the same Card, worded, with its digest.
+    transport.answer("POST /v1/connections/batch/preview", 200, preview)
+    transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
   }
+
+  private val preview = """{"agent_id":"setup","label":"Coach","card_title":"Coach's Cards","cards":[{"id":"coach-reads","lines":["See your tafs, up to 500 a day"]}],"contract_digest":"sha256:abc"}"""
 
   private fun startAnswers() {
     transport.answer("POST /v1/connections/batch", 200, "{}")
@@ -102,7 +107,7 @@ class CoachStartTogetherTest {
     val scoped = start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","resources":{"parameter":"taf","values":["t1"]}}]""")
     assertFalse("scoped, a title alone", CoachStart.read(json(scoped.replace(""""lines":["See your tafs, up to 500 a day"]""", """"lines":[]""")))!!.startable)
     // A Card the preview leaves out is never signed either.
-    val two = start().replace("""{"id":"coach-reads","grants":[{"action":"tafs_state"}]}""", """{"id":"coach-reads","grants":[{"action":"tafs_state"}]},{"id":"coach-more","grants":[{"action":"taf_results"}]}""")
+    val two = start().replace("""{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]}""", """{"id":"coach-reads","subject":"setup","grants":[{"action":"tafs_state"}]},{"id":"coach-more","subject":"setup","grants":[{"action":"taf_results"}]}""")
     assertFalse("two Cards, one drawn", CoachStart.read(json(two))!!.startable)
     // Two drawn, but one as a title alone: fewer Cards with KIFF's lines than the body carries, whatever they grant.
     val twoTitled = two.replace(""""cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]""", """"cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]},{"title":"Results"}]""")
@@ -240,6 +245,26 @@ class CoachStartTogetherTest {
       .filter { it in listOf("/v1/me/device/approval-key", "/v1/connections/batch") }
     assertEquals(listOf("/v1/me/device/approval-key", "/v1/me/device/approval-key", "/v1/connections/batch"), order)
     assertEquals("setup_1", m.state.value.coachCloudId)
+  }
+
+  /**
+   * A draft whose bytes JCS can't write (an integer past 2^53 - 1) is refused at Send, as an out-of-date Card: nothing is asked
+   * or sent, and nothing throws. Fails when the start writes the draft's bytes before it reads them as writable (plant:
+   * `Jcs.canonical(draftRequest.body)` in place of `SignCheck.keyOf` in `startCoachTogether`).
+   */
+  @Test fun aDraftJcsCantWriteIsRefusedAtSendAndNothingThrows() = runTest {
+    val unwritable = draftBody.replace("""{"action":"tafs_state"}""", """{"action":"tafs_state","limit":9007199254740993}""")
+    assertNotEquals(draftBody, unwritable)
+    reads("""{"setup":null,"tools":null,"start":${start(draft = unwritable)}}""")
+    val m = model()
+    m.loadCoach()
+    startAnswers()
+    assertFalse(m.startCoach())
+    assertTrue("no fingerprint asked", auth.fingerprints.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/setup").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
   }
 
   @Test fun noSignatureWhileKiffHoldsNoApprovalKeyForThisPhone() = runTest {
