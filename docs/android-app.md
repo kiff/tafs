@@ -1678,6 +1678,15 @@ finish, so nothing was connected. Try signing in again.", or "Gmail didn't open 
 wording for its card (Android 1.27.5; iPhone and iPad the same). The app decides nothing about whether it's needed. iPhone and iPad
 do the same.
 
+## A card this app can't draw
+
+A card in a chat of a kind this app doesn't know (`SetupComponent.KINDS`) is no longer left out: it may wait on the person, as
+an install to approve did on a build that drew nothing for it. It's kept in the thread (`TafsCloud.shown`) and, while
+unanswered, drawn as a panel (`UnknownCard`): "This needs a newer tafs. Open it on another device, or update the app."
+(`coach_card_other_device`), and, when the card carries `expires`, "answer by" its time (`needs_you_answer_by`, in the
+account's clock). Once answered it's left out. A card that doesn't read at all (no id, not an object) is still left out, and
+the thread still reads.
+
 ## Coach's rules and the Agree
 
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`

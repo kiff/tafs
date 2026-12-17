@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "回答は送信されませんでした。{why}",
   "coach.card_draft_not_read": "このCardのKIFFの下書きを読み込めませんでした。{why}",
   "coach.card_of": "{owner}のCard",
+  "coach.card_other_device": "これには新しいバージョンの tafs が必要です。別のデバイスで開くか、アプリをアップデートしてください。",
   "coach.chats.archive": "アーカイブ",
   "coach.chats.archive_body": "すべてのデバイスでこのリストから消えます。アーカイブ済みから開いたり元に戻したりできます。",
   "coach.chats.archive_title": "この会話をアーカイブしますか？",

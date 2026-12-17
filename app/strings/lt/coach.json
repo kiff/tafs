@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Jūsų atsakymas neišsiųstas. {why}",
   "coach.card_draft_not_read": "Nepavyko nuskaityti KIFF šios Card juodraščio. {why}",
   "coach.card_of": "{owner} Card",
+  "coach.card_other_device": "Tam reikia naujesnės tafs versijos. Atidarykite tai kitame įrenginyje arba atnaujinkite programėlę.",
   "coach.chats.archive": "Archyvuoti",
   "coach.chats.archive_body": "Jis dings iš šio sąrašo visuose jūsų įrenginiuose. Rasite jį skiltyje „Archyvuota“, kur galėsite jį atidaryti arba grąžinti.",
   "coach.chats.archive_title": "Archyvuoti šį pokalbį?",

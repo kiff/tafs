@@ -566,6 +566,21 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
     "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
+    // A kind this app doesn't know: never nothing, since it may wait on the person. Once answered, it's left out.
+    else -> if (c.type !in bot.tafs.app.kiff.SetupComponent.KINDS && answered == null) UnknownCard(c)
+  }
+}
+
+const val UNKNOWN_CARD = "coach-unknown-card"
+const val UNKNOWN_CARD_BY = "coach-unknown-card-by"
+
+/** A card of a kind this app can't draw: that it's there, to open on another device or after an update, and when it stops waiting. */
+@Composable
+internal fun UnknownCard(c: SetupComponent) {
+  val by = c.expires?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(UNKNOWN_CARD)) {
+    Text(Words.Coach.cardOtherDevice, style = scaled(14, color = Theme.soft))
+    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.shortTime(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
   }
 }
 

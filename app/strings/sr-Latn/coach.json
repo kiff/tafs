@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Vaš odgovor nije poslat. {why}",
   "coach.card_draft_not_read": "KIFF-ov nacrt ovog Carda nije bilo moguće pročitati. {why}",
   "coach.card_of": "Card: {owner}",
+  "coach.card_other_device": "Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju.",
   "coach.chats.archive": "Arhivirajte",
   "coach.chats.archive_body": "Nestaje s ovog popisa na svim vašim uređajima. Naći ćete ga u Arhivirano, gde ga možete otvoriti ili vratiti.",
   "coach.chats.archive_title": "Arhivirati ovaj razgovor?",

@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Таны хариу илгээгдсэнгүй. {why}",
   "coach.card_draft_not_read": "KIFF-ийн энэ Card-ын ноорогийг уншиж чадсангүй. {why}",
   "coach.card_of": "{owner}-ийн Card",
+  "coach.card_other_device": "Үүнд tafs-ын шинэ хувилбар хэрэгтэй. Үүнийг өөр төхөөрөмж дээр нээх эсвэл аппыг шинэчилнэ үү.",
   "coach.chats.archive": "Архивлах",
   "coach.chats.archive_body": "Энэ жагсаалтаас таны бүх төхөөрөмж дээр хасагдана. Та үүнийг Архивласан хэсгээс олж, нээх эсвэл буцааж болно.",
   "coach.chats.archive_title": "Энэ яриаг архивлах уу?",
