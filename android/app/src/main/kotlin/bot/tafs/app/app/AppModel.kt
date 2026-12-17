@@ -1317,6 +1317,10 @@ class AppModel(
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
 
+  /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState] as [phoneLines]. */
+  private val _reconnects = MutableStateFlow<List<bot.tafs.app.kiff.HomeReconnect>>(emptyList())
+  val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
+
   /**
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
@@ -2044,6 +2048,7 @@ class AppModel(
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
@@ -2354,7 +2359,8 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
-    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }
+    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }.distinctBy { it.key }
+    _reconnects.value = read.home.reconnects.orEmpty().filter { it.drawable }.distinctBy { it.id }
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2775,6 +2781,7 @@ class AppModel(
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -8703,10 +8710,10 @@ class AppModel(
       return
     }
     val open = BriefRoutes.destination(decision, answer)
-    // A connection to sign in again opens Connect apps, where its app's row signs in again: never Needs you, which lists none.
+    // A connection to sign in again opens Connect apps, and that app's sign-in there when tafs cloud names its entry.
     if (open == BriefRoutes.CONNECT_APPS) {
       _state.update { it.copy(briefOpen = null) }
-      open(AppRoute.AccountApps)
+      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null })
       return
     }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
@@ -8717,6 +8724,49 @@ class AppModel(
     }
     _state.update { it.copy(briefOpen = open) }
   }
+
+  /**
+   * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and when tafs cloud
+   * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
+   * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
+   * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
+   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
+   * one). With no entry, or one the read doesn't hold that way,
+   * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
+   * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
+   */
+  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
+    open(AppRoute.AccountApps)
+    connectAppsSignInJob?.cancel()
+    val wanted = entry?.takeIf(String::isNotBlank) ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val generation = accountGeneration
+    connectAppsSignInJob = scope.launch {
+      val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
+        try {
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          null
+        }
+      } ?: return@launch
+      if (generation != accountGeneration) return@launch
+      startConnectApp(app, tafCloudId?.let(::tafIdForCloud))
+    }
+  }
+
+  /** The wait [signInAgainOnConnectApps] runs for Connect apps' list, while it runs. */
+  private var connectAppsSignInJob: Job? = null
+
+  /** Connect apps closed: a sign-in still waited for isn't started later, over another screen. */
+  fun endConnectAppsSignIn() {
+    connectAppsSignInJob?.cancel()
+    connectAppsSignInJob = null
+  }
+
+  /** Connect apps' row for [entry] as one to sign in again: it needs reconnecting, on the grant it has. */
+  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry && needsReconnect && grant != null
 
   /** Needs you's list, opened from the brief's line for it, or from a held call's alert: over the brief, when there is one. */
   fun openNeedsYouFromBrief() = _state.update { if (it.brief == null) it else it.copy(briefOpen = BriefRoutes.NEEDS_YOU) }
@@ -13207,6 +13257,8 @@ class AppModel(
      * celebration comes within 2 s of signing in, or not at all.
      */
     const val WELCOME_WAIT_MS = 1_500L
+    /** How long Sign in again waits for Connect apps' list to hold the sign-in's entry, before leaving Connect apps as it is. */
+    const val SIGN_IN_AGAIN_WAIT_MS = 15_000L
     /** After the fast reads, one every [CHAT_SLOW_POLL_MS] while the run still works: about 25 minutes more. */
     const val CHAT_SLOW_POLL_MS = 15_000L
     const val CHAT_SLOW_POLL_BUDGET = 100
