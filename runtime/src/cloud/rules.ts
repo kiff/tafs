@@ -267,8 +267,9 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
 }
 
 /** The numbers a window is said with ("24 hours", "1 day", "60 minutes", "7 days"), in any language and unit word. */
-// A calendar day is said "a day", with no number: a bare 1 or 24 beside its figure is a figure ("3 a day, or 1 on weekends").
-const WINDOW_NUMBERS: Record<string, readonly number[]> = { rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [7] };
+// A calendar day resets at midnight, so it's never "24 hours": a 24 beside its figure is a figure. Its 1 is the window, as
+// "1日" and "1 günde" write a day.
+const WINDOW_NUMBERS: Record<string, readonly number[]> = { calendar_day: [1], rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [7] };
 
 /** A line of a notice that states a figure no rule it names carries (figureLineOffOf). */
 /** `tool` is the tool the line names; a line naming none is held to every rule, and names none here. */
