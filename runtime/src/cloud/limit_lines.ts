@@ -7,7 +7,8 @@ import { line } from "./plain.js";
  * Coach's prose: one line per figure, in the owner's language and number format, so the words the owner agrees to and the
  * figures a Card holds come from one source. Coach gives only the names a figure can't carry (the tool's `title`, a
  * per-item figure's `per_label`); a `sum` figure's currency is its Card's unit. A figure missing what it needs gets no line, and the notice keeps
- * today's check (`rules_unsaid`). A language whose lines aren't written yet gets none either.
+ * today's check (`rules_unsaid`). Every app language has its lines, the partly translated ones too, since a money tool's
+ * notice lines are these alone (withoutMoneyLines).
  */
 
 /** What a line needs beyond its figure: the tool's name in the notice's words, and the names its figure can't carry. */
@@ -95,13 +96,29 @@ const WINDOWS: Partial<Record<Lang, Record<Window, string>>> = {
   ar: { call: "في كل مرة", calendar_day: "في اليوم", rolling_1h: "في أي ساعة", rolling_24h: "في أي 24 ساعة", rolling_7d: "في أي 7 أيام", lifetime: "إجمالًا" },
   he: { call: "בכל פעם", calendar_day: "ביום", rolling_1h: "בכל שעה", rolling_24h: "בכל 24 שעות", rolling_7d: "בכל 7 ימים", lifetime: "בסך הכול" },
   ur: { call: "ہر بار", calendar_day: "روزانہ", rolling_1h: "کسی بھی گھنٹے میں", rolling_24h: "کسی بھی 24 گھنٹوں میں", rolling_7d: "کسی بھی 7 دنوں میں", lifetime: "کُل" },
+  // The partly translated languages: each one's terms from the app's own reviewed lines (app/strings/<lang>: card.window.*).
+  el: { call: "κάθε φορά", calendar_day: "την ημέρα", rolling_1h: "μέσα σε οποιαδήποτε μία ώρα", rolling_24h: "σε οποιοδήποτε 24ωρο", rolling_7d: "σε οποιοδήποτε 7ήμερο", lifetime: "συνολικά" },
+  "sr-Latn": { call: "svaki put", calendar_day: "dnevno", rolling_1h: "u bilo kom satu", rolling_24h: "u bilo kojih 24 sata", rolling_7d: "u bilo kojih 7 dana", lifetime: "ukupno" },
+  sq: { call: "çdo herë", calendar_day: "në ditë", rolling_1h: "në çdo orë", rolling_24h: "në çdo 24 orë", rolling_7d: "në çdo 7 ditë", lifetime: "gjithsej" },
+  ka: { call: "ყოველ ჯერზე", calendar_day: "დღეში", rolling_1h: "ნებისმიერ საათში", rolling_24h: "ნებისმიერ 24 საათში", rolling_7d: "ნებისმიერ 7 დღეში", lifetime: "სულ" },
+  hy: { call: "ամեն անգամ", calendar_day: "օրական", rolling_1h: "ցանկացած ժամվա ընթացքում", rolling_24h: "ցանկացած 24 ժամվա ընթացքում", rolling_7d: "ցանկացած 7 օրվա ընթացքում", lifetime: "ընդհանուր" },
+  az: { call: "hər dəfə", calendar_day: "gündə", rolling_1h: "istənilən saatda", rolling_24h: "istənilən 24 saatda", rolling_7d: "istənilən 7 gündə", lifetime: "cəmi" },
+  bn: { call: "প্রতিবার", calendar_day: "প্রতিদিন", rolling_1h: "যেকোনো ঘণ্টায়", rolling_24h: "যেকোনো ২৪ ঘণ্টায়", rolling_7d: "যেকোনো ৭ দিনে", lifetime: "মোট" },
+  ca: { call: "cada vegada", calendar_day: "al dia", rolling_1h: "en qualsevol hora", rolling_24h: "en qualsevol període de 24 hores", rolling_7d: "en qualsevol període de 7 dies", lifetime: "en total" },
+  mk: { call: "секој пат", calendar_day: "на ден", rolling_1h: "во кој било час", rolling_24h: "во кои било 24 часа", rolling_7d: "во кои било 7 дена", lifetime: "вкупно" },
+  mn: { call: "удаа бүр", calendar_day: "өдөрт", rolling_1h: "дурын цагт", rolling_24h: "дурын 24 цагт", rolling_7d: "дурын 7 хоногт", lifetime: "нийт" },
+  ne: { call: "हरेक पटक", calendar_day: "प्रति दिन", rolling_1h: "कुनै पनि घण्टामा", rolling_24h: "कुनै पनि २४ घण्टामा", rolling_7d: "कुनै पनि ७ दिनमा", lifetime: "जम्मा" },
+  km: { call: "រាល់ដង", calendar_day: "ក្នុងមួយថ្ងៃ", rolling_1h: "ក្នុងម៉ោងណាមួយ", rolling_24h: "ក្នុងរយៈពេល 24 ម៉ោងណាមួយ", rolling_7d: "ក្នុងរយៈពេល 7 ថ្ងៃណាមួយ", lifetime: "សរុប" },
+  lo: { call: "ທຸກເທື່ອ", calendar_day: "ຕໍ່ມື້", rolling_1h: "ໃນຊົ່ວໂມງໃດໆ", rolling_24h: "ໃນ 24 ຊົ່ວໂມງໃດໆ", rolling_7d: "ໃນ 7 ວັນໃດໆ", lifetime: "ທັງໝົດ" },
+  tk: { call: "her gezek", calendar_day: "günde", rolling_1h: "islendik sagatda", rolling_24h: "islendik 24 sagatda", rolling_7d: "islendik 7 günde", lifetime: "jemi" },
+  hi: { call: "हर बार", calendar_day: "प्रतिदिन", rolling_1h: "किसी भी घंटे में", rolling_24h: "किसी भी 24 घंटे में", rolling_7d: "किसी भी 7 दिन में", lifetime: "कुल" },
 };
 const win = (lang: Lang, w: Window) => WINDOWS[lang]![w];
 
 /**
  * The lines' words by language: the eight and pt-BR, then the languages whose tafs cloud lines are all written, each in its
- * own register (docs/languages.md) and with its own "asks you first" (words/<lang>.ts `recipes_label_holds`). A language
- * not here gets no line until its words are written: tafs cloud's other lines are still English in it.
+ * own register (docs/languages.md) and with its own "asks you first" (words/<lang>.ts `recipes_label_holds`), then the
+ * partly translated ones from the app's own terms. Every app language has its lines.
  */
 const WORDS: Partial<Record<Lang, LineWords>> = {
   en: {
@@ -126,6 +143,8 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     past: (over) => (over === "refuse" ? "au-delà, c'est refusé" : "au-delà, il vous demande"),
     moneyAsks: "il vous demande votre accord à chaque fois",
     moneyRefused: (title) => `${title} : c'est refusé à chaque fois`,
+    // French sets a space before its semicolon, as before its colon.
+    join: " ; ",
   },
   es: {
     upTo: (title, amount, window, per) => `${title}: hasta ${amount} ${ES_WINDOW[window]}${per ? ` por ${per}` : ""}`,
@@ -314,6 +333,116 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     moneyAsks: "ہر بار پہلے آپ سے پوچھا جاتا ہے",
     moneyRefused: (title) => `${title}: ہر بار مسترد ہو جاتا ہے`,
     join: "؛ ",
+  },
+  // The partly translated languages (tafs cloud's own lines are English there): a money tool's lines are these alone since
+  // its notice lines are dropped (withoutMoneyLines), so each says them in its app terms (card.held.each_call_asks,
+  // card.rule.at_most_each_refused_above) and register. The per label goes after a colon, as Polish; Catalan after "per".
+  el: {
+    upTo: (title, amount, window, per) => `${title}: έως ${amount} ${win("el", window)}${per ? ` (χωριστά για καθένα: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "ποτέ" : "κάθε φορά σε ρωτά πρώτα"}${per ? ` (χωριστά για καθένα: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "πέρα από αυτό, απορρίπτεται" : "πέρα από αυτό, σε ρωτά"),
+    moneyAsks: "κάθε φορά σε ρωτά πρώτα",
+    moneyRefused: (title) => `${title}: απορρίπτεται κάθε φορά`,
+    join: "· ",
+  },
+  "sr-Latn": {
+    upTo: (title, amount, window, per) => `${title}: do ${amount} ${win("sr-Latn", window)}${per ? ` (posebno za svaku stavku: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "nikad" : "svaki put prvo pita vas"}${per ? ` (posebno za svaku stavku: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "preko toga se odbija" : "preko toga pita vas"),
+    moneyAsks: "svaki put prvo pita vas",
+    moneyRefused: (title) => `${title}: svaki put se odbija`,
+  },
+  sq: {
+    upTo: (title, amount, window, per) => `${title}: deri në ${amount} ${win("sq", window)}${per ? ` (veçmas për secilin: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "kurrë" : "çdo herë ju pyet më parë"}${per ? ` (veçmas për secilin: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "mbi këtë, refuzohet" : "mbi këtë, ju pyet"),
+    moneyAsks: "çdo herë ju pyet më parë",
+    moneyRefused: (title) => `${title}: refuzohet çdo herë`,
+  },
+  ka: {
+    upTo: (title, amount, window, per) => `${title}: ${win("ka", window)} ${amount}-მდე${per ? ` (ცალ-ცალკე თითოეულზე: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "არასოდეს" : "ყოველ ჯერზე ჯერ გეკითხებათ"}${per ? ` (ცალ-ცალკე თითოეულზე: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "ამის ზემოთ უარყოფილია" : "ამის ზემოთ გეკითხებათ"),
+    moneyAsks: "ყოველ ჯერზე ჯერ გეკითხებათ",
+    moneyRefused: (title) => `${title}: ყოველ ჯერზე უარყოფილია`,
+  },
+  hy: {
+    upTo: (title, amount, window, per) => `${title}: ${win("hy", window)} մինչև ${amount}${per ? ` (առանձին յուրաքանչյուրի համար՝ ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "երբեք" : "ամեն անգամ նախ հարցնում է ձեզ"}${per ? ` (առանձին յուրաքանչյուրի համար՝ ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "դրանից ավելին մերժվում է" : "դրանից ավելիի համար հարցնում է ձեզ"),
+    moneyAsks: "ամեն անգամ նախ հարցնում է ձեզ",
+    moneyRefused: (title) => `${title}: ամեն անգամ մերժվում է`,
+    join: "․ ",
+  },
+  az: {
+    upTo: (title, amount, window, per) => `${title}: ${win("az", window)} ${amount}-dək${per ? ` (hər biri üçün ayrıca: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "heç vaxt" : "hər dəfə əvvəlcə sizdən soruşur"}${per ? ` (hər biri üçün ayrıca: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "bundan yuxarısı rədd edilir" : "bundan yuxarısı üçün sizdən soruşur"),
+    moneyAsks: "hər dəfə əvvəlcə sizdən soruşur",
+    moneyRefused: (title) => `${title}: hər dəfə rədd edilir`,
+  },
+  bn: {
+    upTo: (title, amount, window, per) => `${title}: ${win("bn", window)} ${amount} পর্যন্ত${per ? ` (প্রতিটির জন্য আলাদাভাবে: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "কখনও না" : "প্রতিবার আগে আপনাকে জিজ্ঞেস করে"}${per ? ` (প্রতিটির জন্য আলাদাভাবে: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "এর বেশি হলে প্রত্যাখ্যাত হয়" : "এর বেশি হলে আপনাকে জিজ্ঞেস করে"),
+    moneyAsks: "প্রতিবার আগে আপনাকে জিজ্ঞেস করে",
+    moneyRefused: (title) => `${title}: প্রতিবার প্রত্যাখ্যাত হয়`,
+  },
+  ca: {
+    upTo: (title, amount, window, per) => `${title}: fins a ${amount} ${win("ca", window)}${per ? ` per ${per}` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "mai" : "sempre et pregunta primer"}${per ? ` (per ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "per sobre, es rebutja" : "per sobre, et pregunta"),
+    moneyAsks: "sempre et pregunta primer",
+    moneyRefused: (title) => `${title}: es rebutja sempre`,
+  },
+  mk: {
+    upTo: (title, amount, window, per) => `${title}: до ${amount} ${win("mk", window)}${per ? ` (посебно за секое: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "никогаш" : "секој пат прво те прашува"}${per ? ` (посебно за секое: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "над тоа се одбива" : "над тоа те прашува"),
+    moneyAsks: "секој пат прво те прашува",
+    moneyRefused: (title) => `${title}: секој пат се одбива`,
+  },
+  mn: {
+    upTo: (title, amount, window, per) => `${title}: ${win("mn", window)} ${amount} хүртэл${per ? ` (тус бүрд тусад нь: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "хэзээ ч үгүй" : "удаа бүр эхлээд танаас асууна"}${per ? ` (тус бүрд тусад нь: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "түүнээс дээш татгалзана" : "түүнээс дээш танаас асууна"),
+    moneyAsks: "удаа бүр эхлээд танаас асууна",
+    moneyRefused: (title) => `${title}: удаа бүр татгалзана`,
+  },
+  ne: {
+    upTo: (title, amount, window, per) => `${title}: ${win("ne", window)} ${amount} सम्म${per ? ` (प्रत्येकका लागि छुट्टै: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "कहिल्यै होइन" : "हरेक पटक पहिले तपाईंलाई सोध्छ"}${per ? ` (प्रत्येकका लागि छुट्टै: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "त्यसभन्दा माथि अस्वीकृत हुन्छ" : "त्यसभन्दा माथि तपाईंलाई सोध्छ"),
+    moneyAsks: "हरेक पटक पहिले तपाईंलाई सोध्छ",
+    moneyRefused: (title) => `${title}: हरेक पटक अस्वीकृत हुन्छ`,
+  },
+  km: {
+    upTo: (title, amount, window, per) => `${title}៖ រហូតដល់ ${amount} ${win("km", window)}${per ? ` (ដាច់ដោយឡែកសម្រាប់នីមួយៗ៖ ${per})` : ""}`,
+    none: (title, over, per) => `${title}៖ ${over === "refuse" ? "មិនដែល" : "សួរអ្នកជាមុនរាល់ដង"}${per ? ` (ដាច់ដោយឡែកសម្រាប់នីមួយៗ៖ ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "លើសពីនេះត្រូវបានបដិសេធ" : "លើសពីនេះសួរអ្នក"),
+    moneyAsks: "សួរអ្នកជាមុនរាល់ដង",
+    moneyRefused: (title) => `${title}៖ ត្រូវបានបដិសេធរាល់ដង`,
+  },
+  lo: {
+    upTo: (title, amount, window, per) => `${title}: ສູງສຸດ ${amount} ${win("lo", window)}${per ? ` (ແຍກແຕ່ລະອັນ: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "ບໍ່ເຄີຍ" : "ຖາມທ່ານກ່ອນທຸກເທື່ອ"}${per ? ` (ແຍກແຕ່ລະອັນ: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "ເກີນນັ້ນຖືກປະຕິເສດ" : "ເກີນນັ້ນຖາມທ່ານ"),
+    moneyAsks: "ຖາມທ່ານກ່ອນທຸກເທື່ອ",
+    moneyRefused: (title) => `${title}: ຖືກປະຕິເສດທຸກເທື່ອ`,
+  },
+  tk: {
+    upTo: (title, amount, window, per) => `${title}: ${win("tk", window)} ${amount} çenli${per ? ` (her biri üçin aýratyn: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "hiç haçan" : "her gezek ilki sizden soraýar"}${per ? ` (her biri üçin aýratyn: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "ondan artygy ret edilýär" : "ondan artygy üçin sizden soraýar"),
+    moneyAsks: "her gezek ilki sizden soraýar",
+    moneyRefused: (title) => `${title}: her gezek ret edilýär`,
+  },
+  hi: {
+    upTo: (title, amount, window, per) => `${title}: ${win("hi", window)} ${amount} तक${per ? ` (हर एक के लिए अलग: ${per})` : ""}`,
+    none: (title, over, per) => `${title}: ${over === "refuse" ? "कभी नहीं" : "हर बार पहले आपसे पूछता है"}${per ? ` (हर एक के लिए अलग: ${per})` : ""}`,
+    past: (over) => (over === "refuse" ? "उससे ज़्यादा अस्वीकार होता है" : "उससे ज़्यादा पर आपसे पूछता है"),
+    moneyAsks: "हर बार पहले आपसे पूछता है",
+    moneyRefused: (title) => `${title}: हर बार अस्वीकार होता है`,
   },
 };
 
