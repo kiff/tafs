@@ -97,6 +97,17 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(payCard(payBrief([{ ...within, ways: [] }]), tool)).toMatchObject({ kind: "ways" });
     expect(payCard(payBrief([within], ["shop_system", "card_on_page"]), tool)).toMatchObject({ kind: "ways_unasked" });
     expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "calendar_week", limit: 1 }] }]), tool)).toMatchObject({ kind: "unheld" });
+    // A figure for each item is no purchase rule's: never read as a purchase's or a day's figure.
+    expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, per: "item" }] }]), tool)).toMatchObject({ kind: "unheld" });
+    expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000, per: "item" }] }]), tool)).toMatchObject({ kind: "unheld" });
+    // With its rule agreed but no currency or categories answered, no pay Card: those are the person's.
+    const asked = payBrief([within]);
+    for (const unanswered of [{ ...asked, pay: { ...asked.pay!, currency: "" } }, { ...asked, pay: { ...asked.pay!, currency: " " } }]) {
+      expect(payCard(unanswered, tool)).toMatchObject({ kind: "purchase" });
+      expect(cardsFor(unanswered)).toEqual([]);
+    }
+    // A pay is never given a money write's pair, whatever figures its rule has: its Card is its purchase rule alone.
+    expect(moneyWriteCards(payBrief([within]))).toEqual([]);
     expect(cardsFor(payBrief([]))).toEqual([]);
   });
 
@@ -139,12 +150,27 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     });
   }
 
+  it("reads each tool's rule by its own grant's suffix: a taf on two apps builds both apps' Cards", () => {
+    // Two grants, each its own suffix: each refund tool's name ends in its grant's, and the rules name them before it.
+    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, DAY] }, { tool: "refund_payment", over: "refuse", limits: [EACH, DAY] }];
+    const brief: Brief = { agent: AGENT, rules, tools: [
+      { name: "create_refund_aaaa", readOnly: false, kiffClass: "money", suffix: grantSuffix("grt_aaaa1") },
+      { name: "refund_payment_bbbb", readOnly: false, kiffClass: "money", suffix: grantSuffix("grt_bbbb1") }] };
+    expect(moneyWriteCards(brief).map((m) => [m.action, "cards" in m])).toEqual([["create_refund_aaaa", true], ["refund_payment_bbbb", true]]);
+    // With one suffix for both, as before, the second app's tool finds no rule and builds nothing.
+    const one: Brief = { ...brief, suffix: grantSuffix("grt_aaaa1"), tools: brief.tools.map(({ suffix: _s, ...t }) => t) };
+    expect(moneyWriteCards(one).map((m) => m.action)).toEqual(["create_refund_aaaa"]);
+  });
+
   it("builds a money write's Cards only from an agreed figure on its amount, and says why when its figures give none", () => {
     expect(moneyWriteCards(refundsBrief([{ tool: "create_refund", over: "ask" }, ...READ_RULES]))).toEqual([]);
     expect(moneyWriteCards(refundsBrief([]))).toEqual([]);
     // A count alone on a write is no money write's figure, and a read-only tool is never one, whatever its rule says.
     expect(moneyWriteCards(refundsBrief([{ tool: "create_refund", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 5 }] }]))).toEqual([]);
     expect(moneyWriteCards(refundsBrief([{ tool: "list_charges", over: "refuse", limits: [EACH] }]))).toEqual([]);
+    // A tool the setup reads is never a money write, whatever its rule says.
+    const setup: Brief = { ...refundsBrief(NOTICES["€50 each and €200 a day refused"]!), tools: [{ name: "create_refund", readOnly: false, kiffClass: "money", setupReads: true }] };
+    expect(moneyWriteCards(setup)).toEqual([]);
     // A count on a money tool's calls beside its amounts: no Card KIFF signs, as the rules check says (count).
     const counted: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" }] }];
     expect(moneyWriteCards(refundsBrief(counted))).toEqual([{ action: "create_refund", unbuilt: "count" }]);

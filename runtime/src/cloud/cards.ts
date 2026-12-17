@@ -19,6 +19,8 @@ export interface BriefTool {
   kiffClass?: string;
   /** planque's mark: a tool the taf's setup reads, never one it runs on its own. */
   setupReads?: boolean;
+  /** The suffix of the grant this tool is on, so a rule names it before it (browse_pay for browse_pay_k3): each grant has its own. */
+  suffix?: string;
 }
 
 export interface Brief {
@@ -27,7 +29,7 @@ export interface Brief {
   tools: readonly BriefTool[];
   /** The rules the owner agreed, as the notice's fields carry them (never its words). */
   rules?: readonly AgreedRule[];
-  /** The grant's suffix, so a rule names a tool before it (browse_pay for browse_pay_k3). */
+  /** The suffix for a tool that carries none of its own (a taf on one grant). */
   suffix?: string;
   /** A pay's answers: the ways the owner ticked on the ways question, in order, and its currency and categories. */
   pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
@@ -109,10 +111,10 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
  * and says why: those are the person's to answer (work#1319 §4), never the builder's.
  */
 export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
-  const rule = ruleOf({ name: tool.name }, brief.suffix ?? "", brief.rules ?? []);
+  const rule = ruleOf({ name: tool.name }, tool.suffix ?? brief.suffix ?? "", brief.rules ?? []);
   const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
   if ("kind" in got) return got;
-  if (!brief.pay) return { kind: "purchase", tool: tool.name, want: got.want };
+  if (!brief.pay?.currency.trim()) return { kind: "purchase", tool: tool.name, want: got.want };
   const want: PayPurchase = got.want;
   const { mode, ways, ...limits } = want;
   return { card: {
@@ -134,7 +136,7 @@ export function moneyWriteCards(brief: Brief): Array<{ action: string; cards: Mo
   const out: Array<{ action: string; cards: MoneyCard[] } | { action: string; unbuilt: MoneyUnbuilt }> = [];
   for (const t of brief.tools) {
     if (t.readOnly || t.setupReads || isCheckoutPay({ name: t.name }) || out.some((m) => fold(m.action) === fold(t.name))) continue;
-    const rule = ruleOf({ name: t.name }, brief.suffix ?? "", brief.rules ?? []);
+    const rule = ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? []);
     if (!rule?.limits?.some((l) => l.quantity.startsWith("sum("))) continue;
     const built = moneyCardsOf(rule, t.name, brief.agent);
     out.push(typeof built === "string" ? { action: t.name, unbuilt: built } : { action: t.name, cards: built });
