@@ -416,4 +416,17 @@ final class CoachToolsTests: XCTestCase {
         XCTAssertEqual(thread.coachLines.map(\.said), ["Refunded order 42."])
         XCTAssertEqual(thread.coachLines.first?.taf, "Refunds")
     }
+
+    /// Coach's held install is matched on KIFF's record alone (its `subject` is the Setup taf's agent), never on whether
+    /// Coach's tools read as given: a card's install then settles the hold, so it doesn't lapse in Needs you.
+    func testCoachsHeldInstallIsMatchedOnItsAgentNotOnItsToolsState() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(src.range(of: "private var coachAgent: String? {"))
+        let body = String(src[start.upperBound...].prefix(160))
+        XCTAssertTrue(body.contains("setupTaf?.kiffAgent"), "Coach is the Setup taf's agent")
+        XCTAssertFalse(body.contains("coachTools"), "never gated on the tools' state")
+        XCTAssertTrue(src.contains("let coach = coachAgent"), "the held list reads it")
+    }
 }
+

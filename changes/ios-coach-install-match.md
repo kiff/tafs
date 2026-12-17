@@ -1,0 +1,1 @@
+- **iPhone and iPad: installing a version from Coach's card settles Coach's own request for it.** Coach's held install is recognised by who made it, as KIFF records it, so the card's install answers it and it no longer waits in Needs you until it lapses.
