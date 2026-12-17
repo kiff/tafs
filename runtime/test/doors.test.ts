@@ -7205,6 +7205,15 @@ describe("a phone door's call", () => {
       expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 1 });
       expect((lives.at(-1)![1] as { instructions: string }).instructions).toContain("on its line for: Answers questions about returns");
       expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 0 });
+      // Set live again with new words while chutchut is down: the call fails, the door stays live from before, and the
+      // next sweep serves the new words (the hash is kept only once chutchut takes them).
+      summary("Answers questions about exchanges");
+      w.config.email!.live = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+      expect(await live()).toBeGreaterThanOrEqual(500);
+      expect(await mode()).toBe("live");
+      w.config.email!.live = async (n, x) => { lives.push([n, x]); };
+      expect(await sweepLive(deps())).toEqual({ doors: 1, cleared: 0, served: 1 });
+      expect((lives.at(-1)![1] as { instructions: string }).instructions).toContain("on its line for: Answers questions about exchanges");
       // The account out of the flag, and chutchut down: the door stays live in its record, to be tried again.
       delete process.env.TAFS_PHONE_LIVE;
       w.config.email!.live = async () => { throw Object.assign(new Error("down"), { status: 503 }); };

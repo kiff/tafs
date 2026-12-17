@@ -2250,10 +2250,13 @@ export async function setPhoneMode(ctx: DoorsContext, owner: Owner, taf: Taf, id
       if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
       throw err;
     }
-    // Listed before chutchut has the words: if the list can't be written, nothing is live; if chutchut then fails, the
-    // sweep finds a listed door that isn't live and clears its number.
-    await noteLive(ctx, { tenant: owner.tenant, taf: taf.id, door: id, number: door.address, served: servedHash(words) });
+    // Listed before chutchut has the words, with no hash yet: if the list can't be written, nothing is live; if chutchut
+    // then fails, the sweep finds a door that isn't live and clears its number, or one still live from before whose
+    // words it hasn't served, and serves them. The hash is written only once chutchut took the words.
+    const entry: LiveEntry = { tenant: owner.tenant, taf: taf.id, door: id, number: door.address };
+    await noteLive(ctx, entry);
     await cfg.email.live(door.address, words);
+    await noteLive(ctx, { ...entry, served: servedHash(words) });
   } else {
     await cfg.email.live(door.address, null);
     await noteLive(ctx, { tenant: owner.tenant, taf: taf.id, door: id, number: door.address }, true);
