@@ -232,6 +232,33 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it (events {grant}), else a check on the read that lists it. With neither, say before the owner agrees that it works only when they ask in its chat; never show result for it otherwise.");
   });
 
+  // The planque tool's own request shapes, pinned from kiff/agents (fixtures/planque-tool-request-shapes.json, its commit
+  // named there): what connect-an-app teaches for a reused sign-in's setup reads is a shape the tool takes, and the shape
+  // it refuses is one the skill never teaches. A change on either side breaks this, not a run.
+  it("teaches only request shapes the planque tool takes for a reused sign-in and its setup reads", () => {
+    const shapes = JSON.parse(readFileSync(new URL("./fixtures/planque-tool-request-shapes.json", import.meta.url), "utf8")) as {
+      accepted: Array<{ request: Record<string, unknown> }>; refused: Array<{ request: Record<string, unknown>; says: string }> };
+    const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    // Taught: an entry with uses and setup_reads (accepted), and a reuse with tools: [] and nothing more (accepted).
+    const entry = shapes.accepted.find((a) => "entry" in a.request)!.request;
+    expect(Object.keys(entry).sort()).toEqual(["entry", "name", "setup_reads", "taf_name", "uses"]);
+    expect(body).toContain("request its entry instead, with uses and setup_reads, never reuse");
+    const reuse = shapes.accepted.find((a) => "reuse" in a.request)!.request;
+    expect(Object.keys(reuse).sort()).toEqual(["name", "reuse", "taf_name", "tools"]);
+    expect(body).toContain("Request {reuse: that grant's id, name, taf_name, tools: []}, nothing more");
+    // Never taught: setup_reads beside reuse, which the tool refuses.
+    const refused = shapes.refused.find((r) => "reuse" in r.request && "setup_reads" in r.request)!;
+    expect(refused.says).toBe("setup_reads goes with a first request that connects first (request {server} or {entry}, no tools): with tools at once, a key or reuse, put them on the tools (tools: [{…, setup_reads: true}])");
+    expect(body).not.toMatch(/reuse[^.]*setup_reads: the reads/);
+    // Every request {…} shape the skill gives (an api key's request aside) is one the tool accepts, key for key.
+    const keysOf = (r: Record<string, unknown>) => Object.keys(r).sort().join(",");
+    const accepted = new Set(shapes.accepted.map((a) => keysOf(a.request)));
+    const taught = [...body.matchAll(/[Rr]equest \{([^{}]*(?:\[\])?[^{}]*)\}/g)].map((m) =>
+      m[1].split(",").map((k) => k.trim().split(":")[0].trim()).filter(Boolean).sort().join(","));
+    expect(taught.length).toBeGreaterThanOrEqual(3);
+    for (const shape of taught) expect(accepted, shape).toContain(shape);
+  });
+
   it("puts a taf's item Cards on the lines as change and read, going ahead, with no count", () => {
     // The lines check reads tafs cloud's own item tools by name (items-write a change, items-read a read), and a no-app
     // taf's item lines are checked too: Coach is told where they go, and that 500 and 2000 are never the owner's figures.
