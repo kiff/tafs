@@ -11,7 +11,6 @@ const vector = JSON.parse(readFileSync(new URL("../../vectors/coach-grant.json",
   calls: Array<{ name: string; grant: Omit<Grant, "id" | "person" | "session"> | null; enforce: boolean; tool: string; taf: string | null; expect: string }>;
   requests: Array<{ name: string; body: Record<string, unknown>; admin: boolean; expect: "ok" | "refused" | "forbidden" }>;
   untold: Array<{ name: string; enforce: boolean; live: boolean; tool: string; expect: string }>;
-  install: Array<{ name: string; install: Omit<UnattendedInstall, "change" | "trial" | "money"> & { change: UnattendedInstall["change"] | null; trial: UnattendedInstall["trial"] | null; money: boolean | null }; expect: string }>;
 };
 
 describe("Coach's grant", () => {
