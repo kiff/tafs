@@ -1,0 +1,8 @@
+Novidades:
+• Uma aprovação que movimenta dinheiro mostra o valor que o KIFF leu, ou diz que o KIFF não conseguiu lê-lo.
+• Em “Precisa de você”, uma resposta retida pode ser deixada de lado sem enviar nada.
+• Um taf mostra “Trabalhando” só durante uma execução; fora dela, quando roda de novo.
+• O que o Coach envia e esta versão não consegue mostrar agora avisa.
+
+Correções:
+• Em “Seu resumo” e “Precisa de você”, um app desconectado abre “Conectar apps” para entrar de novo.

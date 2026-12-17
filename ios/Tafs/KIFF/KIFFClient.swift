@@ -1591,9 +1591,47 @@ final class KIFFClient {
         /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
+        /// What its owner reads, by category (KIFF's `lines`, design/card-lines.md, cloud#733): each line's group, category and
+        /// served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
+        var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
+            case mayDo = "lines"
+        }
+
+        /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
+        /// is kept, and the approval draws the Cards' lines instead, so no permission is ever left unread. The draft still
+        /// reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
+        struct MayDoLines: Decodable, Equatable {
+            enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
+            struct Line: Equatable { let group: Group; let category: String; let words: String }
+            var lines: [Line] = []
+
+            init(_ lines: [Line]) { self.lines = lines }
+            init(from decoder: Decoder) throws {
+                struct Raw: Decodable { let group: String?; let category: String?; let words: String? }
+                struct Lenient: Decodable {
+                    let raw: Raw?
+                    init(from decoder: Decoder) throws { raw = try? Raw(from: decoder) }
+                }
+                let all = (try? [Lenient](from: decoder)) ?? []
+                let read: [Line?] = all.map { item in
+                    guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
+                          let category = raw.category?.trimmingCharacters(in: .whitespaces), !category.isEmpty,
+                          let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !words.isEmpty else { return nil }
+                    return Line(group: group, category: category, words: words)
+                }
+                // One line that doesn't read and none are kept: never a list with a permission missing.
+                lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
+            }
+
+            /// The groups that have a line, in the approval's order, each with its lines as served.
+            var groups: [(Group, [Line])] { Group.allCases.compactMap { g in
+                let ls = lines.filter { $0.group == g }
+                return ls.isEmpty ? nil : (g, ls)
+            } }
+            var isEmpty: Bool { lines.isEmpty }
         }
         struct Retired: Decodable, Equatable {
             let id: String
