@@ -8699,6 +8699,12 @@ class AppModel(
       return
     }
     val open = BriefRoutes.destination(decision, answer)
+    // A connection to sign in again opens Connect apps, where its app's row signs in again: never Needs you, which lists none.
+    if (open == BriefRoutes.CONNECT_APPS) {
+      _state.update { it.copy(briefOpen = null) }
+      open(AppRoute.AccountApps)
+      return
+    }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
     BriefRoutes.tafOf(open)?.let { cloudId ->
       _state.update { it.copy(briefOpen = null) }
@@ -10491,8 +10497,10 @@ class AppModel(
     _state.update { it.copy(movedChecks = it.movedChecks - tafId) }
     noteCheckNotMoved(tafId, version.n, live.notMoved)
     loadVersions(tafId)
-    // A version with a Card of its own issued it: the taf's page reads its Cards again, or it shows the old limits.
-    if (sw.draft != null && generation == accountGeneration) refresh()
+    // Every install changes what the taf is: a version with a Card of its own issued it (the taf's page reads its Cards again,
+    // or it shows the old limits), and any version can change when it runs. So the account is read again, and Home shows the
+    // new version's next run and state at once, never the old one until the app is reopened.
+    if (generation == accountGeneration) refresh()
     return generation == accountGeneration
   }
 
