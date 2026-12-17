@@ -5,4 +5,4 @@ New:
 • Anything from Coach that this version can't show now says so.
 
 Fixes:
-• In Your brief, an app whose sign-in ended opens Connect apps to sign in again.
+• In Your brief and in Needs you, an app whose sign-in ended opens its own sign-in in Connect apps.

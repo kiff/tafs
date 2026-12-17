@@ -5,4 +5,4 @@ Nouveau :
 • Ce que Coach envoie et que cette version ne sait pas afficher l'indique désormais.
 
 Corrections :
-• Dans « Votre briefing », une app déconnectée ouvre « Connecter des apps » pour se reconnecter.
+• Dans « Votre briefing » et « Vous attend », une app déconnectée ouvre sa connexion dans « Connecter des apps ».

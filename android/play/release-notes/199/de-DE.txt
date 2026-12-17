@@ -5,4 +5,4 @@ Neu:
 • Was Coach schickt und diese Version nicht anzeigen kann, sagt das jetzt.
 
 Korrekturen:
-• In „Dein Briefing“ öffnet eine abgemeldete App „Apps verbinden“ zum neuen Anmelden.
+• In „Dein Briefing“ und „Braucht dich“ öffnet eine abgemeldete App ihre Anmeldung in „Apps verbinden“.
