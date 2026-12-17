@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">इसके बजाय कोड लिखें</string>
     <string name="chrome_paired">%1$s जुड़ गया।</string>
     <string name="chrome_paired_setup">आपका Chrome जुड़ गया है। आपके taf वहाँ उन साइटों पर काम कर सकते हैं जिन्हें आप मंज़ूर करते हैं। आपको Chrome में कुछ भी बदलने की ज़रूरत नहीं।</string>
+    <string name="chrome_pictures_admin_off">एक एडमिन ने इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद कर दी हैं।</string>
+    <string name="chrome_pictures_deleting">रखी गई तस्वीरें मिटाई जा रही हैं…</string>
     <string name="chrome_pictures_not_yet">आपके taf अभी Chrome में तस्वीरें नहीं लेते।</string>
     <string name="chrome_pictures_off">पेजों की तस्वीरें: बंद</string>
+    <string name="chrome_pictures_off_all">हर Chrome के लिए बंद करें</string>
+    <string name="chrome_pictures_off_all_note">इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद हो जाती हैं, और रखी गई तस्वीरें मिटा दी जाती हैं।</string>
     <string name="chrome_pictures_on">पेजों की तस्वीरें: चालू</string>
-    <string name="chrome_pictures_stop">इन्हें रोकने के लिए %1$s में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।</string>
+    <string name="chrome_pictures_this_chrome">इस Chrome से तस्वीरें</string>
+    <string name="chrome_pictures_this_chrome_note">इसे बंद करने पर इस Chrome में रखी गई तस्वीरें भी मिट जाती हैं।</string>
     <string name="chrome_pictures_turn_on">इन्हें चालू करने के लिए %1$s पर जाएँ।</string>
     <string name="chrome_profile_note">tafs अपनी ही Chrome प्रोफ़ाइल में काम करता है। वहाँ केवल उन्हीं साइटों में साइन इन करें जिन्हें आप अपने taf से उपयोग करवाना चाहते हैं।</string>
     <string name="chrome_refused">इस कोड का उपयोग किसी और Chrome ने किया, इसलिए कुछ नहीं जुड़ा। फिर शुरू करें।</string>
@@ -931,6 +936,7 @@
     <string name="coach_card_answer_not_sent">आपका उत्तर नहीं भेजा गया। %1$s</string>
     <string name="coach_card_draft_not_read">इस Card का KIFF का मसौदा पढ़ा नहीं जा सका। %1$s</string>
     <string name="coach_card_of">%1$s का Card</string>
+    <string name="coach_card_other_device">इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।</string>
     <string name="coach_chats_archive">संग्रहित करें</string>
     <string name="coach_chats_archive_body">यह आपके सभी डिवाइस पर इस सूची से चला जाता है। आप इसे संग्रहित में पाएँगे, जहाँ इसे खोल या वापस रख सकते हैं।</string>
     <string name="coach_chats_archive_title">इस बातचीत को संग्रहित करें?</string>
@@ -3325,8 +3331,8 @@
     <string name="version_start_trying">आज़माना शुरू करें</string>
     <string name="version_stop_and_install">इसे रोकें और इंस्टॉल करें</string>
     <string name="version_switch_not_cancelled">बदलाव रद्द नहीं हुआ। %1$s</string>
-    <string name="version_tap_narrow">इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
-    <string name="version_tap_words">यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
+    <string name="version_tap_narrow">इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।</string>
+    <string name="version_tap_words">यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।</string>
     <string name="version_that_taf">वह taf</string>
     <string name="version_title">संस्करण</string>
     <string name="version_trial_badge">ट्रायल</string>

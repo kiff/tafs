@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Vaša odpoveď sa neodoslala. {why}",
   "coach.card_draft_not_read": "Návrh tejto Card od KIFF sa nepodarilo načítať. {why}",
   "coach.card_of": "Card tafu {owner}",
+  "coach.card_other_device": "Na toto je potrebná novšia verzia tafs. Otvorte to na inom zariadení alebo aktualizujte aplikáciu.",
   "coach.chats.archive": "Archivovať",
   "coach.chats.archive_body": "Zmizne z tohto zoznamu na všetkých vašich zariadeniach. Nájdete ho v Archíve, kde ho môžete otvoriť alebo vrátiť.",
   "coach.chats.archive_title": "Archivovať tento rozhovor?",

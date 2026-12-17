@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Zadat kód</string>
     <string name="chrome_paired">%1$s je spárovaný.</string>
     <string name="chrome_paired_setup">Váš Chrome je spárovaný. Vaše tafy v něm mohou pracovat na webech, které schválíte. V Chromu nemusíte nic měnit.</string>
+    <string name="chrome_pictures_admin_off">Správce vypnul obrázky stránek pro všechny Chromy v tomto účtu.</string>
+    <string name="chrome_pictures_deleting">Mažou se uložené obrázky…</string>
     <string name="chrome_pictures_not_yet">Vaše tafy v Chromu zatím obrázky nepořizují.</string>
     <string name="chrome_pictures_off">Obrázky stránek: vypnuto</string>
+    <string name="chrome_pictures_off_all">Vypnout pro všechny Chromy</string>
+    <string name="chrome_pictures_off_all_note">Obrázky stránek se zastaví pro všechny Chromy v tomto účtu a uložené obrázky se smažou.</string>
     <string name="chrome_pictures_on">Obrázky stránek: zapnuto</string>
-    <string name="chrome_pictures_stop">Pokud je chcete zastavit, odvolejte souhlas v %1$s. Tím se zastaví i veškeré používání AI.</string>
+    <string name="chrome_pictures_this_chrome">Obrázky z tohoto Chromu</string>
+    <string name="chrome_pictures_this_chrome_note">Vypnutím se smažou i obrázky, které tento Chrome uložil.</string>
     <string name="chrome_pictures_turn_on">Zapnete je v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje ve vlastním profilu Chromu. Přihlaste se v něm jen k webům, které mají vaše tafy používat.</string>
     <string name="chrome_refused">Tento kód použil jiný Chrome, takže se nic nespárovalo. Začněte znovu.</string>
@@ -999,6 +1004,7 @@
     <string name="coach_card_answer_not_sent">Vaše odpověď se neodeslala. %1$s</string>
     <string name="coach_card_draft_not_read">Návrh této Card od KIFF se nepodařilo načíst. %1$s</string>
     <string name="coach_card_of">Card tafu %1$s</string>
+    <string name="coach_card_other_device">K tomu je potřeba novější verze tafs. Otevřete to na jiném zařízení, nebo aktualizujte aplikaci.</string>
     <string name="coach_chats_archive">Archivovat</string>
     <string name="coach_chats_archive_body">Zmizí z tohoto seznamu na všech vašich zařízeních. Najdete ho v Archivu, kde ho můžete otevřít nebo vrátit.</string>
     <string name="coach_chats_archive_title">Archivovat tento rozhovor?</string>
@@ -2036,7 +2042,7 @@
     <string name="knob_pause">Pozastavit</string>
     <string name="knob_raise">Zvýšit</string>
     <string name="knob_reading_draft">Načítám číselník, který navrhl Coach…</string>
-    <string name="knob_replaced">Tento číselník nahradil novější.</string>
+    <string name="knob_replaced">Novější číselník nahradil tento.</string>
     <string name="knob_request_title">Žádost</string>
     <string name="knob_resume">Obnovit</string>
     <string name="knob_ring_what">Co</string>
@@ -3507,8 +3513,8 @@
     <string name="version_start_trying">Začít zkoušet</string>
     <string name="version_stop_and_install">Zastavit a nainstalovat</string>
     <string name="version_switch_not_cancelled">Přepnutí se nezrušilo. %1$s</string>
-    <string name="version_tap_narrow">Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.</string>
-    <string name="version_tap_words">Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.</string>
+    <string name="version_tap_narrow">Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl.</string>
+    <string name="version_tap_words">Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Verze</string>
     <string name="version_trial_badge">Zkouška</string>

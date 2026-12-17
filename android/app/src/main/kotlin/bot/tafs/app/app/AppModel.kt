@@ -1317,10 +1317,18 @@ class AppModel(
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
 
+  /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState] as [phoneLines]. */
+  private val _reconnects = MutableStateFlow<List<bot.tafs.app.kiff.HomeReconnect>>(emptyList())
+  val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
+
   /**
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
    */
+  /** A held reply's Set aside that didn't go, by taf: the person's words for why, drawn under its row in Needs you. */
+  private val _setAsideErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+  val setAsideErrors: StateFlow<Map<String, String>> = _setAsideErrors
+
   private val _moreNeedYou = MutableStateFlow<Int?>(null)
   val moreNeedYou: StateFlow<Int?> = _moreNeedYou
 
@@ -1661,6 +1669,14 @@ class AppModel(
 
   /** KIFF holds this phone's approval key for the session (kiff/tafs#233): approving counts only then. */
   private var sessionHasApprovalKey = false
+
+  /**
+   * A connector key minted for this account's enrolment that planque hasn't taken yet (the account, then the key): a Start that
+   * stopped after the mint (its window's fingerprint dismissed, planque not reached) hands this one over next time instead of
+   * minting another, since a phone can't revoke one and each would stay live in KIFF. Dropped once planque takes it, when
+   * planque refuses the key itself (a 400), and with the session.
+   */
+  private var unheldConnectorKey: Pair<String, String>? = null
 
   /**
    * KIFF refused this phone's approval key for good: the session holds another key (a 409 with its fingerprint), or it's
@@ -2040,6 +2056,7 @@ class AppModel(
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
@@ -2350,7 +2367,8 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
-    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }
+    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }.distinctBy { it.key }
+    _reconnects.value = read.home.reconnects.orEmpty().filter { it.drawable }.distinctBy { it.id }
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2766,11 +2784,13 @@ class AppModel(
     cloud.token = null
     kiff.tenant = null
     kiffTenant = null
+    unheldConnectorKey = null
     accountGeneration += 1
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -4867,6 +4887,30 @@ class AppModel(
    */
   internal fun needsConnectorKey(e: PlanqueError.Server): Boolean = e.status == 409 && e.code == "needs_key"
 
+  /**
+   * planque wants this phone's enrolment signed in an approval window (`window_required`, once the window is required): a phone
+   * with no approval key can't open one, so it says how to get one (a screen lock, or signing in again where KIFF keeps the
+   * session view-only). Said once: nothing is tried again until the person starts again. With an approval key, as any refusal.
+   */
+  private fun enrolNeedsWindow(e: PlanqueError.Server): String = when {
+    _state.value.approvalViewOnly -> Words.Approval.viewOnly
+    !sessionHasApprovalKey -> Words.Approval.setAScreenLock
+    else -> Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
+  }
+
+  /**
+   * The enrolment as before, and once more in an approval window only when planque asks for one (`window_required`, once the
+   * window is required): behind the approval key's own fingerprint, as `routineInWindow` opens it, so a phone pays that second
+   * fingerprint only where planque requires the window, never while it doesn't. Tried in a window once: a refusal there goes to
+   * the caller as any other. A phone with no approval key can't open one, so its refusal goes on to [enrolNeedsWindow].
+   */
+  private suspend fun <T> enrolInWindowIfAsked(call: suspend () -> T): T = try {
+    call()
+  } catch (e: PlanqueError.Server) {
+    if (e.status != 403 || e.code != KiffClient.WINDOW_REQUIRED || !sessionHasApprovalKey) throw e
+    routineInWindow(Words.Coach.Prompt.start) { call() }
+  }
+
   private suspend fun enrolForCoach(failed: (String) -> Unit): Boolean {
     if (_state.value.planqueReady) return true
     try {
@@ -4876,17 +4920,40 @@ class AppModel(
       // which planque sends only for a body it can't read, a window that ended) goes to the caller as it did,
       // with nothing minted: a key minted then, its enrolment failing too, would be left live and held by no device. The next
       // Start asks again.
-      val needsKey = try {
-        if (!planque.enrol(signer.publicKeyDER).kept) {
-          failed(CoachWords.CONNECTING_FAILED)
-          return false
+      // The whole enrolment (asked with no key, then with one if planque needs it) is one sequence, so a window planque asks for
+      // holds for both of its calls: one fingerprint, never one per call. The key is minted once and kept, so a sequence that
+      // goes again in the window hands over the same key, never a second one.
+      var minted: String? = null
+      suspend fun enrolSteps(): Boolean {
+        val needsKey = try {
+          if (!planque.enrol(signer.publicKeyDER).kept) return false
+          false
+        } catch (e: PlanqueError.Server) {
+          if (!needsConnectorKey(e)) throw e
+          true
         }
-        false
-      } catch (e: PlanqueError.Server) {
-        if (!needsConnectorKey(e)) throw e
-        true
+        if (needsKey) {
+          val tenant = kiffTenant
+          val key = minted ?: unheldConnectorKey?.takeIf { it.first == tenant }?.second ?: kiff.mintConnectorKey()
+          minted = key
+          if (tenant != null) unheldConnectorKey = tenant to key
+          try {
+            planque.enrol(signer.publicKeyDER, key)
+          } catch (e: PlanqueError.Server) {
+            // Only a 400 is planque refusing the key itself (KIFF didn't take it, or it isn't this account's connector), so it's
+            // no use again. Every other answer keeps it: a window, a signature refused, a 409 for an enrolment that changed
+            // meanwhile, a 5xx or planque not reached are about the call, and the key never reached planque's store.
+            if (e.status == 400) unheldConnectorKey = null
+            throw e
+          }
+          unheldConnectorKey = null
+        }
+        return true
       }
-      if (needsKey) planque.enrol(signer.publicKeyDER, kiff.mintConnectorKey())
+      if (!enrolInWindowIfAsked { enrolSteps() }) {
+        failed(CoachWords.CONNECTING_FAILED)
+        return false
+      }
     } catch (e: CancellationException) {
       throw e
     } catch (e: KiffError.Server) {
@@ -4900,6 +4967,7 @@ class AppModel(
           409 -> if (e.code == null) Words.Coach.connectOtherDevice else Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
           // planque couldn't check this phone with KIFF. KIFF's session works, so it isn't a sign-out.
           401 -> CoachWords.CONNECTING_FAILED
+          403 -> if (e.code == KiffClient.WINDOW_REQUIRED) enrolNeedsWindow(e) else Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
           else -> Words.Coach.connectingNotSetUp(why = ErrorWords.of(e))
         },
       )
@@ -8699,10 +8767,10 @@ class AppModel(
       return
     }
     val open = BriefRoutes.destination(decision, answer)
-    // A connection to sign in again opens Connect apps, where its app's row signs in again: never Needs you, which lists none.
+    // A connection to sign in again opens Connect apps, and that app's sign-in there when tafs cloud names its entry.
     if (open == BriefRoutes.CONNECT_APPS) {
       _state.update { it.copy(briefOpen = null) }
-      open(AppRoute.AccountApps)
+      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null })
       return
     }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
@@ -8713,6 +8781,49 @@ class AppModel(
     }
     _state.update { it.copy(briefOpen = open) }
   }
+
+  /**
+   * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and when tafs cloud
+   * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
+   * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
+   * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
+   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
+   * one). With no entry, or one the read doesn't hold that way,
+   * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
+   * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
+   */
+  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
+    open(AppRoute.AccountApps)
+    connectAppsSignInJob?.cancel()
+    val wanted = entry?.takeIf(String::isNotBlank) ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val generation = accountGeneration
+    connectAppsSignInJob = scope.launch {
+      val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
+        try {
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          null
+        }
+      } ?: return@launch
+      if (generation != accountGeneration) return@launch
+      startConnectApp(app, tafCloudId?.let(::tafIdForCloud))
+    }
+  }
+
+  /** The wait [signInAgainOnConnectApps] runs for Connect apps' list, while it runs. */
+  private var connectAppsSignInJob: Job? = null
+
+  /** Connect apps closed: a sign-in still waited for isn't started later, over another screen. */
+  fun endConnectAppsSignIn() {
+    connectAppsSignInJob?.cancel()
+    connectAppsSignInJob = null
+  }
+
+  /** Connect apps' row for [entry] as one to sign in again: it needs reconnecting, on the grant it has. */
+  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry && needsReconnect && grant != null
 
   /** Needs you's list, opened from the brief's line for it, or from a held call's alert: over the brief, when there is one. */
   fun openNeedsYouFromBrief() = _state.update { if (it.brief == null) it else it.copy(briefOpen = BriefRoutes.NEEDS_YOU) }
@@ -9841,6 +9952,9 @@ class AppModel(
         if (generation != accountGeneration) return false
         fail(AnswerRefusals.answerRefusedWords(e))
         AnswerRefusals.lastingRefusal(e)?.let { code -> _state.update { it.copy(unanswerable = it.unanswerable + (call.id to code)) } }
+        // A conflict (answered on another device, or its hold ended): Your brief is read again, so a decision tafs cloud no longer
+        // lists leaves it now, not at the next full refresh.
+        if (e is KiffError.Server && e.status == 409) loadBrief()
         return false
       }
     }
@@ -11058,6 +11172,28 @@ class AppModel(
   }
 
   /** The owner's answer to a knock. "do" starts the taf's run from their words. */
+  /**
+   * Sets the taf's newest held reply aside from Needs you: tafs cloud keeps it and sends nothing, and it leaves Needs you and the
+   * door's light; it stays in the doors list. Home is read again, so the row goes as tafs cloud says. A failure leaves the row.
+   */
+  suspend fun setAsideHeldReply(tafId: String) {
+    val taf = _state.value.taf(tafId) ?: return
+    val cloudId = taf.cloudId
+    val run = taf.heldReplyRun
+    if (_state.value.mode != Mode.kiff || cloudId == null || run == null) return
+    _setAsideErrors.update { it - tafId }
+    try {
+      cloud.setAsideHeldReply(cloudId, run)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // Said under the row, in the person's words; the reply stays held.
+      _setAsideErrors.update { it + (tafId to ErrorWords.of(e)) }
+      return
+    }
+    refresh()
+  }
+
   suspend fun answerKnock(tafId: String, knock: Knock, action: String, say: String? = null) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
@@ -13178,6 +13314,8 @@ class AppModel(
      * celebration comes within 2 s of signing in, or not at all.
      */
     const val WELCOME_WAIT_MS = 1_500L
+    /** How long Sign in again waits for Connect apps' list to hold the sign-in's entry, before leaving Connect apps as it is. */
+    const val SIGN_IN_AGAIN_WAIT_MS = 15_000L
     /** After the fast reads, one every [CHAT_SLOW_POLL_MS] while the run still works: about 25 minutes more. */
     const val CHAT_SLOW_POLL_MS = 15_000L
     const val CHAT_SLOW_POLL_BUDGET = 100

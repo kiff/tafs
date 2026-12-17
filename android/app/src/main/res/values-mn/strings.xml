@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Кодыг бичих</string>
     <string name="chrome_paired">%1$s хослогдсон.</string>
     <string name="chrome_paired_setup">Таны Chrome хослогдсон. Таны tafs тэнд таны зөвшөөрсөн сайтууд дээр ажиллаж чадна. Chrome дээр юу ч өөрчлөх шаардлагагүй.</string>
+    <string name="chrome_pictures_admin_off">Админ энэ бүртгэлийн бүх Chrome дээр хуудасны зургийг унтраасан.</string>
+    <string name="chrome_pictures_deleting">Хадгалсан зургуудыг устгаж байна…</string>
     <string name="chrome_pictures_not_yet">Таны tafs Chrome дээр одоогоор зураг авдаггүй.</string>
     <string name="chrome_pictures_off">Хуудасны зураг: унтраалттай</string>
+    <string name="chrome_pictures_off_all">Бүх Chrome дээр унтраах</string>
+    <string name="chrome_pictures_off_all_note">Энэ бүртгэлийн бүх Chrome дээр хуудасны зураг зогсож, хадгалсан зургууд устгагдана.</string>
     <string name="chrome_pictures_on">Хуудасны зураг: асаалттай</string>
-    <string name="chrome_pictures_stop">Тэдгээрийг зогсоохын тулд %1$s хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно.</string>
+    <string name="chrome_pictures_this_chrome">Энэ Chrome-ын зураг</string>
+    <string name="chrome_pictures_this_chrome_note">Үүнийг унтраавал энэ Chrome-ын хадгалсан зургууд мөн устна.</string>
     <string name="chrome_pictures_turn_on">Тэдгээрийг асаахын тулд %1$s руу очно уу.</string>
     <string name="chrome_profile_note">tafs өөрийн Chrome профайлд ажилладаг. Таны taf-уудад ашиглуулахыг хүссэн сайтуудад л тэнд нэвтэрнэ үү.</string>
     <string name="chrome_refused">Өөр Chrome энэ кодыг ашигласан тул юу ч хослуулаагүй. Дахин эхлүүлнэ үү.</string>
@@ -931,6 +936,7 @@
     <string name="coach_card_answer_not_sent">Таны хариу илгээгдсэнгүй. %1$s</string>
     <string name="coach_card_draft_not_read">KIFF-ийн энэ Card-ын ноорогийг уншиж чадсангүй. %1$s</string>
     <string name="coach_card_of">%1$s-ийн Card</string>
+    <string name="coach_card_other_device">Үүнд tafs-ын шинэ хувилбар хэрэгтэй. Үүнийг өөр төхөөрөмж дээр нээх эсвэл аппыг шинэчилнэ үү.</string>
     <string name="coach_chats_archive">Архивлах</string>
     <string name="coach_chats_archive_body">Энэ жагсаалтаас таны бүх төхөөрөмж дээр хасагдана. Та үүнийг Архивласан хэсгээс олж, нээх эсвэл буцааж болно.</string>
     <string name="coach_chats_archive_title">Энэ яриаг архивлах уу?</string>
@@ -3325,8 +3331,8 @@
     <string name="version_start_trying">Туршиж эхлэх</string>
     <string name="version_stop_and_install">Зогсоогоод суулгах</string>
     <string name="version_switch_not_cancelled">Шилжилтийг цуцлаагүй. %1$s</string>
-    <string name="version_tap_narrow">Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна.</string>
-    <string name="version_tap_words">Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна.</string>
+    <string name="version_tap_narrow">Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй.</string>
+    <string name="version_tap_words">Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй.</string>
     <string name="version_that_taf">Тэр taf</string>
     <string name="version_title">Хувилбарууд</string>
     <string name="version_trial_badge">Туршилт</string>

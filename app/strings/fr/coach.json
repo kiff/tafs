@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Votre réponse n'a pas été envoyée. {why}",
   "coach.card_draft_not_read": "Le brouillon de KIFF pour cette Card n'a pas pu être lu. {why}",
   "coach.card_of": "Card de {owner}",
+  "coach.card_other_device": "Il faut une version plus récente de tafs. Ouvrez-le sur un autre appareil, ou mettez l'app à jour.",
   "coach.chats.archive": "Archiver",
   "coach.chats.archive_body": "Elle quitte cette liste sur tous vos appareils. Vous la retrouverez dans Archivées, où vous pourrez l'ouvrir ou la restaurer.",
   "coach.chats.archive_title": "Archiver cette conversation ?",

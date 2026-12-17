@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Jawaban Anda tidak terkirim. {why}",
   "coach.card_draft_not_read": "Draf KIFF untuk Card ini tidak dapat dibaca. {why}",
   "coach.card_of": "Card {owner}",
+  "coach.card_other_device": "Ini memerlukan tafs versi yang lebih baru. Buka di perangkat lain, atau perbarui aplikasi.",
   "coach.chats.archive": "Arsipkan",
   "coach.chats.archive_body": "Percakapan ini hilang dari daftar ini di semua perangkat Anda. Anda dapat menemukannya di Diarsipkan, tempat Anda bisa membukanya atau mengembalikannya.",
   "coach.chats.archive_title": "Arsipkan percakapan ini?",

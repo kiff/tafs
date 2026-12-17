@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Escribir el código</string>
     <string name="chrome_paired">%1$s está vinculado.</string>
     <string name="chrome_paired_setup">Tu Chrome está vinculado. Tus tafs pueden trabajar en él en los sitios que apruebes. No tienes que cambiar nada en Chrome.</string>
+    <string name="chrome_pictures_admin_off">Un administrador desactivó las imágenes de las páginas en todos los Chrome de esta cuenta.</string>
+    <string name="chrome_pictures_deleting">Borrando las imágenes guardadas…</string>
     <string name="chrome_pictures_not_yet">Tus tafs aún no toman imágenes en Chrome.</string>
     <string name="chrome_pictures_off">Imágenes de las páginas: desactivadas</string>
+    <string name="chrome_pictures_off_all">Desactivar en todos los Chrome</string>
+    <string name="chrome_pictures_off_all_note">Las imágenes de las páginas se detienen en todos los Chrome de esta cuenta y las imágenes guardadas se borran.</string>
     <string name="chrome_pictures_on">Imágenes de las páginas: activadas</string>
-    <string name="chrome_pictures_stop">Para detenerlas, retira tu consentimiento en %1$s. Eso también detiene todo uso de la IA.</string>
+    <string name="chrome_pictures_this_chrome">Imágenes de este Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Al desactivarlo, también se borran las imágenes que guardó este Chrome.</string>
     <string name="chrome_pictures_turn_on">Para activarlas, ve a %1$s.</string>
     <string name="chrome_profile_note">tafs trabaja en su propio perfil de Chrome. Inicia sesión ahí solo en los sitios que quieras que usen tus tafs.</string>
     <string name="chrome_refused">Otro Chrome usó este código, así que no se vinculó nada. Empieza de nuevo.</string>
@@ -931,6 +936,7 @@
     <string name="coach_card_answer_not_sent">Tu respuesta no se envió. %1$s</string>
     <string name="coach_card_draft_not_read">No se pudo leer el borrador de KIFF de esta Card. %1$s</string>
     <string name="coach_card_of">La Card de %1$s</string>
+    <string name="coach_card_other_device">Esto necesita una versión más nueva de tafs. Ábrelo en otro dispositivo o actualiza la app.</string>
     <string name="coach_chats_archive">Archivar</string>
     <string name="coach_chats_archive_body">Sale de esta lista en todos tus dispositivos. La encontrarás en Archivadas, donde puedes abrirla o restaurarla.</string>
     <string name="coach_chats_archive_title">¿Archivar esta conversación?</string>
@@ -3325,8 +3331,8 @@
     <string name="version_start_trying">Empezar a probar</string>
     <string name="version_stop_and_install">Detenerla e instalar</string>
     <string name="version_switch_not_cancelled">El cambio no se canceló. %1$s</string>
-    <string name="version_tap_narrow">La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación.</string>
-    <string name="version_tap_words">Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación.</string>
+    <string name="version_tap_narrow">La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes.</string>
+    <string name="version_tap_words">Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes.</string>
     <string name="version_that_taf">Ese taf</string>
     <string name="version_title">Versiones</string>
     <string name="version_trial_badge">Prueba</string>

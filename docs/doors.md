@@ -684,6 +684,9 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
     (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
+    Setting up a taf whose job takes calls, Coach asks with the setup's other questions whether callers should reach it
+    by phone, and on a yes calls it once the taf is set up, so the line's card comes next in that chat (`set-up-a-taf@27`);
+    without the tool, it never offers a number.
   - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
     phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
     `claim` for the claim's start) and `line` (`number`, `country`, `type`,
@@ -715,7 +718,8 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
-- **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
+- **Connect is reached** through one role made for this alone, `kiff-phone-claim`. tafs cloud's own role assumes it for
+  each call: its policy and its boundary each allow `sts:AssumeRole` on that one role and no other sts action. The role
   holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
   (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
 - **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,

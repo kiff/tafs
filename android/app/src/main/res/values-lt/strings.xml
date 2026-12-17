@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Įvesti kodą</string>
     <string name="chrome_paired">%1$s susieta.</string>
     <string name="chrome_paired_setup">Jūsų „Chrome“ susietas. Jūsų tafs gali ten dirbti jūsų patvirtintose svetainėse. „Chrome“ nieko keisti nereikia.</string>
+    <string name="chrome_pictures_admin_off">Administratorius išjungė puslapių vaizdus visuose šios paskyros „Chrome“.</string>
+    <string name="chrome_pictures_deleting">Trinami išsaugoti vaizdai…</string>
     <string name="chrome_pictures_not_yet">Jūsų tafs dar nedaro vaizdų „Chrome“.</string>
     <string name="chrome_pictures_off">Puslapių vaizdai: išjungti</string>
+    <string name="chrome_pictures_off_all">Išjungti visuose „Chrome“</string>
+    <string name="chrome_pictures_off_all_note">Puslapių vaizdai sustabdomi visuose šios paskyros „Chrome“, o išsaugoti vaizdai ištrinami.</string>
     <string name="chrome_pictures_on">Puslapių vaizdai: įjungti</string>
-    <string name="chrome_pictures_stop">Kad juos sustabdytumėte, atšaukite sutikimą: %1$s. Tai sustabdo ir bet kokį DI naudojimą.</string>
+    <string name="chrome_pictures_this_chrome">Vaizdai iš šio „Chrome“</string>
+    <string name="chrome_pictures_this_chrome_note">Tai išjungus, ištrinami ir šio „Chrome“ išsaugoti vaizdai.</string>
     <string name="chrome_pictures_turn_on">Kad juos įjungtumėte, eikite į %1$s.</string>
     <string name="chrome_profile_note">tafs veikia savo Chrome profilyje. Ten prisijunkite tik prie svetainių, kurias norite, kad naudotų jūsų taf.</string>
     <string name="chrome_refused">Šį kodą panaudojo kita Chrome naršyklė, todėl niekas nesusieta. Pradėkite iš naujo.</string>
@@ -999,6 +1004,7 @@
     <string name="coach_card_answer_not_sent">Jūsų atsakymas neišsiųstas. %1$s</string>
     <string name="coach_card_draft_not_read">Nepavyko nuskaityti KIFF šios Card juodraščio. %1$s</string>
     <string name="coach_card_of">%1$s Card</string>
+    <string name="coach_card_other_device">Tam reikia naujesnės tafs versijos. Atidarykite tai kitame įrenginyje arba atnaujinkite programėlę.</string>
     <string name="coach_chats_archive">Archyvuoti</string>
     <string name="coach_chats_archive_body">Jis dings iš šio sąrašo visuose jūsų įrenginiuose. Rasite jį skiltyje „Archyvuota“, kur galėsite jį atidaryti arba grąžinti.</string>
     <string name="coach_chats_archive_title">Archyvuoti šį pokalbį?</string>
@@ -3507,8 +3513,8 @@
     <string name="version_start_trying">Pradėti bandyti</string>
     <string name="version_stop_and_install">Nutraukti ir įdiegti</string>
     <string name="version_switch_not_cancelled">Perjungimas neatšauktas. %1$s</string>
-    <string name="version_tap_narrow">Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.</string>
-    <string name="version_tap_words">Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.</string>
+    <string name="version_tap_narrow">Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau.</string>
+    <string name="version_tap_words">Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau.</string>
     <string name="version_that_taf">Tas taf</string>
     <string name="version_title">Versijos</string>
     <string name="version_trial_badge">Bandymas</string>

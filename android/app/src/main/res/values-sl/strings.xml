@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Vnesi kodo</string>
     <string name="chrome_paired">%1$s je seznanjen.</string>
     <string name="chrome_paired_setup">Vaš Chrome je seznanjen. Vaši tafi lahko v njem delajo na straneh, ki jih odobrite. V Chromu vam ni treba ničesar spreminjati.</string>
+    <string name="chrome_pictures_admin_off">Skrbnik je izklopil slike strani za vsak Chrome v tem računu.</string>
+    <string name="chrome_pictures_deleting">Brisanje shranjenih slik…</string>
     <string name="chrome_pictures_not_yet">Vaši tafi v Chromu še ne delajo slik.</string>
     <string name="chrome_pictures_off">Slike strani: izklopljeno</string>
+    <string name="chrome_pictures_off_all">Izklopi za vsak Chrome</string>
+    <string name="chrome_pictures_off_all_note">Slike strani se ustavijo za vsak Chrome v tem računu, shranjene slike pa se izbrišejo.</string>
     <string name="chrome_pictures_on">Slike strani: vklopljeno</string>
-    <string name="chrome_pictures_stop">Če jih želite ustaviti, prekličite privolitev v %1$s. S tem se ustavi tudi vsa uporaba UI.</string>
+    <string name="chrome_pictures_this_chrome">Slike iz tega Chroma</string>
+    <string name="chrome_pictures_this_chrome_note">Če to izklopite, se izbrišejo tudi slike, ki jih je shranil ta Chrome.</string>
     <string name="chrome_pictures_turn_on">Vklopite jih v %1$s.</string>
     <string name="chrome_profile_note">tafs dela v svojem profilu Chroma. Tam se prijavite samo na spletna mesta, ki naj jih uporabljajo vaši tafi.</string>
     <string name="chrome_refused">To kodo je uporabil drug Chrome, zato ni bilo nič seznanjeno. Začnite znova.</string>
@@ -999,6 +1004,7 @@
     <string name="coach_card_answer_not_sent">Vaš odgovor ni bil poslan. %1$s</string>
     <string name="coach_card_draft_not_read">Osnutka te Card od KIFF ni bilo mogoče prebrati. %1$s</string>
     <string name="coach_card_of">Card tafa %1$s</string>
+    <string name="coach_card_other_device">Za to potrebujete novejšo različico tafs. Odprite to na drugi napravi ali posodobite aplikacijo.</string>
     <string name="coach_chats_archive">Arhiviraj</string>
     <string name="coach_chats_archive_body">Izgine s tega seznama na vseh vaših napravah. Najdete ga v Arhivu, kjer ga lahko odprete ali vrnete.</string>
     <string name="coach_chats_archive_title">Arhiviram ta pogovor?</string>
@@ -3507,8 +3513,8 @@
     <string name="version_start_trying">Začni preizkušati</string>
     <string name="version_stop_and_install">Ustavi in namesti</string>
     <string name="version_switch_not_cancelled">Preklop ni bil preklican. %1$s</string>
-    <string name="version_tap_narrow">Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
-    <string name="version_tap_words">Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
+    <string name="version_tap_narrow">Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel.</string>
+    <string name="version_tap_words">Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel.</string>
     <string name="version_that_taf">Ta taf</string>
     <string name="version_title">Različice</string>
     <string name="version_trial_badge">Preizkus</string>

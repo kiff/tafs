@@ -19,12 +19,14 @@ CE VEDEȚI
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 
 NOUTĂȚI ÎN 1.3.4
+• După ce tafs cloud îl activează pentru contul dvs., aprobarea din Coach arată ce poate face un taf, în cele patru grupuri ale KIFF.
+• O aprobare de bani arată suma citită de KIFF sau spune că KIFF nu a putut-o citi.
+• O aplicație a cărei conectare a expirat apare acum în Vă așteaptă și în Rezumatul dvs., în ambele cu Autentificați-vă din nou.
+• Activitatea unui taf este registrul său: întâi cazurile sale, apoi expeditorii pe care încă nu îi cunoaște, pe zile.
+• Un taf arată Lucrează doar în timpul unei rulări. Între rulări, arată când rulează din nou.
+• Instalarea unei versiuni pregătite de Coach răspunde cererii sale, care nu mai așteaptă în Vă așteaptă.
+• Asociați pe cineva și Opriți tot au un ⓘ care le explică. După o oprire, un rând spune ce rulează primul la reluare.
+• Vă așteaptă: răspunsurile pe care tafurile dumneavoastră le rețin ca să le trimiteți dumneavoastră. Fiecare poate fi lăsat deoparte, fără să se trimită nimic.
+• O ușă de e-mail care verifică cine scrie își arată cele două setări de răspuns, fiecare cu starea activată sau nu și un ⓘ care o explică.
 • Ce gestionează un taf: după ce tafs cloud activează acest lucru pentru contul dumneavoastră, un rând din chatul unui taf spune la ce lucrează și cum s-a încheiat o rulare care nu a spus nimic, și deschide toată lista, câte 20.
 • Un computer adăugat de pe acest dispozitiv îi cere să aprobe ce nu poate aproba singur, iar acest dispozitiv arată exact ce semnați.
-• Descărcați datele mele arată Gata chiar și când dimensiunea fișierului nu se cunoaște încă.
-
-NOUTĂȚI ÎN 1.3.3
-• Vorbiți redă un ton scurt când începe să asculte și atingeri ușoare cât timp taful lucrează.
-• La aprobarea unei configurări, un instrument pe care KIFF nu îl cunoaște e marcat „necunoscut”. Dacă aplicația lui îl marchează doar pentru citire, puteți spune „Doar citește”.
-• Cu CarPlay, atingerea unui taf pornește acum apelul lui chiar dacă mașina a deschis tafs. Dacă nu se poate, ecranul mașinii spune de ce.
-• Descărcați datele mele anunță dacă sesiunea se încheie în timpul pregătirii și numește fișierul după ziua cererii.

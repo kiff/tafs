@@ -38,6 +38,31 @@ class Check(unittest.TestCase):
         errors = changelog.check([("A", "changes/a-b.md"), ("D", "changes/old.md")], "a/b")
         self.assertIn("another pull request's fragment", errors[0])
 
+    def test_another_fragment_may_change_only_to_take_out_what_the_public_tree_doesnt_say(self):
+        # cleared_of read it: the old text said a name, the new one doesn't, with the same lines.
+        changed = [("A", "changes/a-b.md"), ("M", "changes/old.md")]
+        self.assertEqual(changelog.check(changed, "a/b", cleared=["changes/old.md"]), [])
+        # Any other change to it, or removing it, is still refused.
+        self.assertIn("another pull request's fragment", changelog.check(changed, "a/b")[0])
+        self.assertIn("another pull request's fragment",
+                      changelog.check([("A", "changes/a-b.md"), ("D", "changes/old.md")], "a/b", cleared=["changes/old.md"])[0])
+
+    def test_cleared_of_takes_only_a_name_out(self):
+        with unittest.mock.patch("public_text.named", side_effect=lambda w: "inner-name" if "inner-name" in w else None):
+            self.assertTrue(changelog.cleared_of("- A first draft by inner-name: fixed forward.\n", "- A first draft: fixed forward.\n"))
+            # Nothing named before: not a clean-up, so the entry stays another pull request's.
+            self.assertFalse(changelog.cleared_of("- A first draft.\n", "- Something else.\n"))
+            # Still named after, or lines added or dropped: refused.
+            self.assertFalse(changelog.cleared_of("- by inner-name.\n", "- by inner-name, again.\n"))
+            self.assertFalse(changelog.cleared_of("- by inner-name.\n", "- by nobody.\n- and a new entry.\n"))
+
+    def test_an_added_fragment_whose_text_says_an_internal_name_fails(self):
+        errors = changelog.check([("A", "changes/plan-words.md")], "a/b", says={"changes/plan-words.md": "inner-name"})
+        self.assertTrue(any("says 'inner-name'" in e for e in errors), errors)
+        with unittest.mock.patch("public_text.named", side_effect=lambda w: "inner-name" if "inner-name" in w else None):
+            self.assertEqual(changelog.text_says("- Docs: the listing.\n- for inner-name to add.\n"), "inner-name")
+            self.assertIsNone(changelog.text_says("- Docs: the listing, to add as ko-KR.\n"))
+
     def test_the_folders_readme_isnt_a_fragment(self):
         self.assertEqual(changelog.check([("A", "changes/a-b.md"), ("M", "changes/README.md")], "a/b"), [])
 
