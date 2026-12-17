@@ -85,8 +85,9 @@ class MascotMotionTest {
     assertEquals(MascotMotion.rich, MascotMotion.of(" Rich "))
     assertEquals(MascotMotion.simple, MascotMotion.of("sparkly"))
     assertEquals(MascotMotion.simple, MascotMotion.of(null))
-    // rich isn't built here yet, so it moves as simple; animations off is always the still.
+    // rich moves the body as simple does (the vector's body.drawn_under); animations off is always the still.
     assertEquals(MascotMotion.simple, MascotMotion.rich.shown(reduceMotion = false))
+    assertEquals(listOf("simple", "rich"), vector["body"]!!.jsonObject["drawn_under"]!!.jsonArray.map { it.jsonPrimitive.content })
     assertEquals(MascotMotion.still, MascotMotion.simple.shown(reduceMotion = true))
     assertEquals(MascotMotion.still, MascotMotion.still.shown(reduceMotion = false))
     val home = KiffClient.json.decodeFromString(Home.serializer(), """{"tafs":[],"look":{"mascot_motion":"still"}}""")

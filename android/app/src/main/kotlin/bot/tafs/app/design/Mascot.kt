@@ -57,14 +57,14 @@ enum class MascotState(val key: String, @DrawableRes val still: Int) {
 }
 
 /**
- * How the app moves the mascot, as tafs cloud serves it on Home (`look.mascot_motion`, docs/api.md): `simple` (each state's still
- * moved by the app's own code, the default), `rich` (the video loops, on top of simple) or `still`. Anything else, or nothing, is
- * `simple`, so a value added later never breaks this build.
+ * How the app moves the mascot, as tafs cloud serves it on Home (`look.mascot_motion`, docs/api.md): `simple` or `rich`, each
+ * the body's own motion ([MascotBody], `vectors/mascot-motion.json` `body.drawn_under`), or `still`. Anything else, or nothing,
+ * is `simple`, so a value added later never breaks this build.
  */
 enum class MascotMotion {
   simple, rich, still;
 
-  /** What's drawn: `still` when the device's animations are off. `rich` isn't built in this app yet, so it moves as `simple`, its floor. */
+  /** What's drawn: `still` when the device's animations are off; otherwise `rich` moves as `simple` does, the body's own motion. */
   fun shown(reduceMotion: Boolean): MascotMotion = if (reduceMotion || this == still) still else simple
 
   companion object {
