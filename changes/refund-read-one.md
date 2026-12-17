@@ -1,0 +1,1 @@
+- **Coach:** for a refund or any tool that moves money, Setup asks for a read of that one payment to check its currency, not a list of them. A phone number search that fails now logs its kind and the AWS answer's name, never its words.

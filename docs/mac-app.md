@@ -123,7 +123,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
 - **A runner for one dispatch, by a one-time label.** The dispatch names `cloud_mac_label`: `release-` and 32
   random hex characters, made for that dispatch alone. A first job (`cloud-mac-label`) runs on every upload, whatever
   `CLOUD_MAC` says: it stops the run at once if a label given is malformed, or if `CLOUD_MAC` is on and none is given,
-  and it decides the signing job's runner once (that label, or `macos-26` with `CLOUD_MAC` off). The signing job runs
+  and it decides the signing job's runner once: the label whenever one is given, since the release chain registers that runner only after the dispatch, or `macos-26` when none is. The signing job runs
   only when it succeeded, on its output alone, so `CLOUD_MAC` turned on or off while a release runs can't send it to a
   CI or UI runner (each with its own job's label). The runner is registered with that label, for one job, only once
   the upload job is queued, so it's online for seconds; afterwards, which job it ran is checked against the run. This
