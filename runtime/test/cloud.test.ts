@@ -12688,6 +12688,32 @@ describe("GET /v1/brief and Later", () => {
     expect(JSON.parse(r.body).decisions).toEqual([]);
   });
 
+  // 17 Dec (the owner, the desk account): the brief's urgent "Outlook needs you to sign in again" led to Needs you, which had
+  // no row for it. Needs you lists the same reconnect, counted, for an app that draws it, and both carry the entry its
+  // sign-in starts from.
+  it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
+    const w = world();
+    const conns = [
+      { agent: "rae", vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "needs_reconnect" },
+      { agent: "rae", vendor: "Outlook", kind: "vendor_sign_in", status: "needs_reconnect" },
+      { agent: "rae", vendor: "Stripe", kind: "key", status: "connected" },
+      { agent: "max", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, token = "ana_paris") =>
+      JSON.parse((await handle({ rawPath: path.split("?")[0]!, rawQueryString: path.split("?")[1] ?? "", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).body);
+    expect((await get("/v1/brief")).decisions[0].ref).toEqual({ kind: "connection", id: "Outlook", taf: RAE, entry: "microsoft-outlook" });
+    const home = await get("/v1/home?can=reconnect");
+    expect(home.reconnects).toEqual([{ kind: "reconnect", id: `connection:${RAE}:Outlook`, taf: { id: RAE, name: "Rae" }, vendor: "Outlook", entry: "microsoft-outlook",
+      words: { title: "Outlook needs you to sign in again", line: "Rae can't reach Outlook until then.", sign_in: "Sign in again" } }]);
+    // Counted once, so the number leads to its row; an app that doesn't draw it is given none and counts none.
+    const plain = await get("/v1/home");
+    expect(plain.reconnects).toBeUndefined();
+    expect(home.needs_you.count).toBe(plain.needs_you.count + 1);
+  });
+
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
