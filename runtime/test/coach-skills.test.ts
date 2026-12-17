@@ -307,6 +307,13 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("a money rule's currency goes on the rule, never on a limit");
   });
 
+  it("never says a money lookup can't move money: KIFF's line for it, \"May move money\", is true", () => {
+    // A Setup chat, 17 Dec: Coach told the owner the payment lookups "can't move money", beside KIFF's own line on their
+    // Card, "May move money" (cardwords' OpensMoney), which is the true one: a charge's answer holds a receipt link.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Never say a money lookup can't move money: KIFF's line for it, \"May move money\", is true (its answer holds a receipt link).");
+  });
+
   it("teaches taf_resume for a schedule's restart, never taf_pause, and lists it among the tafs' tools", () => {
     const halting = COACH_SKILLS.find((s) => s.name === "halting")!.body.replace(/\s+/g, " ");
     expect(halting).toContain("pause a schedule with taf_pause and restart it with taf_resume");
