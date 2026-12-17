@@ -888,7 +888,7 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   a send is tried again only while its linking screen shows, at most about 22 times in 10 minutes; the phone puts the taf list
   only when it changes, never on a timer. None of it runs with the app put away.
 
-**Chatting with a taf, the phone's half** (behind tafs cloud's `TAFS_WATCH_TAF_CHAT`, off; the wrist's screens follow the
+**Chatting with a taf, the phone's half** (the wrist's screens follow the
 owner's picks; docs/watch-ask.md). An `ask` with `taf_id` names the phone's taf: the phone sends that taf's tafs cloud id as
 `taf_id`, inside the bytes its device key signs (`TafsCloud.watchAsk`), so it can't be changed after. The words go only into
 that taf's own chat. A taf the phone doesn't list sends nothing, and tafs cloud's refusals that say the phone has it (its switch
@@ -900,8 +900,7 @@ conversation); a phone from before refuses an `ask` with `taf_id` (an unknown fi
 Coach. Nothing of a taf's chat is kept on the watch (`WatchAskTest`, `WatchLinkTest.onlyAMessageToATafCarriesItsTaf`).
 
 **Chatting with a taf, the wrist** (`WATCH_TAF_CHAT`, **on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19);
-tafs cloud's `TAFS_WATCH_TAF_CHAT` still decides per account: where it's off, the chat says so before recording (`taf_chat`)
-and a refused message's words stay in Check before sending, never Coach's;
+a refused message's words stay in Check before sending, never Coach's;
 the owner's picks of 20 Nov; `TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
 `TafChatScreenTest`). **1A:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is
 sideways, so "one swipe below" on Apple Watch is one swipe on here). The chat shows its state, its last turns as the phone shows

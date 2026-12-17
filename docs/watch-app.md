@@ -95,7 +95,7 @@ apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the w
   - W3's follow-up (`CoachFollow`) reads the request the same way when the watch is put away.
 - **Chatting with a taf (20 Nov, the phone's half; the wrist's screens follow the owner's pick).** A
   `coach_send` that names a `taf` sends that taf's id as `taf_id` in the same signed body (`{client_id, text, reply_to?,
-  taf_id}`), so the words go into that taf's own chat as the person, behind tafs cloud's `TAFS_WATCH_TAF_CHAT`
+  taf_id}`), so the words go into that taf's own chat as the person, served for every account
   (`KeptWatchReading.tafSend`). They **never go to Coach**: with the switch off (404 `watch_taf_chat_off`), a taf the
   person may not use (404 `no_taf`) or Coach's own taf (400 `coach_taf`), the watch says to open the phone. A follow-up
   replies to the taf's last request. A request that ends waiting on the person (`held: true`) says "Approve on your
@@ -103,8 +103,7 @@ apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the w
   chat.
   On the wrist, `CoachModel` takes the taf's id: its Send names it, a phone from before it never sends the words to
   Coach by v1's send, and its answers never go to the Inbox.
-- **The wrist's screens (the owner's picks 1A and 2A, behind `WatchTafChat.on`, on since 20 Nov once the privacy paragraph was live; tafs cloud's
-  `TAFS_WATCH_TAF_CHAT` still gates each account).**
+- **The wrist's screens (the owner's picks 1A and 2A, behind `WatchTafChat.on`, on since 20 Nov once the privacy paragraph was live).**
   - **1A:** Your tafs opens a taf's own chat (`TafChatScreen`), with its page one swipe below. Each taf's chat is one
     `CoachModel` for the visit (`TafsModel.chat`), gone when the app leaves the screen.
   - **The chat:** the taf's state, this visit's turns (your words orange, the taf's green, `WatchLook.taf`), then "Message

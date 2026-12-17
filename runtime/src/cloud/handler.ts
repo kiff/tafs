@@ -423,17 +423,6 @@ export interface Deps {
    * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
    */
   dataExport?: { invoke: (payload: DataExportPayload) => Promise<void> };
-  /**
-   * Requests from the watch (docs/watch-ask.md): on only once kiff/agents holds a session to its `only` and
-   * keeps named-only skills out of read_skill. Off or missing: every /v1/watch route is 404 `watch_off`.
-   * A list of accounts: on for those alone, as for the owner's test on a real watch before it's on for all.
-   */
-  watchAsk?: boolean | readonly string[];
-  /**
-   * Chatting with a taf from the watch (TAFS_WATCH_TAF_CHAT, docs/watch-ask.md): a watch request with `taf_id` goes into
-   * that taf's own chat. Read only once watchAsk is on; off or missing, such a request is 404 `watch_taf_chat_off`.
-   */
-  watchTafChat?: boolean | readonly string[];
   /** How the apps move the mascot (TAFS_MASCOT_MOTION, home.ts): served on Home as `look.mascot_motion`; `simple` when unset. */
   mascotMotion?: MascotMotion;
   /** The apps' served words, by language (app-words.ts): missing, the packs bundled with this runtime. */
@@ -18312,9 +18301,9 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   if (parts.length === 3 && method === "GET") {
     const raw = new URLSearchParams(event.rawQueryString ?? "").get("since") ?? "";
     const since = raw && !Number.isNaN(Date.parse(raw)) ? new Date(Date.parse(raw)) : new Date(now.getTime() - SINCE_DEFAULT_MS);
-    // `taf_chat`: whether this account's watch may send to a taf it chose (TAFS_WATCH_TAF_CHAT), read before any send, so a
-    // watch says it's off before the person records, never after (the owner's Watch 5 test, 25 Nov).
-    return { asks: (await recentAsks(store, me.tenantID, me.subject, since)).map((a) => shownAsk(a, lang)), taf_chat: onFor(deps.watchTafChat, me.tenantID) };
+    // `taf_chat`: a watch may send to a taf it chose. Always true now; watches read it before any send (the owner's
+    // Watch 5 test, 25 Nov), so it stays until none reads it.
+    return { asks: (await recentAsks(store, me.tenantID, me.subject, since)).map((a) => shownAsk(a, lang)), taf_chat: true };
   }
   if (parts.length === 4 && method === "GET") {
     const ask = await ownAsk(store, me.tenantID, me.subject, parts[3] ?? "");
@@ -18325,9 +18314,8 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   if (parts.length !== 3 || method !== "POST") throw new HTTPError(404, "not found");
   const body = parseBody(event);
   const extra = Object.keys(body).filter((k) => !["client_id", "text", "reply_to", "taf_id"].includes(k));
-  // A message to a taf the person chose: only where TAFS_WATCH_TAF_CHAT is on for the account.
+  // A message to a taf the person chose.
   const tafID = body.taf_id === undefined ? undefined : str(body.taf_id);
-  if (tafID !== undefined && !onFor(deps.watchTafChat, me.tenantID)) throw new HTTPError(404, "chatting with a taf from the watch isn't on yet", { code: "watch_taf_chat_off" });
   const client = str(body.client_id);
   // A typed ask can't carry a line of tafs' own either: only tafs cloud says those (docs/languages.md).
   const text = withoutTafsLines(str(body.text)).trim();
@@ -18393,21 +18381,14 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   return { ask: shownAsk(ask, lang) };
 }
 
-/** The person, when asking from the watch is on for their account (TAFS_WATCH_ASK); else every /v1/watch route is 404 `watch_off`. */
+/** The person asking from the watch; every /v1/watch route is 404 `watch_off` where tafs cloud keeps no store. */
 async function watchPerson(event: HTTPEvent, deps: Deps): Promise<{ me: KIFFIdentity; store: CoachStore }> {
-  if (!deps.watchAsk || !deps.coach) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
-  const me = await person(event, deps);
-  if (!onFor(deps.watchAsk, me.tenantID)) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
-  return { me, store: deps.coach };
-}
-
-/** A switch read as TAFS_WATCH_ASK is: on for every account, for the accounts listed, or off. */
-function onFor(on: boolean | readonly string[] | undefined, tenant: string): boolean {
-  return on === true || (Array.isArray(on) && on.includes(tenant));
+  if (!deps.coach) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
+  return { me: await person(event, deps), store: deps.coach };
 }
 
 /**
- * A message from the watch to a taf the person chose (TAFS_WATCH_TAF_CHAT, docs/watch-ask.md). The route has checked
+ * A message from the watch to a taf the person chose (docs/watch-ask.md). The route has checked
  * its shape, the phone's device signature, its client id and the person's AI consent. The words go into the taf's own
  * chat as the person, through the phone's own path (`message()`), so the watch can do nothing a phone's message can't:
  * held for an approval that waits, else the taf's run in the person's live chat, its client id the message's key so a
@@ -18674,7 +18655,7 @@ async function tellPersonsPhones(tenant: string, subject: string, n: Notificatio
 
 /**
  * The watch Inbox's read and dismissed, in step across the person's phones and watches (docs/watch-app.md, step iv):
- * ids alone, the person's own, kept 30 days after their last mark. It isn't behind TAFS_WATCH_ASK: the Inbox lists
+ * ids alone, the person's own, kept 30 days after their last mark. The Inbox lists
  * held calls whether or not the watch may ask. A mark changes no one's power, only what this person has seen, so the
  * phone's session is enough, with no signature. After a mark, the person's phones are told to read the marks again.
  */

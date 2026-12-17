@@ -6,7 +6,7 @@ import { type Ask, FULL_MAX_BYTES, fullAnswer, tafLine, TAF_LINE_MAX, watchKeys 
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
- * Chatting with a taf from the watch (TAFS_WATCH_TAF_CHAT, docs/watch-ask.md): a watch request with `taf_id` goes into that
+ * Chatting with a taf from the watch (docs/watch-ask.md): a watch request with `taf_id` goes into that
  * taf's own chat as the person, through the phone's own message path, signed by the phone's device key as every watch
  * request is. Coach isn't involved, and the watch never approves.
  */
@@ -21,7 +21,7 @@ const INBOX = "taf-1b0d0000000000000000";
 const GONE = "taf-90e00000000000000000";
 const SIGNED = { "kiff-device-signature": "t=2026-11-16T19:00:00Z,v1=sig" };
 
-function world(opts: { chat?: boolean | string[]; signed?: boolean } = {}) {
+function world(opts: { signed?: boolean } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -48,7 +48,7 @@ function world(opts: { chat?: boolean | string[]; signed?: boolean } = {}) {
   let kiffDown = false;
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
-    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false, watchAsk: true, watchTafChat: opts.chat ?? true,
+    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false,
     push: { get: async () => ({ devices, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async (d) => { pushed.push(d.token); return "sent" as const; } },
     forward: async () => undefined, coach, kiffBase: "https://api.test", publicURL: "https://tafs.test", now: () => clock,
@@ -102,16 +102,6 @@ function world(opts: { chat?: boolean | string[]; signed?: boolean } = {}) {
 const MSG = { client_id: "c_watch_0001", text: "Anything new on the Brio account?", taf_id: CAL };
 
 describe("chatting with a taf from the watch", () => {
-  it("is off until TAFS_WATCH_TAF_CHAT is on for the account, and asking Coach doesn't change", async () => {
-    for (const chat of [false, ["t_other"]]) {
-      const w = world({ chat });
-      expect(await w.send(MSG)).toMatchObject({ status: 404, body: { code: "watch_taf_chat_off" } });
-      expect(w.starts()).toEqual([]);
-      expect((await w.send({ client_id: "c_watch_0002", text: "Move my call" })).status).toBe(200);
-    }
-    expect((await world({ chat: [T] }).send(MSG)).status).toBe(200);
-  });
-
   it("takes {client_id, text, reply_to?, taf_id?} with a taf's id, and nothing else", async () => {
     const w = world();
     for (const body of [{ ...MSG, taf_id: "Calendar" }, { ...MSG, taf_id: "" }, { ...MSG, entry: "watch" }, { ...MSG, text: "" }]) {

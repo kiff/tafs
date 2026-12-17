@@ -1,1 +1,2 @@
 - **Download my data is always served:** the switch that could hide it is removed; it was on for every account.
+- **Asking from the watch, and chatting with a taf from it, are served for every account:** the two switches that could turn them off are removed; both were on for every account.
