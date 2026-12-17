@@ -1,0 +1,1 @@
+- Coach: connecting an app and naming its tools are one skill, `connect-an-app`, which also chooses the tools from the app's catalog (pins, the amount, what a tool acts on, read-only, test or live). `name-the-tools` is removed, and what both said twice is said once, so a setup or an improvement starts with less to read. See [docs/coach.md](../docs/coach.md).
