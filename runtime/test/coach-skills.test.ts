@@ -245,9 +245,9 @@ describe("Coach's skills, as files", () => {
       // check), or Coach says it works only when asked (the lead-triage taf, set up with no watch on its form).
       // draft-the-card at 5,780 (@107), 17 Dec: the kiff_draft step carries the Card's lines on its first draft, and a
       // suffix on one name is that tool's alone (the card-lines e2e: no lines, then the setup read's suffix on every tool).
-      // connect-an-app at 4,770 (@47), 17 Dec: name-the-tools merged into it (the task force's 3.6 E), under the two's 4,920
-      // (2,670 + 2,250): one skill for connecting an app and naming its tools, every sentence kept word for word.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4770, "draft-the-card": 5780, "a-browser-taf": 3370, "the-dial": 2580 };
+      // connect-an-app at 4,610 (@47), 17 Dec: name-the-tools merged into it (the task force's 3.6 E), under the two's 4,920
+      // (2,670 + 2,250): one skill for connecting an app and naming its tools; only what both said twice is said once.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4610, "draft-the-card": 5780, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -651,7 +651,8 @@ describe("Coach's core", () => {
   // path planque can't take. Coach reads first, stops on what the app can't do, and writes pins as planque reads them.
   it("reads a grant's catalog before adding a tool, never asks again for what the app can't do, and writes pins planque takes", () => {
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(connect).toContain("before adding a tool to any grant, a reused one too, read its catalog {grant, q}: planque takes only tools it listed.");
+    expect(connect).toContain("before adding a tool to any grant, a reused one too, read its catalog {grant, q}.");
+    // That planque takes only tools it listed is the tools part's "Name a tool only as planque lists it" (connect-an-app@47).
     expect(connect).toContain("When the app answers it can't do what was asked (a 403, a scope it lacks), another approval won't change that: never ask it again, nor a new sign-in for a tool its sign-in doesn't cover (\"partly signed in\"): offer the tools that work.");
     // A declined approval is the plainest thing never to ask again (#907).
     expect(connect).toContain("If the owner declined, never show it again: ask what they want instead.");
@@ -1000,9 +1001,11 @@ describe("Coach's core", () => {
 
   it("says only what the taf will do, and leaves what a sign-in allows to the card", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Say only what the taf will do (it reads your sheet's rows); never narrow what it or its connection can do in words (\"only\", \"just\", \"read-only\", or the language's own forms): its Card is the limit. What a sign-in allows is the card's to show, from planque: never say it yourself, but for the guide's lines below; if asked, say the card shows it.");
-    // It comes before the ask to connect, so it holds for the plan and the first card too.
-    expect(body.indexOf("What a sign-in allows is the card's to show")).toBeLessThan(body.indexOf("Ask before you connect a sign-in."));
+    expect(body).toContain("Say only what the taf will do (it reads your sheet's rows); never narrow what it or its connection can do in words (\"only\", \"just\", \"read-only\", or the language's own forms): its Card is the limit.");
+    // It holds for the plan and the first card too: one rule with no "before and during a sign-in" on it (connect-an-app@47
+    // merged "What a sign-in allows is the card's to show" into it, legal-i18n's wording).
+    expect(body).toContain("Never say what a sign-in covers, in a message or an option: the card shows it; if asked, say so.");
+    expect(body).not.toContain("Before and during a sign-in, never say");
     // No skill tells Coach to describe a sign-in's access: neither harmless nor wider.
     for (const s of COACH_SKILLS) {
       expect(s.body, s.name).not.toMatch(/\b(connection|sign-in|step)s? (is|are) read-only/i);
@@ -1256,8 +1259,9 @@ describe("Coach's core", () => {
   });
 
   it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
-    // The Connect apps rules load on demand (connect-for-a-taf), so the skill every setup starts with doesn't grow: it points there.
-    expect(COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body).toContain("- Before offering a connection, read_skill connect-for-a-taf.");
+    // The Connect apps rules (connect-for-a-taf) move into set-up-a-taf with the-job (3.6 B), which merges right after
+    // connect-an-app@47 (3.6 E) and in the same deploy: connect-an-app points there no more.
+    expect(COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body).not.toContain("read_skill connect-for-a-taf");
     const connect = COACH_SKILLS.find((k) => k.name === "connect-for-a-taf")!.body.replace(/\s+/g, " ");
     expect(connect).toContain("A connection is for the taf the owner picks: not said, ask; never pick one, even the only one.");
     expect(connect).toContain('ask only "What should the new taf do with <app>?"; no sign-in before the job is agreed.');
@@ -1348,7 +1352,7 @@ describe("Coach's core", () => {
   // (draft-the-card@50) both read as "don't read during setup". Each now says what it's about.
   it("a sign-in's setup reads are Coach's own, done before the rules' notice, and nothing follows the notice until Agree", () => {
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(connect).toContain("setup_reads: your reads' names, approved with sign-in. Before and during a sign-in, never say what it covers, in a message or an option: the card shows it.");
+    expect(connect).toContain("setup_reads: your reads' names, approved with sign-in. Never say what a sign-in covers, in a message or an option: the card shows it; if asked, say so.");
     expect(connect).toContain("never in a message alone. After the sign-in, make one read through them, before the rules: they're yours.");
     const draft = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(draft).toContain("Before the notice, a sign-in's setup reads are done. The confirm comes after show answered that its notice was shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
@@ -1380,7 +1384,8 @@ describe("Coach's core", () => {
     expect(connect).toContain("planque request with its server, or its entry when search gives one, never both,");
     expect(connect).not.toContain("(by entry too)");
     expect(connect).toContain("A vendor's own sign-in entry (search marks it sign_in, with no tools) takes no uses: request {entry, name, taf_name, tools: []}, with your setup_reads, connected first.");
-    expect(connect).toContain("A request refused for its shape: correct it as the refusal says and ask once more. A vendor's own sign-in entry that still fails is never replaced by its key: say its sign-in couldn't start, and stop.");
+    // "A request refused for its shape" is the sentence on a refused request below it (connect-an-app@47).
+    expect(connect).toContain("A vendor's own sign-in entry that still fails is never replaced by its key: say its sign-in couldn't start, and stop.");
     // Nothing tells anyone when a connect fails, so Coach doesn't say the team was told.
     expect(connect).not.toMatch(/team (was|has been|is) told/);
     // The fallback to a key comes after the general way forward, so it overrides it for a vendor's own sign-in.
@@ -1414,7 +1419,7 @@ describe("Coach's core", () => {
 
   it("never says what a sign-in covers before its card, in a message or an option", () => {
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(connect).toContain("Before and during a sign-in, never say what it covers, in a message or an option: the card shows it.");
+    expect(connect).toContain("Never say what a sign-in covers, in a message or an option: the card shows it; if asked, say so.");
     const draft = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(draft).toContain("Why is yours alone (the app's access covers the whole mailbox): never say it, in a message or an option.");
     expect(draft).not.toContain("never a person's own inbox: the app's access covers the whole mailbox");
@@ -1622,7 +1627,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   it("names a tool only as planque lists it, finds a read by the job's words, and chooses again after a refusal before saying no", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Name a tool only as planque lists it (catalog, status, a refusal), never from memory or the vendor's docs");
-    expect(body).toContain("find a read by the job's words (catalog {grant, q: \"balance\"}) and its fields.");
+    // Finding a read by the job's words is the long catalog's sentence, and its fields "Choose each read by the fields" (@47).
     expect(body).toContain("A name planque refused as not served: choose again from the tools it lists, and ask again; only when none answers the job, say so.");
     // It comes before the tools are chosen, so it governs every name that follows.
     expect(body.indexOf("Name a tool only as planque lists it")).toBeLessThan(body.indexOf("Choose, from the vendor's own catalog, the tools the whole job needs"));
