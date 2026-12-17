@@ -149,7 +149,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -262,6 +262,50 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
     const figure = written.find((f) => f.money === "money" ? !holds(f, held.money) : f.money === "plain" ? !holds(f, held.plain)
       : !(holds(f, held.money) && holds(f, held.plain)));
     if (figure) return { text: said[i]!, tool, figure: figure.values[figure.values.length - 1]! };
+  }
+  return undefined;
+}
+
+/** The numbers a window is said with, in the units a notice uses for it. */
+const WINDOW_NUMBERS: Record<string, readonly number[]> = { call: [1], calendar_day: [1, 24], rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [1, 7], lifetime: [] };
+
+/** A line of a notice that states a figure no rule it names carries (figureLineOffOf). */
+export interface FigureLineOff { text: string; tool: string; figure: number }
+
+/**
+ * The first line kept on the Card whose words state a figure the rules it names don't carry, for every rule (work#1319
+ * §4 (b)): the owner agrees to the words, and the Cards are built from the fields, so the two must say the same. A line
+ * naming tools is held to those tools' figures; a line naming none, and a notice with no lines, to every rule's. KIFF's
+ * own count is KIFF's figure; a line KIFF keeps, or one kept in the instructions or by the connection, holds no Card
+ * figure, so it's not read here (a pay's own lines are payLineOffOf's). A figure written as money is held by an
+ * amount's limit or its hundredth; any other by any figure the rules carry, or by its window's own numbers. A digit inside
+ * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
+ */
+export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): FigureLineOff | undefined {
+  if (rules.some((r) => isCheckoutPay({ tool: r.tool }) && r.deliver_to)) return undefined;
+  const units = (list: readonly AgreedRule[]) => {
+    const limits = list.flatMap((r) => r.limits ?? []);
+    const amount = (l: AgreedLimit) => l.quantity.startsWith("sum(");
+    const plain = new Set(limits.filter((l) => !amount(l)).map((l) => l.limit));
+    plain.add(KIFF_COUNT_A_DAY);
+    // A window's own numbers are the window, never a figure: "3 refunds in 24 hours", "in 1 hour" or "60 minutes".
+    for (const l of limits) for (const n of WINDOW_NUMBERS[fold(l.window)] ?? []) plain.add(n);
+    return { money: new Set(limits.filter(amount).flatMap((l) => [l.limit, l.limit / 100])), plain };
+  };
+  const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
+  for (const line of lines) {
+    if (line.kept !== undefined && line.kept !== "card") continue;
+    const text = typeof line.text === "string" ? line.text : "";
+    const tools = (Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : []).map(fold);
+    if (tools.some((t) => isCheckoutPay({ tool: t }))) continue;
+    const named = tools.length ? rules.filter((r) => tools.includes(fold(r.tool))) : rules;
+    const held = units(named);
+    const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
+    // A digit inside a name (a tool's, a window's) is part of the name, never a figure.
+    // A figure written as money is held by an amount's limit; any other by any figure the rules carry, since a notice
+    // may write an amount without its currency ("refunds over 50"). The figure itself is what the owner agrees to.
+    const figure = numbersWritten(text.replace(/[\p{L}_][\p{L}\p{N}_]*\p{N}[\p{L}\p{N}_]*/gu, " ")).find((f) => f.money === "money" ? !holds(f, held.money) : !holds(f, held.money) && !holds(f, held.plain));
+    if (figure) return { text, tool: named[0]?.tool ?? tools[0] ?? "", figure: figure.values[figure.values.length - 1]! };
   }
   return undefined;
 }
@@ -432,9 +476,9 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
  * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
  */
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; said: string[] }>();
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; ways?: Way[]; said: string[] } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
   // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
   const waysQuestions = new Map<string, string | undefined>();
   let ticked: Way[] | undefined;
@@ -447,7 +491,7 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), said: saidOf(body) });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -467,18 +511,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
