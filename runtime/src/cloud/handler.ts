@@ -3557,7 +3557,7 @@ function kiffAskOf(event: HTTPEvent): string {
 /**
  * An asked request is always signed and checked, on every one of the 3 routes a computer may ask for (live, switch and
  * trial install; a door's install is live's): the phone signs
- * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
+ * what it shows, even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */
 async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
@@ -3584,8 +3584,7 @@ const askChecked = new WeakSet<HTTPEvent>();
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
  * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
- * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words), whatever
- * `TAFS_SIGNED_VERSION` says.
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words).
  */
 function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
   if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
@@ -3614,15 +3613,14 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
  * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
- * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
- * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
- * isn't theirs is refused either way.
+ * taken once (`checkSigned`), as a removal is. An unsigned install is refused (403, `signature_required`), and so is a
+ * signature that's there but isn't theirs.
  *
  * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
  * already: a tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
-  const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  const log = (signed: true | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
   approvingSession(event, me, "version_install");
   // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
   // device's own.
@@ -3633,13 +3631,10 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_VERSION === "on") {
-      // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
-      const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
-      console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
-      throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
-    }
-    return log(false);
+    // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
+    const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
+    console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
+    throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   // The approval key, behind the screen lock: never the device key, nor an approval window's tap.
@@ -5211,7 +5206,6 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   await markMayDo(me, taf, waiting, grants, messages, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const flags = readFlags();
   const lang = langOf(event);
   for (const c of waiting) {
     const card = c.component as { grant: string; draft?: unknown };
@@ -5240,7 +5234,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         continue;
       }
     }
-    const asked = grant && stepFor(grant, { draft, can }, flags);
+    const asked = grant && stepFor(grant, { draft, can });
     if (!asked) {
       // Approve signs nothing here: decide answers it (already approved, nothing new, past approving). The card says so,
       // so no app names the fingerprint over a tap that asks for none. An app that doesn't know "none" draws it as before.
@@ -5274,7 +5268,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       return other !== undefined && other.id !== grant.id && other.status === "pending" && !!other.request.agent && other.request.agent === grant.request.agent;
     });
     const step = othersWait && (asked === "tools_and_cards" || asked === "key_and_cards")
-      ? stepFor(grant, { draft, can: [] }, {})
+      ? stepFor(grant, { draft, can: [] })
       : stepWithWaiting(asked, grant, grants, info?.cards ?? undefined, { draft });
     if (!step) continue;
     const confirmKey = step === "cards" && draft ? (info ? info.confirmKey ?? null : undefined) : null;
@@ -6741,9 +6735,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
-    // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
-    keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
-    toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
@@ -6877,14 +6868,10 @@ async function draftlessCheck(event: HTTPEvent, grant: string, me: KIFFIdentity,
  */
 export function checkedOnReadFor(grant: ApprovalGrant | undefined, draft: string | undefined, can: string[]): boolean {
   if (!grant || !draft) return false;
-  const step = stepFor(grant, { draft, can }, readFlags());
+  const step = stepFor(grant, { draft, can });
   return step !== undefined && step !== "connect";
 }
 
-/** The deploy's flags for the combined steps, as markSigns and decide read them. */
-function readFlags(): { keyAndCards: boolean; toolsAndCards: boolean } {
-  return { keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on", toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on" };
-}
 
 /** What checkDraft reads with: the person's KIFF session and the phone's planque proof, as sent; nothing is kept. */
 function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import("./approval.js").DecideContext {
