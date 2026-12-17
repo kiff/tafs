@@ -1,1 +1,1 @@
-- **Coach:** for a refund or any tool that moves money, Setup connects a read of that one payment to check its currency, never a list of them.
+- **Coach:** for a refund or any tool that moves money, Setup asks for a read of that one payment to check its currency, not a list of them.
