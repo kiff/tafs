@@ -58,9 +58,9 @@ final class HeldMovesTests: XCTestCase {
     }
 
     func testABriefDecisionCarriesItsMovesAndAnyOtherDecisionNone() throws {
-        let read = try JSONDecoder().decode(Brief.Decision.self, from: Data(#"{"id":"d1","question":"Refund €20?","answers":[{"id":"yes","words":"Refund"}],"moves":{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}}"#.utf8))
+        let read = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d1","question":"Refund €20?","answers":[{"id":"yes","words":"Refund"}],"moves":{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}}"#.utf8))
         XCTAssertEqual(read.moves, HeldMoves(read: true, text: "€20.00"))
-        let none = try JSONDecoder().decode(Brief.Decision.self, from: Data(#"{"id":"d2","question":"Pause it?","answers":[{"id":"yes","words":"Pause"}],"moves":"€20"}"#.utf8))
+        let none = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d2","question":"Pause it?","answers":[{"id":"yes","words":"Pause"}],"moves":"€20"}"#.utf8))
         XCTAssertNil(none.moves)
         XCTAssertEqual(none.question, "Pause it?", "a moves that doesn't read never fails the decision")
     }
