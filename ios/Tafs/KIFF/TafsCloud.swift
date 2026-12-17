@@ -485,6 +485,9 @@ final class TafsCloud {
         /// The saved sign-ins that need the person, soon or stopped (docs/api.md, "Needs you, and the run that waits"),
         /// each read on its own; absent from a tafs cloud before them, or with none.
         var signIns: SignInNeeds? = nil
+        /// Apps whose sign-in ended, for a taf this person manages (`reconnects`, read with `can=reconnect`); absent from
+        /// a tafs cloud before them, or with none.
+        var reconnects: Reconnects? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -584,6 +587,7 @@ final class TafsCloud {
             case headline, labels
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
+            case reconnects
             case look
         }
     }
@@ -594,7 +598,8 @@ final class TafsCloud {
     }
 
     func home() async throws -> Home {
-        try await send("GET", "/v1/home")
+        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them.
+        try await send("GET", "/v1/home?can=reconnect")
     }
 
     /// What happened in tafs itself (kiff/tafs#236, items 15 and 19): a halt or resume, a

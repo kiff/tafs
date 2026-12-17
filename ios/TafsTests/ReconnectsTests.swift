@@ -1,0 +1,43 @@
+import XCTest
+@testable import Tafs
+
+/// Needs you's reconnects (`reconnects` on `GET /v1/home?can=reconnect`): an app a taf uses whose sign-in ended, in tafs
+/// cloud's words, each read whole or left out, never the list with it.
+@MainActor
+final class ReconnectsTests: XCTestCase {
+    private let one = #"{"kind":"reconnect","id":"connection:taf_1:Outlook","taf":{"id":"taf_1","name":"Rae"},"vendor":"Outlook","entry":"microsoft-outlook","words":{"title":"Outlook needs you to sign in again","line":"Rae can't reach Outlook until then.","sign_in":"Sign in again"}}"#
+
+    private func list(_ items: String) throws -> [Reconnect] {
+        try JSONDecoder().decode(Reconnects.self, from: Data("[\(items)]".utf8)).items
+    }
+
+    func testAReconnectReadsWholeWithTafsCloudsWords() throws {
+        let r = try XCTUnwrap(try list(one).first)
+        XCTAssertEqual(r.id, "connection:taf_1:Outlook")
+        XCTAssertEqual(r.taf.id, "taf_1")
+        XCTAssertEqual(r.vendor, "Outlook")
+        XCTAssertEqual(r.entry, "microsoft-outlook")
+        XCTAssertEqual(r.words.title, "Outlook needs you to sign in again")
+        XCTAssertEqual(r.words.signIn, "Sign in again")
+    }
+
+    func testOneThatDoesntReadWholeIsLeftOutAndTheRestStay() throws {
+        let noWords = #"{"kind":"reconnect","id":"c2","taf":{"id":"taf_2","name":"Ben"},"vendor":"Gmail"}"#
+        let blankTitle = one.replacingOccurrences(of: #""title":"Outlook needs you to sign in again""#, with: #""title":" ""#)
+        let otherKind = one.replacingOccurrences(of: #""kind":"reconnect""#, with: #""kind":"sign_in_soon""#)
+        let noTaf = one.replacingOccurrences(of: #""taf":{"id":"taf_1","name":"Rae"},"#, with: "")
+        XCTAssertEqual(try list([noWords, blankTitle, otherKind, noTaf, one, "7"].joined(separator: ",")).map(\.id), ["connection:taf_1:Outlook"])
+        let noEntry = one.replacingOccurrences(of: #""entry":"microsoft-outlook","#, with: "")
+        XCTAssertNil(try list(noEntry).first?.entry, "no entry: Connect apps opens instead")
+        XCTAssertNil(try list(one.replacingOccurrences(of: #""microsoft-outlook""#, with: #"" ""#)).first?.entry)
+    }
+
+    func testHomeAsksForThemAndANeedsYouRowDrawsThem() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let cloud = try String(contentsOf: root.appendingPathComponent("Tafs/KIFF/TafsCloud.swift"), encoding: .utf8)
+        XCTAssertTrue(cloud.contains(#"try await send("GET", "/v1/home?can=reconnect")"#), "this app says it draws them")
+        let view = try String(contentsOf: root.appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id(\"reconnect|\" + r.id) }"))
+        XCTAssertTrue(view.contains("model.reconnects.isEmpty"), "never \"Nothing is waiting\" while one does")
+    }
+}
