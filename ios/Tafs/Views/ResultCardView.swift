@@ -145,8 +145,15 @@ private struct ResultFileView: View {
 
 /// ▶'s voice: the lines one after another, in the app's language, from the device's own speech. Nothing in them acts.
 @MainActor
-final class ResultVoice: ObservableObject {
+final class ResultVoice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
+    /// Whether Read aloud set the audio session up, so it hands it back once nothing is being read.
+    private var holdsSession = false
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
 
     /// The device's voice for the app's language; nil where it has none.
     nonisolated static var voice: AVSpeechSynthesisVoice? { AVSpeechSynthesisVoice(language: Words.locale.identifier(.bcp47)) }
@@ -162,6 +169,7 @@ final class ResultVoice: ObservableObject {
         if session.category != .playAndRecord {
             try? session.setCategory(.playback, mode: .spokenAudio)
             try? session.setActive(true)
+            holdsSession = true
         }
         let voice = Self.voice
         for line in lines where !line.isEmpty {
@@ -173,5 +181,21 @@ final class ResultVoice: ObservableObject {
 
     func stop() {
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+    }
+
+    /// Once the last line is read, or reading is stopped, the session goes back, telling other apps: music another app
+    /// was playing resumes.
+    private func release() {
+        guard holdsSession, !synthesizer.isSpeaking else { return }
+        holdsSession = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.release() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.release() }
     }
 }
