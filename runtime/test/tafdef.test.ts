@@ -42,7 +42,7 @@ describe("a taf's definition on kiff/agents", () => {
       // `files` adds its deliver_file, which writes only into the account's own Files and reaches no server.
       expect(Object.keys(d).sort(), job.id).toEqual(
         ["effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "price", "thinking",
-          "show", "show_types", "files", "disclose"].sort());
+          "show", "show_types", "files", "disclose", "wording"].sort());
       expect(d.show_types, job.id).toEqual(["ask_coach"]);
       expect(d.files, job.id).toBe(true);
     }

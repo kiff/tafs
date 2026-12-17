@@ -1,3 +1,4 @@
 - **Download my data is always served:** the switch that could hide it is removed; it was on for every account.
 - **Asking from the watch, and chatting with a taf from it, are served for every account:** the two switches that could turn them off are removed; both were on for every account.
 - **A taf's items are served for every account:** the switch that could turn them off is removed; it was on for every account.
+- **Five more switches that were on for every account are removed with their off paths:** leftover connections of removed tafs are ended (TAFS_SWEEP_LEFTOVERS), the apps that connect today are read from the catalog's proofs (TAFS_PROVED_FROM_CATALOG), every taf's definition carries its note-claims rule (TAFS_NOTE_CLAIMS), Home lists the hand-overs waiting in the hosted browser (TAFS_HOSTED_HANDS), and "your brief is ready" is pushed at its time (TAFS_BRIEF_PUSH).

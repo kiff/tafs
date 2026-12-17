@@ -3731,11 +3731,6 @@ async function sweepLeftovers(me: { tenantID: string }, token: string, deps: Dep
   if (!await deps.coach.once(key, new Date(now.getTime() + SWEEP_EVERY_MS))) return;
   const live = new Set(tafs.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent));
   const agents = leftoverAgents(conns, live, archived, now);
-  // Until it's turned on (TAFS_SWEEP_LEFTOVERS=on), it ends nothing: it logs what it would end, for the owner to read first.
-  if (process.env.TAFS_SWEEP_LEFTOVERS !== "on") {
-    if (agents.length) console.log(JSON.stringify({ event: "connections_sweep", dry_run: true, agents: agents.length }));
-    return;
-  }
   let ended = 0;
   for (const agent of agents) {
     const r = await endConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, agent, token).catch(() => null);
@@ -12815,8 +12810,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
   })))).flat().sort((a, b) => a.since.localeCompare(b.since));
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
-  // planque while it offers them (TAFS_HOSTED_HANDS); a list that can't be read shows none.
-  const hands = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase
+  // planque; a list that can't be read shows none.
+  const hands = deps.planqueBase
     ? await accountHands(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [])
     : [];
   const yourTurns = handsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
@@ -13222,10 +13217,10 @@ async function missionLog(event: HTTPEvent, me: KIFFIdentity, id: string, deps: 
  * Your brief is ready (design v2.1 §7.5, 6): at each brief's time (08:00 and 18:00 in the zone of the account's last
  * brief read), one alert to the phones of the people who may answer, saying only that it's ready, in each phone's
  * language. Once per account and brief (a claim), within 10 minutes of its time; an account whose brief was never read
- * has no zone kept and gets none. Off until `TAFS_BRIEF_PUSH=on`, as the apps' brief tab ships.
+ * has no zone kept and gets none.
  */
 export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; at: string; sent: number }>> {
-  if (process.env.TAFS_BRIEF_PUSH !== "on" || !deps.coach) return [];
+  if (!deps.coach) return [];
   const now = deps.now?.() ?? new Date();
   const out: Array<{ tenant: string; at: string; sent: number }> = [];
   for (const tenant of await deps.tafs.tenants()) {
@@ -17961,7 +17956,6 @@ async function wholeCatalog(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
 }
 
 /** Whether the apps that connect today are read from planque's catalog (`proved`), not CONNECTS_TODAY: dark until planque and kiff.dev read it too. */
-const provedFromCatalog = () => process.env.TAFS_PROVED_FROM_CATALOG === "on";
 
 /** The recipes the account's tafs were built from (#671 keeps it on the taf): Setup and tafs being removed aside. */
 async function runningRecipes(me: KIFFIdentity, deps: Deps): Promise<{ live: boolean; running: Set<string> }> {
@@ -17987,7 +17981,7 @@ async function recipes(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   if (suggestions.reason !== "on") return { ...noRecipes(suggestions, lang, manages), ...welcomeVideo() };
   const read = await wholeCatalog(event, me, deps);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
+  const connects = connectsFor(connectsOf(read));
   const view = recipesFor(catalog, lang, manages, connects);
   const logos = await nameLogos(deps.coach, iconsFor(view.recipes, catalog), new Date());
   const running = manages ? (await runningRecipes(me, deps)).running : undefined;
@@ -18004,7 +17998,7 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const manages = me.capabilities.includes("cards.manage");
   const [read, suggestions, tafs] = await Promise.all([wholeCatalog(event, me, deps), suggestionsOf(me, deps, lang), runningRecipes(me, deps)]);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
+  const connects = connectsFor(connectsOf(read));
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);

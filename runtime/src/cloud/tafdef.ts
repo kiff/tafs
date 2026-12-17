@@ -3,7 +3,7 @@ import { disclosureLine, disclosureLines, type Job, systemPrompt } from "../jobs
 import { KIFF_SKILL } from "../kiff-skill.js";
 import { ACTION_PLACES_INTRO, placesInstructions, type VendorPlace } from "./places.js";
 import { type AgentDefinition, type Effort, EVENT_KINDS, type EventKind, KEEP, type KeepRule } from "./agents.js";
-import { noteClaimsOn, TAF_WORDING } from "./taf-wording.js";
+import { TAF_WORDING } from "./taf-wording.js";
 
 /**
  * A taf as kiff/agents runs it: one stored agent definition per taf, built
@@ -303,7 +303,7 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // own question for the person its run acts for (`ask_owner`), which the run waits on, a day at most (askOwnerOn).
     show: true, show_types: askOwnerOn() ? ["ask_coach", "ask_owner"] : ["ask_coach"],
     // A note it says it kept is one its run wrote (taf-wording.ts): never said unbacked.
-    ...(noteClaimsOn() ? { wording: TAF_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], unless_done: [...w.unless_done] })) } : {}),
+    wording: TAF_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], unless_done: [...w.unless_done] })),
     // A file it made (a report, a table, a document) handed to the account's Files for 30 days (docs/api.md, Files).
     files: true,
     // "Your step" (yourstep.ts): it hands its owner a step it may never take, once kiff/agents offers the tool.

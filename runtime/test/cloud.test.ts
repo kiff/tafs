@@ -564,7 +564,7 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", "/v1/recipes", { token: "ana" })).body.shown).toBe(true);
   });
 
-  it("with TAFS_PROVED_FROM_CATALOG on, the gallery lists the jobs whose apps planque's catalog marks proved; off, CONNECTS_TODAY", async () => {
+  it("lists in the gallery the jobs whose apps planque's catalog marks proved", async () => {
     const w = world();
     for (const k of [...w.tafs.held.keys()]) if (k.startsWith("t_acme#")) w.tafs.held.delete(k);
     const vendors = [...new Set(RECIPES.flatMap((r) => r.connections.flat() as string[]))];
@@ -579,22 +579,14 @@ describe("tafs cloud", () => {
         : depsOf(w).fetch!(url, init)) as Deps["fetch"] };
     const ids = async () => (JSON.parse((await handle({ rawPath: "/v1/recipes/gallery", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana" } }, deps)).body).recipes as Array<{ id: string }>).map((r) => r.id);
-    const before = await ids();
-    expect(before).toContain("ship-when-green");
-    expect(before).not.toContain("answer-questions-about-orders");
-    process.env.TAFS_PROVED_FROM_CATALOG = "on";
-    try {
-      const read = await ids();
-      expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "chase-overdue-invoices"]));
-      expect(read).not.toContain("ship-when-green");
-      // The proofs are tafs cloud's to read: Connect apps never serves them to the phones.
-      const rows = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
-      expect(rows.statusCode).toBe(200);
-      expect(JSON.parse(rows.body).apps.length).toBeGreaterThan(0);
-      expect(rows.body).not.toContain("proved");
-    } finally {
-      delete process.env.TAFS_PROVED_FROM_CATALOG;
-    }
+    const read = await ids();
+    expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "chase-overdue-invoices"]));
+    expect(read).not.toContain("ship-when-green");
+    // The proofs are tafs cloud's to read: Connect apps never serves them to the phones.
+    const rows = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(rows.statusCode).toBe(200);
+    expect(JSON.parse(rows.body).apps.length).toBeGreaterThan(0);
+    expect(rows.body).not.toContain("proved");
   });
 
   it("serves the gallery at any time, each job with its apps and logos from tafs cloud, and the strip under the tafs list", async () => {
@@ -3585,20 +3577,10 @@ describe("removing a taf", () => {
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] };
     const list = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, d);
-    // Until it's turned on, the sweep ends nothing: a dry run, counted in the log.
     expect((await list()).statusCode).toBe(200);
-    expect(asked).toEqual([]);
-    claimed.clear();
-    process.env.TAFS_SWEEP_LEFTOVERS = "on";
-    try {
-      expect((await list()).statusCode).toBe(200);
-    } finally {
-      delete process.env.TAFS_SWEEP_LEFTOVERS;
-    }
     expect(asked.sort()).toEqual(["https://planque.test/v1/accounts/t_acme/agents/gone-p4q8r2s7/end", "https://planque.test/v1/accounts/t_acme/agents/old-taf/end"]);
     // Within the hour, it doesn't look again.
-    process.env.TAFS_SWEEP_LEFTOVERS = "on";
-    try { await list(); } finally { delete process.env.TAFS_SWEEP_LEFTOVERS; }
+    await list();
     expect(asked).toHaveLength(2);
   });
 
@@ -12848,38 +12830,28 @@ describe("GET /v1/brief and Later", () => {
     expect(down.at).toBe("2026-10-29T07:00:00.000Z");
   });
 
-  it("pushes 'your brief is ready' at its time, once, to the phones of people who may answer, in each phone's language, behind its flag", async () => {
-    const before = process.env.TAFS_BRIEF_PUSH;
-    try {
-      const w = world();
-      const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
-      w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, lang: "fr", at: "" },
-        { token: "b".repeat(64), environment: "production", subject: "u_vic", answers: false, at: "" });
-      // No brief read yet: no zone kept, no push.
-      process.env.TAFS_BRIEF_PUSH = "on";
-      w.now = new Date("2026-10-29T07:03:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-      // A brief read in Paris keeps the account's zone.
-      await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
-      // 08:03 in Paris (winter): the 08:00 brief is ready, said once, to Ana's phone only, in French, with no content.
-      expect(await sweepBriefs(deps)).toEqual([{ tenant: "t_acme", at: "2026-10-29T07:00:00.000Z", sent: 1 }]);
-      expect(w.pushed).toHaveLength(1);
-      expect(w.pushed[0]!.token).toBe("a".repeat(64));
-      expect(w.pushed[0]!.n.payload).toMatchObject({ aps: { alert: { title: "Votre briefing", body: "Votre briefing de 08:00 est prêt." }, "thread-id": "brief" }, open: "brief", brief_kind: "brief", at: "2026-10-29T07:00:00.000Z" });
-      expect(fcmMessage(w.pushed[0]!.n, w.now).data).toMatchObject({ brief_kind: "brief", at: "2026-10-29T07:00:00.000Z", open: "brief" });
-      expect(await sweepBriefs(deps)).toEqual([]);
-      // Past its 10 minutes, the sweep says nothing more; the 18:00 brief goes at its time.
-      w.now = new Date("2026-10-29T07:20:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-      w.now = new Date("2026-10-29T17:01:00Z");
-      expect((await sweepBriefs(deps))[0]).toMatchObject({ at: "2026-10-29T17:00:00.000Z", sent: 1 });
-      // Flag off: none.
-      delete process.env.TAFS_BRIEF_PUSH;
-      w.now = new Date("2026-10-30T07:01:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-    } finally {
-      if (before === undefined) delete process.env.TAFS_BRIEF_PUSH; else process.env.TAFS_BRIEF_PUSH = before;
-    }
+  it("pushes 'your brief is ready' at its time, once, to the phones of people who may answer, in each phone's language", async () => {
+    const w = world();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, lang: "fr", at: "" },
+      { token: "b".repeat(64), environment: "production", subject: "u_vic", answers: false, at: "" });
+    // No brief read yet: no zone kept, no push.
+    w.now = new Date("2026-10-29T07:03:00Z");
+    expect(await sweepBriefs(deps)).toEqual([]);
+    // A brief read in Paris keeps the account's zone.
+    await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
+    // 08:03 in Paris (winter): the 08:00 brief is ready, said once, to Ana's phone only, in French, with no content.
+    expect(await sweepBriefs(deps)).toEqual([{ tenant: "t_acme", at: "2026-10-29T07:00:00.000Z", sent: 1 }]);
+    expect(w.pushed).toHaveLength(1);
+    expect(w.pushed[0]!.token).toBe("a".repeat(64));
+    expect(w.pushed[0]!.n.payload).toMatchObject({ aps: { alert: { title: "Votre briefing", body: "Votre briefing de 08:00 est prêt." }, "thread-id": "brief" }, open: "brief", brief_kind: "brief", at: "2026-10-29T07:00:00.000Z" });
+    expect(fcmMessage(w.pushed[0]!.n, w.now).data).toMatchObject({ brief_kind: "brief", at: "2026-10-29T07:00:00.000Z", open: "brief" });
+    expect(await sweepBriefs(deps)).toEqual([]);
+    // Past its 10 minutes, the sweep says nothing more; the 18:00 brief goes at its time.
+    w.now = new Date("2026-10-29T07:20:00Z");
+    expect(await sweepBriefs(deps)).toEqual([]);
+    w.now = new Date("2026-10-29T17:01:00Z");
+    expect((await sweepBriefs(deps))[0]).toMatchObject({ at: "2026-10-29T17:00:00.000Z", sent: 1 });
   });
 
   it("leaves out a taf being removed, with its calls and steps (M7)", async () => {
@@ -12967,8 +12939,6 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
 
 describe("Your turn in the hosted browser", () => {
   const AT = new Date("2026-11-28T05:30:00Z");
-  const before = process.env.TAFS_HOSTED_HANDS;
-  afterEach(() => { if (before === undefined) delete process.env.TAFS_HOSTED_HANDS; else process.env.TAFS_HOSTED_HANDS = before; });
   const withHands = (w: World, asked: string[], status = 200) => {
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     return { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
@@ -12986,8 +12956,7 @@ describe("Your turn in the hosted browser", () => {
     return JSON.parse(r.body);
   };
 
-  it("lists the person's own waiting hand-overs on Home, counted in Needs you, while planque offers them", async () => {
-    process.env.TAFS_HOSTED_HANDS = "on";
+  it("lists the person's own waiting hand-overs on Home, counted in Needs you", async () => {
     const w = world();
     w.now = AT;
     const asked: string[] = [];
@@ -13001,7 +12970,6 @@ describe("Your turn in the hosted browser", () => {
   });
 
   it("lists a held send apart from the Your turn hand-overs, counted in Needs you", async () => {
-    process.env.TAFS_HOSTED_HANDS = "on";
     const w = world();
     w.now = AT;
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
@@ -13019,13 +12987,9 @@ describe("Your turn in the hosted browser", () => {
     expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
   });
 
-  it("asks planque nothing while switched off, and shows none when planque can't answer", async () => {
+  it("shows none when planque can't answer", async () => {
     const w = world();
     w.now = AT;
-    const asked: string[] = [];
-    expect((await home(withHands(w, asked))).your_turns).toBeUndefined();
-    expect(asked).not.toContain("/v1/accounts/t_acme/hands");
-    process.env.TAFS_HOSTED_HANDS = "on";
     const failed = await home(withHands(w, [], 500));
     expect(failed.your_turns).toBeUndefined();
     expect(failed.tafs).toBeDefined();
@@ -13534,7 +13498,8 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
-    expect(read).toEqual([]);
+    // Home's own read of the hand-overs aside, nothing of the refusals' is read.
+    expect(read.filter((p) => !p.endsWith("/hands"))).toEqual([]);
   });
 });
 
