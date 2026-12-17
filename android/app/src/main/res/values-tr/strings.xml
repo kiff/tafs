@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Card\'ı, bu çağrının gerektirdiği payı, bu toplam sıfırlanana kadar aldı</string>
     <string name="card_card_not_issued">"Card verilmedi. "</string>
     <string name="card_card_revoked">Card iptal edildi</string>
+    <string name="card_category_change">Bir şeyi değiştirme</string>
+    <string name="card_category_closed">Değiştirme, gönderme veya dışarı çıkan veriler</string>
+    <string name="card_category_data_out">Dışarı çıkan veriler</string>
+    <string name="card_category_identity">Oturum açma veya kimlik</string>
+    <string name="card_category_money">Para</string>
+    <string name="card_category_read">Okuma veya gezinme, sonuç sayfaları dahil</string>
+    <string name="card_category_search">Sitenin arama kutusunda arama veya filtreleme</string>
+    <string name="card_category_send">Gönderme veya yayınlama</string>
+    <string name="card_category_unclear">Belirsiz</string>
     <string name="card_check_always_asks">%1$s: her zaman size sorar</string>
     <string name="card_check_never_allowed">%1$s: asla izin verilmez</string>
     <string name="card_check_not_on_card">Bu taf\'ın Card\'ında yok</string>

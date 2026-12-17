@@ -61,7 +61,7 @@ class TafsCloud(
    * The home list: the account's tafs, its other agents with Cards, and the removals still to finish,
    * made by tafs cloud from its tafs and KIFF's Cards and held calls.
    */
-  suspend fun home(): Home = get("/v1/home")
+  suspend fun home(): Home = get("/v1/home?can=$HOME_CAN")
 
   /**
    * Where the account stands on getting tafs ready ([Ready]): each step's state as tafs cloud reads it from its sources, read
@@ -1835,3 +1835,9 @@ internal data class WelcomeAnswer(val welcome: WelcomeShow? = null)
 
 @kotlinx.serialization.Serializable
 internal data class WelcomeShow(val show: Boolean? = null)
+
+/**
+ * What this app draws on Home, as it tells tafs cloud (`can`): a proposed phone line's row (`phone_line`), so `needs_you.count`
+ * counts one only for an app that draws it.
+ */
+internal const val HOME_CAN = "phone_line"

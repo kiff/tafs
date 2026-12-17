@@ -506,6 +506,15 @@
     <string name="card_card_got_room_call_needed">ל-Card שלו ניתן המקום שהקריאה הזו הייתה צריכה, עד שהסכום הכולל יתאפס</string>
     <string name="card_card_not_issued">"ה-Card לא הונפק. "</string>
     <string name="card_card_revoked">ה-Card בוטל</string>
+    <string name="card_category_change">שינוי של משהו</string>
+    <string name="card_category_closed">שינוי, שליחה או יציאת נתונים</string>
+    <string name="card_category_data_out">יציאת נתונים</string>
+    <string name="card_category_identity">כניסה או זהות</string>
+    <string name="card_category_money">כסף</string>
+    <string name="card_category_read">קריאה או ניווט, כולל דפי תוצאות</string>
+    <string name="card_category_search">חיפוש בתיבה של האתר, או סינון</string>
+    <string name="card_category_send">שליחה או פרסום</string>
+    <string name="card_category_unclear">לא ברור</string>
     <string name="card_check_always_asks">%1$s: תמיד שואל אותך</string>
     <string name="card_check_never_allowed">%1$s: אף פעם לא מותר</string>
     <string name="card_check_not_on_card">לא ב-Card של ה-taf הזה</string>

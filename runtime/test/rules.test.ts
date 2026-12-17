@@ -19,6 +19,20 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
       .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
   });
 
+  // One approval per job (the card-lines design, gap 6): where the Card's lines are on, the approval's own tap on the lines
+  // the person reads is the agreement, so there's no separate Agree. Off, an agreement still needs the person's Agree.
+  it("takes the approval's tap as agreeing to the newest notice, only where the Card's lines are on", () => {
+    const NEWER = [{ tool: "refund_charge", over: "ask" }];
+    expect(rulesAgreement([notice("n1", RULES)])).toEqual({ state: "unagreed", notice: "n1" });
+    expect(rulesAgreement([notice("n1", RULES)], { approveAgrees: true })).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
+    // The newest notice wins over one agreed before it: the approval reads the lines of the last rules shown.
+    const later = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree"), notice("n2", NEWER)];
+    expect(rulesAgreement(later)).toEqual({ state: "unagreed", notice: "n2" });
+    expect(rulesAgreement(later, { approveAgrees: true })).toMatchObject({ state: "agreed", notice: "n2", rules: NEWER });
+    // No notice at all: nothing to agree to, whatever the switch.
+    expect(rulesAgreement([], { approveAgrees: true })).toEqual({ state: "none" });
+  });
+
   it("no rules notice: none, whatever else the conversation shows", () => {
     expect(rulesAgreement([])).toEqual({ state: "none" });
     expect(rulesAgreement([{ kind: "component", run: "r1", body: { type: "notice", id: "n1", text: "hi" } }, confirm("c1"), answered("c1", "agree")])).toEqual({ state: "none" });
