@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">Nhập mã</string>
     <string name="chrome_paired">%1$s đã được ghép đôi.</string>
     <string name="chrome_paired_setup">Chrome của bạn đã được ghép đôi. Các taf của bạn có thể làm việc ở đó trên những trang bạn phê duyệt. Bạn không cần thay đổi gì trong Chrome.</string>
+    <string name="chrome_pictures_admin_off">Một quản trị viên đã tắt hình ảnh trang cho mọi Chrome trong tài khoản này.</string>
+    <string name="chrome_pictures_deleting">Đang xóa các hình ảnh đã lưu…</string>
     <string name="chrome_pictures_not_yet">Các taf của bạn chưa chụp hình ảnh trong Chrome.</string>
     <string name="chrome_pictures_off">Hình ảnh trang: tắt</string>
+    <string name="chrome_pictures_off_all">Tắt cho mọi Chrome</string>
+    <string name="chrome_pictures_off_all_note">Hình ảnh trang dừng lại cho mọi Chrome trong tài khoản này, và các hình ảnh đã lưu bị xóa.</string>
     <string name="chrome_pictures_on">Hình ảnh trang: bật</string>
-    <string name="chrome_pictures_stop">Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$s. Việc này cũng dừng mọi việc sử dụng AI.</string>
+    <string name="chrome_pictures_this_chrome">Hình ảnh từ Chrome này</string>
+    <string name="chrome_pictures_this_chrome_note">Tắt mục này cũng xóa các hình ảnh mà Chrome này đã lưu.</string>
     <string name="chrome_pictures_turn_on">Để bật chúng, hãy vào %1$s.</string>
     <string name="chrome_profile_note">tafs làm việc trong hồ sơ Chrome riêng của nó. Chỉ đăng nhập ở đó vào các trang bạn muốn tafs của mình dùng.</string>
     <string name="chrome_refused">Một Chrome khác đã dùng mã này nên chưa có gì được ghép đôi. Hãy bắt đầu lại.</string>

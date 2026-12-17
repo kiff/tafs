@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">კოდის აკრეფა</string>
     <string name="chrome_paired">%1$s დაწყვილებულია.</string>
     <string name="chrome_paired_setup">თქვენი Chrome დაწყვილებულია. თქვენს taf-ებს შეუძლიათ იქ იმუშაონ თქვენ მიერ დამტკიცებულ საიტებზე. Chrome-ში არაფრის შეცვლა არ გჭირდებათ.</string>
+    <string name="chrome_pictures_admin_off">ადმინისტრატორმა გამორთო გვერდების სურათები ამ ანგარიშის ყველა Chrome-ისთვის.</string>
+    <string name="chrome_pictures_deleting">შენახული სურათები იშლება…</string>
     <string name="chrome_pictures_not_yet">თქვენი taf-ები Chrome-ში ჯერ სურათებს არ იღებენ.</string>
     <string name="chrome_pictures_off">გვერდების სურათები: გამორთულია</string>
+    <string name="chrome_pictures_off_all">გამორთვა ყველა Chrome-ისთვის</string>
+    <string name="chrome_pictures_off_all_note">გვერდების სურათები ჩერდება ამ ანგარიშის ყველა Chrome-ისთვის, ხოლო შენახული სურათები იშლება.</string>
     <string name="chrome_pictures_on">გვერდების სურათები: ჩართულია</string>
-    <string name="chrome_pictures_stop">მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$s. ეს აჩერებს AI-ის ყველა გამოყენებასაც.</string>
+    <string name="chrome_pictures_this_chrome">სურათები ამ Chrome-იდან</string>
+    <string name="chrome_pictures_this_chrome_note">ამის გამორთვა ასევე შლის სურათებს, რომლებიც ამ Chrome-მა შეინახა.</string>
     <string name="chrome_pictures_turn_on">მათ ჩასართავად გადადით აქ: %1$s.</string>
     <string name="chrome_profile_note">tafs მუშაობს საკუთარ Chrome პროფილში. შედით იქ მხოლოდ იმ საიტებზე, რომელთა გამოყენებაც გსურთ თქვენს tafs-ს.</string>
     <string name="chrome_refused">სხვა Chrome-მა გამოიყენა ეს კოდი, ამიტომ არაფერი დაწყვილდა. დაიწყეთ თავიდან.</string>

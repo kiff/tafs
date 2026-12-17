@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Escribir el código</string>
     <string name="chrome_paired">%1$s está vinculado.</string>
     <string name="chrome_paired_setup">Tu Chrome está vinculado. Tus tafs pueden trabajar en él en los sitios que apruebes. No tienes que cambiar nada en Chrome.</string>
+    <string name="chrome_pictures_admin_off">Un administrador desactivó las imágenes de las páginas en todos los Chrome de esta cuenta.</string>
+    <string name="chrome_pictures_deleting">Borrando las imágenes guardadas…</string>
     <string name="chrome_pictures_not_yet">Tus tafs aún no toman imágenes en Chrome.</string>
     <string name="chrome_pictures_off">Imágenes de las páginas: desactivadas</string>
+    <string name="chrome_pictures_off_all">Desactivar en todos los Chrome</string>
+    <string name="chrome_pictures_off_all_note">Las imágenes de las páginas se detienen en todos los Chrome de esta cuenta y las imágenes guardadas se borran.</string>
     <string name="chrome_pictures_on">Imágenes de las páginas: activadas</string>
-    <string name="chrome_pictures_stop">Para detenerlas, retira tu consentimiento en %1$s. Eso también detiene todo uso de la IA.</string>
+    <string name="chrome_pictures_this_chrome">Imágenes de este Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Al desactivarlo, también se borran las imágenes que guardó este Chrome.</string>
     <string name="chrome_pictures_turn_on">Para activarlas, ve a %1$s.</string>
     <string name="chrome_profile_note">tafs trabaja en su propio perfil de Chrome. Inicia sesión ahí solo en los sitios que quieras que usen tus tafs.</string>
     <string name="chrome_refused">Otro Chrome usó este código, así que no se vinculó nada. Empieza de nuevo.</string>

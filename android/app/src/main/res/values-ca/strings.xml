@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Escriu el codi</string>
     <string name="chrome_paired">%1$s està aparellat.</string>
     <string name="chrome_paired_setup">El teu Chrome està aparellat. Els teus taf hi poden treballar als llocs que aprovis. No cal que canviïs res a Chrome.</string>
+    <string name="chrome_pictures_admin_off">Un administrador ha desactivat les imatges de les pàgines per a tots els Chrome d\'aquest compte.</string>
+    <string name="chrome_pictures_deleting">S\'estan esborrant les imatges guardades…</string>
     <string name="chrome_pictures_not_yet">Els teus taf encara no fan imatges a Chrome.</string>
     <string name="chrome_pictures_off">Imatges de les pàgines: desactivades</string>
+    <string name="chrome_pictures_off_all">Desactiva-ho per a tots els Chrome</string>
+    <string name="chrome_pictures_off_all_note">Les imatges de les pàgines s\'aturen per a tots els Chrome d\'aquest compte, i les imatges guardades s\'esborren.</string>
     <string name="chrome_pictures_on">Imatges de les pàgines: activades</string>
-    <string name="chrome_pictures_stop">Per aturar-les, retira el teu consentiment a %1$s. Això també atura tot l\'ús de la IA.</string>
+    <string name="chrome_pictures_this_chrome">Imatges d\'aquest Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Si ho desactives, també s\'esborren les imatges que ha guardat aquest Chrome.</string>
     <string name="chrome_pictures_turn_on">Per activar-les, aneu a %1$s.</string>
     <string name="chrome_profile_note">tafs treballa en el seu propi perfil de Chrome. Inicia-hi la sessió només als llocs que vulguis que utilitzin els teus taf.</string>
     <string name="chrome_refused">Un altre Chrome ha utilitzat aquest codi, així que no s\'ha aparellat res. Torna a començar.</string>

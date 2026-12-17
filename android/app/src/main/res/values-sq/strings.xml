@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Shkruani kodin</string>
     <string name="chrome_paired">%1$s është çiftuar.</string>
     <string name="chrome_paired_setup">Chrome juaj është çiftuar. Tafs tuaj mund të punojnë aty në sajtet që miratoni. Nuk ju duhet të ndryshoni asgjë në Chrome.</string>
+    <string name="chrome_pictures_admin_off">Një administrator çaktivizoi pamjet e faqeve për çdo Chrome në këtë llogari.</string>
+    <string name="chrome_pictures_deleting">Po fshihen pamjet e ruajtura…</string>
     <string name="chrome_pictures_not_yet">Tafs tuaj ende nuk bëjnë pamje në Chrome.</string>
     <string name="chrome_pictures_off">Pamjet e faqeve: joaktive</string>
+    <string name="chrome_pictures_off_all">Çaktivizo për çdo Chrome</string>
+    <string name="chrome_pictures_off_all_note">Pamjet e faqeve ndalen për çdo Chrome në këtë llogari dhe pamjet e ruajtura fshihen.</string>
     <string name="chrome_pictures_on">Pamjet e faqeve: aktive</string>
-    <string name="chrome_pictures_stop">Për t\'i ndalur, tërhiqni pëlqimin tuaj te %1$s. Kjo ndal edhe çdo përdorim të IA-së.</string>
+    <string name="chrome_pictures_this_chrome">Pamjet nga ky Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Çaktivizimi i kësaj fshin edhe pamjet që ka ruajtur ky Chrome.</string>
     <string name="chrome_pictures_turn_on">Për t\'i aktivizuar, shkoni te %1$s.</string>
     <string name="chrome_profile_note">tafs punon në profilin e vet të Chrome. Hyni aty vetëm në sajtet që doni t\'i përdorë tafs-i juaj.</string>
     <string name="chrome_refused">Një Chrome tjetër e përdori këtë kod, ndaj asgjë nuk u çiftua. Filloni sërish.</string>

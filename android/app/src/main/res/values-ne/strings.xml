@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">यसको सट्टा कोड लेख्नुहोस्</string>
     <string name="chrome_paired">%1$s जोडिएको छ।</string>
     <string name="chrome_paired_setup">तपाईंको Chrome जोडिएको छ। तपाईंका taf हरूले त्यहाँ तपाईंले स्वीकृत गरेका साइटमा काम गर्न सक्छन्। तपाईंले Chrome मा केही पनि बदल्नु पर्दैन।</string>
+    <string name="chrome_pictures_admin_off">एडमिनले यो खाताका हरेक Chrome का लागि पेजका तस्बिर बन्द गर्नुभयो।</string>
+    <string name="chrome_pictures_deleting">राखिएका तस्बिर मेटाइँदै…</string>
     <string name="chrome_pictures_not_yet">तपाईंका taf ले Chrome मा अझै तस्बिर लिँदैनन्।</string>
     <string name="chrome_pictures_off">पेजका तस्बिर: बन्द</string>
+    <string name="chrome_pictures_off_all">हरेक Chrome का लागि बन्द गर्नुहोस्</string>
+    <string name="chrome_pictures_off_all_note">यो खाताका हरेक Chrome मा पेजका तस्बिर रोकिन्छन्, र राखिएका तस्बिर मेटिन्छन्।</string>
     <string name="chrome_pictures_on">पेजका तस्बिर: चालु</string>
-    <string name="chrome_pictures_stop">यिनलाई रोक्न %1$s मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।</string>
+    <string name="chrome_pictures_this_chrome">यो Chrome बाट तस्बिर</string>
+    <string name="chrome_pictures_this_chrome_note">यसलाई बन्द गर्दा यो Chrome ले राखेका तस्बिर पनि मेटिन्छन्।</string>
     <string name="chrome_pictures_turn_on">यिनलाई चालु गर्न %1$s मा जानुहोस्।</string>
     <string name="chrome_profile_note">tafs आफ्नै Chrome प्रोफाइलमा काम गर्छ। तपाईंका taf हरूले प्रयोग गरून् भन्ने साइटमा मात्र त्यहाँ साइन इन गर्नुहोस्।</string>
     <string name="chrome_refused">अर्को Chrome ले यो कोड प्रयोग गर्‍यो, त्यसैले केही जोडिएन। फेरि सुरु गर्नुहोस्।</string>

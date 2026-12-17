@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">এর বদলে কোড লিখুন</string>
     <string name="chrome_paired">%1$s জোড়া লাগানো হয়েছে।</string>
     <string name="chrome_paired_setup">আপনার Chrome জোড়া লাগানো হয়েছে। আপনার taf সেখানে আপনার অনুমোদিত সাইটগুলোতে কাজ করতে পারে। Chrome-এ আপনাকে কিছুই বদলাতে হবে না।</string>
+    <string name="chrome_pictures_admin_off">একজন অ্যাডমিন এই অ্যাকাউন্টের প্রতিটি Chrome-এর জন্য পেজের ছবি বন্ধ করেছেন।</string>
+    <string name="chrome_pictures_deleting">রাখা ছবিগুলো মুছে ফেলা হচ্ছে…</string>
     <string name="chrome_pictures_not_yet">আপনার taf এখনও Chrome-এ ছবি তোলে না।</string>
     <string name="chrome_pictures_off">পেজের ছবি: বন্ধ</string>
+    <string name="chrome_pictures_off_all">প্রতিটি Chrome-এর জন্য বন্ধ করুন</string>
+    <string name="chrome_pictures_off_all_note">এই অ্যাকাউন্টের প্রতিটি Chrome-এ পেজের ছবি নেওয়া বন্ধ হয়, আর রাখা ছবিগুলো মুছে ফেলা হয়।</string>
     <string name="chrome_pictures_on">পেজের ছবি: চালু</string>
-    <string name="chrome_pictures_stop">এগুলো থামাতে %1$s-এ আপনার সম্মতি প্রত্যাহার করুন। এতে AI-এর সব ব্যবহারও থেমে যায়।</string>
+    <string name="chrome_pictures_this_chrome">এই Chrome থেকে ছবি</string>
+    <string name="chrome_pictures_this_chrome_note">এটি বন্ধ করলে এই Chrome যে ছবিগুলো রেখেছে সেগুলোও মুছে যায়।</string>
     <string name="chrome_pictures_turn_on">এগুলো চালু করতে %1$s-এ যান।</string>
     <string name="chrome_profile_note">tafs নিজের Chrome প্রোফাইলে কাজ করে। শুধু যেসব সাইট আপনার taf ব্যবহার করুক চান, সেখানেই সেখানে সাইন ইন করুন।</string>
     <string name="chrome_refused">অন্য একটি Chrome এই কোড ব্যবহার করেছে, তাই কিছু জোড়া লাগেনি। আবার শুরু করুন।</string>

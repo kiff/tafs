@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Kody ýaz</string>
     <string name="chrome_paired">%1$s goşalandy.</string>
     <string name="chrome_paired_setup">Chrome-yňyz goşaldy. tafs-laryňyz ol ýerde siziň tassyklan sahypalaryňyzda işläp biler. Chrome-da hiç zady üýtgetmegiňiz gerek däl.</string>
+    <string name="chrome_pictures_admin_off">Admin bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlaryny ýapdy.</string>
+    <string name="chrome_pictures_deleting">Saklanan suratlar pozulýar…</string>
     <string name="chrome_pictures_not_yet">tafs-laryňyz Chrome-da heniz surat almaýar.</string>
     <string name="chrome_pictures_off">Sahypalaryň suratlary: ýapyk</string>
+    <string name="chrome_pictures_off_all">Ähli Chrome-lar üçin ýap</string>
+    <string name="chrome_pictures_off_all_note">Bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlary togtaýar we saklanan suratlar pozulýar.</string>
     <string name="chrome_pictures_on">Sahypalaryň suratlary: açyk</string>
-    <string name="chrome_pictures_stop">Olary saklamak üçin %1$s bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar.</string>
+    <string name="chrome_pictures_this_chrome">Bu Chrome-dan suratlar</string>
+    <string name="chrome_pictures_this_chrome_note">Muny ýapmak bu Chrome-yň saklan suratlaryny hem pozýar.</string>
     <string name="chrome_pictures_turn_on">Olary açmak üçin %1$s bölümine geçiň.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň.</string>
     <string name="chrome_refused">Bu kody başga Chrome ulandy, şonuň üçin hiç zat goşalanmady. Täzeden başlaň.</string>

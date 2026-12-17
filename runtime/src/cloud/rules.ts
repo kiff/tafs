@@ -816,24 +816,45 @@ const summed = (quantity: string) => quantity.startsWith("sum(");
  *   past it breaches both Cards, and the refusing one wins (KIFF's authorizer: refuse takes precedence), so it is
  *   refused, never held. The person reads that cap once (home.ts). A held Card with no total of its own carries KIFF's
  *   count (kiffsOwnCount), beside the refused day's total.
+ * On a connection set up on the owner's pick (the grant's `on_demand`), a money tool whose figures ask has every call ask:
+ * its held Card carries a count of 0 a day that asks (ON_DEMAND_EVERY_CALL), as draft-the-card drafts it ("0 a day, held;
+ * a money tool still names an amount limit"). KIFF's own ask on each money call (kiff/cloud gateway.go, ownerAsk) holds only
+ * for a tool no permit binds, so the Card says it whatever the tool's custody. Narrower than the figures, never wider.
  * Every other tool is the checks' as before. `agent` is the Cards' subject.
  */
 export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string): MoneyCards[] {
-  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule }> = [];
+  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule; onDemand: boolean }> = [];
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const action = (t.name || t.tool || "").trim();
       if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || money.some((m) => fold(m.action) === fold(action))) continue;
       const rule = ruleOf(t, suffix, rules);
-      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule });
+      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule, onDemand: g.on_demand === true });
     }
   }
-  return money.map(({ t, action, rule }) => {
+  return money.map(({ t, action, rule, onDemand }) => {
     const tool = t.title || action;
-    const built = moneyCardsOf(rule, action, agent);
+    const built = moneyCardsOf(onDemand ? everyCallAsks(rule) : rule, action, agent);
     return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
   });
+}
+
+/**
+ * A count of 0 calls a calendar day that asks: every call is the owner's. On a money tool of a grant set up on demand, its
+ * held Card carries it (cardsFromRules). The setup Eval at 082b4cb (agents run 50027493494): the refunds connection was set
+ * up in the chat, Coach drafted its held Card "0 a day" as the skill says, the Cards built from the rules alone had KIFF's
+ * count there instead, and the refusal's Cards contradicted the skill: money_cards twice.
+ */
+export const ON_DEMAND_EVERY_CALL: AgreedLimit = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" };
+
+/** `rule` with every call asking, where a figure of it asks and no count of 0 a day that asks is there yet. */
+function everyCallAsks(rule: AgreedRule): AgreedRule {
+  const limits = rule.limits ?? [];
+  const asks = (l: AgreedLimit) => (l.over ?? rule.over) === "ask";
+  if (!limits.some(asks)) return rule;
+  if (limits.some((l) => asks(l) && l.quantity === "count" && l.limit === 0 && l.window === "calendar_day" && !l.per)) return rule;
+  return { ...rule, limits: [...limits, ON_DEMAND_EVERY_CALL] };
 }
 
 function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {

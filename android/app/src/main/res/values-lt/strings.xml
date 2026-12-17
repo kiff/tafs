@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Įvesti kodą</string>
     <string name="chrome_paired">%1$s susieta.</string>
     <string name="chrome_paired_setup">Jūsų „Chrome“ susietas. Jūsų tafs gali ten dirbti jūsų patvirtintose svetainėse. „Chrome“ nieko keisti nereikia.</string>
+    <string name="chrome_pictures_admin_off">Administratorius išjungė puslapių vaizdus visuose šios paskyros „Chrome“.</string>
+    <string name="chrome_pictures_deleting">Trinami išsaugoti vaizdai…</string>
     <string name="chrome_pictures_not_yet">Jūsų tafs dar nedaro vaizdų „Chrome“.</string>
     <string name="chrome_pictures_off">Puslapių vaizdai: išjungti</string>
+    <string name="chrome_pictures_off_all">Išjungti visuose „Chrome“</string>
+    <string name="chrome_pictures_off_all_note">Puslapių vaizdai sustabdomi visuose šios paskyros „Chrome“, o išsaugoti vaizdai ištrinami.</string>
     <string name="chrome_pictures_on">Puslapių vaizdai: įjungti</string>
-    <string name="chrome_pictures_stop">Kad juos sustabdytumėte, atšaukite sutikimą: %1$s. Tai sustabdo ir bet kokį DI naudojimą.</string>
+    <string name="chrome_pictures_this_chrome">Vaizdai iš šio „Chrome“</string>
+    <string name="chrome_pictures_this_chrome_note">Tai išjungus, ištrinami ir šio „Chrome“ išsaugoti vaizdai.</string>
     <string name="chrome_pictures_turn_on">Kad juos įjungtumėte, eikite į %1$s.</string>
     <string name="chrome_profile_note">tafs veikia savo Chrome profilyje. Ten prisijunkite tik prie svetainių, kurias norite, kad naudotų jūsų taf.</string>
     <string name="chrome_refused">Šį kodą panaudojo kita Chrome naršyklė, todėl niekas nesusieta. Pradėkite iš naujo.</string>

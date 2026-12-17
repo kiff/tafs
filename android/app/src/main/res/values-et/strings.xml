@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Sisesta kood</string>
     <string name="chrome_paired">%1$s on seotud.</string>
     <string name="chrome_paired_setup">Teie Chrome on seotud. Teie tafid saavad seal töötada saitidel, mille kinnitate. Chrome\'is ei pea te midagi muutma.</string>
+    <string name="chrome_pictures_admin_off">Administraator lülitas selle konto kõigis Chrome\'ides lehtede pildid välja.</string>
+    <string name="chrome_pictures_deleting">Salvestatud pilte kustutatakse…</string>
     <string name="chrome_pictures_not_yet">Teie tafid ei tee Chrome\'is veel pilte.</string>
     <string name="chrome_pictures_off">Lehtede pildid: väljas</string>
+    <string name="chrome_pictures_off_all">Lülita välja kõigis Chrome\'ides</string>
+    <string name="chrome_pictures_off_all_note">Lehtede pildid peatuvad selle konto kõigis Chrome\'ides ja salvestatud pildid kustutatakse.</string>
     <string name="chrome_pictures_on">Lehtede pildid: sees</string>
-    <string name="chrome_pictures_stop">Nende peatamiseks võtke oma nõusolek tagasi: %1$s. See peatab ka kogu tehisintellekti kasutamise.</string>
+    <string name="chrome_pictures_this_chrome">Pildid sellest Chrome\'ist</string>
+    <string name="chrome_pictures_this_chrome_note">Kui selle välja lülitad, kustutatakse ka pildid, mis see Chrome salvestas.</string>
     <string name="chrome_pictures_turn_on">Nende sisselülitamiseks avage %1$s.</string>
     <string name="chrome_profile_note">tafs töötab oma Chrome\'i profiilis. Logi seal sisse ainult saitidele, mida tahad, et su tafid kasutaksid.</string>
     <string name="chrome_refused">Seda koodi kasutas teine Chrome, seega midagi ei seotud. Alusta uuesti.</string>
