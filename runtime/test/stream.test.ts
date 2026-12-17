@@ -1477,3 +1477,42 @@ describe("Coach's words over a card the person answered leave the thread", () =>
       answer(7, "approved", "b"), say(8, "After both.")])).toEqual(["r1.2", "r1.4", "r1.6"]);
   });
 });
+
+describe("a proposed phone line's card on the live turn (doors/phone-card.ts)", () => {
+  // 17 Dec, Android 199 (b-tc-coach-approvals): Coach proposed a line on an improve turn and said so in words. tafs cloud
+  // made its card only when the chat was read again, so the live turn showed none.
+  const proposed = { taf: "Legal desk", taf_id: "taf-legal", line: { country: "CO", type: "local", last4: "5528", credits_a_month: 2000 }, until: "2026-10-17T12:30:00.000Z", next: "the owner opens Legal desk's doors in tafs" };
+
+  it("comes right after the step, tafs cloud's own, in the person's language, with the route while it waits", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "p1", tool: "taf_phone_line", input: { taf: "Legal desk", country: "CO", type: "local" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "p1", result: { text: JSON.stringify(proposed) } } },
+      { event: "delta", data: { kind: "text", text: "Un numéro local colombien se terminant par 5528 est prêt pour Legal desk." } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Donne un numéro à Legal desk" }, language: "fr" });
+    expect(r.events.map((e) => e.event)).toEqual(["session", "activity", "step", "component", "text", "end"]);
+    const fr = wordsIn("fr");
+    expect(r.events[3]!.data.component).toEqual({
+      type: "phone_line", id: "phone-line-taf-legal", taf: { id: "taf-legal", name: "Legal desk" }, last4: "5528", credits: 2000,
+      expires: "2026-10-17T12:30:00.000Z", route: "taf/taf-legal/setup/starts-when",
+      words: { title: fr.pl_title("Legal desk"), line: fr.pl_intro(2000), open: fr.pl_open },
+    });
+  });
+
+  it("is never made from another tool's answer, a refused proposal, or an answer that isn't one", async () => {
+    for (const [tool, result] of [
+      ["taf_doors", { text: JSON.stringify(proposed) }],
+      ["taf_phone_line", { text: "phone numbers aren't offered here yet", is_error: true }],
+      ["taf_phone_line", { text: "not json" }],
+    ] as const) {
+      const w = world();
+      w.agents.streamed.push(
+        { event: "delta", data: { kind: "tool_call", call_id: "p1", tool, input: {} } },
+        { event: "delta", data: { kind: "tool_result", call_id: "p1", result } },
+      );
+      const r = await stream(w, PATH, { token: "ana", body: { text: "A phone number" } });
+      expect(r.events.filter((e) => e.event === "component"), tool).toEqual([]);
+    }
+  });
+});

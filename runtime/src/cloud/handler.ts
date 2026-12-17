@@ -12057,6 +12057,16 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const tool = toolOf.get(callID);
     if (why && tool && callID && runID && keep) keep(runID, callID, tool, why, refusal, refused, notMade, wouldAsk);
   };
+  // A proposed phone line's card, tafs cloud's own (doors/phone-card.ts), right after its step: the conversation makes it
+  // from the same answer when it's read again, so the live turn shows it too, never only after a reopen (Android 199,
+  // 17 Dec). Just proposed, it waits, with its route.
+  const ownCard = (callID: string, text: unknown): string => {
+    if (toolOf.get(callID) !== "taf_phone_line") return "";
+    const card = phoneLineCardOf(text);
+    if (!card) return "";
+    const { answer: _answer, ...shown } = phoneLineShown(card, "waiting", lang);
+    return sse("component", { component: shown });
+  };
   // How a call ended. Where KIFF held it, the app shows the owner's card there in the
   // answer: only KIFF's keys for it, never what the tool answered, but why it failed, in words.
   const ended = (callID: unknown, r: { text?: unknown; is_error?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; tool?: unknown; code?: unknown }, notMade = false): string => {
@@ -12086,7 +12096,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // Refused back unmade (an act beside a read): nothing reached KIFF or the tool.
     const status = notMade ? "not_made" : r.is_error === true ? "error" : "done";
     const id = typeof callID === "string" ? callID : "";
-    if (status !== "error") return sse("step", { call_id: id, status });
+    if (status !== "error") return sse("step", { call_id: id, status }) + (status === "done" ? ownCard(id, r.text) : "");
     // Coach's own card refused as Coach wrote it: nothing was shown or made, and Coach writes it again. Not made, never red;
     // its reason is kept for Coach and the thread, never shown as the step's.
     if (toolOf.get(id) === OWN_CARD_TOOL) {
