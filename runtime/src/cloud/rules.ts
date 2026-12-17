@@ -266,30 +266,8 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
   return undefined;
 }
 
-/** The windows a notice says with a number, each as that number and its unit: "24 hours", "60 minutes", "7 days". */
-const WINDOW_SAID: Record<string, ReadonlyArray<{ n: number; unit: "hour" | "minute" | "day" }>> = {
-  calendar_day: [{ n: 24, unit: "hour" }, { n: 1, unit: "day" }],
-  rolling_1h: [{ n: 1, unit: "hour" }, { n: 60, unit: "minute" }],
-  rolling_24h: [{ n: 24, unit: "hour" }, { n: 1, unit: "day" }],
-  rolling_7d: [{ n: 7, unit: "day" }],
-};
-/** A unit's words in the languages a notice is written in (singular and plural, and short forms), lower case. */
-const UNIT_WORDS: Record<"hour" | "minute" | "day", readonly string[]> = {
-  hour: ["hour", "hours", "h", "hr", "hrs", "stunde", "stunden", "heure", "heures", "hora", "horas", "uur", "ora", "ore"],
-  minute: ["minute", "minutes", "min", "mins", "minuten", "minuto", "minutos", "minuti"],
-  day: ["day", "days", "tag", "tage", "tagen", "jour", "jours", "día", "días", "dia", "dias", "dag", "dagen", "giorno", "giorni"],
-};
-/** The line with each window its rules name cut out where it's written as its number and unit, so that number is never read as a figure. */
-function cutWindows(text: string, limits: readonly AgreedLimit[]): string {
-  let out = text;
-  for (const l of limits) {
-    for (const { n, unit } of WINDOW_SAID[fold(l.window)] ?? []) {
-      const words = UNIT_WORDS[unit].join("|");
-      out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${n}\\s*(?:${words})(?![\\p{L}\\p{N}])`, "giu"), " ");
-    }
-  }
-  return out;
-}
+/** The numbers a window is said with ("24 hours", "1 day", "60 minutes", "7 days"), in any language and unit word. */
+const WINDOW_NUMBERS: Record<string, readonly number[]> = { calendar_day: [1, 24], rolling_1h: [1, 60], rolling_24h: [1, 24], rolling_7d: [7] };
 
 /** A line of a notice that states a figure no rule it names carries (figureLineOffOf). */
 /** `tool` is the tool the line names; a line naming none is held to every rule, and names none here. */
@@ -302,7 +280,7 @@ export interface FigureLineOff { text: string; tool?: string; figure: string }
  * own count is KIFF's figure; a line KIFF keeps, or one kept in the instructions or by the connection, holds no Card
  * figure, so it's not read here (a pay's own lines are payLineOffOf's). A figure written as money is held by an
  * amount's limit or its hundredth, a count by a count's, never one by the other; a figure that may be either is held only
- * where a rule carries it both ways. A window written as its number and unit ("in 24 hours") is the window; a digit inside
+ * where a rule carries it both ways. A window's number is the window in a line stating its rule's figure; a digit inside
  * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
  */
 export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): FigureLineOff | undefined {
@@ -325,12 +303,20 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
     // A digit inside a name with an underscore (a tool's, a window's: refund_charge_x7, rolling_1h) is part of the name,
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.
-    // A window written as its number and unit ("in 24 hours") is the window, never a figure; any other number is read.
-    const read = cutWindows(text, named.flatMap((r) => r.limits ?? []));
+    const written = numbersWritten(text.replace(/[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu, " "));
+    // A window's own number ("in 24 hours", "7 days", in any language) is the window only in a line that also states a
+    // figure its rule carries for that window: a bare number that equals one is a figure like any other ("24 a day"
+    // against a count of 20). No word list decides it.
+    const amountOf = (l: AgreedLimit) => l.quantity.startsWith("sum(");
+    const states = (l: AgreedLimit) => written.some((f) => amountOf(l)
+      ? f.money !== "plain" && f.values.some((v) => v === l.limit || v === l.limit / 100)
+      : f.money !== "money" && f.values.includes(l.limit));
+    const windows = new Set(named.flatMap((r) => r.limits ?? []).filter(states).flatMap((l) => WINDOW_NUMBERS[fold(l.window)] ?? []));
+    const isWindow = (f: { values: number[] }) => f.values.some((v) => windows.has(v));
     // An amount is held by an amount's limit, a count by a count's, never one by the other (payLineOffOf's rule): a figure
     // that may be either is held only where a rule carries it both ways, so Coach writes an amount with its currency.
-    const figure = numbersWritten(read.replace(/[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu, " ")).find((f) => f.money === "money" ? !holds(f, held.money)
-      : f.money === "plain" ? !holds(f, held.plain) : !(holds(f, held.money) && holds(f, held.plain)));
+    const figure = written.find((f) => f.money === "money" ? !holds(f, held.money)
+      : f.money === "plain" ? !holds(f, held.plain) && !isWindow(f) : !(holds(f, held.money) && holds(f, held.plain)) && !isWindow(f));
     if (figure) return { text, ...(tools.length ? { tool: named[0]?.tool ?? tools[0]! } : {}), figure: figure.written };
   }
   return undefined;

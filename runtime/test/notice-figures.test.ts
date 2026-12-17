@@ -47,8 +47,8 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "KIFF adds its own count of 10000 a day."), REFUNDS)).toBeUndefined();
   });
 
-  // A window's number is the window only where it's written with its unit: alone, it's a figure the rules must carry.
-  it("holds a window's number only beside its unit: never a bare count that happens to equal it", () => {
+  // A window's number is the window only in a line stating its rule's figure for it: alone, it's a figure like any other.
+  it("holds a window's number only in a line stating its rule's figure: never a bare count that happens to equal it", () => {
     const counts = (limit: number, window: string): AgreedRule[] => [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "count", window, limit }] }];
     expect(figureLineOffOf(notice(undefined, "Up to 7 refunds a week."), counts(5, "rolling_7d"))).toMatchObject({ figure: "7" });
     expect(figureLineOffOf(notice(undefined, "Up to 24 refunds a day."), counts(20, "calendar_day"))).toMatchObject({ figure: "24" });
@@ -57,6 +57,11 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "Up to 20 refunds in 24 hours."), counts(20, "calendar_day"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "Höchstens 3 Erstattungen in 24 Stunden."), counts(3, "rolling_24h"))).toBeUndefined();
     expect(figureLineOffOf(notice(undefined, "At most 2 refunds in 60 minutes."), counts(2, "rolling_1h"))).toBeUndefined();
+    // In any language and unit word, with no word list: the line states the rule's own figure for that window.
+    expect(figureLineOffOf(notice(undefined, "任意の24時間で最大3件。"), counts(3, "rolling_24h"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Herhangi bir 1 günde en fazla 3 iade."), counts(3, "calendar_day"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Najwyżej 5 zwrotów w ciągu 7 dni."), counts(5, "rolling_7d"))).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "До 5 възстановявания за 7 дни."), counts(5, "rolling_7d"))).toBeUndefined();
     // Another window's unit isn't this rule's window: 7 days on a calendar day's count is a figure.
     expect(figureLineOffOf(notice(undefined, "Up to 3 refunds in 7 days."), counts(3, "calendar_day"))).toMatchObject({ figure: "7" });
   });
