@@ -39,7 +39,8 @@ enum SignCheck {
         guard case .array(let cards)? = d["cards"], !cards.isEmpty else { return .refuse(why: "unworded") }
         var worded: [String: [String: JCS.Value]] = [:]
         if case .array(let said)? = p["cards"] {
-            for case .object(let card) in said { if let id = text(card["id"]), worded[id] == nil { worded[id] = card } }
+            // A preview naming one id twice keeps the last, as Android's `associateBy` (KIFF's ids are unique).
+            for case .object(let card) in said { if let id = text(card["id"]) { worded[id] = card } }
         }
         var lines: [[String]] = []
         for c in cards {
