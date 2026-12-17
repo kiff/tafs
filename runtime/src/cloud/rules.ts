@@ -27,8 +27,6 @@
  * one Card: one Card has one `on_exceed`.
  */
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
-import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
-import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -151,7 +149,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -159,6 +157,22 @@ export type RulesAgreement =
  * the tools it says the connection holds it for, by planque's name. Approve holds it to the grant's pins (unpinnedConnection).
  */
 export interface ConnectionLine { text: string; tools: string[] }
+
+/** A line of a rules notice: its words, and the tools of the notice's rules it's about, by planque's name (none: the notice's). */
+export type NoticeLine = ConnectionLine;
+
+/** A notice's words as an agreement holds them: its text, and each of its lines with the tools it names. */
+export interface NoticeWords { text: string; lines?: readonly NoticeLine[] }
+
+/** Each of the notice's lines with its words and its tools, by planque's name. */
+function noticeLinesOf(c: Record<string, unknown>): NoticeLine[] {
+  if (!Array.isArray(c.lines)) return [];
+  return (c.lines as unknown[]).map((l) => {
+    const line = (l ?? {}) as Record<string, unknown>;
+    const tools = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : [];
+    return { text: typeof line.text === "string" ? line.text : "", tools };
+  });
+}
 
 /** The notice's connection lines: those with kept "connection" and their tools, each by planque's name. */
 function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
@@ -418,9 +432,9 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
  * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
  */
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; said: string[] }>();
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; ways?: Way[]; said: string[] } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; ways?: Way[]; said: string[] } | undefined;
   // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
   const waysQuestions = new Map<string, string | undefined>();
   let ticked: Way[] | undefined;
@@ -433,7 +447,7 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), said: saidOf(body) });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -453,18 +467,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -784,7 +798,7 @@ export interface MoneyCard {
  * every Card), a held Card that would bound no amount, a held Card with no total of its own and no refused day's total
  * beside it for KIFF's count, or a count of a money tool's calls (its limits are its amounts).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "asks_unnamed" | "every_call_unheld";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -804,41 +818,34 @@ const summed = (quantity: string) => quantity.startsWith("sum(");
  *   count (kiffsOwnCount), beside the refused day's total.
  * Every other tool is the checks' as before. `agent` is the Cards' subject.
  */
-export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string, text = ""): MoneyCards[] {
-  const everyCall = saysEveryCallAsks(text);
-  const out: MoneyCards[] = [];
+export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string): MoneyCards[] {
+  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule }> = [];
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const action = (t.name || t.tool || "").trim();
-      if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || out.some((m) => fold(m.action) === fold(action))) continue;
+      if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || money.some((m) => fold(m.action) === fold(action))) continue;
       const rule = ruleOf(t, suffix, rules);
-      if (!rule?.limits?.some((l) => summed(l.quantity))) continue;
-      const tool = t.title || action;
-      const built = moneyCardsOf(rule, action, agent, everyCall);
-      out.push(typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built });
+      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule });
     }
   }
-  return out;
+  return money.map(({ t, action, rule }) => {
+    const tool = t.title || action;
+    const built = moneyCardsOf(rule, action, agent);
+    return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
+  });
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false): MoneyCard[] | MoneyUnbuilt {
+function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
+  // KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud, handlers: a money
+  // call's owner ask, each_call, which no count or cap answers; the Card view's gate "asks"); with none, its refused Card
+  // refuses the ask (withOwnerAsk). A figure that asks goes on the held Card, as the owner set it; a rule whose figures all
+  // refuse is its refused Card alone, and KIFF refuses every call. The Cards are built from the rule alone, never from the
+  // notice's words: what the owner reads about a money tool is tafs cloud's own limit lines (limit_lines.ts), which say
+  // every call asks, or every one is refused, and the notice's own lines about it are dropped (withoutMoneyLines).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
-  // A rule that says its calls ask, with no figure that asks, names nothing a Card can hold: built as its refused figures
-  // alone, every call under them would run unasked, though the owner read that it asks (a phone test, 25 Nov: "Every refund
-  // asks you first", agreed as `over: "ask"` beside a refused €50 a refund and €200 a day). It's never guessed either way:
-  // the rules are shown again with the figure that asks ("every call asks" is a count of 0 a day), or with nothing asking.
-  if (rule.over === "ask" && !limits.some((l) => over(l) === "ask")) return "asks_unnamed";
-  // A figure that says nothing of its own over takes the rule's (`over`, above): under a rule that asks, a cap that asks
-  // past it, and calls under it run by themselves, as "up to €5 each, by itself; over €5 asks you first" reads. Never
-  // refused for that alone (an Eval, 26 Nov: a refusal of it steered Coach to tell the owner such a cap couldn't be set,
-  // and a €4 refund meant to run by itself was held). Words that say every call asks are every_call_unheld's, below.
-  // The notice says every call asks, and this rule asks past a figure, but none of them is a count of 0 a day that asks:
-  // a positive cap, or one a figure inherits from the rule's `over`, lets every call under it run unasked.
-  if (everyCall && limits.some((l) => over(l) === "ask") &&
-    !limits.some((l) => over(l) === "ask" && l.quantity === "count" && l.limit === 0 && l.window === "calendar_day" && !l.per)) return "every_call_unheld";
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
@@ -880,8 +887,8 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
  * when every one matches. The drafted Cards are read as KIFF shows a draft (GET /v1/me/agent-drafts/{id}), so the words
  * KIFF writes on each for the owner to read are set aside first (kiffShownAside), and only those.
  */
-export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string, text = ""): MoneyCards | undefined {
-  for (const m of cardsFromRules(grants, rules, agent, text)) {
+export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string): MoneyCards | undefined {
+  for (const m of cardsFromRules(grants, rules, agent)) {
     if ("unbuilt" in m) return m;
     const name = fold(m.action);
     const drafted = cards.filter((raw) => covers(raw, name)).map((c) => limitsKey(kiffShownAside(c), agent));
@@ -1344,152 +1351,3 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
   }
   return undefined;
 }
-
-/**
- * Whether a rules notice's words say every call asks the owner: "every refund asks you first", "chaque remboursement attend
- * votre accord". Read in the languages tafs cloud speaks to Coach in most (en, fr, de, es, it, nl, pl, pt), as each says it:
- * a word for every or each, then the verb that asks, with no digit between them, since "every refund over 50 EUR asks" is a
- * figure that asks, not every call; nor with a figure after the verb set by an amount word right beside it, in the same clause
- * ("every refund asks you first when it's over 5 EUR"; "over the phone" and a condition word alone set nothing), up to a
- * comma or the language's "and" or "but". Used only to hold a money rule that asks to a count of 0 a day (moneyCardsOf); words in
- * another language aren't read, and the rule's own figures stand, as before.
- */
-export function saysEveryCallAsks(text: string): boolean {
-  // Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's
-  // l·l is read as ll, so its middle dot (U+00B7, which is also the Greek semicolon after NFC) never ends a clause.
-  const folded = text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
-  return EVERY_CALL_ASKS.some((re) => re.test(folded));
-}
-
-const between = "[^\\d.;:!?\\n]{1,60}?";
-// Words that set an amount's threshold with the figure right beside them, in the same order as the languages below: one
-// with its figure after the verb, in the same clause, is a figure that asks, not every call ("every refund asks you first
-// when it's over 5 EUR"; an Eval, 26 Nov, read it as every call, the rules were held to a count of 0 a day, and a €4 refund
-// was held). A condition word ("when", "if") sets nothing alone, nor an amount word with no figure right after it: "every
-// refund asks you first over the phone, up to €50 a day" is every call ("over the phone", "über das Handy" read as a
-// threshold whenever any figure followed, which failed open). "up to €50 a day" names no threshold either.
-const AMOUNTS = [
-  "over|above|past|beyond|more than|greater than|exceeds?|exceeding",
-  "au-delà de|au-dessus de|plus de|dépasse|dépassant|supérieure? à",
-  "über|ab|mehr als|übersteigt|oberhalb von|höher als",
-  "más de|por encima de|supera|superior a|a partir de",
-  "oltre|sopra|più di|supera|superiore a",
-  "boven|meer dan|vanaf|overschrijdt|hoger dan",
-  "powyżej|ponad|więcej niż|przekracza|przekroczy",
-  "acima de|mais de|ultrapassa|ultrapassar|excede|superior a|passa de|passar de|a partir de",
-];
-// The same with the figure right before them ("€5 or more", "wenn sie 5 € übersteigt").
-const AMOUNTS_AFTER = [
-  "or more|or above|or over|and (?:more|above|over|up)", "ou plus|et plus|et au-delà", "oder mehr|und mehr|übersteigt|überschreitet",
-  "o más|y más", "o più|e oltre", "of meer|en meer|overschrijdt|overstijgt", "lub więcej|i więcej", "ou mais|e acima",
-];
-// Where the clause after the verb ends for that look: a comma (unless a word that opens a condition follows it), or the
-// language's "and" or "but", as well as a stop. So
-// "every refund asks you first, and refunds over €200 a day are refused" still reads as every call: that figure is another
-// rule's.
-const CLAUSE_JOINS = ["and|but|while", "et|mais", "und|aber", "y|pero", "e|ma", "en|maar", "i|a|ale", "e|mas"];
-// The words that open a condition after a comma ("…asks you first, when it's over 5 EUR"): German and Polish put a comma
-// there by rule, and the others often do, so a comma ends the look only when what follows isn't one of these. A comma
-// before "over …" or anything else still ends it, so "…, over a day refunds stop at 50 EUR" stays every call.
-const CONDITIONS = [
-  // "once" opens a condition only before what it's about ("…, once it's over 5 EUR"), not in "…, once a day at 9".
-  "when|whenever|if|once(?= (?:it|they|its|the|that|this|a refund|a payment)(?![\\p{L}\\p{N}]))", "quand|si|s'il|s’il|dès que|dès qu'il|dès qu’il|lorsque|lorsqu'il|lorsqu’il", "wenn|falls|sobald",
-  "cuando|si|una vez que", "quando|se|una volta che", "als|wanneer|zodra", "gdy|jeśli|jeżeli|kiedy", "quando|se|caso",
-];
-// A clause's end in each script's own punctuation too: ، ؛ ؟ ۔ । ॥, Armenian ։, Khmer ។ ៕, full-width ； ：, and the Greek
-// semicolon (U+0387, which NFC writes as U+00B7, the form read here).
-const CLAUSE_ENDS = "،؛؟۔।॥։។៕；：\\u00b7";
-const COMMAS = ",،、，";
-const STOPS = `.;:!?\\n。．！？；：${CLAUSE_ENDS}`;
-const wordIn = (w: string, unspaced = false) => (unspaced ? `(?:${w})` : `(?<![\\p{L}\\p{N}])(?:${w})(?![\\p{L}\\p{N}])`);
-// Between an amount word and its figure: a currency sign or code, and a word of up to three letters (an article: "τα 5 €").
-const TO_FIGURE = `\\s{0,2}(?:\\p{L}{1,3}\\s{1,2})?(?:[^\\p{L}\\p{Nd}\\s${COMMAS}${STOPS}]{1,2}\\s{0,2}|(?:eur|euros?|usd|gbp|chf)\\s{0,2})?\\p{Nd}`;
-interface AmountWords { amounts?: string; after?: string; joins: string; conditions: string; unspaced?: boolean }
-// After the verb that asks: an amount word with its figure, in the same clause. The look ends at a stop, at a comma unless a
-// condition word follows it, and at the language's "and" or "but" (joins, a whole pattern).
-const amountLook = ({ amounts, after, joins, conditions, unspaced }: AmountWords) => {
-  const sets = [
-    amounts ? `${wordIn(amounts, unspaced)}${TO_FIGURE}` : "",
-    after ? `\\p{Nd}[^\\p{Nd}${COMMAS}${STOPS}]{0,15}?${wordIn(after, unspaced)}` : "",
-  ].filter(Boolean);
-  if (!sets.length) return "";
-  return `(?!(?:(?!${joins})(?:[^${COMMAS}${STOPS}]|[${COMMAS}](?=\\s*${wordIn(conditions, unspaced)}))){0,80}?(?:${sets.join("|")}))`;
-};
-const EVERY_CALL_ASKS: RegExp[] = [
-  ["every|each", [
-    "(?:will |must |should |always |first )?asks? (?:you|first)",
-    "(?:will |must |should |always )?waits? for (?:your|you)",
-    "(?:will |must |should )?(?:needs?|requires?) (?:your (?:approval|ok|okay|yes|confirmation)|you to (?:approve|confirm|ok))",
-    "(?:is|are|will be|must be|gets?|has to be) (?:approved|confirmed|okayed|ok'?d|checked) by you",
-    "(?:goes|go|will go|is sent|comes|will come) to you first",
-  ].join("|")],
-  ["chaque|tout|toute", [
-    "vous (?:demande|demandera|sera soumise?|est soumise?|est envoyée?)",
-    "(?:attend|attendra|nécessite|nécessitera|requiert|demande|demandera) votre (?:accord|approbation|validation|feu vert)",
-    "(?:est|sera|doit être) (?:validée?|approuvée?|confirmée?) par vous",
-    "passe (?:d'abord |d’abord )?par vous",
-  ].join("|")],
-  ["jede|jeder|jedes|jeden", [
-    "fragt (?:dich|sie)", "wird (?:dich|sie) (?:zuerst )?fragen",
-    "(?:wartet|wird) auf (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:braucht|benötigt|erfordert|muss|wird) (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:wird|muss) (?:zuerst )?von (?:dir|ihnen) (?:freigegeben|genehmigt|bestätigt)",
-    "geht (?:zuerst )?an (?:dich|sie)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:te|le) (?:pregunta|preguntará)",
-    "(?:espera|esperará|necesita|necesitará|requiere|requerirá) (?:tu|su) (?:aprobación|visto bueno|autorización|confirmación)",
-    "(?:es|será|debe ser) (?:aprobad[oa]|confirmad[oa]|autorizad[oa]) por (?:ti|usted)",
-    "(?:pasa|pasará|va) (?:primero )?por (?:ti|usted)",
-  ].join("|")],
-  ["ogni", [
-    "(?:ti|le) (?:chiede|chiederà)",
-    "(?:aspetta|aspetterà|attende|attenderà|richiede|richiederà) la (?:tua|sua) (?:approvazione|conferma|autorizzazione)",
-    "ha bisogno della (?:tua|sua) (?:approvazione|conferma)",
-    "(?:è|sarà|deve essere) (?:approvat[oa]|confermat[oa]|autorizzat[oa]) da te",
-    "passa (?:prima )?da te",
-  ].join("|")],
-  ["elke|iedere|ieder", [
-    "vraagt (?:je|jou|u)", "zal (?:je|jou|u) (?:eerst )?vragen",
-    "(?:wacht|zal wachten) op (?:je|jouw|uw) (?:goedkeuring|akkoord|ok)",
-    "(?:heeft|vereist|vraagt) (?:je|jouw|uw) (?:goedkeuring|akkoord)",
-    "(?:wordt|moet worden|zal worden) (?:eerst )?(?:goedgekeurd|bevestigd) door (?:jou|u)",
-    "gaat (?:eerst )?naar (?:jou|u)",
-  ].join("|")],
-  ["każdy|każda|każde|każdego|każdej", [
-    "pyta (?:cię|ciebie|pana|panią)", "zapyta (?:cię|ciebie|pana|panią)",
-    "(?:czeka|będzie czekać) na (?:twoją|pana|pani) (?:zgodę|akceptację|zatwierdzenie)",
-    "(?:wymaga|potrzebuje|będzie wymagać) (?:twojej|pana|pani) (?:zgody|akceptacji|zatwierdzenia)",
-    "(?:jest|będzie|musi być) (?:najpierw )?(?:zatwierdzan[yae]|zatwierdzon[yae]|akceptowan[yae]) przez (?:ciebie|pana|panią)",
-    "trafia (?:najpierw )?do (?:ciebie|pana|pani)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:lhe|te) (?:pergunta|perguntará)", "(?:pergunta|perguntará)-(?:lhe|te)",
-    "(?:espera|esperará|aguarda|aguardará|precisa|precisará|requer|exige) (?:da |a |pela )?(?:sua|tua) (?:aprovação|autorização|confirmação)",
-    "(?:é|será|tem de ser|deve ser) (?:aprovad[oa]|confirmad[oa]|autorizad[oa]) por (?:você|ti)",
-    "(?:passa|vai) (?:primeiro )?por (?:você|ti)",
-  ].join("|")],
-].map(([every, asks], i) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${every})\\s${between}(?:${asks})(?![\\p{L}\\p{N}])${amountLook({ amounts: AMOUNTS[i]!, after: AMOUNTS_AFTER[i]!, joins: wordIn(CLAUSE_JOINS[i]!), conditions: CONDITIONS[i]! })}`, "u"));
-
-// The other 35 app languages, and pt-BR's own forms (every-call-words.ts): a gap that may be empty (Mongolian's "бүр" sits
-// right before the verb), and, in scripts written without spaces, no word boundaries, within 40 characters of one clause.
-// In the languages that put "over €5" before the noun (EVERY_CALL_CLAUSE_STARTS), never after a figure earlier in the same
-// clause. Elsewhere the gap's refusal of a digit already keeps "every refund over €5 asks you" a cap, and a guard would miss
-// "€50 a day and every refund asks you first".
-// A figure in any script's digits (٥, ५, ５…), and a clause's end in its own punctuation (CLAUSE_ENDS).
-// The guard: no figure within 30 characters before "every", unless a stop or the language's "and" or "but" comes between.
-const noFigureBefore = (starts: string) => `(?<!\\p{Nd}(?:(?!${starts})[^\\p{Nd}.,;:!?\\n、，。．！？${CLAUSE_ENDS}]){0,30})`;
-const betweenOrNone = `[^\\p{Nd}.;:!?\\n${CLAUSE_ENDS}]{0,60}?`;
-const guardFor = (lang: string) => (EVERY_CALL_CLAUSE_STARTS[lang] ? noFigureBefore(EVERY_CALL_CLAUSE_STARTS[lang]!) : "");
-// After the verb, as for the eight (amountLook), in each language's own words (every-call-thresholds.ts).
-const UNSPACED_THRESHOLDS = new Set(["zh-Hant", "th", "lo", "km"]);
-const lookFor = (lang: string) => amountLook({
-  amounts: EVERY_CALL_AMOUNTS[lang], after: EVERY_CALL_AMOUNTS_AFTER[lang], joins: EVERY_CALL_JOINS[lang] ?? "(?!)",
-  conditions: EVERY_CALL_CONDITIONS[lang] ?? "(?!)", unspaced: UNSPACED_THRESHOLDS.has(lang),
-});
-EVERY_CALL_ASKS.push(
-  ...Object.entries(EVERY_CALL_SPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?<![\\p{L}\\p{N}])(?:${every})\\s${betweenOrNone}(?:${asks.join("|")})(?![\\p{L}\\p{N}])${lookFor(lang)}`, "u")),
-  ...Object.entries(EVERY_CALL_UNSPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?:${every})[^\\p{Nd}。．！？!?.\\n${CLAUSE_ENDS}]{0,40}?(?:${asks.join("|")})${lookFor(lang)}`, "u")),
-);

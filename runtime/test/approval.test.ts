@@ -5,7 +5,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkNoApp, AGREE_FIRST, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
-import { unpinnedConnection } from "../src/cloud/rules.js";
+import { cardsFromRules, unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
@@ -4000,10 +4000,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(refund) };
     const w = await world(s, { draft: "drf_1" });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
-    // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day.
+    // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
     // asked and ticked first, as Coach's skill has it; `asked` ticks others, and null asks nothing.
-    const rules = (id: string, list: unknown, agree = true, text = "Refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[], asked?: string[] | null) => {
+    const rules = (id: string, list: unknown, agree = true, text = "Every refund asks you first; refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[], asked?: string[] | null) => {
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
       w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) });
@@ -4020,19 +4020,34 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // The agreed notice's money figure is said in the currency its draft's Card holds it in, once the Card's approval is
   // read to be signed: never the notice's own currency. With no unit on the Card, it stays unsaid.
   it("says the agreed notice's money figure in its Card's unit, never the notice's currency", async () => {
-    const notice = async (unit?: string) => {
+    const notice = async (unit?: string, asks = false) => {
       const t = await setUp("refuse");
-      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000, ...(unit ? { unit, scale: 2 } : {}) }] });
-      t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Refunds", currency: "USD", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Refunds are refused past €50 a day.");
+      const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000 };
+      // With a figure that asks (past €5 a refund), the draft's Cards are the ones its rules build: the held Card KIFF asks
+      // the owner on, beside the refused one (rules.ts moneyCardsOf), each money figure in the Card's unit.
+      const list = [{ tool: "refund_charge", over: "refuse", title: "Refunds", currency: "USD", limits: [...(asks ? [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }] : []), day] }, { tool: "list_charges", over: "refuse" }];
+      if (asks) {
+        const built = cardsFromRules(t.s.grants, list as never, "refunds-x")[0]!;
+        const inUnit = (f: Record<string, unknown>) => (String(f.quantity).startsWith("sum(") && unit ? { ...f, unit, scale: 2 } : f);
+        const money = ("cards" in built ? built.cards : []).map((c) => ({ ...c, aggregates: c.aggregates.map(inUnit),
+          grants: c.grants.map((g) => ({ ...g, ...(g.per_action_max ? { per_action_max: g.per_action_max.map(inUnit) } : {}) })) }));
+        t.s.drafts.drf_1.cards = [...money, (t.s.drafts.drf_1.cards as unknown[])[1]];
+      } else Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ ...day, ...(unit ? { unit, scale: 2 } : {}) }] });
+      t.rules("rules-1", list, true, asks ? "Every refund asks you first; refunds over €5 each ask you, and are refused past €50 a day." : "Every refund asks you first, and refunds are refused past €50 a day.");
       const r = await t.w.call("GET", CHAT);
       expect(r.status).toBe(200);
       const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
       return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
     };
-    const held = await notice("EUR");
+    // Every refund asks (a count of 0 a day): the refused day's line says its figure, in the Card's EUR.
+    const held = await notice("EUR", true);
     expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
-    expect((await notice()).lines).toBeUndefined();
+    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" },
+      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; each one asks you first; past that, it's refused" }]);
+    expect((await notice(undefined, true)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" }]);
+    // Its figures all refusing, KIFF refuses every refund: one line, with no figure, whatever the Card's unit.
+    expect((await notice("EUR")).signs).toMatchObject({ card: true });
+    for (const unit of ["EUR", undefined]) expect((await notice(unit)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one is refused" }]);
   });
 
   // Setup alone (runs 49794504345, 49801994722), replayed: the notice wrote the charge lookup as a read that refuses, and
@@ -4287,7 +4302,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await check(unagreed.w, { conversation: events(unagreed.w) })).toMatchObject({ outcome: "answered", code: "rules_unagreed", redraft: true });
     const unsaid = await setUp("refuse");
     Object.assign((unsaid.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
-    unsaid.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Refunds only refunds charges.");
+    unsaid.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds only refunds charges.");
     expect(await check(unsaid.w, { conversation: events(unsaid.w) })).toMatchObject({ outcome: "answered", code: "rules_unsaid", redraft: true });
     // No rules shown, where they're required: refused with the conversation, ok without it (as before).
     const none = await setUp("refuse");
@@ -4665,6 +4680,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain("Until then, change nothing.");
       expect(String(r.answer)).not.toContain("Draft it again");
       expect(REDRAFT_CODES.has("ask_refused_rules")).toBe(true);
+      // Whatever the notice's words, the Cards are the rules' (the words are never read for meaning): the draft stops here,
+      // at the owner's question, all the same.
+      const said = await setUp("refuse");
+      said.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
+      said.rules("rules-1", FIGURED, true, "Refunds: up to €5.00 each time; past that, it's refused. Refunds: up to €50.00 a day; past that, it's refused.");
+      const t = await said.tap();
+      expect(t).toMatchObject({ outcome: "answered", note: WORDS.askRefusedRules("refund_charge_k3") });
+      expect(String(t.answer).startsWith(`failed: ${ASK_REFUSED_BY_RULES("refund_charge_k3")} `)).toBe(true);
       // The owner's rules give a held Card too, and the draft dropped it: that's Coach's to mend (add the held Card back), never
       // the owner's to decide, so the redraft as before.
       const dropped = await setUp("refuse");
@@ -4726,18 +4749,19 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(await tap()).toMatchObject({ outcome: "sign" });
     });
 
-    // The apple@ rebuild's words, "Every refund asks you first", over a figure that inherits the rule's ask: no Cards
-    // KIFF signs hold every refund asking, so Approve shows the rules again, whatever Card Coach drafted. The words are
-    // every_call_unheld's: an inherited ask alone is read as the rule's (an Eval, 26 Nov, below).
-    it("words that say every refund asks, over a cap that asks, are shown again: no Card holds every refund", async () => {
+    // The apple@ rebuild's words, "Every refund asks you first", over a figure that inherits the rule's ask. Once refused
+    // (every_call_unheld) as if refunds under the cap would run unasked; KIFF asks before every money call whatever the
+    // Card holds (Eval 49994267521, 17 Dec), so the words are true, and the Cards are the refused day and the held cap.
+    it("words that say every refund asks, over a cap that asks, give the refused day and the held cap", async () => {
       const inherited = [{ tool: "refund_charge", over: "ask", limits: [EACH, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
       const { s, rules, tap } = await setUp("refuse");
       setFigures(s, 500, [dayTotal(5000)]);
       rules("rules-1", inherited, true, "Every refund asks you first. Refunds over €5 ask you, and are refused past €50 a day.");
       const r = await tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-      expect(String(r.answer)).toContain("the rules' words say every call asks the owner, but no figure on it is a count of 0 a calendar day that asks");
-      expect(String(r.answer)).toContain(MONEY_NEVER_CANT);
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(r.answer)).not.toContain("no Cards KIFF signs");
+      expect(String(r.answer)).toContain('"on_exceed":"owner"');
+      expect(String(r.answer)).toContain('"per_action_max":[{"quantity":"sum(amount)","max":500}]');
       expect(s.checks).toEqual([]);
     });
 
@@ -4751,30 +4775,34 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
 
     // An Eval, 26 Nov, run 2: the owner agreed "up to €5 each, by itself; over €5 asks you first", with the €5 cap inheriting
-    // the rule's ask. It was refused (ask_inherited), the refusal steered Coach to tell the owner such a cap couldn't be
-    // set, and a €4 refund meant to run by itself was held. Now those rules give the two Cards, prescribed as such.
-    it("a cap that inherits the rule's ask, under words that say it runs by itself below it, gives the two Cards", async () => {
-      const said = "Refund a charge: up to €5 each, by itself; over €5 asks you first; past €50 a day it is refused.";
+    // the rule's ask. KIFF asks before every refund, €4 ones too (Eval 49994267521, 17 Dec). The Cards are built from the
+    // rules alone, never from the notice's words: the same rules give the same answer whatever the words say, and what the
+    // owner reads about the refund is tafs cloud's own lines (limit-lines.test.ts), Coach's lines about it dropped.
+    it("the notice's words never change the Cards: words that say a refund runs by itself answer as words that say every one asks", async () => {
       const inherited = [{ tool: "refund_charge", over: "ask", limits: [EACH, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
-      const { s, rules, tap } = await setUp("refuse");
-      setFigures(s, 500, [dayTotal(5000)]);
-      rules("rules-1", inherited, true, said);
-      const r = await tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-      expect(String(r.answer)).not.toContain("no Cards KIFF signs");
-      expect(String(r.answer)).toContain('"on_exceed":"owner"');
-      expect(String(r.answer)).toContain('"per_action_max":[{"quantity":"sum(amount)","max":500}]');
-      expect(s.checks).toEqual([]);
+      const answer = async (said: string) => {
+        const { s, rules, tap } = await setUp("refuse");
+        setFigures(s, 500, [dayTotal(5000)]);
+        rules("rules-1", inherited, true, said);
+        const r = await tap();
+        expect(s.checks).toEqual([]);
+        return r;
+      };
+      const alone = await answer("Refund a charge: up to €5 each, by itself; over €5 asks you first; past €50 a day it is refused.");
+      const asks = await answer("Every refund asks you first. Refunds over €5 ask you, and are refused past €50 a day.");
+      expect(alone).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(alone.answer)).toContain('"on_exceed":"owner"');
+      expect(alone).toEqual(asks);
     });
 
-    it("words that say every refund asks, over a cap that says it asks, are shown again with the count of 0 a day", async () => {
+    it("words that say every refund asks, over a cap that says it asks, give the refused day and the held cap", async () => {
       const cap = [{ tool: "refund_charge", over: "ask", limits: [{ ...EACH, over: "ask" }, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
       const { s, rules, tap } = await setUp("refuse");
       setFigures(s, 500, [dayTotal(5000)]);
       rules("rules-1", cap, true, "Every refund asks you first. Refunds over €5 ask you, and are refused past €50 a day.");
       const r = await tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-      expect(String(r.answer)).toContain("the rules' words say every call asks the owner, but no figure on it is a count of 0 a calendar day that asks");
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(r.answer)).toContain('"on_exceed":"owner"');
       expect(s.checks).toEqual([]);
     });
 
@@ -4846,7 +4874,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     it("a figure the notice's words don't say is refused (rules_unsaid), and Coach shows the rules again first", async () => {
       const { s, rules, tap } = await setUp("refuse");
       setFigures(s, 500, [dayTotal(5000)]);
-      rules("rules-1", FIGURED, true, "Refunds are refused past €50 a day.");
+      rules("rules-1", FIGURED, true, "Every refund asks you first, and refunds are refused past €50 a day.");
       const logged: string[] = [];
       const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
       let r: Record<string, unknown>;
@@ -4866,7 +4894,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       // The same draft under a notice that says both figures: signed.
       const said = await setUp("refuse");
       setFigures(said.s, 500, [dayTotal(5000)]);
-      said.rules("rules-1", FIGURED, true, "Refunds up to 5,00 € chacun et 50 € par jour.");
+      said.rules("rules-1", FIGURED, true, "Chaque remboursement attend votre accord. Refunds up to 5,00 € chacun et 50 € par jour.");
       expect(await said.tap()).toMatchObject({ outcome: "sign" });
     });
 
@@ -4876,7 +4904,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
         { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates: [dayTotal(50000)] },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }] };
-      rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, limit: 5000 }, { ...DAY, limit: 50000 }] }, { tool: "list_charges", over: "refuse" }], true, "Refunds up to €50 each and €500 a day.");
+      rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, limit: 5000 }, { ...DAY, limit: 50000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds up to €50 each and €500 a day.");
       const r = await tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
       expect(String(r.answer)).toContain(MONEY_CARDS([REFUSED_CARD(5000, 50000)]));

@@ -246,7 +246,7 @@ export function cardLinesOff(input: {
   for (const [action, { category, held, shut }] of [...heldTool, ...otherCalls]) {
     if (closedMoney.has(action) && category === "money") continue;
     const seen = opened.get(category);
-    opened.set(category, { held: (seen?.held ?? true) && held, shut: (seen?.shut ?? true) && !!shut });
+    opened.set(category, { held: (seen?.held ?? true) && (held || !!shut), shut: (seen?.shut ?? true) && !!shut });
   }
 
   const own = lines.filter((l) => l.door === undefined);
@@ -280,7 +280,7 @@ export function cardLinesOff(input: {
   if (opened.has("unclear") && !opened.get("unclear")!.held && !opened.get("unclear")!.shut) return { code: "unclear_unheld" };
   // One unclear line: it asks only where a Card holds such calls; else nothing would ever ask, so it can't.
   const unclear = own.filter((l) => l.category === "unclear");
-  const wantUnclear: LineGroup = opened.get("unclear")?.held ? "asks_first" : "cant";
+  const wantUnclear: LineGroup = opened.get("unclear")?.held && !opened.get("unclear")?.shut ? "asks_first" : "cant";
   if (unclear.length !== 1 || unclear[0]!.group !== wantUnclear) return { code: "unclear_line", want: wantUnclear };
 
   // The money line names every amount the agreed rules set: with one approval, the person's tap on the lines is what makes
