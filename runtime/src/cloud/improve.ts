@@ -233,7 +233,7 @@ async function offerOnce(kind: string, store: { once(key: string, expiresAt: Dat
   }
 }
 
-/** The limits gate_limit names, as Coach asks for them (legal-i18n's words). */
+/** The limits gate_limit names, in the words Coach asks for them by. */
 const MISSING_WORDS: Record<FiguresCard["missing"], string> = {
   per_call: "the most one call may move",
   total: "a total per day",
