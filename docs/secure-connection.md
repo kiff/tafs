@@ -207,7 +207,9 @@ limits are on screen whatever the grant's status. A phone without it keeps the t
 connection that still needs its sign-in, or tools not declared, keeps its steps: its card may carry the draft, but
 tafs cloud asks the `connect` step, which signs the connection alone. The draft isn't signed, so the report never answers `approved` while KIFF says it
 isn't issued (at the version the card showed). When the connection is connected and the Card is still the draft the
-card showed, that's by design (connect now, the Card next): it answers `failed: <app> is connected; its Card is next:
+card showed, it's read again twice, a second apart (`DRAFT_SETTLE`): an app may confirm the Card in the same tap, just
+after its connect report, and KIFF issues it a moment later, so a Card that tap issued is approved. Still a draft after
+that, it's by design (connect now, the Card next): it answers `failed: <app> is connected; its Card is next:
 show the approval again for its Card alone`, and the card reads tafs cloud's "Gmail is connected. Next, its Card.", in
 the person's language, never "it didn't go through". Any other case (no draft, another version, a draft that isn't
 one any more) answers `failed: <app> is connected; KIFF didn't issue the taf's Cards: …; show the approval again for
