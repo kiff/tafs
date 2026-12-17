@@ -5790,6 +5790,47 @@ describe("improving a taf (kiff/tafs#107)", () => {
     }
   });
 
+  // A Card an offer names goes last when Cards must go to fit, and once it goes the offer doesn't name it: Coach can't
+  // draft a Card it can't see. The ids left out come back, for the caller to give back an offer claimed for them.
+  it("cuts a Card an offer names last, and drops it from the offer when it goes", () => {
+    const taf = { id: RAE, name: "Rae", job: "refunds", kiffAgent: "rae", figures: [{ id: "card_offered", missing: "total" as const }] };
+    const summaryOf = { tools: [], rules: [] };
+    const offered = heldCards([longCard("card_offered", 1200)], "rae")[0]!;
+    const other = heldCards([longCard("card_other", 600)], "rae")[0]!;
+    const full = improveContext(taf, summaryOf, [], "Fix it.", [offered, other]);
+    // Room for one Card: the other goes, though it's the smaller one.
+    const left = { cards: [] as string[] };
+    const one = improveContext(taf, summaryOf, [], "Fix it.", [offered, other], Buffer.byteLength(full) - 1000, left);
+    expect(one).toContain("its Cards card_other are left out");
+    expect(one).toContain("Its Cards card_offered (a total per day) ask before every money call");
+    expect(left.cards).toEqual(["card_other"]);
+    // Room for neither: the offer names nothing, and says so to no one.
+    const none = { cards: [] as string[] };
+    const neither = improveContext(taf, summaryOf, [], "Fix it.", [offered, other], 3000, none);
+    expect(neither).toContain("its Cards card_other, card_offered are left out");
+    expect(neither).not.toContain("no limit of the owner's own");
+    expect(none.cards).toEqual(["card_other", "card_offered"]);
+    // The re-sign offer, the same.
+    const resign = improveContext({ ...taf, figures: undefined, resign: ["card_offered"] }, summaryOf, [], "Fix it.", [offered, other], 3000);
+    expect(resign).not.toContain("signed before KIFF ran money calls");
+  });
+
+  it("gives an offer back when its Card is left out of the start to fit", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const big = longCard("card_rae", 2400);
+    w.account.mandates = [{ ...big, grants: [{ ...big.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "no_owner_figures", gate_limit: "total" }] } as Mandate];
+    w.account.calls = longCalls(20);
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Fix the reminders." }, deps });
+    expect(r.status).toBe(200);
+    const first = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    expect(first).toContain("its Cards card_rae are left out");
+    expect(first).not.toContain("no limit of the owner's own");
+    // Given back: the same set is still the next start's to offer.
+    // Claimed, it would answer nothing here; given back, it offers the set again.
+    expect((await figuresOnce(deps.coach, "t_acme", "rae", heldCards(w.account.mandates, "rae"), w.now)).ids).toEqual(["card_rae"]);
+  });
+
   it("starts the improve within kiff/agents' bound, Coach's own lines and all", async () => {
     const w = withSetup();
     w.account.mandates = [longCard("card_rae", 1500)];
