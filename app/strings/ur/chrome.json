@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "{site} کے لیے صارف نام دیں",
   "chrome.release_sensitive": "یہ ایک حساس سائٹ ہے جس کی آپ نے اس Chrome کے لیے اجازت نہیں دی، اس لیے اس کی اجازت نہیں دی جا سکتی۔",
   "chrome.release_title": "محفوظ کردہ سائن اِن بھریں؟",
-  "chrome.release_unreadable": "بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔",
+  "chrome.release_unreadable": "یہ ایپ محفوظ کردہ سائن اِن بھرنے کی اجازت نہیں دیتی، اس لیے اس مرحلے کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔",
   "chrome.release_username": "صارف نام یا ای میل",
   "chrome.remove": "جوڑ ختم کریں",
   "chrome.remove_named": "{name} کا جوڑ ختم کریں",

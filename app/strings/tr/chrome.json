@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "{site} için kullanıcı adını ver",
   "chrome.release_sensitive": "Bu, bu Chrome için izin vermediğiniz hassas bir site, bu yüzden izin verilemez.",
   "chrome.release_title": "Kayıtlı bir giriş doldurulsun mu?",
-  "chrome.release_unreadable": "Bu doldurma okunamıyor, bu yüzden izin verilemez. Yine de reddedebilirsiniz.",
+  "chrome.release_unreadable": "Bu uygulama kayıtlı bir oturum açma bilgisinin doldurulmasına izin vermez, bu yüzden bu adıma izin verilemez. Yine de reddedebilirsiniz.",
   "chrome.release_username": "Kullanıcı adı veya e-posta",
   "chrome.remove": "Eşleştirmeyi kaldır",
   "chrome.remove_named": "Eşleştirmeyi kaldır: {name}",

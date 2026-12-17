@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">ໃຫ້ຊື່ຜູ້ໃຊ້ສຳລັບ %1$s</string>
     <string name="chrome_release_sensitive">ນີ້ແມ່ນເວັບໄຊທີ່ລະອຽດອ່ອນທີ່ທ່ານບໍ່ໄດ້ອະນຸຍາດສຳລັບ Chrome ນີ້ ຈຶ່ງອະນຸຍາດບໍ່ໄດ້.</string>
     <string name="chrome_release_title">ຕື່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້ບໍ?</string>
-    <string name="chrome_release_unreadable">ບໍ່ສາມາດອ່ານການຕື່ມນີ້ໄດ້ ຈຶ່ງອະນຸຍາດບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້.</string>
+    <string name="chrome_release_unreadable">ແອັບນີ້ບໍ່ອະນຸຍາດໃຫ້ຕື່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້ ຈຶ່ງອະນຸຍາດຂັ້ນຕອນນີ້ບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້.</string>
     <string name="chrome_release_username">ຊື່ຜູ້ໃຊ້ ຫຼື ອີເມວ</string>
     <string name="chrome_remove">ເຊົາຈັບຄູ່</string>
     <string name="chrome_remove_named">ເຊົາຈັບຄູ່ %1$s</string>

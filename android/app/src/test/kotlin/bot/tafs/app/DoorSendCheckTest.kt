@@ -46,17 +46,16 @@ class DoorSendCheckTest {
     val base = v.getValue("base").jsonPrimitive.content
     val taf = v.getValue("taf").jsonObject
     val id = taf.getValue("id").jsonPrimitive.content
-    val agent = taf.getValue("kiff_agent").jsonPrimitive.content
-    val paired = v.getValue("paired").jsonArray.map { it.jsonPrimitive.content }
     val cases = v.getValue("cases").jsonArray.map { it.jsonObject }
     assertTrue(cases.size >= 30)
     for (c in cases) {
       val on = c.getValue("on").jsonPrimitive.content
       var doc: JsonElement = v.getValue(on)
       for ((pointer, value) in c.getValue("set").jsonObject) doc = setAt(doc, pointer.split("/").drop(1), value)
+      // A Card case is KIFF's preview's to word now (SignCheck.draft); the connections stay this check's until KIFF echoes them.
+      if (on == "card") continue
       val ok = when (on) {
         "connect" -> DoorSendCheck.connectOk(doc, base, id)
-        "card" -> DoorSendCheck.cardOk(doc, id, agent, paired)
         else -> error(on)
       }
       assertEquals(c.getValue("name").jsonPrimitive.content, c.getValue("ok").jsonPrimitive.content.toBooleanStrict(), ok)

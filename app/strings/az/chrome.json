@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "{site} üçün istifadəçi adını ver",
   "chrome.release_sensitive": "Bu, bu Chrome üçün icazə vermədiyiniz həssas saytdır, ona görə icazə verilə bilməz.",
   "chrome.release_title": "Yadda saxlanmış giriş doldurulsun?",
-  "chrome.release_unreadable": "Bu doldurma oxuna bilmir, ona görə icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz.",
+  "chrome.release_unreadable": "Bu tətbiq saxlanmış giriş məlumatını doldurmağa icazə vermir, ona görə bu addıma icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz.",
   "chrome.release_username": "İstifadəçi adı və ya e-poçt",
   "chrome.remove": "Cütləşməni ləğv edin",
   "chrome.remove_named": "Cütləşməni ləğv edin: {name}",
