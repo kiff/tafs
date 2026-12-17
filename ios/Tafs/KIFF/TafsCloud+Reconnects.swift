@@ -62,6 +62,8 @@ struct Reconnects: Decodable, Equatable, Sendable {
     init(_ items: [Reconnect]) { self.items = items }
     init(from decoder: Decoder) throws {
         let c = try decoder.singleValueContainer()
-        items = ((try? c.decode([LenientItem<Reconnect>].self)) ?? []).compactMap(\.value)
+        // Each once, by its id (the first served), so one connection is never two rows.
+        var seen = Set<String>()
+        items = ((try? c.decode([LenientItem<Reconnect>].self)) ?? []).compactMap(\.value).filter { seen.insert($0.id).inserted }
     }
 }

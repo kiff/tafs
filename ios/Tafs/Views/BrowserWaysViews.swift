@@ -68,11 +68,11 @@ struct ReconnectCard: View {
 
     var body: some View {
         Panel(stroke: Theme.amber.opacity(0.45)) {
-            Text(reconnect.words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+            Text(KIFFMapping.visible(reconnect.words.title)).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(reconnect.words.line).scaledFont(14).foregroundColor(Theme.soft)
+            Text(KIFFMapping.visible(reconnect.words.line)).scaledFont(14).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(reconnect.words.signIn) {
+            Button(KIFFMapping.visible(reconnect.words.signIn)) {
                 busy = true
                 Task { await model.reconnect(reconnect); busy = false }
             }

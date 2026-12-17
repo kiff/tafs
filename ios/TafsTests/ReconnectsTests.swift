@@ -40,4 +40,24 @@ final class ReconnectsTests: XCTestCase {
         XCTAssertTrue(view.contains("ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id(\"reconnect|\" + r.id) }"))
         XCTAssertTrue(view.contains("model.reconnects.isEmpty"), "never \"Nothing is waiting\" while one does")
     }
+
+    /// Sign in again starts the sign-in only while the app's Connect apps row needs it: a stale row (connected by now) or
+    /// one that needs setup opens Connect apps instead.
+    func testSignInAgainStartsOnlyWhileTheRowNeedsIt() throws {
+        func app(_ state: String, connected: Bool = false) throws -> TafsCloud.ConnectApps.App {
+            var a = try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"microsoft-outlook"}"#.utf8))
+            a.state = state
+            a.connectedFlag = connected
+            return a
+        }
+        XCTAssertTrue(AppModel.startsReconnect(try app("needs_reconnect")))
+        XCTAssertFalse(AppModel.startsReconnect(try app("connected")), "signed in again elsewhere: a stale row")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect", connected: true)))
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_setup")))
+        XCTAssertFalse(AppModel.startsReconnect(try app("available")))
+    }
+
+    func testOneConnectionIsOneRow() throws {
+        XCTAssertEqual(try list([one, one].joined(separator: ",")).count, 1)
+    }
 }
