@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "../src/cloud/every-call-words.js";
-import { cardsFromRules, saysEveryCallAsks, type AgreedRule } from "../src/cloud/rules.js";
+import { limitLine } from "../src/cloud/limit_lines.js";
+import { cardsFromRules, saysEveryCallAsks, saysRunsAlone, type AgreedRule } from "../src/cloud/rules.js";
+import { RUNS_ALONE_SPACED, RUNS_ALONE_UNSPACED } from "../src/cloud/runs-alone-words.js";
+import { LANGUAGES } from "../src/cloud/words/index.js";
 import { EVERY_CALL_SAMPLES } from "./every-call-samples.js";
 
 // Words that say every call of a money tool asks the owner, read in all 44 app languages: the eight rules.ts reads, and
@@ -101,5 +104,49 @@ describe("the words that say every call asks, in every app language", () => {
     const over5 = "Minden 5 € feletti visszatérítés előbb téged kérdez.";
     expect(saysEveryCallAsks(over5)).toBe(false);
     expect(cardsFromRules([grant], inherited, "refunds-x", over5)[0]).toMatchObject({ unbuilt: "asks_unsaid" });
+  });
+});
+
+// The words that say a call runs without the owner, in every app language (runs-alone-words.ts): a money tool's words that
+// say them give no Cards, whatever else they say (a review of tafs#3620, 17 Dec).
+describe("the words that say a call runs on its own, in every app language", () => {
+  const SAMPLE: Record<string, string> = {
+    en: "Up to €5 each runs on its own.", fr: "Jusqu'à 5 € il part tout seul.", de: "Bis 5 € läuft sie von selbst.", es: "Hasta 5 € va por sí solo.",
+    it: "Fino a 5 € va da solo.", nl: "Tot 5 € gaat het vanzelf.", pl: "Do 5 € idzie samodzielnie.", pt: "Até 5 € segue sozinho.",
+    "pt-BR": "Até 5 € segue sozinho.", ar: "حتى 5 € يتم تلقائيًا.", az: "5 €-yə qədər avtomatik olaraq gedir.", bg: "До 5 € минава автоматично.",
+    bn: "5 € পর্যন্ত স্বয়ংক্রিয়ভাবে হয়।", ca: "Fins a 5 € va automàticament.", cs: "Do 5 € proběhne automaticky.", el: "Έως 5 € γίνεται αυτόματα.",
+    et: "Kuni 5 € läheb automaatselt.", he: "עד 5 € זה עובר אוטומטית.", hi: "5 € तक अपने आप होता है।", hr: "Do 5 € ide automatski.",
+    hu: "5 €-ig magától megy.", hy: "Մինչև 5 € ինքնաբերաբար է անցնում։", id: "Sampai 5 € berjalan otomatis.", ka: "5 €-მდე ავტომატურად გადის.",
+    lt: "Iki 5 € vyksta automatiškai.", lv: "Līdz 5 € notiek automātiski.", mk: "До 5 € оди автоматски.", mn: "5 € хүртэл автоматаар явна.",
+    ne: "5 € सम्म स्वचालित रूपमा हुन्छ।", ro: "Până la 5 € merge automat.", sk: "Do 5 € prebehne automaticky.", sl: "Do 5 € gre samodejno.",
+    sq: "Deri në 5 € kalon automatikisht.", "sr-Latn": "Do 5 € ide automatski.", tk: "5 € çenli awtomatik geçýär.", tr: "5 €'ya kadar otomatik olarak geçer.",
+    ur: "5 € تک خودکار طور پر ہوتا ہے۔", vi: "Đến 5 € thì tự động chạy.", ja: "5ユーロまでは自動で行います。", ko: "5유로까지는 자동으로 처리됩니다.",
+    "zh-Hant": "5 歐元以內自動退款。", th: "ไม่เกิน 5 € ทำงานอัตโนมัติ", lo: "ບໍ່ເກີນ 5 € ເຮັດວຽກອັດຕະໂນມັດ", km: "រហូតដល់ 5 € ដំណើរការដោយស្វ័យប្រវត្តិ។",
+  };
+
+  it("has words for every app language, and a sentence each that reads as running on its own", () => {
+    const read = [...Object.keys(RUNS_ALONE_SPACED), ...Object.keys(RUNS_ALONE_UNSPACED)];
+    for (const lang of LANGUAGES) {
+      expect(read, lang).toContain(lang);
+      expect(saysRunsAlone(SAMPLE[lang]!), `${lang}: ${SAMPLE[lang]}`).toBe(true);
+    }
+  });
+
+  it("never reads the words that say every call asks, nor tafs cloud's own money lines, as running on its own", () => {
+    for (const [lang, { yes }] of Object.entries(EVERY_CALL_SAMPLES)) {
+      for (const text of yes) expect(saysRunsAlone(text), `${lang}: ${text}`).toBe(false);
+    }
+    for (const text of ["Every refund asks you first.", "Chaque remboursement attend votre accord.", "Jede Erstattung wartet auf deine Zustimmung.",
+      "Cada reembolso espera tu aprobación.", "Ogni rimborso aspetta la tua approvazione.", "Elke terugbetaling wacht op je goedkeuring.",
+      "Każdy zwrot czeka na twoją zgodę.", "Cada reembolso espera a sua aprovação.", "Każdy zwrot pyta cię; ten sam limit co wczoraj."]) {
+      expect(saysRunsAlone(text), text).toBe(false);
+    }
+    const figures = [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "refuse" as const }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "ask" as const }];
+    for (const lang of LANGUAGES) {
+      for (const l of figures) {
+        const line = limitLine(l, "ask", { title: "Refunds", currency: "EUR" }, lang, true);
+        if (line) expect(saysRunsAlone(line), `${lang}: ${line}`).toBe(false);
+      }
+    }
   });
 });

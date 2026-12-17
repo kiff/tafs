@@ -1,1 +1,0 @@
-- **tafs cloud:** a category whose calls are all either refused or held for the owner is never drawn as going ahead: a tool every Card refuses, beside one that asks each time, makes its line ask first, and the line for unclear tools is under Can't when they're all refused.

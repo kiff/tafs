@@ -29,6 +29,7 @@
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
+import { RUNS_ALONE_SAID, RUNS_ALONE_SPACED, RUNS_ALONE_UNSPACED } from "./runs-alone-words.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -835,7 +836,8 @@ export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly
   }
   return money.map(({ t, action, rule }) => {
     const tool = t.title || action;
-    const built = moneyCardsOf(rule, action, agent, saysEveryCallAsks(moneyWordsOf(notice, rule, action, money.length)));
+    const words = moneyWordsOf(notice, rule, action, money.length);
+    const built = moneyCardsOf(rule, action, agent, saysEveryCallAsks(words) && !saysRunsAlone(words));
     return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
   });
 }
@@ -1382,11 +1384,33 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
  * the owner (moneyCardsOf); every app language is read (every-call-words.ts).
  */
 export function saysEveryCallAsks(text: string): boolean {
-  // Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's
-  // l·l is read as ll, so its middle dot (U+00B7, which is also the Greek semicolon after NFC) never ends a clause.
-  const folded = text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
-  return EVERY_CALL_ASKS.some((re) => re.test(folded));
+  return EVERY_CALL_ASKS.some((re) => re.test(foldWords(text)));
 }
+
+/**
+ * Whether words say a call runs without the owner: "on its own", "by itself", "automatically", "without asking you", in
+ * every app language (runs-alone-words.ts), denied or not. A money tool's words that say it give no Cards, whatever else
+ * they say (moneyCardsOf, asks_unsaid): "Every refund asks you first; up to €5 each runs on its own" promises a €4 refund
+ * runs by itself, which KIFF never does (a review of tafs#3620, 17 Dec).
+ */
+export function saysRunsAlone(text: string): boolean {
+  return RUNS_ALONE.test(foldWords(text));
+}
+
+// Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's
+// l·l is read as ll, so its middle dot (U+00B7, which is also the Greek semicolon after NFC) never ends a clause.
+function foldWords(text: string): string {
+  return text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
+}
+
+// The patterns, and legal-i18n's phrases as said (escaped): word-edged, but anywhere in a script written without spaces
+// and in Korean, whose particles join the word.
+const aloneSaid = (unspaced: boolean) => Object.entries(RUNS_ALONE_SAID).filter(([lang]) => (lang in RUNS_ALONE_UNSPACED) === unspaced)
+  .flatMap(([, phrases]) => phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+const RUNS_ALONE = new RegExp([
+  `(?<![\\p{L}\\p{N}])(?:${[...Object.values(RUNS_ALONE_SPACED).flat(), ...aloneSaid(false)].join("|")})(?![\\p{L}\\p{N}])`,
+  `(?:${[...Object.values(RUNS_ALONE_UNSPACED).flat(), ...aloneSaid(true)].join("|")})`,
+].join("|"), "u");
 
 const between = "[^\\d.;:!?\\n]{1,60}?";
 // Words that set an amount's threshold with the figure right beside them, in the same order as the languages below: one

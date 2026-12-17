@@ -614,7 +614,9 @@ things (`runtime/src/cloud/approval.ts`):
   notice's own words say the same: a money rule whose words don't say every call asks (`saysEveryCallAsks`) gives no
   Cards (`asks_unsaid`). Each money tool is read by the notice's lines naming it, so one tool's "every refund asks you
   first" never answers for another's "on its own"; a notice's one money tool is also read by its text and its lines
-  naming no tool. Coach shows the rules again in those words, the owner's figures unchanged
+  naming no tool. Words that say a call runs on its own, by itself, automatically or without asking (`saysRunsAlone`,
+  every app language: runs-alone-words.ts) refuse a money tool's words whatever else they say, a denial too, so Coach
+  leaves them out of its lines. Coach shows the rules again in those words, the owner's figures unchanged
   (`draft-the-card@104`; Eval 49994267521, 17 Dec, where "up to €5 each on its own" held every €4 refund).
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or

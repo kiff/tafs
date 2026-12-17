@@ -430,7 +430,7 @@ describe("a money rule's words say every call asks, as KIFF does", () => {
     const words = MONEY_UNBUILT.asks_unsaid;
     expect(words).toContain("Keep the owner's figures and rules as they are");
     expect(words).toContain("every call asks first");
-    expect(words).toContain("never say a call under a figure runs on its own or by itself");
+    expect(words).toContain("leave out any words that a call runs on its own, by itself, automatically or without asking, even to say one doesn't");
   });
 });
 
@@ -625,5 +625,37 @@ describe("each money tool's words are its own lines' (moneyWordsOf)", () => {
     if (a.state !== "agreed") throw new Error(a.state);
     expect(cardsFromRules([stripe], a.rules, AGENT, a)).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }] }]);
     expect(cardsFromRules([stripe], a.rules, AGENT, { text: "Refunds up to €5 each on its own.", lines: a.lines })).toMatchObject([{ action: "create_refund", unbuilt: "asks_unsaid" }]);
+  });
+});
+
+describe("a money tool's words that say a call runs on its own give no Cards, whatever else they say (saysRunsAlone)", () => {
+  // A review of tafs#3620, 17 Dec: each tool's words said every call asks, and also that a €4 refund runs by itself.
+  const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [DAY] }, ...reads];
+  const agreedWith = (lines: string[]) => {
+    const shown = { type: "notice", id: "rules-1", text: "", rules: one, lines: lines.map((text) => ({ text, kept: "card", tools: ["create_refund"] })) };
+    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
+      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
+      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
+    if (a.state !== "agreed") throw new Error(a.state);
+    return cardsFromRules([stripe], a.rules, AGENT, a);
+  };
+  const unsaid = [{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "asks_unsaid" }];
+
+  it("two lines on the refund: every refund asks, and up to €5 each on its own", () => {
+    expect(agreedWith(["Every refund asks you first; past €200 a day, refused.", "Refunds up to €5 each on its own, above €5 asks you first."])).toEqual(unsaid);
+  });
+
+  it("one line: every refund asks you first; up to €5 each runs on its own", () => {
+    expect(agreedWith(["Every refund asks you first; up to €5 each runs on its own."])).toEqual(unsaid);
+    expect(agreedWith(["Every refund asks you first. Refunds up to €5 each on its own."])).toEqual(unsaid);
+    expect(agreedWith(["Chaque remboursement attend votre accord ; jusqu'à 5 € il part tout seul."])).toEqual(unsaid);
+  });
+
+  it("so does a denial: the words are left out of a money tool's line altogether", () => {
+    expect(agreedWith(["Every refund asks you first; none runs on its own."])).toEqual(unsaid);
+  });
+
+  it("every refund asking, with no such words, builds the Cards", () => {
+    expect(agreedWith(["Every refund asks you first; past €200 a day, refused."])).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }] }]);
   });
 });
