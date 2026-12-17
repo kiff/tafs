@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Run, SessionEvent } from "../src/cloud/agents.js";
 import type { AccountConnection } from "../src/cloud/connections.js";
 import { askOf, refusalOf, refusalRun, signedSiteOf } from "../src/cloud/refusals.js";
-import { LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
+import { hasOwnWords, type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: { tool: string; outcome: string; reason: string } };
 const TAF = { id: "taf-aaaa0000000000000000", name: "Rae", kiffAgent: "rae" };
@@ -105,5 +105,18 @@ describe("a refusal card: what it says", () => {
     expect(askOf("Rae", "T", "A", "hi")).toBe("Rae: T। A।");
     expect(askOf("Rae", "T", "A", "ur")).toBe("Rae: T۔ A۔");
     expect(askOf("Rae", "T", "A", "de")).toBe("Rae: T. A.");
+  });
+
+  it("ends Coach's message as the language its lines are written in: English's full stop where a language has none of its own", () => {
+    const r = run("r3", { browse_act: { refused: 1 } });
+    const ask = (lang: Lang) => refusalOf(TAF, r, "browse_act", [called(r, 1, refused("https://www.decathlon.fr/p/tent"))], CONNS, lang)!.ask.message;
+    // Hindi has no lines of its own here, so the English ones end with ".", never "।".
+    expect(hasOwnWords("hi", "refusal_closed_add")).toBe(false);
+    expect(ask("hi")).toBe("Rae: It needs to fill in and click on decathlon.fr. Add it to its Card.");
+    expect(ask("ur").endsWith("۔")).toBe(true);
+    for (const lang of LANGUAGES) {
+      const own = hasOwnWords(lang, "refusal_closed_title") && hasOwnWords(lang, "refusal_closed_add");
+      if (!own) expect(ask(lang), lang).toBe(ask("en"));
+    }
   });
 });
