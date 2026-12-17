@@ -3,6 +3,7 @@ import XCTest
 
 /// A draft's lines as KIFF serves them (`lines`, design/card-lines.md, cloud#733), read leniently and grouped in the
 /// approval's order (design/card-lines-apple-mockup).
+@MainActor
 final class CardLinesTests: XCTestCase {
     private func draft(_ lines: String) throws -> KIFFClient.AgentDraft {
         let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","lines":\#(lines)}"#
