@@ -166,21 +166,21 @@ export interface PhoneApproveStep {
 export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, lang: Lang, w: PhoneConnectWords = wordsIn(lang)): PhoneApproveStep {
   const connections = relayConnections(url, there);
   const draft = phoneApproveDraft(taf, p);
-  const notice = { text: w.pl_notice, v: PHONE_NOTICE_V, lang };
+  const notice = { text: w.pl_one_notice, v: PHONE_NOTICE_V, lang };
   const request = canonical({ connections, draft, notice, number: p.number });
   return {
     step: "approve",
-    words: { title: w.pl_title(taf.name), intro: w.pl_intro(p.credits), claim_button: w.pl_claim_button },
+    words: { title: w.pl_title(taf.name), intro: w.pl_one_intro(p.credits, taf.name), claim_button: w.pl_claim_button },
     line: { number: p.number, last4: p.number.slice(-4), country: p.country, type: p.type, credits: p.credits, until: p.until },
     notice,
-    lines: [w.pl_claim, w.pl_release],
+    lines: [w.pl_one_claim(taf.name, p.credits), w.pl_release],
     ...(connections.length ? { connect: { connections } } : {}),
     draft,
     sign: { request, digest: createHash("sha256").update(request, "utf8").digest("hex") },
   };
 }
 
-type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl_claim" | "pl_release" | "pl_confirm" | "pl_claim_button">;
+type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl_claim" | "pl_release" | "pl_confirm" | "pl_claim_button" | "pl_one_intro" | "pl_one_notice" | "pl_one_claim" | "pl_claim_failed">;
 
 /**
  * What a taf with a live proposal still needs before its claim (`phone_connect`, docs/doors.md): the notice while it

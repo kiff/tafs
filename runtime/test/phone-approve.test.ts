@@ -20,9 +20,13 @@ describe("the phone line's one approval", () => {
     const s = phoneApproveStep(taf, url, [], p, "en");
     expect(s.step).toBe("approve");
     expect(s.line).toEqual({ number: p.number, last4: "5524", country: "CO", type: "local", credits: 2000, until: p.until });
-    expect(s.notice).toEqual({ text: en.pl_notice, v: PHONE_NOTICE_V, lang: "en" });
-    expect(s.lines).toEqual([en.pl_claim, en.pl_release]);
-    expect(s.words).toEqual({ title: en.pl_title(taf.name), intro: en.pl_intro(2000), claim_button: en.pl_claim_button });
+    expect(s.notice).toEqual({ text: en.pl_one_notice, v: PHONE_NOTICE_V, lang: "en" });
+    expect(s.lines).toEqual([en.pl_one_claim(taf.name, 2000), en.pl_release]);
+    expect(s.words).toEqual({ title: en.pl_title(taf.name), intro: en.pl_one_intro(2000, taf.name), claim_button: en.pl_claim_button });
+    // One fingerprint claims it: the sheet never says the claim asks again, and the notice is confirmed by approving, not a press.
+    expect(s.words.intro).not.toMatch(/asks you/);
+    expect(s.notice.text).toMatch(/Approving confirms/);
+    expect(s.lines[0]).toMatch(/this month/);
     expect(s.connect?.connections.map((c) => (c as { tool: string }).tool)).toEqual(["phone_number_claim", "phone_number_release"]);
     expect(s.draft).toEqual(phoneApproveDraft(taf, p));
     // What the one signature covers: the batch, the Cards, the notice's words and the number, so a sheet showing other
@@ -43,7 +47,7 @@ describe("the phone line's one approval", () => {
   it("changes the digest when the notice's words, the number or the language change", () => {
     const a = phoneApproveStep(taf, url, [], p, "en");
     expect(phoneApproveStep(taf, url, [], { ...p, number: "+5716015525" }, "en").sign.digest).not.toBe(a.sign.digest);
-    expect(phoneApproveStep(taf, url, [], p, "en", { ...en, pl_notice: `${en.pl_notice} ` }).sign.digest).not.toBe(a.sign.digest);
+    expect(phoneApproveStep(taf, url, [], p, "en", { ...en, pl_one_notice: `${en.pl_one_notice} ` }).sign.digest).not.toBe(a.sign.digest);
     expect(phoneApproveStep(taf, url, [], p, "fr").sign.digest).not.toBe(a.sign.digest);
   });
 
