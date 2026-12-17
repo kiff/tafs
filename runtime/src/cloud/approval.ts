@@ -1093,6 +1093,13 @@ export const ASK_KEPT_MS = 20 * 60_000;
  */
 export const CARD_NEXT = "its Card is next: show the approval again for its Card alone";
 
+/**
+ * How often, and how far apart, a draft still a draft is read again after a connect whose card carried it: an app may
+ * confirm the Card in the same tap, just after its connect report, and KIFF issues it a moment later. Read too soon,
+ * the Card that tap signed was answered "its Card is next", and the owner read "it didn't go through" (17 Dec).
+ */
+export const DRAFT_SETTLE = { tries: 2, ms: 1000 };
+
 /** How a title line ends where a sentence follows it on the same line, in a language whose mark isn't ". ". */
 const TITLE_END: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " };
 
@@ -1433,6 +1440,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
 }
 
 export interface DecideContext {
+  /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
+  sleep?: (ms: number) => Promise<void>;
   /**
    * Whether a key grant with its Card's draft is asked as one signature (`key_and_cards`): on only once KIFF and the
    * connection server both take `kiff.requests.v1`, as tafs cloud's `TAFS_KEY_AND_CARDS=on` says. Off, the key and
@@ -2417,7 +2426,13 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     // only once KIFF says it's issued. Otherwise the connection is said done and the Card not, as key_and_cards
     // says its half, and Coach shows the approval again, which asks the Card alone.
     if (pending.draft) {
-      const draft = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+      let draft = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+      // Still a draft: the same tap may be confirming it now, so it's read again before "its Card is next" is said.
+      const wait = ctx.sleep ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+      for (let i = 0; i < DRAFT_SETTLE.tries && grant.status === "connected" && draft?.status === "draft"; i++) {
+        await wait(DRAFT_SETTLE.ms);
+        draft = (await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now)) ?? draft;
+      }
       // Issued at the version the card showed, when it showed one: another version isn't the Card the owner read.
       const other = !!draft && !!pending.version && !!draft.version && draft.version !== pending.version;
       // By design (connect now, the Card next, as the card said): the connection is connected and its Card is still the

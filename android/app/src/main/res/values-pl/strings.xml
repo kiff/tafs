@@ -2036,7 +2036,7 @@
     <string name="knob_pause">Wstrzymaj</string>
     <string name="knob_raise">Zwiększ</string>
     <string name="knob_reading_draft">Odczytywanie pokrętła przygotowanego przez Coacha…</string>
-    <string name="knob_replaced">To pokrętło zastąpiło nowsze.</string>
+    <string name="knob_replaced">Nowsze pokrętło zastąpiło to.</string>
     <string name="knob_request_title">Prośba</string>
     <string name="knob_resume">Wznów</string>
     <string name="knob_ring_what">Co</string>

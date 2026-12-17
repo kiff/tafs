@@ -226,7 +226,9 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   is given, over the brief with a way back: a held call (`ref.kind: hold`) on its own card in Needs you (`HeldCallCard`), with
   **no answer chosen**, so the person approves there, with the fingerprint asked there and a fresh signature; a step
   (`step`) on its own panel; a taf whose scheduled check couldn't read (`check`, "Open the taf") the taf's page on the tafs tab,
-  by tafs cloud's id in `ref.taf`, where the owner sees why; anything else (a connection, a proposal, no id) Needs you's list. The answer tapped isn't part of
+  by tafs cloud's id in `ref.taf`, where the owner sees why; a connection to sign in again (`connection`, "Sign in again") Connect
+  apps, where that app's row signs in again, never Needs you, which lists no connection; anything else (a proposal, no id)
+  Needs you's list. The answer tapped isn't part of
   the destination; the brief's code signs and sends nothing (`BriefTest`). Answered there, the card goes back to the brief.
 - **Coach's chats that wait on you** (`coach_waiting`, `{count, words}`) are one line under the decisions, in tafs cloud's words
   ("17 Coach chats wait for your answer."), opening Needs you, where each waits with Open and Set aside. It's Needs you's `coach`
@@ -1453,6 +1455,8 @@ tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
+**After any install, the account is read again** (`AppModel.install`, `refresh`), with a Card or without: a version can change
+when its taf runs, so Home shows the new version's next run and state at once, as iPhone and iPad do.
 **A version a plain tap installs** (the switch's `change`, docs/api.md): when tafs cloud's answer says `confirm: tap` for a
 `words` or `narrow` change, the app shows what it changes (`version.tap_words`, or `version.tap_narrow`) and the version's note,
 with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `VersionChange.installsOnTap`). Install sends
