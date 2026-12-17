@@ -1,0 +1,2 @@
+- **iPhone, iPad and Apple Watch: five always-on switches are gone.** Watch the run, the onboarding, taf chat on the watch, the watch's taf list cache and Keep for later were each on in every build. Their off paths, and the older sign-in button the onboarding's hid, are deleted. Nothing a person sees changes.
+- **Apple Watch: Brief on the Watch is gone.** It was built and switched off. The owner chose to delete it rather than turn it on, so the watch keeps showing Needs you, as it always has. Nothing a person sees changes.
