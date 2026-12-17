@@ -3,7 +3,7 @@ import { limitLine, noticeLimitLines, withoutMoneyLines } from "../src/cloud/lim
 import { cardUnitOf } from "../src/cloud/rules.js";
 import type { ApprovalGrant } from "../src/cloud/approval.js";
 import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
-import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
+import { LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
   const refunds = { title: "Refunds", currency: "EUR" };
@@ -37,12 +37,12 @@ describe("limit lines from the agreed figures", () => {
     // A per-item figure with no item named, no title, and a language without its words.
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Draft invoices" }, "en")).toBeUndefined();
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: " " }, "en")).toBeUndefined();
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "km")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "xx" as never)).toBeUndefined();
   });
-  it("says a line in every language whose tafs cloud lines are all written, in each window, with its own figure", () => {
+  it("says a line in every app language, in each window, with its own figure", () => {
     const windows = ["call", "calendar_day", "rolling_1h", "rolling_24h", "rolling_7d", "lifetime"] as const;
     const locale = (lang: string) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
-    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES]) {
+    for (const lang of LANGUAGES) {
       const money = new Intl.NumberFormat(locale(lang), { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(150);
       const lines = new Set<string>();
       for (const window of windows) {
@@ -87,8 +87,8 @@ describe("limit lines from the agreed figures", () => {
     const cases: [Parameters<typeof limitLine>[3], string, string, string, string, string][] = [
       ["de", "Rückerstattungen", "Bestellung", "Rückerstattungen: bis zu 50,00 € jedes Mal; für mehr fragt er dich",
         "Rückerstattungen: bis zu 1.000 pro Tag pro Bestellung; mehr wird abgelehnt", "Rückerstattungen: fragt dich jedes Mal zuerst"],
-      ["fr", "remboursements", "commande", "Remboursements : jusqu'à 50,00 € à chaque fois; au-delà, il vous demande",
-        "Remboursements : jusqu'à 1 000 par jour par commande; au-delà, c'est refusé", "Remboursements : toujours soumis à votre accord"],
+      ["fr", "remboursements", "commande", "Remboursements : jusqu'à 50,00 € à chaque fois ; au-delà, il vous demande",
+        "Remboursements : jusqu'à 1 000 par jour par commande ; au-delà, c'est refusé", "Remboursements : toujours soumis à votre accord"],
       ["es", "Reembolsos", "pedido", "Reembolsos: hasta 50,00 € cada vez; por encima, te lo pregunta",
         "Reembolsos: hasta 1000 al día por pedido; por encima, se rechaza", "Reembolsos: siempre te lo pregunta antes"],
       ["it", "Rimborsi", "ordine", "Rimborsi: fino a 50,00 € ogni volta; oltre, chiede a te",
@@ -238,7 +238,7 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(said(refusedOnly, "en" as never)).toEqual(["Refunds: every one is refused"]);
     expect(said(withHeld, "en" as never)).toContain("Refunds: up to €200.00 a day; each one asks you first; past that, it's refused");
     let checked = 0;
-    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES] as never[]) {
+    for (const lang of LANGUAGES as readonly never[]) {
       const plain = limitLine(day as never, "refuse", { title: "Refunds", currency: "EUR" }, lang);
       if (!plain) continue;
       const refused = said(refusedOnly, lang), held = said(withHeld, lang);
@@ -249,7 +249,7 @@ describe("a money figure's line takes its Card's unit", () => {
       for (const asks of held) expect(refused, lang).not.toContain(asks);
       checked++;
     }
-    expect(checked).toBe(29);
+    expect(checked).toBe(LANGUAGES.length);
   });
 
   it("says none where the Card can't say it exactly", () => {
@@ -389,5 +389,52 @@ describe("a rules notice's own lines about a money tool are dropped (withoutMone
     expect(JSON.stringify(shown)).not.toContain("on its own");
     expect(shown.lines).toEqual([{ text: "Replies: up to 40 a day", tools: ["gmail_send"] }]);
     expect(shown.limit_lines.map((l) => l.line)).toContain("Refunds: every one asks you first");
+  });
+});
+
+// The 15 languages that got their limit lines in one batch: each one's ask and refuse lines pinned word for word, as the
+// older languages' are, so an ask worded as a refusal (or the reverse) is red, not just two lines that differ. These are
+// the money lines a person reads before agreeing (d-2026-12-03-consent-every-lang).
+describe("the limit lines in the languages added together, word for word", () => {
+  const plain = (s?: string) => s?.replace(/[\u00a0\u202f\u200e\u200f]/g, " ").replace(/ +/g, " ");
+  const day = { quantity: "sum(amount)", window: "calendar_day", limit: 15000 } as const;
+  const perDay = { quantity: "count", window: "calendar_day", limit: 1000, per: "order_id" } as const;
+  const notice = (rules: unknown[]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules });
+  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund" }] } } as unknown as ApprovalGrant;
+  const base = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD" };
+  const refusedOnly = { ...base, limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
+  const asksAll = { ...base, limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };
+  const withHeld = { ...base, limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, refusedOnly.limits[0]] };
+  const refusedCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20000, unit: "EUR", scale: 2 }] };
+  const heldCard = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa" }] };
+  const said = (rule: unknown, cards: unknown[], lang: never) => (noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], cards as never, [rule as never]))?.map((l) => plain(l.line)) ?? []);
+  // [language, a day's sum that asks past it, a per-item count refused past it, every one asks first, every one refused,
+  //  and a refused day's total beside a held Card: each one asks first under it, refused past it]
+  const LINES: Array<[string, string, string, string, string, string]> = [
+    ["el", "Refunds: έως 150,00 € την ημέρα· πέρα από αυτό, σε ρωτά", "Refunds: έως 1.000 την ημέρα (χωριστά για καθένα: order)· πέρα από αυτό, απορρίπτεται", "Refunds: κάθε φορά σε ρωτά πρώτα", "Refunds: απορρίπτεται κάθε φορά", "Refunds: έως 200,00 € την ημέρα· κάθε φορά σε ρωτά πρώτα· πέρα από αυτό, απορρίπτεται"],
+    ["sr-Latn", "Refunds: do 150,00 € dnevno; preko toga pita vas", "Refunds: do 1.000 dnevno (posebno za svaku stavku: order); preko toga se odbija", "Refunds: svaki put prvo pita vas", "Refunds: svaki put se odbija", "Refunds: do 200,00 € dnevno; svaki put prvo pita vas; preko toga se odbija"],
+    ["sq", "Refunds: deri në 150,00 € në ditë; mbi këtë, ju pyet", "Refunds: deri në 1000 në ditë (veçmas për secilin: order); mbi këtë, refuzohet", "Refunds: çdo herë ju pyet më parë", "Refunds: refuzohet çdo herë", "Refunds: deri në 200,00 € në ditë; çdo herë ju pyet më parë; mbi këtë, refuzohet"],
+    ["ka", "Refunds: დღეში 150,00 €-მდე; ამის ზემოთ გეკითხებათ", "Refunds: დღეში 1000-მდე (ცალ-ცალკე თითოეულზე: order); ამის ზემოთ უარყოფილია", "Refunds: ყოველ ჯერზე ჯერ გეკითხებათ", "Refunds: ყოველ ჯერზე უარყოფილია", "Refunds: დღეში 200,00 €-მდე; ყოველ ჯერზე ჯერ გეკითხებათ; ამის ზემოთ უარყოფილია"],
+    ["hy", "Refunds: օրական մինչև 150,00 €․ դրանից ավելիի համար հարցնում է ձեզ", "Refunds: օրական մինչև 1000 (առանձին յուրաքանչյուրի համար՝ order)․ դրանից ավելին մերժվում է", "Refunds: ամեն անգամ նախ հարցնում է ձեզ", "Refunds: ամեն անգամ մերժվում է", "Refunds: օրական մինչև 200,00 €․ ամեն անգամ նախ հարցնում է ձեզ․ դրանից ավելին մերժվում է"],
+    ["az", "Refunds: gündə 150,00 €-dək; bundan yuxarısı üçün sizdən soruşur", "Refunds: gündə 1.000-dək (hər biri üçün ayrıca: order); bundan yuxarısı rədd edilir", "Refunds: hər dəfə əvvəlcə sizdən soruşur", "Refunds: hər dəfə rədd edilir", "Refunds: gündə 200,00 €-dək; hər dəfə əvvəlcə sizdən soruşur; bundan yuxarısı rədd edilir"],
+    ["bn", "Refunds: প্রতিদিন ১৫০.০০€ পর্যন্ত; এর বেশি হলে আপনাকে জিজ্ঞেস করে", "Refunds: প্রতিদিন ১,০০০ পর্যন্ত (প্রতিটির জন্য আলাদাভাবে: order); এর বেশি হলে প্রত্যাখ্যাত হয়", "Refunds: প্রতিবার আগে আপনাকে জিজ্ঞেস করে", "Refunds: প্রতিবার প্রত্যাখ্যাত হয়", "Refunds: প্রতিদিন ২০০.০০€ পর্যন্ত; প্রতিবার আগে আপনাকে জিজ্ঞেস করে; এর বেশি হলে প্রত্যাখ্যাত হয়"],
+    ["ca", "Refunds: fins a 150,00 € al dia; per sobre, et pregunta", "Refunds: fins a 1.000 al dia per order; per sobre, es rebutja", "Refunds: sempre et pregunta primer", "Refunds: es rebutja sempre", "Refunds: fins a 200,00 € al dia; sempre et pregunta primer; per sobre, es rebutja"],
+    ["mk", "Refunds: до 150,00 € на ден; над тоа те прашува", "Refunds: до 1.000 на ден (посебно за секое: order); над тоа се одбива", "Refunds: секој пат прво те прашува", "Refunds: секој пат се одбива", "Refunds: до 200,00 € на ден; секој пат прво те прашува; над тоа се одбива"],
+    ["mn", "Refunds: өдөрт € 150.00 хүртэл; түүнээс дээш танаас асууна", "Refunds: өдөрт 1,000 хүртэл (тус бүрд тусад нь: order); түүнээс дээш татгалзана", "Refunds: удаа бүр эхлээд танаас асууна", "Refunds: удаа бүр татгалзана", "Refunds: өдөрт € 200.00 хүртэл; удаа бүр эхлээд танаас асууна; түүнээс дээш татгалзана"],
+    ["ne", "Refunds: प्रति दिन € १५०.०० सम्म; त्यसभन्दा माथि तपाईंलाई सोध्छ", "Refunds: प्रति दिन १,००० सम्म (प्रत्येकका लागि छुट्टै: order); त्यसभन्दा माथि अस्वीकृत हुन्छ", "Refunds: हरेक पटक पहिले तपाईंलाई सोध्छ", "Refunds: हरेक पटक अस्वीकृत हुन्छ", "Refunds: प्रति दिन € २००.०० सम्म; हरेक पटक पहिले तपाईंलाई सोध्छ; त्यसभन्दा माथि अस्वीकृत हुन्छ"],
+    ["km", "Refunds៖ រហូតដល់ 150.00€ ក្នុងមួយថ្ងៃ; លើសពីនេះសួរអ្នក", "Refunds៖ រហូតដល់ 1,000 ក្នុងមួយថ្ងៃ (ដាច់ដោយឡែកសម្រាប់នីមួយៗ៖ order); លើសពីនេះត្រូវបានបដិសេធ", "Refunds៖ សួរអ្នកជាមុនរាល់ដង", "Refunds៖ ត្រូវបានបដិសេធរាល់ដង", "Refunds៖ រហូតដល់ 200.00€ ក្នុងមួយថ្ងៃ; សួរអ្នកជាមុនរាល់ដង; លើសពីនេះត្រូវបានបដិសេធ"],
+    ["lo", "Refunds: ສູງສຸດ €150,00 ຕໍ່ມື້; ເກີນນັ້ນຖາມທ່ານ", "Refunds: ສູງສຸດ 1.000 ຕໍ່ມື້ (ແຍກແຕ່ລະອັນ: order); ເກີນນັ້ນຖືກປະຕິເສດ", "Refunds: ຖາມທ່ານກ່ອນທຸກເທື່ອ", "Refunds: ຖືກປະຕິເສດທຸກເທື່ອ", "Refunds: ສູງສຸດ €200,00 ຕໍ່ມື້; ຖາມທ່ານກ່ອນທຸກເທື່ອ; ເກີນນັ້ນຖືກປະຕິເສດ"],
+    ["tk", "Refunds: günde 150,00 EUR çenli; ondan artygy üçin sizden soraýar", "Refunds: günde 1 000 çenli (her biri üçin aýratyn: order); ondan artygy ret edilýär", "Refunds: her gezek ilki sizden soraýar", "Refunds: her gezek ret edilýär", "Refunds: günde 200,00 EUR çenli; her gezek ilki sizden soraýar; ondan artygy ret edilýär"],
+    ["hi", "Refunds: प्रतिदिन €150.00 तक; उससे ज़्यादा पर आपसे पूछता है", "Refunds: प्रतिदिन 1,000 तक (हर एक के लिए अलग: order); उससे ज़्यादा अस्वीकार होता है", "Refunds: हर बार पहले आपसे पूछता है", "Refunds: हर बार अस्वीकार होता है", "Refunds: प्रतिदिन €200.00 तक; हर बार पहले आपसे पूछता है; उससे ज़्यादा अस्वीकार होता है"],
+  ];
+  it.each(LINES)("%s: asks where it asks, refuses where it refuses", (lang, dayAsk, perRefuse, moneyAsks, moneyRefused, heldThenRefused) => {
+    expect(plain(limitLine(day, "ask", { title: "Refunds", currency: "EUR" }, lang as never))).toBe(dayAsk);
+    expect(plain(limitLine(perDay, "refuse", { title: "Refunds", perLabel: "order" }, lang as never))).toBe(perRefuse);
+    expect(said(asksAll, [heldCard], lang as never)).toEqual([moneyAsks]);
+    expect(said(refusedOnly, [refusedCard], lang as never)).toEqual([moneyRefused]);
+    expect(said(withHeld, [refusedCard], lang as never)).toEqual([moneyAsks, heldThenRefused]);
+  });
+  it("covers each of the 15, once", () => {
+    expect(new Set(LINES.map(([l]) => l)).size).toBe(15);
   });
 });

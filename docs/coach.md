@@ -605,8 +605,9 @@ things (`runtime/src/cloud/approval.ts`):
   boundary KIFF enforces: when the chat is read for an approval that signs its Card, the agreed notice's lines are written
   again from that draft's Cards (`cardUnitOf`), where every Card figure the rules check matches is the agreed one, in one
   `unit`, with a `scale` that is that currency's minor unit (KIFF reads a figure with no scale at 0, so none means no line). The notice's `currency` never sets it, nor the connection's: with no Card read, or no
-  unit on the Card's figure, the figure has no line. A figure with no line, a
-  notice not read whole, or a language without its words keeps the notice's own check (`rules_unsaid`), which stays
+  unit on the Card's figure, the figure has no line. Every app language has the lines' words, the partly translated ones
+  from the app's own terms (`card.window.*`, `card.held.each_call_asks`), since a money tool's notice lines are these
+  alone. A figure with no line, or a notice not read whole, keeps the notice's own check (`rules_unsaid`), which stays
   until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
   draw each line under its rule's row. A money tool's figures (a rule with a figure on an amount, a checkout's pay
   aside) never read as a point under which calls go alone, since KIFF asks the owner before every money call where a
