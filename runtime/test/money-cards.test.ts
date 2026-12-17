@@ -430,7 +430,7 @@ describe("a money rule's words say every call asks, as KIFF does", () => {
     const words = MONEY_UNBUILT.asks_unsaid;
     expect(words).toContain("Keep the owner's figures and rules as they are");
     expect(words).toContain("every call asks first");
-    expect(words).toContain("never that a call under a figure runs on its own or by itself");
+    expect(words).toContain("never say a call under a figure runs on its own or by itself");
   });
 });
 
@@ -569,5 +569,61 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       edit(cards);
       expect(moneyCardsOff([stripe], cards, agreed, AGENT, ASKED), what).toMatchObject({ action: "create_refund" });
     }
+  });
+});
+
+describe("each money tool's words are its own lines' (moneyWordsOf)", () => {
+  // A review of tafs#3624, 17 Dec: the notice was read once, whole, so one rule's "every refund asks you first" let another
+  // money rule's "up to €5 each on its own" through.
+  const both: ApprovalGrant = { id: "grt_Money0001", status: "connected", digest: "d", request: { agent: AGENT, tools: [
+    { tool: "create_refund", name: "create_refund", title: "Refund a charge in EUR" },
+    { tool: "create_payout", name: "create_payout", title: "Pay out to the bank in EUR" },
+  ] } };
+  const rules: AgreedRule[] = [
+    { tool: "create_refund", over: "refuse", limits: [DAY] },
+    { tool: "create_payout", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, DAY] },
+  ];
+  const agreed = (lines: Array<{ text: string; tools?: string[] }>, text = "") => {
+    const shown = { type: "notice", id: "rules-1", text, rules, lines: lines.map((l) => ({ ...l, kept: "card" })) };
+    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
+      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
+      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
+    if (a.state !== "agreed") throw new Error(a.state);
+    return a;
+  };
+  const unbuilt = (a: ReturnType<typeof agreed>) => cardsFromRules([both], a.rules, AGENT, a).filter((m) => "unbuilt" in m).map((m) => m.action);
+
+  it("one rule's every-call words never answer for another money rule's 'on its own'", () => {
+    const a = agreed([
+      { text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] },
+      { text: "Payouts up to €5 each on its own, above €5 asks you first; past €200 a day refused.", tools: ["create_payout"] },
+    ]);
+    expect(a.lines).toHaveLength(2);
+    expect(unbuilt(a)).toEqual(["create_payout"]);
+    const refund = cardsFromRules([both], a.rules, AGENT, a)[0]!;
+    expect(moneyCardsOff([both], "cards" in refund ? refund.cards : [], a.rules, AGENT, a)).toMatchObject({ action: "create_payout", unbuilt: "asks_unsaid" });
+  });
+
+  it("each money tool's own line saying every call asks builds both", () => {
+    expect(unbuilt(agreed([
+      { text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] },
+      { text: "Every payout asks you first; past €200 a day, refused.", tools: ["create_payout"] },
+    ]))).toEqual([]);
+  });
+
+  it("beside another money tool, a tool no line names has no words of its own: the notice's text answers for neither", () => {
+    expect(unbuilt(agreed([{ text: "Every refund asks you first; past €200 a day, refused.", tools: ["create_refund"] }], "Every payout asks you first."))).toEqual(["create_payout"]);
+    expect(unbuilt(agreed([], "Every refund asks you first. Every payout asks you first."))).toEqual(["create_refund", "create_payout"]);
+  });
+
+  it("a notice's one money tool is read by its text and its lines naming no tool, as before", () => {
+    const one: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [DAY] }, ...reads];
+    const shown = { type: "notice", id: "rules-1", text: ASKED, rules: one, lines: [{ text: "Lists charges: KIFF adds it", kept: "card", tools: ["list_charges"] }] };
+    const a = rulesAgreement([{ kind: "component", run: "r1", body: shown },
+      { kind: "component", run: "r1", body: { type: "confirm", id: "agree-1", agrees: "rules-1", options: [{ value: "agree" }] } },
+      { kind: "answered", run: "r1", body: { id: "agree-1", type: "confirm", answer: "agree" } }]);
+    if (a.state !== "agreed") throw new Error(a.state);
+    expect(cardsFromRules([stripe], a.rules, AGENT, a)).toMatchObject([{ action: "create_refund", cards: [{ on_exceed: "refuse" }] }]);
+    expect(cardsFromRules([stripe], a.rules, AGENT, { text: "Refunds up to €5 each on its own.", lines: a.lines })).toMatchObject([{ action: "create_refund", unbuilt: "asks_unsaid" }]);
   });
 });

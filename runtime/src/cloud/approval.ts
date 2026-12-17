@@ -433,7 +433,7 @@ export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   // KIFF asks the owner before every money call, whatever the Card's figures (kiff/cloud's each_call ask), so words saying
   // a call under a figure runs by itself promise what KIFF won't do (Eval 49994267521, 17 Dec: "up to €5 each on its own").
   // The owner's figures stand: only the words change.
-  asks_unsaid: "KIFF asks the owner before every call of a money tool, whatever its figures, and the rules' words don't say so. Keep the owner's figures and rules as they are, and say in the notice that every call asks first, its figures being caps (\"every refund asks you first; up to €50 a day, past that refused\"), never that a call under a figure runs on its own or by itself",
+  asks_unsaid: "KIFF asks the owner before every call of a money tool, whatever its figures, and the rules' words don't say so: the notice's lines naming that tool, or, for a notice's one money tool, its words naming none. Keep the owner's figures and rules as they are, and say in the notice, on that tool's own line, that every call asks first, its refused figures being the most it may move (\"every refund asks you first; up to €50 a day, past that refused\"); a figure past which calls ask changes nothing while every call asks, so never present it as a cap, and never say a call under a figure runs on its own or by itself",
 };
 
 /** A checkout pay's drafted Cards that aren't its agreed rules (payRulesOff), said to Coach with what to draft instead. */
@@ -485,7 +485,7 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state !== "agreed") return undefined;
-  const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent, agreement.text);
+  const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent, agreement);
   if (!off) return undefined;
   if ("unbuilt" in off) {
     return { outcome: "answered", answer: `failed: "${off.tool}" moves money, and the rules the owner agreed give it no Cards KIFF signs: ${MONEY_UNBUILT[off.unbuilt]}. ${off.unbuilt === "asks_unsaid" ? "Show the rules again in those words, nothing else changed" : "Ask the owner that one thing, show the rules again with it"}, and draft once they tap agree. ${MONEY_NEVER_CANT}`, note: W.rulesMissing(off.tool), code: "money_rules" };
@@ -507,7 +507,7 @@ async function rulesRefuseAsk(tool: string, grant: ApprovalGrant, others: Approv
   const agreement = await ctx.rulesAgreement().catch(() => undefined);
   if (agreement?.state !== "agreed") return false;
   const name = tool.trim().toLowerCase();
-  const m = cardsFromRules([grant, ...others], agreement.rules, draft.agent, agreement.text).find((c) => c.action.trim().toLowerCase() === name);
+  const m = cardsFromRules([grant, ...others], agreement.rules, draft.agent, agreement).find((c) => c.action.trim().toLowerCase() === name);
   return !!m && "cards" in m && m.cards.every((c) => c.on_exceed !== "owner");
 }
 
