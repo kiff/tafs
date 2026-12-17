@@ -10515,6 +10515,16 @@ final class AppModel: ObservableObject {
                         setupError = Words.Version.outOfDateCard
                         return false
                     }
+                    // Shown = signed: bytes that can't be written as their own canonical JSON (a number past 2^53 − 1, say)
+                    // can't be the ones checked, so the start is out of date and nothing is sent, never an error.
+                    if let draft = start.draft, (try? JCS.canonical(draft.body)) == nil {
+                        setupError = Words.Version.outOfDateCard
+                        return false
+                    }
+                    if let connect = start.connect, (try? JCS.canonical(connect.body)) == nil {
+                        setupError = Words.Version.outOfDateCard
+                        return false
+                    }
                     // One Face ID, the one just asked: Coach's tools and its draft with its Cards.
                     coachStart = start
                     setupTaf = try await startCoachTogether(start, tenant: tenant, gen: gen)
