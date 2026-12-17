@@ -353,8 +353,8 @@ synchronous step (`Nonces.take`). A load that fails refuses the step, and the ne
   reaches nothing.
 - **A sensitive site opens only on the paired phone's own allowance** (`sensitive_allowed[].sig`, the phone's
   `tafs-chrome/sensitive/v1` over `{chrome_id, grant, site}`, checked with the paired `phone_key`, `protocol.checkAllowances`).
-  planque relays it, and an entry without a valid one is dropped. **No phone signs one:** neither app built the allowance,
-  so the extension keeps every sensitive site blocked.
+  planque relays it, and an entry without a valid one is dropped. The phones sign it when the owner approves a grant that
+  names a sensitive site.
 - **A step that doesn't verify gets no answer at all** (0.2.14, `Relay.receive`): one `checkStep` refuses (not planque's
   signature, not for this Chrome, expired or too far ahead, replayed, malformed, no sites) is dropped, not run and not answered,
   so this extension's key never signs over an `id` and a `nonce` it can't trust; planque's own step timeout covers it. Before
