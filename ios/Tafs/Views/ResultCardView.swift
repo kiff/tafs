@@ -152,9 +152,17 @@ final class ResultVoice: ObservableObject {
     nonisolated static var voice: AVSpeechSynthesisVoice? { AVSpeechSynthesisVoice(language: Words.locale.identifier(.bcp47)) }
     nonisolated static var speaks: Bool { voice != nil }
 
-    /// Says the lines one after another; a new tap stops what was being read first.
+    /// Says the lines one after another; a new tap stops what was being read first. The audio session is set for
+    /// spoken playback first: dictation leaves it recording only, and the default one is muted by the silent switch,
+    /// so without this the button did nothing a person could hear.
     func say(_ lines: [String]) {
         stop()
+        // A live call holds the session (`CallAudioRoute`'s play-and-record): its audio is never taken from it.
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord {
+            try? session.setCategory(.playback, mode: .spokenAudio)
+            try? session.setActive(true)
+        }
         let voice = Self.voice
         for line in lines where !line.isEmpty {
             let u = AVSpeechUtterance(string: line)
