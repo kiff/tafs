@@ -1,0 +1,1 @@
+- **iPhone and iPad: code nothing reaches is gone.** A computer's ask to go back from a version is no longer drawn: tafs cloud never made the way back it would have answered, and its route goes in the same release. Two functions no screen called go too. The shared ask file drops its go-back case, so both phones' tests read the same six acts: tafs cloud's three and KIFF's three.
