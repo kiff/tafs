@@ -24,6 +24,22 @@ describe("a taf's Card summary", () => {
     ]);
     expect(s.tools).toEqual(s.rules.map((r) => r.label));
   });
+
+  // 17 Dec, Android 199 on the test account: the approval's lines read "Stripe refund · stripe refund xkyq: …" where the
+  // Card in force read "Stripe refund: …". A money tool is on two Cards, the one its calls are asked on and the one that
+  // refuses past its cap, so its two lines share a title: they are one tool, told apart by their limits, never by its name.
+  it("never adds a tool's name to its own lines on two Cards, and still tells two tools titled alike apart", () => {
+    const eur = (max: number) => [{ quantity: "amount", max, unit: "EUR", scale: 2 }];
+    const asked: Mandate = { id: "held", subject: "s7", active: true, on_exceed: "hold", grants: [{ action: "stripe_refund_xkyq", title: "Stripe refund", per_action_max: eur(10000) }], aggregates: [] };
+    const past: Mandate = { id: "refused", subject: "s7", active: true, on_exceed: "refuse", grants: [{ action: "stripe_refund_xkyq", title: "Stripe refund", per_action_max: eur(20000) }], aggregates: [] };
+    for (const rules of [summary([asked, past]).rules, oneCard([cardView(asked), cardView(past)]).rules]) {
+      expect(rules.map((r) => r.label)).toEqual(["Stripe refund", "Stripe refund"]);
+      expect(rules.map((r) => r.outside)).toEqual(["hold", "refuse"]);
+    }
+    // Two tools titled alike beside them still read apart, each line of one tool with the same words.
+    const reads: Mandate = { id: "reads", subject: "s7", active: true, grants: [{ action: "bxkwf7vi_list_charges", title: "Stripe refund" }], aggregates: [] };
+    expect(summary([asked, past, reads]).rules.map((r) => r.label)).toEqual(["Stripe refund · stripe refund xkyq", "Stripe refund · stripe refund xkyq", "Stripe refund · list charges"]);
+  });
 });
 
 describe("each Card on its own (kiff/tafs#211)", () => {
