@@ -72,10 +72,9 @@ export const RUNS_ALONE_UNSPACED: Record<string, string[]> = {
 };
 
 /**
- * The phrases as legal-i18n drafted them (work handoff/legal-i18n/drafts/money-runs-alone-words.ts, add6141), each said as
- * is: each list opens with the language's own "Does on its own" label (words/<lang>.ts recipes_label_allows), then "by
- * itself", "without asking" and "automatically". Matched beside the patterns above, word-edged where the language spaces
- * its words.
+ * The phrases as their language review wrote them, each said as is: each list opens with the language's own "Does on its
+ * own" label (words/<lang>.ts recipes_label_allows), then "by itself", "without asking" and "automatically". Matched
+ * beside the patterns above, word-edged where the language spaces its words.
  */
 export const RUNS_ALONE_SAID: Record<string, string[]> = {
   en: ["does on its own", "on its own", "on their own", "by itself", "by themselves", "without asking", "automatically",

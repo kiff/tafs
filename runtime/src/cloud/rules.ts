@@ -1403,7 +1403,7 @@ function foldWords(text: string): string {
   return text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
 }
 
-// The patterns, and legal-i18n's phrases as said (escaped): word-edged, but anywhere in a script written without spaces
+// The patterns, and the reviewed phrases as said (escaped): word-edged, but anywhere in a script written without spaces
 // and in Korean, whose particles join the word.
 const aloneSaid = (unspaced: boolean) => Object.entries(RUNS_ALONE_SAID).filter(([lang]) => (lang in RUNS_ALONE_UNSPACED) === unspaced)
   .flatMap(([, phrases]) => phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
