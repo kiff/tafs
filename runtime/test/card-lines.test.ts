@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_LINES_LINE, type CardLine, cardLinesOff, cardLinesOn, categoryOf, LIVE_CATEGORIES } from "../src/cloud/card-lines.js";
+import { CARD_LINES_LINE, type CardLine, cardLinesOff, cardLinesOn, categoryOf, LIVE_CATEGORIES, linesOffWords } from "../src/cloud/card-lines.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
 /*
@@ -415,4 +415,40 @@ describe("a Card's lines by category, checked by id", () => {
   it.todo("Coach never asks a technical choice (Chrome's search box or the hosted browser): it picks the path that works and says so");
   it.todo("a Chrome fill and click is drawn for the job (a site's search box), with never buying, signing in or filling other forms on the Card");
   it.todo("for shops, the owner's Chrome is the default path: the hosted browser is refused by their search pages");
+});
+
+// Setup Eval 50102118218, 17 Dec: Coach drafted the refund's lookup as a read line of its own beside the read line ("read has
+// two lines: keep one"), then an unclear line in the wrong group ("one unclear line, under cant"), and the same refusal came
+// back after its redraft. The skill says the two rules each refusal names, and the lines drafted that way are signed.
+describe("the Card's lines as the Setup Eval drafted them, and as the skill says to draft them", () => {
+  const skill = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+
+  it("refuses a lookup's own read line beside the read line, and the skill puts every read in one line", () => {
+    const lookupOwnLine: CardLine = { group: "goes_ahead", category: "read", words: "Looks up a payment before refunding it" };
+    const off = refunds({ lines: [...REFUND_LINES, lookupOwnLine] });
+    expect(off).toMatchObject({ code: "line_twice", category: "read" });
+    expect(linesOffWords(off!)).toBe("read has two lines: keep one.");
+    expect(skill).toContain("Never two lines for one category: its tools share one sentence, a read-only money lookup's in the read line.");
+    // One read line covers the lookup and the customer read alike: signed.
+    expect(refunds()).toBeUndefined();
+  });
+
+  it("refuses an unclear line missing, twice or under asks_first with no Card holding such calls, and the skill says exactly one, under cant", () => {
+    const noUnclear = REFUND_LINES.filter((l) => l.category !== "unclear");
+    const asks = REFUND_LINES.map((l) => (l.category === "unclear" ? { ...l, group: "asks_first" as const } : l));
+    const twice = [...REFUND_LINES, { group: "cant" as const, category: "unclear" as const, words: "Nothing it can't read" }];
+    for (const lines of [noUnclear, asks, twice]) {
+      const off = refunds({ lines });
+      expect(off).toMatchObject({ code: "unclear_line", want: "cant" });
+      expect(linesOffWords(off!)).toBe("one unclear line, under cant: no Card holds a call it can't read, so it doesn't do it.");
+    }
+    expect(skill).toContain("Exactly one unclear line, always: under asks_first only when a Card holds such calls, else under cant");
+  });
+
+  it("tells Coach to fix only the line a refusal names, so the same refusal doesn't come back", () => {
+    expect(skill).toContain("A lines refusal names one line: fix that one, keep the rest as drafted, never resend refused lines.");
+    // The fix of each refusal, made alone on the refused lines, is signed: nothing else needed changing.
+    const twoReads = [...REFUND_LINES, { group: "goes_ahead" as const, category: "read" as const, words: "Looks up a payment" }];
+    expect(refunds({ lines: twoReads.slice(0, REFUND_LINES.length) })).toBeUndefined();
+  });
 });
