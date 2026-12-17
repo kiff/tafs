@@ -99,11 +99,27 @@ describe("each role's boundary", () => {
     ]);
   });
 
+  it("lets the function's role assume the phone door's claim role alone, its only sts action", () => {
+    const b = doc("tafs_lambda_boundary", R, A, READS);
+    const sts = b.Statement.filter((s) => s.Effect === "Allow" && list(s.Action).some((a) => a.startsWith("sts:") || a === "*"));
+    expect(sts.map((s) => [list(s.Action), list(s.Resource)])).toEqual([[["sts:AssumeRole"], [`arn:aws:iam::${A}:role/kiff-phone-claim`]]]);
+  });
+
   it("gives the deploy role no secret and the release role nothing but the upload key", () => {
     const deploy = doc("tafs_deploy_boundary", R, A);
     expect(deploy.Statement.flatMap((s) => list(s.Action)).some((a) => a.startsWith("secretsmanager:") || a.startsWith("iam:"))).toBe(false);
     const release = doc("tafs_release_boundary", R, A, KEY);
     expect(release.Statement).toEqual([{ Sid: "TheUploadKey", Effect: "Allow", Action: "secretsmanager:GetSecretValue", Resource: KEY }]);
+  });
+});
+
+describe("the function's own policy (infra/aws.sh, tafs-cloud-access)", () => {
+  it("assumes the phone door's claim role alone: one sts statement, one action, one role", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const start = script.indexOf("--policy-name tafs-cloud-access");
+    const body = script.slice(start, script.indexOf('\n}"', start));
+    const sts = body.split("\n").filter((l) => /sts:|\\"\*\\"/.test(l) && !l.includes("Principal"));
+    expect(sts).toEqual(['    {\\"Effect\\": \\"Allow\\", \\"Action\\": \\"sts:AssumeRole\\", \\"Resource\\": \\"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\\"}']);
   });
 });
 

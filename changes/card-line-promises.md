@@ -1,0 +1,1 @@
+- **tafs cloud:** the Card's lines keep their promise: a figure on a line is one its own calls' Card holds, never another kind of call's (`figure_elsewhere`). See [docs/coach.md](docs/coach.md).

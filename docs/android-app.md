@@ -227,8 +227,8 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   **no answer chosen**, so the person approves there, with the fingerprint asked there and a fresh signature; a step
   (`step`) on its own panel; a taf whose scheduled check couldn't read (`check`, "Open the taf") the taf's page on the tafs tab,
   by tafs cloud's id in `ref.taf`, where the owner sees why; a connection to sign in again (`connection`, "Sign in again") Connect
-  apps, where that app's row signs in again, never Needs you, which lists no connection; anything else (a proposal, no id)
-  Needs you's list. The answer tapped isn't part of
+  apps, and that app's own sign-in there when tafs cloud names its entry (`ref.entry`; [Sign in again](#sign-in-again));
+  anything else (a proposal, no id) Needs you's list. The answer tapped isn't part of
   the destination; the brief's code signs and sends nothing (`BriefTest`). Answered there, the card goes back to the brief.
 - **Coach's chats that wait on you** (`coach_waiting`, `{count, words}`) are one line under the decisions, in tafs cloud's words
   ("17 Coach chats wait for your answer."), opening Needs you, where each waits with Open and Set aside. It's Needs you's `coach`
@@ -714,6 +714,17 @@ Android shows each alert on the lock screen as it comes, with no count of its ow
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
+
+**A held money call's amount is KIFF's own** (`moves` on the held call, `HeldMoves`): with `read: true`, the large figure is
+KIFF's `text` ("€20.00"), and a screen reader says it as "Amount: €20.00" (`needs_you.moves`). With `read: false` (KIFF couldn't
+read an amount in a currency), "KIFF couldn't read the amount." stands in its place (`needs_you.moves_unread`), never a figure
+worked out on the phone, with KIFF's reason as before.
+With no `moves`, absent or JSON `null` (a call that isn't money, or an older KIFF), the card is as below. A `moves` that's there
+reads only in KIFF's shape (`read`, then `minor`, `currency` as three capitals, `scale` and `text`); in any other shape it reads
+as KIFF couldn't read it, so the card says so and never draws the figure worked out from the parameters. Its text loses
+direction characters, as every line the person signs from.
+The same `moves` on a held money call's decision in Your brief (tafs cloud copies KIFF's, `Brief.Decision.moves`) is drawn
+under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
 
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
@@ -1225,6 +1236,17 @@ line: the phone counts nothing.
 
 ## When something doesn't go through
 
+**A held call answered elsewhere.** When KIFF refuses an answer with a conflict (409: answered on another device, or its hold
+ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
+tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
+
+**A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
+line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
+`{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
+One that doesn't go is said under the row in the person's words (`AppModel.setAsideErrors`, `ErrorWords`), and the reply
+stays held; the next try clears it.
+The reply stays in the doors list to send or answer later (docs/doors.md).
+
 One KIFF refusal is shown in KIFF's own words: a new sign-in from where KIFF isn't offered (403, `code:
 region_unsupported`, `ErrorWords.KIFF_WORDED`). Its `message` says so in the app's language (the request's
 `Accept-Language`); the welcome's Continue and the sign-in sheet show it as sent, never "not allowed" or "didn't
@@ -1683,6 +1705,28 @@ this number") through `AppModel.open`, so the app writes no rule of its own for 
 opened. Once the line is claimed or its offer lapsed, the card comes answered, with tafs cloud's words and no button. Only
 the last four digits are ever shown. An app before this skips the card type (`SetupComponent.KINDS`).
 
+A line is drawn only with its taf, and its row is keyed by its taf, its last four digits and its route (`HomePhoneLine.key`),
+with one row per key, so two lines tafs cloud lists can never share a row.
+
+## Sign in again
+
+A connection a taf uses that needs its owner to sign in again (planque's `needs_reconnect`) is one of Your brief's urgent
+decisions (`connection`), and Needs you lists it too: Home is read with `can=reconnect` (beside `phone_line`, `HOME_CAN`),
+and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and app, counted in `needs_you`. Each row
+(`ReconnectPanel`, `views/NeedsYouView.kt`) is tafs cloud's words alone (`title`, `line`, `sign_in`, the brief's own), drawn
+only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
+
+**Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
+names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
+signing in again, the approval sheet on the grant it has, over Connect apps). It reads tafs cloud's list afresh for the tap,
+never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and starts only if that read lists the entry as one
+that needs signing in again, on its grant: a row signed in again elsewhere is no longer one, so Sign in again never starts a
+new connection. A
+second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
+screen. With no entry, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
+answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
+(`ReconnectTest`).
+
 ## Coach waiting
 
 A Coach chat paused on a card its person answers (an approval, a sign-in, questions) is in **Needs
@@ -1768,6 +1812,22 @@ An approval made on **Needs you** opens the chat that asked, at the request
   `AppState`, which is at its size limit.
 - **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
   and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, as lines
+
+When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
+Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
+KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
+know keeps its line with no label, never a guessed one. Each line's words (and its door) lose their direction characters as
+they're read (`KiffMapping.visible`, as every signing screen reads KIFF's lines), so a served line can't reorder an amount or a
+payee. The lines are read all or nothing (`DraftLines`): a line in a group this build doesn't know, with no words (or none
+left once direction characters are out), or not an object, and the draft is drawn from its Cards as before, never with a line
+(a Can't) missing. With lines, Coach's approval draws no row per tool under them (`AgentDraft.asksToolKinds` gates every
+`ToolKindsSection`). The groups stay in every view: a folded or signed approval draws each group's heading over its lines
+(`DraftLinesFolded`), and Setup's shape, the Card the fingerprint signs, reads them group by group, each under its heading
+(`AgentDraft.readLines`), so a Can't line never reads as a permission. The approval signs the draft's version as before; the lines are part of it, so the
+app adds nothing to what's signed.
 
 ## What this taf may do, by kind
 
