@@ -41,8 +41,8 @@ class CoachStartTest {
     override suspend fun signIn(url: String): String { opened = url; return back ?: throw VendorSignInCancelled() }
   }
 
-  private fun reads(home: String = """{"tafs":[],"others":[],"removing":[]}""") {
-    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"]}""")
+  private fun reads(home: String = """{"tafs":[],"others":[],"removing":[]}""", tenant: String = "t_01", slug: String = "acme") {
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"$tenant","tenant_slug":"$slug","capabilities":["members.manage","cards.manage"]}""")
     transport.answer("GET /v1/home", 200, home)
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
@@ -70,19 +70,19 @@ class CoachStartTest {
         "card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]},{"id":7}]}}"""
   private val coach = """{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}"""
 
-  private fun startAnswers(keys: Pair<Int, String> = 200 to """{"plaintext":"kk_connector"}""", enrol: Pair<Int, String> = 200 to """{"tenant":"t_01","device":"ab12"}""", keyless: Pair<Int, String>? = 409 to """{"error":"no connector key stands for this account","code":"needs_key"}""") {
+  private fun startAnswers(tenant: String = "t_01", keys: Pair<Int, String> = 200 to """{"plaintext":"kk_connector"}""", enrol: Pair<Int, String> = 200 to """{"tenant":"t_01","device":"ab12"}""", keyless: Pair<Int, String>? = 409 to """{"error":"no connector key stands for this account","code":"needs_key"}""") {
     // Before the start, no Coach; once started, its tools still to give, read by the start and by the tools panel; once given, given.
     transport.answer("GET /v1/setup", 200, """{"setup":null}""")
     transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$toGive}""")
     transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$toGive}""")
     transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
-    transport.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
-    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
+    transport.answer("GET /v1/accounts/$tenant/grants", 403, """{"error":"this device is not enrolled"}""")
+    transport.answer("GET /v1/accounts/$tenant/grants", 200, """{"grants":[]}""")
     transport.answer("POST /v1/keys", keys.first, keys.second)
     // Asked first with no key: nothing enrolled yet, so planque needs one; then the minted key goes in.
     // No keyless answer: the network dropped it.
-    if (keyless == null) transport.drop("POST /v1/accounts/t_01/enrolment") else transport.answer("POST /v1/accounts/t_01/enrolment", keyless.first, keyless.second)
-    transport.answer("POST /v1/accounts/t_01/enrolment", enrol.first, enrol.second)
+    if (keyless == null) transport.drop("POST /v1/accounts/$tenant/enrolment") else transport.answer("POST /v1/accounts/$tenant/enrolment", keyless.first, keyless.second)
+    transport.answer("POST /v1/accounts/$tenant/enrolment", enrol.first, enrol.second)
     transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_setup","status":"confirmed","claim_secret":"cs_1"}""")
     transport.answer("POST /v1/setup", 200, """{"setup":$coach}""")
     transport.answer("POST /v1/connections/batch", 200)
@@ -617,6 +617,118 @@ class CoachStartTest {
     assertEquals(1, transport.requestsTo("POST /v1/keys").size)
     assertEquals(String(enrols[1].body!!), String(enrols[3].body!!))
     assertNull(m.state.value.coachStartError)
+  }
+
+  /**
+   * A Start that stops after its key is minted (here planque didn't answer the keyed enrolment) leaves that key unheld, and a
+   * phone can't revoke one: the next Start hands the same key over instead of minting another. Fails when each Start mints.
+   */
+  @Test fun aKeyPlanqueDidNotTakeGoesToTheNextStartNeverASecondMint() = runTest {
+    reads()
+    startAnswers(enrol = 503 to """{"error":"planque is busy"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+    val enrols = transport.requestsTo("POST /v1/accounts/t_01/enrolment")
+    assertEquals(4, enrols.size)
+    assertEquals("kk_connector", body("POST /v1/accounts/t_01/enrolment", 3).getValue("connector_key").jsonPrimitive.content)
+    assertEquals(String(enrols[1].body!!), String(enrols[3].body!!))
+  }
+
+  /**
+   * A refusal about the call, not the key (here two enrolments raced: `409 enrolment_changed`), keeps the key: the next Start
+   * hands the same one over, never minting a second. Fails when every 4xx drops it.
+   */
+  @Test fun aKeyRefusedForItsCallNotItselfGoesToTheNextStart() = runTest {
+    reads()
+    startAnswers(enrol = 409 to """{"error":"the enrolment changed while this one was checked; enrol again","code":"enrolment_changed"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+    val enrols = transport.requestsTo("POST /v1/accounts/t_01/enrolment")
+    assertEquals(String(enrols[1].body!!), String(enrols[3].body!!))
+  }
+
+  /**
+   * A key kept for one account never goes to another: after a switch to another account (no sign-out in between), that
+   * account's enrolment mints its own. Fails when the kept key isn't checked against the account (plant: the tenant check).
+   */
+  @Test fun aKeyKeptForOneAccountNeverGoesToAnother() = runTest {
+    reads()
+    startAnswers(enrol = 503 to """{"error":"planque is busy"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    val first = transport.requestsTo("POST /v1/accounts/t_01/enrolment").map { String(it.body!!) }.single { it.contains("connector_key") }
+    assertTrue(first, first.contains("kk_connector"))
+    // Another account, with no sign-out in between: the kept key is t_01's.
+    transport.reset()
+    reads(tenant = "t_02", slug = "other")
+    m.useSession("at_2", "t_02")
+    startAnswers(tenant = "t_02", keys = 200 to """{"plaintext":"kk_other"}""", enrol = 200 to """{"tenant":"t_02","device":"ab12"}""")
+    m.startCoach()
+    val keyed = transport.requestsTo("POST /v1/accounts/t_02/enrolment").map { String(it.body!!) }.filter { it.contains("connector_key") }
+    assertEquals(1, keyed.size)
+    assertTrue(keyed.single(), keyed.single().contains("kk_other"))
+    assertFalse(keyed.single(), keyed.single().contains("kk_connector"))
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+  }
+
+  /** A kept key goes with the session: signed out and in again to the same account, the next Start mints a fresh one. */
+  @Test fun aKeptKeyGoesWithTheSessionAtSignOut() = runTest {
+    reads()
+    startAnswers(enrol = 503 to """{"error":"planque is busy"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    m.signOut(tellKiff = false)
+    // Signed in again to the same account: the key kept before the sign-out went with that session.
+    transport.reset()
+    reads()
+    m.useSession("at_1", "t_01")
+    startAnswers(keys = 200 to """{"plaintext":"kk_fresh"}""")
+    m.startCoach()
+    val keyed = transport.requestsTo("POST /v1/accounts/t_01/enrolment").map { String(it.body!!) }.filter { it.contains("connector_key") }
+    assertEquals(1, keyed.size)
+    assertTrue(keyed.single(), keyed.single().contains("kk_fresh"))
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+  }
+
+  /**
+   * A keyed enrolment refused for its window keeps the key: here the window can't be opened, so the Start stops, and the next
+   * Start (the window no longer asked) hands the same key over with one mint. Fails when `window_required` drops the key.
+   */
+  @Test fun aKeyRefusedForItsWindowGoesToTheNextStart() = runTest {
+    reads()
+    startAnswers(enrol = 403 to """{"error":"routine call without a window","code":"window_required"}""")
+    transport.answer("POST /v1/me/window", 503, """{"error":"try again"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(1, transport.requestsTo("POST /v1/keys").size)
+    val keyed = transport.requestsTo("POST /v1/accounts/t_01/enrolment").map { String(it.body!!) }.filter { it.contains("connector_key") }
+    assertEquals(2, keyed.size)
+    assertEquals(keyed[0], keyed[1])
+  }
+
+  /** A key planque refused itself (a 400 on the keyed enrolment) is no use again: the next Start mints a new one and hands that over. */
+  @Test fun aKeyPlanqueRefusedIsNeverHandedOverAgain() = runTest {
+    reads()
+    startAnswers(enrol = 400 to """{"error":"connector key not accepted"}""")
+    val m = model()
+    assertFalse(m.startCoach())
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/keys", 200, """{"plaintext":"kk_second"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    assertTrue(m.startCoach())
+    assertEquals(2, transport.requestsTo("POST /v1/keys").size)
+    assertEquals("kk_second", body("POST /v1/accounts/t_01/enrolment", 3).getValue("connector_key").jsonPrimitive.content)
   }
 
   /** While planque doesn't require the window, the enrolment is as before: no window is opened, so no second fingerprint. */
