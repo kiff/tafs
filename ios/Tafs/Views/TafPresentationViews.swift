@@ -320,6 +320,8 @@ struct TafActivityList: View {
     @EnvironmentObject private var model: AppModel
     let tafID: UUID
     @Binding var selection: String
+    /// Opens the taf's chat: where a waiting case's answer is (a record row's link).
+    var openChat: () -> Void = {}
     @State private var filter = "all"
 
     /// What a taf's Activity draws above its record, in order, as on Android: what needs the owner
@@ -328,8 +330,9 @@ struct TafActivityList: View {
     /// within, skipped firings, requests) and its runs (when it runs next, Run now) are drawn here, with what it made
     /// (its items, one generic card each, `TafItemsPanel`) between its Card unit requests and its work, as on the Mac;
     /// the runs it kept stand for its latest run's report. The older `activity(_:)` view is the
-    /// sample's alone. For whoever manages the taf, its doors' knocks come first (Do it, Pair them,
-    /// Ignore), as Needs you counts them; they're in its chat too, at their times.
+    /// sample's alone. For whoever manages the taf, its record comes first (`.knocks`): its cases and
+    /// unknown senders in tafs cloud's sections, button-free; the knocks' Do it, Pair them and Ignore are on the door's page
+    /// and in its chat, at their times.
     enum Part: Hashable { case knocks, held, cardUnits, items, work, runs, retainedRuns }
     static func parts(cloud: Bool, manages: Bool = false) -> [Part] {
         guard cloud else { return [.held, .cardUnits, .retainedRuns] }
@@ -344,7 +347,7 @@ struct TafActivityList: View {
                 ForEach(Self.parts(cloud: model.cloudTaf(for: tafID) != nil, manages: model.mode == .kiff && model.manages(tafID)), id: \.self) { part in
                     switch part {
                     case .knocks:
-                        if let doors = model.doors(for: tafID) { TafKnocksPanel(tafID: tafID, doors: doors) }
+                        if let doors = model.doors(for: tafID) { TafKnocksPanel(tafID: tafID, doors: doors, openChat: openChat) }
                     case .held:
                         ForEach(model.heldCalls(for: tafID)) { HeldCallCard(call: $0, inChat: true) }
                     case .cardUnits:
@@ -469,75 +472,70 @@ private struct NextStepRow: View {
     }
 }
 
-/// What waits for the owner at the taf's doors, on its Activity (as on Android): replies held for the owner to send, writers
-/// the taf couldn't answer, strangers' knocks (Do it, Pair them, Ignore), then a paired sender's message kept from its knock,
-/// apart and calmly.
+/// A taf's record on its Activity, as on Android (tafs#3576): its cases, then senders its door doesn't know, in tafs cloud's
+/// served sections, button-free; a case opens its thread here, and a sender's row opens the door's page, where Do it, Pair and
+/// Ignore are. Held replies, unanswered writers and knocks aren't drawn here: the door's page has each with its buttons
+/// (`DoorsView`), and the chat has the knocks at their times. Where tafs cloud serves no sections yet, the case list as before.
 /// The doors are read when the list opens, and again on tafs cloud's `knock` push.
 struct TafKnocksPanel: View {
     @EnvironmentObject private var model: AppModel
     let tafID: UUID
     @ObservedObject var doors: DoorsModel
+    var openChat: () -> Void = {}
+    @State private var doorShown: DoorShown?
+    struct DoorShown: Identifiable { let id: String }
 
     var body: some View {
-        let open = doors.openKnocks.filter { !$0.isLine }
-        let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
         let manages = model.manages(tafID)
-        let replies = manages ? doors.shownReplies : [], unanswered = manages ? doors.shownUnanswered : []
-        if manages, let thread = doors.openCase {
-            // A thread open, drawn whole, as on Android: only it, with Back to the list.
-            VStack(alignment: .leading, spacing: 14) {
-                Button(Words.Common.back) { doors.closeCase() }.buttonStyle(OutlineButtonStyle())
-                    .accessibilityIdentifier("case-back")
-                CaseThreadView(view: thread, doors: doors).id(thread.id)
-            }
-        } else {
-            list(waiting: waiting, paired: paired, replies: replies, unanswered: unanswered, manages: manages)
-        }
-    }
-
-    @ViewBuilder private func list(waiting: [TafsCloud.Knock], paired: [TafsCloud.Knock], replies: [TafsCloud.HeldReply],
-                                   unanswered: [TafsCloud.Unanswered], manages: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // The door's mail threads first, as tafs cloud lists them (waiting on the owner first). tafs cloud leaves out of
-            // the lists below whatever a case covers, so nothing shows twice. A failed read keeps the last list and says so.
-            if manages {
-                if let why = doors.casesError {
-                    Text(why).scaledFont(13).foregroundColor(Theme.no).accessibilityIdentifier("cases-error")
+        Group {
+            if manages, let thread = doors.openCase {
+                // A thread open, drawn whole, as on Android: only it, with Back to the list.
+                VStack(alignment: .leading, spacing: 14) {
+                    Button(Words.Common.back) { doors.closeCase() }.buttonStyle(OutlineButtonStyle())
+                        .accessibilityIdentifier("case-back")
+                    CaseThreadView(view: thread, doors: doors).id(thread.id)
                 }
-                ForEach(doors.cases) { row in CaseRowCard(row: row) { Task { await doors.open(case: row.id) } } }
-            }
-            // Before the knocks, as on Android: replies the taf wrote that wait for the owner to send them, then writers
-            // it couldn't do anything for. Only someone who manages the taf answers either.
-            if !replies.isEmpty {
-                Panel(stroke: Theme.amber.opacity(0.45)) {
-                    ForEach(replies) { HeldReplyCard(reply: $0, doors: doors) }
-                }
-            }
-            if !unanswered.isEmpty {
-                Panel(stroke: Theme.amber.opacity(0.45)) {
-                    ForEach(unanswered) { UnansweredCard(writer: $0, taf: model.taf(tafID), doors: doors) }
-                }
-            }
-            if !waiting.isEmpty {
-                Panel(stroke: Theme.amber.opacity(0.45)) {
-                    Eyebrow(text: Words.Door.knocksWaiting, color: Theme.amber)
-                    ForEach(waiting) { KnockCard(knock: $0, taf: model.taf(tafID), doors: doors, compact: true) }
-                }
-            }
-            if !paired.isEmpty {
-                Panel {
-                    Eyebrow(text: Words.Door.paired)
-                    ForEach(paired) { KnockCard(knock: $0, taf: model.taf(tafID), doors: doors, compact: true) }
-                }
-            }
-            // A failed read or action says so wherever there's something it was about: threads included.
-            if !(waiting.isEmpty && paired.isEmpty && replies.isEmpty && unanswered.isEmpty && (!manages || doors.cases.isEmpty)),
-               let error = doors.error {
-                Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+            } else if manages, let cloudID = model.cloudTaf(for: tafID)?.id {
+                RecordSectionsView(
+                    load: { kind, cursor in try await model.cloud.activitySection(cloudID, kind: kind, cursor: cursor) },
+                    key: cloudID,
+                    open: { open($0) },
+                    openChat: openChat
+                ) { caseList }
             }
         }
         .task(id: tafID) {
             if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() }
+        }
+        .sheet(item: $doorShown) { shown in
+            if let taf = model.taf(tafID) {
+                NavStack {
+                    // The row's own door, or every door where tafs cloud named none.
+                    let page = DoorsView(taf: taf, doors: doors, manages: true, myEmail: model.kiffAccount?.email)
+                    if shown.id.isEmpty { page } else { page.only(shown.id) }
+                }
+                .environmentObject(model)
+            }
+        }
+    }
+
+    /// Where a row opens: its case's thread here, or its door's page.
+    private func open(_ where: TafsCloud.ActivitySection.Open) {
+        switch `where`.screen {
+        case "case": if let id = `where`.case { Task { await doors.open(case: id) } }
+        case "door": doorShown = DoorShown(id: `where`.door ?? "")
+        default: break
+        }
+    }
+
+    /// The door's mail threads, as tafs cloud lists them (waiting on the owner first), button-free: drawn only where tafs
+    /// cloud serves no sections yet. A failed read keeps the last list and says so.
+    @ViewBuilder private var caseList: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let why = doors.casesError {
+                Text(why).scaledFont(13).foregroundColor(Theme.no).accessibilityIdentifier("cases-error")
+            }
+            ForEach(doors.cases) { row in CaseRowCard(row: row) { Task { await doors.open(case: row.id) } } }
         }
     }
 }

@@ -841,8 +841,8 @@ struct ReplyWaitingCard: View {
     }
 }
 
-/// A taf with a reply waiting for its owner to send, in Needs you: its newest reply's line, opening on the taf's Activity,
-/// where its doors are answered. When tafs cloud serves its words (`reply_set_aside`), Set aside sits under it: tafs
+/// A taf with a reply waiting for its owner to send, in Needs you: its newest reply's line, opening the taf's door page,
+/// where the reply is with Send and Don't send (as Android's opens its doors; Activity is the record, with no buttons). When tafs cloud serves its words (`reply_set_aside`), Set aside sits under it: tafs
 /// cloud's "not now", which sends nothing, signs nothing, and keeps the reply in the taf's doors.
 struct HeldReplyRow: View {
     @EnvironmentObject private var model: AppModel
@@ -850,8 +850,15 @@ struct HeldReplyRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Its door requests are answered on Activity, so it opens there, not on Chat.
-            NavigationLink { TafDetailView(tafID: taf.id, opensOn: TafDetailView.activitySection) } label: {
+            // Its door requests are answered on the door page, so it opens there; on the taf's Setup, where its doors are
+            // listed, before its doors are read.
+            NavigationLink {
+                if let doors = model.doors(for: taf.id) {
+                    DoorsView(taf: taf, doors: doors, manages: true, myEmail: model.kiffAccount?.email)
+                } else {
+                    TafDetailView(tafID: taf.id, opensOn: TafDetailView.setupSection)
+                }
+            } label: {
                 Panel(stroke: Theme.amber.opacity(0.4)) {
                     HStack(spacing: 10) {
                         TafAvatar(taf: taf, size: 32)
