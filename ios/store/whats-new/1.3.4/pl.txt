@@ -19,12 +19,14 @@ CO WIDZISZ
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
 
 NOWOŚCI W WERSJI 1.3.4
+• Gdy tafs cloud włączy to dla Twojego konta, zatwierdzenie w Coachu pokaże, co taf może robić, w czterech grupach KIFF.
+• Zatwierdzenie płatności pokazuje kwotę odczytaną przez KIFF albo mówi, że KIFF nie mógł jej odczytać.
+• Aplikacja, której logowanie wygasło, pojawia się teraz w Czeka na Ciebie i na ekranie Twój przegląd, w obu miejscach z Zaloguj się ponownie.
+• Aktywność tafa to jego rejestr: najpierw jego sprawy, potem nadawcy, których jeszcze nie zna, według dni.
+• Taf pokazuje Pracuje tylko w trakcie uruchomienia. Pomiędzy nimi pokazuje, kiedy uruchomi się znowu.
+• Zainstalowanie wersji przygotowanej przez Coacha odpowiada na jego prośbę, która nie czeka już w Czeka na Ciebie.
+• Powiąż kogoś i Zablokuj wszystko mają ⓘ, które je wyjaśnia. Po zablokowaniu wiersz mówi, co ruszy pierwsze po wznowieniu.
+• Czeka na Ciebie: odpowiedzi, które Twoje tafs wstrzymują do wysłania przez Ciebie. Każdą można odłożyć na bok i nic nie zostanie wysłane.
+• Drzwi e-mail, które sprawdzają, kto pisze, pokazują swoje dwa ustawienia odpowiedzi, każde z informacją, czy jest włączone, i ⓘ, które je wyjaśnia.
 • Czym zajmuje się taf: gdy tafs cloud włączy to dla Twojego konta, wiersz w czacie tafa powie, nad czym pracuje i jak zakończyło się uruchomienie, które nic nie powiedziało, i otworzy pełną listę, po 20 naraz.
 • Komputer dodany z tego urządzenia prosi je o zatwierdzenie tego, czego sam nie może zatwierdzić, a to urządzenie pokazuje dokładnie, co podpisujesz.
-• Pobierz moje dane pokazuje Gotowe, nawet gdy rozmiar pliku nie jest jeszcze znany.
-
-NOWOŚCI W WERSJI 1.3.3
-• Mów odtwarza krótki dźwięk, gdy zaczyna słuchać, i ciche stuknięcia, gdy taf pracuje.
-• Przy zatwierdzaniu konfiguracji narzędzie, którego KIFF nie zna, jest oznaczone jako „nieznane”. Jeśli jego aplikacja oznacza je jako tylko do odczytu, możesz powiedzieć „Tylko odczytuje”.
-• Z CarPlay dotknięcie tafa uruchamia teraz jego rozmowę, nawet gdy tafs otworzył samochód. Jeśli się nie da, ekran samochodu mówi dlaczego.
-• Pobierz moje dane informuje, gdy sesja wygaśnie w trakcie przygotowania, i nadaje plikowi nazwę od dnia prośby.

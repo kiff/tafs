@@ -19,12 +19,14 @@ LO QUE VES
 • Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
 
 NOVEDADES DE LA 1.3.4
+• Cuando tafs cloud lo active para tu cuenta, la aprobación de Coach mostrará lo que un taf puede hacer, en los cuatro grupos de KIFF.
+• Una aprobación de dinero muestra el importe que KIFF leyó, o dice que KIFF no pudo leerlo.
+• Una app cuya sesión terminó ahora aparece en Te necesita y en Tu resumen, con Volver a iniciar sesión en los dos.
+• La Actividad de un taf es su registro: primero sus casos y luego los remitentes que aún no conoce, por día.
+• Un taf muestra Trabajando solo durante una ejecución. Entre ejecuciones, muestra cuándo vuelve a ejecutarse.
+• Instalar una versión que Coach preparó responde a su solicitud, así que ya no espera en Te necesita.
+• Vincular a alguien y Bloquear todo tienen un ⓘ que los explica. Tras un bloqueo, una línea dice qué se ejecuta primero al reanudar.
+• Te necesita: las respuestas que tus tafs retienen para que las envíes tú. Cada una se puede dejar de lado, y no se envía nada.
+• Una puerta de correo que comprueba quién escribe muestra sus dos ajustes de respuesta, cada uno con si está activado y un ⓘ que lo explica.
 • Lo que gestiona un taf: cuando tafs cloud lo active para tu cuenta, una línea en el chat de un taf dirá en qué está trabajando y cómo terminó una ejecución que no dijo nada, y abrirá la lista completa, de 20 en 20.
 • Un ordenador que añadiste desde este dispositivo le pide aprobar lo que no puede aprobar por sí mismo, y este dispositivo muestra exactamente lo que firmas.
-• Descargar mis datos muestra Listo aunque aún no se sepa el tamaño del archivo.
-
-NOVEDADES DE LA 1.3.3
-• Hablar reproduce un tono corto cuando empieza a escuchar y toques suaves mientras el taf trabaja.
-• Al aprobar una configuración, una herramienta que KIFF no conoce aparece como «desconocido». Si su app la marca como de solo lectura, puedes decir «Solo lee».
-• Con CarPlay, tocar un taf ahora inicia su llamada aunque el coche haya abierto tafs. Si no puede, la pantalla del coche dice por qué.
-• Descargar mis datos avisa si tu sesión termina mientras se prepara, y nombra el archivo con el día en que lo pediste.

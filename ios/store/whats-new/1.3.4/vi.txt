@@ -19,12 +19,14 @@ NHỮNG GÌ BẠN THẤY
 • Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận hành động đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
 
 CÓ GÌ MỚI TRONG 1.3.4
+• Khi tafs cloud bật tính năng này cho tài khoản của bạn, phần duyệt của Coach sẽ cho thấy taf được làm gì, theo bốn nhóm của KIFF.
+• Yêu cầu duyệt khoản tiền hiển thị số tiền KIFF đã đọc, hoặc cho biết KIFF không đọc được.
+• Ứng dụng hết phiên đăng nhập giờ hiện trong Đang chờ bạn và Bản tóm tắt của bạn, cả hai đều có Đăng nhập lại.
+• Hoạt động của taf là nhật ký của nó: trước là các việc của nó, sau là những người gửi nó chưa biết, theo ngày.
+• Taf chỉ hiện Đang làm việc khi đang chạy. Giữa các lần chạy, taf hiện lúc chạy tiếp theo.
+• Cài một phiên bản do Coach soạn sẽ trả lời yêu cầu của Coach, nên yêu cầu không còn chờ trong Đang chờ bạn.
+• Ghép đôi ai đó và Đóng băng tất cả có ⓘ giải thích. Sau khi đóng băng, một dòng cho biết việc gì chạy trước khi tiếp tục.
+• Đang chờ bạn: những thư trả lời mà các taf của bạn giữ lại để bạn gửi. Mỗi thư có thể được để sang một bên, và không có gì được gửi.
+• Cửa email xác minh người viết sẽ hiển thị hai cài đặt trả lời, mỗi cài đặt cho biết đang bật hay không, kèm một ⓘ giải thích.
 • Việc taf đang xử lý: khi tafs cloud bật tính năng này cho tài khoản của bạn, một dòng trong cuộc trò chuyện của taf cho biết nó đang làm gì và một lần chạy không nói gì đã kết thúc ra sao, và mở toàn bộ danh sách, mỗi lần 20 mục.
 • Máy tính bạn đã thêm từ thiết bị này sẽ nhờ thiết bị này phê duyệt những gì nó không tự phê duyệt được, và thiết bị này cho thấy chính xác điều bạn ký.
-• Tải xuống dữ liệu của tôi hiển thị Sẵn sàng ngay cả khi chưa biết kích thước tệp.
-
-CÓ GÌ MỚI TRONG 1.3.3
-• Nói chuyện phát một âm ngắn khi bắt đầu nghe, và tiếng gõ nhẹ trong lúc taf làm việc.
-• Khi bạn duyệt một thiết lập, công cụ KIFF chưa biết được đánh dấu "chưa biết". Nếu ứng dụng của nó đánh dấu chỉ đọc, bạn có thể nói "Chỉ đọc".
-• Với CarPlay, chạm vào một taf giờ sẽ bắt đầu cuộc gọi của taf đó ngay cả khi xe mở tafs. Nếu không thể, màn hình xe sẽ cho biết lý do.
-• Tải xuống dữ liệu của tôi báo cho bạn nếu phiên kết thúc trong lúc chuẩn bị, và đặt tên tệp theo ngày bạn yêu cầu.
