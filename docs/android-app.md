@@ -1684,7 +1684,14 @@ A card in a chat of a kind this app doesn't know (`SetupComponent.KINDS`) is no 
 an install to approve did on a build that drew nothing for it. It's kept in the thread (`TafsCloud.shown`) and, while
 unanswered, drawn as a panel (`UnknownCard`): "This needs a newer tafs. Open it on another device, or update the app."
 (`coach_card_other_device`), and, when the card carries `expires`, "answer by" its time (`needs_you_answer_by`, in the
-account's clock). Once answered it's left out. A card that doesn't read at all (no id, not an object) is still left out, and
+account's clock). Once answered it's left out.
+
+**"Answer by" names its day when it isn't today** (`answerByWords`, `model/AccountTime.kt`), wherever it's drawn: a held
+call's line on Home, the overview and the tablet's sidebar, and this panel. On the account's today it's the time alone
+("Answer by 14:05"). On any other day, in the account's zone, it's the platform's pattern for the language with the device's
+clock style (`getBestDateTimePattern`, skeleton `EEEdMMM` with `Hm` or `hm`, and `y` when it falls in another year): "Answer by Sat, Dec 19, 14:05" in English,
+"sam. 19 déc., 14:05" in French. A hold or a card can wait for days, and the time alone read as today's. No words of the app's
+change. A card that doesn't read at all (no id, not an object) is still left out, and
 the thread still reads.
 
 ## Coach's rules and the Agree
