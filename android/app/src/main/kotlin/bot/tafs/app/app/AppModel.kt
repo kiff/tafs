@@ -1313,6 +1313,10 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
+  private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
+  val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
+
   /**
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
@@ -2035,6 +2039,7 @@ class AppModel(
     coachToolsReadAgain = false
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _phoneLines.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
@@ -2345,6 +2350,7 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
+    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
@@ -2764,6 +2770,7 @@ class AppModel(
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _phoneLines.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -8692,6 +8699,12 @@ class AppModel(
       return
     }
     val open = BriefRoutes.destination(decision, answer)
+    // A connection to sign in again opens Connect apps, where its app's row signs in again: never Needs you, which lists none.
+    if (open == BriefRoutes.CONNECT_APPS) {
+      _state.update { it.copy(briefOpen = null) }
+      open(AppRoute.AccountApps)
+      return
+    }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
     BriefRoutes.tafOf(open)?.let { cloudId ->
       _state.update { it.copy(briefOpen = null) }
@@ -10484,8 +10497,10 @@ class AppModel(
     _state.update { it.copy(movedChecks = it.movedChecks - tafId) }
     noteCheckNotMoved(tafId, version.n, live.notMoved)
     loadVersions(tafId)
-    // A version with a Card of its own issued it: the taf's page reads its Cards again, or it shows the old limits.
-    if (sw.draft != null && generation == accountGeneration) refresh()
+    // Every install changes what the taf is: a version with a Card of its own issued it (the taf's page reads its Cards again,
+    // or it shows the old limits), and any version can change when it runs. So the account is read again, and Home shows the
+    // new version's next run and state at once, never the old one until the app is reopened.
+    if (generation == accountGeneration) refresh()
     return generation == accountGeneration
   }
 
