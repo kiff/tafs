@@ -398,7 +398,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
  */
 export function withTheRest<D extends { answer?: string }>(d: D, rest: string[], how: { whole?: boolean } = {}): D {
   if (!rest.length || typeof d.answer !== "string") return d;
-  const own = how.whole ? d.answer.trim() : d.answer.replace(/\s*Draft it again[^]*$/, "").trim();
+  // Its own "Draft it again that way…" gives way to the one instruction for every fix; what it says after that (tell the
+  // owner a change they didn't ask for, the lookups still ask) stays, as Coach must still say it.
+  const own = how.whole ? d.answer.trim() : d.answer.replace(/\s*Draft it again that way, and change nothing else\.\s*/, " ").trim();
   const said = (items: string[], left: number) => {
     const list = items.map((r, i) => `(${i + 1}) ${r}`).join(" ");
     const more = left ? ` ${left === 1 ? "One more check refuses" : `${left} more checks refuse`} this draft too; the next check names ${left === 1 ? "it" : "them"}.` : "";

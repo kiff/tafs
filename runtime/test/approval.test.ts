@@ -4857,6 +4857,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
       expect([...String(r.answer).slice("failed: ".length)].length).toBeLessThanOrEqual(ANSWER_MAX);
       expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
+      // The lookup's own lines after its "Draft it again" still reach Coach with the other fixes: the change the owner didn't
+      // ask for is said to them, and the lookups still ask.
+      expect(String(r.answer)).toContain(UNASKED_SAID);
+      expect(String(r.answer)).toContain(LOOKUPS_STILL_ASK);
     });
 
     // KIFF's draft read writes words on each Card for the owner (its lines, each grant's title, each total's and cap's unit

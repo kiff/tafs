@@ -1,1 +1,2 @@
 - **tafs cloud: a draft refused for several fixes at once stays within what Coach can be told.** A refusal with every other fix the same draft needs listed after it could pass the 2,000 characters a card's answer may carry, and Coach then heard nothing. The fixes that fit are said, the rest are counted, and the next check names them.
+- **tafs cloud: a refused money lookup with other fixes still tells Coach to say the change to the owner,** and that the lookups still ask them each time.
