@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Felhasználónév átadása: {site}",
   "chrome.release_sensitive": "Ez egy érzékeny webhely, amelyet nem engedélyezett ehhez a Chrome-hoz, ezért nem engedélyezhető.",
   "chrome.release_title": "Kitölti a mentett bejelentkezést?",
-  "chrome.release_unreadable": "Ez a kitöltés nem olvasható, ezért nem engedélyezhető. Elutasítani továbbra is lehet.",
+  "chrome.release_unreadable": "Ez az alkalmazás nem engedi mentett bejelentkezési adatok kitöltését, ezért ez a lépés nem engedélyezhető. Elutasítani továbbra is lehet.",
   "chrome.release_username": "Felhasználónév vagy e-mail",
   "chrome.remove": "Párosítás megszüntetése",
   "chrome.remove_named": "Párosítás megszüntetése: {name}",

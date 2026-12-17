@@ -1028,5 +1028,20 @@
   "contract": "voice-call.json",
   "field": "given_at",
   "app": "Linux"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "contract_digest",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "contract_digest",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "openings_digest",
+  "app": "iPhone, iPad, Mac 13+"
  }
 ]

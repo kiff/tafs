@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Release the username for %1$s</string>
     <string name="chrome_release_sensitive">This is a sensitive site you haven\'t allowed for this Chrome, so it can\'t be allowed.</string>
     <string name="chrome_release_title">Fill a saved sign-in?</string>
-    <string name="chrome_release_unreadable">This fill can\'t be read, so it can\'t be allowed. You can still refuse it.</string>
+    <string name="chrome_release_unreadable">This app doesn\'t allow filling a saved sign-in, so this step can\'t be allowed. You can still refuse it.</string>
     <string name="chrome_release_username">Username or email</string>
     <string name="chrome_remove">Unpair</string>
     <string name="chrome_remove_named">Unpair %1$s</string>

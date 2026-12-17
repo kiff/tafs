@@ -868,7 +868,7 @@
     <string name="chrome_release_prompt_username">לשחרר את שם המשתמש עבור %1$s</string>
     <string name="chrome_release_sensitive">זה אתר רגיש שלא אישרת ל-Chrome הזה, ולכן אי אפשר לאשר אותו.</string>
     <string name="chrome_release_title">למלא פרטי התחברות שמורים?</string>
-    <string name="chrome_release_unreadable">אי אפשר לקרוא את המילוי הזה, ולכן אי אפשר לאשר אותו. עדיין אפשר לסרב לו.</string>
+    <string name="chrome_release_unreadable">האפליקציה הזו לא מאפשרת מילוי של פרטי התחברות שמורים, ולכן אי אפשר לאשר את השלב הזה. עדיין אפשר לסרב לו.</string>
     <string name="chrome_release_username">שם משתמש או אימייל</string>
     <string name="chrome_remove">ביטול צימוד</string>
     <string name="chrome_remove_named">ביטול צימוד של %1$s</string>

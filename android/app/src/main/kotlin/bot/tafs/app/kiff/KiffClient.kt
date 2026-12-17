@@ -597,14 +597,13 @@ class KiffClient(
   }
 
   /**
-   * Approves a held call once. KIFF counts it only once it verifies [signature] against this phone's key. A sealed fill's answer
-   * carries its [release] (docs/chrome.md, "The phone's release card"), for planque to put on the step.
+   * Approves a held call once. KIFF counts it only once it verifies [signature] against this phone's key.
    */
-  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, release: SealedRelease.Release? = null, ask: String? = null) {
+  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, ask: String? = null) {
     val body = answerBody(null, signature)
     // A computer's ask for it ([ask]): the same answer, naming the ask, so KIFF closes it once it verifies this phone's signature.
     sendJson(
-      "POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", if (release == null) body else JsonObject(body + ("release" to release.json())),
+      "POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", body,
       extra = ask?.let { mapOf(Asks.HEADER to it) } ?: emptyMap(),
     )
   }
@@ -801,6 +800,32 @@ class KiffClient(
   /** Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from the phone, signed by the approval key, it is issued at once. */
   suspend fun submitDraft(body: JsonObject) {
     sendJson("POST", "/v1/me/agent-drafts", body)
+  }
+
+  /**
+   * KIFF's own words for a draft as [draft]'s exact bytes would submit it, storing nothing (`POST /v1/me/agent-drafts/preview`):
+   * its Cards with their lines and its digests, which [SignCheck.draft] holds those same bytes to before the phone signs them.
+   */
+  suspend fun previewDraft(draft: ByteArray): JsonObject =
+    json.parseToJsonElement(String(sendJson("POST", "/v1/me/agent-drafts/preview", null, inWindow = false, raw = draft))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+
+  /**
+   * KIFF's own words for [draft] as it would read once [connections] are connected, connecting and storing nothing
+   * (`POST /v1/connections/batch/preview`, `{connections, draft}`): a first start's Cards over tools the same signature connects.
+   * The preview's body isn't signed, so it's built here from the two bodies' own values; the bytes signed are sent apart.
+   */
+  suspend fun previewBatch(connections: ByteArray, draft: ByteArray): JsonObject {
+    val c = (json.parseToJsonElement(String(connections)) as? JsonObject)?.get("connections") ?: throw KiffError.Server(0, Words.Error.badPath)
+    val d = json.parseToJsonElement(String(draft)) as? JsonObject ?: throw KiffError.Server(0, Words.Error.badPath)
+    val body = JsonObject(mapOf("connections" to c, "draft" to d))
+    return json.parseToJsonElement(String(sendJson("POST", "/v1/connections/batch/preview", body, gateway = true, inWindow = false))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+  }
+
+  /** Submits a draft as exactly [draft]'s bytes, the ones [SignCheck.draft] passed: signed by the approval key, it is issued at once. */
+  suspend fun submitDraftAsChecked(draft: ByteArray) {
+    sendJson("POST", "/v1/me/agent-drafts", null, raw = draft)
   }
 
   /** What this person may do with each of the account's agents, by KIFF agent. */
@@ -1018,11 +1043,14 @@ class KiffClient(
     val hash: String get() = messageHash(message)
   }
 
-  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared {
+  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared =
+    prepare(method, path, json.encodeToString(JsonObject.serializer(), body).toByteArray(), gateway, signedAt)
+
+  /** [prepare] for exactly [payload]'s bytes, the ones [SignCheck] passed against KIFF's own preview of them: what's signed is what's checked. */
+  fun prepare(method: String, path: String, payload: ByteArray, gateway: Boolean, signedAt: String): Prepared {
     val account = tenant ?: throw KiffError.Unauthorized
     val url = (if (gateway) gatewayUrl else baseUrl) + path
     val uri = try { URI.create(url) } catch (_: IllegalArgumentException) { throw KiffError.Server(0, Words.Error.badPath) }
-    val payload = json.encodeToString(JsonObject.serializer(), body).toByteArray()
     val requestUri = uri.path + (uri.rawQuery?.let { "?$it" } ?: "")
     return Prepared(method, path, gateway, payload, signedAt, requestMessage(account, method, requestUri, payload, signedAt))
   }

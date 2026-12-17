@@ -89,7 +89,7 @@ internal class PhoneRoute(
       is WatchRequest.VoiceStart -> true
       is WatchRequest.Refuse, is WatchRequest.Halt, is WatchRequest.Ask, is WatchRequest.Coach, is WatchRequest.Transcribe,
       is WatchRequest.InboxMark, is WatchRequest.SignInAsk, is WatchRequest.NeedsYou, is WatchRequest.Tafs, is WatchRequest.Asks,
-      is WatchRequest.Brief, is WatchRequest.Taf, is WatchRequest.TafChat, is WatchRequest.AskFull, is WatchRequest.LineFull,
+      is WatchRequest.Taf, is WatchRequest.TafChat, is WatchRequest.AskFull, is WatchRequest.LineFull,
       is WatchRequest.Calendar, is WatchRequest.Account, is WatchRequest.InboxMarks -> false
     }
 
@@ -102,7 +102,7 @@ internal class PhoneRoute(
       // An Inbox mark changes what tafs cloud keeps, so it is sent once, as on the Apple Watch. A call's start starts a call.
       is WatchRequest.Refuse, is WatchRequest.Halt, is WatchRequest.Ask, is WatchRequest.Coach, is WatchRequest.Transcribe,
       is WatchRequest.InboxMark, is WatchRequest.SignInAsk, is WatchRequest.VoiceStart -> false
-      is WatchRequest.NeedsYou, is WatchRequest.Tafs, is WatchRequest.Asks, is WatchRequest.Brief, is WatchRequest.Taf,
+      is WatchRequest.NeedsYou, is WatchRequest.Tafs, is WatchRequest.Asks, is WatchRequest.Taf,
       is WatchRequest.TafChat, is WatchRequest.AskFull, is WatchRequest.LineFull, is WatchRequest.Calendar, is WatchRequest.Account,
       is WatchRequest.InboxMarks -> true
     }

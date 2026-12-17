@@ -93,14 +93,15 @@ struct UnansweredCard: View {
             } else {
                 FlowRow(spacing: 8) {
                     if let words = writer.words.connect, model.canManageCards {
-                        Button(words) { connect = true }.buttonStyle(OutlineButtonStyle())
+                        Button(words) { connect = true }.buttonStyle(OutlineButtonStyle(inset: 12))
                     }
                     if let words = writer.words.setup, let setupText = writer.words.setupText, let taf {
-                        Button(words) { model.askCoachAbout(taf.id, words: setupText) }.buttonStyle(OutlineButtonStyle())
+                        Button(words) { model.askCoachAbout(taf.id, words: setupText) }.buttonStyle(OutlineButtonStyle(inset: 12))
                     }
-                    Button(writer.words.reply) { answering = true }.buttonStyle(OutlineButtonStyle())
+                    // Sized to their words in a flowing row, so each needs room inside its outline (`inset`).
+                    Button(writer.words.reply) { answering = true }.buttonStyle(OutlineButtonStyle(inset: 12))
                     Button(writer.words.ignore) { Task { await doors.ignore(writer) } }
-                        .buttonStyle(OutlineButtonStyle())
+                        .buttonStyle(OutlineButtonStyle(inset: 12))
                         .disabled(doors.busy)
                 }
             }

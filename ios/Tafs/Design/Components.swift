@@ -401,6 +401,10 @@ extension Date {
     /// `shortTime`, with the account zone's short name when it isn't this device's.
     var zonedShortTime: String { shortTime + AccountTime.label(at: self) }
 
+    /// An "answer by" deadline in the account's zone (`ChatTime.deadline`): the time alone today, with its day on
+    /// another, and the zone's short name when it isn't this device's.
+    var zonedDeadline: String { ChatTime.deadline(self, calendar: AccountTime.calendar) + AccountTime.label(at: self) }
+
     /// `shown(date:time:)`, with the account zone's short name when it isn't this device's.
     func zonedShown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
         shown(date: date, time: time) + AccountTime.label(at: self)

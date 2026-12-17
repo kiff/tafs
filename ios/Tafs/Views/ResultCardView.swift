@@ -145,16 +145,32 @@ private struct ResultFileView: View {
 
 /// ▶'s voice: the lines one after another, in the app's language, from the device's own speech. Nothing in them acts.
 @MainActor
-final class ResultVoice: ObservableObject {
+final class ResultVoice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
+    /// Whether Read aloud set the audio session up, so it hands it back once nothing is being read.
+    private var holdsSession = false
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
 
     /// The device's voice for the app's language; nil where it has none.
     nonisolated static var voice: AVSpeechSynthesisVoice? { AVSpeechSynthesisVoice(language: Words.locale.identifier(.bcp47)) }
     nonisolated static var speaks: Bool { voice != nil }
 
-    /// Says the lines one after another; a new tap stops what was being read first.
+    /// Says the lines one after another; a new tap stops what was being read first. The audio session is set for
+    /// spoken playback first: dictation leaves it recording only, and the default one is muted by the silent switch,
+    /// so without this the button did nothing a person could hear.
     func say(_ lines: [String]) {
         stop()
+        // A live call holds the session (`CallAudioRoute`'s play-and-record): its audio is never taken from it.
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord {
+            try? session.setCategory(.playback, mode: .spokenAudio)
+            try? session.setActive(true)
+            holdsSession = true
+        }
         let voice = Self.voice
         for line in lines where !line.isEmpty {
             let u = AVSpeechUtterance(string: line)
@@ -165,5 +181,24 @@ final class ResultVoice: ObservableObject {
 
     func stop() {
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+    }
+
+    /// Once the last line is read, or reading is stopped, the session goes back, telling other apps: music another app
+    /// was playing resumes. Only while it's still the one Read aloud set: dictation or a call that took it since keeps it,
+    /// running, and Read aloud lets go of it without touching it.
+    private func release() {
+        guard holdsSession, !synthesizer.isSpeaking else { return }
+        holdsSession = false
+        let session = AVAudioSession.sharedInstance()
+        guard session.category == .playback, session.mode == .spokenAudio else { return }
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.release() }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.release() }
     }
 }

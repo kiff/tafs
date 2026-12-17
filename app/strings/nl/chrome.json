@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "De gebruikersnaam voor {site} vrijgeven",
   "chrome.release_sensitive": "Dit is een gevoelige site die je voor deze Chrome niet hebt toegestaan, dus kan ze niet worden toegestaan.",
   "chrome.release_title": "Een opgeslagen aanmelding invullen?",
-  "chrome.release_unreadable": "Deze invulling is niet leesbaar, dus kan ze niet worden toegestaan. Weigeren kan nog altijd.",
+  "chrome.release_unreadable": "Deze app staat het invullen van opgeslagen inloggegevens niet toe, dus deze stap kan niet worden toegestaan. Weigeren kan nog altijd.",
   "chrome.release_username": "Gebruikersnaam of e-mail",
   "chrome.remove": "Ontkoppelen",
   "chrome.remove_named": "{name} ontkoppelen",

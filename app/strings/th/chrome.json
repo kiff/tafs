@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "ปล่อยชื่อผู้ใช้ให้ {site}",
   "chrome.release_sensitive": "นี่คือเว็บไซต์ที่มีความอ่อนไหวซึ่งคุณยังไม่ได้อนุญาตสำหรับ Chrome นี้ จึงอนุญาตไม่ได้",
   "chrome.release_title": "กรอกข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ไหม",
-  "chrome.release_unreadable": "อ่านการกรอกนี้ไม่ได้ จึงอนุญาตไม่ได้ คุณยังปฏิเสธได้",
+  "chrome.release_unreadable": "แอปนี้ไม่อนุญาตให้กรอกข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้ จึงอนุญาตขั้นตอนนี้ไม่ได้ คุณยังปฏิเสธได้",
   "chrome.release_username": "ชื่อผู้ใช้หรืออีเมล",
   "chrome.remove": "ยกเลิกการจับคู่",
   "chrome.remove_named": "ยกเลิกการจับคู่ {name}",

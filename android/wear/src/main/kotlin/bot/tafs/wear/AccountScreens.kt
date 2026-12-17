@@ -138,7 +138,7 @@ private fun HandoffScreen(ok: () -> Unit) {
   }
 }
 
-/** The door to the calendar's day: on the Tafs page, and on Brief where the brief is on. */
+/** The door to the calendar's day, on the Tafs page. */
 internal fun ScalingLazyListScope.calendarDoor(open: () -> Unit) = item {
   Button(onClick = open, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.calendarToday) }
 }

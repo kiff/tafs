@@ -21,7 +21,7 @@ import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
 import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
-import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "../src/cloud/improve.js";
+import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls, resignCards, resignOnce, figuresCards, figuresOnce } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
 import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -5450,6 +5450,45 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first).not.toContain("card_old");
   });
 
+  it("names a Card KIFF says was signed before within at the first Improve start, and not at the next", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.account.mandates = [{ ...raeCard, grants: [{ ...raeCard.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "signed_before_within" }] } as Mandate];
+    const start = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+      return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    };
+    expect(await start()).toContain("Its Cards card_rae ask before every money call only because they were signed before KIFF ran money calls");
+    expect(await start()).not.toContain("signed before KIFF ran money calls");
+  });
+
+  it("gives the offer back when the Improve start it was claimed for is refused, so the next start makes it", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.account.mandates = [{ ...raeCard, grants: [{ ...raeCard.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "signed_before_within" }] } as Mandate];
+    w.agents.fail.set("startRun", new Error("kiff/agents is down"));
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+    expect(refused.status).toBeGreaterThanOrEqual(500);
+    w.agents.fail.delete("startRun");
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+    expect((w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text).toContain("signed before KIFF ran money calls");
+  });
+
+  it("offers the owner's own limits at the first Improve start a served no_owner_figures reaches, gives it back on a refused start, and not after", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.account.mandates = [{ ...raeCard, grants: [{ ...raeCard.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "no_owner_figures", gate_limit: "total" }] } as Mandate];
+    const start = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "How is it doing?" }, deps });
+      return r.status < 300 ? (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text : `refused ${r.status}`;
+    };
+    w.agents.fail.set("startRun", new Error("kiff/agents is down"));
+    expect(await start()).toMatch(/^refused 5/);
+    w.agents.fail.delete("startRun");
+    expect(await start()).toContain("Its Cards card_rae (a total per day) ask before every money call only because no limit of the owner's own is on them");
+    expect(await start()).not.toContain("no limit of the owner's own");
+  });
+
   it("gives Setup a Card's limit for each item and its end as KIFF holds them, so a revision keeps both", async () => {
     const w = withSetup();
     w.account.mandates = [{ ...raeCard, valid_until: "2026-11-19T00:00:00Z",
@@ -5502,6 +5541,112 @@ describe("improving a taf (kiff/tafs#107)", () => {
       { action: "shop_pay", purchase: { mode: "ask", currency: "EUR", per_purchase: 5000 } },
       // A kind the person lowered is theirs to sign again on the phone, never Coach's to draft: left at the tool's class.
       { action: "read_sheet" },
+    ]);
+  });
+
+  // A money opening signed under the words that it runs on its own within the Card's figures carries within (kiff/cloud
+  // Opening.Within). A revision drafted without it would take that off, so every call would ask again; one signed before
+  // those words has none, and its revision adds none: signing it again under them is the owner's, from its offer.
+  // KIFF serves why a money call still asks where its Cards bound it: signed before the words that it runs within them
+  // (gate_why signed_before_within, read across the set by KIFF). Improve names those Cards, once, for Coach to offer
+  // signing them again, one approval for the set; tafs never works out the bounds itself.
+  it("names the Cards KIFF says were signed before within, and only those", () => {
+    const card = (id: string, why?: string, subject = "rae") => ({ id, subject, active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
+      grants: [{ action: `pay_${id}`, opens: [{ class: "money" }], gate: "asks", ...(why ? { gate_why: why } : {}) }] });
+    const mandates = [card("card_a", "signed_before_within"), card("card_b"), card("card_c", "access"),
+      card("card_d", "signed_before_within", "bo"), { ...card("card_e", "signed_before_within"), active: false }];
+    expect(resignCards(mandates, "rae")).toEqual(["card_a"]);
+    expect(resignCards([card("card_b")], "rae")).toEqual([]);
+    const taf = { id: "t1", name: "Refunds", job: "refunds", kiffAgent: "rae" };
+    const said = improveContext({ ...taf, resign: ["card_a"] }, { tools: [], rules: [] }, [], "hi");
+    expect(said).toContain("Its Cards card_a ask before every money call only because they were signed before KIFF ran money calls on their own within a Card's figures.");
+    expect(said).toContain(`draft each again under its id exactly as it is, with "within": true on each money opening`);
+    expect(said).toContain("Say what signing again changes before they decide: money calls within each Card's figures will then run without asking them first.");
+    expect(improveContext(taf, { tools: [], rules: [] }, [], "hi")).not.toContain("signed before KIFF ran money calls");
+  });
+
+  // One offer per set of Cards: once an Improve start named them, no later one does until one of them changes.
+  it("offers to sign Cards again once, and again only when one of them changes", async () => {
+    const store = memoryCoach(() => new Date("2026-12-17T18:00:00Z"));
+    const now = new Date("2026-12-17T18:00:00Z");
+    const a = { id: "card_a", subject: "rae", grants: [{ action: "pay", opens: [{ class: "money" }] }], aggregates: [] };
+    const b = { id: "card_b", subject: "rae", grants: [{ action: "refund", opens: [{ class: "money" }] }], aggregates: [] };
+    expect((await resignOnce(store, "t_acme", "rae", [a, b], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_acme", "rae", [b, a], now)).ids).toEqual([]);
+    expect((await resignOnce(store, "t_acme", "rae", [a, { ...b, aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] }], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_other", "rae", [a, b], now)).ids).toEqual(["card_a", "card_b"]);
+    expect((await resignOnce(store, "t_acme", "rae", [], now)).ids).toEqual([]);
+    // A store that can't answer offers nothing: never the same offer at every start.
+    const broken = { ...store, once: async () => { throw new Error("down"); } };
+    expect((await resignOnce(broken, "t_acme", "bo", [a], now)).ids).toEqual([]);
+  });
+
+  // KIFF serves why a money call asks where no limit of the owner's own bounds it (gate_why no_owner_figures, with gate_limit
+  // naming which is missing: per_call, total or both). Improve names those Cards, once, for Coach to offer setting only the
+  // missing limits; a Card whose owner chose a count of 0 asked for every call to ask, so it's never offered. tafs reads
+  // KIFF's reason and never works out the bounds itself.
+  it("names the Cards KIFF says have no limit of the owner's own, with only the missing ones", () => {
+    const grant = (action: string, why?: string, limit?: string) => ({ action, opens: [{ class: "money" }], gate: "asks",
+      ...(why ? { gate_why: why } : {}), ...(limit ? { gate_limit: limit } : {}) });
+    const card = (id: string, grants: object[], extra: object = {}) => ({ id, subject: "rae", active: true, domain: "gateway", on_exceed: "owner",
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], grants, ...extra });
+    const mandates = [
+      card("card_a", [grant("refund", "no_owner_figures", "both")]),
+      card("card_b", [grant("pay", "no_owner_figures", "per_call"), grant("payout", "no_owner_figures", "total")]),
+      card("card_c", [grant("charge", "no_owner_figures", "total")]),
+      // A lookup: KIFF serves it no reason, so it's not named.
+      card("card_d", [{ action: "get_balance", opens: [{ class: "money" }], gate: "asks" }]),
+      // signed_before_within is B's offer, not this one.
+      card("card_e", [grant("refund", "signed_before_within")]),
+      // The owner chose a count of 0: every call asks, as they said.
+      card("card_f", [grant("refund", "no_owner_figures", "total")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }),
+      // A 0 for another action is not this one's; KIFF's own guard is never the owner's choice, whatever its figure.
+      card("card_i", [grant("refund", "no_owner_figures", "per_call")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day", actions: ["void"] }] }),
+      card("card_j", [grant("refund", "no_owner_figures", "total")], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day", origin: "guard" }] }),
+      { ...card("card_g", [grant("refund", "no_owner_figures", "both")]), active: false },
+      { ...card("card_h", [grant("refund", "no_owner_figures", "both")]), subject: "bo" },
+    ];
+    expect(figuresCards(mandates, "rae")).toEqual([
+      { id: "card_a", missing: "both" }, { id: "card_b", missing: "both" }, { id: "card_c", missing: "total" },
+      { id: "card_i", missing: "per_call" }, { id: "card_j", missing: "total" }]);
+    expect(figuresCards([card("card_d", [{ action: "get_balance", gate: "asks" }])], "rae")).toEqual([]);
+    const taf = { id: "t1", name: "Refunds", job: "refunds", kiffAgent: "rae" };
+    const said = improveContext({ ...taf, figures: [{ id: "card_a", missing: "both" }, { id: "card_c", missing: "total" }] },
+      { tools: [], rules: [] }, [], "hi");
+    expect(said).toContain("Its Cards card_a (the most one call may move and a total per day), card_c (a total per day) ask before every money call only because no limit of the owner's own is on them: KIFF's safety count alone never lets a call run on its own.");
+    expect(said).toContain("Offer once to set their own limits: only the ones missing, named beside each Card, in the Card's currency, and whether a call past them waits for them or is refused.");
+    // The clause a later trim would most likely cut.
+    expect(said).toContain("Propose no figure, and never use KIFF's count as one.");
+    // The same sentence as B's offer, so one pattern pins both.
+    expect(said).toContain("money calls within their limits will then run without asking them first.");
+    expect(said).toContain(`so is "every call asks" as their figure.`);
+    expect(said).toContain(`draft each again under its id with those limits and "within": true on each money opening, and change nothing else.`);
+    expect(improveContext(taf, { tools: [], rules: [] }, [], "hi")).not.toContain("no limit of the owner's own");
+  });
+
+  // Its own once key, beside B's: a set offered limits isn't a set offered signing again, and either offer stands until one
+  // of its Cards changes.
+  it("offers the owner's own limits once per set of Cards, apart from the offer to sign again", async () => {
+    const store = memoryCoach(() => new Date("2026-12-17T18:00:00Z"));
+    const now = new Date("2026-12-17T18:00:00Z");
+    const a = { id: "card_a", subject: "rae", grants: [{ action: "refund", opens: [{ class: "money" }] }], aggregates: [] };
+    expect((await figuresOnce(store, "t_acme", "rae", [a], now)).ids).toEqual(["card_a"]);
+    expect((await figuresOnce(store, "t_acme", "rae", [a], now)).ids).toEqual([]);
+    expect((await resignOnce(store, "t_acme", "rae", [a], now)).ids).toEqual(["card_a"]);
+    expect((await figuresOnce(store, "t_acme", "rae", [{ ...a, aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] }], now)).ids).toEqual(["card_a"]);
+    const broken = { ...store, once: async () => { throw new Error("down"); } };
+    expect((await figuresOnce(broken, "t_acme", "bo", [a], now)).ids).toEqual([]);
+  });
+
+  it("keeps a money opening's within, and adds none to one signed without it", () => {
+    const listed = { id: "card_rae", subject: "rae", active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
+      grants: [
+        { action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+        { action: "create_payout", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+      ] };
+    expect(heldCards([listed], "rae")[0]!.grants).toEqual([
+      { action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
+      { action: "create_payout", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] },
     ]);
   });
 
@@ -5643,6 +5788,47 @@ describe("improving a taf (kiff/tafs#107)", () => {
       expect(t).toContain("Its instructions from the owner, as its live version has them: Offer store credit first.");
       expect(t.endsWith("The owner says: Fix the reminders.")).toBe(true);
     }
+  });
+
+  // A Card an offer names goes last when Cards must go to fit, and once it goes the offer doesn't name it: Coach can't
+  // draft a Card it can't see. The ids left out come back, for the caller to give back an offer claimed for them.
+  it("cuts a Card an offer names last, and drops it from the offer when it goes", () => {
+    const taf = { id: RAE, name: "Rae", job: "refunds", kiffAgent: "rae", figures: [{ id: "card_offered", missing: "total" as const }] };
+    const summaryOf = { tools: [], rules: [] };
+    const offered = heldCards([longCard("card_offered", 1200)], "rae")[0]!;
+    const other = heldCards([longCard("card_other", 600)], "rae")[0]!;
+    const full = improveContext(taf, summaryOf, [], "Fix it.", [offered, other]);
+    // Room for one Card: the other goes, though it's the smaller one.
+    const left = { cards: [] as string[] };
+    const one = improveContext(taf, summaryOf, [], "Fix it.", [offered, other], Buffer.byteLength(full) - 1000, left);
+    expect(one).toContain("its Cards card_other are left out");
+    expect(one).toContain("Its Cards card_offered (a total per day) ask before every money call");
+    expect(left.cards).toEqual(["card_other"]);
+    // Room for neither: the offer names nothing, and says so to no one.
+    const none = { cards: [] as string[] };
+    const neither = improveContext(taf, summaryOf, [], "Fix it.", [offered, other], 3000, none);
+    expect(neither).toContain("its Cards card_other, card_offered are left out");
+    expect(neither).not.toContain("no limit of the owner's own");
+    expect(none.cards).toEqual(["card_other", "card_offered"]);
+    // The re-sign offer, the same.
+    const resign = improveContext({ ...taf, figures: undefined, resign: ["card_offered"] }, summaryOf, [], "Fix it.", [offered, other], 3000);
+    expect(resign).not.toContain("signed before KIFF ran money calls");
+  });
+
+  it("gives an offer back when its Card is left out of the start to fit", async () => {
+    const w = withSetup();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const big = longCard("card_rae", 2400);
+    w.account.mandates = [{ ...big, grants: [{ ...big.grants[0]!, opens: [{ class: "money" }], gate: "asks", gate_why: "no_owner_figures", gate_limit: "total" }] } as Mandate];
+    w.account.calls = longCalls(20);
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Fix the reminders." }, deps });
+    expect(r.status).toBe(200);
+    const first = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    expect(first).toContain("its Cards card_rae are left out");
+    expect(first).not.toContain("no limit of the owner's own");
+    // Given back: the same set is still the next start's to offer.
+    // Claimed, it would answer nothing here; given back, it offers the set again.
+    expect((await figuresOnce(deps.coach, "t_acme", "rae", heldCards(w.account.mandates, "rae"), w.now)).ids).toEqual(["card_rae"]);
   });
 
   it("starts the improve within kiff/agents' bound, Coach's own lines and all", async () => {
