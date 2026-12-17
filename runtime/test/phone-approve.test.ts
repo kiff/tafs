@@ -29,10 +29,15 @@ describe("the phone line's one approval", () => {
     expect(s.lines[0]).toMatch(/this month/);
     expect(s.connect?.connections.map((c) => (c as { tool: string }).tool)).toEqual(["phone_number_claim", "phone_number_release"]);
     expect(s.draft).toEqual(phoneApproveDraft(taf, p));
-    // What the one signature covers: the batch, the Cards, the notice's words and the number, so a sheet showing other
-    // words, or another number, doesn't verify.
-    expect(s.sign.request).toBe(canonical({ connections: s.connect!.connections, draft: s.draft, notice: s.notice, number: p.number }));
+    // What the one signature covers: KIFF's batch body, with the Cards and the notice's words as their digest, so a sheet
+    // showing other words, or Cards for another number, doesn't verify.
+    expect(s.sign).toMatchObject({ method: "POST", path: "/v1/connections/batch" });
+    expect(s.sign.request).toBe(canonical({ connections: s.connect!.connections, draft: s.draft,
+      notice: { v: PHONE_NOTICE_V, digest: hex(canonical({ lang: "en", text: s.notice.text, v: PHONE_NOTICE_V })) } }));
     expect(s.sign.digest).toBe(hex(s.sign.request));
+    // KIFF's digests from its preview go into the draft as signed.
+    const worded = phoneApproveStep(taf, url, [], p, "en", { contract_digest: "c1", openings_digest: "o1" });
+    expect(JSON.parse(worded.sign.request).draft).toMatchObject({ contract_digest: "c1", openings_digest: "o1" });
   });
 
   it("asks for no connection the account already has at this server, and signs an empty batch then", () => {
@@ -47,7 +52,7 @@ describe("the phone line's one approval", () => {
   it("changes the digest when the notice's words, the number or the language change", () => {
     const a = phoneApproveStep(taf, url, [], p, "en");
     expect(phoneApproveStep(taf, url, [], { ...p, number: "+5716015525" }, "en").sign.digest).not.toBe(a.sign.digest);
-    expect(phoneApproveStep(taf, url, [], p, "en", { ...en, pl_one_notice: `${en.pl_one_notice} ` }).sign.digest).not.toBe(a.sign.digest);
+    expect(phoneApproveStep(taf, url, [], p, "en", {}, { ...en, pl_one_notice: `${en.pl_one_notice} ` }).sign.digest).not.toBe(a.sign.digest);
     expect(phoneApproveStep(taf, url, [], p, "fr").sign.digest).not.toBe(a.sign.digest);
   });
 
@@ -78,14 +83,14 @@ describe("the one approval's contract (contracts/flows/phone-approve.json)", () 
     const req = JSON.parse(approve.sign.request) as Record<string, unknown>;
     const refused = (name: string, request: Record<string, unknown>, digest?: string) => {
       const r = canonical(request);
-      return { name, sign: { request: r, digest: digest ?? hex(r) } };
+      return { name, sign: { method: "POST", path: "/v1/connections/batch", request: r, digest: digest ?? hex(r) } };
     };
-    contract("flows/phone-approve", "A taf's phone line, approved once: `phone_connect` as the doors read serves it. `approve` is the one sheet: the app checks `sign.request` against `line` and the notice it shows, recomputes `sha256(sign.request)` (the request is RFC 8785 JCS), requires it to equal `sign.digest`, and signs `sign.digest` once. Each of `refuse` is that step with another `sign`: the app signs none of them. After the approval, `claimed` until the doors read shows the number; a claim that didn't go through comes back as `claim_failed`, with no retry.", {
+    contract("flows/phone-approve", "A taf's phone line, approved once: `phone_connect` as the doors read serves it. `approve` is the one sheet: the app checks `sign.request`, KIFF's batch body, against `line`, `connect` and `draft`, and its `notice.digest` against the notice it shows (the sha256 of the JCS of `{lang, text, v}`); recomputes `sha256(sign.request)` (the request is RFC 8785 JCS), requires it to equal `sign.digest`, and sends `sign.request` as the body of `sign.method` to `sign.path` at KIFF's gateway with its device approval, once. Each of `refuse` is that step with another `sign`: the app signs none of them. After the approval, `claimed` until the doors read shows the number; a claim that didn't go through comes back as `claim_failed`, with no retry.", {
       approve,
       refuse: [
-        refused("another number than the line's", { ...req, number: "+5716015525" }),
+        refused("Cards for another number than the line's", { ...req, draft: phoneApproveDraft(taf, { ...p, number: "+5716015525" }) }),
         refused("another notice version than the one shown", { ...req, notice: { ...(req.notice as object), v: PHONE_NOTICE_V + 1 } }),
-        refused("other notice words than the ones shown", { ...req, notice: { ...(req.notice as object), text: "Callers are told nothing." } }),
+        refused("other notice words than the ones shown", { ...req, notice: { v: PHONE_NOTICE_V, digest: hex(canonical({ lang: "en", text: "Callers are told nothing.", v: PHONE_NOTICE_V })) } }),
         refused("a claim Card over the month's credits", { ...req, draft: phoneApproveDraft(taf, { ...p, credits: 4000 }) }),
         refused("a digest that isn't the request's", req, "0".repeat(64)),
       ],

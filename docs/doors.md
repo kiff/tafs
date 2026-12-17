@@ -719,9 +719,13 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
         offer's lapse. So one claim runs within it; a second claim, or one after the lapse, asks.
       - the release Card (`phone-line-<taf>-release`): `phone_number_release` on that number, a count of 0, so every
         release asks. The claim Card never opens it.
-    - `sign`: `request`, the RFC 8785 JCS of `{connections, draft, notice, number}`, and `digest`, its sha256. The app
-      checks `request` against what it shows, signs `digest` once, and sends it to KIFF, which verifies it and applies
-      the batch and the Cards. The notice's words and version are inside what is signed.
+    - `cards`: KIFF's words for the Cards over this batch (`POST /v1/connections/batch/preview`), whose
+      `contract_digest` and `openings_digest` go into the signed `draft`.
+    - `sign`: `method`, `path` (`POST /v1/connections/batch`), `request`, KIFF's batch body as RFC 8785 JCS:
+      `{connections, draft, notice: {v, digest}}`, the notice's `digest` the sha256 of the JCS of `{lang, text, v}`; and
+      `digest`, the request's sha256. The app checks `request` against what it shows, and sends it to KIFF's gateway
+      once, under its device approval. KIFF verifies it, words the draft again, and applies the batch and the Cards
+      together, or neither. The notice's words and version are inside what is signed.
     - **The claim** (`POST /v1/tafs/{taf}/phone/claim`), sent by the app once KIFF has answered: tafs cloud reads from
       KIFF that the two connections are there and the claim Card is in force for this number, never the app's word;
       records the notice as confirmed with its version; and starts the claim's run, as above. Without that, a 409

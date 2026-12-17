@@ -173,6 +173,11 @@ function relayConnections(url: string, there: ReadonlyArray<{ name: string; url?
   }));
 }
 
+/** The digest of the notice as shown: the sha256 of the JCS of `{lang, text, v}`. */
+export function phoneNoticeDigest(notice: { text: string; v: number; lang: string }): string {
+  return createHash("sha256").update(canonical({ lang: notice.lang, text: notice.text, v: notice.v }), "utf8").digest("hex");
+}
+
 /** `phone_connect`'s one step: everything the person agrees to, on one sheet, signed once. */
 export interface PhoneApproveStep {
   step: "approve";
@@ -182,8 +187,12 @@ export interface PhoneApproveStep {
   lines: string[];
   connect?: { connections: unknown[] };
   draft: { agent_id: string; label: string; cards: unknown[] };
-  /** What the one signature covers: the canonical JSON of the batch, the Cards, the notice and the number; its sha256. */
-  sign: { request: string; digest: string };
+  /**
+   * What the one signature covers: KIFF's batch with the draft and the notice beside it, sent as `method` to `path` at
+   * KIFF's gateway with `request` as the body, byte for byte (RFC 8785 JCS), and `digest` its sha256, as the device's
+   * approval header signs a body.
+   */
+  sign: { method: "POST"; path: "/v1/connections/batch"; request: string; digest: string };
 }
 
 /**
@@ -191,11 +200,14 @@ export interface PhoneApproveStep {
  * relay's tools the account lacks at this server, and the Cards, with what the phone signs once over all of them. The
  * notice's words and version are inside what is signed, so the record shows which words were agreed.
  */
-export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, lang: Lang, w: PhoneConnectWords = wordsIn(lang)): PhoneApproveStep {
+export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, lang: Lang,
+  kiff: { contract_digest?: string; openings_digest?: string } = {}, w: PhoneConnectWords = wordsIn(lang)): PhoneApproveStep {
   const connections = relayConnections(url, there);
-  const draft = phoneApproveDraft(taf, p);
+  // KIFF's digests from its preview of this batch and draft: at the batch KIFF words them again and refuses any change.
+  const draft = { ...phoneApproveDraft(taf, p), ...(kiff.openings_digest ? { openings_digest: kiff.openings_digest } : {}), ...(kiff.contract_digest ? { contract_digest: kiff.contract_digest } : {}) };
   const notice = { text: w.pl_one_notice, v: PHONE_NOTICE_V, lang };
-  const request = canonical({ connections, draft, notice, number: p.number });
+  // The notice's words reach KIFF as their digest beside their version: the app shows `notice` and recomputes it.
+  const request = canonical({ connections, draft, notice: { v: notice.v, digest: phoneNoticeDigest(notice) } });
   return {
     step: "approve",
     words: { title: w.pl_title(taf.name), intro: w.pl_one_intro(p.credits, taf.name), claim_button: w.pl_claim_button },
@@ -204,7 +216,7 @@ export function phoneApproveStep(taf: { id: string; name: string; kiffAgent: str
     lines: [w.pl_one_claim(taf.name, p.credits), w.pl_release],
     ...(connections.length ? { connect: { connections } } : {}),
     draft,
-    sign: { request, digest: createHash("sha256").update(request, "utf8").digest("hex") },
+    sign: { method: "POST", path: "/v1/connections/batch", request, digest: createHash("sha256").update(request, "utf8").digest("hex") },
   };
 }
 

@@ -15504,7 +15504,13 @@ async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors:
       // One sheet, signed once at KIFF; once its claim has started, `claimed` until the doors read shows the number.
       const line = { number: p.number, last4: p.number.slice(-4), country: p.country, type: p.type, credits: p.credits, until: p.until };
       if (await deps.coach.get(`${phoneClaimKey(tenant, taf.id, p)}#run`)) return { phone_connect: { step: "claimed", line } };
-      return { phone_connect: phoneApproveStep(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, langOf(event)) };
+      const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
+      const bare = phoneApproveStep(taf, url, there, p, langOf(event));
+      // KIFF words the Cards over the batch they come with, and its digests go into what is signed.
+      const worded = await previewBatchDraft(token, bare.connect?.connections ?? [], bare.draft, deps.fetch, deps.kiffGateway);
+      const step = phoneApproveStep(taf, url, there, p, langOf(event), { ...(worded.contract_digest ? { contract_digest: worded.contract_digest } : {}),
+        ...(worded.openings_digest ? { openings_digest: worded.openings_digest } : {}) });
+      return { phone_connect: { ...step, cards: worded.cards } };
     }
     const step = phoneLineConnect(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, wordsIn(langOf(event)));
     if (!step.card) return { phone_connect: step };

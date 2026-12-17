@@ -145,6 +145,10 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     }
     if (u.includes("/v1/me/did-this-happen")) return new Response(JSON.stringify({ calls: [] }), { status: 200 });
     if (u.includes("/v1/me/card-exceptions")) return new Response(JSON.stringify({ exceptions: [] }), { status: 200 });
+    if (u.endsWith("/v1/connections/batch/preview")) {
+      previews.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }], contract_digest: "cd1", openings_digest: "od1" }), { status: 200 });
+    }
     if (u.endsWith("/v1/me/agent-drafts/preview")) {
       previews.push(JSON.parse(String(init?.body)));
       return new Response(JSON.stringify({ card_title: "Desk", cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }] }), { status: 200 });
@@ -459,6 +463,10 @@ describe("one approval (TAFS_PHONE_ONE_APPROVAL): the sheet, then the claim tafs
     expect(step.connect.connections).toHaveLength(2);
     expect(step.draft.cards.map((c: { id: string }) => c.id)).toEqual(["phone-line-dddd0000000000000000", "phone-line-dddd0000000000000000-release"]);
     expect(step.sign.digest).toMatch(/^[0-9a-f]{64}$/);
+    // KIFF worded the Cards over this batch, and its digests are in what is signed.
+    expect(w.previews).toEqual([{ connections: step.connect.connections, draft: expect.objectContaining({ agent_id: "agt_desk" }) }]);
+    expect(step.cards).toEqual([{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }]);
+    expect(JSON.parse(step.sign.request).draft).toMatchObject({ contract_digest: "cd1", openings_digest: "od1" });
     expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`)).status).toBe(409);
   });
 
