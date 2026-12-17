@@ -824,7 +824,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" }];
     s.grants = [grant({ status: "connected" }, { tools })];
     const day = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
+    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
     const daily = (aggregates: unknown[], on_exceed = "refuse") => ({ id: "daily", subject: "refunds-x", on_exceed, grants: [{ action: " REFUND_CHARGE_K3 " }], aggregates });
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
@@ -861,8 +861,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "connected" }, { tools })];
     const day = (limit: number) => ({ quantity: "sum(amount)", limit, window: "calendar_day" });
     const count = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "count", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
-    const daily = (aggregates: unknown[]) => ({ id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates });
+    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
+    const daily = (aggregates: unknown[]) => ({ id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates });
     const others = { id: "others", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }, { action: "get_charge_k3" }], aggregates: [count(500)] };
     // The rules the owner agreed: every refund asks them (a count of 0), so no amount is summed and the refund's Cards
     // aren't built from them (cardsFromRules): the shape check reads the draft. Where the rules do sum it, the refund's
@@ -4112,10 +4112,10 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
 
 describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
-  const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge" },
+  const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
     { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
   const cards = (refund: string) => [
-    { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates: [] },
+    { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [] },
     { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
   async function setUp(refund: string, theTools: unknown[] = tools) {
@@ -4163,13 +4163,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
       return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
     };
-    // Every refund asks (a count of 0 a day): the refused day's line says its figure, in the Card's EUR.
+    // Held past €5 a refund and refused past €50 a day: KIFF bounds each refund twice across its two Cards, so each
+    // figure is said as the owner agreed it, in the Card's EUR; with no unit on the Cards, neither is said.
     const held = await notice("EUR", true);
     expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" },
-      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; each one asks you first; past that, it's refused" }]);
-    expect((await notice(undefined, true)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one asks you first" }]);
-    // Its figures all refusing, KIFF refuses every refund: one line, with no figure, whatever the Card's unit.
+    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €5.00 each time; past that, it asks you" },
+      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
+    expect((await notice(undefined, true)).lines ?? []).toEqual([]);
+    // Its one figure a day's total, refused, with no cap on each refund: KIFF refuses every refund. One line, with no
+    // figure, whatever the Card's unit.
     expect((await notice("EUR")).signs).toMatchObject({ card: true });
     for (const unit of ["EUR", undefined]) expect((await notice(unit)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one is refused" }]);
   });
@@ -4712,16 +4714,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     /** The refund Card with a cap on each refund and the day's total, and what else it carries. */
     function setFigures(s: ReturnType<typeof services>, max: number, aggregates: unknown[]) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
-        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max }] }], aggregates },
+        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max }] }], aggregates },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }] };
     }
     const dayTotal = (limit: number) => ({ quantity: "sum(amount)", window: "calendar_day", limit });
     /** The refund's Cards as cardsFromRules builds them: the refused one (each refund's cap, if any, and the day's total), the held one. */
     const REFUSED_CARD = (max: number | undefined, day: number) => ({ id: "refunds-x-refund_charge_k3-refused", subject: "refunds-x", domain: "gateway",
-      grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], ...(max === undefined ? {} : { per_action_max: [{ quantity: "sum(amount)", max }] }) }],
+      grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], ...(max === undefined ? {} : { per_action_max: [{ quantity: "sum(amount)", max }] }) }],
       aggregates: [{ quantity: "sum(amount)", limit: day, window: "calendar_day" }], on_exceed: "refuse" });
     const HELD_CARD = (max: number) => ({ id: "refunds-x-refund_charge_k3-held", subject: "refunds-x", domain: "gateway",
-      grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max }] }],
+      grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max }] }],
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], on_exceed: "owner" });
     const KIFFS_COUNT = { quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" };
     const MONEY_CARDS = (cards: unknown[]) => `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "refund_charge_k3", the other Cards as they are, and nothing else changed: ${JSON.stringify(cards)}.`;
@@ -4922,8 +4924,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     it("a limit the owner never agreed, in any window, is refused, and Coach hears the Cards the rules give", async () => {
       const split = [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, { tool: "list_charges", over: "refuse" }];
       const cards = (held: unknown[]) => [
-        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: held },
-        { id: "c1b", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates: [dayTotal(5000)] },
+        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: held },
+        { id: "c1b", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [dayTotal(5000)] },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
       const hour = await setUp("refuse");
       hour.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards([{ quantity: "sum(amount)", window: "rolling_1h", limit: 5000 }]) };
@@ -4947,8 +4949,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const split = [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, over: "ask" }, DAY] }, { tool: "list_charges", over: "refuse" }];
       const two = await setUp("refuse");
       two.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
-        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [KIFFS_COUNT] },
-        { id: "c1b", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates: [dayTotal(5000)] },
+        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [KIFFS_COUNT] },
+        { id: "c1b", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [dayTotal(5000)] },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }] };
       two.rules("rules-1", split);
       expect(await two.tap()).toMatchObject({ outcome: "sign" });
@@ -5004,7 +5006,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     it("a limit the notice says, €50 each, on a Card without it: refused (rules_figures)", async () => {
       const { s, rules, tap } = await setUp("refuse");
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
-        { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }], aggregates: [dayTotal(50000)] },
+        { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [dayTotal(50000)] },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }] };
       rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, limit: 5000 }, { ...DAY, limit: 50000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds up to €50 each and €500 a day.");
       const r = await tap();

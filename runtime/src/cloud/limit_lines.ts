@@ -19,6 +19,12 @@ export interface LineNames {
   currency?: string;
   /** A per-item figure's item, in the notice's words ("order"). */
   perLabel?: string;
+  /**
+   * The number a money tool's `sum(…)` figure is on, where that isn't the call's amount ("fee"): its line names it before
+   * the figure ("Refunds: fee up to €9.00 each time"), as KIFF's Card names a cap on a side number (cardwords Lines), so
+   * it never reads as a figure on the money.
+   */
+  figure?: string;
 }
 
 /** A figure's window, as a line says it. */
@@ -34,12 +40,12 @@ interface LineWords {
   /**
    * A money tool's figure, between the limit and what's past it: every call asks the owner first, under the figure too,
    * where a Card covering the call comes home (kiff/cloud's each_call ask is held on it). After `join`. Said only for a
-   * rule with a figure that asks, so its held Card covers the call (noticeLimitLines).
+   * rule that doesn't bound a money call twice, with a figure that asks, so its held Card covers the call (noticeLimitLines).
    */
   moneyAsks: string;
   /**
-   * A money tool whose figures all refuse: KIFF refuses every call, under its figures too, since no held Card takes the
-   * money call's ask (kiff/cloud withOwnerAsk). Its one line, with no figure (noticeLimitLines).
+   * A money tool whose figures all refuse and don't bound a call twice: KIFF refuses every call, under its figures too,
+   * since no held Card takes the money call's ask (kiff/cloud withOwnerAsk). Its one line, with no figure (noticeLimitLines).
    */
   moneyRefused: (title: string) => string;
   /** Between the limit and what happens past it: "; " unless the language's own ("；", "؛ "). */
@@ -447,6 +453,7 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
 };
 
 // European Portuguese groups and spaces its figures as Portugal does ("1000", "50,00 €"); Intl's bare "pt" is Brazil's.
+
 const locale = (lang: Lang) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
 const CURRENCY = /^[A-Z]{3}$/;
 
@@ -480,6 +487,12 @@ export function minorUnit(code: string): number | undefined {
  * no control, format or direction character, which could reorder or hide the figure beside it ("40" read as "04"),
  * keeping the joiners words need, and its spaces made one. Empty when nothing readable is left, so the rule gets no line.
  */
+/** A `sum(…)` figure's number: `sum(fee)` is on `fee`. */
+const SUM_OF = /^sum\(([^()]+)\)$/i;
+
+/** The separator every language's figure line puts after the title ("Refunds: ", "Remboursements : ", "返金："). */
+const AFTER_TITLE = /^(\s*[:：៖]\s*)/;
+
 function nameOf(s: string | undefined): string | undefined {
   return s === undefined ? undefined : line(s);
 }
@@ -488,11 +501,12 @@ function nameOf(s: string | undefined): string | undefined {
  * One figure's line ("Replies: up to 20 a day; past that, it asks you"), or undefined when it can't be said
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
- * A money tool's figure (`money`) never reads as a point under which calls go alone, since KIFF asks the owner before
- * every money call where a Card covering it comes home: a refused one says each one asks first ("Refunds: up to €50.00
- * each time; each one asks you first; past that, it's refused"), and one that asks says every one does, its figure
- * changing nothing the owner sees. `money` is set only for a rule with a figure that asks (noticeLimitLines): with no held
- * Card, KIFF's refused Card refuses the ask itself, so no line may say a call asks.
+ * A money tool's figure under a rule that doesn't bound a call twice (`money`) never reads as a point under which calls
+ * go alone, since KIFF then asks the owner before every money call where a Card covering it comes home: a refused one
+ * says each one asks first ("Refunds: up to €50.00 a day; each one asks you first; past that, it's refused"), and one
+ * that asks says every one does, its figure changing nothing the owner sees. `money` is set only for such a rule with a
+ * figure that asks (noticeLimitLines): with no held Card, KIFF's refused Card refuses the ask itself, so no line may say
+ * a call asks. A rule that bounds it twice is said as any rule.
  */
 export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang, money = false): string | undefined {
   const w = WORDS[lang];
@@ -504,25 +518,46 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
   const per = l.per !== undefined ? nameOf(names.perLabel) : undefined;
   if (l.per !== undefined && !per) return undefined;
   const over = l.over ?? ruleOver;
-  if (l.limit === 0 || (money && over === "ask")) return w.none(title, over, per);
+  // Every call asks: said once for the tool, whichever number the figure is on.
+  if (money && over === "ask") return w.none(title, over, per);
+  const figure = nameOf(names.figure);
+  // A side number's 0 is a figure like any other ("fee up to €0.00 each time"): never "never", said of the whole tool.
+  if (l.limit === 0 && !figure) return w.none(title, over, per);
   let amount: string;
   if (l.quantity === "count") {
     amount = new Intl.NumberFormat(locale(lang)).format(l.limit);
   } else {
-    if (!names.currency || !CURRENCY.test(names.currency)) return undefined;
-    // The Card's figure is in the currency's minor units, by its ISO exponent: 5000 in EUR is €50.00, in JPY ¥5,000, in
-    // KWD 5.000; written at exactly that many decimals, so what's said is the figure, never rounded.
-    const digits = minorUnit(names.currency);
-    if (digits === undefined) return undefined;
-    let fmt: Intl.NumberFormat;
-    try {
-      fmt = new Intl.NumberFormat(locale(lang), { style: "currency", currency: names.currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
-    } catch { return undefined; }
-    amount = fmt.format(l.limit / 10 ** digits);
+    const said = moneyOf(l.limit, names.currency, lang);
+    if (said === undefined) return undefined;
+    amount = said;
   }
   const join = w.join ?? "; ";
-  return `${w.upTo(title, amount, l.window as Window, per)}${join}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
+  let upTo = w.upTo(title, amount, l.window as Window, per);
+  if (figure) {
+    // The number's name goes before the figure, after the title's separator, as KIFF's Card puts it ("Refunds: fee up to
+    // €9.00 each time"); a language whose line doesn't start so can't say it exactly, so it isn't said.
+    const sep = upTo.startsWith(title) ? AFTER_TITLE.exec(upTo.slice(title.length)) : null;
+    const after = sep?.[1];
+    if (after === undefined) return undefined;
+    upTo = `${title}${after}${figure} ${upTo.slice(title.length + after.length)}`;
+  }
+  return `${upTo}${join}${money ? `${w.moneyAsks}${join}` : ""}${w.past(over)}`;
 }
+
+/**
+ * A figure in a currency's minor units, said in money: by its ISO exponent, 5000 in EUR is €50.00, in JPY ¥5,000, in
+ * KWD 5.000; written at exactly that many decimals, so what's said is the figure, never rounded. Undefined without a
+ * valid currency.
+ */
+function moneyOf(minor: number, currency: string | undefined, lang: Lang): string | undefined {
+  if (!currency || !CURRENCY.test(currency)) return undefined;
+  const digits = minorUnit(currency);
+  if (digits === undefined) return undefined;
+  try {
+    return new Intl.NumberFormat(locale(lang), { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 10 ** digits);
+  } catch { return undefined; }
+}
+
 
 /**
  * A rules notice with its own lines about a money tool taken out: a money tool's words on the notice are tafs cloud's
@@ -552,7 +587,9 @@ export interface NoticeLimitLine { tool: string; line: string }
  * A rules notice's `limit_lines`, written by tafs cloud from its rules as the approval reads them (rulesOf): one line per
  * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
  * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
- * A money tool's figure that asks says only that every one asks (limitLine), with no figure and so no currency, once.
+ * A money tool's rule that bounds a call twice (a cap on each call's amount and a total above 0) is said figure by figure,
+ * as any rule: KIFF runs the call on its own within its Cards. One that doesn't says every call asks, or is refused:
+ * a figure that asks says only that every one asks (limitLine), with no figure and so no currency, once.
  * A money figure above 0 gets a line only in the currency KIFF's Card holds it in (`unitOf`, from the draft's Cards:
  * rules.ts `cardUnitOf`), with the Card's scale given and the one that currency's figures are in (KIFF reads a figure
  * with no scale at 0), since the Card is the boundary KIFF enforces. The
@@ -560,7 +597,7 @@ export interface NoticeLimitLine { tool: string; line: string }
  * it gets none. A notice that isn't read whole, or a figure a line can't say exactly, gets none, and keeps the notice's
  * own check (`rules_unsaid`). Undefined when there's no line.
  */
-export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, unitOf?: (tool: string, l: AgreedLimit) => CardUnit | undefined): NoticeLimitLine[] | undefined {
+export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, unitOf?: (tool: string, l: AgreedLimit) => CardUnit | undefined, amountOf?: (tool: string) => string | undefined): NoticeLimitLine[] | undefined {
   const rules = rulesOf(notice);
   if (!rules) return undefined;
   const given = notice.rules as Array<Record<string, unknown>>;
@@ -575,26 +612,45 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     }
     // A money tool, as cardsFromRules reads one: a rule with a figure on an amount, a checkout's pay aside (its purchase
     // rule decides each purchase, never an ask on every call).
-    // Its figures say each call asks only where a held Card comes home, a figure that asks (rules.ts moneyCardsOf): under a
-    // rule whose figures all refuse, KIFF's refused Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no
-    // line says it asks, and that draft stops at Approve (ask_refused_rules), where the owner is asked. A money tool's lines
+    // Where KIFF asks on every call (a rule not bounded twice, below), its figures say each call asks only where a held
+    // Card comes home, a figure that asks (rules.ts moneyCardsOf): under a rule whose figures all refuse, KIFF's refused
+    // Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no line says it asks, and that draft stops at Approve
+    // (ask_refused_rules), where the owner is asked. A money tool's lines
     // are these alone: the notice's own lines naming it are dropped (handler.ts), so the owner reads no other words for it.
     const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
-    const money = moneyTool && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
-    // Where its figures all refuse, KIFF refuses every call, those under its figures too (no held Card takes the money
-    // call's ask), so a figure would read as a point under which calls go: its one line says every one is refused.
-    if (moneyTool && !money) {
+    // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
+    // on each call's amount and an owner's total above 0 over all its calls, never one per item (kiff/cloud
+    // BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does (rules.ts
+    // moneyCardsOf). KIFF also takes a count of calls as that total, but the rules build no money Card with one
+    // (moneyCardsOf: "count"), so here only a total on the amount bounds it. The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
+    // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
+    // A sum bounds the call only on the argument its tool carries the amount under (amountOf: the connection's
+    // amount_argument, which KIFF reads too); with the grants not read yet, any sum, since no money figure is said then.
+    const amount = amountOf?.(r.tool);
+    const onAmount = (l: AgreedLimit) => (amountOf ? l.quantity.trim().toLowerCase() === `sum(${amount})` : l.quantity.startsWith("sum("));
+    const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && onAmount(l))
+      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && onAmount(l));
+    const money = moneyTool && !bounded && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
+    // Where its figures all refuse and don't bound a call twice, KIFF refuses every call, those under its figures too (no
+    // held Card takes the money call's ask), so a figure would read as a point under which calls go: its one line says
+    // every one is refused.
+    if (moneyTool && !bounded && !money) {
       const w = WORDS[lang];
       const named = nameOf(title);
       if (w && named) out.push({ tool: r.tool, line: w.moneyRefused(named.charAt(0).toLocaleUpperCase(locale(lang)) + named.slice(1)) });
       return;
     }
-    for (const l of r.limits ?? []) {
-      // A money figure's currency is its Card's unit alone, given with the scale the currency's figures are in: never the
-      // notice's own. A Card with no scale is read by KIFF at scale 0, so a line at the currency's decimals would differ.
+    // A money figure's currency is its Card's unit alone, given with the scale the currency's figures are in: never the
+    // notice's own. A Card with no scale is read by KIFF at scale 0, so a line at the currency's decimals would differ.
+    const currencyOf = (l: AgreedLimit) => {
       const held = l.quantity !== "count" ? unitOf?.(r.tool, l) : undefined;
-      const currency = held && held.scale !== undefined && held.scale === minorUnit(held.unit) ? held.unit : undefined;
-      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang, money);
+      return held && held.scale !== undefined && held.scale === minorUnit(held.unit) ? held.unit : undefined;
+    };
+    for (const l of r.limits ?? []) {
+      const currency = currencyOf(l);
+      // A sum on a number that isn't the call's amount (or any sum, where the tool names no amount) names that number.
+      const side = moneyTool && amountOf && l.quantity !== "count" && !onAmount(l) ? SUM_OF.exec(l.quantity.trim())?.[1]?.trim() : undefined;
+      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}), ...(side ? { figure: side } : {}) }, lang, money);
       // A money tool's figures that ask all say the same, that every one asks: said once.
       if (line && !out.some((o) => o.tool === r.tool && o.line === line)) out.push({ tool: r.tool, line });
     }
