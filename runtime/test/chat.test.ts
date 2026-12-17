@@ -1818,6 +1818,43 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
   });
 });
 
+describe("a drafted version's install card in the chat", () => {
+  // 16 Dec: Coach drafted a version and only wrote about it, so there was no card and nothing to approve.
+  const dialed = async (w: World, tool = "taf_dial") => {
+    const r = await w.agents.api.startRun("t_acme", RAE, "Check every 15 minutes", ANA);
+    const list = w.agents.events.get(r.session)!;
+    const add = (kind: string, body: unknown, time: string) => list.push({ session: r.session, run: r.id, seq: list.length + 1, time, kind, body } as never);
+    add("tool_result", { tool, call_id: "d1", text: JSON.stringify({ taf: "Leads", taf_id: "taf-leads", version: 3, words: "Every 15 minutes", next: "show {type: \"knob\"…}" }) }, "2026-11-13T17:32:10.000Z");
+    add("agent_message", { text: "Approve installing this version." }, "2026-11-13T17:32:11.000Z");
+    return { r, add };
+  };
+  const knobs = async (w: World) => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body.components as Array<{ component: Record<string, unknown> }>)
+    .filter((c) => c.component.type === "knob").map((c) => c.component);
+
+  it("is tafs cloud's own when Coach shows none, from the dial's answer", async () => {
+    for (const tool of ["taf_dial", "taf_results"]) {
+      const w = world();
+      await dialed(w, tool);
+      expect(await knobs(w)).toEqual([{ type: "knob", id: "knob-v3", version: 3, taf_id: "taf-leads" }]);
+    }
+  });
+
+  it("gives way to Coach's own card for the same version, so the chat shows one", async () => {
+    const w = world();
+    const { add } = await dialed(w);
+    add("component", { type: "knob", id: "knob-v3", version: 3, taf_id: "taf-leads" }, "2026-11-13T17:32:12.000Z");
+    expect(await knobs(w)).toEqual([{ type: "knob", id: "knob-v3", version: 3, taf_id: "taf-leads" }]);
+  });
+
+  it("adds nothing for a dial answer that drafted no version", async () => {
+    const w = world();
+    const r = await w.agents.api.startRun("t_acme", RAE, "Pause it", ANA);
+    const list = w.agents.events.get(r.session)!;
+    list.push({ session: r.session, run: r.id, seq: list.length + 1, time: "2026-11-13T17:32:10.000Z", kind: "tool_result", body: { tool: "taf_dial", call_id: "d1", text: "not json" } } as never);
+    expect(await knobs(w)).toEqual([]);
+  });
+});
+
 describe("a pay's outcome turn in the chat (payoutcome.ts)", () => {
   const line = payLine("not_bought", "shop.example", "en");
   /** Ana's chat, then a turn in it with the pay's input: started as the sweep starts it (its source), or not. */

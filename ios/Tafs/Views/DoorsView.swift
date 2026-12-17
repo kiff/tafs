@@ -285,7 +285,11 @@ struct DoorsView: View {
                     Text(Words.Door.Key.foot(how: "\(door.how)"))
                         .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     if manages {
-                        Button(Words.Door.pairSomeone) { pairing = door }.buttonStyle(OutlineButtonStyle()).confirming()
+                        HStack(spacing: 8) {
+                            Button(Words.Door.pairSomeone) { pairing = door }.buttonStyle(OutlineButtonStyle()).confirming()
+                            // Pair someone's sheet, in tafs cloud's words, when it sends one (`words.pair_sheet`).
+                            if let sheet = door.words?.pairSheet { InfoSheetButton(sheet: sheet) }
+                        }
                     }
                 } else {
                     Text(Words.Door.Key.none(how: "\(door.how)", taf: "\(taf.name)"))

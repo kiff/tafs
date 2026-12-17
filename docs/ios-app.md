@@ -112,7 +112,8 @@ apart from strangers' knocks on the door's own screen. A door shows tafs cloud's
 **An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
 email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
 replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
-switch, drawn only with its title, line and `on_prompt`. Turning either on is signed over the exact
+switch, drawn only with its title, line and `on_prompt`. **Pair someone** has its own ⓘ beside it, tafs cloud's
+`words.pair_sheet`, read whole or not at all, as on Android: a door without it draws no ⓘ. Turning either on is signed over the exact
 `PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
 Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
 tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
@@ -663,6 +664,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   words. The bubble shows tafs cloud's words and **Resume**, which opens that Halt screen: the account's, in Coach's
   chat too, or the taf's own. Resuming there is the person's act behind Face ID; the bubble resumes nothing by itself.
   Retry then sends the message.
+- **Halt all's words** (`HaltScreen` with no taf): tafs cloud serves its ⓘ sheet (`sheet`) and, when mail or app events
+  wait, Resume's line on what runs first (`held_line`) beside `halt` in `GET /v1/halt`, and the app reads both from there
+  (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
+  neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
   amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps

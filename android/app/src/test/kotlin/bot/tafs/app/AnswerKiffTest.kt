@@ -120,6 +120,27 @@ class AnswerKiffTest {
     assertEquals("en", transport.requestsTo("POST /v1/me/card-exceptions/ce_1/approve-once").single().headers["Accept-Language"])
   }
 
+  // Answered on another device first: KIFF refuses with a conflict, and Your brief is read again at once, so a decision tafs cloud
+  // no longer lists leaves it now. Any other refusal doesn't read it again.
+  @Test fun aConflictReadsYourBriefAgain() = runTest {
+    reads()
+    transport.answer("POST /v1/me/card-exceptions/ce_1/approve-once", 409, """{"error":"this exception was already answered, or its card changed; reload it"}""")
+    val m = model()
+    val before = transport.requestsTo("GET /v1/brief").size
+    assertFalse(m.answer(m.state.value.held.single(), Answer.ApproveOnce))
+    assertEquals("the answer was sent and refused", 1, transport.requestsTo("POST /v1/me/card-exceptions/ce_1/approve-once").size)
+    assertEquals("the brief read again", before + 1, transport.requestsTo("GET /v1/brief").size)
+  }
+
+  @Test fun anotherRefusalDoesntReadYourBriefAgain() = runTest {
+    reads()
+    transport.answer("POST /v1/me/card-exceptions/ce_1/approve-once", 403, """{"error":"self_review"}""")
+    val m = model()
+    val before = transport.requestsTo("GET /v1/brief").size
+    assertFalse(m.answer(m.state.value.held.single(), Answer.ApproveOnce))
+    assertEquals(before, transport.requestsTo("GET /v1/brief").size)
+  }
+
   @Test fun theOwnerIsAskedFirstNamingWhatTheyAnswer() = runTest {
     reads(); answeredOk()
     val m = model()

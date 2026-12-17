@@ -1,0 +1,1 @@
+- **A brief's "Sign in again" has its row in Needs you:** an app connection that needs its owner to sign in again is listed in Needs you too, for an app that draws it (`?can=reconnect`), and counted. The brief's decision and the row both carry the Connect-apps entry its sign-in starts from.
