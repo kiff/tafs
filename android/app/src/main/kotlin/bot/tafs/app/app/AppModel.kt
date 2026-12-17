@@ -1674,7 +1674,7 @@ class AppModel(
    * A connector key minted for this account's enrolment that planque hasn't taken yet (the account, then the key): a Start that
    * stopped after the mint (its window's fingerprint dismissed, planque not reached) hands this one over next time instead of
    * minting another, since a phone can't revoke one and each would stay live in KIFF. Dropped once planque takes it, when
-   * planque refuses it, and with the session.
+   * planque refuses the key itself (a 400), and with the session.
    */
   private var unheldConnectorKey: Pair<String, String>? = null
 
@@ -4940,8 +4940,10 @@ class AppModel(
           try {
             planque.enrol(signer.publicKeyDER, key)
           } catch (e: PlanqueError.Server) {
-            // planque refused the key itself (a 4xx), so it's no use again; its window, a 5xx or not reaching it keeps it.
-            if (e.status in 400..499 && !(e.status == 403 && e.code == KiffClient.WINDOW_REQUIRED)) unheldConnectorKey = null
+            // Only a 400 is planque refusing the key itself (KIFF didn't take it, or it isn't this account's connector), so it's
+            // no use again. Every other answer keeps it: a window, a signature refused, a 409 for an enrolment that changed
+            // meanwhile, a 5xx or planque not reached are about the call, and the key never reached planque's store.
+            if (e.status == 400) unheldConnectorKey = null
             throw e
           }
           unheldConnectorKey = null
