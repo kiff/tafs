@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { cardsFromRules, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { cardsFromRules, cardsKeepRule, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -436,8 +436,11 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
   });
 });
 
-describe("the setup Eval at 082b4cb: a refunds connection set up in the chat (on_demand), its money tool asks every call", () => {
-  // agents run 50027493494, the rules agreed: over €5 a refund asks, past €50 a day refused, 1 refund per charge ever.
+describe("the Card is the rule: a connection set up in the chat (on_demand) gets the rules' Cards, no hidden term", () => {
+  // The setup Eval at 082b4cb (agents run 50027493494), the rules agreed: over €5 a refund asks, past €50 a day refused, 1
+  // refund per charge ever. Its held Card had a count of 0 a day no rule stated (tafs#3633), and the owner read "a refund
+  // over €5 asks you first" (run 50053833520). KIFF's own ask on each money call is KIFF's (kiff/cloud
+  // proposals_class.go), never a term of the Card.
   const rules: AgreedRule[] = [{ tool: "create_refund", over: "ask", limits: [
     { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" },
     { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" },
@@ -448,37 +451,84 @@ describe("the setup Eval at 082b4cb: a refunds connection set up in the chat (on
   const refused = { on_exceed: "refuse", aggregates: [{ quantity: "sum(amount)", limit: 5000 }, { quantity: "count", limit: 1, window: "lifetime", per: "charge" }] };
   const zeroADay = { quantity: "count", limit: 0, window: "calendar_day" };
 
-  it("on demand, its held Card asks every call: €5 each and 0 a day, as draft-the-card drafts it; the refused Card unchanged", () => {
+  it("on demand, the Cards are the ones any connection gets: €5 each held, KIFF's count, no 0 a day", () => {
     const cards = cardsOf(onDemand);
+    expect(cards).toEqual(cardsOf(stripe));
     expect(cards).toHaveLength(2);
     expect(cards[0]).toMatchObject(refused);
     expect(cards[1]).toMatchObject({ on_exceed: "owner", grants: [{ per_action_max: [{ quantity: "sum(amount)", max: 500 }] }] });
-    expect(cards[1]!.aggregates).toEqual([zeroADay]);
-    // The skill's draft passes as it is.
-    expect(moneyCardsOff([onDemand], [readsCard, cards[0], { ...cards[1], aggregates: [zeroADay] }], rules, AGENT)).toBeUndefined();
-  });
-
-  // KIFF's own ask on each money call holds only for a tool no permit binds (kiff/cloud gateway.go ownerAsk): a held Card
-  // with KIFF's count instead would let a relay tool's refund under €5 run unasked, so it's refused, with the Cards above.
-  it("on demand, a held Card with KIFF's count in place of 0 a day is refused, with the every-call Cards", () => {
-    const cards = cardsOf(onDemand);
-    const guard = { ...cards[1], aggregates: [kiffsCount] };
-    expect(moneyCardsOff([onDemand], [readsCard, cards[0], guard], rules, AGENT)).toMatchObject({ action: "create_refund", cards });
-  });
-
-  it("not on demand, the Cards are the figures' alone, as before: KIFF's count on the held Card, and \"0 a day\" differs", () => {
-    const cards = cardsOf(stripe);
-    expect(cards[0]).toMatchObject(refused);
     expect(cards[1]!.aggregates).toEqual([kiffsCount]);
-    expect(moneyCardsOff([stripe], [readsCard, ...cards], rules, AGENT)).toBeUndefined();
-    expect(moneyCardsOff([stripe], [readsCard, cards[0], { ...cards[1], aggregates: [zeroADay] }], rules, AGENT)).toMatchObject({ cards });
+    expect(moneyCardsOff([onDemand], [readsCard, ...cards], rules, AGENT)).toBeUndefined();
   });
 
-  it("on demand, a count of 0 a day the owner agreed is kept once, and a rule whose figures all refuse is unchanged", () => {
+  it("a held Card with a 0 a day no rule states is refused, on demand or not, with the rules' Cards", () => {
+    for (const g of [onDemand, stripe]) {
+      const cards = cardsOf(g);
+      expect(moneyCardsOff([g], [readsCard, cards[0], { ...cards[1], aggregates: [zeroADay] }], rules, AGENT)).toMatchObject({ action: "create_refund", cards });
+    }
+  });
+
+  it("a count of 0 a day the owner agreed is the owner's: kept once, on demand or not; a rule whose figures all refuse is unchanged", () => {
     const withZero: AgreedRule[] = [{ ...rules[0]!, limits: [...rules[0]!.limits!, { quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] }, ...reads];
     expect(cardsOf(onDemand, withZero)[1]!.aggregates).toEqual([zeroADay]);
+    expect(cardsOf(onDemand, withZero)).toEqual(cardsOf(stripe, withZero));
     const allRefused: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, DAY] }, ...reads];
     expect(cardsOf(onDemand, allRefused)).toEqual(cardsOf(stripe, allRefused));
     expect(cardsOf(onDemand, allRefused)).toHaveLength(1);
+  });
+});
+
+describe("the Cards hold every figure the rules state, with its own over, and no other", () => {
+  // Each rule a money tool has had in a test or a run, on demand and not.
+  const cases: Array<[string, AgreedRule]> = [
+    // rules4 (a refused cap with no refused total) gives no Cards KIFF signs: refused_total, tested above.
+    ...Object.entries(RULES).filter(([k]) => k !== "rules4").map(([k, r]) => [k, r[0]!] as [string, AgreedRule]),
+    ["the setup Eval", { tool: "create_refund", over: "ask", limits: [
+      { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" },
+      { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" },
+      { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] }],
+    ["held each and a day, refused each and a day", { tool: "create_refund", over: "ask", limits: [
+      { quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 2000 },
+      { ...EACH }, { ...DAY }] }],
+    ["all refused", { tool: "create_refund", over: "refuse", limits: [EACH, DAY] }],
+  ];
+  const termsOf = (cards: MoneyCard[], onExceed: "refuse" | "owner") => cards.filter((c) => c.on_exceed === onExceed).flatMap((c) => [
+    ...(c.grants[0].per_action_max ?? []).map((m) => `call ${m.quantity} ${m.max}`),
+    ...c.aggregates.filter((a) => a.origin !== "guard").map((a) => `${a.window} ${a.quantity} ${a.limit}${a.per ? ` per ${a.per}` : ""}`),
+  ]);
+  const stated = (r: AgreedRule, over: "refuse" | "ask") => (r.limits ?? []).filter((l) => (l.over ?? r.over) === over)
+    .map((l) => (l.window === "call" ? `call ${l.quantity} ${l.limit}` : `${l.window} ${l.quantity} ${l.limit}${l.per ? ` per ${l.per}` : ""}`));
+
+  for (const [name, rule] of cases) {
+    for (const g of [stripe, { ...stripe, on_demand: true }]) {
+      it(`${name}${g.on_demand ? ", on demand" : ""}`, () => {
+        const built = cardsFromRules([g], [rule, ...reads], AGENT)[0]!;
+        if (!("cards" in built)) return expect.fail(`unbuilt: ${built.unbuilt}`);
+        const refused = termsOf(built.cards, "refuse");
+        const held = termsOf(built.cards, "owner");
+        // Every figure stated is on the Card of its over.
+        expect(refused.sort()).toEqual(stated(rule, "refuse").sort());
+        for (const t of stated(rule, "ask")) expect(held).toContain(t);
+        // The held Card's other terms are the refused Card's caps on each call, copied (KIFF needs every money Card to
+        // bound its amount; past it the refused Card wins), and nothing else.
+        for (const t of held.filter((h) => !stated(rule, "ask").includes(h))) expect(stated(rule, "refuse")).toContain(t);
+        // A guard is KIFF's own count alone.
+        for (const c of built.cards) for (const a of c.aggregates.filter((x) => x.origin === "guard")) expect(a).toEqual(kiffsCount);
+      });
+    }
+  }
+
+  it("a stated figure the Cards don't hold refuses the build (cardsKeepRule)", () => {
+    const rule = cases.find(([n]) => n === "the setup Eval")![1];
+    const built = cardsFromRules([stripe], [rule, ...reads], AGENT)[0]! as { cards: MoneyCard[] };
+    expect(cardsKeepRule(rule, built.cards)).toBe(true);
+    const capLeftOut = built.cards.map((c) => (c.on_exceed === "owner" ? { ...c, grants: [{ ...c.grants[0], per_action_max: [] }] as MoneyCard["grants"] } : c));
+    expect(cardsKeepRule(rule, capLeftOut)).toBe(false);
+    const dayLeftOut = built.cards.map((c) => (c.on_exceed === "refuse" ? { ...c, aggregates: c.aggregates.slice(1) } : c));
+    expect(cardsKeepRule(rule, dayLeftOut)).toBe(false);
+    const askedAsRefused = built.cards.map((c) => ({ ...c, on_exceed: "refuse" as const }));
+    expect(cardsKeepRule(rule, askedAsRefused)).toBe(false);
+    const zeroAdded = built.cards.map((c) => (c.on_exceed === "owner" ? { ...c, aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] } : c));
+    expect(cardsKeepRule(rule, zeroAdded)).toBe(false);
   });
 });
