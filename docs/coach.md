@@ -615,7 +615,11 @@ things (`runtime/src/cloud/approval.ts`):
   day; past that, it's refused"): KIFF runs a money call on its own within the Cards covering it where they hold both,
   read together (kiff/cloud `BoundedMoney`), and each money opening says `within` (`opens: [{class: "money", within:
   true}]`), which every money Card tafs cloud builds carries, so a Card signed before these lines keeps asking until it's
-  signed again. The Card is the rule. Under a money rule without both, KIFF asks the owner
+  signed again. The Card is the rule. Where the total is a count of calls, the money it lets run is said too, on the
+  count's line, in KIFF's own words for it (`AtMost`, the same in every language): "Refunds: up to 10 a day; so at most
+  €50.00 a day; past that, it's refused", the count times the cap on each call, in the cap's currency. With caps on two
+  amounts, which one is the call's money is KIFF's to know (the tool's amount argument), so no maximum is said and the
+  count's line stays unsaid with it (`rules_unsaid`). Under a money rule without both, KIFF asks the owner
   before every call where a Card covering it comes home, so its figures never read as a point under which calls go
   alone: under one with a figure that asks (its held Card), a refused figure's line says each one asks first ("Refunds:
   up to €50.00 a day; each one asks you first; past that, it's refused"), and a figure that asks says only "Refunds:
