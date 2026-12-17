@@ -111,7 +111,7 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(model.suggestionsBusy)
     }
 
-    private static let setupJSON = #"{"id":"taf-setup","name":"Setup","job":"setup","kiff_agent":"setup","status":"active","next_run":null,"last_run":null}"#
+    static let setupJSON = #"{"id":"taf-setup","name":"Setup","job":"setup","kiff_agent":"setup","status":"active","next_run":null,"last_run":null}"#
 
     private func model(signer: FaceIDSigner, vendor: StubVendor = StubVendor(), remembered: UserDefaults? = nil) async -> AppModel {
         StubProtocol.responses = [:]
