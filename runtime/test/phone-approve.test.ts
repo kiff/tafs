@@ -51,13 +51,16 @@ describe("the phone line's one approval", () => {
     const d = phoneApproveDraft(taf, p);
     expect(d.agent_id).toBe(taf.kiffAgent);
     const [claim, release] = d.cards as Array<Record<string, unknown>>;
-    expect(claim).toMatchObject({ id: phoneCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
+    // Ends with the offer: a claim after the lapse is outside the Card, so it asks.
+    expect(claim).toMatchObject({ id: phoneCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", valid_until: p.until });
     expect(claim.grants).toEqual([{ action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] },
       per_action_max: [{ quantity: "sum(credits)", max: 2000 }] }]);
-    expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "calendar_day" }]);
+    // One claim over the Card's whole life, never one a day.
+    expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "lifetime" }]);
     // Never KIFF's guard: a count the owner set, so a second claim asks.
     expect(JSON.stringify(claim)).not.toContain("guard");
     expect(release).toMatchObject({ id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
+    expect(release.valid_until).toBeUndefined();
     expect(release.grants).toEqual([{ action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] } }]);
     expect(release.aggregates).toEqual([{ quantity: "count", limit: 0, window: "calendar_day" }]);
     // The claim Card never opens release.

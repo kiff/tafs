@@ -117,8 +117,9 @@ export function phoneReleaseCardID(tafID: string): string {
 
 /**
  * The line's two Cards for the one approval. The claim Card allows one claim of the named number, within the month's
- * credits; past that count the owner is asked, so a claim that failed and runs again asks. Its count is the owner's,
- * never KIFF's guard. Release is on its own Card, asked every call, until a Card can hold a count per grant.
+ * credits, over its whole life (`lifetime`, which never resets), and ends when the offer lapses (`valid_until`): past
+ * either, the owner is asked, so a claim that failed and runs again asks. Its count is the owner's, never KIFF's guard.
+ * Release is on its own Card, asked every call, until a Card can hold a count per grant.
  */
 export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: string }, p: PhoneProposal): { agent_id: string; label: string; cards: unknown[] } {
   const number = { parameter: "number", values: [p.number] };
@@ -126,9 +127,9 @@ export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: st
     agent_id: taf.kiffAgent,
     label: taf.name,
     cards: [
-      { id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      { id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m", valid_until: p.until,
         grants: [{ action: "phone_number_claim", opens: [{ class: "money" }], resources: number, per_action_max: [{ quantity: "sum(credits)", max: p.credits }] }],
-        aggregates: [{ quantity: "count", limit: 1, window: "calendar_day" }] },
+        aggregates: [{ quantity: "count", limit: 1, window: "lifetime" }] },
       { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
         grants: [{ action: "phone_number_release", opens: [{ class: "money" }], resources: number }],
         aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
