@@ -378,7 +378,9 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
       Text(g.name, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 4.dp))
       g.tools.forEach { t ->
         Text(t.name, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        if (signs != null && start.cardStepSigns && t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
+        // Only a tool whose Card this draft signs: an item tool's line is its Card's figure alone (`in_draft: false`, signed on each
+        // taf's own Card), held by nothing on this step.
+        if (signs != null && start.cardStepSigns && t.inDraft != false && t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
       }
     }
     // Exactly what the fingerprint signs: the Cards in KIFF's own words, folded.

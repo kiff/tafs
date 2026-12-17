@@ -114,6 +114,18 @@ class CardStepFiguresTest {
     compose.onAllNodes(hasTestTag(CARD_STEP_GIVE)).assertCountEquals(0)
   }
 
+  // An item tool's line is its item Card's figure alone, a Card each taf signs on its own (`in_draft: false`): nothing on this
+  // step holds it, so it isn't drawn, while the tools whose Cards this draft signs keep theirs.
+  @Test fun anItemToolsFigureThisDraftDoesntSignIsNeverDrawn() {
+    val items: CoachStart = CoachStart.read(KiffClient.json.parseToJsonElement(File("../../contracts/setup-start-items.json").readText()).jsonObject["answer"])!!
+    val itemLines = items.tools.step!!.groups.flatMap { g -> g.tools.filter { it.inDraft == false }.map { it.does } }
+    assertTrue("the fixture has item tools", itemLines.isNotEmpty() && items.cardStepSigns)
+    show(items, CoachChatActions(draftCheck = passed))
+    compose.onAllNodesWithText("for each taf", substring = true).assertCountEquals(0)
+    val signed = items.tools.step!!.groups.flatMap { g -> g.tools.filter { it.inDraft != false }.map { it.does } }.first { it.isNotBlank() }
+    compose.onAllNodesWithText(signed).assertCountEquals(1)
+  }
+
   // qa-kiff's condition 2: with no check that passed (the preview failed, or none yet), no figure at all, and no Give.
   private fun noFigure(chats: CoachChatActions) {
     show(start, chats)
