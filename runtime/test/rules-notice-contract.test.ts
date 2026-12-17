@@ -26,7 +26,7 @@ describe("the rules notice's shape, as kiff/agents' show publishes it", () => {
     expect(reads(many(shape.max_rules + 1))).toBe(false);
     expect(reads([rule({ tool: "t".repeat(shape.max_rule_tool) })])).toBe(true);
     expect(reads([rule({ tool: "t".repeat(shape.max_rule_tool + 1) })])).toBe(false);
-    const figures = ["sum(a)", "sum(b)", "sum(c)", "sum(d)", "sum(e)"].map((quantity) => figure({ quantity }));
+    const figures = Array.from({ length: shape.max_rule_limits + 1 }, (_, i) => figure({ quantity: `sum(arg_${i})` }));
     expect(reads([rule({ limits: figures.slice(0, shape.max_rule_limits) })])).toBe(true);
     expect(reads([rule({ limits: figures.slice(0, shape.max_rule_limits + 1) })])).toBe(false);
     expect(reads([rule({ limits: [figure({ limit: shape.max_rule_limit })] })])).toBe(true);
