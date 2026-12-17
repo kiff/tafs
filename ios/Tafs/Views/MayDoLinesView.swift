@@ -35,7 +35,7 @@ struct MayDoLinesView: View {
                     .accessibilityIdentifier("may-do.\(group.rawValue).\(line.category)")
                 }
             }
-            // Right above Approve: the approval is the agreement (legal-i18n's condition on tafs#3559).
+            // Right above Approve: the approval is the agreement (a condition of tafs#3559's words review).
             Text(Words.MayDo.oneApproval).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                 .accessibilityIdentifier("may-do.one-approval")
