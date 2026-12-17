@@ -26,6 +26,8 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   the taf gets, by what it does ("List rows"), never "each read tool".
 - To change a Card in force, start from kiff_card's "as its owner signed it" lines: keep every rule and every opening (a money lookup's money too), change only
   what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
+  Every other Card goes in the draft exactly as kiff_card returns it, term for term, a read's too: never rebuilt from the rules.
+  Never tell the owner the rest stays as it was: name each change the draft makes, and a change they didn't ask for (one a refusal makes you make) in its own sentence before they approve.
   One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup,
   draft the lookups onto a Card of their own (each grant opens [{class: "money"}] alone, the only total KIFF's own
   count: count, 10000, calendar_day, origin "guard"; on_exceed "owner") and the Card they leave as its new version
