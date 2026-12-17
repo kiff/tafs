@@ -1843,7 +1843,7 @@ internal data class WelcomeAnswer(val welcome: WelcomeShow? = null)
 internal data class WelcomeShow(val show: Boolean? = null)
 
 /**
- * What this app draws on Home, as it tells tafs cloud (`can`): a proposed phone line's row (`phone_line`), so `needs_you.count`
- * counts one only for an app that draws it.
+ * What this app draws on Home, as it tells tafs cloud (`can`): a proposed phone line's row (`phone_line`) and a connection to sign
+ * in again (`reconnect`), so `needs_you.count` counts one only for an app that draws it.
  */
-internal const val HOME_CAN = "phone_line"
+internal val HOME_CAN = listOf("phone_line", "reconnect").joinToString(",")

@@ -223,6 +223,9 @@ fun NeedsYouView(
   /** Proposed phone lines that wait (AppModel.phoneLines): each opens the taf's doors step by tafs cloud's route. */
   phoneLines: List<bot.tafs.app.kiff.HomePhoneLine> = emptyList(),
   onOpenRoute: (String) -> Unit = {},
+  /** Connections to sign in again (AppModel.reconnects): each one's Sign in again. Null in the sample: no such rows. */
+  reconnects: List<bot.tafs.app.kiff.HomeReconnect> = emptyList(),
+  onSignInAgain: ((bot.tafs.app.kiff.HomeReconnect) -> Unit)? = null,
   /** A taf's fill and click refused because it's closed on its Card, as tafs cloud lists them (AppModel.refusals). */
   refusals: List<bot.tafs.app.kiff.RefusalItem> = emptyList(),
   /** Its one action: Coach, with tafs cloud's message written in for the owner to send. Null in the sample: no such rows. */
@@ -297,7 +300,8 @@ fun NeedsYouView(
     }
     // A row being set aside goes at once, so one full swipe takes on the first try (the owner's sprang back and looked
     // untouched until tafs cloud answered); a refusal brings it back, with why.
-    items(phoneLines, key = { "pl|" + (it.taf?.id ?: "") + "|" + it.last4 }) { line -> PhoneLinePanel(line, onOpenRoute) }
+    items(phoneLines, key = { it.key }) { line -> PhoneLinePanel(line, onOpenRoute) }
+    if (onSignInAgain != null) items(reconnects, key = { "rc|" + it.id }) { item -> ReconnectPanel(item, onSignInAgain) }
     items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
     // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
     items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
@@ -306,7 +310,7 @@ fun NeedsYouView(
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -1109,6 +1113,22 @@ const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
 const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
 const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
 const val BROWSER_STEP = "needs-you.browser-step"
+
+/**
+ * A connection a taf uses that needs its owner to sign in again: tafs cloud's title and line, and Sign in again, which opens
+ * Connect apps and that app's sign-in there (AppModel.signInAgainOnConnectApps). Every word is tafs cloud's, the brief's own.
+ */
+@Composable
+internal fun ReconnectPanel(item: bot.tafs.app.kiff.HomeReconnect, onSignInAgain: (bot.tafs.app.kiff.HomeReconnect) -> Unit) {
+  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(RECONNECT_ROW)) {
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.line), style = scaled(14, color = Theme.soft))
+    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(item.words.signIn), { onSignInAgain(item) }, Modifier.testTag(RECONNECT_SIGN_IN))
+  }
+}
+
+const val RECONNECT_ROW = "needs-you.reconnect"
+const val RECONNECT_SIGN_IN = "needs-you.reconnect.sign-in"
 
 /** A proposed phone line that waits: tafs cloud's title and line, and its button, which opens the taf's doors step by its route. */
 @Composable
