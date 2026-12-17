@@ -15117,6 +15117,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   if (name === "taf_phone_line") {
     // A line proposed: tafs cloud picks the number from the search, never Coach's words, and claims nothing. The owner
     // confirms the callers' notice and signs the taf's phone Card in tafs (phone_connect); the claim then asks them again.
+    // With one approval (phoneOneApprovalOn), one signature confirms the notice and approves the line, and the claim follows.
     const cfg = deps.doors ? await deps.doors.config() : undefined;
     if (!cfg?.phone || !deps.doors || !deps.coach || !phoneLinesOn(call.tenant)) throw new ToolRefusal("phone numbers aren't offered here yet: say so, and propose nothing");
     if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
@@ -15134,7 +15135,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
     if (!p) throw new ToolRefusal("Amazon Connect has no number free for that line right now: say so, and try again later");
     return { taf: taf.name, taf_id: taf.id, line: { country: p.country, type: p.type, last4: p.number.slice(-4), credits_a_month: p.credits }, until: p.until,
-      next: `the owner opens ${taf.name}'s doors in tafs: they confirm the callers' notice, approve its phone Card with their fingerprint, then claim it; the claim asks them again, and nothing is charged until it goes through. Never say the full number` };
+      next: phoneOneApprovalOn(call.tenant)
+        ? `the owner opens ${taf.name}'s doors in tafs: one approval there confirms the callers' notice and claims the number for this month; nothing is charged until the claim goes through. Never say the full number`
+        : `the owner opens ${taf.name}'s doors in tafs: they confirm the callers' notice, approve its phone Card with their fingerprint, then claim it; the claim asks them again, and nothing is charged until it goes through. Never say the full number` };
   }
   if (name === "taf_dial") {
     // Coach's draft of the dial: the taf's next version, nothing running from it. Installing it is

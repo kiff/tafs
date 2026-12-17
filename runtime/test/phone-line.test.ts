@@ -356,6 +356,20 @@ describe("Coach's taf_phone_line", () => {
     expect(w.l.calls).toEqual(["search CO local"]);
   });
 
+  it("says the next step as the account's flow has it: one approval where it's on, the notice, the Card and the claim elsewhere", async () => {
+    const steps = (await propose(world())).next as string;
+    expect(steps).toContain("then claim it; the claim asks them again");
+    process.env.TAFS_PHONE_ONE_APPROVAL = "t_desk";
+    try {
+      const one = (await propose(world())).next as string;
+      expect(one).toContain("one approval there confirms the callers' notice and claims the number for this month");
+      expect(one).not.toMatch(/asks them again|then claim/);
+      expect(one).toContain("nothing is charged until the claim goes through");
+    } finally {
+      delete process.env.TAFS_PHONE_ONE_APPROVAL;
+    }
+  });
+
   it("refuses where phone doors aren't served, a line KIFF doesn't price, a taf with a number, and an empty search", async () => {
     await expect(propose(world({ phone: false }))).rejects.toThrow(/aren't offered here/);
     await expect(propose(world(), { taf: TAF, country: "US", type: "local" })).rejects.toThrow(/no phone line/);
