@@ -175,16 +175,21 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
     val plays = MascotBody.plays(state)
     var played = state == MascotState.Success && !jumps
     resting = played
+    // A state that plays once is timed from its change, as the iPhone times it: one that began while the app was away, and
+    // ended there, isn't played late on the return.
+    val began = System.nanoTime()
     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-      // Each resume starts from rest, and each pause, lock or trip off screen puts it back there.
+      // Each resume starts a looping state from rest, and each pause, lock or trip off screen puts it back there.
       seconds.doubleValue = 0.0; effect.snapTo(0f)
+      if (!played && MascotBody.played(state, (System.nanoTime() - began) / 1e9)) { played = true; resting = true }
       try {
         coroutineScope {
           if (!played) launch {
             val start = withFrameNanos { it }
             while (true) {
-              val s = (withFrameNanos { it } - start) / 1e9
-              if (plays != null && s >= plays) { seconds.doubleValue = 0.0; played = true; resting = true; break }
+              val frame = withFrameNanos { it }
+              val s = if (plays != null) (System.nanoTime() - began) / 1e9 else (frame - start) / 1e9
+              if (MascotBody.played(state, s)) { seconds.doubleValue = 0.0; played = true; resting = true; break }
               seconds.doubleValue = s
             }
           }

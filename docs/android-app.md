@@ -3037,7 +3037,8 @@ live.
 The body's motion (`design/MascotBody.kt`, `vectors/mascot-motion.json` `body`): each state's body still, from
 `docs/brand/mascot/body/` (copied byte for byte into `res/drawable-nodpi/mascot_body_<state>.png`), is moved, scaled and
 turned about its pivot every frame, as a function of the time since the state began. Idle breathes three times (9.6 s) and
-Success jumps once (2 s), only on a change to it, never on appear; then each shows the state's full still. Calling bobs,
+Success jumps once (2 s), only on a change to it, never on appear; then each shows the state's full still. Both are timed
+from the change, as the iPhone times them, so one that began and ended while the app was away shows its still on the return. Calling bobs,
 Working wiggles and Needs you hops while the state lasts. Around the body, as before: two cyan rings for Calling (d across
 at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for Working, and an amber glow for Needs you
 (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur). `MascotBodyTest` checks every pinned sample and the

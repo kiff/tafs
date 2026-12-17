@@ -34,6 +34,13 @@ object MascotBody {
    * How long the state plays before it rests on its still, in seconds, or null while the state lasts: Idle's three breaths
    * (9.6 s) and Success's one loop (2 s); Calling, Working and Needs you loop.
    */
+  /**
+   * Whether a state that plays once (Idle's breaths, Success's jump) has played [s] seconds after it began: then the state's
+   * still shows. Timed from the change, as the iPhone's `MascotBody.moves` is, so one that began while the app was away isn't
+   * played late on its return. A state that loops never has.
+   */
+  fun played(state: MascotState, s: Double): Boolean = plays(state)?.let { s >= it } ?: false
+
   fun plays(state: MascotState): Double? = when (state) {
     MascotState.Idle -> IDLE_SETTLE_LOOPS * 3.2
     MascotState.Success -> 2.0

@@ -11,6 +11,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
@@ -58,6 +60,19 @@ class MascotBodyTest {
     for (state in listOf(MascotState.Calling, MascotState.Working, MascotState.NeedsYou)) assertEquals(state.key, null, MascotBody.plays(state))
     // At 0 every state is its still at rest.
     for (state in MascotState.entries) assertArrayEquals(state.key, doubleArrayOf(0.0, 0.0, 1.0, 1.0, 0.0), MascotBody.pose(state, 0.0), 1e-9)
+  }
+
+  /**
+   * A state that plays once is timed from its change, as the iPhone's `MascotBody.moves`: one that changed while the app was
+   * away and ended there shows its still on the return, not a late jump. Looping states never end.
+   */
+  @Test fun aStateThatPlaysOnceEndsByTheTimeSinceItsChange() {
+    assertFalse(MascotBody.played(MascotState.Success, 1.99))
+    assertTrue("Success changed 2 s ago: its still, no late jump", MascotBody.played(MascotState.Success, 2.0))
+    assertTrue(MascotBody.played(MascotState.Success, 60.0))
+    assertFalse(MascotBody.played(MascotState.Idle, 9.5))
+    assertTrue(MascotBody.played(MascotState.Idle, 9.61))
+    for (state in listOf(MascotState.Calling, MascotState.Working, MascotState.NeedsYou)) assertFalse(state.key, MascotBody.played(state, 3600.0))
   }
 
   @Test fun eachBodyStillIsTheBrandsOwn() {
