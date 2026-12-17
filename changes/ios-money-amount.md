@@ -1,0 +1,1 @@
+- **iPhone and iPad: a held money call's amount is KIFF's own.** The card's amount is the text KIFF read on the call (`moves`), never a figure worked out from its arguments. When KIFF couldn't read it in a currency, the card says "KIFF couldn't read the amount." in its place. A brief's decision on such a call says "Amount: …". With no `moves`, as before.

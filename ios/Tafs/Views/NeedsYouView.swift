@@ -336,7 +336,16 @@ struct HeldCallCard: View {
                 // A purchase this app can't read: its name only, and nothing approved here.
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             } else {
-                if let amount = call.proposed.amount {
+                // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency; when KIFF couldn't,
+                // that's said in its place, never a figure worked out here. With no `moves`, as before (as Android's).
+                if let moves = call.moves, moves.read, let text = moves.text {
+                    Text(Words.shown(text, direction)).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                        .accessibilityIdentifier("held.amount")
+                } else if call.moves?.read == false {
+                    Text(Words.NeedsYou.movesUnread).scaledFont(16, weight: .semibold).foregroundColor(Theme.amberText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("held.amount-unread")
+                } else if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
@@ -516,10 +525,20 @@ struct HeldCallCard: View {
 
     /// The hold as VoiceOver reads it: "Rae asks: Refund order 42, €150.00. Over €50 each.
     /// It lapses at 14:05. Nothing is sent until you approve."
+    /// The amount as the card draws it, said as Android's label: "Amount: …" for KIFF's own, that it couldn't read it, or the
+    /// numbers as before with no `moves`. Never a figure worked out here over KIFF's.
+    static func spokenAmount(_ call: HeldCall) -> String? {
+        if let moves = call.moves {
+            if moves.read, let text = moves.text { return Words.NeedsYou.moves(amount: text) }
+            if !moves.read { return Words.NeedsYou.movesUnread }
+        }
+        return call.proposed.amount?.formatted
+    }
+
     static func sentence(_ call: HeldCall, taf: String?) -> String {
         // A purchase reads as KIFF names it: the shop and the total.
         let what = call.purchase.map { "\($0.words.title), \($0.words.total)" }
-            ?? [call.proposed.summary, call.proposed.amount?.formatted].compactMap { $0 }.joined(separator: ", ")
+            ?? [call.proposed.summary, spokenAmount(call)].compactMap { $0 }.joined(separator: ", ")
         return Words.NeedsYou.asksLapses(taf: taf ?? Words.NeedsYou.aTaf, what: what, reason: call.reason, time: call.expiresAt.shortTime, nothingSent: nothingSent)
     }
 

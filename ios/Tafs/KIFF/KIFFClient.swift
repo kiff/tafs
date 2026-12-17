@@ -792,6 +792,8 @@ final class KIFFClient {
         var detailsField: LenientItem<[String]>? = nil
         /// KIFF couldn't read the held gateway call's arguments: nobody can see what it would send.
         var argumentsUnavailableField: LenientItem<Bool>? = nil
+        /// What a held money call moves, as KIFF read it (`moves`, cloud#736): read apart, never failing the hold.
+        var movesField: HeldMovesItem? = nil
         /// KIFF sent `arguments` that aren't an object, so the app has none to write out (`HeldArgumentsReader.apart`).
         var argumentsUnread = false
 
@@ -889,6 +891,7 @@ final class KIFFClient {
             case lastAt = "last_at"
             case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
             case argumentsUnavailableField = "arguments_unavailable"
+            case movesField = "moves"
         }
     }
 
@@ -2601,3 +2604,37 @@ extension KIFFClient.ActivityCall {
         payment = try c.decodeIfPresent(Bool.self, forKey: .payment)
     }
 }
+
+/// What a held money call moves, as KIFF served it (`moves`, cloud#736): `read` with KIFF's own `text` ("€20.00"), or not read,
+/// when KIFF couldn't read an amount in a currency. Read only in KIFF's shape, as Android's `HeldMoves`: anything else is none,
+/// and the card is as before. The text is drawn without direction characters, as every line the person signs from.
+struct HeldMoves: Codable, Hashable {
+    let read: Bool
+    let text: String?
+
+    /// A `moves` KIFF sent: its reading, or "couldn't read" for any other shape; nil only when none was sent (or null).
+    static func present(_ value: JSONValue?) -> HeldMoves? {
+        guard let value, value != .null else { return nil }
+        return read(value) ?? HeldMoves(read: false, text: nil)
+    }
+
+    /// KIFF's `moves` object, or nil for any other shape.
+    static func read(_ value: JSONValue?) -> HeldMoves? {
+        guard case .object(let o)? = value, case .bool(let read)? = o["read"] else { return nil }
+        if !read { return HeldMoves(read: false, text: nil) }
+        guard case .number(let minor)? = o["minor"], minor >= 0, minor == minor.rounded(),
+              case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
+              case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
+              case .string(let raw)? = o["text"] else { return nil }
+        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : HeldMoves(read: true, text: text)
+    }
+}
+
+/// `moves` read apart, never failing the hold, and failing closed: a `moves` KIFF sent that doesn't read in its shape is
+/// "couldn't read", so no figure worked out here is ever drawn for a money call. JSON null is no `moves`.
+struct HeldMovesItem: Decodable, Equatable {
+    let value: HeldMoves?
+    init(from decoder: Decoder) throws { value = HeldMoves.present(try? JSONValue(from: decoder)) }
+}
+
