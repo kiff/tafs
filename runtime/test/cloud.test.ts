@@ -13,7 +13,7 @@ import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
-import { COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, coachConnect, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
@@ -30,6 +30,7 @@ import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
 import { contract } from "./contract.js";
 import { hpkeOpen } from "../src/cloud/sealed_claim.js";
+import { en } from "../src/cloud/words/en.js";
 import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
@@ -4251,7 +4252,7 @@ describe("Setup (kiff/agents#91)", () => {
     const sent = moved.connect.body.connections as Array<{ name: string; url: string; replace?: boolean }>;
     expect(sent.map((c) => c.name)).toEqual(TOOLS.filter((t) => t.name !== "taf_run").map((t) => t.name));
     expect(sent.every((c) => c.url === mcp && c.replace === true)).toBe(true);
-    sent.forEach((c, i) => expect(moved.connect.lines[i]).toBe(`${TOOLS.find((t) => t.name === c.name)!.line} · ${REPLACES_LINE}`));
+    sent.forEach((c, i) => expect(moved.connect.lines[i]).toBe(`${TOOLS.find((t) => t.name === c.name)!.line} · ${en.ct_replaces}`));
     // Connected here, but KIFF kept a tool's schema from before it asked for its chat (the 17:33 watch ask): that tool
     // alone is connected again, replacing it, so kiff/agents says the chat. One kept with it, or listed with no schema, stays.
     const withChat = { type: "object", properties: { text: { type: "string" }, agent_session: { type: "string" } } };
@@ -4261,7 +4262,7 @@ describe("Setup (kiff/agents#91)", () => {
     const stale = await tools();
     expect(stale.state).toBe("to_give");
     expect(stale.connect.body.connections).toEqual([expect.objectContaining({ name: "taf_task", url: mcp, replace: true })]);
-    expect(stale.connect.lines).toEqual([`${TOOLS.find((t) => t.name === "taf_task")!.line} · ${REPLACES_LINE}`]);
+    expect(stale.connect.lines).toEqual([`${TOOLS.find((t) => t.name === "taf_task")!.line} · ${en.ct_replaces}`]);
     // Connected here, but KIFF keeps a read without its read-only mark (it would class taf_offering by its words: unknown,
     // so irreversible), or a write with one: that tool alone is connected again with the tool's own mark. A listing that
     // says nothing of the mark leaves the tool as it is.
@@ -4276,7 +4277,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(resent.find((c) => c.name === "taf_task")).not.toHaveProperty("read_only");
     // A batch with nothing to replace marks none, and no line says it replaces.
     expect(first.connect.body.connections.some((c: { replace?: boolean }) => c.replace)).toBe(false);
-    expect(first.connect.lines.some((l: string) => l.includes(REPLACES_LINE))).toBe(false);
+    expect(first.connect.lines.some((l: string) => l.includes(en.ct_replaces))).toBe(false);
     // One of Coach's names held by a vendor's tool (not the control server) stops it before any Card.
     w.account.connections = [{ name: "taf_task", url: "https://vendor.test/mcp", control: false }];
     expect(await tools()).toEqual({ state: "taken", taken: "taf_task" });

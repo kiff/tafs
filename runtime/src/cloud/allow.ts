@@ -154,11 +154,6 @@ export function refusal(breaches: Breach[], changes: Change[], round: boolean): 
   return undefined;
 }
 
-/** Whether KIFF's changes are exactly the narrowest ones for the hold's breaches (`refusal` says why not). */
-export function changesMatch(breaches: Breach[], changes: Change[], round: boolean): boolean {
-  return refusal(breaches, changes, round) === undefined;
-}
-
 function fits(b: Breach, kind: string, c: Change, round: boolean): boolean {
   if (kind === "resource") {
     return !!b.value && c.value === b.value && !!c.parameter && c.rounded !== true && c.after == null && c.before == null
