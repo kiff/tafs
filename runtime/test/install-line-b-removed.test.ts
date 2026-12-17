@@ -13,8 +13,6 @@ const NOW = new Date("2026-12-05T09:00:00Z");
 const COACH = "taf-cccc0000000000000000";
 const JOB = "taf-aaaa0000000000000000";
 const SIGNED = { "kiff-device-signature": "t=2026-12-05T09:00:00Z,v1=sig" };
-const CARDS = [{ id: "m_read", revision: 3, on_exceed: "owner", grants: [{ action: "gmail_read_ab12" }], aggregates: [{ quantity: "count", limit: 20, window: "day" }], limits: [] }];
-const TOOLS = [{ name: "gmail_read_ab12", read_only: true, vendor_tool: "get_message" }];
 const CLEAN = { started: "2026-12-05T08:00:00Z", ended: "2026-12-05T08:10:00Z", why: "idle" as const, calls: 4, held: 0, refused: 0 };
 
 async function world() {
@@ -34,7 +32,6 @@ async function world() {
     { n: 1, note: "As it was set up", by: "", created: "2026-11-01T09:00:00Z", digest: "d1", live: true },
     { n: 2, note: "Newest first", by: "setup", by_kind: "agent", created: "2026-12-05T07:00:00Z", digest: "d2", live: false, trials: [CLEAN] },
   ]);
-  agents.inForce.set(`${T}|${JOB}`, { cards: structuredClone(CARDS), tools: structuredClone(TOOLS) });
   agents.access.set(ANA, { cards_manage: true });
   const run = await agents.api.startRun(T, COACH, "Improve Refunds", { requester: { kind: "member", id: ANA } });
   const session = agents.runs.find((r) => r.id === run.id)!.session;
