@@ -1,0 +1,1 @@
+- **The Play listing describes the watch again.** The full description names the tafs tile (how many held calls need you, on an unlocked watch) and Ask tafs on the watch face (a microphone that opens tafs listening), in every listing language, as Google Play asks of a Wear OS app ([docs/watch-wear.md](../docs/watch-wear.md)).
