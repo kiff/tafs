@@ -49,7 +49,7 @@ class SignCheckTest {
     assertTrue(connectCheck() is SignCheck.Out.Sign)
   }
 
-  // qa-kiff's condition 1, plant 1: a digest tafs cloud put in that the phone's own preview didn't answer.
+  // Condition 1: a digest tafs cloud put in that the phone's own preview didn't answer.
   @Test fun aDigestThePhonesPreviewDidntAnswerSignsNothing() {
     refused(draftCheck(p = preview(op = "op-other")), "digest")
     refused(draftCheck(p = preview(ct = "ct-other")), "digest")

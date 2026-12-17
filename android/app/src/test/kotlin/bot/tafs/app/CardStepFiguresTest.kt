@@ -42,7 +42,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Shown = signed on Coach's tools step (ledger 3.1): every figure the step draws is one the bytes signed hold. KIFF's lines come
+ * Shown = signed on Coach's tools step: every figure the step draws is one the bytes signed hold. KIFF's lines come
  * from this phone's own preview of the draft's exact bytes ([bot.tafs.app.kiff.SignCheck]); a tool's line, which carries its Card's
  * limit in tafs cloud's words, is drawn only beside a check that passed and only while that figure is the draft's
  * ([bot.tafs.app.kiff.CardStepCheck]). With either missing, no figure is drawn and Give isn't offered.
@@ -102,7 +102,7 @@ class CardStepFiguresTest {
     compose.onNode(hasTestTag(CARD_STEP_GIVE)).performScrollTo().assertIsDisplayed()
   }
 
-  // qa-kiff's condition 1: tafs cloud's figures differ from the draft's; only KIFF's are drawn, and nothing is offered to sign.
+  // tafs cloud's figures differ from the draft's; only KIFF's are drawn, and nothing is offered to sign.
   @Test fun tafsCloudsOwnFiguresThatDifferFromTheDraftAreNeverDrawn() {
     val other = otherFigures(999)
     assertTrue("the step's figures differ from the draft's", !other.cardStepSigns)
@@ -126,7 +126,7 @@ class CardStepFiguresTest {
     compose.onAllNodesWithText(signed).assertCountEquals(1)
   }
 
-  // qa-kiff's condition 2: with no check that passed (the preview failed, or none yet), no figure at all, and no Give.
+  // with no check that passed (the preview failed, or none yet), no figure at all, and no Give.
   private fun noFigure(chats: CoachChatActions) {
     show(start, chats)
     for (line in toolLines(start)) compose.onAllNodesWithText(line).assertCountEquals(0)
