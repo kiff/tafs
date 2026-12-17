@@ -4665,6 +4665,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain("Until then, change nothing.");
       expect(String(r.answer)).not.toContain("Draft it again");
       expect(REDRAFT_CODES.has("ask_refused_rules")).toBe(true);
+      // The owner's rules give a held Card too, and the draft dropped it: that's Coach's to mend (add the held Card back), never
+      // the owner's to decide, so the redraft as before.
+      const dropped = await setUp("refuse");
+      dropped.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(undefined, 5000)), LIST_CARD] };
+      dropped.rules("rules-1", ASKS_AND_REFUSES);
+      const redraft = await dropped.tap();
+      expect(String(redraft.answer).startsWith(`failed: ${ASK_REFUSED("refund_charge_k3")}`)).toBe(true);
+      expect(String(redraft.answer)).not.toContain("never change them");
       // A Card that isn't the owner's limit (rules not agreed on it): the redraft that adds a held Card, as before.
       const plain = await setUp("refuse");
       plain.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [asKiffShows(REFUSED_CARD(500, 5000)), LIST_CARD] };
