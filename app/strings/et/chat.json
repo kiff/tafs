@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Seda faili ei õnnestunud lugeda.",
   "chat.file.uploading": "Üleslaadimine",
+  "chat.handling.case_from": "Allikas: {door}",
+  "chat.handling.more": {
+    "one": "Veel {count}",
+    "other": "Veel {count}"
+  },
+  "chat.handling.run": "Ajastatud käivitus",
+  "chat.handling.run_scheduled": "Ajakava: {job}",
+  "chat.handling.state_waiting_on_them": "Ootab vastust",
+  "chat.handling.state_waiting_on_you": "Vajab sind",
+  "chat.handling.state_working": "Töös",
+  "chat.handling.title": "Millega tegelen",
   "chat.held": "Ootab, kuni see on valmis, siis läheb sinu järgmise sõnumina",
   "chat.it_fallback": "See",
   "chat.it_lower": "see",

@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { ceilingAllows, COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachCeilingGiven, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -12,6 +13,103 @@ import { memorySlots } from "./fakes.js";
 import { HOST, ISSUER, ME, RAE, SETUP, T, world } from "./coach-world.js";
 
 const CONTRACTS = new URL("../../contracts/", import.meta.url);
+
+describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", () => {
+  it("is KIFF's file byte for byte: a change to the list comes from KIFF's file, never from tafs cloud", () => {
+    // The sha-256 of kiff/cloud's contract/coach.json. When KIFF's file changes, this copy and this hash change with it.
+    const bytes = readFileSync(new URL("../src/cloud/coach-listed.json", import.meta.url));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("ab269587478955692758879b1cd13aa192de5b68b90bfa3caf4fa724217d5db2");
+    expect([...COACH_LISTED]).toEqual([
+      ["tafs_state", "read"], ["taf_run", "read"], ["taf_check", "read"], ["taf_estimate", "read"], ["taf_offering", "read"],
+      ["web_read", "read"], ["app_look", "read"], ["taf_dial", "draft"], ["taf_door_api", "draft"], ["taf_labels", "draft"],
+      ["mission_create", "draft"], ["mission", "draft"], ["business_context", "draft"], ["version_try", "trial"],
+      ["run_stop", "reduce"], ["taf_pause", "reduce"]]);
+    // Never on it: what sends outside, makes a version live or acts in an app stays a person's yes.
+    for (const n of ["version_install", "taf_task", "taf_results", "app_act"]) expect(COACH_LISTED.has(n)).toBe(false);
+    // Each listed name is one of Coach's tools here, with the list's read mark: else the gateway refuses the whole request.
+    for (const [name, kind] of COACH_LISTED) expect(TOOLS.find((t) => t.name === name)?.read === true, name).toBe(kind === "read");
+  });
+
+  it("says \"new\" hands what comes after the version's install only for a time cursor, so Coach picks a created time", () => {
+    // 17 Dec: Coach told the owner a check "starts from now"; with an id cursor a lead between the install and the
+    // first check is skipped, so the check's text says which cursor counts from the install.
+    const props = (TOOLS.find((t) => t.name === "taf_dial") as unknown as { properties: Record<string, { description: string }> }).properties;
+    const check = props.check.description;
+    expect(check).toContain("cursor: a field that only grows: a created time where the read has one, an increasing id only where it has none");
+    expect(check).toContain("\"new\" (the default) to hand only what comes after this version is installed (with an id cursor, what comes before its first check is skipped)");
+    expect(check).not.toContain("to start from now");
+  });
+
+  it("splits the missing tools into the listed and the rest, and finds the first consent where the gateway does", () => {
+    const by = (...names: string[]) => names.map((n) => TOOLS.find((t) => t.name === n)!);
+    expect(coachListed(by("web_read", "app_act", "taf_dial", "version_install"))).toEqual({ listed: by("web_read", "taf_dial"), unlisted: by("app_act", "version_install") });
+    const mcp = "https://tafs.test/v1/mcp";
+    const at = (name: string, url = mcp, more: Record<string, unknown> = {}) => ({ name, url, control: true, mode: "verify", ...more });
+    expect(coachFirstConsent([], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state")], mcp)).toBe(true);
+    // Only a listed tool counts: Coach's tools off the list (taf_task) gave nothing the list connects with.
+    expect(coachFirstConsent([at("taf_task")], mcp)).toBe(false);
+    // As the control server, in verify mode, at this address, and the listed ones all at one address.
+    expect(coachFirstConsent([at("tafs_state", mcp, { control: false })], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state", mcp, { mode: undefined })], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state"), at("taf_run", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
+    // A vendor's tool at another address, off the control server, isn't one of Coach's: it changes nothing.
+    expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
+  });
+
+  it("takes the ceiling only on a Card of listed tools, a stop or a pause only where every call asks, as KIFF validates it", () => {
+    // Every Card of Coach's, as KIFF's validateCeiling would take it: none holding a tool off the list.
+    expect(COACH_CARDS.filter(ceilingAllows).map((c) => c.id)).toEqual(["coach-reads", "coach-version-try", "coach-run-stop", "coach-taf-pause",
+      "coach-taf-door", "coach-taf-dial", "coach-app-look", "coach-checks", "coach-estimates", "coach-offering", "coach-web-reads", "coach-labels",
+      "coach-business", "coach-missions", "coach-mission-create"]);
+    for (const c of COACH_CARDS) expect(ceilingAllows(c), c.id).toBe(c.actions.every((a) => COACH_LISTED.has(a)));
+    const card = (actions: string[], limit: number, asks: boolean) => ({ id: "x", actions, limit, asks });
+    expect(ceilingAllows(card(["tafs_state", "taf_task"], 20, false))).toBe(false);
+    expect(ceilingAllows(card(["run_stop"], 0, true))).toBe(true);
+    expect(ceilingAllows(card(["run_stop"], 5, true))).toBe(false);
+    expect(ceilingAllows(card(["run_stop"], 0, false))).toBe(false);
+    expect(ceilingAllows(card(["tafs_state", "taf_pause"], 500, false))).toBe(false);
+    expect(ceilingAllows(card([], 0, true))).toBe(false);
+  });
+
+  it("drafts the ceiling on Coach's one Card behind its switch, and counts that Card given only with it", () => {
+    const ceilings = () => (coachCardsDraft("setup-acme").cards as Array<{ id: string; ceiling?: string }>).filter((c) => c.ceiling).map((c) => [c.id, c.ceiling]);
+    expect(ceilings()).toEqual([]);
+    process.env.TAFS_COACH_CEILING = "on";
+    try {
+      expect(ceilings()).toEqual([[COACH_CEILING_CARD, COACH_CEILING]]);
+      const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
+      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: reads.actions })).toBe(false);
+      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: [...reads.actions, "web_read"], ceiling: COACH_CEILING })).toBe(true);
+      const dial = COACH_CARDS.find((c) => c.id === "coach-taf-dial")!;
+      expect(coachCardHeld(dial, { on_exceed: "refuse" })).toBe(true);
+    } finally { delete process.env.TAFS_COACH_CEILING; }
+    // A Card in force missing one of its own actions isn't given; a listing with no grants isn't compared.
+    const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
+    expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
+    expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
+    expect(coachCardHeld(reads, {})).toBe(true);
+  });
+
+  it("gives a listed tool by the ceiling only on Coach's Card in force, never one another Card of Coach's held that isn't", () => {
+    const card = (id: string, actions: string[], more: Partial<{ active: boolean; ceiling: string; holders: string[] }> = {}) =>
+      ({ id, actions, holders: ["setup-acme"], active: true, ...more });
+    const ceiling = card("coach-reads", ["tafs_state", "taf_run", "web_read"], { ceiling: COACH_CEILING });
+    expect([...coachCeilingGiven([ceiling], "setup-acme")]).toEqual(["tafs_state", "taf_run", "web_read"]);
+    // What KIFF says it just added counts too, and an unlisted name never does.
+    expect([...coachCeilingGiven([ceiling], "setup-acme", ["app_look", "app_act"])]).toEqual(["tafs_state", "taf_run", "web_read", "app_look"]);
+    // Revoked or ended on another Card of Coach's: the owner took it away.
+    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme").has("web_read")).toBe(false);
+    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme", ["web_read"]).has("web_read")).toBe(false);
+    // Another agent's Card doesn't take it away, nor give it.
+    expect(coachCeilingGiven([ceiling, card("other", ["web_read"], { active: false, holders: ["rae"] })], "setup-acme").has("web_read")).toBe(true);
+    expect(coachCeilingGiven([{ ...ceiling, holders: ["rae"] }], "setup-acme").size).toBe(0);
+    // No ceiling Card in force: nothing.
+    expect(coachCeilingGiven([{ ...ceiling, active: false }], "setup-acme", ["web_read"]).size).toBe(0);
+    expect(coachCeilingGiven([card("coach-reads", ["tafs_state"])], "setup-acme", ["web_read"]).size).toBe(0);
+  });
+});
 
 describe("Coach's tools are reached only through KIFF's gateway (its control transport)", () => {
   const TRANSPORT = "control-transport-0123456789";
@@ -488,12 +586,12 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(asked).toEqual(["https://docs.acme.example.com/auth"]);
   });
 
-  it("speak MCP, and list the twenty tools, each with KIFF's operation argument", async () => {
+  it("speak MCP, and list the twenty-one tools, each with KIFF's operation argument", async () => {
     const w = world();
     const init = await w.rpc("initialize", { protocolVersion: "2025-06-18" });
     expect(init.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "tafs" } });
     const list = await w.rpc("tools/list");
-    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
     for (const t of list.result?.tools ?? []) expect(t.inputSchema.required).toContain(OP_ARG);
     expect(TOOLS.map((t) => t.name)).not.toContain("hold_answer");
   });
@@ -969,6 +1067,15 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       ? new Response(JSON.stringify({ use: true, oversee: false, manage: true })) : me(url, init)) as unknown as typeof fetch;
     expect(await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_ana" })).toMatchObject({ isError: true, text: expect.stringContaining("KIFF gave no grant for this call") });
     expect(grants).toHaveLength(2);
+  });
+
+  // A trial is of the version asked for: the owner tries what's not live yet before installing it, so a trial of the
+  // live one would show them the wrong taf, and nothing in the answer says which version ran.
+  it("version_try tries the version it names, never the live one", async () => {
+    const w = world();
+    const t = await w.tool("version_try", { taf: RAE, n: 2, input: "A customer was charged twice." });
+    expect(t.isError).toBe(false);
+    expect(w.agents.calls.filter((c) => c.startsWith("startTrial "))).toEqual([`startTrial ${RAE} 2`]);
   });
 
   it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {

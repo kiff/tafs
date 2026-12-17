@@ -143,6 +143,26 @@
   "door.paired": "Associés",
   "door.paired_senders_today_more_dropped": "{limit} sur {limit_2} de vous et des expéditeurs associés aujourd'hui. Les suivants sont ignorés jusqu'à demain.",
   "door.paired_senders_today_text_only": "{today} sur {limit} de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise.",
+  "door.phone.credits_month": {
+    "one": "{count} crédit par mois",
+    "other": "{count} crédits par mois"
+  },
+  "door.phone.customer_duty": "Il vous revient de dire aux personnes qui appellent ce numéro comment vous utilisez leurs appels. Le DPA de KIFF couvre ce que KIFF et AWS en font.",
+  "door.phone.kind": "Téléphone",
+  "door.phone.minutes_included": {
+    "one": "{count} minute comprise",
+    "other": "{count} minutes comprises"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} restante",
+    "other": "{count} restantes"
+  },
+  "door.phone.release": "Libérer",
+  "door.phone.renews": "se renouvelle le {date}",
+  "door.phone.type.local": "locale",
+  "door.phone.type.toll_free": "gratuite",
+  "door.phone.where": "{country}, {type} · ce taf y répond",
+  "door.phone.zero_credits": "Pas assez de crédits pour le mois de cette ligne : elle ne prend que des messages vocaux jusqu'au {date}, puis elle est libérée, et un numéro libéré ne peut pas être récupéré. Ajoutez des crédits pour la garder.",
   "door.press_add_door": "Appuyez sur {taf} pour ajouter une porte",
   "door.press_close": "Appuyez sur {taf} pour fermer la porte {door}",
   "door.press_open": "Appuyez sur {taf} pour ouvrir la porte {door}",

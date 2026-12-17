@@ -442,7 +442,14 @@ error = {code, detail?}      // detail never carries page text
   ref. A new document starts again from 1. An act still names the read it was planned from.
 - **The acts** (the guard, `guard.js`, then `page.js` `act`):
   - `click`, `fill`, `select` and `check` of a ref, as before. A `fill` with `keys: true` types one character at a time with
-    key events, for a field that opens its list as you type (a city, an airport). A fill submits nothing, with one exception:
+    key events, for a field that opens its list as you type (a city, an airport). A text field or a textarea gets what it
+    holds plus the key, so a page's own rewrite stays. Any other field cleans each value it's given: a number or a date
+    empties a part typed on the way ("1.", "-"), and an email or a web address drops a space at its end, which the next
+    key would leave out of the middle. A person's own typing waits in the field's edit box, so each key sets all that's
+    typed so far and the field ends with the whole of it ("1.5", "-2", a space kept), as a person's does. A line break is one
+    Enter, CR LF or not. Before any key, the typing is tried on a copy of the field that isn't on the page: if the keys
+    would end anywhere but where one set of the whole text would, the fill is refused (`bad_step`) and nothing is typed. A
+    fill submits nothing, with one exception:
     a line break at the end of what is typed key by key into a one-line field is the Enter a person would press there
     (planque passes such a step with `submits: true`). It's pressed as `press Enter` is, with its key events (a search box
     with no form, run by the page's own script, searches on them) and the form's `requestSubmit`, under the same refusals
@@ -454,7 +461,27 @@ error = {code, detail?}      // detail never carries page text
     `Enter`, so the step submits nothing and runs under the fence, as any fill there does.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
-    (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
+    (`requestSubmit`), unless the page cancelled the key. A form with no submit button is sent by Enter only when Enter is on
+    a text, search, email, web address, phone, password or number field (the kinds Chromium sends from; never a date or
+    time field) and no other field in the form blocks implicit submission, by the HTML standard's list (those kinds and the
+    date and time ones; a field naming the form by `form=` from outside counted). A newsletter form with a name and an
+    email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date field there, as a person's
+    Enter doesn't, and those fields carry no `form` mark. Chromium doesn't count date or time fields as blocking, so a form
+    with no button, a text field and a date field is sent by Chromium's Enter in the text field and not here: less, never
+    more. A form with a submit button is sent by Enter through its default button, the first one that sends it: when that
+    one is disabled, by its own attribute or by a disabled fieldset around it, Enter sends nothing, even with an enabled
+    button after it (a sign-up whose Join opens only once the terms are ticked), and is never refused for the form's own
+    checks. A plain `type=button` or a reset button is never the default; a hidden one still is. A field the read saw Enter
+    send nothing from carries no `form` mark, so its Enter has no submit hold: if the page changes between the read and the
+    Enter (it opens a disabled button as the text is typed, or drops a field), so that Enter there would now send, nothing is
+    pressed and the step is refused (`form_mismatch`). While such a step types and presses Enter, every submit on the page is
+    stopped, whoever makes it: one the page's own Enter key listener makes (it opens Join, or calls `requestSubmit`) is
+    refused the same way. A form the page sends with its own `form.submit()` fires no submit event: every navigation of the
+    page is stopped until the next step starts (a second at most), a GET's as a POST's, and while the step types and presses
+    Enter every form on the page is aimed at the page itself (its own `target` or the page's `<base target>` set back as the
+    step ends), so one aimed at an iframe or another window is stopped too. Nothing goes, and the step answers what went out.
+    A page's own script that sends by other means (a `fetch`, a form it re-aims or adds during the key, or a later timer) is the page's, as any of its requests.
+    `Enter` on a checkout or payment page, in a form that takes a card
     or whose default button places an order (the browser's: the first control in page order that sends that form, an image
     button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
     refused, as a click there is.
@@ -492,7 +519,7 @@ error = {code, detail?}      // detail never carries page text
 | `bad_url` | not `https`, user info in the URL, or not a URL |
 | `address_private` | an IP address (in any form a browser reads), or a local name (`.local`, `.internal`, …) |
 | `site_not_listed` | a host that isn't one of the run's sites or their subdomains, including a navigation the page starts |
-| `site_not_named` | under the owner's full scope (see [Full scope](#full-scope)): an address that opens only where the Card names it, not named; or a write (a click on anything but a link, Enter, a personal field's fill, a sign-in or the phone's sealed fill) on a site the Card doesn't name for that kind. The detail says the host and kind |
+| `site_not_named` | under the owner's full scope (see [Full scope](#full-scope)): an address that opens only where the Card names it, not named; or a write (a click on anything but a link, any fill, a select, a check, any key but Escape, a sign-in or the phone's sealed fill: planque's `stepAct`, as `guard.js` `writeKind` reads it) on a site the Card doesn't name for that kind. The detail says the host and kind |
 | `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank or financial service, a payment account or merchant console, an investment or crypto account or wallet, an adult or a pirated site, or a password manager, by list and by name; the owner's list of 7 Dec, as Claude in Chrome blocks: mail, health and government sites aren't on it and open only when the grant lists them), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
 | `page_changed` | the act's read isn't the tab's current read: a navigation, a new document, or an act since. Also a page in a joined tab its run's work never reached (0.2.15) |
 | `given_back` | the person moved the tab the run was on, one of theirs it joined (0.2.15) or one of the run's own (0.2.16): their Back or Forward, an address, a reload, their own click, a navigation the fence stopped. The tab was given to them as it is: the run's next read, act or hand-over, until it opens a page, in a tab of its own; also an act whose wait the person's move ended |
@@ -587,8 +614,12 @@ was done.
   (the fence or the tab group refused) is closed and the step answers `browser_unavailable` with the reason. `webNavigation`'s record of a refused move stays as the log.
 - **No new window escapes the fence before it's in place:** in a run's tab, `window.open` opens nothing (it's reported as a
   dialog), and a link or form that would open a new tab is followed in the same tab.
-- **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). The side panel says
-  "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
+- **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). So does their pointer
+  moving more than 16 px while the taf aims at an act (`aim`, until the act spends it), measured from where it first moved in
+  that aim (page.js `MOVE_PX`): they've reached for the page as it's about to act, so the act is held. Outside an aim, a hand
+  resting on the mouse never pauses a run. A move only pauses (`owner_input` with `move`, told once an aim): unlike their key,
+  press, wheel or paste, it never lifts the send fence held after an act, never makes a send it stopped theirs, and never makes
+  a submit right after it theirs, so a hand on the mouse as the act fires can't let that act's send through. The side panel says "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
   "When you use its tab").
 - **When you use its tab** (the owner's choice, 8 Dec; being built, off). A pause the person's own use of the run's tab
   caused goes on by itself `TURN_QUIET_MS` (10 s) after their last input in that tab, and only that pause: a Pause, a pause for
@@ -692,6 +723,12 @@ was done.
   page", as a read does; a find "Looked for something on the page"; a look "Looked at the page"; a view act as the act
   it is ("Clicked", "Chose an option", "Ticked a box"). A step the panel has no words of its own for reads "Worked on the
   page". Before this, such a step showed its op, and the step list once read "read_page" on the owner's screen.
+- **A step's site shows as every app shows a link's host** (`panel.js` `hostOf`, `src/linkhost.js`, as
+  [vectors/link-hosts.json](../vectors/link-hosts.json) says). "Opened …" and "Stopped a move to …" name an ASCII host as it is;
+  a host whose every label is in one script of the table shows as its letters with its punycode beside, "Opened
+  مثال.example (xn--mgbh0fb.example)"; a label that mixes scripts, or holds a character in no script, shows as punycode
+  alone, and so does an `xn--` label that decodes to ASCII alone (it would show letters the host doesn't have). Before this,
+  a non-ASCII host read as punycode alone everywhere.
 - **A run's new tab shows its blank page before the step's page goes into it** (`Runner.blankReady`, 10 s at most).
   Navigating a tab whose `about:blank` hadn't committed yet raced it: under load the blank page committed after the
   navigation began and aborted it (`net::ERR_ABORTED`), and the open waited 30 s, then answered `bad_url`. The end-to-end
@@ -882,6 +919,33 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
+## Writing while the taf works
+
+A message typed in the side panel while its taf works goes to the run at work, as the phones write it
+([chat.md](chat.md#writing-while-the-taf-works)), so a correction ("only those delivering by Friday") reaches the run before
+its next step instead of starting a new run after it.
+
+- **Which messages:** while the taf's chat says it works and names its run (`working.run`), words alone go to
+  `POST /v1/tafs/{id}/steer` with `hold: true` (`src/steer.js` `steerRun`, `Coach.steerTaf`, the worker's `taf_steer`). A
+  message with files goes as a new message, as on the phones, and so does one typed while the taf's question waits, which
+  is its answer ([chat.md](chat.md#a-tafs-question)). No page goes with a write: the run reads the page at its next step,
+  in the tab it already has.
+- **Sent once.** The panel never sends a write again on a refusal (`afterSteer`):
+  - **written or held** (`202`, `sent` or `held`): the pending copy goes, and the thread's `steering` shows it from the next
+    read;
+  - **`409 held_full`:** tafs cloud's words show under the chat as they are, and the person's words go back in the box;
+  - **an older tafs cloud's `409` with no code:** the message goes as a new message, as before;
+  - **anything else:** the words go back in the box, with "That didn't reach ‹taf›. Try again."
+- **What it shows,** under the chat, from the thread's `steering` (`steeringOf`): each line the run hasn't read yet, as the
+  person's, with "‹taf› reads this at its next step" (`steer_reads_next`), then what tafs cloud holds for the chat, dimmed,
+  with "Waits until it's done, then goes as your next message" (`steer_held`). Both are the phones' own lines
+  (`chat.steer.taf_reads_next`, `chat.held`), in every language the extension ships. Once the run reads a line, it is one of
+  the chat's messages.
+- **A paused step and a correction:** a message written while the person has the taf's step paused in this Chrome ends
+  kiff/agents' wait for Resume: the pause goes to the model, the step planned on the old instruction is never sent again,
+  and the model reads the message before it plans its next step. That holds for a write from the phone too.
+- **Not yet in the panel:** `not_sent` (what a stopped run never read) and its Retry, which the phones show.
+
 ## The structured read (0.2.27)
 
 A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
@@ -1046,7 +1110,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     word, and an item that posts (`sent_data`), loads another path (`not_a_view`) or a subdomain (`off_site`).
   - **What remains:** a script on the page can still send a background GET to the same host while the act runs
     (`fetch('/api/archive?id=…')`): the send fence lets every GET through, as for every view act.
-  - The fence is lifted when the act's read is taken.
+  - Its hold on the page's address is lifted when the act's read is taken; its sends stay fenced until the run's next
+    step starts, as for any act ([The send fence](#the-send-fence)).
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.
@@ -1061,8 +1126,26 @@ Every act that doesn't submit runs under the send fence a view act runs under ([
 but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
 run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
 going back, or pressing an arrow key or Escape can't send, while the act and its load run, anything a page's own script
-would send on `input` or `change`. A step the fence fails is never run again as one that submits. The fence is lifted when
-the act's page has loaded: about 1.6 seconds after an act that stays on its page (a view act's after its page is read back).
+would send on `input` or `change`. A step the fence fails is never run again as one that submits.
+
+**The fence holds after the act**, until the run's next step starts or the run ends. A page's script can send a moment or a
+minute after the click that set it off (a timer, a delayed save of what a fill typed, a `sendBeacon`, a keepalive fetch), and
+that send is still the act's: it's stopped, every way out of the tab alike, as during the act. The act has answered by then, so the send
+is told on the next step: that step answers `sent_data` with the act's kind as `late` (`{code: "sent_data", late: "click"}`),
+and doesn't run on a page that tried to send. After the last step it's the close that answers so, and the run is closed all
+the same. A tab that's the person's again (their touch, Pause, a pause for failures, a tab given back, Chrome's page for a
+late form post the fence stopped among them) lifts the fence at once, and a send it stopped before then answers the run's
+next step the same way, before anything else is said of the tab. A send stopped from the moment of the person's own touch
+(Chrome's time for both) is theirs, never counted as the act's. **The person's own submit** right after an act would meet the
+fence before their touch reaches the worker: page.js holds a submit that comes within a second of their own key or press,
+tells no page listener of it, waits for the worker to lift the fence (sw.js answers it only once runner.js `lifted` has
+come, however late: `ownerInputMessage`), and submits the form again with their button. Under a held fence each key of
+theirs is told at once, a second one in the same field too, never left behind the 2 s throttle (page.js `ownerInput`). A submit
+with no key or press of theirs just before it (the page's own script, a taf's act) is left to the fence: Chrome marks every
+submit trusted, whoever started it. A run that ends another way (planque's `stop`, the person's
+Stop, the idle sweep) lifts it too, and a send it stopped is in the run's step log and its `sent_data` tally, by the act's
+kind. Either way it's never lost, and counted once. Whatever held the tab to a GET form's host or a view act's page comes
+down when the act answers; only the sends stay fenced. An act that submits, or one the fence already failed, holds nothing.
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
   too):
@@ -1086,7 +1169,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 - **What a form sends (`form`, row 5).** A read marks each control that sends a form, and each one-line field in a form
   (where Enter sends it), with `form: {method, action}`: what that submit sends, as the browser decides it. That's the
   submitter's own `formmethod` and `formaction` when it has them, else the form's; for a field, its form's default button
-  is the submitter, and Enter submits with it (a disabled one submits nothing, as the browser's own Enter).
+  is the submitter, and Enter submits with it (a disabled one, or one in a disabled fieldset, submits nothing, as the
+  browser's own Enter, and its form's fields get no mark). A field of a form with no button gets no mark unless it's the form's only field that blocks Enter: Enter elsewhere there sends nothing.
   - `method` is `get`, `post` or `dialog`. One that can't be read is `post`, the strictest.
   - `action` is the https address with no query or fragment (a GET's fields replace its query), masked as a read masks any
     address.
@@ -1205,17 +1289,25 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 
   **A form the page won't take** (`form_invalid`): before a click on a form's submit button, or an Enter typed into one of
   its fields, the page reads each of the form's fields' own `validity`, as the browser's submit does, with no event fired. A
-  field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met)
-  refuses the act as `form_invalid`, and nothing is sent. Without it the browser stopped the submit itself and the act came
+  field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met,
+  a value longer than its `maxlength` or, not empty, shorter than its `minlength`) refuses the act as `form_invalid`, and
+  nothing is sent. The browser checks those two lengths only on what a person typed, never on a value a script set, so the
+  page reads them itself: a fill a person couldn't have typed, or one the browser would stop, doesn't go. A value the page's
+  own script put in a field past its `maxlength` is refused the same way, though the browser would send it: the safe side,
+  and the run reads the page again. Without it the browser stopped the submit itself and the act came
   back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
   asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
-  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,
-  and a message the page's own script set on that field doesn't.
+  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy.
+  Then, once the text is typed in and the page's own listeners have run on it, and before the Enter, the form is read again
+  on the page itself, as the browser reads it at a person's Enter. A message the page's script put on the field
+  (`setCustomValidity`), whether when the page opened or as the text went in, refuses the act as `form_invalid`: the text
+  stays typed, and nothing is sent. One the page clears once the field is filled doesn't stop it.
 
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
-  search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+  search that suggests by POST) fails the act with `sent_data`, and one that posts a while after the act (an autosave)
+  fails the next step the same way. The taf then reads the page as it is, or hands it over.
   Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
   counts the steps that failed this way by act kind (`sent_data` in the run's state, for the whole run, where the step
   log keeps its last 50), so a site where the fence hurts shows. An exception would be for that site's read, never for
@@ -1223,9 +1315,16 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 - **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
   only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
   submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
-  in its address gets through. And the fence covers an act and its load, not the time between steps: a page that sends
-  later, on a timer or with a delayed save of what a fill typed, isn't stopped, and the step isn't failed. The vector's
-  `notes` say both.
+  in its address gets through. The vector's `notes` say so. A page that sends later is stopped (above), up to the run's
+  next step; one that sends after that step has started sends under that step, as any page does. **A site's service
+  worker serves it in every tab:** the held fence keeps the workers' rule only while the person has no other tab on those
+  sites (none when the act ends, and none they go to while it holds). Once they do, the rule comes down, since it would stop
+  their own sends too. Any open tab on those sites that isn't the run's counts, an earlier run's tab given back on Chrome's
+  block page included (the extension reads it at the address it failed to load). A worker's send to the run's sites or a
+  payment host in the held window isn't stopped, but it's seen, and the next step answers `sent_data` as for any late send
+  (and so does one the person's own tab made then). Tabs that can't be listed count as theirs. A page's script that sends in
+  the very moment of the person's first key (not a form's submit, which waits, above) can still meet the fence: stopped, and
+  theirs, never the act's.
 
 ## Masking
 
@@ -1491,7 +1590,8 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
 The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
 Its shared bytes are `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
 `scripts/chrome_seal_vectors.mjs` (`--check` in the extension's tests). Every client builds to them, and each part stays
-behind the sealed-fill switch until all are in. The extension's half is built (below); the phones', planque's and KIFF's
+behind the sealed-fill switch until all are in. The extension's half is built (below), and so are Android's seal and release
+bytes (`ChromeSeal`, `SealedReleaseV2`, off; docs/android-app.md); the phones' cards and saved sign-ins, planque's and KIFF's
 are not yet.
 
 - **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
@@ -2049,6 +2149,8 @@ From 0.2.10 a message from the side panel, to Coach or to a taf, can carry files
 
 A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6, at most 1280 px wide and 8000 px high, about 50 KB, never over 120 KB) for each step that acts, taken just before the act (`src/shot.js`, called from `Runner.pictureOf`). Reads and opens take none.
 
+- **Only when planque's signed step says so** (from 0.2.44). An act is pictured only when its step carries `shots: true`, inside what planque signs. planque decides it (see its docs). A step without it, or with anything but `true`, takes no picture and sends nothing, and still acts; a planque that doesn't send it gets no picture at all. Before this, the extension pictured every act and planque dropped the ones it hadn't allowed, so pictures nobody allowed left the browser; 0.2.43 and older still do, until the store serves 0.2.44. `vectors/chrome-relay.json` has one act planque lets the extension picture (`shots: true`) and one it doesn't, so the extension's tests and planque's check the same signed bytes for it.
+
 - **Covered first.** `TafsPage.maskForShot()` puts an opaque box over every password, one-time code and card field, and every field whose value the masking would change. It also covers **text in the page** that looks like a card number (13 to 19 digits that pass the Luhn check, as the masking above finds them) or a secret: keys by shape (`sk_`/`pk_`/`rk_`, `AKIA…`, `ghp_`/`github_pat_`, JWTs and the like), labelled values (`api_key=…`, `Bearer …`), and runs of 32 or more hex characters or base64 characters with a digit in them (`TafsMask.secretSpans`). It covers **every visible frame whole** (`iframe`, `frame`, `embed`, `object`): what a frame from another site holds, a login widget or a bank's form, can't be read by the page's script, so none of it is trusted to be hidden. Fields and text inside **open shadow roots** are found and covered like any other (a closed shadow root can't be seen from the page, so a secret in one is not covered: a limit). Every field **Chrome autofilled** (`:autofill`) is covered too, and after a hand-over at the page the person filled, every field and editable region they could have filled (`coverFields`, as a look covers them, below). It checks with `elementFromPoint` that each box is on top; if one is not, no picture is taken. **The capture waits for the boxes to be painted**: `maskForShot` answers only after two animation frames (or 150 ms in a tab that draws none), since `captureVisibleTab` can otherwise take the frame painted before them. The boxes come off straight after the capture, also when it fails or times out. **The covers are also painted onto the picture, and measured again**: `maskForShot` answers where each box sits, and the encoder paints those boxes black onto the image itself (`encode`, `shot.js`), so a box the page drew late or moved still leaves the field black in what is kept. Straight after the capture, before the boxes come off, `TafsPage.shotCovers()` measures them again: a box that moved more than 1 px, one more or one fewer, or a window of another width means the page moved under the covers, and the picture is dropped (`sameBoxes`).
 - **No picture when it can't be sure.** The tab, its window and its address are read again once the picture is back: a tab switched to, moved to another window, or sent to another page during the covers or the capture means the picture may show what was never covered or never allowed, and it is dropped. The search for secrets is capped (200 shadow roots, 6000 text nodes); a page past a cap gets no picture, never a partial cover. A page with a one-time-code field to fill gets none either: it may be an authenticator's setup, whose QR code and seed are the second factor and look like nothing the covers know.
 - **Never taken** on a sensitive site, on a checkout or a payment frame, over plain http, or when the run's tab isn't in front of its window (a run in the owner's window is a background tab, so it has no pictures there while it stays in the background; one in a window of its own is in front, so it does): the browser takes the picture of a window, not of a tab, so a tab the person dragged into another window is not pictured (it would be the old window's front tab, which was never covered). A picture that can't be taken never holds the act.
@@ -2154,6 +2256,13 @@ step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension che
 (`protocol.js` `checkFullSites`): another Chrome's, another grant's, v1's label, a kind or a site added, or a pairing's
 carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
 
+**On iPhone and iPad:** a grant on offer as full (`chrome_scope_offered: "full"`) with no site list asks for it. Its approval
+card says what never opens, what opens only where the Card names it, and what still waits for the owner; the approve,
+under Face ID, sends `chrome_scope: "full"` with the v2 signature over `chrome_named` (`ChromePairing.fullSignature`). A full
+ask names no sites (an ask with a site list is a listed grant, approved v1), so `chrome_named` is empty then: the Card's sites
+come later, each by a site change the phone signs, and the connection's page lists them. tafs cloud's own approve body can't name the scope: the phone refuses such a
+body. A connection with the full scope lists its named sites on its page, then any other site.
+
 **Only on a build marked `full`** (from 0.2.42). The build ships with `full: true` (`src/config.js`), which nothing in it
 reads: `store/package.py` prints it as the builds-list mark `full`, and planque runs a full-scope grant's steps only on a
 Chrome whose running build carries that mark (planque's `chrome_build_no_full` otherwise, with nothing sent). 0.2.41 and
@@ -2191,6 +2300,23 @@ nothing. planque holds the same step first and offers the owner's one tap (a sit
 the gate behind it. planque also holds a click, Enter or link on a page that can pay as money (its purchase hold); the
 extension's own guard holds any click on a checkout or payment page, as for every run.
 
+## The trace on each request
+
+Each request the extension makes to our own services carries a fresh W3C `traceparent` (`chrome/src/trace.js`), so one
+request can be followed through planque, KIFF and tafs cloud.
+
+- **Its shape:** `00-<32 lowercase hex>-<16 lowercase hex>-01`, a new trace id and parent id for every request, from the
+  system's secure random. An id that comes out all zeros is drawn again.
+- **Where it goes:** only to `planque.kiff.dev`, `api.kiff.dev` and `cloud.tafs.kiff.dev`, over https, on the default port,
+  with no user in the address. Never to storage, a page's host, the relay or any other host.
+- **How:** the service worker and the side panel each put it on their own `fetch` before anything else they do
+  (`installTrace`), so every request there goes through it. A test fails on a new extension page that doesn't.
+- **Never carried on:** a `traceparent`, `tracestate` or `baggage` set before is taken off every request, wherever it's going.
+  A request to our services follows no redirect (`redirect: "error"`, or `manual` where it asked for it), since a redirect
+  keeps a request's headers. A request anywhere else, with no trace header, goes exactly as it was given.
+- **Never logged and never in an address:** only `trace.js` makes or names the header. The id is a label: it proves nothing
+  and authorizes nothing.
+
 ## Tests
 
 - `cd chrome && node --test test/*.test.js` runs every test. CI's `chrome.yml` runs them on every change to `chrome/`
@@ -2217,6 +2343,9 @@ extension's own guard holds any click on a checkout or payment page, as for ever
 - **`vectors.test.js`** and `ios/TafsTests/ChromePairingTests.swift`: both check the pairing's proofs and signed bytes
   against `vectors/chrome-pairing.json`, so the extension and the phones can't drift. The phone's side of pairing is
   `ios/Tafs/KIFF/ChromePairing.swift`.
+  It also checks `vectors/chrome-relay.json`, the relay's signed steps and answers, which planque copies byte for byte.
+  `scripts/chrome_relay_vector.mjs` signs that file again with keys made for the purpose and thrown away (no private key
+  is kept), after a message is added to it; `--check` fails when a message doesn't verify, and the tests run the same check.
 - **`chatrow.test.js`** and **`chatmd.test.js`:** the chat by the phones' rules: a day's header and each message's time in
   the panel's language and zone, the plural forms in every locale, the work's line and its steps, when Report is offered and
   what it sends (the session always), its outcomes, the person's own message's actions only in a chat begun here, the run's

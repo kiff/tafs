@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "See {device} ei saanud faile salvestada.",
   "export.download_about": "Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
   "export.download_failed": "Sinu andmeid ei õnnestunud ette valmistada.",
   "export.download_gone": "Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla.",

@@ -48,6 +48,18 @@
     <string name="taf_halt_title">បញ្ឈប់</string>
     <string name="taf_pause">ផ្អាក</string>
     <string name="taf_state_halted">បានបញ្ឈប់</string>
+    <string name="voice_bubble_label">និយាយជាមួយ %1$s</string>
+    <string name="voice_bubble_talk">និយាយ</string>
+    <string name="voice_call_connecting">កំពុងភ្ជាប់…</string>
+    <string name="voice_call_end_call">បញ្ចប់ការហៅ</string>
+    <string name="voice_call_ended">ការហៅបានបញ្ចប់។</string>
+    <string name="voice_call_ended_credits">ការហៅបានបញ្ចប់៖ នាទីសំឡេង និងក្រេឌីតរបស់អ្នកអស់ហើយ។</string>
+    <string name="voice_call_ended_limit">ការហៅបានដល់ដែនកំណត់ពេលវេលារបស់វា។</string>
+    <string name="voice_call_listening">កំពុងស្តាប់…</string>
+    <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
+    <string name="voice_call_speaking">កំពុងនិយាយ…</string>
+    <string name="voice_call_thinking">កំពុងគិត…</string>
+    <string name="voice_minutes_out">ថ្ងៃនេះមិនមាននាទីសំឡេងនៅសល់ទេ។</string>
     <string name="watch_all_chats">ការសន្ទនាទាំងអស់</string>
     <string name="watch_all_your_tafs">taf ទាំងអស់របស់អ្នក</string>
     <string name="watch_already_answered">បានឆ្លើយរួចហើយ ឬវាបានបញ្ចប់។</string>
@@ -60,6 +72,7 @@
     <string name="watch_ask_text_only">tafs ទទួលពាក្យរបស់អ្នកជាអត្ថបទ មិនដែលជាសំឡេងរបស់អ្នកទេ។</string>
     <string name="watch_asking_phone">កំពុងសួរទូរសព្ទរបស់អ្នក…</string>
     <string name="watch_calendar_today">ប្រតិទិនថ្ងៃនេះ</string>
+    <string name="watch_call_tile">និយាយ</string>
     <string name="watch_check_phone">ពិនិត្យការតភ្ជាប់ទូរសព្ទរបស់អ្នក</string>
     <string name="watch_check_phone_sub">អនុម័តការហៅនៅទីនោះ ក្នុង «ត្រូវការអ្នក»។</string>
     <string name="watch_check_phone_title">ពិនិត្យទូរសព្ទរបស់អ្នក</string>
@@ -97,6 +110,7 @@
     <string name="watch_mic_needed">ដើម្បីសួរដោយសំឡេង សូមអនុញ្ញាតមីក្រូហ្វូនសម្រាប់ tafs នៅលើនាឡិកានេះ។</string>
     <string name="watch_more_on_phone">ផ្នែកដែលនៅសល់នៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="watch_needs_lock">ដើម្បីផ្ញើ បដិសេធ ឬបញ្ឈប់ពីនាឡិកានេះ សូមកំណត់ការចាក់សោអេក្រង់នៅលើវា ហើយដោះសោវា។</string>
+    <string name="watch_needs_phone_tafs">tafs នៅលើនាឡិកានេះ ត្រូវការ tafs នៅលើទូរសព្ទរបស់អ្នក។</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s ត្រូវការអ្នក</item>
     </plurals>
@@ -113,8 +127,12 @@
     <string name="watch_phone_link_failed">មិនអាចនិយាយជាមួយទូរសព្ទរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="watch_phone_no_answer">ទូរសព្ទរបស់អ្នកមិនបានឆ្លើយទាន់ពេលទេ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="watch_phone_no_app">tafs មិននៅលើទូរសព្ទរបស់អ្នកទេ។ ដំឡើងវានៅទីនោះ រួចព្យាយាមម្តងទៀត។</string>
+    <string name="watch_phone_not_near_call">ទូរសព្ទរបស់អ្នកមិននៅជិតទេ ដូច្នេះអ្នកមិនអាចនិយាយជាមួយ %1$s ឥឡូវនេះបានទេ។</string>
     <string name="watch_phone_not_reachable">ទូរសព្ទរបស់អ្នកមិនស្ថិតក្នុងចម្ងាយទេ។ នាំវាមកជិតជាងនេះ រួចព្យាយាមម្តងទៀត។</string>
     <string name="watch_phone_update_app">ធ្វើបច្ចុប្បន្នភាព tafs នៅលើទូរសព្ទរបស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
+    <string name="watch_pin_hint">ដើម្បីទុក taf នៅទីនេះ សូមចុច “ខ្ទាស់” នៅលើទំព័ររបស់វា។</string>
+    <string name="watch_pin_to_call">ខ្ទាស់</string>
+    <string name="watch_pinned">បានខ្ទាស់</string>
     <string name="watch_play">ចាក់</string>
     <string name="watch_qr_needs_me_today">តើអ្វីត្រូវការខ្ញុំថ្ងៃនេះ?</string>
     <string name="watch_qr_not_now">មិនមែនឥឡូវនេះ</string>
@@ -138,6 +156,7 @@
     <string name="watch_resume_on_phone">បន្តនៅលើទូរសព្ទរបស់អ្នក</string>
     <string name="watch_retry">ព្យាយាមម្តងទៀត</string>
     <string name="watch_review">ពិនិត្យមុនផ្ញើ</string>
+    <string name="watch_sample_tag">គំរូ</string>
     <string name="watch_seconds_left">នៅសល់ %1$s វិ</string>
     <string name="watch_sending">កំពុងផ្ញើ…</string>
     <string name="watch_sent">បានផ្ញើ</string>
@@ -153,12 +172,18 @@
     <string name="watch_signed_out_here">បានចាកចេញនៅលើនាឡិកានេះ។ ទូរសព្ទរបស់អ្នកនៅតែចូល។</string>
     <string name="watch_stopped_at_limit">បានឈប់នៅដែនកំណត់ %1$s។ អ្វីដែលបានឮនៅខាងក្រោម។</string>
     <string name="watch_swipe_settings">អូសទៅឆ្វេងដើម្បីមើលការកំណត់របស់វា</string>
+    <string name="watch_talk_line">សំឡេងរបស់អ្នកត្រូវបានផ្ញើតាមរយៈ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប។</string>
+    <string name="watch_talk_needs_lock">ដើម្បីនិយាយពីនាឡិកានេះ សូមកំណត់ការចាក់សោអេក្រង់លើវា។</string>
+    <string name="watch_talked_lately">បាននិយាយថ្មីៗ</string>
     <string name="watch_tap_start">ចុចចាប់ផ្តើម រួចនិយាយ។ ពាក្យរបស់អ្នកបង្ហាញនៅទីនេះនៅពេលអ្នកនិយាយ។</string>
     <string name="watch_timing">ស្តាប់ %1$s ms · បង្កាន់ដៃ %2$s ms · លទ្ធផល %3$s ms</string>
     <string name="watch_transcribing">កំពុងបំប្លែងជាអត្ថបទនៅលើទូរសព្ទរបស់អ្នក…</string>
     <string name="watch_trust">នាឡិកានេះមិនកាន់ពាក្យសម្ងាត់ ឬកូនសោទេ ហើយមិនអនុម័តអ្វីទេ៖ អ្វីដែលត្រូវការការយល់ព្រមរបស់អ្នករង់ចាំនៅលើទូរសព្ទរបស់អ្នក។ taf របស់អ្នកធ្វើតែអ្វីដែល Card របស់ពួកវាអនុញ្ញាត។</string>
     <string name="watch_type">វាយ</string>
     <string name="watch_type_hint">សរសេរទៅ Coach…</string>
+    <string name="watch_unlock_to_call">ដោះសោដើម្បីនិយាយ</string>
+    <string name="watch_unpin">ឈប់ខ្ទាស់</string>
+    <string name="watch_unpin_hint">ដើម្បីឈប់ខ្ទាស់ សូមបើកទំព័ររបស់វា។</string>
     <string name="watch_update_phone">អាប់ដេត tafs នៅលើទូរសព្ទរបស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
     <string name="watch_view_on_phone">មើលនៅលើទូរសព្ទ</string>
     <string name="watch_view_only_phone">ទូរសព្ទនេះអាចមើលតែប៉ុណ្ណោះ ដូច្នេះអ្នកមិនអាចសួរពីនាឡិកាបានទេ។ ចូលនៅលើទូរសព្ទដែលអាចអនុម័តបាន។</string>

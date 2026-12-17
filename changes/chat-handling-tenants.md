@@ -1,0 +1,1 @@
+- **The running list can be turned on for some accounts first** (tafs cloud): `TAFS_CHAT_HANDLING_TENANTS` names them, as voice's account list does, so a test account reads it before everyone; with no list, the switch is every account's, and off is off ([docs/chat.md](../docs/chat.md#what-im-handling)).

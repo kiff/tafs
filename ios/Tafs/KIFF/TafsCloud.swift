@@ -485,6 +485,9 @@ final class TafsCloud {
         /// The saved sign-ins that need the person, soon or stopped (docs/api.md, "Needs you, and the run that waits"),
         /// each read on its own; absent from a tafs cloud before them, or with none.
         var signIns: SignInNeeds? = nil
+        /// Apps whose sign-in ended, for a taf this person manages (`reconnects`, read with `can=reconnect`); absent from
+        /// a tafs cloud before them, or with none.
+        var reconnects: Reconnects? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -584,6 +587,7 @@ final class TafsCloud {
             case headline, labels
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
+            case reconnects
             case look
         }
     }
@@ -594,7 +598,8 @@ final class TafsCloud {
     }
 
     func home() async throws -> Home {
-        try await send("GET", "/v1/home")
+        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them.
+        try await send("GET", "/v1/home?can=reconnect")
     }
 
     /// What happened in tafs itself (kiff/tafs#236, items 15 and 19): a halt or resume, a
@@ -1046,16 +1051,37 @@ final class TafsCloud {
         let account: Bool
         /// How many runs this halt stopped.
         let stopped: Int?
+        /// Halt all's ⓘ sheet, in tafs cloud's words (`GET /v1/halt` `sheet`, beside `halt`); none in a language without its words.
+        var sheet: SwitchSheet? = nil
+        /// Resume's line on what runs first once it's resumed, in tafs cloud's words (`GET /v1/halt` `held_line`, beside
+        /// `halt`), only when something waits; never the app's own.
+        var heldLine: String? = nil
 
         enum CodingKeys: String, CodingKey {
-            case state, runtime, kiff, planque, account, stopped
+            case state, runtime, kiff, planque, account, stopped, sheet
             case haltedAt = "halted_at"
         }
 
         static let running = Halt(state: .running, haltedAt: nil, runtime: false, kiff: false, planque: false, account: false, stopped: nil)
     }
 
-    private struct HaltResponse: Decodable { let halt: Halt }
+    /// `GET /v1/halt` serves Halt all's sheet and Resume's line beside `halt`, not in it: read apart, so a sheet that isn't
+    /// whole, or a line of another shape, never stops the halt being read.
+    private struct HaltResponse: Decodable {
+        let halt: Halt
+        enum CodingKeys: String, CodingKey { case halt, sheet, heldLine = "held_line" }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            var h = try c.decode(Halt.self, forKey: .halt)
+            if h.sheet == nil { h.sheet = c.switchSheet(forKey: .sheet) }
+            let line = ((try? c.decodeIfPresent(String.self, forKey: .heldLine)) ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            h.heldLine = (line?.isEmpty ?? true) ? nil : line
+            halt = h
+        }
+    }
+
+    /// The halt as `GET /v1/halt` answers it, for a test: the same reading the app makes.
+    static func haltAnswer(_ data: Data) throws -> Halt { try KIFFClient.decoder.decode(HaltResponse.self, from: data).halt }
 
     private func haltPath(_ id: String?) -> String {
         id.map { "/v1/tafs/\(escaped($0))/halt" } ?? "/v1/halt"
@@ -1393,6 +1419,32 @@ final class TafsCloud {
         /// Whether Talk can be drawn on this taf's chat, as tafs cloud says (`voice.available`, docs/voice.md): false for a
         /// taf a call can't start on (voice off, Coach, no agent, not shared to use). Nil from a tafs cloud from before it.
         var voiceAvailable: Bool? = nil
+        /// The taf's running list (`handling`, `more`), only while its block's switch is on: nil draws nothing.
+        var handling: Handling? = nil
+        /// How the latest run ended when it finished with no answer while a call wasn't sent or its outcome isn't known
+        /// (`ended: {run, words}`, docs/chat.md): tafs cloud's words, the chat's last line. Nil from a tafs cloud of before it.
+        var ended: RunEnded? = nil
+        /// The chat's one line for the running list (`handling_count`, docs/chat.md › The full page): tafs cloud's count and
+        /// its line written whole. Nil from a tafs cloud of before it, which still sends the block (`handling`).
+        var handlingCount: HandlingCount? = nil
+    }
+
+    /// A run that finished with no answer of its own while a call wasn't sent or its outcome isn't known, in tafs cloud's
+    /// words: the line Activity gives the same run ("Ended at 11:23 · 1 action's outcome isn't known").
+    struct RunEnded: Equatable {
+        let run: String
+        let words: String
+
+        /// `ended` as the thread sends it: `{run, words}`. One without a run or words, or of another shape, is none.
+        struct Lenient: Decodable {
+            let ended: RunEnded?
+            init(from decoder: Decoder) throws {
+                struct Wire: Decodable { let run: String?; let words: String? }
+                let w = try? Wire(from: decoder)
+                guard let run = Handling.shown(w?.run), let words = Handling.shown(w?.words) else { ended = nil; return }
+                ended = RunEnded(run: run, words: words)
+            }
+        }
     }
 
     /// A run that ended without an answer, in tafs cloud's words (never the agent's).
@@ -1584,6 +1636,24 @@ final class TafsCloud {
             var failed: RunFailed.Lenient? = nil
             var results: [JSONValue]? = nil
             var voice: LenientVoice? = nil
+            /// The running list, its own block: one that can't be read is none, never a failed chat.
+            var handling: LenientHandling? = nil
+            var more: Handling.Count? = nil
+            var ended: RunEnded.Lenient? = nil
+            var handling_count: LenientCount? = nil
+        }
+        /// `handling_count`, read as `HandlingCount.read` reads it: one of another shape is none.
+        struct LenientCount: Decodable {
+            let count: HandlingCount?
+            init(from decoder: Decoder) throws {
+                let value = try? JSONValue(from: decoder)
+                let data = value.flatMap { try? JSONEncoder().encode(["handling_count": $0]) }
+                count = data.flatMap(HandlingCount.read)
+            }
+        }
+        struct LenientHandling: Decodable {
+            let served: Handling.Served?
+            init(from decoder: Decoder) throws { served = try? Handling.Served(from: decoder) }
         }
         /// `voice`: `{available: true}` or `{available: false, why}`. One sent but unreadable draws no Talk, as on Android;
         /// none sent (a tafs cloud from before it) leaves it to the account's answer.
@@ -1599,7 +1669,9 @@ final class TafsCloud {
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
                       loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
                       failed: r.failed?.failed,
-                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available)
+                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available,
+                      handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) },
+                      ended: r.ended?.ended, handlingCount: r.handling_count?.count)
     }
 
     /// What tafs cloud did with a message written to the run at work.
@@ -1631,15 +1703,43 @@ final class TafsCloud {
         return .kept(sent: r.sent, held: r.held)
     }
 
+    /// The chat that asked for a held call or a step (`chat: {taf, session}`): this person's own chat with that taf, the
+    /// one an approval made elsewhere goes back to. Coach's chat names `setup` as its taf.
+    struct AskingChat: Decodable, Equatable {
+        var taf = ""
+        var session = ""
+        init(taf: String, session: String) { self.taf = taf; self.session = session }
+        enum CodingKeys: String, CodingKey { case taf, session }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            taf = ((try? c.decodeIfPresent(String.self, forKey: .taf)) ?? nil) ?? ""
+            session = ((try? c.decodeIfPresent(String.self, forKey: .session)) ?? nil) ?? ""
+        }
+        /// Usable only with both.
+        var usable: Bool { !taf.isEmpty && !session.isEmpty }
+    }
+
+    /// What going on answered: the run's status ("waiting" while KIFF still holds one of its calls), and the chat that
+    /// asked, when it's this person's own.
+    struct HeldContinued: Decodable, Equatable {
+        var status = ""
+        var chat: AskingChat?
+        enum CodingKeys: String, CodingKey { case status, chat }
+        init(status: String, chat: AskingChat? = nil) { self.status = status; self.chat = chat }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            status = ((try? c.decodeIfPresent(String.self, forKey: .status)) ?? nil) ?? ""
+            chat = ((try? c.decodeIfPresent(AskingChat.self, forKey: .chat)) ?? nil).flatMap { $0.usable ? $0 : nil }
+        }
+    }
+
     /// The owner just answered one of the taf's held calls in KIFF (kiff/tafs#206): the
     /// run that paused on it goes on now, not when KIFF's alert reaches it. tafs cloud
     /// asks KIFF for the answer itself, so this only asks sooner. Returns the run's
-    /// status, or "waiting" while KIFF still holds one of its calls.
+    /// status, and the chat that asked.
     @discardableResult
-    func continueHeld(_ id: String, exception: String) async throws -> String {
-        struct Response: Decodable { let status: String }
-        let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/holds/\(escaped(exception))/continue")
-        return r.status
+    func continueHeld(_ id: String, exception: String) async throws -> HeldContinued {
+        try await send("POST", "/v1/tafs/\(escaped(id))/holds/\(escaped(exception))/continue")
     }
 
     struct Sent: Decodable, Equatable {
@@ -1853,6 +1953,17 @@ final class TafsCloud {
         var headers = ["KIFF-Device-Signature": "t=\(signedAt),v1=\(signature)"]
         if let proof { headers["Planque-Device-Signature"] = proof }
         return try KIFFClient.decoder.decode(ApprovalDecision.self, from: try await sendData("POST", path, body: KIFFClient.RawJSON(data: payload), headers: headers))
+    }
+
+    /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
+    /// or a trial's install): the stored request sent by this phone, its `body` byte for byte as KIFF stored it, signed with
+    /// the approval key over that exact body (`signedBy`, behind Face ID), and naming the `ask` (`Kiff-Ask`), which tafs cloud
+    /// passes to KIFF when it checks the signature (design/add-this-mac.md), as Android's.
+    func answerAsk(path: String, body: Data, ask: String, tenant: String, signedBy sign: (Data) throws -> String) async throws {
+        let signedAt = SigningTime.next()
+        let signature = try sign(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: path, body: body, signedAt: signedAt))
+        let headers = ["KIFF-Device-Signature": "t=\(signedAt),v1=\(signature)", Asks.header: ask]
+        _ = try await sendData("POST", path, body: KIFFClient.RawJSON(data: body), headers: headers)
     }
 
     /// Sends the owner's message: into the taf's current run, or a new one.
@@ -3686,3 +3797,19 @@ final class TafsCloud {
 /// Equal when its values are, as the file-level `LenientItem` is, so a type that holds one (an approval's
 /// `Ask`, with its key hint) keeps its own `Equatable`.
 extension TafsCloud.LenientItem: Equatable where T: Equatable {}
+
+extension TafsCloud.Halt {
+    /// Read leniently in one place: a `sheet` that isn't whole is none, and never fails the halt's read. (In an extension,
+    /// so the memberwise init `Halt.running` uses stays.)
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        state = try c.decode(State.self, forKey: .state)
+        haltedAt = try c.decodeIfPresent(Date.self, forKey: .haltedAt)
+        runtime = try c.decode(Bool.self, forKey: .runtime)
+        kiff = try c.decode(Bool.self, forKey: .kiff)
+        planque = try c.decode(Bool.self, forKey: .planque)
+        account = try c.decode(Bool.self, forKey: .account)
+        stopped = try c.decodeIfPresent(Int.self, forKey: .stopped)
+        sheet = c.switchSheet(forKey: .sheet)
+    }
+}

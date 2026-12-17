@@ -1,0 +1,1 @@
+- **The iPad and watch tests run on GitHub's macOS runners again; only the iPhone's unit tests go to the cloud Mac.** The cloud Mac takes one job at a time, and all three in a row took longer than main's merges, so `ipad` and `watch` run on `macos-26`.

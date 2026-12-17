@@ -10,7 +10,7 @@
     "few": "{count} ore",
     "other": "{count} de ore"
   },
-  "work.answer_within_line": "Sunteți anunțat când un caz așteaptă mai mult.",
+  "work.answer_within_line": "Primiți o alertă când un caz așteaptă mai mult.",
   "work.answer_within_none": "Nesetat",
   "work.answer_within_not_set": "Nu a putut fi setat. {why}",
   "work.asking_kiff_run": "Se cere KIFF să ruleze {tool}…",

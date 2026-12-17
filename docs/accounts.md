@@ -109,7 +109,9 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   saying the AI already reads the text of those websites.
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
-  the next yes at 3 a manager gives takes its place. A browser connection that sends pictures (`look` on its grant in
+  the next yes at 3 a manager gives takes its place. Its holder is among the people a manager's read checks against
+  the account's (at most every 10 minutes), even one who consents for no taf, so one who leaves stops it. A browser
+  connection that sends pictures (`look` on its grant in
   planque's hosted browser, `shots` in the owner's Chrome, whose screenshots the AI may also see) is approved only
   while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is signed. planque
   pictures only under a signed grant that carries one, behind its own switch.
@@ -371,8 +373,15 @@ and `openCreditsRun` in `AppModel`); on iPhone and iPad, `CreditsViews.swift`
     "A message by email from Ben went unanswered: your tafs waited for credits.", "An event from
     HubSpot · new deal went unanswered: …", or, for several at once, "1 message and 2 events went
     unanswered: …". It opens the taf.
-  - **Also unanswered:** one kiff/agents refuses 3 times for anything but credits (a 4xx), so it
-    doesn't hold its taf's later ones for two days; a server error isn't counted. And one past the
+  - **While halted:** a message or event that comes while its taf, or the whole account, is halted
+    (kiff/agents' 409 `halted`) is kept the same way, never left to the provider's retries, and runs
+    once the halt is resumed, oldest first; a halt is never counted as a try. A proven sender who
+    isn't paired runs too, while the door still answers any proven sender. One still waiting after
+    48 hours is said unanswered as a halt, never as credits: "· 1 message went unanswered while
+    halted" on the dial, and "A message by email from Ben went unanswered while halted." by push
+    (the taf's halt read when it's said).
+  - **Also unanswered:** one kiff/agents refuses 3 times for anything but credits or a halt (a 4xx),
+    so it doesn't hold its taf's later ones for two days; a server error isn't counted. And one past the
     200 a taf keeps: told once an hour for the taf, not once a message.
 - **Coach within what's included doesn't wait** while a plan runs. Past it, Coach waits as the tafs do.
 
@@ -533,8 +542,9 @@ the spend limit, which the samples here leave out:
   balance, and the Credits panel stays.
 
 **Waiting, in words** (samples):
-- Solo: "Your tafs are waiting: this period's credits and your packs are used. A pack lets them go
-  on, or they go on when the period starts again on 1 Dec."
+- Solo: "Your tafs are waiting: this period's credits are used, and none are left in packs. A pack
+  lets them go on, or they go on when the period starts again on 1 Dec." It never says "your packs" to someone who may
+  never have bought one: KIFF's balance can't tell.
 - Company, to someone who may raise it: "Your tafs are waiting: the spend limit is reached. Raise it
   to let them go on, or they go on when the period starts again on 1 Dec."
 - Company, to anyone else: "Your tafs are waiting: the spend limit is reached. An admin of this

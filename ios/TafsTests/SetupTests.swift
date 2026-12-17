@@ -557,6 +557,25 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// With planque's window required, a phone with no approval key is refused its enrolment (`403 window_required`). It
+    /// tries the key once more and, still without one, says what's missing: it doesn't ask planque again, and nothing goes
+    /// to KIFF. (The plant: without the refusal's handling it says the generic error, and the words differ.)
+    func testAnEnrolmentRefusedForTheWindowSaysWhatsMissingOnce() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON())
+        await model.loadSetup()
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (403, #"{"error":"this needs the phone's approval key","code":"window_required"}"#)
+        StubProtocol.sent = []
+        let given = await model.giveCoachTools()
+        XCTAssertFalse(given)
+        XCTAssertEqual(sent("POST", "planque.test", "/v1/accounts/t_01/enrolment").count, 1, "asked once, never again")
+        XCTAssertTrue(sent("POST", "mcp.test", "/v1/connections/batch").isEmpty, "no batch")
+        XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "no draft")
+        XCTAssertEqual(model.coachToolsError, Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)"))
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// With every tool connected, tafs cloud sends the draft alone: it goes signed as any setup
     /// call, under the same one Face ID. That's also the retry once KIFF refused a draft after the
     /// batch went in: the next Start reads it, and the pair is never sent again.
@@ -635,7 +654,7 @@ final class SetupTests: XCTestCase {
     }
 
     /// The thread: each component at its first place, at its latest version; the plan is
-    /// pinned, not in the thread; a component the app doesn't know is skipped.
+    /// pinned, not in the thread; a component the app doesn't know is kept, to say it opens on another device.
     func testThreadFoldsComponents() async throws {
         let signer = FaceIDSigner()
         let model = await model(signer: signer)
@@ -653,7 +672,7 @@ final class SetupTests: XCTestCase {
         await model.loadSetup()
         XCTAssertEqual(model.setupThread.plan?.component.steps?.first?.status, "done", "the latest version")
         XCTAssertEqual(model.setupThread.items.map(\.id), [
-            "m|" + model.setupThread.messages[0].id, "m|" + model.setupThread.messages[1].id, "c|s1#which",
+            "m|" + model.setupThread.messages[0].id, "m|" + model.setupThread.messages[1].id, "c|s1#which", "c|s1#future",
         ])
         XCTAssertEqual(model.setupThread.session, "s1")
         Keychain.delete(AppModel.planqueAccount)
@@ -759,6 +778,32 @@ final class SetupTests: XCTestCase {
 
     /// A card answered in one conversation isn't answered in the next with the same id; a
     /// card answered here is the thread's once it holds the answer (kiff/tafs#387).
+    func testACardCoachSendsAgainWithOtherWordsOpensAgainAndAnUnchangedOneStaysTaken() async throws {
+        let model = await model(signer: FaceIDSigner())
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        let card = #"{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}"#
+        let thread = { (component: String) in
+            #"{"messages":[],"components":[{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":\#(component)}]}"#
+        }
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(card))
+        await model.loadSetup()
+        let first = try XCTUnwrap(model.setupThread.components.first?.component)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        await model.answer(first, "live")
+        XCTAssertTrue(model.isAnswered(first))
+        // Read again unchanged, before the thread holds the answer: still taken.
+        await model.loadSetupThread()
+        XCTAssertTrue(model.isAnswered(first), "the same card read again stays taken")
+        // Coach sends it again under the same key, with other words: open to answer.
+        let updated = #"{"type":"confirm","id":"which","text":"Which of your two accounts?","options":[{"value":"live","label":"Live"}]}"#
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(updated))
+        await model.loadSetupThread()
+        let second = try XCTUnwrap(model.setupThread.components.first?.component)
+        XCTAssertEqual(second.text, "Which of your two accounts?")
+        XCTAssertFalse(model.isAnswered(second), "a card sent again with other words waits for its own answer")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     func testACardTakenInOneConversationIsntAnsweredInTheNext() async throws {
         let model = await model(signer: FaceIDSigner())
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)

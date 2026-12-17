@@ -1,7 +1,7 @@
 {
   "flow": "approval",
   "about": "How an approval card is approved, in every app. `cards`: the step tafs cloud asks a device to sign and the key KIFF names for a Card's draft (`confirm_key`; absent when the draft wasn't read in time), what the card then carries as `signs.takes`, and how a phone approves it. `reports`: the key the ask took and what KIFF says of the signed report, and whether tafs cloud takes it or refuses it with a code, and what a phone does next.",
-  "rule": "A phone taps only when the card says `takes: \"tap\"`; anything else, `takes` absent included, is its fingerprint. A computer (macOS, Windows, Linux) never taps: every case is its approval key, a security key or Windows Hello. A report signed inside an approval window is refused for an ask that takes the approval key (`critical_key_required`), and for a window that has ended (`window_required`); after `critical_key_required` a phone signs again with its fingerprint.",
+  "rule": "A phone taps only when the card says `takes: \"tap\"`; anything else, `takes` absent included, is its fingerprint. A computer (macOS, Windows, Linux) never taps: every case is its approval key, a security key or Windows Hello. A report signed inside an approval window is refused for an ask that takes the approval key (`critical_key_required`), and for a window that has ended (`window_required`); after `critical_key_required` a phone signs again with its fingerprint. After tafs cloud's `window_required` a phone signs nothing again (`approve_again`): the card shows the answer didn't go through, the setup thread is read again, and the owner taps Approve again, as both phones do today. KIFF's own `window_required` on a call inside a running step is a different refusal, signed again once behind the fingerprint by each phone's KIFF client.",
   "cards": [
     {
       "id": "connecting-an-app-is-a-tap",
@@ -48,7 +48,7 @@
     {
       "id": "a-tap-after-the-window-ended",
       "given": { "asked": "window", "kiff": { "status": 200, "answer": { "signed": true, "key": "device", "window": { "open": false } } } },
-      "expect": { "code": "window_required" }
+      "expect": { "code": "window_required", "phone": "approve_again" }
     },
     {
       "id": "a-fingerprint-for-a-window-ask",
@@ -106,10 +106,5 @@
       "expect": { "code": "view_only" }
     }
   ],
-  "open": [
-    {
-      "id": "what-a-phone-does-after-window-required",
-      "question": "When tafs cloud refuses a report with `window_required` (the window ended before the report), does a phone sign the report again with its fingerprint, or ask the owner to open the card again? Known so far, on the iPhone: KIFF's own `window_required` during a running step is signed again once with Face ID, outside the window, and with no step running the owner opens the card again; planque's is never signed again. On Android: the window is forgotten and the approval key signs once more, behind the fingerprint; the owner isn't asked to open the card again. tafs cloud's report route isn't written down for the iPhone yet."
-    }
-  ]
+  "open": []
 }

@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Тэр файлыг уншиж чадсангүй.",
   "chat.file.uploading": "Байршуулж байна",
+  "chat.handling.case_from": "Эх сурвалж: {door}",
+  "chat.handling.more": {
+    "one": "Дахиад {count}",
+    "other": "Дахиад {count}"
+  },
+  "chat.handling.run": "Товлосон ажиллалт",
+  "chat.handling.run_scheduled": "Хуваарь: {job}",
+  "chat.handling.state_waiting_on_them": "Хариу хүлээж байна",
+  "chat.handling.state_waiting_on_you": "Таныг хүлээж байна",
+  "chat.handling.state_working": "Ажиллаж байна",
+  "chat.handling.title": "Миний хийж буй ажил",
   "chat.held": "Дуустал хүлээгээд, дараагийн мессеж болж явна",
   "chat.it_fallback": "Тэр",
   "chat.it_lower": "тэр",

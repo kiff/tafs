@@ -1,0 +1,5 @@
+Neu:
+• „Personen und Gruppen“ öffnet sich im Vollbild und listet die Personen des Kontos auf, auch bevor es eine Gruppe gibt.
+• Wenn ein Lauf eines taf ohne ein Wort endet, während etwas nicht gesendet wurde oder sein Ergebnis unbekannt ist, sagt sein Chat jetzt, wie er geendet hat.
+• Das Bild eines Schritts, das im Cloud-Browser aufgenommen wurde, sagt das.
+• Nachdem du die Tools von Coach genehmigt oder gewählt hast, was ein Tool darf, lesen Coach und die Genehmigung sie erneut bei KIFF.

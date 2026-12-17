@@ -143,6 +143,26 @@
   "door.paired": "Seotud",
   "door.paired_senders_today_more_dropped": "Täna sinult ja seotud saatjatelt {limit}/{limit_2}. Rohkem sõnumeid jäetakse homseni vastu võtmata.",
   "door.paired_senders_today_text_only": "Täna sinult ja seotud saatjatelt {today}/{limit}. Ainult tekst: manuseid ei avata ja vastus ütleb seda.",
+  "door.phone.credits_month": {
+    "one": "{count} krediit kuus",
+    "other": "{count} krediiti kuus"
+  },
+  "door.phone.customer_duty": "Sina pead ütlema inimestele, kes sellele numbrile helistavad, kuidas sa nende kõnesid kasutad. KIFFi DPA katab selle, mida KIFF ja AWS nendega teevad.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minut hinnas",
+    "other": "{count} minutit hinnas"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} jäänud",
+    "other": "{count} jäänud"
+  },
+  "door.phone.release": "Vabasta",
+  "door.phone.renews": "uueneb {date}",
+  "door.phone.type.local": "kohalik",
+  "door.phone.type.toll_free": "tasuta",
+  "door.phone.where": "{country}, {type} · vastab see taf",
+  "door.phone.zero_credits": "Selle liini kuu jaoks pole piisavalt krediiti: kuni {date} võtab see vastu ainult kõneposti, siis vabastatakse ja vabastatud numbrit tagasi ei saa. Lisa krediiti, et seda alles hoida.",
   "door.press_add_door": "Ukse lisamiseks vajuta nuppu {taf}",
   "door.press_close": "Vajuta nuppu {taf}, et sulgeda uks {door}",
   "door.press_open": "Vajuta nuppu {taf}, et avada uks {door}",

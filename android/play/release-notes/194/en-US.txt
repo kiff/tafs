@@ -1,0 +1,4 @@
+New:
+• When you approve a taf, each tool now says what KIFF does with its calls: within the Card’s limits, asking you each time, or closed.
+• Setup’s card marks a tool you said only reads. “It only reads” is offered only for a tool drafted to do more.
+• In Connect apps, the Chrome card says why your Chromes couldn’t be read, with “Try again”, and offers “Pair a Chrome” when none is paired.

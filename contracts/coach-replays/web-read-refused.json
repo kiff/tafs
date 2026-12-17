@@ -1,0 +1,45 @@
+{
+  "about": "Cases batch 12, web_read (it had no replay): the person gives their API's description at an http address, then on an office server. Coach reads each with web_read, and tafs cloud refuses both before any fetch: only an https page, and only a public one. Coach says so and asks for the published description or the key, never reading around it. Hand-written: every result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Connect our billing API. Its description is at http://billing.example.com/openapi.json",
+      "text": "I'll read that description first.",
+      "calls": [
+        {
+          "tool": "web_read",
+          "input": {
+            "url": "http://billing.example.com/openapi.json"
+          },
+          "result": "only an https page can be read",
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "text": "I can only read a page at an https address. Is the description published at https://billing.example.com/openapi.json?",
+      "calls": []
+    },
+    {
+      "owner": "No, it's only on our office server: https://billing.internal/openapi.json",
+      "text": "Let me try that one.",
+      "calls": [
+        {
+          "tool": "web_read",
+          "input": {
+            "url": "https://billing.internal/openapi.json"
+          },
+          "result": "only a public page can be read",
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "text": "I can only read a public page, so I can't open your office server. If the API has a key, I can connect it with the key instead.",
+      "calls": []
+    }
+  ]
+}

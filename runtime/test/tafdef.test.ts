@@ -124,6 +124,14 @@ describe("a taf's definition on kiff/agents", () => {
     expect(SHARED_INSTRUCTIONS).toContain("a refund refused on one charge\n  is never a refusal on another.");
   });
 
+  // The Tafs Live pilot: a correction the owner writes while the taf works is
+  // taken at its next step, and the next browser act is planned from the page as it is now, never from the step planned before.
+  it("tells the taf to read the page again after the owner writes mid-run, before its next browser act", () => {
+    expect(SHARED_INSTRUCTIONS).toContain("- When the owner writes to you while you work, what they wrote comes before\n  the step you had planned:");
+    expect(SHARED_INSTRUCTIONS).toContain("read the page again before your next\n  browser act, and plan that act from what the page shows now and what they\n  wrote.");
+    expect(SHARED_INSTRUCTIONS).toContain("Never send the step you had planned before\n  their message unless what they wrote and the page still call for it.");
+  });
+
   // Eval 42788659962: a report said "six disputes" where its record, and its own list, had five submissions.
   // The count is kiff/agents' (agent.TallyNote opens it): the runner counts the run's calls, by tool, after each
   // turn that acted, so the number is one the taf read, not one it made.
@@ -274,6 +282,13 @@ describe("a section of the kiff skill", () => {
     expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A tool your Card holds on every call (a total of 0 a day that asks the owner: \"each call asks you first\") is allowed. Make the call when the work needs it, and say the owner will be asked. Its total is never \"spent\" or \"used up\", and never a reason to skip the call or say it can't run.");
     expect(CALL_INSTRUCTIONS).toContain('A held call isn\'t done: it "waits for your approval", never "submitted",\n  "sent" or "done"');
     expect(CALL_INSTRUCTIONS).toContain("Name a date or a day only when you\n  read it");
+    // A stop said with a way through that KIFF never named: only KIFF's own next step.
+    expect(CALL_INSTRUCTIONS).toContain("- Say only the next step KIFF's answer names.");
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("Never say a change to your Card, a setting or a new connection would let it through unless KIFF's answer says so.");
+    // A refused call is never told as waiting: only a held one waits for the owner.
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A held call waits for the owner's approval: say that.");
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A call refused because each call needs the owner's approval and your Card refuses rather than asks isn't waiting for anything: say that, as KIFF's answer does.");
+    expect(CALL_INSTRUCTIONS).not.toMatch(/held or refused because[\s\S]{0,60}waits/);
   });
 
   // The owner's "I'm running late for my 10 a.m.": the taf finds the meeting's mail itself, by the words given, then

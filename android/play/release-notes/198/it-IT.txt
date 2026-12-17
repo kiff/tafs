@@ -1,0 +1,4 @@
+Novità:
+• L’Attività di un taf mostra il suo registro per sezioni e ne carica altro mentre scorri.
+• A una scheda che Coach invia di nuovo in una chat si può rispondere.
+• Quando riprendi i tuoi taf, nessuno resta mostrato come bloccato.

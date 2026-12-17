@@ -1342,6 +1342,10 @@ struct ConnectionDetailView: View {
                 if g.request.browser?.driver == "extension" {
                     chromeSection(g)
                 }
+                // The whole web in the owner's Chrome (work#924's frame 3): the sites its Card names, and any other site.
+                if g.request.browser?.driver == "extension", g.chromeScope == "full" {
+                    FullScopeSites(grant: g)
+                }
                 if model.canManageCards, g.picksFiles, g.connected {
                     pickedSection(g)
                 }

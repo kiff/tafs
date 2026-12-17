@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Aprobați pe telefon",
+  "commerce.ask_about_it": "Întreabă despre asta",
   "commerce.compare.delivery": "Livrare",
   "commerce.compare.price": "Preț",
   "commerce.compare.returns": "Returnări",
@@ -28,6 +29,7 @@
     "other": "Până la {count} de zile"
   },
   "commerce.found": "Rezultate: {count}",
+  "commerce.lowest_found": "Cel mai ieftin găsit",
   "commerce.no_answer": "Nu a răspuns la timp",
   "commerce.not_stated": "Nespecificat de magazin",
   "commerce.pay_in_chrome.body": "Plata e deschisă și completată în Chrome-ul dvs. Acolo vedeți condițiile magazinului și plătiți cu propriul card. taf-ul continuă după ce ați plătit.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.",
   "commerce.price_from": "de la {price}",
   "commerce.price_was": "{price} înainte, potrivit magazinului",
+  "commerce.prices_as_of": "Prețuri din",
+  "commerce.products": "Produse",
   "commerce.rank": "nr. {rank}",
   "commerce.returns.days": {
     "one": "Returnări: {count} zi",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "Returnări gratuite: oricând",
   "commerce.returns.not_permitted": "Fără returnări",
   "commerce.returns.unlimited": "Returnări: oricând",
+  "commerce.search_again": "Caută din nou",
   "commerce.seller_unstated": "Magazinul nu a precizat cine vinde acest produs",
   "commerce.shop_late": "{shop} nu a răspuns la timp, așa că nu e în această listă.",
+  "commerce.shops_picked_from": "Magazine din care s-a ales",
   "commerce.show_more": "Afișați încă {count}",
   "commerce.still_checking": "Se verifică încă: {shops}…",
   "commerce.unit.item": "buc.",

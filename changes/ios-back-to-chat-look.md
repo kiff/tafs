@@ -1,0 +1,2 @@
+- iPhone and iPad: after an approval goes back to the chat that asked, "{n} more need you" is drawn in amber, and a step's "Asked in {taf}'s chat" in blue, as the approved design draws them.
+- iPhone and iPad: if your session ends while Download my data is preparing, the row now says you're signed out and stops checking, instead of saying "Preparing…" indefinitely.

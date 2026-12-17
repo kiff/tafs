@@ -1,0 +1,1 @@
+- Android: a card Coach sends that this version can't draw says so (open it on another device, or update the app), with when it stops waiting, instead of showing nothing.

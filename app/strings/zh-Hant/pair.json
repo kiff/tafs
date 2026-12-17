@@ -1,6 +1,7 @@
 {
   "pair.added": "這部{device}已新增。",
   "pair.added_passkey": "這部{device}無法自行簽署核准。請在您的手機上核准，或使用密碼金鑰。",
+  "pair.already_connected": "這部電腦已連結到您的帳號。",
   "pair.check_code_lead": "您的手機詢問，您的{device}是否顯示此代碼：",
   "pair.code_expired": "此代碼已過期。",
   "pair.device_name": "這部{device}上的 tafs",
@@ -18,6 +19,8 @@
   "pair.refused_title": "您的手機未新增這部{device}",
   "pair.steps": "在您的手機上開啟 tafs，然後依序點選{account}、{devices}、{pair}。掃描此代碼。",
   "pair.title": "用您的手機新增這部{device}",
+  "pair.via_phone.lead": "這部{device}負責其他所有事。需要您同意時，它會詢問您的手機，您在手機上用指紋或臉部核准。",
+  "pair.via_phone.title": "在您的手機上核准",
   "pair.view_only.add": "新增這部{device}",
   "pair.view_only.lead": "這部{device}會顯示您的 taf、「等您處理」和「紀錄」。在您用手機新增它之前，它無法核准。",
   "pair.view_only.title": "僅供檢視",

@@ -9,7 +9,7 @@ function flagsRead(dir: string): Set<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) flagsRead(path).forEach((f) => out.add(f));
-    else if (name.endsWith(".ts")) for (const m of readFileSync(path, "utf8").matchAll(/process\.env\.((?:TAFS|DOORS)_[A-Z_]+)|\benv\.(TAFS_VOICE[A-Z_]*)/g)) out.add((m[1] ?? m[2])!);
+    else if (name.endsWith(".ts")) for (const m of readFileSync(path, "utf8").matchAll(/process\.env\.((?:TAFS|DOORS)_[A-Z_]+)|\benv\.(TAFS_(?:VOICE|CHAT_HANDLING|CHAT_STATE_LINES|DOOR_STEER|TEST_TENANTS)[A-Z_]*)/g)) out.add((m[1] ?? m[2])!);
   }
   return out;
 }
@@ -25,6 +25,32 @@ describe("infra/aws.sh", () => {
     for (const flag of read) expect(kept, `${flag} isn't kept by infra/aws.sh`).toContain(flag);
     expect(script).toContain("$FLAGS_ENV}");
     expect(script).toContain("$DOORS_ENV");
+  });
+
+  // A flag read as accounts joined with "+" can't hold "," or "=": the script passes the function's environment as a
+  // comma-separated list, so a comma would split it into settings of its own. Each such flag keeps its check, so a merge
+  // that drops one fails here, not at a reviewer's read (tafs#3559's main-in dropped TAFS_CARD_LINES's).
+  it("refuses \",\" and \"=\" in every flag read as accounts joined with \"+\"", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const joined = new Set<string>();
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) { walk(path); continue; }
+        if (!name.endsWith(".ts")) continue;
+        const lines = readFileSync(path, "utf8").split("\n");
+        lines.forEach((line, i) => {
+          for (const m of line.matchAll(/process\.env\.(TAFS_[A-Z_]+)/g)) {
+            if (lines.slice(i, i + 6).some((l) => /\.split\([^)]*\+/.test(l))) joined.add(m[1]!);
+          }
+        });
+      }
+    };
+    walk(new URL("../src", import.meta.url).pathname);
+    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_API_DOORS", "TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
+    for (const flag of joined) {
+      expect(script, `${flag} has no check refusing "," and "=" in infra/aws.sh`).toMatch(new RegExp(`case "\\$\\{${flag}:-\\}" in\\n  \\*,\\*\\|\\*=\\*\\)`));
+    }
   });
 
   // The 5-minute rule's targets are the tick's groups, one each; the one target that ran every sweep is gone,

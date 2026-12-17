@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: suspend (CaseAction, String?) -> Boolean = { _, _ -> false }) {
+fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, buttons: Boolean = true, act: suspend (CaseAction, String?) -> Boolean = { _, _ -> false }) {
   val scope = rememberCoroutineScope()
   // Do it carries the owner's words for the taf, as on the thread: a first tap opens them, a second sends them.
   var say by rememberSaveable(row.id) { mutableStateOf(DoorWords.DO_IT_DEFAULT) }
@@ -73,6 +73,8 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
     row.whyLines.forEach { Text(KiffMapping.visible(it), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(CASE_WHY)) }
     row.preview?.let { ItemPreview(it) }
     row.cardFacts.takeIf { it.isNotEmpty() }?.let { ItemFacts(it) }
+    // As Activity's record (no [buttons]): what the case is and where it stands, and a tap to its screen; nothing to answer here.
+    if (buttons) {
     if (asking) {
       OutlinedTextField(say, driveTyped({ say = it }), Modifier.fillMaxWidth().testTag("case-card-say"), label = { Text(Words.Door.whatShouldItDo) }, textStyle = scaled(14, color = Theme.ink))
     }
@@ -89,6 +91,7 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
           if (action.id == "do_it") PrimaryButton(action.label, tap, modifier, enabled = enabled) else OutlineButton(action.label, tap, modifier, enabled = enabled)
         }
       }
+    }
     }
     Text(
       listOf(row.who, row.label, caseWhen(row.at)).filter { it.isNotBlank() }.joinToString(" · ") { KiffMapping.visible(it) },

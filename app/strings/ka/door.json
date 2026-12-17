@@ -143,6 +143,26 @@
   "door.paired": "დაწყვილებულია",
   "door.paired_senders_today_more_dropped": "{limit} {limit_2}-დან თქვენგან და დაწყვილებული გამგზავნებისგან დღეს. მეტი ხვალამდე იგდება.",
   "door.paired_senders_today_text_only": "{today} {limit}-დან თქვენგან და დაწყვილებული გამგზავნებისგან დღეს. მხოლოდ ტექსტი: დანართები არ იხსნება და პასუხი ამას ამბობს.",
+  "door.phone.credits_month": {
+    "one": "თვეში {count} კრედიტი",
+    "other": "თვეში {count} კრედიტი"
+  },
+  "door.phone.customer_duty": "თქვენ უნდა უთხრათ ამ ნომერზე დამრეკებს, როგორ იყენებთ მათ ზარებს. KIFF-ის DPA მოიცავს იმას, რასაც KIFF და AWS მათთან აკეთებენ.",
+  "door.phone.kind": "ტელეფონი",
+  "door.phone.minutes_included": {
+    "one": "{count} წუთი შედის",
+    "other": "{count} წუთი შედის"
+  },
+  "door.phone.minutes_left": {
+    "one": "დარჩა {count}",
+    "other": "დარჩა {count}"
+  },
+  "door.phone.release": "გათავისუფლება",
+  "door.phone.renews": "განახლდება {date}",
+  "door.phone.type.local": "ადგილობრივი",
+  "door.phone.type.toll_free": "უფასო",
+  "door.phone.where": "{country}, {type} · პასუხობს ეს taf",
+  "door.phone.zero_credits": "ამ ხაზის თვისთვის კრედიტი არ კმარა: {date}-მდე ის მხოლოდ ხმოვან ფოსტას იღებს, შემდეგ თავისუფლდება, გათავისუფლებული ნომრის დაბრუნება კი შეუძლებელია. მის შესანარჩუნებლად დაამატეთ კრედიტი.",
   "door.press_add_door": "დააჭირეთ {taf}-ს კარის დასამატებლად",
   "door.press_close": "დააჭირეთ {taf}-ს, რომ დახუროთ {door}",
   "door.press_open": "დააჭირეთ {taf}-ს, რომ გახსნათ {door}",

@@ -19,6 +19,7 @@ import java.security.spec.X509EncodedKeySpec
 import java.time.Instant
 import java.util.Base64
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -291,11 +292,14 @@ class PlanqueTest {
     transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
   }
 
-  private suspend fun model(signIn: VendorSignIn = FakeSignIn(), keyed: Boolean = true, scope: kotlinx.coroutines.CoroutineScope? = null): AppModel {
+  private suspend fun model(
+    signIn: VendorSignIn = FakeSignIn(), keyed: Boolean = true, scope: kotlinx.coroutines.CoroutineScope? = null,
+    signer: bot.tafs.app.signing.ApprovalSigning = this.signer,
+  ): AppModel {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     if (keyed) secrets.save("1", AppModel.KEYED)
-    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    if (signer.approvalPublicKeyDER.isNotEmpty()) secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
     return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false, vendorSignIn = signIn, scope = scope).also { it.restore() }
   }
 
@@ -684,6 +688,7 @@ class PlanqueTest {
   private val key = "POST /v1/accounts/t_01/grants/g1/key"
 
   @Test fun aKeyIsConfirmedThenGivenToPlanqueOnceAndKeptNowhereHere() = runTest {
+    windowsOpen()
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
     transport.answer(key, 200, grant("g1", "connected"))
@@ -699,10 +704,11 @@ class PlanqueTest {
     assertEquals(digest, fields.getValue("digest").jsonPrimitive.content)
     val sum = MessageDigest.getInstance("SHA-256").digest("sk_test_4eC39H".toByteArray()).joinToString("") { "%02x".format(it) }
     assertEquals(sum, fields.getValue("key_sha256").jsonPrimitive.content)
-    // Signed by this device, over the body, as every planque request is.
+    // Signed by this device, over the body, inside the window its one fingerprint opened: `key` is routine at planque.
     val parts = sent.headers.getValue("Planque-Device-Signature").split(",")
-    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/key", sent.body, parts[0].removePrefix("t="))
-    assertTrue(verifies(signer.publicKeyDER, message, parts[1].removePrefix("v1=")))
+    assertEquals("w=$win", parts[2])
+    val message = PlanqueClient.messageWindow("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/key", sent.body, parts[0].removePrefix("t="), win)
+    assertTrue(verifies(signer.publicKeyDER, message, parts[1].removePrefix("v2=")))
     assertFalse("kept nowhere in the app's state", m.state.value.toString().contains("sk_test_4eC39H"))
     assertNull(m.state.value.connecting)
   }
@@ -1048,6 +1054,142 @@ class PlanqueTest {
   }
 
   /**
+   * tafs cloud refuses the signed report with its own `window_required` (the window ended before the report): the phone signs
+   * nothing again and sends no second report. The card says the answer didn't go through and Coach's thread is read again, so
+   * the owner taps Approve again: `phone: "approve_again"` in contracts/flows/approval.json.
+   */
+  @Test fun afterTafsCloudsWindowRequiredTheOwnerApprovesAgainAndNothingIsSignedAgain() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnect(""))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 403, """{"error":"Your approval window has ended.","code":"window_required"}""")
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    coachWithCard(m)
+    val thread = "GET /v1/tafs/setup_1/conversation"
+    transport.answer(thread, 200, """{"messages":[],"components":[]}""")
+    val readsBefore = transport.requestsTo(thread).size
+    m.approveCoach(approvalComponent(), digest, null)
+    assertEquals("one fingerprint, never a second", listOf("Connect Stripe to Refunds"), auth.asked)
+    assertEquals("one report, never sent again", 1, transport.requestsTo(reportRoute).size)
+    assertTrue("the phone never answers the card itself", transport.requestsTo(answerRoute).isEmpty())
+    val note = m.state.value.coachNotes["a1"]
+    assertNotNull("the card says the answer didn't go through", note)
+    assertTrue(note!!, note.contains("Your approval window has ended."))
+    assertTrue("Coach's thread is read again", transport.requestsTo(thread).size > readsBefore)
+  }
+
+  // planque's re-ask of Setup's reads on the connected grant, as tafs cloud's connect step at the re-ask's digest (docs/android-app.md).
+  private val askDigest = "sha256:" + "ef".repeat(32)
+  private val reaskGrant get() = grant("g1", "connected", extra = ""","setup_reads_ask":{"tools":["list_charges","other_list"],"digest":"$askDigest"}""")
+  private val previewRoute = "GET /v1/me/setup-reads/preview"
+  private val reaskCard =
+    """{"id":"setup-reads-g1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"list_charges","tool_class":"read"}]}"""
+  private fun signReask(key: String = "critical") = """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","key":"$key","message":"tafs.connect.v1|t_01|g1|$askDigest","reason":"Let Setup read Stripe again",""" +
+    """"planque":{"grant":"g1","body":{"digest":"$askDigest"}}}}"""
+
+  private suspend fun reaskModel(): AppModel {
+    reads()
+    transport.answer(grants, 200, """{"grants":[$reaskGrant]}""")
+    transport.answer(previewRoute, 200, reaskCard)
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    val m = model()
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.readReask(KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(reaskGrant))
+    return m
+  }
+
+  /**
+   * The re-ask card's Approve goes the card's way, through tafs cloud: asked with the re-ask's digest and no draft, and planque's
+   * approve is the digest alone, signed v1 by the approval key behind exactly one fingerprint, even where tafs cloud's hint says a tap.
+   */
+  @Test fun aReaskCardIsApprovedThroughTafsCloudByTheApprovalKeyBehindOneFingerprint() = runTest {
+    transport.answer(askRoute, 200, signReask("window"))
+    transport.answer(approve, 200, reaskGrant.replace(""","setup_reads_ask":{"tools":["list_charges","other_list"],"digest":"$askDigest"}""", ""))
+    val m = reaskModel()
+    m.approveCoach(approvalComponent(), askDigest, null)
+    val ask = bodyOf(transport.requestsTo(askRoute).single())
+    assertEquals(askDigest, ask.getValue("shown_digest").jsonPrimitive.content)
+    assertNull("no draft", ask["shown_draft"])
+    val sent = transport.requestsTo(approve).single()
+    assertEquals(setOf("digest"), bodyOf(sent).keys)
+    assertEquals(askDigest, bodyOf(sent).getValue("digest").jsonPrimitive.content)
+    val parts = sent.headers.getValue("Planque-Device-Signature").split(",")
+    assertTrue(parts.toString(), parts[1].startsWith("v1=") && parts.none { it.startsWith("w=") })
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/approve", sent.body!!, parts[0].removePrefix("t="))
+    assertTrue("the approval key signs it", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
+    assertEquals("one fingerprint", 1, auth.fingerprints.size)
+    assertEquals("no window opened", 0, transport.requestsTo("POST /v1/me/window").size)
+    // The report to tafs cloud, as its check reads it: this phone's device key, a v1 over exactly this request, never a window's
+    // tap, and "connected" as what came of it. It grants nothing: tafs cloud says "approved" only on KIFF's re-issued Card.
+    val report = transport.requestsTo(reportRoute).single()
+    assertEquals("connected", bodyOf(report).getValue("result").jsonPrimitive.content)
+    val reportParts = report.headers.getValue("KIFF-Device-Signature").split(",")
+    assertTrue(reportParts.toString(), reportParts[1].startsWith("v1=") && reportParts.none { it.startsWith("w=") })
+    val reportMessage = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/setup_1/components/a1/approval/ask_1", report.body!!, reportParts[0].removePrefix("t="))
+    assertTrue("the device key signs the report", verifies(signer.publicKeyDER, reportMessage, reportParts[1].removePrefix("v1=")))
+    assertEquals("still one fingerprint, none for the report", 1, auth.fingerprints.size)
+  }
+
+  /** "It only reads", said on the re-ask card: planque's approve carries the kinds and KIFF's kinds_said, still by the approval key. */
+  @Test fun aReaskCardsPickGoesInPlanquesApproveSignedByTheApprovalKey() = runTest {
+    transport.answer(askRoute, 200, signReask())
+    transport.answer(approve, 200, reaskGrant)
+    val m = reaskModel()
+    val base = m.reaskCards.value.getValue("g1")
+    val key = bot.tafs.app.model.ToolKinds.pickKey(base)
+    transport.answer(previewRoute, 200, reaskCard.dropLast(1) + ""","kinds_said":"sha256:said"}""")
+    m.pickKind(key, bot.tafs.app.model.ToolKinds.rows(base.cards.orEmpty()), "other_list", bot.tafs.app.model.ToolKind.read)
+    m.readKindPreview(key)
+    m.approveCoach(approvalComponent(), askDigest, null)
+    val sent = transport.requestsTo(approve).single()
+    val body = bodyOf(sent)
+    assertEquals("read", body.getValue("kinds").jsonObject.getValue("other_list").jsonPrimitive.content)
+    assertEquals("sha256:said", body.getValue("kinds_said").jsonObject.getValue("setup-reads-g1").jsonPrimitive.content)
+    val parts = sent.headers.getValue("Planque-Device-Signature").split(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/approve", sent.body!!, parts[0].removePrefix("t="))
+    assertTrue(verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
+    assertFalse("never the device key", verifies(signer.publicKeyDER, message, parts[1].removePrefix("v1=")))
+  }
+
+  /** A debug phone's one key, with no approval key: as SigningTest's. */
+  private class OneKey(private val keys: bot.tafs.app.signing.SoftwareKeys = bot.tafs.app.signing.SoftwareKeys()) : bot.tafs.app.signing.SigningKeys {
+    override val publicKeyDER get() = keys.publicKeyDER
+    override val approvalPublicKeyDER get() = ByteArray(0)
+    override fun sign(message: ByteArray) = keys.sign(message)
+    override fun approvalSignature(): java.security.Signature = throw bot.tafs.app.signing.SignerException(bot.tafs.app.signing.DeviceSigner.NO_FINGERPRINT)
+  }
+
+  /** The card path on a debug phone with no lock and no approval key: tafs cloud's connect step is never signed with its one key. */
+  @Test fun aDebugPhoneWithNoApprovalKeySignsNoReaskOnTheCard() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[$reaskGrant]}""")
+    transport.answer(previewRoute, 200, reaskCard)
+    transport.answer(askRoute, 200, signReask())
+    transport.answer(approve, 200, reaskGrant)
+    val m = model(signer = bot.tafs.app.signing.DeviceSigner(OneKey(), FakeAuthenticator(available = false), demoWithoutLock = true))
+    coachWithCard(m)
+    m.readReask(KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(reaskGrant))
+    m.approveCoach(approvalComponent(), askDigest, null)
+    assertTrue("the ask reached tafs cloud", transport.requestsTo(askRoute).isNotEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+  }
+
+  /** A re-ask whose Setup read Card isn't read signs nothing: the card says it's out of date. */
+  @Test fun aReaskCardWithItsCardUnreadSignsNothing() = runTest {
+    transport.answer(askRoute, 200, signReask())
+    reads()
+    transport.answer(grants, 200, """{"grants":[$reaskGrant]}""")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent(), askDigest, null)
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(auth.fingerprints.isEmpty())
+  }
+
+  /**
    * A grant for the owner's own Chrome, asked by tafs cloud: the one fingerprint signs its sites with the approval key, and planque
    * gets tafs cloud's body with this phone's `chrome_sites_sig` added; a window's tap never stands in for it.
    */
@@ -1085,6 +1227,52 @@ class PlanqueTest {
     assertTrue(auth.asked.isEmpty())
     assertTrue(auth.fingerprints.isEmpty())
     assertTrue(transport.requestsTo(approve).isEmpty())
+  }
+
+  // The Connect apps sheet's watch runs the approval again with no tap: only for a grant planque holds signed in or connected, whose
+  // answer is a confirm code and no page. A grant only listed may hold no sign-in, and its approval would open a vendor's page
+  // unasked. With no approval to run again, the watch opens nothing; Open again, a tap, still opens the same page.
+  // The rerun's own approval, answered with a page after all (the sign-in planque held lapsed): it opens nothing and stops, for
+  // the person's tap. Used once: the next approval, a tap, opens the page.
+  @Test fun anApprovalRunAgainWithNoTapNeverOpensAPageEvenWhenPlanqueAnswersWithOne() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=2"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    val vendor = FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de")
+    val m = model(vendor)
+    m.refreshConnections()
+    m.barPageFor("g1")
+    val stopped = m.connect("a1", "g1", digest)
+    assertTrue(stopped.toString(), stopped is AppModel.Connected.Stopped)
+    assertNull(vendor.opened)
+    val tapped = m.connect("a1", "g1", digest)
+    assertTrue(tapped.toString(), tapped is AppModel.Connected.Done)
+    assertEquals("https://mcp.stripe.com/oauth?x=2", vendor.opened)
+  }
+
+  @Test fun theListsWatchNeverOpensAVendorsPageWithNoTap() = runTest {
+    reads()
+    var reopened = 0
+    val signIn = object : bot.tafs.app.kiff.VendorSignIn {
+      override suspend fun signIn(url: String): String = kotlinx.coroutines.awaitCancellation()
+      override fun reopen() { reopened++ }
+    }
+    val m = model(signIn, scope = backgroundScope)
+    fun held(json: String) = m.listSignInHeld(bot.tafs.app.kiff.KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(json))
+    assertFalse(held(grant("g1", "listed")))
+    assertFalse(held(grant("g1", "approved")))
+    assertTrue(held(grant("g1", "connected")))
+    assertTrue(held(grant("g1", "approved", extra = ""","signed_in":true""")))
+    // Sign in again on a connection already held: it reads held from the first look, so the watch never runs it again.
+    val connected = bot.tafs.app.kiff.KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(grant("g1", "connected"))
+    assertFalse(m.listWatchReruns(heldAtStart = true, now = connected))
+    assertTrue(m.listWatchReruns(heldAtStart = false, now = connected))
+    m.reopenSignIn(auto = true)
+    assertEquals(0, reopened)
+    m.reopenSignIn()
+    assertEquals(1, reopened)
   }
 
   // Open again on an approval card (tafs cloud's asked call): the page given up is reported to no one, and the card's approval
@@ -1782,6 +1970,7 @@ class PlanqueTest {
   }
 
   @Test fun answeredWithTheTwoStepsNothingIsSignedForItAndTheKeyGoesAsBefore() = runTest {
+    windowsOpen()
     // tafs cloud with the step off answers the connect step: the phone signs none of it, gives the key, then asks again.
     reads()
     transport.answer(grants, 200, """{"grants":[${keyGrant()}]}""")
@@ -1795,7 +1984,8 @@ class PlanqueTest {
     assertEquals(2, asks.size)
     assertTrue("the first asked for one signature", bodyOf(asks[0]).containsKey("can"))
     assertFalse("the two-step ask doesn't ask for the key's step again", bodyOf(asks[1])["can"].toString().contains("key_and_cards"))
-    assertTrue("the key went as before", fields(transport.requestsTo(key).single().headers.getValue("Planque-Device-Signature")).containsKey("v1"))
+    // The key goes as `giveKey` does: in the window its one fingerprint opened (`key` is routine at planque).
+    assertTrue("the key went in a window", fields(transport.requestsTo(key).single().headers.getValue("Planque-Device-Signature")).let { it.containsKey("v2") && it["w"] == win })
     assertEquals("one fingerprint, the key's own", 1, auth.asked.size)
     assertTrue(transport.requestsTo(confirmRoute).isEmpty())
   }
@@ -2312,6 +2502,7 @@ class PlanqueTest {
         "approval":{"state":"$state","grant":"gs","event":"HUBSPOT_DEAL_WON","config":$config${subscription?.let { ""","subscription":"$it"""" } ?: ""}}}],"rim":{}}"""
 
   @Test fun anApprovedEventIsSubscribedAtPlanqueThenRecordedByTafsCloudForThatVersion() = runTest {
+    windowsOpen()
     val m = slackModel()
     transport.answer(knobRoute, 200, eventKnob())
     transport.answer(knobRoute, 200, eventKnob())
@@ -2367,6 +2558,7 @@ class PlanqueTest {
   }
 
   @Test fun aSubscriptionTafsCloudDidntRecordIsRecordedAgainWithoutAskingOrSubscribingTwice() = runTest {
+    windowsOpen()
     val m = slackModel()
     repeat(4) { transport.answer(knobRoute, 200, eventKnob()) }
     transport.answer(knobRoute, 200, eventKnob("approved", subscription = "sub_1"))
@@ -2424,6 +2616,7 @@ class PlanqueTest {
   }
 
   @Test fun aSlackDoorSubscribesAtPlanqueFirstThenAddsTheDoorWithItsTrigger() = runTest {
+    windowsOpen()
     val m = slackModel()
     transport.answer("GET /v1/accounts/t_01/grants/gs/channels", 200, """{"channels":[{"id":"C0REFUNDS","name":"refunds","private":false}]}""")
     m.loadSlackChannels("gs")
@@ -2529,12 +2722,15 @@ class PlanqueTest {
   private val signInRoute = "POST /v1/accounts/t_01/grants/gs/sign-in"
 
   @Test fun theSignInViewIsAskedForSignedAndOpenedAsPlanqueSendsIt() = runTest {
+    windowsOpen()
     val m = slackModel()
     transport.answer(signInRoute, 200, """{"view":"https://planque.kiff.dev/browser/view/tok_1","expires":"2026-11-05T04:20:00Z","words":"Sign in, then tap Done."}""")
     m.openSiteSignIn("gs")
     val sent = transport.requestsTo(signInRoute).single()
-    assertTrue("device-signed", sent.headers.containsKey("Planque-Device-Signature"))
-    assertTrue("no fingerprint asked: it grants nothing", auth.asked.isEmpty())
+    // Routine at planque (it opens a live view of a signed-in site): one fingerprint opens its window, and it goes in it.
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v2=") && header.contains(",w=$win,"))
+    assertEquals(listOf(bot.tafs.app.model.Words.Connect.signInAgain), auth.fingerprints)
     assertEquals("https://planque.kiff.dev/browser/view/tok_1", m.state.value.siteSignIn?.view)
     assertEquals("Sign in, then tap Done.", m.state.value.siteSignIn?.words)
     assertNull(m.state.value.openingSiteSignIn)
@@ -2611,6 +2807,158 @@ class PlanqueTest {
     // The report is signed as it always was (v1), and KIFF's words for the next tap are read again.
     assertTrue(transport.requestsTo(reportRoute).single().headers.getValue("KIFF-Device-Signature").contains(",v1="))
     assertEquals("No fingerprint for the next 4 minutes", m.state.value.windowWords)
+  }
+
+  // MARK: planque's routine calls, each in a window or under the approval key (planque's PLANQUE_WINDOW_REQUIRED)
+
+  /** KIFF opening the approval window a routine call takes, and closing it after (the fake repeats its last answer). */
+  private fun windowsOpen() {
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+  }
+
+  private val turn = bot.tafs.app.kiff.YourTurn(grant = "g1", hand = "h1", words = bot.tafs.app.kiff.YourTurnWords(title = "Sign in to the shop", notNow = "Not now"))
+  private val decline = "POST /v1/accounts/t_01/grants/g1/hands/h1/decline"
+
+  /** A routine call with no window held: one fingerprint, in the step's words, opens one; the call goes in it; it's closed after. */
+  @Test fun aRoutineCallOpensAWindowWithOneFingerprintGoesInItAndClosesIt() = runTest {
+    reads()
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer(decline, 200, "{}")
+    val m = model()
+    m.declineYourTurn(turn)
+    assertEquals(listOf("Not now"), auth.fingerprints)
+    val header = transport.requestsTo(decline).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v2=") && header.contains(",w=$win,"))
+    assertEquals(1, transport.requestsTo("POST /v1/me/window/$win/close").size)
+  }
+
+  /** A KIFF that opens no window (404): the approval key signs the one call, behind its own fingerprint. Never the device key. */
+  @Test fun withNoWindowToOpenTheApprovalKeySignsTheRoutineCall() = runTest {
+    reads()
+    transport.answer("POST /v1/me/window", 404, """{"error":"not found"}""")
+    transport.answer(decline, 200, "{}")
+    val m = model()
+    m.declineYourTurn(turn)
+    val sent = transport.requestsTo(decline).single()
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/hands/h1/decline", sent.body!!, at)
+    assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
+  }
+
+  /** planque says the window ended before it read the call: one new window, one more fingerprint, the call once more. */
+  @Test fun aWindowThatEndedGetsOneNewWindowAndTheCallOnceMore() = runTest {
+    reads()
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer(decline, 403, """{"error":"window closed","code":"window_required"}""")
+    transport.answer(decline, 200, "{}")
+    val m = model()
+    m.declineYourTurn(turn)
+    assertEquals(2, transport.requestsTo("POST /v1/me/window").size)
+    assertEquals(listOf("Not now", "Not now"), auth.fingerprints)
+    assertEquals(2, transport.requestsTo(decline).count { it.headers.getValue("Planque-Device-Signature").contains(",w=$win,") })
+  }
+
+  /**
+   * A window another step holds (Coach's approval, still open) isn't Give a key's yes: its own prompt is asked, under the lock
+   * with the call, and the key goes in that window.
+   * Plant: the held branch's `ownYes` taken off fails it.
+   */
+  @Test fun aWindowAnotherStepHoldsStillAsksGiveAKeysOwnYes() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer(approve, 200, """{"status":"connected"}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    transport.answer("GET /v1/me/window", 200, windowOpened)
+    val m = model()
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    assertEquals(listOf("Connect Stripe to Refunds"), auth.asked)
+    assertNotNull("Coach's window is still held", m.state.value.windowWords)
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(key, 200, grant("g1", "connected"))
+    m.refreshConnections()
+    assertTrue(m.giveKey("g1", digest, "sk_test_4eC39H"))
+    assertEquals("the key's own yes, asked once", listOf("Connect Stripe to Refunds", "Give mcp.stripe.com its key"), auth.asked)
+    assertEquals("no window of its own", 1, transport.requestsTo("POST /v1/me/window").size)
+    val header = transport.requestsTo(key).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v2=") && header.contains(",w=$win,"))
+  }
+
+  /**
+   * A routine call under the approval key signs that one call: a planque call made beside it while it's in flight (Chromes' read)
+   * is signed by the device key, as it would have been, never by the approval key behind the step's words.
+   * Plant: the approval key set on `planque` for the call, rather than carried with it, fails it.
+   */
+  @Test fun aCallBesideARoutineCallUnderTheApprovalKeyIsSignedByTheDeviceKey() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer("POST /v1/me/window", 404, """{"error":"not found"}""")
+    transport.answer(decline, 200, "{}")
+    val chromesRead = "GET /v1/accounts/t_01/chromes"
+    transport.answer(chromesRead, 200, """{"chromes":[]}""")
+    val m = model()
+    m.refreshConnections()
+    val slow = transport.holdNext(decline)
+    val declining = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { m.declineYourTurn(turn) }
+    while (transport.holding.get() == 0) { testScheduler.runCurrent(); Thread.sleep(5) }
+    val before = transport.requestsTo(chromesRead).size
+    m.refreshChromes()
+    val beside = transport.requestsTo(chromesRead).drop(before)
+    assertTrue("read while the decline was in flight", beside.isNotEmpty())
+    for (sent in beside) {
+      val header = sent.headers.getValue("Planque-Device-Signature")
+      assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+      val at = header.substringAfter("t=").substringBefore(",")
+      val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "GET", "/v1/accounts/t_01/chromes", ByteArray(0), at)
+      val signature = header.substringAfter("v1=").substringBefore(",")
+      assertTrue("the device key signed it", verifies(signer.publicKeyDER, message, signature))
+      assertFalse("never the approval key", verifies(signer.approvalPublicKeyDER, message, signature))
+    }
+    assertEquals("the decline still in flight", 1, transport.holding.get())
+    slow.complete(Unit)
+    declining.join()
+    // Every fingerprint is the decline's, in its words (the window KIFF opens none of, then the approval key): none for the read.
+    assertTrue(auth.fingerprints.toString(), auth.fingerprints.isNotEmpty() && auth.fingerprints.all { it == "Not now" })
+  }
+
+  /**
+   * Every routine planque route the app calls (planque's `routineRoutes`, window_every_route_test.go) is called inside
+   * `routineInWindow`, or in a step that holds its own window or signs with the approval key (connect, Coach's approval, the
+   * together-signed key and Cards, the confirm after the vendor, the picker). A call added bare fails here. The enrolment goes
+   * through `enrolInWindowIfAsked`: as before, and once more in a window when planque asks (the second fingerprint comes only
+   * once the window is required, and turning that on for Android is the owner's).
+   * Plant: `routineInWindow` taken off any one call below fails it, and so does `enrolInWindowIfAsked` taken off an enrolment.
+   */
+  @Test fun everyRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey() {
+    val routine = listOf(
+      "openChromePairing", "claimChromePairing", "confirmChromePairing", "switchChrome", "connectFresh", "giveKey", "giveKeyTogether",
+      "confirm", "confirmWithApprovalKey", "siteSignIn", "handView", "handDecline", "startRunWatch", "askPicking", "setPicked",
+      "subscribe", "subscribeEvent", "eraseAccount", "approve", "approveAsAsked", "approveTogether", "approveReask", "enrol",
+    )
+    // Steps that hold their own window, or sign with the approval key, around their calls.
+    // `enrolSteps` runs only as `enrolInWindowIfAsked { enrolSteps() }` (checked below): bare, then once in a window if planque asks.
+    val windowedSteps = setOf("inWindow", "approveCoach", "makeAskedCall", "toolsAndCards", "keyAndCards", "confirmAfterVendor", "confirmPicked", "pickAgain", "approveReask", "enrolSteps")
+    val bare = mutableListOf<String>()
+    java.io.File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" && it.name != "Planque.kt" }.forEach { f ->
+      var fn = ""
+      f.readLines().forEachIndexed { i, line ->
+        Regex("""^\s*(?:(?:private|internal|override|public)\s+)*(?:suspend\s+)?fun\s+(?:<[^>]+>\s+)?(\w+)""").find(line)?.let { fn = it.groupValues[1] }
+        routine.filter { Regex("""\bplanque\.$it\(""").containsMatchIn(line) }.forEach { call ->
+          if (!line.contains("routineInWindow(") && !line.contains("enrolInWindowIfAsked {") && fn !in windowedSteps) bare += "${f.name}:${i + 1} $call in $fn"
+        }
+      }
+    }
+    assertTrue("bare routine calls: $bare", bare.isEmpty())
+    val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
+    assertEquals("enrolSteps runs only through enrolInWindowIfAsked", Regex("""(?<!fun )\benrolSteps\(\)""").findAll(model).count(), Regex("""enrolInWindowIfAsked \{ enrolSteps\(\) \}""").findAll(model).count())
   }
 
   /**

@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Não foi possível ler esse ficheiro.",
   "chat.file.uploading": "A carregar",
+  "chat.handling.case_from": "Por {door}",
+  "chat.handling.more": {
+    "one": "Mais {count}",
+    "other": "Mais {count}"
+  },
+  "chat.handling.run": "Uma execução agendada",
+  "chat.handling.run_scheduled": "Agendamento: {job}",
+  "chat.handling.state_waiting_on_them": "A aguardar resposta",
+  "chat.handling.state_waiting_on_you": "Precisa de si",
+  "chat.handling.state_working": "Em curso",
+  "chat.handling.title": "O que estou a tratar",
   "chat.held": "Aguarda até terminar e depois segue como a sua próxima mensagem",
   "chat.it_fallback": "Ele",
   "chat.it_lower": "ele",

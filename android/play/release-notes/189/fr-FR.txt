@@ -1,0 +1,6 @@
+Nouveau :
+• Approuvez dans « Vous attend » et vous revenez au chat qui l'a demandé, avec ce qui attend encore.
+• L'approbation de configuration de Coach montre ce qu'un taf peut faire, type par type.
+• « Parler » joue un son montant quand il écoute et de légers tapotements pendant que le taf travaille.
+• Sans annulation d'écho, un appel sur haut-parleur ne prend plus la voix du taf pour la vôtre.
+• « Télécharger mes données » indique quand vous êtes déconnecté et cesse de vérifier.

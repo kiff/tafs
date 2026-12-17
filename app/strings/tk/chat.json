@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Ol faýl okalyp bilinmedi.",
   "chat.file.uploading": "Ýüklenýär",
+  "chat.handling.case_from": "Çeşme: {door}",
+  "chat.handling.more": {
+    "one": "Ýene {count}",
+    "other": "Ýene {count}"
+  },
+  "chat.handling.run": "Meýilleşdirilen işleme",
+  "chat.handling.run_scheduled": "Tertip: {job}",
+  "chat.handling.state_waiting_on_them": "Jogap garaşylýar",
+  "chat.handling.state_waiting_on_you": "Size garaşýar",
+  "chat.handling.state_working": "Işlenýär",
+  "chat.handling.title": "Meniň işleýän zatlarym",
   "chat.held": "Ol gutarýança garaşýar, soňra indiki habaryňyz hökmünde gidýär",
   "chat.it_fallback": "Ol",
   "chat.it_lower": "ol",

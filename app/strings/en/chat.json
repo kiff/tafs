@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "That file couldn't be read.",
   "chat.file.uploading": "Uploading",
+  "chat.handling.case_from": "From {door}",
+  "chat.handling.more": {
+    "one": "{count} more",
+    "other": "{count} more"
+  },
+  "chat.handling.run": "A scheduled run",
+  "chat.handling.run_scheduled": "Scheduled: {job}",
+  "chat.handling.state_waiting_on_them": "Waiting for them",
+  "chat.handling.state_waiting_on_you": "Needs you",
+  "chat.handling.state_working": "Working on it",
+  "chat.handling.title": "What I'm handling",
   "chat.held": "Waits until it's done, then goes as your next message",
   "chat.it_fallback": "It",
   "chat.it_lower": "it",

@@ -37,6 +37,8 @@ data class KnobWire(
   val pending: Pending? = null,
   /** Whether ⏻ applies: false for a taf that works from its chat, which has no schedule to pause. */
   @SerialName("can_pause") val canPause: Boolean = true,
+  /** Pause every start's ⓘ sheet, only where Pause applies, as served: read apart ([pauseSheetShown]). */
+  @SerialName("pause_sheet") val pauseSheet: kotlinx.serialization.json.JsonElement? = null,
   /** The shown version's rings as `PUT` takes them. */
   val setting: JsonObject? = null,
 ) {
@@ -486,3 +488,6 @@ internal object EachSavedSignIn : EachReadable<ConnectApps.SavedSignIn>(ConnectA
   override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<ConnectApps.SavedSignIn> =
     super.deserialize(decoder).filter { it.grant.isNotBlank() && it.site.isNotBlank() && it.health.words.line.isNotBlank() }
 }
+
+/** Pause every start's ⓘ sheet, only when tafs cloud serves it whole. */
+val KnobWire.pauseSheetShown: SettingSheet? get() = SettingSheet.read(pauseSheet)

@@ -1,0 +1,4 @@
+Novidades:
+• Na aprovação de configuração do Coach, você pode dizer que uma ferramenta que o KIFF não conhece só lê, se o app dela a marca como somente leitura, ou deixar o tipo de uma ferramenta mais restrito.
+• As ferramentas que o KIFF não conhece aparecem como “desconhecido”.
+• Uma chamada com “Falar” vai para o viva-voz do carro ou um fone Bluetooth quando há um conectado, mesmo no meio da chamada, e a música abaixa ou pausa enquanto ela dura.

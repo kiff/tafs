@@ -1,0 +1,59 @@
+{
+  "about": "GET /v1/tafs/{id}/cases/{case} after the taf replied on its own: each sent message's by_line says whose reply it was (\"Sent by Refunds\", or \"Sent by a person\" for one sent from the account), and source_line and since_line are the lines the thread draws as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "id": "c-6G_vES3mtz23l29Lcx4FXt",
+    "door": "email",
+    "app": "email",
+    "label": "Email",
+    "source_line": "By email",
+    "since_line": "Since 24 Oct",
+    "from": "ben@partner.example",
+    "name": "Ben",
+    "subject": "Order 4471",
+    "status": "handled",
+    "state": {
+      "code": "handled",
+      "label": "Handled",
+      "tone": "done"
+    },
+    "preview": {
+      "type": "text",
+      "text": "Please refund order 4471, charged twice.",
+      "by": "them"
+    },
+    "at": "2026-10-24T09:00:00.000Z",
+    "messages": [
+      {
+        "id": "GWIQIkTGB5hyBuGR",
+        "dir": "in",
+        "from": "ben@partner.example",
+        "to": "refunds@tafs.example",
+        "subject": "Order 4471",
+        "text": "Please refund order 4471, charged twice.",
+        "attachments": 0,
+        "proof": "pass",
+        "at": "2026-10-24T09:00:00.000Z",
+        "run": "run2",
+        "name": "Ben"
+      },
+      {
+        "dir": "out",
+        "from": "refunds@tafs.example",
+        "to": "ben@partner.example",
+        "subject": "Re: Order 4471",
+        "text": "Written by an AI agent.\n\nRefunded the duplicate.",
+        "attachments": 0,
+        "by": "taf",
+        "run": "run2",
+        "at": "2026-10-24T09:00:00.000Z",
+        "by_line": "Sent by Refunds"
+      }
+    ],
+    "actions": [
+      {
+        "id": "archive",
+        "label": "Archive"
+      }
+    ]
+  }
+}

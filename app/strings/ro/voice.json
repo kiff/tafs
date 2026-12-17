@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "Microfon dezactivat · taful nu vă aude",
   "voice.call.no_plan": "Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.",
   "voice.call.note_label": "Nota vocii · nu este trimisă tafului dvs.",
+  "voice.call.only_output": "Deocamdată este disponibil doar {output}. Conectați căști sau AirPods pentru a le alege aici.",
   "voice.call.speaking": "Vorbește…",
   "voice.call.still_there": "Mai sunteți acolo?",
   "voice.call.tap_to_go_on": "Atingeți pentru a continua",

@@ -28,6 +28,9 @@ jobs:
       - name: Test the packaging
         run: python3 -m unittest chrome/store/test_package.py
 
+      - name: Test the builds line's pull request to planque (chrome-builds-line.yml)
+        run: cd chrome/store && python3 -m unittest test_builds_pr.py
+
       - name: Check the icons have no background
         run: python3 -m unittest chrome/store/test_icons.py
 

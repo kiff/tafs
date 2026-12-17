@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 26, a random Composio app (Todoist, drawn with HubSpot and Xero from the apps planque has a guide for): a real job with no recipe, asked in Polish, every Friday at 5 pm the owner hears which Todoist tasks are overdue. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Todoist with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "W każdy piątek o 17 powiedz mi, które zadania w Todoist są po terminie.",
+      "text": "Dobrze: w każdy piątek o 17 sprawdzę zadania w Todoist i powiem Ci, które są po terminie.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "pl"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Nie wiem jeszcze, ile kredytów zużyje. Po pierwszym tygodniu zobaczysz, ile naprawdę zużywa.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Nie wiem jeszcze, ile kredytów zużyje. Po pierwszym tygodniu zobaczysz, ile naprawdę zużywa. Do tego potrzebuję Todoist, żeby czytać zadania. Oto link do zatwierdzenia.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:todoist",
+            "name": "overdue-tasks",
+            "taf_name": "Zadania po terminie"
+          },
+          "result": {
+            "id": "grt_b26todoist",
+            "agent": "overdue-tasks-p7k3m9qx",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-todoist",
+            "grant": "grt_b26todoist"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Todoist połączony. Teraz przygotowuję Twoją Kartę: tylko czytanie zadań i jedna wiadomość w każdy piątek.",
+      "calls": []
+    }
+  ]
+}

@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach、tafs、今いるページ" },
   "settings_title": { "message": "設定" },
   "setup_taf": { "message": "このサイト用の新しいtafを設定" },
+  "steer_held": { "message": "完了を待って、次のメッセージとして送信します" },
+  "steer_reads_next": { "message": "$TAF$は次の手順でこれを読みます", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "前のページに戻りました" },
   "step_act_check": { "message": "チェックを入れました" },
   "step_act_click": { "message": "クリックしました" },

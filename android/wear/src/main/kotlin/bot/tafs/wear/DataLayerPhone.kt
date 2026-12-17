@@ -25,6 +25,10 @@ class DataLayerPhone(context: Context, private val timeoutMs: Long = 10_000) : P
         .nodes.let { nodes -> nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull() }?.id
     },
     send = { node, path, data -> messages.sendRequest(node, path, data).await() },
+    near = {
+      capabilities.getCapability(WatchLink.PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE).await()
+        .nodes.firstOrNull { it.isNearby }?.id
+    },
   )
 
   override suspend fun ask(request: WatchRequest): Asked = ask(request, null)
@@ -65,7 +69,7 @@ class DataLayerPhone(context: Context, private val timeoutMs: Long = 10_000) : P
             outcome = (if (decoded != null) LinkTrace.OK else LinkTrace.UNREADABLE)
             if (decoded != null && tried.retried) outcome = LinkTrace.OK_RETRIED
             // With the phone's account mark: the model checks it before anything of the reply is used.
-            decoded?.let { Asked.Answered(it.reply, it.mark) } ?: Asked.NotUnderstood
+            decoded?.let { Asked.Answered(it.reply, it.mark, it.sample) } ?: Asked.NotUnderstood
           }
         }
       } ?: Asked.Unreachable(LinkFailure.NoAnswer)

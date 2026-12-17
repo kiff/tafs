@@ -103,7 +103,8 @@ enum class LinkFailure {
 
 sealed interface Asked {
   /** The phone's reply, and its account mark ([bot.tafs.watchlink.WatchLink.MARK_KEY]); none from a phone before marks. */
-  data class Answered(val reply: WatchReply, val mark: String? = null) : Asked
+  /** The phone's answer, with its account [mark]; [sample]: from the phone's sample, with no mark (WatchLink.SAMPLE_KEY). */
+  data class Answered(val reply: WatchReply, val mark: String? = null, val sample: Boolean = false) : Asked
 
   /** No phone with tafs answered, and [why]. */
   data class Unreachable(val why: LinkFailure = LinkFailure.NotReachable) : Asked
@@ -163,6 +164,8 @@ class WatchModel(
   private val marks: MarkStore? = null,
   /** Everything of an account went (a change of sign-in, a sign-out): the watch's own notifications and recordings go too. */
   private val wiped: () -> Unit = {},
+  /** Talk from the wrist, as [bot.tafs.watchlink.WatchLink.TALK] has it; a test turns it on to read the path it guards. */
+  private val talkOn: Boolean = bot.tafs.watchlink.WatchLink.TALK,
 ) {
   /**
    * Whether what the watch keeps may be drawn yet (docs/watch-wear.md, "What the watch keeps"). Holding a mark, nothing kept is
@@ -239,6 +242,16 @@ class WatchModel(
     }
   }
 
+  /**
+   * The phone answers from its sample (docs/watch-wear.md, the sample on the watch): every screen says so, nothing of it is kept
+   * (no cache, kept items, drafts, threads or tile), and only its reads go to the phone. Any answer of an account's ends it.
+   */
+  private val _sample = MutableStateFlow(false)
+  val sample: StateFlow<Boolean> = _sample.asStateFlow()
+
+  /** Whether what's read may be kept on the watch: never the sample. */
+  private fun keeps(): Boolean = !_sample.value
+
   private val _outcome = MutableStateFlow<Outcome?>(null)
   val outcome: StateFlow<Outcome?> = _outcome.asStateFlow()
 
@@ -250,6 +263,68 @@ class WatchModel(
    * phone answers, and never "halted" before tafs cloud says so.
    */
   suspend fun halt(tafId: String) = act(WatchRequest.Halt(now(), tafId))
+
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): the call the watch is asking the phone for, is on, or that couldn't
+   * start, with the line why. The call's ticket and session live only in its [Talk.On.call], in memory, and go at its end.
+   */
+  sealed interface Talk {
+    val tafId: String
+
+    data class Asking(override val tafId: String) : Talk
+
+    data class On(override val tafId: String, val call: bot.tafs.app.kiff.VoiceSession) : Talk
+
+    /** Why it didn't start, and [open], the phone's route for the one step missing there (consent A), when the phone named one. */
+    data class CantStart(override val tafId: String, val words: String, val open: String? = null) : Talk
+  }
+
+  private val _talk = MutableStateFlow<Talk?>(null)
+  val talk: StateFlow<Talk?> = _talk.asStateFlow()
+
+  /**
+   * Talk tapped on a taf's page: the phone starts the call with its own session and answers with that call's ticket alone, and the
+   * watch dials tafs cloud's relay itself through [open] (its own microphone and speaker, on its own connection). Nothing of the
+   * call is written down or logged here. Only while Talk is on, one call at a time, and never from a watch signed out on itself.
+   */
+  suspend fun talk(tafId: String, open: (bot.tafs.app.kiff.VoiceStart) -> bot.tafs.app.kiff.VoiceSession) {
+    if (!talkOn || _talk.value != null || _signedOutHere.value) return
+    _talk.value = Talk.Asking(tafId)
+    // The phone's answer: that call's ticket, or the line why there's none.
+    val next: Any = when (val asked = ask(WatchRequest.VoiceStart(now(), tafId))) {
+      is Asked.Answered -> when (val reply = asked.reply) {
+        is WatchReply.VoiceCall -> if (reply.openable) reply else Talk.CantStart(tafId, Words.Watch.openOnPhone)
+        // tafs cloud's own line, as the phone passed it on: no minutes, consent A not given, another call open, Talk off.
+        is WatchReply.Failed -> Talk.CantStart(tafId, reply.words, reply.open)
+        WatchReply.SignedOut -> Talk.CantStart(tafId, Words.Watch.signInOnPhone)
+        // A phone from before Talk refuses the path as unknown.
+        is WatchReply.Refused -> Talk.CantStart(tafId, Words.Watch.updatePhone)
+        else -> Talk.CantStart(tafId, Words.Watch.openOnPhone)
+      }
+      is Asked.Unreachable -> Talk.CantStart(tafId, asked.why.line)
+      Asked.NotUnderstood -> Talk.CantStart(tafId, Words.Watch.updatePhone)
+    }
+    // Ended while the phone was asked (End, Back, the screen gone, a sign-out): a call it started is never made here, nor opened.
+    if (_talk.value != Talk.Asking(tafId)) return
+    if (next is WatchReply.VoiceCall) {
+      val call = open(bot.tafs.app.kiff.VoiceStart(next.call, next.url, next.ticket, next.voiceSession, next.maxSeconds))
+      _talk.value = Talk.On(tafId, call)
+      call.open()
+    } else {
+      _talk.value = next as Talk
+    }
+  }
+
+  /** A call that can't start before the phone is asked (the microphone refused here): its line, and nothing sent. */
+  fun cantTalk(tafId: String, words: String) {
+    if (_talk.value == null) _talk.value = Talk.CantStart(tafId, words)
+  }
+
+  /** End, Back, the screen gone or a sign-out: the call hangs up, and its ticket and session go with it. */
+  fun endTalk() {
+    (_talk.value as? Talk.On)?.call?.hangUp()
+    _talk.value = null
+  }
 
   private val _confirmingHaltAll = MutableStateFlow(false)
 
@@ -717,6 +792,7 @@ class WatchModel(
 
   /** Changes what's kept, on a watch with a screen lock, signed in here; what may no longer stay goes as it's written. */
   private fun keptWrite(change: (Map<String, KeptThread>) -> Map<String, KeptThread>) {
+    if (!keeps()) return
     val store = thread ?: return
     if (!secure() || _signedOutHere.value) return
     store.write(KeptThreads.pruned(change(KeptThreads.pruned(store.read(), now())), now()))
@@ -766,13 +842,34 @@ class WatchModel(
    * reply isn't shown (it comes back as no answer). The same mark lets what's kept be drawn.
    */
   private suspend fun ask(request: WatchRequest): Asked {
+    // In the sample, only its reads go to the phone. Anything else (every act, a chat, a calendar, an Inbox mark) stays on the
+    // watch and asks for tafs on the phone to be signed in: nothing is sent.
+    if (_sample.value && !sampleRead(request)) return heard(Asked.Answered(WatchReply.Failed(Words.Watch.signInOnPhone), sample = true))
     // To a phone that has shown it knows marks (the last reply this open checked carried the one held): the sign-in this act is
     // meant for, so a phone that has changed since refuses it. A phone before marks never sees the field.
     val mark = marks?.read()?.takeIf { verified && bot.tafs.watchlink.WatchLink.carriesMark(request) }
     return heard(phone.ask(request, mark))
   }
 
+  /** The reads the phone answers from its sample: Needs you, the tafs, the brief, a taf's page and Account. */
+  private fun sampleRead(request: WatchRequest): Boolean = request is WatchRequest.NeedsYou || request is WatchRequest.Tafs ||
+    request is WatchRequest.Brief || request is WatchRequest.Taf || request is WatchRequest.Account
+
   private fun heard(asked: Asked): Asked {
+    (asked as? Asked.Answered)?.let { answered ->
+      if (answered.sample) {
+        // From the phone's sample: first as on a sign-out, everything of an account goes and the mark with it; then the sample is
+        // drawn, tagged, and kept nowhere. The first answer of an account after it is a first mark, which wipes again.
+        if (!_sample.value) {
+          wipeAccount()
+          marks?.clear()
+        }
+        verified = true
+        _sample.value = true
+        return asked
+      }
+      _sample.value = false
+    }
     val store = marks ?: return asked
     val answered = asked as? Asked.Answered ?: return asked
     val reply = answered.reply
@@ -1390,6 +1487,7 @@ class WatchModel(
   }
 
   private fun saveInbox(items: List<InboxItem>) {
+    if (!keeps()) return
     _inbox.value = items
     inboxStore?.write(items)
   }
@@ -1478,10 +1576,10 @@ class WatchModel(
     val needsYou = when (asked) {
       is Asked.Answered -> when (val reply = asked.reply) {
         is WatchReply.NeedsYou -> NeedsYouRead(reply.count, reply.words, reply.calls).also {
-          tile?.saw(reply.count, now(), reply.calls.mapNotNull { it.endsAt })
+          if (keeps()) tile?.saw(reply.count, now(), reply.calls.mapNotNull { it.endsAt })
           // Each held call is a line in the Inbox, with no amount kept; one the phone no longer lists (answered, refused or run out,
           // row 29) goes, so a Refuse is never offered on a call KIFF has dropped ([HeldCalls.inbox], as the phone's push does).
-          if ((inboxStore != null || reviewFirst) && unlocked()) HeldCalls.inbox(_inbox.value, dismissed, reply.calls, now())?.let(::saveInbox)
+          if ((inboxStore != null || reviewFirst) && unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, reply.calls, now())?.let(::saveInbox)
           pruneDismissed("held:", reply.calls.map { InboxItem.heldId(it.holdId) }.toSet())
         }
         is WatchReply.SignedOut -> {
@@ -1507,7 +1605,7 @@ class WatchModel(
     // kept, and [start] reads it again behind it (row 27). Only a list the phone gave replaces it.
     tafsMissed = read == null
     val tafs = read ?: lastTafs(kept)
-    if (kept && unlocked()) cache?.save(needsYou, tafs)
+    if (kept && unlocked() && keeps()) cache?.save(needsYou, tafs)
     show(Shown.Read(needsYou, tafs, brief))
     // The phone answered: a message kept for later goes now.
     sendKept()
@@ -1545,7 +1643,7 @@ class WatchModel(
     val read = TafsRead(tafs, allHalted)
     val shown = _shown.value as? Shown.Read ?: return
     _shown.value = shown.copy(tafs = read)
-    if (unlocked()) cache?.save(shown.needsYou, read)
+    if (unlocked() && keeps()) cache?.save(shown.needsYou, read)
   }
 
   /**
@@ -1556,14 +1654,14 @@ class WatchModel(
   fun needsYouPushed(count: Int, words: String, calls: List<HeldLine>) {
     KeptResults.heldLog(HeldLog.line(HeldLog.WATCH_APP_TOOK, count, calls, now(), "signed_out" to _signedOutHere.value, "mark_heard" to verified, "shown" to (_shown.value is Shown.Read)))
     if (_signedOutHere.value || !verified) return
-    tile?.saw(count, now(), calls.mapNotNull { it.endsAt })
+    if (keeps()) tile?.saw(count, now(), calls.mapNotNull { it.endsAt })
     (_shown.value as? Shown.Read)?.let { read ->
       val known = read.needsYou.calls.associateBy { it.holdId }
       val live = HeldCalls.live(calls, now())
       val merged = live.map { call -> known[call.holdId]?.let { call.copy(amount = it.amount, reason = it.reason) } ?: call }
       _shown.value = read.copy(needsYou = NeedsYouRead((count - (calls.size - live.size)).coerceAtLeast(0), words, merged))
     }
-    if ((inboxStore != null || reviewFirst) && unlocked()) HeldCalls.inbox(_inbox.value, dismissed, calls, now())?.let(::saveInbox)
+    if ((inboxStore != null || reviewFirst) && unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, calls, now())?.let(::saveInbox)
     pruneDismissed("held:", calls.map { InboxItem.heldId(it.holdId) }.toSet())
   }
 
@@ -1689,7 +1787,7 @@ class WatchModel(
     // Retry or Cancel only.
     if (unsure.tafId != null) return
     val draft = Draft(unsure.text, unsure.clientId, unsure.replyTo, marks?.read())
-    drafts?.write(draft)
+    if (keeps()) drafts?.write(draft)
     _kept.value = draft
     voiceNow = null
   }
@@ -1740,6 +1838,7 @@ class WatchModel(
 
   /** What the watch keeps once the phone signs out, or it's signed out here: nothing, the conversation included. */
   fun forget() {
+    endTalk()
     _shown.value = Shown.Asking
     _outcome.value = null
     _confirmingHaltAll.value = false

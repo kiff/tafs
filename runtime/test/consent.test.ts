@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, consentGoneKey, recordPicturesYes } from "../src/cloud/consent.js";
+import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, consentGoneKey, consentingPeople, markGone, recordFirstYes, recordPicturesYes } from "../src/cloud/consent.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The AI-data consent (docs/accounts.md, "Your data and the AI"): nothing a person writes reaches the model before
@@ -240,5 +240,33 @@ describe("the account's picture yes (consent version 3)", () => {
     const down = { ...coach, get: async () => { throw new Error("store down"); } };
     expect(await accountPicturesYes(down, "t_acme")).toBeUndefined();
     expect(await accountPicturesYes(undefined, "t_acme")).toBeUndefined();
+  });
+
+  // The picture yes's holder may consent for no taf: Ana's first yes is what Rae's runs take, Bo's yes at 3 is the
+  // account's picture yes. The consenters check reads KIFF's people for everyone consentingPeople names, so Bo is among
+  // them, marked gone when Bo leaves, and the mark cleared when Bo is back.
+  it("stops counting once its holder leaves the account, by the consenters check", async () => {
+    const coach = memoryCoach(() => NOW);
+    const until = new Date(NOW.getTime() + 864e5);
+    await coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "2" }, until);
+    await recordFirstYes(coach, "t_acme", "u_ana", NOW);
+    await coach.put(aiConsentKey("t_acme", "u_bo"), { at: NOW.toISOString(), version: "3" }, until);
+    await recordPicturesYes(coach, "t_acme", "u_bo", NOW);
+    expect(await accountPicturesYes(coach, "t_acme")).toEqual({ subject: "u_bo" });
+    const people = await consentingPeople(coach, "t_acme", [RAE]);
+    expect(people.sort()).toEqual(["u_ana", "u_bo"]);
+    expect(await markGone(coach, "t_acme", people, new Set(["u_ana"]), NOW)).toBe(true);
+    expect(await accountPicturesYes(coach, "t_acme")).toBeUndefined();
+    // Bo is back on the account: still named, so the mark clears and the picture yes counts again.
+    expect(await consentingPeople(coach, "t_acme", [RAE])).toContain("u_bo");
+    expect(await markGone(coach, "t_acme", await consentingPeople(coach, "t_acme", [RAE]), new Set(["u_ana", "u_bo"]), NOW)).toBe(true);
+    expect(await accountPicturesYes(coach, "t_acme")).toEqual({ subject: "u_bo" });
+  });
+
+  it("names its holder to the consenters check on an account with no taf yet", async () => {
+    const coach = memoryCoach(() => NOW);
+    await coach.put(aiConsentKey("t_acme", "u_bo"), { at: NOW.toISOString(), version: "3" }, new Date(NOW.getTime() + 864e5));
+    await recordPicturesYes(coach, "t_acme", "u_bo", NOW);
+    expect(await consentingPeople(coach, "t_acme", [])).toEqual(["u_bo"]);
   });
 });

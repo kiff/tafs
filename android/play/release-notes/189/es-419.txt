@@ -1,0 +1,6 @@
+Novedades:
+• Aprueba en «Te necesita» y vuelves al chat que lo pidió, con cuántas más te necesitan.
+• La aprobación de configuración de Coach muestra qué puede hacer un taf, tipo por tipo.
+• «Hablar» suena con un tono ascendente cuando escucha y con toques suaves mientras el taf trabaja.
+• En un teléfono sin cancelación de eco, una llamada por el altavoz ya no confunde la voz del taf con la tuya.
+• «Descargar mis datos» avisa cuando cerraste sesión y deja de comprobar.

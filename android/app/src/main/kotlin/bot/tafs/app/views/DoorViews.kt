@@ -1,7 +1,10 @@
 package bot.tafs.app.views
 
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
@@ -117,8 +120,6 @@ class DoorActions(
   val openCase: suspend (String, String) -> Unit = { _, _ -> },
   val closeCase: (String) -> Unit = {},
   val actOnCase: suspend (String, bot.tafs.app.kiff.CaseView, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
-  /** An action from a case's card in Activity (taf, case, action, the owner's words for Do it): only one the card offers, never signed. */
-  val actOnCaseRow: suspend (String, bot.tafs.app.kiff.CaseRow, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
   /** A writer the taf couldn't answer: the owner's own answer (signed over its hash), Ignore, and Connect an app. */
   val answerUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered, String) -> Boolean = { _, _, _ -> false },
   val ignoreUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered) -> Boolean = { _, _ -> false },
@@ -128,11 +129,16 @@ class DoorActions(
   val addToSetup: ((String, String) -> Unit)? = null,
   /** The taf's door tools, or their Cards (`send_connect`), given behind the fingerprint (taf). */
   val giveDoorTools: suspend (String) -> Boolean = { false },
+  /** The one step a taf's proposed phone line still needs (`phone_connect`): [AppModel.givePhoneStep]. */
+  val givePhoneStep: suspend (String) -> Boolean = { false },
   /**
    * An email door's answer settings (taf, door, replies, proven senders, the fingerprint's words): on behind the fingerprint, off a
    * tap. Only one of the two is given at a time.
    */
   val setAnswers: suspend (String, Door, String?, Boolean?, String) -> Unit = { _, _, _, _, _ -> },
+  /** A phone door's greeting (taf, door, opening, language, the fingerprint's words): set behind the fingerprint; cleared a tap. */
+  val setGreeting: suspend (String, Door, String, String, String) -> Unit = { _, _, _, _, _ -> },
+  val clearGreeting: suspend (String, Door) -> Unit = { _, _ -> },
 )
 
 /**
@@ -178,6 +184,7 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
   }
   doors.error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   doors.sendConnect?.let { step -> SendConnectStep(step, doors.busy, doors.sendError) { scope.launch { actions.giveDoorTools(taf.id) } } }
+  doors.phoneConnect?.let { step -> PhoneConnectStep(step, doors.busy, doors.phoneError) { scope.launch { actions.givePhoneStep(taf.id) } } }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -242,6 +249,42 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
  * words: the step's title and why, then a line for each tool to connect, or each Card in KIFF's own lines, and what any other
  * address does. One button gives it behind the fingerprint; the app decides nothing about what's offered.
  */
+
+/**
+ * A phone line Coach proposed for the taf (`phone_connect`, docs/doors.md, "A line proposed, signed and claimed"), one step at a
+ * time, every word tafs cloud's or KIFF's: the callers' notice to confirm; the relay tools' lines; the phone Card in KIFF's words;
+ * then the claim. Connect and card are approved with the fingerprint, as a door's tools are; the notice and the claim are the
+ * person's press. The claim's own yes comes after, from KIFF, in Needs you.
+ */
+@Composable
+internal fun PhoneConnectStep(step: bot.tafs.app.kiff.PhoneConnect, busy: Boolean, error: String?, give: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag(PHONE_CONNECT), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
+    step.notice?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.testTag(PHONE_NOTICE)) }
+    step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
+    step.card?.let { card ->
+      card.cardTitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.ink)) }
+      card.words.forEach { (title, lines) ->
+        if (title.isNotBlank()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
+        lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
+      }
+    }
+    val label = when {
+      !step.notice.isNullOrBlank() -> step.words.confirm.ifBlank { Words.Common.`continue` }
+      step.claim -> step.words.claim.ifBlank { Words.Common.`continue` }
+      else -> Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current)
+    }
+    bot.tafs.app.design.PrimaryButton(label, give, enabled = !busy && step.card?.unworded != true, modifier = Modifier.confirms().testTag(PHONE_CONNECT_GIVE))
+    if (step.card?.unworded == true) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+  }
+}
+
+const val PHONE_CONNECT = "phone-connect"
+const val PHONE_NOTICE = "phone-notice"
+const val PHONE_CONNECT_GIVE = "phone-connect-give"
+
 @Composable
 internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, give: () -> Unit) {
   Column(Modifier.fillMaxWidth().testTag("send-connect"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -272,26 +315,38 @@ internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Bool
  * What waits for the owner at the taf's doors, on its Activity: strangers' knocks (Do it, Pair them, Ignore), then a paired
  * sender's message kept from its knock.
  */
+/** A case's own screen: Back, then its thread with the actions allowed now (Send, Edit, Reply myself, Close), in tafs cloud's words. */
+@Composable
+internal fun CaseScreen(taf: Taf, open: bot.tafs.app.kiff.CaseView, state: AppState, actions: DoorActions) {
+  val doors = state.doors[taf.id] ?: return
+  OutlineButton(Words.Common.back, { actions.closeCase(taf.id) }, Modifier.testTag("case-back"))
+  CaseThread(open, doors.busy, doors.error) { action, text ->
+    if (action.id == "connect_app") { actions.connectApp?.takeIf { state.canManageCards }?.invoke(); false }
+    else actions.actOnCase(taf.id, open, action, text)
+  }
+}
+
+/**
+ * The case list as Activity's record, while tafs cloud serves no sections yet: each case as it's served (its subject or
+ * writer, its state, why it waits), with no buttons. A tap opens its case screen, where its actions are.
+ */
+@Composable
+internal fun CaseListAsRecord(taf: Taf, state: AppState, actions: DoorActions) {
+  val doors = state.doors[taf.id] ?: return
+  val scope = rememberCoroutineScope()
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
+    doors.cases.forEach { row -> CaseRowCard(row, doors.busy, { scope.launch { actions.openCase(taf.id, row.id) } }, buttons = false) }
+  }
+}
+
 @Composable
 fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
   val doors = state.doors[taf.id] ?: return
   val scope = rememberCoroutineScope()
   val (paired, waiting) = doors.openKnocks.filter { !it.isLine }.partition { it.paired }
-  // The door's mail threads first, as tafs cloud lists them (waiting on the owner first); an open one drawn whole. tafs cloud
-  // leaves out of the lists below whatever a case covers, so nothing shows twice and the app sorts nothing out itself.
-  doors.openCase?.let { open ->
-    OutlineButton(Words.Common.back, { actions.closeCase(taf.id) }, Modifier.testTag("case-back"))
-    CaseThread(open, doors.busy, doors.error) { action, text ->
-      if (action.id == "connect_app") { actions.connectApp?.takeIf { state.canManageCards }?.invoke(); false }
-      else actions.actOnCase(taf.id, open, action, text)
-    }
-    return
-  }
-  // A failed read of the threads keeps the last list and says so: what a case covers shows nowhere else.
-  doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
-  doors.cases.forEach { row ->
-    CaseRowCard(row, doors.busy, { scope.launch { actions.openCase(taf.id, row.id) } }) { action, say -> actions.actOnCaseRow(taf.id, row, action, say) }
-  }
+  // At the door, in Setup: what waits there. The mail threads aren't drawn here: they're Activity's, as its record and its case
+  // screen. tafs cloud leaves out of the lists below whatever a case covers, so nothing shows twice and the app sorts nothing.
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.
   doors.shownReplies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }
@@ -446,14 +501,81 @@ private fun DoorPanels(taf: Taf, door: Door, doors: TafDoors, myEmail: String?, 
       }
       Text(DoorWords.keysFoot(door), style = scaled(12, color = Theme.dim))
       door.words?.pairFromKnock?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-      OutlineButton(Words.Door.pairSomeone, onPair, Modifier.fillMaxWidth())
+      // Pairing's ⓘ beside it, only with tafs cloud's whole sheet.
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlineButton(Words.Door.pairSomeone, onPair, Modifier.weight(1f).confirms())
+        SheetInfo(door.words?.pairSheetShown, SHEET_PAIR)
+      }
     } else {
       Text(DoorWords.noKeys(door, taf.name), style = scaled(15, color = Theme.ink))
     }
     Text(Words.Door.removeDoor, style = scaled(14, FontWeight.Medium, Theme.no), modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(onClick = onRemove).padding(top = 8.dp))
   }
   DoorAnswers(taf, door, doors.busy, actions)
+  DoorGreetingPanel(taf, door, doors.busy, actions)
 }
+
+/**
+ * A phone door's own greeting (docs/doors.md): what every caller hears first. Drawn only with tafs cloud's whole words for it
+ * ([bot.tafs.app.kiff.GreetingText]). The owner writes the opening (at most [bot.tafs.app.kiff.GREETING_OPENING_MAX] characters)
+ * and picks one of the languages tafs cloud offers today; tafs cloud's own line follows it, drawn read-only, as callers hear it.
+ * Save asks for the fingerprint in tafs cloud's prompt; clearing it is a tap.
+ */
+@Composable
+internal fun DoorGreetingPanel(taf: Taf, door: Door, busy: Boolean, actions: DoorActions) {
+  if (door.kind != "phone") return
+  val w = door.words?.greetingShown ?: return
+  val scope = rememberCoroutineScope()
+  val offered = w.languages.map { it.code }
+  var opening by remember(door.id, door.greeting) { mutableStateOf(door.greeting?.opening.orEmpty()) }
+  var language by remember(door.id, door.greeting) { mutableStateOf(door.greeting?.language?.takeIf { it in offered } ?: offered.first()) }
+  val trimmed = opening.trim()
+  val changed = trimmed != door.greeting?.opening || language != door.greeting?.language
+  // Markup is refused by tafs cloud, so it's never sent behind the fingerprint: Save stays off, with tafs cloud's reason when served.
+  val markup = bot.tafs.app.kiff.greetingHasMarkup(trimmed)
+  val ready = trimmed.isNotEmpty() && changed && !busy && !markup
+  Panel(Modifier.testTag(DOOR_GREETING)) {
+    Text(w.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(w.line, style = scaled(13, color = Theme.soft))
+    Box(Modifier.testTag(DOOR_GREETING_FIELD)) {
+      Field(opening, { opening = it.replace(Regex("\\s+"), " ").take(bot.tafs.app.kiff.GREETING_OPENING_MAX) }, w.hint)
+    }
+    if (markup && w.markup.isNotBlank()) Text(w.markup, style = scaled(13, color = Theme.amberText), modifier = Modifier.testTag(DOOR_GREETING_MARKUP))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      w.languages.forEach { l ->
+        val picked = l.code == language
+        Text(
+          l.name,
+          style = scaled(13, FontWeight.Medium, if (picked) Theme.ink else Theme.soft),
+          modifier = Modifier.heightIn(min = 44.dp).testTag(DOOR_GREETING_LANGUAGE + l.code)
+            .semantics { selected = picked; role = Role.RadioButton }
+            .tapping { language = l.code }.padding(horizontal = 8.dp, vertical = 10.dp),
+        )
+      }
+    }
+    // tafs cloud's own line, after the opening: callers hear it as it is, and nobody edits it here.
+    Text(w.fixedLineIn(language), style = scaled(12, color = Theme.dim), modifier = Modifier.testTag(DOOR_GREETING_FIXED))
+    PrimaryButton(Words.Common.save, { scope.launch { actions.setGreeting(taf.id, door, trimmed, language, w.onPrompt) } },
+      Modifier.fillMaxWidth().testTag(DOOR_GREETING_SAVE), enabled = ready)
+    if (door.greeting != null && w.clear.isNotBlank()) {
+      Text(
+        w.clear,
+        style = scaled(14, FontWeight.Medium, Theme.soft),
+        modifier = Modifier.heightIn(min = 44.dp).testTag(DOOR_GREETING_CLEAR)
+          .tapping { if (!busy) scope.launch { actions.clearGreeting(taf.id, door) } }.padding(top = 8.dp),
+      )
+    }
+  }
+}
+
+/** Test tags for a phone door's greeting panel. */
+const val DOOR_GREETING = "door-greeting"
+const val DOOR_GREETING_FIELD = "door-greeting-field"
+const val DOOR_GREETING_LANGUAGE = "door-greeting-language-"
+const val DOOR_GREETING_FIXED = "door-greeting-fixed"
+const val DOOR_GREETING_SAVE = "door-greeting-save"
+const val DOOR_GREETING_CLEAR = "door-greeting-clear"
+const val DOOR_GREETING_MARKUP = "door-greeting-markup"
 
 /**
  * An email door's answer settings (docs/doors.md): "answers anyone proven" and "sends its replies by itself", each a switch drawn
@@ -468,12 +590,12 @@ internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActio
   val scope = rememberCoroutineScope()
   Panel {
     proven?.let { w ->
-      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS)) { on ->
+      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS), SHEET_PROVEN_SENDERS) { on ->
         scope.launch { actions.setAnswers(taf.id, door, null, on, w.onPrompt) }
       }
     }
     replies?.let { w ->
-      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO)) { on ->
+      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO), SHEET_REPLIES) { on ->
         scope.launch { actions.setAnswers(taf.id, door, if (on) "auto" else "ask", null, w.onPrompt) }
       }
     }
@@ -481,10 +603,14 @@ internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActio
 }
 
 @Composable
-private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, change: (Boolean) -> Unit) {
+private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, sheetTag: String, change: (Boolean) -> Unit) {
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+      // Its ⓘ beside its name, only with tafs cloud's whole sheet.
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f, fill = false))
+        SheetInfo(words.sheetShown, sheetTag)
+      }
       Text(words.line, style = scaled(13, color = Theme.soft))
     }
     Switch(

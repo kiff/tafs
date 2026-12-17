@@ -163,6 +163,32 @@
   "door.paired": "Seznanjeno",
   "door.paired_senders_today_more_dropped": "Danes {limit} od {limit_2} od vas in seznanjenih pošiljateljev. Nadaljnja se do jutri zavržejo.",
   "door.paired_senders_today_text_only": "Danes {today} od {limit} od vas in seznanjenih pošiljateljev. Samo besedilo: priponke se ne odpirajo in odgovor to pove.",
+  "door.phone.credits_month": {
+    "one": "{count} kredit na mesec",
+    "two": "{count} kredita na mesec",
+    "few": "{count} krediti na mesec",
+    "other": "{count} kreditov na mesec"
+  },
+  "door.phone.customer_duty": "Ljudem, ki kličejo to številko, morate povedati, kako uporabljate njihove klice. DPA družbe KIFF zajema, kaj z njimi počneta KIFF in AWS.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minuta vključena",
+    "two": "{count} minuti vključeni",
+    "few": "{count} minute vključene",
+    "other": "{count} minut vključenih"
+  },
+  "door.phone.minutes_left": {
+    "one": "ostaja {count}",
+    "two": "ostajata {count}",
+    "few": "ostajajo {count}",
+    "other": "ostaja {count}"
+  },
+  "door.phone.release": "Sprosti",
+  "door.phone.renews": "obnovi se {date}",
+  "door.phone.type.local": "lokalna",
+  "door.phone.type.toll_free": "brezplačna",
+  "door.phone.where": "{country}, {type} · odgovarja ta taf",
+  "door.phone.zero_credits": "Za mesec te linije ni dovolj kreditov: do {date} sprejema le glasovno pošto, nato se sprosti, sproščene številke pa ni mogoče dobiti nazaj. Dodajte kredite, da jo obdržite.",
   "door.press_add_door": "Pritisnite {taf} za dodajanje vrat",
   "door.press_close": "Pritisnite {taf} za zapiranje {door}",
   "door.press_open": "Pritisnite {taf} za odpiranje {door}",

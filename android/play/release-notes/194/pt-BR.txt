@@ -1,0 +1,4 @@
+Novidades:
+• Quando você aprova um taf, cada ferramenta agora diz o que o KIFF faz com as chamadas dela: dentro dos limites do Card, perguntando a você a cada vez, ou fechada.
+• O cartão do Setup marca uma ferramenta que você disse que só lê. “Só lê” é oferecido só para uma ferramenta preparada para fazer mais.
+• Em “Conectar apps”, o cartão do Chrome diz por que seus Chromes não puderam ser lidos, com “Tentar novamente”, e oferece “Associar um Chrome” quando não há nenhum.

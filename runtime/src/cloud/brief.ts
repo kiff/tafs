@@ -20,7 +20,11 @@ export const BRIEF_DECISIONS = 5;
 export interface BriefDecisionIn {
   /** Stable across briefs, so "Later" can name it: `${ref.kind}:${ref.id}`. */
   id: string;
-  ref: { kind: "hold" | "step" | "connection" | "check" | "proposal"; id: string; taf: string };
+  /**
+   * `entry`, on a connection's: the Connect-apps entry its sign-in starts from, so Sign in again opens that sign-in, as
+   * the Connect-apps row does. Absent when planque names none: the app then opens the taf.
+   */
+  ref: { kind: "hold" | "step" | "connection" | "check" | "proposal"; id: string; taf: string; entry?: string };
   /** The taf it's for, with its labels (the brief's filter). */
   taf: { id: string; name: string; labels?: string[] };
   question: string;
@@ -44,6 +48,26 @@ export interface BriefDecisionIn {
   /** False when it can't be put off (the card's line then says why): `laterWhy`. */
   can_wait?: boolean;
   laterWhy?: string;
+  /** For a held money call, what it moves, as KIFF served it (`heldMoves`). */
+  moves?: HeldMoves;
+}
+
+/**
+ * What a held money call moves, as KIFF serves it on the held call: the amount and currency KIFF read ({read: true, minor,
+ * currency, scale, text}, `text` in KIFF's words), or {read: false} when KIFF couldn't read one. Never from the taf's words.
+ */
+export type HeldMoves = { read: true; minor: number; currency: string; scale: number; text: string } | { read: false };
+
+/** KIFF's `moves` on a held call, when it reads as KIFF's shape; anything else is none, so nothing but KIFF's amount is drawn. */
+export function heldMoves(v: unknown): HeldMoves | undefined {
+  const m = v as Record<string, unknown> | null | undefined;
+  if (!m || typeof m !== "object" || Array.isArray(m)) return undefined;
+  if (m.read === false) return { read: false };
+  if (m.read !== true) return undefined;
+  const { minor, currency, scale, text } = m;
+  if (!Number.isSafeInteger(minor) || !Number.isSafeInteger(scale) || (scale as number) < 0 || typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)
+    || typeof text !== "string" || !text.trim()) return undefined;
+  return { read: true, minor: minor as number, currency, scale: scale as number, text };
 }
 
 /** A decision as the apps draw it (§7.5, 1). */
@@ -58,7 +82,9 @@ export interface BriefDecision {
   later?: { words: string };
   /** Why it can't be put off, in place of Later. */
   now_why?: string;
-  ref: { kind: string; id: string; taf: string };
+  /** A held money call's amount and currency as KIFF read them, or that it couldn't (HeldMoves). */
+  moves?: HeldMoves;
+  ref: { kind: string; id: string; taf: string; entry?: string };
 }
 
 /** A case done or in hand (§7, "what finishes each case"), as the route reads it from the record and the taf's reads. */
@@ -137,7 +163,8 @@ export function briefDecisions(all: readonly BriefDecisionIn[], now: Date, nextA
         ...(d.deadline ? { deadline: d.deadline } : {}),
         urgent,
         ...(canWait ? { later: { words: w.later } } : d.laterWhy ? { now_why: d.laterWhy } : {}),
-        ref: { kind: d.ref.kind, id: d.ref.id, taf: d.ref.taf },
+        ...(d.moves ? { moves: d.moves } : {}),
+        ref: { kind: d.ref.kind, id: d.ref.id, taf: d.ref.taf, ...(d.ref.entry ? { entry: d.ref.entry } : {}) },
       };
     });
 }
@@ -232,16 +259,18 @@ export interface DecisionWords {
 /**
  * A call KIFF holds for the person's approval, as a decision (§7.5, 2: ref kind hold). Its answers are Approve and Refuse,
  * as equals: KIFF gives no why, and nothing here makes one up. A held call with no id can't be opened, so it's left out,
- * and so is a Card-unit exception, which isn't an approval.
+ * and so is a Card-unit exception, which isn't an approval. A held money call carries what it moves, as KIFF served it.
  */
-export function holdDecision(h: { id?: string; kind?: string; title?: string; created_at?: string }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
+export function holdDecision(h: { id?: string; kind?: string; title?: string; created_at?: string; moves?: unknown }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
   if (!h.id || (h.kind ?? "hold") !== "hold") return undefined;
+  const moves = heldMoves(h.moves);
   return {
     id: `hold:${h.id}`, ref: { kind: "hold", id: h.id, taf: taf.id }, taf,
     question: h.title?.trim() || w.holdQuestion(taf.name),
     answers: [{ words: w.approve, answer: "approve" }, { words: w.refuse, answer: "refuse" }],
     meanwhile: w.holdMeanwhile,
     ...(h.created_at ? { since: h.created_at } : {}),
+    ...(moves ? { moves } : {}),
   };
 }
 
@@ -264,10 +293,10 @@ export function stepDecision(s: { handoff: string; what: string; since: string; 
  * taf's work with that app, so it's urgent (tafs cloud's rule: a blocked connection). One per taf and app; any other
  * status isn't a decision.
  */
-export function connectionDecision(c: { vendor: string; status: string }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
+export function connectionDecision(c: { vendor: string; status: string; entry?: string }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
   if (c.status !== "needs_reconnect" || !c.vendor) return undefined;
   return {
-    id: `connection:${taf.id}:${c.vendor}`, ref: { kind: "connection", id: c.vendor, taf: taf.id }, taf,
+    id: `connection:${taf.id}:${c.vendor}`, ref: { kind: "connection", id: c.vendor, taf: taf.id, ...(c.entry ? { entry: c.entry } : {}) }, taf,
     question: w.connectionQuestion(c.vendor),
     answers: [{ words: w.signInAgain, answer: "sign_in" }],
     meanwhile: w.connectionMeanwhile(taf.name, c.vendor),

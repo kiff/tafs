@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach、您的 taf 和您正在看的頁面" },
   "settings_title": { "message": "設定" },
   "setup_taf": { "message": "為這個網站設定新的 taf" },
+  "steer_held": { "message": "等它完成後，會作為您的下一則訊息送出" },
+  "steer_reads_next": { "message": "$TAF$ 會在下一步讀取這則", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "已返回" },
   "step_act_check": { "message": "已勾選一個方塊" },
   "step_act_click": { "message": "已點擊" },

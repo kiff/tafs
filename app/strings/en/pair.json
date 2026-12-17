@@ -1,6 +1,7 @@
 {
   "pair.added": "This {device} is added.",
   "pair.added_passkey": "This {device} can't sign approvals itself. Approve on your phone, or with a passkey.",
+  "pair.already_connected": "This computer is already connected to your account.",
   "pair.check_code_lead": "Your phone asks if your {device} shows this code:",
   "pair.code_expired": "This code expired.",
   "pair.device_name": "tafs on this {device}",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Your phone didn't add this {device}",
   "pair.steps": "On your phone, open tafs, then {account}, {devices}, {pair}. Scan this code.",
   "pair.title": "Add this {device} with your phone",
+  "pair.via_phone.lead": "This {device} does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face.",
+  "pair.via_phone.title": "Approves on your phone",
   "pair.view_only.add": "Add this {device}",
   "pair.view_only.lead": "This {device} shows your tafs, Needs you and the Record. It can't approve until you add it with your phone.",
   "pair.view_only.title": "View only",

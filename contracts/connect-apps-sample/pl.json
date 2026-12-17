@@ -187,7 +187,7 @@
         "way": "chrome",
         "words": {
           "title": "Rozszerzenie Chrome",
-          "line": "Działa w Twoim Chrome, gdzie jesteś zalogowany.",
+          "line": "Działa w Twoim Chrome, gdzie masz otwarte sesje.",
           "facts": [
             "Korzysta z logowań, które już są w Twoim Chrome. Twoje hasła zostają tam.",
             "Banki i menedżery haseł pozostają zablokowane, chyba że Twój telefon pozwoli na każdy z osobna."

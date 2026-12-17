@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, els teus taf i la pàgina on ets" },
   "settings_title": { "message": "Configuració" },
   "setup_taf": { "message": "Configura un taf nou per a aquest lloc" },
+  "steer_held": { "message": "Espera fins que acabi i després surt com el teu missatge següent" },
+  "steer_reads_next": { "message": "$TAF$ ho llegeix en el seu pas següent", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Ha tornat enrere" },
   "step_act_check": { "message": "S'ha marcat una casella" },
   "step_act_click": { "message": "S'ha fet clic" },

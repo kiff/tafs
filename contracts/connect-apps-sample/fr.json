@@ -187,7 +187,7 @@
         "way": "chrome",
         "words": {
           "title": "Extension Chrome",
-          "line": "Fonctionne dans votre Chrome, là où vous êtes connecté.",
+          "line": "Fonctionne dans votre Chrome, là où vos sessions sont ouvertes.",
           "facts": [
             "Utilise les connexions déjà présentes dans votre Chrome. Vos mots de passe y restent.",
             "Les banques et les gestionnaires de mots de passe restent bloqués, sauf si votre téléphone autorise chacun d'eux."

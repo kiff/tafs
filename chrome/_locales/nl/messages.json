@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, je tafs en de pagina waarop je bent" },
   "settings_title": { "message": "Instellingen" },
   "setup_taf": { "message": "Een nieuw taf instellen voor deze site" },
+  "steer_held": { "message": "Wacht tot het klaar is en gaat dan als je volgende bericht" },
+  "steer_reads_next": { "message": "$TAF$ leest dit bij de volgende stap", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Teruggegaan" },
   "step_act_check": { "message": "Een vakje aangevinkt" },
   "step_act_click": { "message": "Geklikt" },

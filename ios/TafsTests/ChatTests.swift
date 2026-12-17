@@ -726,6 +726,77 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(count("POST", "/v1/tafs/depl_1/holds/ce_1/continue"), 1, "the run is asked to go on")
     }
 
+    /// Approved on Needs you (or the lock screen, or the watch), the app goes back to the chat that asked, which tafs cloud
+    /// names when going on (`chat`); approved on the chat's own card, nothing moves (design/approve-back-to-chat-mockup).
+    func testAnApprovalMadeElsewhereGoesBackToTheChatThatAsked() async throws {
+        let (model, id) = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
+        {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
+        """)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/holds/ce_1/continue"] = (200, #"{"run":"r1","status":"PAUSED","chat":{"taf":"depl_1","session":"sesn_1"}}"#)
+        await model.refresh()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let call = try XCTUnwrap(model.held.first)
+        model.requestedTafPage = nil
+        await model.answer(call, with: .approveOnce)
+        for _ in 0..<50 where model.requestedTafPage == nil {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(model.requestedTafPage?.taf, id, "back to the taf's chat")
+        XCTAssertEqual(model.requestedTafPage?.page, .chat)
+        XCTAssertEqual(model.requestedTab, .tafs)
+    }
+
+    func testAnApprovalOnTheChatsOwnCardStaysThere() async throws {
+        let (model, _) = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
+        {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
+        """)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/holds/ce_1/continue"] = (200, #"{"run":"r1","status":"PAUSED","chat":{"taf":"depl_1","session":"sesn_1"}}"#)
+        await model.refresh()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let call = try XCTUnwrap(model.held.first)
+        model.requestedTafPage = nil
+        StubProtocol.sent = []
+        await model.answer(call, with: .approveOnce, inChat: true)
+        for _ in 0..<50 where count("POST", "/v1/tafs/depl_1/holds/ce_1/continue") == 0 {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertNil(model.requestedTafPage, "nothing moves")
+        XCTAssertNil(model.moreNeedYou)
+    }
+
+    /// Back only to the held call's own taf's chat, or Coach's: another taf's chat is never opened, whatever tafs cloud named.
+    func testAnApprovalGoesBackOnlyToItsOwnTafsChatOrCoachs() {
+        let own = TafsCloud.AskingChat(taf: "depl_1", session: "s1")
+        XCTAssertEqual(AppModel.backTo(own, heldBy: "depl_1"), own)
+        let coach = TafsCloud.AskingChat(taf: "setup", session: "s2")
+        XCTAssertEqual(AppModel.backTo(coach, heldBy: "depl_1"), coach, "Coach's chat, for an install it asked for")
+        XCTAssertNil(AppModel.backTo(TafsCloud.AskingChat(taf: "depl_2", session: "s3"), heldBy: "depl_1"), "never another taf's")
+        XCTAssertNil(AppModel.backTo(nil, heldBy: "depl_1"))
+        XCTAssertNil(AppModel.backTo(TafsCloud.AskingChat(taf: "depl_1", session: ""), heldBy: "depl_1"))
+    }
+
+    /// Going on reads the chat leniently: one with a part missing is none.
+    func testTheChatThatAskedIsReadLeniently() throws {
+        func read(_ json: String) throws -> TafsCloud.HeldContinued {
+            try KIFFClient.decoder.decode(TafsCloud.HeldContinued.self, from: Data(json.utf8))
+        }
+        XCTAssertEqual(try read(#"{"status":"PAUSED","chat":{"taf":"setup","session":"s1"}}"#).chat, TafsCloud.AskingChat(taf: "setup", session: "s1"))
+        XCTAssertNil(try read(#"{"status":"PAUSED","chat":{"taf":"setup"}}"#).chat)
+        XCTAssertNil(try read(#"{"status":"waiting"}"#).chat)
+        XCTAssertEqual(try read(#"{"status":"waiting"}"#).status, "waiting")
+    }
+
     /// The owner's yes lands after the run that waited on the held call had ended (tafs cloud answers 404 `run_ended`): nothing ran, and
     /// the chat says so in tafs cloud's words, with Retry on the owner's last message, never silence.
     func testAnApprovalAfterItsRunEndedSaysNothingRanAndOffersRetry() async throws {
@@ -906,6 +977,47 @@ final class ChatTests: XCTestCase {
     /// A run that ended without an answer (`failed`, tafs cloud's own answer in contracts/conversation-failed.json):
     /// its words are the taf's last line, after everything else. No words, a new chat with nothing in it, or a later
     /// read with none: no line. As Android's `RunFailedTest`.
+    /// How a silent run ended (`ended`, docs/chat.md) and what the taf is handling (`handling`, `more`), read through the
+    /// conversation: the end is the last line once, never beside `failed` or in an empty chat, and gone on a read without it.
+    func testASilentRunsEndIsTheLastLineAndTheRunningListIsReadWithTheThread() async throws {
+        let (model, id) = await kiffModel()
+        let path = "GET /v1/tafs/depl_1/conversation"
+        let words = "Ended at 11:23 · 1 action's outcome isn't known"
+        let hi = #"{"at":"2026-10-16T12:00:00.000Z","from":"owner","kind":"message","text":"Hi","session":"s1"}"#
+        let ended = #""ended":{"run":"r3","words":"\#(words)"}"#
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)],"handling":[{"item":"c1","kind":"case","state":"working","line":"Working on it","door":"Email"}],"more":2,\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertNil(model.chatErrors[id])
+        XCTAssertEqual(model.chatState(id).handling?.rows.map(\.item), ["c1"], "the running list, read with the thread")
+        XCTAssertEqual(model.chatState(id).handling?.more, 2)
+        XCTAssertEqual(model.chatState(id).runEnded, TafsCloud.RunEnded(run: "r3", words: words))
+        guard case .message(let last)? = model.chatItems(id).last else { return XCTFail("a line last") }
+        XCTAssertEqual(last.from, .taf)
+        XCTAssertEqual(last.text, words, "tafs cloud's words, as they are")
+        XCTAssertEqual(last.session, "ended|r3")
+        XCTAssertEqual(model.chatItems(id).filter { $0.id == model.chatItems(id).last?.id }.count, 1, "once")
+
+        // A failed run beside it: only the failed line.
+        let failedWords = "Our AI provider isn't serving us right now."
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)],"failed":{"run":"r2","words":"\#(failedWords)"},\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertFalse(model.chatItems(id).contains { if case .message(let m) = $0 { return m.session.hasPrefix("ended|") }; return false })
+        guard case .message(let failedLast)? = model.chatItems(id).last else { return XCTFail("a line last") }
+        XCTAssertEqual(failedLast.text, failedWords)
+
+        // A chat with nothing in it shows none.
+        StubProtocol.responses[path] = (200, #"{"messages":[],\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertTrue(model.chatItems(id).isEmpty)
+
+        // A later read without either clears both.
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)]}"#)
+        await model.loadChat(id)
+        XCTAssertNil(model.chatState(id).runEnded)
+        XCTAssertNil(model.chatState(id).handling)
+        XCTAssertFalse(model.chatItems(id).contains { if case .message(let m) = $0 { return m.session.hasPrefix("ended|") }; return false })
+    }
+
     func testAFailedRunIsTheChatsLastLineInTafsCloudsWords() async throws {
         let (model, id) = await kiffModel()
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

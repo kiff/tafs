@@ -63,6 +63,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -185,6 +188,28 @@ class VoiceDesignTest {
     assertTrue("the thread reaches under Talk (${thread.bottom} vs ${at.bottom})", thread.bottom >= at.bottom && thread.top < at.top)
     // One Talk, and its word under the mascot, not a word inside the box's row.
     compose.onNodeWithText(Words.Voice.Bubble.talk).assertDoesNotExist() // merged into Talk's one button for TalkBack
+  }
+
+  /**
+   * The way back down sits just above the box with Talk shown, never raised by Talk's height: Talk floats at the end and the arrow
+   * is centred, so they never meet.
+   */
+  @Test fun theWayBackDownSitsJustAboveTheBoxBesideTalk() {
+    val start = java.time.Instant.parse("2026-12-04T08:00:00Z")
+    val long = (0 until 24).map { i -> bot.tafs.app.model.ChatMessage(start.plusSeconds(60L * i), if (i % 2 == 0) bot.tafs.app.model.ChatMessage.From.owner else bot.tafs.app.model.ChatMessage.From.taf, "Line $i of a long thread", "m$i") }
+    transport.answer("GET /v1/me/voice", 200, given.toString())
+    voice.offered("inbox-1", true)
+    compose.setContent { TafsTheme { TafChatView("inbox-1", state.copy(chats = mapOf("inbox-1" to long)), actions) } }
+    scope.runCurrent()
+    compose.waitForIdle()
+    compose.onNodeWithTag("chat-thread").performTouchInput { swipeDown(startY = top + 40f, endY = bottom - 40f, durationMillis = 400) }
+    compose.waitForIdle()
+    val arrow = compose.onNodeWithTag(bot.tafs.app.views.JUMP_TO_LATEST).getUnclippedBoundsInRoot()
+    val box = compose.onNodeWithText(Words.Chat.messageTaf("Inbox summaries")).getUnclippedBoundsInRoot()
+    val talk = compose.onNodeWithTag(TALK_BUTTON).getUnclippedBoundsInRoot()
+    assertTrue("the arrow is above the box (${arrow.bottom} vs ${box.top})", arrow.bottom <= box.top)
+    assertTrue("the arrow sits just above the box, not raised by Talk (${box.top - arrow.bottom})", box.top - arrow.bottom <= 32.dp)
+    assertTrue("the arrow and Talk never meet", arrow.right <= talk.left || arrow.left >= talk.right)
   }
 
   @Test fun aCallsTurnsAreDrawnAsSaidAndTheVoicesLineIsNeverTheTafs() {
@@ -338,12 +363,13 @@ class VoiceDesignTest {
     compose.waitForIdle()
     compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
     compose.waitForIdle()
-    // Back to the full screen from the bar: it says Muted, never what it would hear, and it stays muted.
+    // Back to the full screen from the bar: it says it's muted and that the taf can't hear (the call screen's own line, tafs#3313's
+    // words), never what it would hear, and it stays muted.
     compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
     compose.waitForIdle()
     assertFalse(voice.ui.value.small)
     assertTrue(voice.ui.value.muted)
-    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.muted)
+    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.mutedCantHear)
     compose.onNodeWithTag(CALL_UNMUTE).performClick()
     compose.waitForIdle()
     assertFalse(voice.ui.value.muted)

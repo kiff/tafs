@@ -146,6 +146,15 @@ final class PushDelegate: UIResponder, UIApplicationDelegate, UNUserNotification
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        // A computer's ask ended (answered here or elsewhere, declined, cancelled, expired): its alert goes, and no other.
+        if let ask = Self.endedComputerAsk(userInfo) {
+            Self.removeAlerts(forComputerAsk: ask)
+            Task {
+                await onChange?("computer_ask", nil)
+                completionHandler(.newData)
+            }
+            return
+        }
         if let change = userInfo["change"] as? String {
             let taf = userInfo["taf_id"] as? String
             // A watch request changed (row 11): its id alone. It's read with the session the app keeps, so it works with
@@ -190,6 +199,22 @@ final class PushDelegate: UIResponder, UIApplicationDelegate, UNUserNotification
     /// Asks the owner to allow alerts. True when they are allowed.
     static func askPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+    }
+
+    /// The computer's ask a push says has ended (tafs cloud's `{"answered":true,"computer_ask":"<id>"}`), else nil. The
+    /// visible alert for an ask carries the same `computer_ask` with `open: "needs-you"` and no `answered`, and opens Needs
+    /// you, where the ask is drawn.
+    nonisolated static func endedComputerAsk(_ info: [AnyHashable: Any]) -> String? {
+        guard info["answered"] as? Bool == true, let ask = info["computer_ask"] as? String, !ask.isEmpty else { return nil }
+        return ask
+    }
+
+    /// Takes away the alert shown for one computer's ask.
+    static func removeAlerts(forComputerAsk ask: String) {
+        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+            let ids = delivered.filter { $0.request.content.userInfo["computer_ask"] as? String == ask }.map(\.request.identifier)
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
+        }
     }
 
     /// Takes away the alerts shown for a held call that was answered.

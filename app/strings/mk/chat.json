@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Таа датотека не можеше да се прочита.",
   "chat.file.uploading": "Се прикачува",
+  "chat.handling.case_from": "Преку {door}",
+  "chat.handling.more": {
+    "one": "Уште {count}",
+    "other": "Уште {count}"
+  },
+  "chat.handling.run": "Закажано извршување",
+  "chat.handling.run_scheduled": "Распоред: {job}",
+  "chat.handling.state_waiting_on_them": "Чека одговор",
+  "chat.handling.state_waiting_on_you": "Те чека",
+  "chat.handling.state_working": "Се работи",
+  "chat.handling.title": "Со што се занимавам",
   "chat.held": "Чека додека не заврши, па оди како твојата следна порака",
   "chat.it_fallback": "Тој",
   "chat.it_lower": "тој",

@@ -6,7 +6,7 @@ import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
 import bot.tafs.app.model.ListOrder
 import androidx.compose.runtime.SideEffect
-import bot.tafs.app.model.shortTime
+import bot.tafs.app.model.answerByWords
 import bot.tafs.app.model.dayTitle
 import bot.tafs.app.model.localDate
 import androidx.compose.foundation.BorderStroke
@@ -110,6 +110,7 @@ fun HomeView(
   /** "Get tafs ready" (app 1.2): tafs cloud's steps while Home shows them (null otherwise), a step's button, and Hide. */
   ready: bot.tafs.app.kiff.Ready? = null,
   onReadyStep: (String) -> Unit = {},
+  readyWorking: String? = null,
   onReadyHide: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
@@ -158,7 +159,7 @@ fun HomeView(
         }
       }
       // "Get tafs ready", at the top of Home until every step tafs cloud lists is done or this phone hides it.
-      if (state.mode == Mode.kiff && ready != null) item { ReadyChecklist(ready, onStep = onReadyStep, onHide = onReadyHide) }
+      if (state.mode == Mode.kiff && ready != null) item { ReadyChecklist(ready, onStep = onReadyStep, onHide = onReadyHide, working = readyWorking) }
       if (sample) {
         item {
           // The welcome's line isn't repeated here: Home says what's running (the tagline is in Settings, About).
@@ -422,7 +423,7 @@ private fun NeedsYouStrip(call: HeldCall, taf: Taf, onClick: () -> Unit) {
     Dot(Theme.amber, 10.dp)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text("${taf.name}: ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      Text("${call.reason} · " + Words.NeedsYou.answerBy(shortTime(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Text("${call.reason} · " + Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     Text(Words.NeedsYou.answer, style = scaled(14, FontWeight.Medium, Theme.amberText))
   }

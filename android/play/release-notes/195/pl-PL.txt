@@ -1,0 +1,5 @@
+Nowości:
+• Osoby i grupy otwierają się na pełnym ekranie i pokazują osoby z konta, nawet zanim powstanie jakaś grupa.
+• Gdy przebieg tafa kończy się bez słowa, a coś nie zostało wysłane lub jego wynik nie jest znany, jego czat mówi teraz, jak się zakończył.
+• Zdjęcie kroku zrobione w przeglądarce w chmurze to zaznacza.
+• Po zatwierdzeniu narzędzi Coacha lub wybraniu, co narzędzie może robić, Coach i zatwierdzenie odczytują je ponownie z KIFF.

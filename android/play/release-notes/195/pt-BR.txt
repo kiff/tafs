@@ -1,0 +1,5 @@
+Novidades:
+• Pessoas e grupos abre em tela cheia e mostra as pessoas da conta, mesmo antes de existir um grupo.
+• Quando a execução de um taf termina sem uma palavra e algo não foi enviado ou o resultado não é conhecido, o chat agora diz como terminou.
+• A imagem de uma etapa tirada no navegador na nuvem indica isso.
+• Depois que você aprova as ferramentas do Coach, ou escolhe o que uma ferramenta pode fazer, o Coach e a aprovação as leem de novo no KIFF.

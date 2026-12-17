@@ -45,6 +45,20 @@ describe("the message an Android phone gets", () => {
     for (const v of Object.values(fcmMessage(hold, NOW).data)) expect(typeof v).toBe("string");
   });
 
+  it("names a computer's ask on its alert, and on the push that takes it away", () => {
+    const ask: Notification = {
+      kind: "alert",
+      payload: { aps: { alert: { body: "Your computer asks for your approval. Open tafs to see it." }, "thread-id": "computer_ask", "content-available": 1, ...apsFor("interrupt") },
+        open: "needs-you", change: "computer_ask", ask_id: "ask_1", computer_ask: "ask_1", expires_at: "2026-10-15T09:05:00.000Z" },
+      collapseID: "ask_1",
+      expiresAt: new Date("2026-10-15T09:05:00Z"),
+    };
+    expect(fcmMessage(ask, NOW).data).toEqual({ kind: "alert", body: "Your computer asks for your approval. Open tafs to see it.", open: "needs-you",
+      computer_ask: "ask_1", expires_at: "2026-10-15T09:05:00.000Z", level: "interrupt" });
+    const ended: Notification = { kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: "ask_1" }, collapseID: "ask_1" };
+    expect(fcmMessage(ended, NOW).data).toEqual({ kind: "answered", computer_ask: "ask_1" });
+  });
+
   it("is quiet for a request for tasks, and waits at normal priority", () => {
     const m = fcmMessage(request, NOW);
     expect(m.data).toEqual({ kind: "alert", title: "More tasks asked for", body: "Someone on your account asks you to add tasks. Open Usage to answer.", open: "usage", request_id: "req_1", level: "quiet" });

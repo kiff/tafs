@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "Nepavyko nuskaityti šio failo.",
   "chat.file.uploading": "Įkeliama",
+  "chat.handling.case_from": "Šaltinis: {door}",
+  "chat.handling.more": {
+    "one": "Dar: {count}",
+    "few": "Dar: {count}",
+    "other": "Dar: {count}"
+  },
+  "chat.handling.run": "Suplanuotas paleidimas",
+  "chat.handling.run_scheduled": "Tvarkaraštis: {job}",
+  "chat.handling.state_waiting_on_them": "Laukia atsakymo",
+  "chat.handling.state_waiting_on_you": "Laukia jūsų",
+  "chat.handling.state_working": "Vykdoma",
+  "chat.handling.title": "Kuo užsiimu",
   "chat.held": "Palauks, kol bus baigta, tada bus išsiųsta kaip kita jūsų žinutė",
   "chat.it_fallback": "Jis",
   "chat.it_lower": "jis",

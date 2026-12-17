@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "আপনার উত্তর পাঠানো হয়নি। {why}",
   "coach.card_draft_not_read": "KIFF-এর এই Card-এর খসড়া পড়া যায়নি। {why}",
   "coach.card_of": "{owner}-এর Card",
+  "coach.card_other_device": "এর জন্য tafs-এর নতুন সংস্করণ দরকার। এটি অন্য ডিভাইসে খুলুন, অথবা অ্যাপ আপডেট করুন।",
   "coach.chats.archive": "সংরক্ষণাগারে রাখুন",
   "coach.chats.archive_body": "এটি আপনার সব ডিভাইসে এই তালিকা থেকে সরে যায়। এটি সংরক্ষণাগারে পাবেন, সেখান থেকে খুলতে বা ফেরত রাখতে পারবেন।",
   "coach.chats.archive_title": "এই কথোপকথন সংরক্ষণাগারে রাখবেন?",

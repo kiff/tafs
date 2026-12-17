@@ -21,6 +21,7 @@ import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.drive.confirms
 import bot.tafs.app.kiff.OfferItem
+import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.kiff.Offering
 import bot.tafs.app.model.UsageWords
 import bot.tafs.app.model.Words
@@ -93,6 +94,12 @@ internal fun cardPrice(plan: OfferItem, offering: Offering, products: Map<String
 }
 
 /**
+ * KIFF's `scheduled_line` as drawn ([KiffMapping.visible]: no direction characters), or null where nothing would show: a
+ * line of only marks is no line, so the card is drawn as if unmarked (vectors/plan-cards.json).
+ */
+internal fun scheduledLine(plan: OfferItem): String? = plan.scheduledLine?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
+
+/**
  * The card's slot, as vectors/plan-cards.json decides it from vectors/offering-buy.json's draw: Current plan on the account's plan;
  * KIFF's `scheduled_line` on a plan the store has already scheduled for the renewal (KIFF marks it and sends no buy, so a tap
  * would ask the store for the same change again; without a line it's drawn as any other card);
@@ -102,7 +109,7 @@ internal fun cardPrice(plan: OfferItem, offering: Offering, products: Map<String
  */
 internal fun cardSlot(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buys: Boolean = true): CardSlot = when {
   plan.current -> CardSlot.CURRENT
-  plan.scheduled && !plan.scheduledLine.isNullOrBlank() && !(buys && offering.buyable(plan)) -> CardSlot.SCHEDULED
+  plan.scheduled && scheduledLine(plan) != null && !(buys && offering.buyable(plan)) -> CardSlot.SCHEDULED
   buys && offering.buyable(plan) -> if (cardPrice(plan, offering, products) != null) CardSlot.CHOOSE else CardSlot.NOT_PRICED
   offering.billedElsewhere && offering.words.billedElsewhere != null -> CardSlot.BILLED_ELSEWHERE
   else -> CardSlot.NOT_AVAILABLE
@@ -162,7 +169,7 @@ internal fun PlanCard(
         plan.changeNote?.let { Text(it, style = line) }
       }
       // The change the store already holds for the renewal, in KIFF's words, and no Choose: choosing it again would ask for it twice.
-      CardSlot.SCHEDULED -> Text(plan.scheduledLine.orEmpty(), style = line, modifier = Modifier.testTag(planScheduledTag(plan.id)))
+      CardSlot.SCHEDULED -> Text(scheduledLine(plan).orEmpty(), style = line, modifier = Modifier.testTag(planScheduledTag(plan.id)))
       CardSlot.BILLED_ELSEWHERE -> Text(offering.words.billedElsewhere.orEmpty(), style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))
       // KIFF sells it here, but Play hasn't priced it for this person, or gave no period: never a blank card or a bare price.
       CardSlot.NOT_PRICED -> Text(Words.Billing.playDoesntSellThis, style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))

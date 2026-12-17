@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Този файл не можа да бъде прочетен.",
   "chat.file.uploading": "Качване",
+  "chat.handling.case_from": "Чрез {door}",
+  "chat.handling.more": {
+    "one": "Още {count}",
+    "other": "Още {count}"
+  },
+  "chat.handling.run": "Планирано изпълнение",
+  "chat.handling.run_scheduled": "График: {job}",
+  "chat.handling.state_waiting_on_them": "Чака отговор",
+  "chat.handling.state_waiting_on_you": "Чака ви",
+  "chat.handling.state_working": "Работи по това",
+  "chat.handling.title": "С какво се занимавам",
   "chat.held": "Изчаква да приключи, след това заминава като следващото ви съобщение",
   "chat.it_fallback": "Той",
   "chat.it_lower": "той",

@@ -177,6 +177,30 @@ enum Words {
         static func approvingNeedsNoneSetUp(either: String, kind: String) -> String { Words.line("approval.approving_needs_none_set_up", either, kind) }
         /// Approving needs a passcode and {either}. Set a passcode in {kind}, then add {either_2}.
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
+        /// Ask again
+        static var askAgain: String { Words.line("approval.ask_again") }
+        /// Approved on {device}.
+        static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
+        /// Approved on your phone.
+        static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
+        /// This request can't be approved here. You can decline it.
+        static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
+        /// Declined on {device}. Nothing was sent.
+        static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
+        /// Declined on your phone. Nothing was sent.
+        static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
+        /// No answer from {device}. Nothing was sent.
+        static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// No answer from your phone. Nothing was sent.
+        static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
+        /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
+        static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
+        static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
+        /// Confirm it with your face or fingerprint. {time} left.
+        static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
+        /// This comes from {device}.
+        static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
             /// face unlock
             static var face: String { Words.line("approval.biometry.face") }
@@ -343,6 +367,10 @@ enum Words {
             /// Wrong PIN. Try again.
             static var wrongPinNoCount: String { Words.line("approval.security_key.wrong_pin_no_count") }
         }
+        /// Sent to {device}. Approve it there.
+        static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
+        /// Sent to your phone. Approve it there.
+        static var sentToDeviceUnnamed: String { Words.line("approval.sent_to_device_unnamed") }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }
         /// Settings → Face ID & Passcode (Touch ID & Passcode on a device with Touch ID)
@@ -670,20 +698,20 @@ enum Words {
             static var hidden: String { Words.line("buying.error.hidden") }
             /// An invoice needs a name and an address.
             static var invoice: String { Words.line("buying.error.invoice") }
-            /// A company's invoices need a name, an address and the VAT number.
+            /// A company's invoices need a name and an address, and its tax ID where its country has one.
             static var invoiceNeeded: String { Words.line("buying.error.invoice_needed") }
             /// That couldn't be saved. Check each field and try again.
             static var notAProfile: String { Words.line("buying.error.not_a_profile") }
             /// Someone changed this while you were editing. Here it is as it stands now: make your change again.
             static var stale: String { Words.line("buying.error.stale") }
-            /// Enter the VAT number with its country's two letters first.
+            /// This doesn't look like a tax ID from the invoice address's country.
             static var vatNumber: String { Words.line("buying.error.vat_number") }
         }
         /// What a taf's orders need besides the payment. Coach drafts each buying taf's Card from this, and you sign it. A taf can't change it.
         static var intro: String { Words.line("buying.intro") }
         /// Invoice address
         static var invoiceAddress: String { Words.line("buying.invoice_address") }
-        /// Required for a company, so the shop's invoice lets it deduct VAT.
+        /// Required for a company whose country gives tax IDs, so the shop's invoice carries what its tax office asks for.
         static var invoiceHelpCompany: String { Words.line("buying.invoice_help_company") }
         /// Optional. Without it, the shop's own receipt is kept.
         static var invoiceHelpPerson: String { Words.line("buying.invoice_help_person") }
@@ -693,7 +721,7 @@ enum Words {
         static var invoiceSameAddress: String { Words.line("buying.invoice_same_address") }
         /// Invoices
         static var invoiceTitle: String { Words.line("buying.invoice_title") }
-        /// VAT number
+        /// Tax ID
         static var invoiceVat: String { Words.line("buying.invoice_vat") }
         /// tafs never asks for a date of birth, an ID document or a shop's password. When a shop needs one, the taf hands the checkout to you.
         static var neverAsked: String { Words.line("buying.never_asked") }
@@ -846,6 +874,70 @@ enum Words {
         /// Yesterday · {date}
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
+    enum Car {
+        /// Allow voice on your phone first, then talk here.
+        static var allowVoiceFirst: String { Words.line("car.allow_voice_first") }
+        /// {taf} is waiting for you: {kind}. Approve it on your phone once you're parked.
+        static func approveOnPhone(taf: String, kind: String) -> String { Words.line("car.approve_on_phone", taf, kind) }
+        /// Talk
+        static var call: String { Words.line("car.call") }
+        /// This taf can't take calls yet.
+        static var cantTakeCalls: String { Words.line("car.cant_take_calls") }
+        /// Doing
+        static var doing: String { Words.line("car.doing") }
+        /// In the car · {time}, {length}
+        static func inTheCar(time: String, length: String) -> String { Words.line("car.in_the_car", time, length) }
+        /// an access change
+        static var kindAccess: String { Words.line("car.kind_access") }
+        /// a cancellation
+        static var kindCancellation: String { Words.line("car.kind_cancellation") }
+        /// a change
+        static var kindChange: String { Words.line("car.kind_change") }
+        /// a deletion
+        static var kindDelete: String { Words.line("car.kind_delete") }
+        /// a payment
+        static var kindPayment: String { Words.line("car.kind_payment") }
+        /// a refund
+        static var kindRefund: String { Words.line("car.kind_refund") }
+        /// a reply
+        static var kindReply: String { Words.line("car.kind_reply") }
+        /// a request
+        static var kindRequest: String { Words.line("car.kind_request") }
+        /// a shipment
+        static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Music lowered while it speaks
+        static var musicLowered: String { Words.line("car.music_lowered") }
+        /// Needs you
+        static var needsYou: String { Words.line("car.needs_you") }
+        /// Nothing needs you
+        static var nothingWaits: String { Words.line("car.nothing_waits") }
+        /// Now
+        static var now: String { Words.line("car.now") }
+        /// Remind me after the drive
+        static var remindAfterDrive: String { Words.line("car.remind_after_drive") }
+        /// Say goodbye to end the call.
+        static var sayBye: String { Words.line("car.say_bye") }
+        /// Ask it to stop or move on, in your own words.
+        static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        enum Status {
+            /// Reading
+            static var reading: String { Words.line("car.status.reading") }
+            /// Speaking
+            static var speaking: String { Words.line("car.status.speaking") }
+            /// Working
+            static var working: String { Words.line("car.status.working") }
+        }
+        /// Talk to your tafs is off. Turn it on in Account on your phone.
+        static var talkOff: String { Words.line("car.talk_off") }
+        /// Talked to lately
+        static var talkedLately: String { Words.line("car.talked_lately") }
+        /// Unlock your phone once to talk to your tafs.
+        static var unlockOnce: String { Words.line("car.unlock_once") }
+        /// Voice: {voice}
+        static func voice(voice: String) -> String { Words.line("car.voice", voice) }
+        /// Your tafs
+        static var yourTafs: String { Words.line("car.your_tafs") }
+    }
     enum Card {
         /// All of the Cards
         static func allOf(count: Int) -> String { Words.count("card.all_of", count) }
@@ -871,6 +963,26 @@ enum Words {
         static var cardNotIssued: String { Words.line("card.card_not_issued") }
         /// Card revoked
         static var cardRevoked: String { Words.line("card.card_revoked") }
+        enum Category {
+            /// Change something
+            static var change: String { Words.line("card.category.change") }
+            /// Change, send or data leaving
+            static var closed: String { Words.line("card.category.closed") }
+            /// Data leaving
+            static var dataOut: String { Words.line("card.category.data_out") }
+            /// Sign in or identity
+            static var identity: String { Words.line("card.category.identity") }
+            /// Money
+            static var money: String { Words.line("card.category.money") }
+            /// Read or navigate, results pages included
+            static var read: String { Words.line("card.category.read") }
+            /// Search in a site's box, or filter
+            static var search: String { Words.line("card.category.search") }
+            /// Send or publish
+            static var send: String { Words.line("card.category.send") }
+            /// Unclear
+            static var unclear: String { Words.line("card.category.unclear") }
+        }
         enum Check {
             /// {rule}: always asks you
             static func alwaysAsks(rule: String) -> String { Words.line("card.check.always_asks", rule) }
@@ -1175,6 +1287,24 @@ enum Words {
             /// Uploading
             static var uploading: String { Words.line("chat.file.uploading") }
         }
+        enum Handling {
+            /// From {door}
+            static func caseFrom(door: String) -> String { Words.line("chat.handling.case_from", door) }
+            /// {count} more
+            static func more(count: Int) -> String { Words.count("chat.handling.more", count) }
+            /// A scheduled run
+            static var run: String { Words.line("chat.handling.run") }
+            /// Scheduled: {job}
+            static func runScheduled(job: String) -> String { Words.line("chat.handling.run_scheduled", job) }
+            /// Waiting for them
+            static var stateWaitingOnThem: String { Words.line("chat.handling.state_waiting_on_them") }
+            /// Needs you
+            static var stateWaitingOnYou: String { Words.line("chat.handling.state_waiting_on_you") }
+            /// Working on it
+            static var stateWorking: String { Words.line("chat.handling.state_working") }
+            /// What I'm handling
+            static var title: String { Words.line("chat.handling.title") }
+        }
         /// Waits until it's done, then goes as your next message
         static var held: String { Words.line("chat.held") }
         /// It
@@ -1383,6 +1513,8 @@ enum Words {
         static var pairNoCodeRead: String { Words.line("chrome.pair_no_code_read") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
+        /// Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there.
+        static var pairOnPhone: String { Words.line("chrome.pair_on_phone") }
         /// Pair {name} with your tafs
         static func pairPrompt(name: String) -> String { Words.line("chrome.pair_prompt", name) }
         /// This code wasn't made by a Chrome you can pair. Nothing was paired.
@@ -1401,14 +1533,24 @@ enum Words {
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
         /// Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome.
         static var pairedSetup: String { Words.line("chrome.paired_setup") }
+        /// An admin turned off pictures of pages for every Chrome on this account.
+        static var picturesAdminOff: String { Words.line("chrome.pictures_admin_off") }
+        /// Deleting the pictures kept…
+        static var picturesDeleting: String { Words.line("chrome.pictures_deleting") }
         /// Your tafs don't take pictures in Chrome yet.
         static var picturesNotYet: String { Words.line("chrome.pictures_not_yet") }
         /// Pictures of pages: off
         static var picturesOff: String { Words.line("chrome.pictures_off") }
+        /// Turn off for every Chrome
+        static var picturesOffAll: String { Words.line("chrome.pictures_off_all") }
+        /// Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted.
+        static var picturesOffAllNote: String { Words.line("chrome.pictures_off_all_note") }
         /// Pictures of pages: on
         static var picturesOn: String { Words.line("chrome.pictures_on") }
-        /// To stop them, withdraw your yes in {place}. That stops all AI use too.
-        static func picturesStop(place: String) -> String { Words.line("chrome.pictures_stop", place) }
+        /// Pictures from this Chrome
+        static var picturesThisChrome: String { Words.line("chrome.pictures_this_chrome") }
+        /// Turning this off also deletes the pictures this Chrome kept.
+        static var picturesThisChromeNote: String { Words.line("chrome.pictures_this_chrome_note") }
         /// To turn them on, go to {place}.
         static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
@@ -1457,6 +1599,8 @@ enum Words {
         static func replaceUnpairs(name: String) -> String { Words.line("chrome.replace_unpairs", name) }
         /// The picture couldn't be loaded.
         static var shotFailed: String { Words.line("chrome.shot_failed") }
+        /// In the cloud browser
+        static var shotFromCloud: String { Words.line("chrome.shot_from_cloud") }
         /// Kept for 30 days, then deleted.
         static var shotKept: String { Words.line("chrome.shot_kept") }
         /// No picture is kept for this step.
@@ -1477,6 +1621,70 @@ enum Words {
         static func usedFor(sites: String) -> String { Words.line("chrome.used_for", sites) }
         /// Waiting for Chrome…
         static var waiting: String { Words.line("chrome.waiting") }
+    }
+    enum ChromeFull {
+        /// added {when}, at a hold
+        static func addedAtHold(when: String) -> String { Words.line("chrome_full.added_at_hold", when) }
+        /// Any other site
+        static var anyOther: String { Words.line("chrome_full.any_other") }
+        /// It may read and look. Signing in, sending a form or uploading a file there waits for you.
+        static var anyOtherBody: String { Words.line("chrome_full.any_other_body") }
+        /// It works in this Chrome's own tabs, within its Card. You can take this back on its Card.
+        static var askBody: String { Words.line("chrome_full.ask_body") }
+        /// Let {taf} use any site in this Chrome?
+        static func askTitle(taf: String) -> String { Words.line("chrome_full.ask_title", taf) }
+        /// on the Card from the start
+        static var fromStart: String { Words.line("chrome_full.from_start") }
+        /// Fill in a form on {host}
+        static func holdForm(host: String) -> String { Words.line("chrome_full.hold_form", host) }
+        /// Let {taf} fill in forms on {host} with {biometry}
+        static func holdFormAllow(taf: String, host: String, biometry: String) -> String { Words.line("chrome_full.hold_form_allow", taf, host, biometry) }
+        /// {where}… isn't named on its Card for forms. Signing in and uploading there stay closed either way.
+        static func holdFormBody(`where`: String) -> String { Words.line("chrome_full.hold_form_body", `where`) }
+        /// {taf} · a new site
+        static func holdTitle(taf: String) -> String { Words.line("chrome_full.hold_title", taf) }
+        /// forms
+        static var kindForms: String { Words.line("chrome_full.kind_forms") }
+        /// sign-in
+        static var kindSignIn: String { Words.line("chrome_full.kind_sign_in") }
+        /// uploads
+        static var kindUploads: String { Words.line("chrome_full.kind_uploads") }
+        /// {taf} made a link to {host}/… that no page showed. It may carry what it read on {read_host}. Nothing has left yet.
+        static func linkBody(taf: String, host: String, readHost: String) -> String { Words.line("chrome_full.link_body", taf, host, readHost) }
+        /// Don't open
+        static var linkDont: String { Words.line("chrome_full.link_dont") }
+        /// Open it this once with {biometry}
+        static func linkOnce(biometry: String) -> String { Words.line("chrome_full.link_once", biometry) }
+        /// Open a link it made to {host}
+        static func linkOpen(host: String) -> String { Words.line("chrome_full.link_open", host) }
+        /// {taf} · a link it made
+        static func linkTitle(taf: String) -> String { Words.line("chrome_full.link_title", taf) }
+        /// Named on its Card
+        static var namedHeading: String { Words.line("chrome_full.named_heading") }
+        /// Only where its Card names one: mail, files and messages; health and government sites; banks, payments, crypto, investing and password managers
+        static var namedOnly: String { Words.line("chrome_full.named_only") }
+        /// Never opened
+        static var neverHeading: String { Words.line("chrome_full.never_heading") }
+        /// Our own sites, Chrome's own pages, and pages where you sign in to an account or run a cloud's console
+        static var neverList: String { Words.line("chrome_full.never_list") }
+        /// Not this time
+        static var notThisTime: String { Words.line("chrome_full.not_this_time") }
+        /// This Chrome has an older tafs that can't take any site yet. Its Card stays as it is until you update.
+        static var oldBody: String { Words.line("chrome_full.old_body") }
+        /// How to update
+        static var oldHow: String { Words.line("chrome_full.old_how") }
+        /// Update tafs for Chrome first
+        static var oldTitle: String { Words.line("chrome_full.old_title") }
+        /// Use only its named sites
+        static var onlyNamed: String { Words.line("chrome_full.only_named") }
+        /// Sites it may act on
+        static var sitesHeading: String { Words.line("chrome_full.sites_heading") }
+        /// Signing in, sending a form or uploading a file on a site its Card doesn't name for that
+        static var waitsActs: String { Words.line("chrome_full.waits_acts") }
+        /// Still waits for you
+        static var waitsHeading: String { Words.line("chrome_full.waits_heading") }
+        /// Opening a link it made itself to a site its Card doesn't name
+        static var waitsLink: String { Words.line("chrome_full.waits_link") }
     }
     enum Coach {
         enum Activity {
@@ -1585,6 +1793,8 @@ enum Words {
         static func cardDraftNotRead(why: String) -> String { Words.line("coach.card_draft_not_read", why) }
         /// {owner|possessive} Card
         static func cardOf(owner: String) -> String { Words.line("coach.card_of", owner, Words.possessive(owner)) }
+        /// This needs a newer tafs. Open it on another device, or update the app.
+        static var cardOtherDevice: String { Words.line("coach.card_other_device") }
         enum Chats {
             /// Archive
             static var archive: String { Words.line("coach.chats.archive") }
@@ -1915,6 +2125,8 @@ enum Words {
     enum Commerce {
         /// Approve on your phone
         static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        /// Ask about it
+        static var askAboutIt: String { Words.line("commerce.ask_about_it") }
         enum Compare {
             /// Delivery
             static var delivery: String { Words.line("commerce.compare.delivery") }
@@ -1943,6 +2155,8 @@ enum Words {
         }
         /// {count} found
         static func found(count: String) -> String { Words.line("commerce.found", count) }
+        /// Lowest found
+        static var lowestFound: String { Words.line("commerce.lowest_found") }
         /// Didn't answer in time
         static var noAnswer: String { Words.line("commerce.no_answer") }
         /// Not stated by the shop
@@ -1967,6 +2181,10 @@ enum Words {
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
         /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// Prices as of
+        static var pricesAsOf: String { Words.line("commerce.prices_as_of") }
+        /// Products
+        static var products: String { Words.line("commerce.products") }
         /// #{rank}
         static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
         enum Returns {
@@ -1981,10 +2199,14 @@ enum Words {
             /// Returns: any time
             static var unlimited: String { Words.line("commerce.returns.unlimited") }
         }
+        /// Search again
+        static var searchAgain: String { Words.line("commerce.search_again") }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
         /// {shop} didn't answer in time, so it isn't in this list.
         static func shopLate(shop: String) -> String { Words.line("commerce.shop_late", shop) }
+        /// Shops picked from
+        static var shopsPickedFrom: String { Words.line("commerce.shops_picked_from") }
         /// Show {count} more
         static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
         /// Still checking {shops}…
@@ -2326,6 +2548,8 @@ enum Words {
             static var change: String { Words.line("connect.picked.change") }
             /// Choosing files…
             static var changing: String { Words.line("connect.picked.changing") }
+            /// Pick the files in your browser, then click Done.
+            static var inBrowser: String { Words.line("connect.picked.in_browser") }
             /// The page to pick files didn't open. Nothing changed.
             static var notOpened: String { Words.line("connect.picked.not_opened") }
             /// No files were picked. Nothing changed.
@@ -2361,6 +2585,8 @@ enum Words {
         static var readingAsks: String { Words.line("connect.reading_asks") }
         /// Reading the request…
         static var readingRequest: String { Words.line("connect.reading_request") }
+        /// {app} is connected: the reads Coach makes while it sets up weren't approved again. {why}
+        static func reaskNotApproved(app: String, why: String) -> String { Words.line("connect.reask_not_approved", app, why) }
         /// Reconnect it in Coach.
         static var reconnectInCoach: String { Words.line("connect.reconnect_in_coach") }
         /// Replace the key
@@ -2779,6 +3005,32 @@ enum Words {
         static func pairedSendersTodayMoreDropped(limit: String, limit2: String) -> String { Words.line("door.paired_senders_today_more_dropped", limit, limit2) }
         /// {today} of {limit} from you and paired senders today. Text only: attachments aren't opened, and the reply says so.
         static func pairedSendersTodayTextOnly(today: String, limit: String) -> String { Words.line("door.paired_senders_today_text_only", today, limit) }
+        enum Phone {
+            /// {count} credits a month
+            static func creditsMonth(count: Int) -> String { Words.count("door.phone.credits_month", count) }
+            /// You're responsible for telling the people who call this number how you use their calls. KIFF's DPA covers what KIFF and AWS do with them.
+            static var customerDuty: String { Words.line("door.phone.customer_duty") }
+            /// Phone
+            static var kind: String { Words.line("door.phone.kind") }
+            /// {count} minutes included
+            static func minutesIncluded(count: Int) -> String { Words.count("door.phone.minutes_included", count) }
+            /// {count} left
+            static func minutesLeft(count: Int) -> String { Words.count("door.phone.minutes_left", count) }
+            /// Release
+            static var release: String { Words.line("door.phone.release") }
+            /// renews {date}
+            static func renews(date: String) -> String { Words.line("door.phone.renews", date) }
+            enum `Type` {
+                /// local
+                static var local: String { Words.line("door.phone.type.local") }
+                /// toll-free
+                static var tollFree: String { Words.line("door.phone.type.toll_free") }
+            }
+            /// {country}, {type} · answered by this taf
+            static func `where`(country: String, type: String) -> String { Words.line("door.phone.where", country, type) }
+            /// Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be recovered. Add credits to keep it.
+            static func zeroCredits(date: String) -> String { Words.line("door.phone.zero_credits", date) }
+        }
         /// Press {taf} to add a door
         static func pressAddDoor(taf: String) -> String { Words.line("door.press_add_door", taf) }
         /// Press {taf} to close {door}
@@ -3047,6 +3299,8 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
+        /// This {device} couldn't save the files.
+        static func deviceNotSaved(device: String) -> String { Words.line("export.device_not_saved", device, Words.demonstrative(device, capital: true)) }
         /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
         /// Your data couldn't be prepared.
@@ -3436,9 +3690,9 @@ enum Words {
             static var dataLeaving: String { Words.line("may_do.category.data_leaving") }
             /// Money
             static var money: String { Words.line("may_do.category.money") }
-            /// Read or navigate
+            /// Read or navigate, results pages included
             static var read: String { Words.line("may_do.category.read") }
-            /// Search or filter
+            /// Search in a site's box, or filter
             static var search: String { Words.line("may_do.category.search") }
             /// Send or publish
             static var send: String { Words.line("may_do.category.send") }
@@ -3451,6 +3705,90 @@ enum Words {
         static var handsToYou: String { Words.line("may_do.hands_to_you") }
         /// What this taf may do
         static var heading: String { Words.line("may_do.heading") }
+        enum Kind {
+            /// Hands out access
+            static var access: String { Words.line("may_do.kind.access") }
+            /// It asks you for each call that can give someone access.
+            static var accessAsks: String { Words.line("may_do.kind.access_asks") }
+            /// Calls that can give someone access are closed: the Card doesn't open them.
+            static var accessClosed: String { Words.line("may_do.kind.access_closed") }
+            /// Other calls: {rule}.
+            static func accessElse(rule: String) -> String { Words.line("may_do.kind.access_else", rule) }
+            /// Every call of this tool can give someone access.
+            static var accessEvery: String { Words.line("may_do.kind.access_every") }
+            /// asks you every time
+            static var asksAlways: String { Words.line("may_do.kind.asks_always") }
+            /// asks you each time
+            static var asksEach: String { Words.line("may_do.kind.asks_each") }
+            /// Changes
+            static var change: String { Words.line("may_do.kind.change") }
+            /// Change a kind
+            static var changeButton: String { Words.line("may_do.kind.change_button") }
+            /// It can be undone. On its own or asking you, your choice on the Card.
+            static var changeLine: String { Words.line("may_do.kind.change_line") }
+            /// on its own, for this job
+            static var changeRule: String { Words.line("may_do.kind.change_rule") }
+            /// closed
+            static var closed: String { Words.line("may_do.kind.closed") }
+            /// Deletes
+            static var delete: String { Words.line("may_do.kind.delete") }
+            /// Closed until you open it on the Card.
+            static var deleteLine: String { Words.line("may_do.kind.delete_line") }
+            /// guessed
+            static var guessed: String { Words.line("may_do.kind.guessed") }
+            /// KIFF guessed this from the tool's name. If it does something else, change it.
+            static var guessedWhy: String { Words.line("may_do.kind.guessed_why") }
+            /// Can't be undone
+            static var irreversible: String { Words.line("may_do.kind.irreversible") }
+            /// Asks you each time, unless you open it on the Card.
+            static var irreversibleLine: String { Words.line("may_do.kind.irreversible_line") }
+            /// KIFF knows what this tool does, so its kind stays as it is.
+            static var kept: String { Words.line("may_do.kind.kept") }
+            /// known
+            static var known: String { Words.line("may_do.kind.known") }
+            /// Checked by KIFF for {app}. You can make it stricter.
+            static func knownWhy(app: String) -> String { Words.line("may_do.kind.known_why", app) }
+            /// Open on Card
+            static var openOnCard: String { Words.line("may_do.kind.open_on_card") }
+            /// open, with only KIFF's daily safety limit
+            static var openedGuardLimit: String { Words.line("may_do.kind.opened_guard_limit") }
+            /// open, within the Card's limits
+            static var openedLimits: String { Words.line("may_do.kind.opened_limits") }
+            /// open, with no limit on the Card
+            static var openedNoLimit: String { Words.line("may_do.kind.opened_no_limit") }
+            /// Reads
+            static var read: String { Words.line("may_do.kind.read") }
+            /// always allowed
+            static var readRule: String { Words.line("may_do.kind.read_rule") }
+            /// {rule} ({when}); otherwise closed
+            static func ruleWhen(rule: String, when: String) -> String { Words.line("may_do.kind.rule_when", rule, when) }
+            /// It only reads
+            static var sayReads: String { Words.line("may_do.kind.say_reads") }
+            /// How {app} describes it
+            static func toolSays(app: String) -> String { Words.line("may_do.kind.tool_says", app) }
+            /// not known
+            static var unknown: String { Words.line("may_do.kind.unknown") }
+            /// {count} tools KIFF doesn't know
+            static func unknownCount(count: Int) -> String { Words.count("may_do.kind.unknown_count", count) }
+            /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.
+            static func unknownWhy(app: String) -> String { Words.line("may_do.kind.unknown_why", app) }
+            /// KIFF doesn't know what this tool does, and the Card doesn't open it, so the taf can't use it.
+            static var unknownWhyClosedWrite: String { Words.line("may_do.kind.unknown_why_closed_write") }
+            /// KIFF doesn't know what this tool does.
+            static var unknownWhyGateMissing: String { Words.line("may_do.kind.unknown_why_gate_missing") }
+            /// KIFF knows what this tool does, but not yet whether a call can give someone access, so it can't say whether it asks you.
+            static var unknownWhyHandsOut: String { Words.line("may_do.kind.unknown_why_hands_out") }
+            /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so when you approve on your phone or iPad.
+            static func unknownWhyPhone(app: String) -> String { Words.line("may_do.kind.unknown_why_phone", app) }
+            /// KIFF doesn't know what this tool does, so it asks you each time.
+            static var unknownWhyWrite: String { Words.line("may_do.kind.unknown_why_write") }
+            /// you changed it
+            static var youChanged: String { Words.line("may_do.kind.you_changed") }
+            /// you said it only reads
+            static var youSaidReads: String { Words.line("may_do.kind.you_said_reads") }
+            /// KIFF doesn't know {tool}. You're saying it only reads. KIFF can't check that, so its calls still count as ones that can't be undone: each one asks you first, or is refused, unless this Card opens {tool} and counts its calls; then they run within that count. A call that names an amount always asks you. This is for this Card only: if the Card changes, you'll be asked again.
+            static func youSayReads(tool: String) -> String { Words.line("may_do.kind.you_say_reads", tool) }
+        }
         /// One approval. To change what it may do, tell Coach in your own words, any time.
         static var oneApproval: String { Words.line("may_do.one_approval") }
         /// If it can't tell what a step would do, it doesn't do it without you.
@@ -3501,6 +3839,10 @@ enum Words {
         static var approveOnce: String { Words.line("needs_you.approve_once") }
         /// Approve once with {biometry}
         static func approveOnceWith(biometry: String) -> String { Words.line("needs_you.approve_once_with", biometry) }
+        /// Asked in {taf|possessive} chat
+        static func askedInChat(taf: String) -> String { Words.line("needs_you.asked_in_chat", taf, Words.possessive(taf)) }
+        /// Asked in Coach
+        static var askedInCoach: String { Words.line("needs_you.asked_in_coach") }
         /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
         static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent) }
         enum CardUnit {
@@ -3583,6 +3925,12 @@ enum Words {
             /// To
             static var to: String { Words.line("needs_you.mail.to") }
         }
+        /// {count} more need you
+        static func moreNeedYou(count: Int) -> String { Words.count("needs_you.more_need_you", count) }
+        /// Amount: {amount}
+        static func moves(amount: String) -> String { Words.line("needs_you.moves", amount) }
+        /// KIFF couldn't read the amount.
+        static var movesUnread: String { Words.line("needs_you.moves_unread") }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.
@@ -3739,6 +4087,8 @@ enum Words {
         static func added(device: String) -> String { Words.line("pair.added", device, Words.demonstrative(device, capital: true)) }
         /// This {device} can't sign approvals itself. Approve on your phone, or with a passkey.
         static func addedPasskey(device: String) -> String { Words.line("pair.added_passkey", device, Words.demonstrative(device, capital: true)) }
+        /// This computer is already connected to your account.
+        static var alreadyConnected: String { Words.line("pair.already_connected") }
         /// Your phone asks if your {device} shows this code:
         static func checkCodeLead(device: String) -> String { Words.line("pair.check_code_lead", device) }
         /// This code expired.
@@ -3773,6 +4123,12 @@ enum Words {
         static func steps(account: String, devices: String, pair: String) -> String { Words.line("pair.steps", account, devices, pair) }
         /// Add this {device} with your phone
         static func title(device: String) -> String { Words.line("pair.title", device, Words.demonstrative(device)) }
+        enum ViaPhone {
+            /// This {device} does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face.
+            static func lead(device: String) -> String { Words.line("pair.via_phone.lead", device, Words.demonstrative(device, capital: true)) }
+            /// Approves on your phone
+            static var title: String { Words.line("pair.via_phone.title") }
+        }
         enum ViewOnly {
             /// Add this {device}
             static func add(device: String) -> String { Words.line("pair.view_only.add", device, Words.demonstrative(device)) }
@@ -5331,6 +5687,54 @@ enum Words {
         static var readAlerts: String { Words.line("settings.read_alerts") }
         /// Support replies answered maria@…
         static var refundsAnsweredMaria: String { Words.line("settings.refunds_answered_maria") }
+        enum SavedSignins {
+            /// Add a sign-in
+            static var add: String { Words.line("settings.saved_signins.add") }
+            /// This phone's screen lock, fingerprints or face changed, so your saved sign-ins were removed. Save them again to fill them from your phone.
+            static var cleared: String { Words.line("settings.saved_signins.cleared") }
+            /// {count} saved on this phone
+            static func count(count: Int) -> String { Words.count("settings.saved_signins.count", count) }
+            /// A sign-in you save here stays on this phone. It's never sent to a server and never kept in a backup.
+            static var lead: String { Words.line("settings.saved_signins.lead") }
+            /// When a taf reaches a sign-in on that exact site in your Chrome, you can fill it from your phone with your fingerprint or face. No taf ever sees this list.
+            static var leadFill: String { Words.line("settings.saved_signins.lead_fill") }
+            /// On this phone only. No taf ever sees this list.
+            static var leadShort: String { Words.line("settings.saved_signins.lead_short") }
+            /// No saved sign-ins yet.
+            static var none: String { Words.line("settings.saved_signins.none") }
+            /// Password
+            static var password: String { Words.line("settings.saved_signins.password") }
+            /// After it's saved, it's never shown again: only filled.
+            static var passwordHint: String { Words.line("settings.saved_signins.password_hint") }
+            /// Save this sign-in
+            static var prompt: String { Words.line("settings.saved_signins.prompt") }
+            /// For {site}, on this phone only
+            static func promptSub(site: String) -> String { Words.line("settings.saved_signins.prompt_sub", site) }
+            /// Remove
+            static var remove: String { Words.line("settings.saved_signins.remove") }
+            /// A taf can't fill it from this phone any more. You can save it again.
+            static var removeBody: String { Words.line("settings.saved_signins.remove_body") }
+            /// Remove the sign-in for {site}?
+            static func removeTitle(site: String) -> String { Words.line("settings.saved_signins.remove_title", site) }
+            /// Save
+            static var save: String { Words.line("settings.saved_signins.save") }
+            /// {count} saved
+            static func savedCount(count: Int) -> String { Words.count("settings.saved_signins.saved_count", count) }
+            /// Saved {date}
+            static func savedOn(date: String) -> String { Words.line("settings.saved_signins.saved_on", date) }
+            /// Site
+            static var site: String { Words.line("settings.saved_signins.site") }
+            /// Only {origin}. Not {parent} or its other addresses.
+            static func siteHint(origin: String, parent: String) -> String { Words.line("settings.saved_signins.site_hint", origin, parent) }
+            /// That isn't a site this phone can fill. Type its address as it shows in Chrome.
+            static var siteInvalid: String { Words.line("settings.saved_signins.site_invalid") }
+            /// You already saved a sign-in for {origin}. Saving this one replaces it.
+            static func siteReplaces(origin: String) -> String { Words.line("settings.saved_signins.site_replaces", origin) }
+            /// Saved sign-ins
+            static var title: String { Words.line("settings.saved_signins.title") }
+            /// Username or email
+            static var username: String { Words.line("settings.saved_signins.username") }
+        }
         /// Search time zones
         static var searchTimeZones: String { Words.line("settings.search_time_zones") }
         /// Show suggestions
@@ -6211,9 +6615,9 @@ enum Words {
         static var stopAndInstall: String { Words.line("version.stop_and_install") }
         /// The switch wasn't cancelled. {why}
         static func switchNotCancelled(why: String) -> String { Words.line("version.switch_not_cancelled", why) }
-        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before.
         static var tapNarrow: String { Words.line("version.tap_narrow") }
-        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before.
         static var tapWords: String { Words.line("version.tap_words") }
         /// That taf
         static var thatTaf: String { Words.line("version.that_taf") }
@@ -6356,6 +6760,8 @@ enum Words {
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
             static var noteLabel: String { Words.line("voice.call.note_label") }
+            /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
+            static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Still there?
@@ -6459,6 +6865,8 @@ enum Words {
         static var askingPhone: String { Words.line("watch.asking_phone") }
         /// Today's calendar
         static var calendarToday: String { Words.line("watch.calendar_today") }
+        /// Talk
+        static var callTile: String { Words.line("watch.call_tile") }
         /// Check your phone's connection
         static var checkPhone: String { Words.line("watch.check_phone") }
         /// Approve the call there, in Needs you.
@@ -6521,6 +6929,8 @@ enum Words {
         static var moreOnPhone: String { Words.line("watch.more_on_phone") }
         /// To send, refuse or halt from this watch, set a screen lock on it and unlock it.
         static var needsLock: String { Words.line("watch.needs_lock") }
+        /// tafs on this watch needs tafs on your phone.
+        static var needsPhoneTafs: String { Words.line("watch.needs_phone_tafs") }
         /// {count} need you
         static func needsYouCount(count: Int) -> String { Words.count("watch.needs_you_count", count) }
         /// Your phone can't turn speech into text in this language by itself. Type instead.
@@ -6551,10 +6961,18 @@ enum Words {
         static var phoneNoAnswer: String { Words.line("watch.phone_no_answer") }
         /// tafs isn't on your phone. Install it there, then try again.
         static var phoneNoApp: String { Words.line("watch.phone_no_app") }
+        /// Your phone isn't near, so you can't talk to {taf} now.
+        static func phoneNotNearCall(taf: String) -> String { Words.line("watch.phone_not_near_call", taf) }
         /// Your phone isn't in reach. Bring it closer, then try again.
         static var phoneNotReachable: String { Words.line("watch.phone_not_reachable") }
         /// Update tafs on your phone, then try again.
         static var phoneUpdateApp: String { Words.line("watch.phone_update_app") }
+        /// To keep a taf here, tap Pin on its page.
+        static var pinHint: String { Words.line("watch.pin_hint") }
+        /// Pin
+        static var pinToCall: String { Words.line("watch.pin_to_call") }
+        /// Pinned
+        static var pinned: String { Words.line("watch.pinned") }
         /// Play
         static var play: String { Words.line("watch.play") }
         enum Qr {
@@ -6599,6 +7017,8 @@ enum Words {
         static var retry: String { Words.line("watch.retry") }
         /// Check before sending
         static var review: String { Words.line("watch.review") }
+        /// Sample
+        static var sampleTag: String { Words.line("watch.sample_tag") }
         /// {seconds} s left
         static func secondsLeft(seconds: String) -> String { Words.line("watch.seconds_left", seconds) }
         /// Sending…
@@ -6629,6 +7049,12 @@ enum Words {
         static func stoppedAtLimit(limit: String) -> String { Words.line("watch.stopped_at_limit", limit) }
         /// Swipe left for its settings
         static var swipeSettings: String { Words.line("watch.swipe_settings") }
+        /// Your voice goes through tafs cloud to Microsoft Azure in the EU.
+        static var talkLine: String { Words.line("watch.talk_line") }
+        /// To talk from this watch, set a screen lock on it.
+        static var talkNeedsLock: String { Words.line("watch.talk_needs_lock") }
+        /// Talked to lately
+        static var talkedLately: String { Words.line("watch.talked_lately") }
         /// Tap Start, then speak. Your words show here as you talk.
         static var tapStart: String { Words.line("watch.tap_start") }
         /// Listen {listen} ms · receipt {receipt} ms · result {result} ms
@@ -6641,6 +7067,12 @@ enum Words {
         static var type: String { Words.line("watch.type") }
         /// Write to Coach…
         static var typeHint: String { Words.line("watch.type_hint") }
+        /// Unlock to talk
+        static var unlockToCall: String { Words.line("watch.unlock_to_call") }
+        /// Unpin
+        static var unpin: String { Words.line("watch.unpin") }
+        /// To unpin one, open its page.
+        static var unpinHint: String { Words.line("watch.unpin_hint") }
         /// Update tafs on your phone, then try again.
         static var updatePhone: String { Words.line("watch.update_phone") }
         /// View on phone

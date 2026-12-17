@@ -28,6 +28,10 @@ describe("Your step: a step a taf handed its owner", () => {
     });
   });
 
+  it("never names a chat from the run alone: Home gives it only under askingChat's rule", () => {
+    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }))[0]!.session).toBeUndefined();
+  });
+
   it("passes only an https link to a named host: anything else is no link, only the words", () => {
     for (const bad of ["http://app.example.com/x", "javascript:alert(1)", "intent://x#Intent;end", "https://10.0.0.1/x", "https://localhost/x", "https://u:p@app.example.com/", "", 42]) {
       expect(linkHost(bad), String(bad)).toBeUndefined();
@@ -59,11 +63,9 @@ describe("Your step: a step a taf handed its owner", () => {
       const w = wordsIn(lang);
       for (const k of ["your_step_title", "your_step_done", "your_step_skip"] as const) expect(w[k], `${lang} ${k}`).toBeTruthy();
       expect(w.your_step_open("example.com"), lang).toContain("example.com");
-      expect(w.your_step_reminder("Approve it"), lang).toContain("Approve it");
       expect(w.your_step_line("Approve it"), lang).toContain("Approve it");
       if (lang !== "en") expect(w.your_step_skip, lang).not.toBe("Skip it");
     }
-    expect(wordsIn("en").your_step_reminder("Approve it")).toBe("Your step is still waiting: Approve it");
     expect(yourStepsOf(run({ requirements: [step()] }), "fr", VENDORS)[0]!.words).toMatchObject({ title: "Votre étape", done: "Terminé", skip: "Passer", open: "Ouvrir dans Example" });
   });
 

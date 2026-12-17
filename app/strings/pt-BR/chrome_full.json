@@ -1,0 +1,20 @@
+{
+  "chrome_full.added_at_hold": "adicionado {when}, em uma espera",
+  "chrome_full.any_other_body": "Ele pode ler e olhar. Entrar, enviar um formulário ou enviar um arquivo lá espera você.",
+  "chrome_full.ask_body": "Ele trabalha nas abas próprias deste Chrome, dentro do Card dele. Você pode desfazer isso no Card dele.",
+  "chrome_full.hold_form_body": "{where}… não está nomeado no Card dele para formulários. Entrar e enviar arquivos lá continuam fechados de qualquer jeito.",
+  "chrome_full.kind_sign_in": "login",
+  "chrome_full.kind_uploads": "envios de arquivo",
+  "chrome_full.link_body": "{taf} criou um link para {host}/… que nenhuma página mostrava. Ele pode levar o que leu em {read_host}. Nada saiu ainda.",
+  "chrome_full.link_open": "Abrir um link que ele criou para {host}",
+  "chrome_full.link_title": "{taf} · um link que ele criou",
+  "chrome_full.named_heading": "Nomeados no Card dele",
+  "chrome_full.named_only": "Só onde o Card dele nomear um: e-mail, arquivos e mensagens; sites de saúde e de governo; bancos, pagamentos, cripto, investimentos e gerenciadores de senhas",
+  "chrome_full.never_list": "Nossos próprios sites, as páginas do próprio Chrome e as páginas onde você entra em uma conta ou usa o console de uma nuvem",
+  "chrome_full.not_this_time": "Agora não",
+  "chrome_full.old_body": "Este Chrome tem um tafs antigo que ainda não pode usar qualquer site. O Card dele fica como está até você atualizar.",
+  "chrome_full.sites_heading": "Sites onde ele pode agir",
+  "chrome_full.waits_acts": "Entrar, enviar um formulário ou enviar um arquivo em um site que o Card dele não nomeia para isso",
+  "chrome_full.waits_heading": "Ainda espera você",
+  "chrome_full.waits_link": "Abrir um link que ele mesmo criou para um site que o Card dele não nomeia"
+}

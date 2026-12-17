@@ -375,6 +375,140 @@
       "code": "vat_number"
     },
     {
+      "name": "A company in a country the tax id table doesn't list (Monaco), with no tax id: refused, since only a country the table says has none asks for none",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Riviera Conseil SAM",
+          "address": {
+            "line1": "7 avenue de la Costa",
+            "postal_code": "98000",
+            "city": "Monaco",
+            "country": "MC"
+          }
+        }
+      },
+      "code": "vat_number"
+    },
+    {
+      "name": "A company in a country with no business tax id to ask for (Cayman Islands): no VAT number needed",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Harbour Trading Ltd",
+          "address": {
+            "line1": "94 Fort Street",
+            "postal_code": "KY1-1102",
+            "city": "George Town",
+            "country": "KY"
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A company in the Cayman Islands whose tax id is only a Hangul filler (U+3164), which draws nothing: refused",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Harbour Trading Ltd",
+          "address": {
+            "line1": "94 Fort Street",
+            "postal_code": "KY1-1102",
+            "city": "George Town",
+            "country": "KY"
+          },
+          "vat_number": "\u3164"
+        }
+      },
+      "code": "vat_number"
+    },
+    {
+      "name": "A company in Kuwait, where there's no business tax id either, that types one anyway: kept as typed",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Harbour Trading Ltd",
+          "address": {
+            "line1": "Al Shuhada Street 7",
+            "postal_code": "13001",
+            "city": "Kuwait City",
+            "country": "KW"
+          },
+          "vat_number": "KW-REF 0042"
+        }
+      },
+      "ok": true
+    },
+    {
       "name": "A VAT number that isn't one",
       "company": true,
       "body": {

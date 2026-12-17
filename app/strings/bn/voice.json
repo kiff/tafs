@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "মিউট করা আছে · taf আপনাকে শুনতে পাচ্ছে না",
   "voice.call.no_plan": "ভয়েস কল একটি পরিকল্পনার সঙ্গে আসে। আপনার taf-এর সঙ্গে কথা বলতে একটি পরিকল্পনা বেছে নিন।",
   "voice.call.note_label": "কণ্ঠের নোট · আপনার taf-এ পাঠানো হয় না",
+  "voice.call.only_output": "এখন শুধু {output} আছে। এখানে বেছে নিতে হেডফোন বা AirPods সংযুক্ত করুন।",
   "voice.call.speaking": "বলছে…",
   "voice.call.still_there": "এখনও আছেন?",
   "voice.call.tap_to_go_on": "চালিয়ে যেতে ট্যাপ করুন",

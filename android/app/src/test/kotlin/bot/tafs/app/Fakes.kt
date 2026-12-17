@@ -116,8 +116,14 @@ class FakeTransport : Transport {
 
   private fun key(r: HttpRequest) = "${r.method} ${URI.create(r.url).path}"
 
+  /** How many requests are waiting on a hold right now: a test waits for one to be held before it moves on. */
+  val holding = java.util.concurrent.atomic.AtomicInteger()
+
   override suspend fun send(request: HttpRequest): HttpResponse {
-    synchronized(this) { heldOnce.remove(key(request)) ?: held[key(request)] }?.await()
+    synchronized(this) { heldOnce.remove(key(request)) ?: held[key(request)] }?.let { gate ->
+      holding.incrementAndGet()
+      try { gate.await() } finally { holding.decrementAndGet() }
+    }
     synchronized(this) { blocked[key(request)] }?.let { Thread.sleep(it) }
     val next = synchronized(this) {
       synchronized(log) { log += request }
@@ -156,8 +162,10 @@ fun testModel(
   appSignInTab: bot.tafs.app.kiff.VendorSignIn = bot.tafs.app.kiff.NoVendorSignIn,
   /** Where files opened full size go: a test's own folder. */
   openedFiles: java.io.File = java.nio.file.Files.createTempDirectory("opened").toFile(),
+  chromePins: bot.tafs.app.kiff.ChromePins = bot.tafs.app.kiff.ChromePins.InMemory(),
 ) = AppModel(
   store, signer, KiffClient(transport), TafsCloud(transport), secrets,
   clock = clock, sampleReplyDelayMs = sampleReplyDelayMs, followScope = scope, push = push,
   planque = bot.tafs.app.kiff.PlanqueClient(transport), vendorSignIn = vendorSignIn, appSignInTab = appSignInTab, openedFiles = openedFiles,
+  chromePins = chromePins,
 ).also { if (start) it.startSample() }

@@ -53,7 +53,7 @@
   "billing.not_added_play": "KIFF ir tavs pirkums, bet tas vēl nav pievienojis tavu plānu. Pēc brīža mēģini vēlreiz. Ja tā joprojām nav, raksti atbalstam uz support@kiff.dev.",
   "billing.not_bought": "Pirkums neizdevās: {why}",
   "billing.not_restored": "Pirkumus nevarēja atjaunot: {why}",
-  "billing.not_signed_in": "Neesi pierakstījies.",
+  "billing.not_signed_in": "Nav aktīvas pierakstīšanās.",
   "billing.nothing_to_restore": "Nav ko atjaunot.",
   "billing.one_person_tafs_kiff_your": "Vienai personai: katru mēnesi 500 kredītu tavu taf palaišanām, un Coach ir iekļauts, lai iestatītu aptuveni 4 jaunus darbus mēnesī. Mēneša kredīti netiek pārnesti; paketes pievieno vairāk, kad kredīti beidzas, un tām nav derīguma termiņa.",
   "billing.only_someone_who_manages_account": "Kredītus pērk tikai tas, kurš pārvalda konta norēķinus.",

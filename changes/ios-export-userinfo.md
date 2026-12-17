@@ -1,0 +1,1 @@
+- iPhone and iPad: Download my data uses a link only when it carries no user or password, as tafs cloud and the other apps.

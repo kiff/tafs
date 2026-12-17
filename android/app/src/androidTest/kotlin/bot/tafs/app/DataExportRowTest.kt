@@ -9,6 +9,7 @@ import bot.tafs.app.kiff.DataExportStatus
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.DATA_EXPORT_SHARE
 import bot.tafs.app.views.DataExportRow
+import bot.tafs.app.views.Fetched
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -17,7 +18,7 @@ import org.junit.Test
 /**
  * Download my data's row (docs/data.md) says what tafs cloud says: offered (a tap starts it), preparing (with "you can leave"),
  * ready (its size, kept 24 hours, Save and Share), failed (said, and Try again). Share reads a fresh link first and hands over
- * the file the link gave.
+ * the file the link gave. A download that stops says so; only a file this device couldn't write asks for space.
  */
 class DataExportRowTest {
   @get:Rule(order = 0) val awake = AwakeDevice()
@@ -58,7 +59,7 @@ class DataExportRowTest {
       TafsTheme {
         DataExportRow(
           ready, onRead = { fresh }, onStart = { null },
-          fetch = { url, to -> fetched += url; to.writeText("zip"); true },
+          fetch = { url, to -> fetched += url; to.writeText("zip"); Fetched.Saved },
           share = { shared += it },
         )
       }
@@ -81,7 +82,7 @@ class DataExportRowTest {
     val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")
     val shared = mutableListOf<File>()
     rule.setContent {
-      TafsTheme { DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, to -> to.writeText("zip"); true }, share = { shared += it }) }
+      TafsTheme { DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, to -> to.writeText("zip"); Fetched.Saved }, share = { shared += it }) }
     }
     rule.onNodeWithTag(DATA_EXPORT_SHARE).performClick()
     rule.waitUntil(5_000) { shared.isNotEmpty() }
@@ -89,5 +90,31 @@ class DataExportRowTest {
     assertEquals(false, part.exists())
     assertEquals(true, chats.exists())
     chats.delete()
+  }
+
+  /** No network, a timeout or a link that ran out: "didn't download", never "free up some space"; nothing is handed on. */
+  @Test fun aStoppedDownloadSaysSoNotSpace() {
+    val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")
+    val shared = mutableListOf<File>()
+    rule.setContent {
+      TafsTheme { DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, _ -> Fetched.Stopped }, share = { shared += it }) }
+    }
+    rule.onNodeWithTag(DATA_EXPORT_SHARE).performClick()
+    rule.onNodeWithText(Words.Export.downloadStopped).assertIsDisplayed()
+    rule.onNodeWithText(bot.tafs.app.model.ExportWords.dataNotSaved()).assertDoesNotExist()
+    assertEquals(emptyList<File>(), shared)
+  }
+
+  /** A whole download this device couldn't write: the not-saved line, naming this device, and nothing handed on. */
+  @Test fun aFileThisDeviceCouldntWriteSaysNotSaved() {
+    val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")
+    val shared = mutableListOf<File>()
+    rule.setContent {
+      TafsTheme { DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, _ -> Fetched.NotSaved }, share = { shared += it }) }
+    }
+    rule.onNodeWithTag(DATA_EXPORT_SHARE).performClick()
+    rule.onNodeWithText(Words.Export.downloadNotSaved(Words.Device.phone)).assertIsDisplayed()
+    rule.onNodeWithText(Words.Export.downloadStopped).assertDoesNotExist()
+    assertEquals(emptyList<File>(), shared)
   }
 }

@@ -1,5 +1,6 @@
 {
   "record.answer_lost": "{allowed}, e enviado, mas a resposta do app se perdeu: verifique os registros do próprio app",
+  "record.answerer.you": "você",
   "record.approved_by_you": "Aprovado por você",
   "record.approved_once": "Aprovado uma vez por você · {at} · {summary}",
   "record.approved_then_done": "Aprovado por você, depois concluído",

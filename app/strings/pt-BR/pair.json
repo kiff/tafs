@@ -1,5 +1,6 @@
 {
   "pair.added_passkey": "Este {device} não pode assinar aprovações sozinho. Aprove no celular ou com uma chave de acesso.",
+  "pair.already_connected": "Este computador já está conectado à sua conta.",
   "pair.check_code_lead": "O seu celular pergunta se o seu {device} mostra este código:",
   "pair.from_sign_in": "Já usa o tafs no celular? Adicione este {device} com ele.",
   "pair.keychain_refused": "Este Mac não conseguiu guardar o login no porta-chaves (erro {code}), por isso não foi adicionado. Mostre um código novo e tente outra vez.",
@@ -11,6 +12,8 @@
   "pair.refused_title": "O celular não adicionou este {device}",
   "pair.steps": "No celular, abra o tafs e depois {account}, {devices}, {pair}. Leia este código.",
   "pair.title": "Adicione este {device} com o seu celular",
+  "pair.via_phone.lead": "Este {device} faz todo o resto. Quando algo precisa da sua aprovação, ele pergunta ao seu celular, e você aprova lá com a digital ou o rosto.",
+  "pair.via_phone.title": "Aprovação no celular",
   "pair.view_only.lead": "Este {device} mostra os seus tafs, Precisa de você e o Registro. Não pode aprovar até o adicionar com o seu celular.",
   "pair.waiting": "Aguardando o seu celular…"
 }

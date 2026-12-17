@@ -1,0 +1,567 @@
+{
+  "about": "Which act a computer whose session KIFF calls `phone` (added with a phone, approving nothing itself) asks that phone to sign, and the ask it sends: KIFF's `POST /v1/me/asks`, `{method, url, body}`, signed by the computer's device key with nothing asked of the person (the ask grants nothing; the phone's signature does). `request` is the act's own request, as the computer would send it if it approved: its method, its path at the service that owns the route, and its body as text (`body_repeat`: `text` said `count` times). `ask` is what the computer sends for it: the same method, `url` the path on the owning service's host in plain https (KIFF's for a draft and a Card, tafs cloud's for a version and a trial), and the same body byte for byte; `body_sha256` is what KIFF stores beside it, which the phone checks (`asks-act.json`). Every ask here is one the phone draws by `asks-act.json`'s rules. A request in `never_asked` is never sent: a route KIFF doesn't list as askable or lists as never askable (kiff/cloud `api/internal/asks/askable.go`), a path with an escape, a query, a fragment, an empty, `.` or `..` step, an id the phone doesn't read (URL-safe, 1 to 128), a version not a positive whole number written plainly or past 2147483647, a body over KIFF's 64 KB, or an ask past its 68 KB once the body is escaped in it.",
+  "source": "kiff/cloud api/internal/asks/askable.go, api/internal/handlers/asks.go; vectors/asks-act.json",
+  "kiff": "https://api.kiff.dev",
+  "tafs": "https://cloud.tafs.kiff.dev",
+  "asked": [
+    {
+      "name": "a draft confirmed at the version read",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"version\":\"v3\"}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"version\":\"v3\"}"
+      },
+      "body_sha256": "f03a62afd3207874c31aa2bdd8d6b4a817484cbb49100d1856c5a0d16383462e"
+    },
+    {
+      "name": "a draft confirmed with the person's kinds",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"kinds\":{\"gmail.send\":\"write\"},\"kinds_said\":{\"c_1\":1},\"version\":\"v3\"}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"kinds\":{\"gmail.send\":\"write\"},\"kinds_said\":{\"c_1\":1},\"version\":\"v3\"}"
+      },
+      "body_sha256": "6de1c1026f6c51764d673de724aa6d55bc6ad668fe287221e90090674c138237"
+    },
+    {
+      "name": "a draft confirmed with the held call let through",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/d_2/confirm",
+        "body": "{\"hold\":{\"accounting_version\":4,\"id\":\"call_9\"},\"version\":\"v1\"}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/agent-drafts/d_2/confirm",
+        "body": "{\"hold\":{\"accounting_version\":4,\"id\":\"call_9\"},\"version\":\"v1\"}"
+      },
+      "body_sha256": "c0a91732be616861faddac55cf4d2f430cca514ca1f92f8cd83acb28faf62c28"
+    },
+    {
+      "name": "a new Card",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/mandates",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "a Card's extra room, its maker's URL-safe id read as it is",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates/inbox.v2~a-b_c/extra-room",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/mandates/inbox.v2~a-b_c/extra-room",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "a switch to a version, with the body the computer would send",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/3/switch",
+        "body": "{\"redraft\":false,\"stop_blocking\":false}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/3/switch",
+        "body": "{\"redraft\":false,\"stop_blocking\":false}"
+      },
+      "body_sha256": "1dc85f7e26f1ee8f3a0697023cb93e066e07163261d6e7718ef46fc4dc688c18"
+    },
+    {
+      "name": "going back to a version",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/4/go-back",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/4/go-back",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "a version made live",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/2/live",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/2/live",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "version 10: the number as written",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/10/live",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/10/live",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "the highest version a phone reads: 2147483647",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/2147483647/live",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/2147483647/live",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "a trial installed",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/trial/install",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/trial/install",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "a body's text as it is: quotes, a backslash, a line break, a non-ASCII letter and <&>",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"note\":\"say \\\"hi\\\" \\\\ \\n café <&>\",\"version\":\"v3\"}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/agent-drafts/d_1/confirm",
+        "body": "{\"note\":\"say \\\"hi\\\" \\\\ \\n café <&>\",\"version\":\"v3\"}"
+      },
+      "body_sha256": "6f251c6ba6ddac861a457cf07d73948074a0e1e01493d5f5311b0383ca2f4b98"
+    },
+    {
+      "name": "an id of 128 characters",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://api.kiff.dev/v1/me/agent-drafts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "never_asked": [
+    {
+      "name": "not POST",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/me/agent-drafts/d_1/confirm",
+        "body": "{}"
+      },
+      "why": "only a POST is askable"
+    },
+    {
+      "name": "a read",
+      "request": {
+        "method": "GET",
+        "path": "/v1/me/mandates",
+        "body": "{}"
+      },
+      "why": "only a POST is askable"
+    },
+    {
+      "name": "a pairing",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/pairings",
+        "body": "{}"
+      },
+      "why": "adds a computer: never askable"
+    },
+    {
+      "name": "a device removed",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/me/devices/dev_1",
+        "body": "{}"
+      },
+      "why": "a device: never askable"
+    },
+    {
+      "name": "an ask pause lifted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/devices/dev_1/lift-ask-pause",
+        "body": "{}"
+      },
+      "why": "only the phone lifts it: never askable"
+    },
+    {
+      "name": "an approval key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/device/approval-key",
+        "body": "{}"
+      },
+      "why": "a key: never askable"
+    },
+    {
+      "name": "a device relinked",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/device/relink",
+        "body": "{}"
+      },
+      "why": "a device: never askable"
+    },
+    {
+      "name": "the approval window",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/window",
+        "body": "{}"
+      },
+      "why": "the window an approving device opens: never askable"
+    },
+    {
+      "name": "a passkey",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/passkeys",
+        "body": "{}"
+      },
+      "why": "a passkey: never askable"
+    },
+    {
+      "name": "a passkey removed",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/me/passkeys/pk_1",
+        "body": "{}"
+      },
+      "why": "a passkey: never askable"
+    },
+    {
+      "name": "an API key",
+      "request": {
+        "method": "POST",
+        "path": "/v1/keys",
+        "body": "{}"
+      },
+      "why": "a key: never askable"
+    },
+    {
+      "name": "a member's role",
+      "request": {
+        "method": "PUT",
+        "path": "/v1/groups/g_1/members/s_1",
+        "body": "{}"
+      },
+      "why": "a member: never askable"
+    },
+    {
+      "name": "a share",
+      "request": {
+        "method": "POST",
+        "path": "/v1/agents/a_1/grants",
+        "body": "{}"
+      },
+      "why": "sharing: never askable"
+    },
+    {
+      "name": "sign-in changed",
+      "request": {
+        "method": "PUT",
+        "path": "/v1/me/sign-in",
+        "body": "{}"
+      },
+      "why": "sign-in: never askable"
+    },
+    {
+      "name": "the account's data",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/data-export",
+        "body": "{}"
+      },
+      "why": "releases the account's data: never askable"
+    },
+    {
+      "name": "the account deleted",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/delete",
+        "body": "{}"
+      },
+      "why": "deletes the account: never askable"
+    },
+    {
+      "name": "an account deletion",
+      "request": {
+        "method": "POST",
+        "path": "/v1/account-deletions",
+        "body": "{}"
+      },
+      "why": "deletes the account: never askable"
+    },
+    {
+      "name": "the account deleted at tafs cloud",
+      "request": {
+        "method": "POST",
+        "path": "/v1/account/delete",
+        "body": "{}"
+      },
+      "why": "deletes the account: never askable"
+    },
+    {
+      "name": "an ask",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/asks",
+        "body": "{}"
+      },
+      "why": "an ask never asks for another"
+    },
+    {
+      "name": "an ask declined",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/asks/ask_1/decline",
+        "body": "{}"
+      },
+      "why": "the phone's own: never askable"
+    },
+    {
+      "name": "an act off the list",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/card-exceptions/c_1/change-card",
+        "body": "{}"
+      },
+      "why": "signed by an approving device, not askable"
+    },
+    {
+      "name": "a taf removed",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/tafs/t_1",
+        "body": "{}"
+      },
+      "why": "not askable"
+    },
+    {
+      "name": "not the act's exact path",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/trial",
+        "body": "{}"
+      },
+      "why": "not one of the routes"
+    },
+    {
+      "name": "an empty id",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts//confirm",
+        "body": "{}"
+      },
+      "why": "no id"
+    },
+    {
+      "name": "an encoded slash",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/a%2Fb/confirm",
+        "body": "{}"
+      },
+      "why": "an escape: an id that needs one is never asked"
+    },
+    {
+      "name": "an encoded dot",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/%2e%2e/confirm",
+        "body": "{}"
+      },
+      "why": "an escape a server might decode"
+    },
+    {
+      "name": "a dot-dot step",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates/../extra-room",
+        "body": "{}"
+      },
+      "why": "a step a server would clean into another path"
+    },
+    {
+      "name": "a dot step",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates/./extra-room",
+        "body": "{}"
+      },
+      "why": "a step a server would clean into another path"
+    },
+    {
+      "name": "one segment too many",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/a/b/confirm",
+        "body": "{}"
+      },
+      "why": "not one of the routes"
+    },
+    {
+      "name": "a trailing slash",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates/",
+        "body": "{}"
+      },
+      "why": "not one of the routes"
+    },
+    {
+      "name": "a query",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates?as=trial",
+        "body": "{}"
+      },
+      "why": "an ask carries no query"
+    },
+    {
+      "name": "a fragment",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates#x",
+        "body": "{}"
+      },
+      "why": "an ask carries no fragment"
+    },
+    {
+      "name": "not under /v1/",
+      "request": {
+        "method": "POST",
+        "path": "/v2/me/mandates",
+        "body": "{}"
+      },
+      "why": "not one of the routes"
+    },
+    {
+      "name": "version 0",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/0/live",
+        "body": "{}"
+      },
+      "why": "a version is a positive whole number"
+    },
+    {
+      "name": "a version with a leading zero",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/03/switch",
+        "body": "{}"
+      },
+      "why": "the phone never draws it"
+    },
+    {
+      "name": "a negative version",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/-1/live",
+        "body": "{}"
+      },
+      "why": "a version is a positive whole number"
+    },
+    {
+      "name": "a version past 2147483647",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/2147483648/live",
+        "body": "{}"
+      },
+      "why": "the highest version a phone reads is 2147483647"
+    },
+    {
+      "name": "an id the phone doesn't read",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/a+b/confirm",
+        "body": "{}"
+      },
+      "why": "ids are letters, digits, . _ ~ -"
+    },
+    {
+      "name": "an id over 128 characters",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/agent-drafts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm",
+        "body": "{}"
+      },
+      "why": "ids are up to 128 characters"
+    },
+    {
+      "name": "a body over 64 KB",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates",
+        "body_repeat": {
+          "text": " ",
+          "count": 65537
+        }
+      },
+      "why": "KIFF takes a body of up to 65536 bytes"
+    },
+    {
+      "name": "a body whose escaping puts the ask past 68 KB",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/mandates",
+        "body_repeat": {
+          "text": "\"",
+          "count": 64512
+        }
+      },
+      "why": "KIFF reads an ask of up to 65536 + 4096 bytes, the body escaped in it"
+    }
+  ]
+}

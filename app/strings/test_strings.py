@@ -184,6 +184,25 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_answer_by_reads_with_a_day_as_well_as_a_time(self):
+        # "Answer by" gets the time alone today, and the day with the time on any other day
+        # (b-li-answer-by-day). So its words can't be ones that only fit a time: Italian's
+        # "entro le" and Portuguese's "até às" name the hours, and "entro le sab 19 dic, 14:05"
+        # doesn't read. Home's line says the same words as Needs you's, after its reason, and a
+        # hold's alert keeps the same words.
+        pinned = {"it": "rispondi entro {time}", "pt": "responda até {time}"}
+        for lang, lines in self.lines.items():
+            said = lines.get("needs_you.answer_by")
+            home = lines.get("home.reason_answer_by")
+            if said is None or home is None:
+                continue
+            with self.subTest(lang=lang):
+                self.assertTrue(home.endswith(said), (home, said))
+                if lang.split("-")[0] in pinned:
+                    self.assertEqual(said, pinned[lang.split("-")[0]])
+        # A hold's alert says it too, with the day on another day.
+        self.assertIn("Rispondi entro {zone}.", self.lines["it"]["alert.answer_nothing_sent_until_you"])
+
     def test_no_protect_line_carries_a_count_or_a_retry(self):
         # A wall stops the step and "stuck" is said by what happened, never by how many times: no digit in any language,
         # and no retry or tries in the English the translations follow.
@@ -1225,17 +1244,18 @@ class AndroidLiterals(unittest.TestCase):
     def test_ci_runs_the_scan_on_every_change_to_the_android_sources(self):
         with open(os.path.join(REPO, ".github", "workflows", "strings.yml"), encoding="utf-8") as f:
             workflow = f.read()
-        sources = os.path.relpath(os.path.join(REPO, "android", "app", "src", "main", "kotlin"), REPO).replace(os.sep, "/")
         triggers = re.findall(r"paths: \[(.*)\]", workflow)
         self.assertEqual(len(triggers), 2, "the push and pull_request paths weren't found")
-        for paths in triggers:
-            self.assertIn(f'"{sources}/**"', paths, f"a change to {sources} doesn't run the strings checks")
+        for module in ("app", "voice"):
+            sources = os.path.relpath(os.path.join(REPO, "android", module, "src", "main", "kotlin"), REPO).replace(os.sep, "/")
+            for paths in triggers:
+                self.assertIn(f'"{sources}/**"', paths, f"a change to {sources} doesn't run the strings checks")
 
     def test_every_kept_literal_is_still_in_its_file(self):
         with open(android_literals.KEPT, encoding="utf-8") as f:
             kept = json.load(f)
         for rel, bodies in kept.items():
-            with open(os.path.join(android_literals.SOURCES, rel), encoding="utf-8") as f:
+            with open(android_literals.path_of(rel), encoding="utf-8") as f:
                 found = {b for _, _, b in android_literals.literals(f.read())}
             for body, why in bodies.items():
                 self.assertTrue(why, f"{rel}: {body!r} has no reason")

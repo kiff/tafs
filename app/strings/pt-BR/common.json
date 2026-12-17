@@ -1,5 +1,7 @@
 {
   "common.confirming": "Confirmando…",
+  "common.didnt_go_through": "“{what}” não foi concluído. {why}",
+  "common.didnt_go_through_unconfirmed": "“{what}” não foi concluído: não foi confirmado.",
   "common.loading": "Carregando…",
   "common.opening": "Abrindo…",
   "common.save": "Salvar",

@@ -231,13 +231,56 @@ final class PlanqueClient {
         /// were signed for. planque's list gives them ("Your Chrome" 1); the phone verifies the first before it carries anything.
         var chromeSitesSig: String?
         var chromeSitesCarried: String?
+        /// The owner's Chrome with the full scope (planque's "The owner's Chrome with the full scope"): `chromeScope` is
+        /// "full" for a grant approved with it, `chromeScopeOffered` is "full" while it's on offer, and `chromeNamed` is the
+        /// Card's named sites with the kinds of write each may take, which the phone signs under `tafs-chrome/sites/v2`.
+        var chromeScope: String? = nil
+        var chromeScopeOffered: String? = nil
+        var chromeNamed: [ChromeNamed]? = nil
+        /// A grant that needs the whole web in the owner's Chrome: on offer as full, with no site list. It's approved only with
+        /// the full scope, on the phones' approval sheet (work#924's frame 1).
+        var asksFullScope: Bool {
+            request.browser?.driver == "extension" && chromeScopeOffered == "full" && (request.browser?.sites ?? []).isEmpty
+        }
+
+        /// One of a full grant's named sites, as planque lists it: its kinds of write (`sign_in`, `submit`, `upload`); none
+        /// names it to read only.
+        struct ChromeNamed: Decodable, Equatable {
+            let site: String
+            var acts: [String] = []
+            enum CodingKeys: String, CodingKey { case site, acts }
+            init(site: String, acts: [String]) { self.site = site; self.acts = acts }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                site = try c.decode(String.self, forKey: .site)
+                acts = (try? c.decodeIfPresent([String].self, forKey: .acts)) ?? []
+            }
+        }
         /// For an app that reaches only the files the owner picks (Google Sheets, `drive.file`): the files it may act on,
         /// as planque keeps them, and a pick waiting for this phone's signature. None for any other app, and none for a
         /// Sheets connection approved before picks, which keeps its old sign-in until it's connected anew.
         var pickedList: PickedList? = nil
         var picking: Picking? = nil
         var picked: [PickedFile]? { pickedList?.files }
-        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", pickedList = "picked", picking }
+        /// planque's re-ask of Setup's reads on this connection, already signed in: every Setup read on it in KIFF's names,
+        /// sorted, and the digest the owner's approve signs. None when nothing waits.
+        var setupReadsAsk: SetupReadsAsk? = nil
+        /// The re-ask to approve: on a connected grant, with a digest to sign. Nothing else is one.
+        var reask: SetupReadsAsk? { connected ? setupReadsAsk.flatMap { $0.digest.isEmpty ? nil : $0 } : nil }
+        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
+
+        /// A re-ask of Setup's reads, read leniently, never failing the grant: one with no digest is no re-ask (`reask`).
+        struct SetupReadsAsk: Decodable, Equatable {
+            var tools: [String] = []
+            var digest = ""
+            enum CodingKeys: String, CodingKey { case tools, digest }
+            init(tools: [String], digest: String) { self.tools = tools; self.digest = digest }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                tools = (((try? c.decodeIfPresent([String].self, forKey: .tools)) ?? nil) ?? []).filter { !$0.isEmpty }
+                digest = (((try? c.decodeIfPresent(String.self, forKey: .digest)) ?? nil) ?? "").trimmingCharacters(in: .whitespaces)
+            }
+        }
 
         /// One picked file: its id at the vendor, what a call names, and the vendor's title, which planque read with the
         /// connection's own token and made one line. Read leniently: an entry with no id is no file.
@@ -496,7 +539,9 @@ final class PlanqueClient {
         /// For a grant that uses the owner's own Chrome: this phone's signature over its sites (`tafs-chrome/sites/v1`),
         /// raw r‖s in base64url. planque approves such a grant only with it. Added by the phone, never by tafs cloud.
         var chromeSitesSig: String? = nil
-        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig" }
+        /// "full" when the owner approves the full scope: `chromeSitesSig` is then the v2 signature over the named sites.
+        var chromeScope: String? = nil
+        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig", chromeScope = "chrome_scope" }
     }
 
     /// The body that approves `grant` as shown. Refused when the digest isn't the hash of the
@@ -611,6 +656,31 @@ final class PlanqueClient {
     /// connection signed out on that account (`grants`).
     func connectFresh(_ grant: Grant, words: ProfileWords? = nil) async throws -> Approved {
         try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.approveBody(grant, words: words))
+    }
+
+    /// The approve of planque's re-ask of Setup's reads: its digest and, where the person said a tool only reads, the
+    /// kinds and each Card's `kinds_said` from KIFF's preview for exactly them (they go together: planque and KIFF refuse
+    /// one without the other), in sorted keys, and nothing else.
+    nonisolated static func reaskBody(digest: String, kinds: KIFFClient.KindPicks?) -> Data {
+        var fields: [String: Any] = ["digest": digest]
+        if let kinds, !kinds.kinds.isEmpty, !kinds.kindsSaid.isEmpty {
+            fields["kinds"] = kinds.kinds
+            fields["kinds_said"] = kinds.kindsSaid
+        }
+        return (try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+    }
+
+    /// Approves planque's re-ask of `grant`'s Setup reads, signed by `approvalKey`, the approval key behind Face ID, as a
+    /// `planque.request.v1`, with or without picks: a tap in a window doesn't count for a re-ask, nor does the device's
+    /// signing key. With no approval key nothing is sent, and kinds with no `kinds_said` are never sent.
+    func approveReask(grantID: String, digest: String, kinds: KIFFClient.KindPicks?,
+                      approvalKey: (@MainActor (Data) throws -> String)?) async throws -> Approved {
+        let picked = !(kinds?.kinds.isEmpty ?? true)
+        if picked, kinds?.kindsSaid.isEmpty ?? true { throw PlanqueError.notSigning }
+        guard let approvalKey else { throw PlanqueError.notSigning }
+        let data = try await raw("POST", "grants/\(escaped(grantID))/approve", body: Self.reaskBody(digest: digest, kinds: kinds),
+                                 signer: approvalKey)
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 
     /// Approves `grantID` with the body tafs cloud built for it (kiff/tafs#413): sent as it is,
@@ -763,7 +833,7 @@ final class PlanqueClient {
     /// Any app event: the server-supplied filters go in the same signed request as its
     /// account and event. No device-specific filters or defaults are added.
     func subscribe(grantID: String, account: String, slug: String, config: [String: JSONValue],
-                   signedBy: @escaping @MainActor (Data) throws -> String) async throws -> String {
+                   signedBy: (@MainActor (Data) throws -> String)? = nil) async throws -> String {
         struct Body: Encodable { let account: String; let slug: String; let config: [String: JSONValue] }
         struct Response: Decodable { let id: String?; let trigger: String? }
         let body = try JSONEncoder().encode(Body(account: account, slug: slug, config: config))
@@ -1046,21 +1116,38 @@ final class PlanqueClient {
         }
     }
 
-    /// One picture kept for an operation: the step it came before and when it was taken. The bytes come from `chromeScreenshot(step:)`.
+    /// One picture kept for an operation: the step it came before, when it was taken, and whether the cloud browser took
+    /// it (planque's `hosted`). The bytes come from `chromeScreenshot(step:)`.
     struct ChromeShotRef: Equatable, Identifiable {
         let step: String
         let takenAt: Date
+        var hosted = false
         var id: String { step }
 
-        /// planque's list as it answers (`{"shots":[{"step","taken_at","sha256"}]}`, oldest first): nil when it isn't that
-        /// shape; an entry without a step or a readable time is left out; the order is kept.
+        /// The line under the picture's row and in its sheet: "In the cloud browser" for one the cloud browser took, none
+        /// for one from the person's own Chrome.
+        var mark: String? { Self.mark(hosted: hosted) }
+        static func mark(hosted: Bool) -> String? { hosted ? Words.Chrome.shotFromCloud : nil }
+
+        /// planque's list as it answers (`{"shots":[{"step","taken_at","sha256","hosted"}]}`, oldest first): nil when it
+        /// isn't that shape; an entry without a step or a readable time is left out; the order is kept. `hosted` is only
+        /// there, as `true`, on a cloud browser's picture: absent, or anything but `true`, is the person's own Chrome.
         static func readList(_ data: Data) -> [ChromeShotRef]? {
-            struct Raw: Decodable { let step: String?; let taken_at: String? }
+            struct Raw: Decodable {
+                let step: String?; let taken_at: String?; let hosted: Bool?
+                enum CodingKeys: String, CodingKey { case step, taken_at, hosted }
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    step = try? c.decodeIfPresent(String.self, forKey: .step)
+                    taken_at = try? c.decodeIfPresent(String.self, forKey: .taken_at)
+                    hosted = try? c.decodeIfPresent(Bool.self, forKey: .hosted)
+                }
+            }
             struct List: Decodable { let shots: [Raw] }
             guard let list = try? JSONDecoder().decode(List.self, from: data) else { return nil }
             return list.shots.compactMap { shot in
                 guard let step = shot.step, !step.isEmpty, let at = shot.taken_at.flatMap({ ISO8601DateFormatter().date(from: $0) }) else { return nil }
-                return ChromeShotRef(step: step, takenAt: at)
+                return ChromeShotRef(step: step, takenAt: at, hosted: shot.hosted == true)
             }
         }
     }

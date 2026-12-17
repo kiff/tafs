@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tafs'larınız ve bulunduğunuz sayfa" },
   "settings_title": { "message": "Ayarlar" },
   "setup_taf": { "message": "Bu site için yeni bir taf kur" },
+  "steer_held": { "message": "Bitene kadar bekler, sonra bir sonraki mesajınız olarak gider" },
+  "steer_reads_next": { "message": "$TAF$ bunu bir sonraki adımında okur", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Geri gidildi" },
   "step_act_check": { "message": "Bir kutu işaretlendi" },
   "step_act_click": { "message": "Tıklandı" },

@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "დამტკიცება ტელეფონზე",
+  "commerce.ask_about_it": "იკითხე ამის შესახებ",
   "commerce.compare.delivery": "მიწოდება",
   "commerce.compare.price": "ფასი",
   "commerce.compare.returns": "დაბრუნება",
@@ -24,6 +25,7 @@
     "other": "მაქს. {count} დღე"
   },
   "commerce.found": "შედეგები: {count}",
+  "commerce.lowest_found": "ნაპოვნი ყველაზე იაფი",
   "commerce.no_answer": "დროულად არ უპასუხა",
   "commerce.not_stated": "მაღაზიას არ აქვს მითითებული",
   "commerce.pay_in_chrome.body": "გადახდის გვერდი გახსნილი და შევსებულია თქვენს Chrome-ში. იქ ნახავთ მაღაზიის პირობებს და გადაიხდით საკუთარი ბარათით. taf გააგრძელებს, როგორც კი გადაიხდით.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "არჩეულია პასუხის გამცემი მაღაზიებიდან, თქვენი მოთხოვნის მიხედვით: ფასი მიწოდებით, მიწოდების ვადა, დაბრუნება და ის, რაც ითხოვეთ. არცერთი მაღაზია არ იხდის არჩევისთვის.",
   "commerce.price_from": "{price}-დან",
   "commerce.price_was": "ადრე {price}, მაღაზიის თქმით",
+  "commerce.prices_as_of": "ფასები მდგომარეობით",
+  "commerce.products": "პროდუქტები",
   "commerce.rank": "№{rank}",
   "commerce.returns.days": {
     "one": "დაბრუნება: {count} დღე",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "უფასო დაბრუნება: ნებისმიერ დროს",
   "commerce.returns.not_permitted": "დაბრუნება შეუძლებელია",
   "commerce.returns.unlimited": "დაბრუნება: ნებისმიერ დროს",
+  "commerce.search_again": "ხელახლა ძებნა",
   "commerce.seller_unstated": "მაღაზიას არ მიუთითებია, ვინ ყიდის ამას",
   "commerce.shop_late": "{shop} დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის.",
+  "commerce.shops_picked_from": "მაღაზიები, საიდანაც შეირჩა",
   "commerce.show_more": "კიდევ {count}-ის ჩვენება",
   "commerce.still_checking": "ჯერ კიდევ მოწმდება: {shops}…",
   "commerce.unit.item": "ცალი",

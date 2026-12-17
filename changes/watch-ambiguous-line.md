@@ -1,0 +1,1 @@
+- **When two tafs could take a request from the watch, the watch asks which, in one short line.** Coach's whole answer is the names as one question ("Inbox or Tickets? Say which."), each name once, with no reasons. Every answer to the watch is one short line of at most 90 characters (`ask-a-taf@6`, [watch-ask.md](docs/watch-ask.md)).

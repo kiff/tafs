@@ -17,6 +17,10 @@
   "needs_you.mail.bcc": "Cco",
   "needs_you.mail.draft": "Salva um rascunho e não envia nada",
   "needs_you.mail.signature": "Sua assinatura é adicionada abaixo",
+  "needs_you.more_need_you": {
+    "one": "Mais {count} precisa de você",
+    "other": "Mais {count} precisam de você"
+  },
   "needs_you.nothing": "Nada precisa de você.",
   "needs_you.nothing_waiting": "Nada está aguardando.",
   "needs_you.over_total": "Passa de um total do Card, como o de um dia. Alguém que gerencia os Cards pode dar margem extra a ele, ou você pode recusar.",

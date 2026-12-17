@@ -1,3 +1,6 @@
+import { connectLines, connectLinesConfig } from "./doors/connect.js";
+import { chatHandlingAccess } from "./handling.js";
+import { chatLinesAccess } from "./chatlines.js";
 import { withCommit } from "./commit.js";
 import { type DataExportPayload, isDataExportJob, runDataExport } from "./data-export-job.js";
 import { invokeSelf } from "./self-invoke.js";
@@ -9,6 +12,7 @@ import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSec
 import { appSecret } from "./appsecret.js";
 import { hpkeOpen, sealedClaimKey } from "./sealed_claim.js";
 import { picturesKeys } from "./planque-pictures.js";
+import { productsKey } from "./planque-products.js";
 import { accountIndex } from "./accountindex.js";
 import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
 import { accountItems, accountPrefixes, isAccountItem } from "./account.js";
@@ -25,7 +29,9 @@ import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forwar
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
-import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
+import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
+import { doorSteerFrom } from "./doors/steer.js";
+import { haltAccountsFrom } from "./haltwatch.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
@@ -81,6 +87,13 @@ const sealedClaimSecret = process.env.SEALED_CLAIM_SECRET_ID
  */
 const planquePicturesKeys = async (): Promise<string[]> =>
   ownKeys.configured("planque_pictures") ? picturesKeys(await ownKeys.text("planque_pictures")) : [];
+
+/**
+ * tafs cloud's key for reading back a product read planque kept (`ownKeys`, part `tafs_products`). With none set, a taf's
+ * products item is refused and nothing is kept: the part is added only on the owner's line, beside planque's own.
+ */
+const planqueProductsKey = async (): Promise<string | undefined> =>
+  ownKeys.configured("tafs_products") ? productsKey(await ownKeys.text("tafs_products")) : undefined;
 
 /** Makes the secret, or gives it a new value when it exists. */
 async function putSecret(name: string, value: string, description: string): Promise<void> {
@@ -709,6 +722,8 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     const emailBase = emailAPIBase(k.email_api_base);
     // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
     cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
+    // Whether the owner's own door message goes to their run at work (doors/steer.ts): off unless set, some accounts or all.
+    cfg.ownerSteer = doorSteerFrom(process.env);
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {
       if (emailBase === undefined) {
         console.error("doors: email_api_base isn't an https URL, so the email door is off");
@@ -728,6 +743,11 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     }
     // The Slack door: planque hands its Slack bot's messages over, signed with this (POST /v1/doors/planque).
     if (str("planque_handoff_secret")) cfg.planqueHandoffSecret = str("planque_handoff_secret");
+    // The phone door's claim relay: only with the phone role, the desk's instance and the door's flow, each well-formed.
+    const phone = connectLinesConfig(k);
+    if (phone) cfg.phone = connectLines(phone);
+    // Which doors the secret turned on, by name only, once a cold start: the settings read back without a call.
+    console.log(JSON.stringify({ level: "INFO", event: "doors_config_loaded", doors: loadedDoors(cfg) }));
     return cfg;
   })().catch((err) => {
     doorsConfig = undefined;
@@ -862,7 +882,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

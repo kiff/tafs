@@ -1,0 +1,6 @@
+Nowości:
+• Wyciszona rozmowa trwa dalej: 30 sekund ciszy już jej nie kończy.
+• Głos w rozmowie jest głośniejszy w głośniku telefonu, bez zniekształceń.
+• TalkBack nazywa przycisk, który zmniejsza rozmowę: „Zminimalizuj rozmowę”.
+• Dzwoń do tafa z zegarka z Wear OS, mając telefon w pobliżu.
+• „Pobierz moje dane” za każdym razem zapisuje i udostępnia najnowszą kopię.

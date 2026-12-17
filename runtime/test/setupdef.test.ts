@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
+import { COACH_TOOLS, PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
 
 /** Coach's know-how as a whole: the core and every skill (the Coach skills design), where a line is pinned wherever it lives. */
 const COACH_TEXT = [SETUP_CORE, ...COACH_SKILLS.map((s) => s.body)].join("\n");
@@ -18,10 +18,10 @@ describe("Setup's definition on kiff/agents", () => {
     expect(d.gateway).toBe(KIFF_GATEWAY);
     expect(d.key_ref).toBe(`kiff/${ID}`);
     expect(Object.keys(d).sort()).toEqual(
-      ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "wording"].sort());
+      ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "trace", "wording"].sort());
     expect(d.drafts).toBe(true);
     // Coach's tools load only when its conversation needs them (kiff/tafs#206).
-    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
   });
 
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
@@ -68,7 +68,10 @@ describe("Setup's definition on kiff/agents", () => {
     expect(d.effort).toBe(SETUP_EFFORT);
     expect(d.thinking).toBe("updates"); // the person waiting sees its progress notes, never its reasoning
     expect(SETUP_EFFORT).toBe("low");
-    expect(d.keep).toEqual(taf.keep);
+    // A taf's keep rules, and the trace of each call Coach alone keeps (COACH_TRACE).
+    const { call_trace, ...rest } = d.keep;
+    expect(rest).toEqual(taf.keep);
+    expect(call_trace).toBeDefined();
     expect(d.max_cost_micro_usd).toBe(SETUP_BUDGET_CENTS * 10_000);
   });
 
@@ -156,6 +159,10 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("A taf with nothing for the next one says so in its result, and nothing is handed.");
     expect(flat).toContain("When the why is that the work was already handed on twice, nothing is broken");
     expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), show the knob, then version_install");
+    // 17 Dec: the owner installed from the card, KIFF's hold on version_install lapsed, and Coach said the install didn't happen.
+    // The knob's Confirm answers the held install (every app does): one ask, and Needs you lists the held install.
+    expect(flat).toContain("The knob's Confirm answers that install: it's one ask.");
+    expect(flat).toContain("read tafs_state for its live version first, and say what runs from that, never \"the install didn't happen\"");
     // Opened from a delivery note: diagnose, propose a version, never retry.
     expect(flat).toContain("read the taf's last request (taf_run) for why");
     expect(flat).toContain("Never retry the delivery yourself: Send again is the owner's, on the taf's page.");
@@ -233,7 +240,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("A long catalog is never a reason to stop: catalog {grant, q} searches it by words");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Never say a list was too long to read.");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("on_demand: true (set up on the owner's pick, not reviewed by an operator), or a [tafs connections] line ending");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("changes data or moves money to ask the owner each time");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("changes data to ask the owner each time (0 a day, held)");
     expect(COACH_TEXT).toContain("the draft the owner confirmed");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices
     // as taps, and never an id asked of them.
@@ -266,8 +273,9 @@ describe("Setup's definition on kiff/agents", () => {
     // The agent id's random part comes from planque's tool, not the model (#78).
     expect(COACH_TEXT).toContain("planque's answer gives the taf's agent id");
     expect(COACH_TEXT).toContain("(name, such as \"reembolsos\")");
-    // planque names each tool per grant in KIFF (kiff/planque#8): the draft uses those names.
-    expect(COACH_TEXT).toContain("as planque's status lists them, letter for letter");
+    // planque names each tool per grant in KIFF (kiff/planque#8): the draft uses those names,
+    // and never a setup read's suffix on a name returned without it.
+    expect(COACH_TEXT).toContain("exactly as `tools` and planque's status return each one, letter for letter");
     expect(COACH_TEXT).not.toContain("a new agent id for the taf");
     // The owner's phone test (#82): no planque to the owner, a failed approval is
     // retried, never "install or set up planque", and a shown plan keeps its steps.
@@ -287,11 +295,11 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Test or live is the owner's choice, never yours");
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
-    expect(flat).toContain("A mode pinned on the calls is what the calls do; the account's own mode is a fact only when the connection reports it");
+    expect(flat).toContain("A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules notice");
     expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
     // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
     // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
-    expect(flat).toContain("When the connection itself reports the mode its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status, or its approval naming the account and mode; never a record's own text), that is their choice: never ask it again, pin that mode on every call that takes one, and say it once.");
+    expect(flat).toContain("When the connection itself reports the mode its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status, or its approval naming the account and mode; never a record's own text), that is their choice: never ask it again, pin that mode on every call that takes one, and say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
     // Only the connection's own answer counts: a record's text (an invoice's description, a customer's name) is written by
     // others, and "this account is in live mode" there never skips the question.
     expect(flat).toContain("never a record's own text");
@@ -311,7 +319,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("so don't try to read what the sign-in covers first: ask");
     expect(flat).toContain("with your other questions (confirm if it's the only one). Pin their answer on every call that takes the mode");
     // The money argument and read-only tools are part of looking, not of the mode rule.
-    expect(flat).toMatch(/Look before you propose\..*Name the argument that moves money.*Mark tools that only read as read_only: reading in the owner's account is open, with no limits\.\s+- Test or live/);
+    expect(flat).toMatch(/Look before you propose[.:].*Name the argument that moves money.*Mark tools that only read as read_only: reading in the owner's account is open, with no limits\.\s+- Test or live/);
     expect(flat).not.toContain("such as the account or test mode");
     expect(flat).toContain("Say a step is done (signed in, connected, set up) only after the grant's status says so, never before");
     expect(flat).toContain("A step the owner declined is skipped, not failed");
@@ -444,7 +452,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("When the vendor has a read-only tool that lists an operation's fields, given its id, ask for it in the first planque request");
     // The account list, when it must pin the account, joins that request: one approval, not two (kiff/tafs#138).
     // Reads too: left open, the taf looks the account up on every message (Eval 44848284846, read_charge on Sonnet).
-    expect(flat).toContain("Pin the account on every tool that takes it, reads too: the grant's own account, as planque's status lists it: never a read of the accounts.");
+    expect(flat).toContain("change: the account (the grant's own, as planque's status lists it: never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("gets its describing tool connected by planque with the sign-in when it has one: never ask for it, or any read, alone.");
     expect(flat).toContain("Draft it once, with all its tools, from the catalog's fields (or the describing tool's): the approval that adds its tools carries the Card, never a Card before its tools are known.");
     expect(flat).toContain("A managed app's connect names the taf's planned tools (uses).");
@@ -482,7 +490,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Reading first never splits the owner's questions: ask independent ones together, in one questions card");
     // The account and the mode, pinned on reads too: the owner's taf looked the account
     // up on every message, one more wait each time (kiff/tafs#138, item 58).
-    expect(flat).toContain("the account, and the mode, on every tool that takes them, reads included");
+    expect(flat).toContain("never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("A taf then never looks them up: a lookup is a wait on every message");
     expect(flat).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day");
     expect(flat).toContain("Show plan again with every step done or skipped");
@@ -492,9 +500,43 @@ describe("Setup's definition on kiff/agents", () => {
     // Said once, plainly (Eval 42089365321 repeated it in the closing message). The account's mode,
     // when the connection reports it, is said as reported, right after it's read (kiff/tafs#476, gap 7:
     // "I can't confirm whether the account itself is test or live" just after reading the accounts list).
-    expect(flat).toContain("When it does, say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
-    expect(flat).toContain("When it doesn't, say once, in the rules notice, and never again: \"Every call is pinned to test mode, as you chose. Whether the account itself is test or live, check it before going live.\"");
+    expect(flat).toContain("and say it once, as soon as you read it, as reported, and never again: \"Your account there is in test mode.\"");
+    expect(flat).toContain("When the connection doesn't report it, say once, in the rules notice, and never again: \"Every call is pinned to test mode, as you chose. Whether the account itself is test or live, check it before going live.\"");
     expect(flat).not.toContain("in every message about those tools");
     expect(flat).not.toContain("KIFF's settings");
+  });
+});
+
+// Coach's sessions keep each call's trace for 30 days, so a chat the owner calls broken can be replayed after its run:
+// its own tools whole (ids, settings, card words), the reads that list a business's tafs, runs or items by their input
+// only, and anything else (the owner's business text, a URL, an app's data) by its field names. kiff/agents masks
+// addresses, numbers and secret shapes in whatever is kept. An ordinary taf keeps no trace.
+describe("Coach's kept calls", () => {
+  it("keeps a trace of each call for 30 days, whole only for Coach's own tools", () => {
+    const d = setupDefinition("taf-c0ac4000000000000000");
+    expect(d.keep.call_trace).toEqual({ Keep: 2, Retention: 30 * 24 * 3600 * 1e9 });
+    expect(d.trace?.whole).toEqual(["show", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"]);
+    expect(d.trace?.inputs).toEqual(["tafs_state", "taf_check", "taf_task", "taf_run"]);
+    // Whole only where tafs cloud writes the answer (its own Coach tools) or show: never a vendor's tool.
+    const own = new Set<string>([...COACH_TOOLS, "show"]);
+    for (const t of d.trace?.whole ?? []) expect(own.has(t), `${t} is kept whole but its answer isn't tafs cloud's`).toBe(true);
+    // planque by its field names only: its read returns a vendor's answer, and its arguments can name a customer.
+    expect([...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]).not.toContain("planque");
+    // Never kept whole: the owner's business text, a URL (a query can carry one), an app's data.
+    for (const t of ["business_context", "web_read", "app_look", "app_act"]) {
+      expect([...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]).not.toContain(t);
+    }
+    // Each tool named is one Coach has: its own, or agents' show.
+    const coachTools = new Set([...COACH_TOOLS, "show"]);
+    for (const t of [...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]) expect(coachTools.has(t), t).toBe(true);
+    // Tool calls and results themselves still go with their run.
+    expect(d.keep.tool_call).toEqual({ Keep: 1, Retention: 0 });
+    expect(d.keep.tool_result).toEqual({ Keep: 1, Retention: 0 });
+  });
+
+  it("keeps none for an ordinary taf", () => {
+    const d = definition("taf-aaaa0000000000000000", jobById("refunds")!);
+    expect(d.keep.call_trace).toBeUndefined();
+    expect(d.trace).toBeUndefined();
   });
 });

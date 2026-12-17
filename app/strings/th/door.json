@@ -133,6 +133,23 @@
   "door.paired": "จับคู่แล้ว",
   "door.paired_senders_today_more_dropped": "{limit} จาก {limit_2} จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ ที่เกินจะถูกทิ้งจนถึงพรุ่งนี้",
   "door.paired_senders_today_text_only": "{today} จาก {limit} จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ เฉพาะข้อความ: ไม่เปิดไฟล์แนบ และการตอบจะบอกเช่นนั้น",
+  "door.phone.credits_month": {
+    "other": "{count} เครดิตต่อเดือน"
+  },
+  "door.phone.customer_duty": "คุณมีหน้าที่บอกผู้ที่โทรมาที่หมายเลขนี้ว่าคุณใช้การโทรของพวกเขาอย่างไร DPA ของ KIFF ครอบคลุมสิ่งที่ KIFF และ AWS ทำกับการโทรเหล่านั้น",
+  "door.phone.kind": "โทรศัพท์",
+  "door.phone.minutes_included": {
+    "other": "รวม {count} นาที"
+  },
+  "door.phone.minutes_left": {
+    "other": "เหลือ {count}"
+  },
+  "door.phone.release": "ปล่อยคืน",
+  "door.phone.renews": "ต่ออายุวันที่ {date}",
+  "door.phone.type.local": "ในพื้นที่",
+  "door.phone.type.toll_free": "โทรฟรี",
+  "door.phone.where": "{country}, {type} · taf นี้รับสาย",
+  "door.phone.zero_credits": "เครดิตไม่พอสำหรับเดือนของสายนี้: ถึงวันที่ {date} สายจะรับเฉพาะข้อความเสียง แล้วจะถูกปล่อยคืน และหมายเลขที่ปล่อยคืนแล้วจะเอากลับมาไม่ได้ เพิ่มเครดิตเพื่อเก็บสายนี้ไว้",
   "door.press_add_door": "กด {taf} เพื่อเพิ่มประตู",
   "door.press_close": "กด {taf} เพื่อปิด {door}",
   "door.press_open": "กด {taf} เพื่อเปิด {door}",

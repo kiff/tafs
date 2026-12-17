@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Šis {device} nevarēja saglabāt failus.",
   "export.download_about": "Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.",
   "export.download_failed": "Tavus datus neizdevās sagatavot.",
   "export.download_gone": "Šī lejupielāde vairs netiek glabāta. Sāc jaunu ar “Lejupielādēt manus datus”.",

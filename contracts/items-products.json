@@ -19,7 +19,7 @@
     },
     "title": {
       "text": "A 55-inch TV under €600, delivered in Lyon",
-      "by": "them"
+      "by": "taf"
     },
     "state": {
       "code": "done",
@@ -44,7 +44,7 @@
     "facts": [
       {
         "label": {
-          "text": "Shops searched",
+          "text": "Shops picked from",
           "by": "tafs"
         },
         "value": {
@@ -56,7 +56,7 @@
       },
       {
         "label": {
-          "text": "Prices read",
+          "text": "Prices as of",
           "by": "tafs"
         },
         "value": {

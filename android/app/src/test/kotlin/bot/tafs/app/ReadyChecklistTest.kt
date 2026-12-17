@@ -17,6 +17,8 @@ import bot.tafs.app.views.READY_OPTIONAL_TOGGLE
 import bot.tafs.app.views.ReadyChecklist
 import bot.tafs.app.views.readyGoTag
 import bot.tafs.app.views.readyStepTag
+import bot.tafs.app.views.readyWorkingTag
+import bot.tafs.app.views.readsReadyOnReturn
 import bot.tafs.app.views.showsReady
 import java.io.File
 import kotlinx.serialization.json.jsonObject
@@ -65,6 +67,42 @@ class ReadyChecklistTest {
     // app is unknown: its button stays; plan is done: no button.
     compose.onNodeWithTag(readyGoTag("app")).assertIsDisplayed()
     compose.onAllNodesWithTag(readyGoTag("plan")).assertCountEquals(0)
+  }
+
+  @Test fun aStepThatsRunningShowsItsSpinnerInPlaceOfItsButton() {
+    val r = ready("tafs-ready")
+    val tapped = mutableListOf<String>()
+    compose.setContent { TafsTheme { ReadyChecklist(r, onStep = { tapped += it }, onHide = {}, working = "alerts") } }
+    compose.onNodeWithTag(readyWorkingTag("alerts")).assertIsDisplayed()
+    compose.onAllNodesWithTag(readyGoTag("alerts")).assertCountEquals(0)
+    // The other steps keep their buttons.
+    compose.onNodeWithTag(readyGoTag("card")).assertIsDisplayed()
+    compose.onAllNodesWithTag(readyWorkingTag("card")).assertCountEquals(0)
+    compose.onNodeWithTag(readyStepTag("alerts")).performClick()
+    assertTrue(tapped.isEmpty())
+  }
+
+  @Test fun homeReadsTheStepsAgainOnlyWhenItsBackWithAStepToDo() {
+    val some = ready("tafs-ready-some")
+    val done = ready("tafs-ready").let { r -> Ready(r.steps.map { if (it.optional) it else it.copy(state = "done") }) }
+    assertTrue(done.complete)
+    // Back on Home after a step's screen, a step still to do: read again.
+    assertTrue(readsReadyOnReturn(left = true, ready = some, hidden = false))
+    // Every step done, or the checklist hidden on this phone: nothing to read.
+    assertFalse(readsReadyOnReturn(left = true, ready = done, hidden = false))
+    assertFalse(readsReadyOnReturn(left = true, ready = some, hidden = true))
+    // Home never left (the first draw): the refresh already read them.
+    assertFalse(readsReadyOnReturn(left = false, ready = some, hidden = false))
+    // No steps read yet (the first read failed): tried again on the way back.
+    assertTrue(readsReadyOnReturn(left = true, ready = null, hidden = false))
+  }
+
+  @Test fun homeAsksTheModelToReadTheStepsWhenItsShownAgain() {
+    // SignedInView's return to Home goes through readsReadyOnReturn to model.reloadReady(): never a local tick.
+    val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
+    val effect = main.substringAfter("LaunchedEffect(homeShown) {").substringBefore("\n  }\n")
+    assertTrue(effect, effect.contains("readsReadyOnReturn(homeWasLeft, planAndReady.readySteps, planAndReady.readyHidden)"))
+    assertTrue(effect, effect.contains("if (read) model.reloadReady()"))
   }
 
   @Test fun aStepsButtonSaysWhichStepAndHideHidesIt() {

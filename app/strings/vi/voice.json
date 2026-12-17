@@ -31,6 +31,7 @@
   "voice.call.muted_cant_hear": "Đã tắt tiếng · taf không nghe thấy bạn",
   "voice.call.no_plan": "Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.",
   "voice.call.note_label": "Ghi chú của giọng nói · không gửi đến taf của bạn",
+  "voice.call.only_output": "Hiện chỉ có {output}. Hãy kết nối tai nghe hoặc AirPods để chọn chúng ở đây.",
   "voice.call.speaking": "Đang nói…",
   "voice.call.still_there": "Bạn vẫn ở đó chứ?",
   "voice.call.tap_to_go_on": "Nhấn để tiếp tục",

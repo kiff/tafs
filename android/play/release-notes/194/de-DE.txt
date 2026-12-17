@@ -1,0 +1,4 @@
+Neu:
+• Wenn du einen taf genehmigst, zeigt jedes Tool jetzt, was KIFF mit seinen Aufrufen tut: innerhalb der Grenzen der Card, mit Rückfrage bei jedem Aufruf oder geschlossen.
+• Die Karte von Setup markiert ein Tool, das laut dir nur liest. „Es liest nur“ gibt es nur bei einem Tool, das für mehr entworfen ist.
+• In „Apps verbinden“ sagt die Chrome-Karte, warum deine Chromes nicht gelesen werden konnten, mit „Erneut versuchen“, und bietet „Chrome koppeln“, wenn keins gekoppelt ist.

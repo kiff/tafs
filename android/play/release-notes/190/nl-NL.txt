@@ -1,0 +1,4 @@
+Nieuw:
+• In de instel-goedkeuring van Coach kun je zeggen dat een tool die KIFF niet kent alleen leest, als zijn app hem als alleen-lezen markeert, of de soort van een tool strenger maken.
+• Tools die KIFF niet kent, zijn gemarkeerd als ‘onbekend’.
+• Een gesprek met ‘Praten’ gaat via de handsfree van je auto of een bluetooth-headset zodra er een verbonden is, ook midden in het gesprek, en muziek wordt zachter of pauzeert zolang het loopt.

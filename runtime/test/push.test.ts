@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
+import { apsFor } from "../src/cloud/levels.js";
 import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
-import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
+import { askEndedNotification, changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
 const T = Math.floor(NOW.getTime() / 1000);
@@ -105,7 +106,7 @@ function fakeContinue(order: string[] = [], status = 202) {
   return c;
 }
 
-function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }> }) {
+function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }>; fetch?: typeof fetch }) {
   const event: HTTPEvent = { rawPath: path, rawQueryString: opts.query, requestContext: { http: { method } }, headers: opts.headers ?? {}, body: opts.body };
   const accounts = opts.accounts ?? new Map();
   return handle(event, {
@@ -119,7 +120,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
     tafs: { list: async () => opts.tafs ?? [] },
     apns: opts.apns ?? fakeAPNs(),
     ...(opts.androidPush === undefined ? {} : { androidPush: opts.androidPush }),
-    fetch: kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
+    fetch: opts.fetch ?? kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
     now: () => opts.now ?? NOW,
   } as never).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> }));
 }
@@ -435,6 +436,150 @@ describe("KIFF's alerts", () => {
     const blocked = held({ outcome: "blocked", event_id: "evt_3" });
     expect((await alert(blocked, push, { apns })).body).toEqual({ ignored: "blocked" });
     expect(apns.sent).toHaveLength(2);
+  });
+
+  it("wakes only the asking person's phones when a computer asks, with the ask's id alone, once, and never hands it to kiff/agents", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    const forward = fakeForward();
+    const slots = memorySlots();
+    const ask = JSON.stringify({
+      schema_version: "1", type: "kiff.ask.waiting", tenant_id: "t_acme", entity_id: "ask_1", entity_type: "ask",
+      outcome: "ask_waiting", decided_at: "2026-10-15T09:00:00Z", event_id: "ask-waiting:ask_1",
+      notify: ["u_bo"], ask: { id: "ask_1", phone: "dev_phone", subject: "u_bo", expires_at: "2026-10-15T09:05:00Z" },
+    });
+    expect((await alert(ask, push, { apns, forward, slots })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_B]);
+    // A visible alert the person sees, waking the app as the silent push did (change, ask_id), and gone when the ask is.
+    expect(apns.sent[0]!.n).toEqual({
+      preference: "needs_you",
+      kind: "alert",
+      payload: {
+        aps: { alert: { body: "Your computer asks for your approval. Open tafs to see it." }, "thread-id": "computer_ask", "content-available": 1, ...apsFor("interrupt") },
+        open: "needs-you", change: "computer_ask", ask_id: "ask_1", computer_ask: "ask_1", expires_at: "2026-10-15T09:05:00.000Z",
+      },
+      collapseID: "ask_1",
+      expiresAt: new Date("2026-10-15T09:05:00Z"),
+      quietly: { kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: "ask_1" } },
+    });
+    // It never names the request, the act or the computer.
+    expect(JSON.stringify(apns.sent[0]!.n)).not.toMatch(/u_bo|dev_phone|approve-once|card-exceptions/);
+    expect(forward.tries).toBe(0);
+    expect((await alert(ask, push, { apns, forward, slots })).body).toEqual({ duplicate: true });
+    expect(apns.sent).toHaveLength(1);
+    // An ask with no id or no person tells nobody.
+    const blank = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:x", ask: { id: "", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(blank, push, { apns, forward, slots })).status).toBe(400);
+    const nobody = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:y", ask: { id: "ask_2", phone: "dev_phone" } });
+    expect((await alert(nobody, push, { apns, forward, slots })).status).toBe(400);
+    expect(apns.sent).toHaveLength(1);
+  });
+
+  it("still wakes a phone that shows no alerts, or turned Needs you off, when a computer asks: silently, as before", async () => {
+    const push = account();
+    push.devices.set("t_acme", push.devices.get("t_acme")!.map((d) => d.token === TOKEN_B ? { ...d, kinds: { needs_you: false } } : d));
+    push.devices.get("t_acme")!.push({ token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, alerts: false, at: "" });
+    const apns = fakeAPNs();
+    const ask = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_1", ask: { id: "ask_1", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(ask, push, { apns })).body).toEqual({ sent: 2 });
+    expect(apns.sent).toHaveLength(2);
+    for (const s of apns.sent) expect(s.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: "ask_1" } });
+  });
+
+  it("takes a computer's ask off the phone it waited on when the computer cancels it, and tells no one else", async () => {
+    const push = account();
+    push.devices.get("t_acme")!.push(
+      { token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_phone", at: "" },
+      { token: TOKEN_C + "2", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_tablet", at: "" },
+    );
+    const apns = fakeAPNs();
+    const forward = fakeForward();
+    const slots = memorySlots();
+    const ended = JSON.stringify({
+      schema_version: "1", type: "kiff.ask.ended", tenant_id: "t_acme", entity_id: "ask_1", entity_type: "ask",
+      outcome: "ask_ended", decided_at: "2026-10-15T09:01:00Z", event_id: "ask-ended:ask_1",
+      notify: ["u_bo"], ask: { id: "ask_1", phone: "dev_phone", subject: "u_bo", expires_at: "2026-10-15T09:05:00Z" },
+    });
+    expect((await alert(ended, push, { apns, forward, slots })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
+    // Kept for an offline phone until the ask's own time ends, so its alert never outlives the cancel.
+    expect(apns.sent[0]!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: "ask_1" }, collapseID: "ask_1", expiresAt: new Date("2026-10-15T09:05:00Z") });
+    expect(forward.tries).toBe(0);
+    expect((await alert(ended, push, { apns, forward, slots })).body).toEqual({ duplicate: true });
+    const blank = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_ended", event_id: "ask-ended:x", ask: { id: "", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(blank, push, { apns })).status).toBe(400);
+  });
+
+  it("shows no alert for a computer's ask already past its time, and only wakes the phone to read its asks", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    const ask = (n: string, expires: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${n}`, ask: { id: n, phone: "dev_phone", subject: "u_bo", expires_at: expires } });
+    // Past (a minute ago), and at its very end (now): the silent push alone.
+    for (const [n, expires] of [["ask_1", "2026-10-15T08:59:00Z"], ["ask_2", NOW.toISOString()]] as const) {
+      expect((await alert(ask(n, expires), push, { apns })).body).toEqual({ sent: 1 });
+      expect(apns.sent.at(-1)!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: n } });
+    }
+    // Still open: the alert, kept until the ask's end and no later.
+    expect((await alert(ask("ask_3", "2026-10-15T09:05:00Z"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.at(-1)!.n.kind).toBe("alert");
+    expect(apns.sent.at(-1)!.n.expiresAt).toEqual(new Date("2026-10-15T09:05:00Z"));
+    // Its end, once the ask's time is over: nothing kept for an offline phone.
+    expect(askEndedNotification("ask_4", new Date("2026-10-15T08:59:00Z"), NOW).expiresAt).toBeUndefined();
+  });
+
+  it("tells only the phone a computer's ask waits on, once its row knows KIFF's id for it", async () => {
+    const push = account();
+    push.devices.get("t_acme")!.push(
+      { token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_phone", at: "" },
+      { token: TOKEN_C + "2", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_tablet", at: "" },
+    );
+    const apns = fakeAPNs();
+    const ask = (phone: string, n: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${n}`, ask: { id: n, phone, subject: "u_bo" } });
+    // Known: only that phone.
+    expect((await alert(ask("dev_phone", "ask_1"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
+    // Not known on any row: the person's phones whose id isn't known yet, never one known to be another device.
+    expect((await alert(ask("dev_new", "ask_2"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1", TOKEN_B]);
+  });
+
+  it("never tells another person's phone of an ask, even one whose row carries the asked device's id", async () => {
+    const push = account();
+    push.devices.get("t_acme")!.push(
+      { token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_phone", at: "" },
+      { token: TOKEN_C + "3", environment: "production", subject: "u_ana", answers: true, kiffDevice: "dev_phone", at: "" },
+    );
+    const apns = fakeAPNs();
+    const ask = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_9", ask: { id: "ask_9", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(ask, push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
+    // Only the other person's row carries the id: the asking person's unknown-id phone hears it, never theirs.
+    push.devices.set("t_acme", push.devices.get("t_acme")!.filter((d) => d.token !== TOKEN_C + "1"));
+    const again = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_10", ask: { id: "ask_10", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(again, push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1", TOKEN_B]);
+  });
+
+  it("keeps KIFF's id for a phone, read with its own session when it registers, never the app's word, and keeps it when KIFF can't be read", async () => {
+    const push = memoryPush();
+    let devicesUp = true;
+    const fetchKIFF = (async (url: string, init?: RequestInit) => {
+      const token = String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "");
+      if (token !== "ana") return new Response("{}", { status: 401 });
+      if (url.endsWith("/v1/me/devices")) {
+        if (!devicesUp) return new Response("{}", { status: 503 });
+        return new Response(JSON.stringify({ devices: [
+          { id: "dev_other", this_device: false }, { id: "ses_old", this_device: true }, { id: "dev_mine", this_device: true },
+        ] }), { status: 200 });
+      }
+      return new Response(JSON.stringify(ME), { status: 200 });
+    }) as typeof fetch;
+    const register = () => call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production", kiff_device: "dev_claimed" }), headers: { Authorization: "Bearer ana" }, push, fetch: fetchKIFF });
+    expect((await register()).status).toBe(200);
+    expect(push.devices.get("t_acme")![0]!.kiffDevice).toBe("dev_mine");
+    devicesUp = false;
+    expect((await register()).status).toBe(200);
+    expect(push.devices.get("t_acme")![0]!.kiffDevice).toBe("dev_mine");
   });
 
   it("tells only the phones of people who may add tasks of a member's request, once, and never hands it to kiff/agents", async () => {
@@ -1019,6 +1164,21 @@ describe("a held call that can wait for the brief (TAFS_BRIEF_HELD_WAIT)", () =>
     expect(heldWaitsForBrief({ id: "h", can_wait: true }, "Europe/Paris", at)).toBe(false);
     expect(heldWaitsForBrief({ ...later, expires_at: "soon" }, "Europe/Paris", at)).toBe(false);
     expect(heldWaitsForBrief(null, "Europe/Paris", at)).toBe(false);
+  });
+
+  it("shows no alert for a held call already past its time: it can't be answered, and no phone shows it late", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    // A minute past, and at its very end: nothing to the phones.
+    for (const [n, expires] of [["evt_p1", "2026-10-15T08:59:00Z"], ["evt_p2", NOW.toISOString()]] as const) {
+      const body = held({ event_id: n, hold: { id: `hold_${n}`, status: "pending", expires_at: expires } });
+      expect((await alert(body, push, { apns })).body).toEqual({ ignored: "owner_required: past its time" });
+    }
+    expect(apns.sent).toEqual([]);
+    // Still open: the alert, as always. Its answer, even past the time, still goes, so a phone that showed it drops it.
+    expect((await alert(held(), push, { apns })).body).toEqual({ sent: 2 });
+    const late = held({ outcome: "hold_answered", event_id: "evt_p3", hold: { id: "hold_1", status: "approved", expires_at: "2026-10-15T08:59:00Z" } });
+    expect((await alert(late, push, { apns })).body).toEqual({ sent: 2 });
   });
 
   it("sends no alert for a held call that waits, answers KIFF 200, and still sends its answer's background push", async () => {

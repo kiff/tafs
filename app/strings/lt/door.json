@@ -153,6 +153,29 @@
   "door.paired": "Susieti",
   "door.paired_senders_today_more_dropped": "Šiandien: {limit} iš {limit_2} – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.",
   "door.paired_senders_today_text_only": "Šiandien: {today} iš {limit} – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.",
+  "door.phone.credits_month": {
+    "one": "{count} kreditas per mėnesį",
+    "few": "{count} kreditai per mėnesį",
+    "other": "{count} kreditų per mėnesį"
+  },
+  "door.phone.customer_duty": "Jūs turite pasakyti žmonėms, kurie skambina šiuo numeriu, kaip naudojate jų skambučius. KIFF DPA apima tai, ką su jais daro KIFF ir AWS.",
+  "door.phone.kind": "Telefonas",
+  "door.phone.minutes_included": {
+    "one": "įskaičiuota {count} minutė",
+    "few": "įskaičiuotos {count} minutės",
+    "other": "įskaičiuota {count} minučių"
+  },
+  "door.phone.minutes_left": {
+    "one": "liko {count}",
+    "few": "liko {count}",
+    "other": "liko {count}"
+  },
+  "door.phone.release": "Atlaisvinti",
+  "door.phone.renews": "atsinaujina {date}",
+  "door.phone.type.local": "vietinis",
+  "door.phone.type.toll_free": "nemokamas",
+  "door.phone.where": "{country}, {type} · atsako šis taf",
+  "door.phone.zero_credits": "Šios linijos mėnesiui nepakanka kreditų: iki {date} ji priima tik balso paštą, tada atlaisvinama, o atlaisvinto numerio susigrąžinti negalima. Pridėkite kreditų, kad ją išlaikytumėte.",
   "door.press_add_door": "Paspauskite {taf}, kad pridėtumėte duris",
   "door.press_close": "Paspauskite {taf}, kad uždarytumėte {door}",
   "door.press_open": "Paspauskite {taf}, kad atidarytumėte {door}",

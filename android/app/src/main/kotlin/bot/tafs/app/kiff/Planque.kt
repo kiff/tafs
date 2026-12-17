@@ -137,6 +137,13 @@ data class GrantAction(val id: String = "", val words: String = "", val how: Str
   companion object { val KNOWN = setOf("approve", "key", "delete") }
 }
 
+/**
+ * planque's re-ask of Setup's reads on a connection already signed in: every Setup read on it, in KIFF's names, sorted, and the
+ * digest that binds the account, the connection, those tools and the re-ask's id. The owner's approve signs [digest].
+ */
+@Serializable
+data class SetupReadsAsk(val tools: List<String> = emptyList(), val digest: String = "")
+
 /** A connection planque keeps for the account, or one waiting for the owner. */
 @Serializable
 data class Grant(
@@ -194,6 +201,15 @@ data class Grant(
   @SerialName("used_by") val usedBy: List<String>? = null,
   @SerialName("health") val healthRead: JsonElement? = null,
   @SerialName("actions") val actionsRead: JsonElement? = null,
+  /**
+   * A re-ask of Setup's reads on this connection, already signed in: the tools Setup reads on it, in KIFF's names, and the
+   * digest the owner's approve signs. None when nothing waits.
+   */
+  @SerialName("setup_reads_ask") val setupReadsAsk: SetupReadsAsk? = null,
+  /** The files an app that reaches only picked files may act on (`picked`), read leniently: see [picked]. */
+  @SerialName("picked") val pickedRead: JsonElement? = null,
+  /** A pick on planque's picker page waiting for this phone to sign it (`picking`), read leniently: see [picking]. */
+  @SerialName("picking") val pickingRead: JsonElement? = null,
 ) {
   /** How it is, in planque's words ("Working · last used 00:32"); read leniently, so a shape this build doesn't know is none. */
   val health: GrantHealth? get() = healthRead?.let { runCatching { KiffClient.json.decodeFromJsonElement(GrantHealth.serializer(), it) }.getOrNull() }
@@ -269,6 +285,49 @@ data class Grant(
 
   /** This grant as planque's answer to an approval left it. */
   fun marked(connected: Boolean): Grant = copy(connectedNow = connected)
+
+  /**
+   * The files it reaches, for an app that reaches only the files the owner picks (Google Sheets with `drive.file`), in the order
+   * planque keeps them. Read leniently: anything but a list is none, and an entry with no id is no file.
+   */
+  val picked: List<PickedFile> get() = PickedFile.list(pickedRead)
+
+  /** A pick made on planque's picker page and not signed yet; none when nothing waits or it isn't one this build reads. */
+  val picking: Picking? get() = (pickingRead as? JsonObject)?.let { o ->
+    Picking(PickedFile.list(o["files"]), runCatching { (o["change"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true" }.getOrDefault(false))
+  }
+
+  /** It reaches only the files the owner picked, and has some: its row lists them and offers to change them. */
+  val picksFiles: Boolean get() = picked.isNotEmpty()
+
+  /** The files picked for this sign-in, signed with its confirm (exactly these); none for any other sign-in. */
+  val pickedForSignIn: List<PickedFile>? get() = picking?.takeIf { !it.change && it.files.isNotEmpty() }?.files
+
+  /** The files a change of a connected grant's files picked, signed on their own; until then its old files stay. */
+  val pickedForChange: List<PickedFile>? get() = picking?.takeIf { it.change && it.files.isNotEmpty() }?.files
+
+  companion object {
+    /** Files as one line, by their titles, in planque's order: what a fingerprint's prompt and the row name. */
+    fun shownTitles(files: List<PickedFile>): String = files.joinToString(", ") { it.shownTitle }
+  }
+}
+
+/** A pick waiting for this phone to sign exactly its [files]: a new sign-in's, or a change of a connected grant's ([change]). */
+data class Picking(val files: List<PickedFile>, val change: Boolean)
+
+/** One file an app reaches: its id at the vendor, which a call names, and the title planque read with the connection's token. */
+data class PickedFile(val id: String, val title: String = "") {
+  /** The title as drawn, with no direction or control character; the id when no title is left. */
+  val shownTitle: String get() = KiffMapping.visible(title).trim().ifEmpty { id }
+
+  companion object {
+    /** planque's list of files, read leniently: anything but a list is none, an entry with no id (or not an object) is no file. */
+    fun list(e: JsonElement?): List<PickedFile> = (e as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { item ->
+      val o = item as? JsonObject ?: return@mapNotNull null
+      val id = (o["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+      PickedFile(id, (o["title"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty())
+    }
+  }
 }
 
 @Serializable
@@ -295,6 +354,19 @@ data class Enrolment(val tenant: String = "", val device: String = "", val kept:
 
 /** What a finished vendor sign-in hands back: `tafs://planque/signed-in?tenant&grant&confirm`. */
 data class SignedIn(val tenant: String, val grant: String, val code: String)
+
+/**
+ * One routine call's own signing (`AppModel.routineInWindow`), carried with that call and never set on [PlanqueClient]: the
+ * window it goes in, or the approval key that signs it behind its own fingerprint, and the device key that signs in the window.
+ * A planque call made beside it signs as it would have: it never rides this call's window or its approval key.
+ */
+class PlanqueCall(
+  val window: String? = null,
+  val approval: (suspend (built: () -> ByteArray) -> String)? = null,
+  val signer: ((ByteArray) -> String)? = null,
+) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+  companion object Key : kotlin.coroutines.CoroutineContext.Key<PlanqueCall>
+}
 
 /**
  * planque (kiff/planque), which keeps a taf's vendor sign-ins so they never reach the phone, tafs cloud, the agent or KIFF. The
@@ -438,6 +510,32 @@ class PlanqueClient(
   }
 
   /**
+   * Approves the re-ask of Setup's reads on [grant]: the body is its digest and, where the person said a tool only reads, the
+   * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. Signed by [approveReask]'s
+   * `approval`, the approval key behind its own fingerprint, as a `planque.request.v1`, with or without kinds, never inside an
+   * approval window (KIFF refuses a window for a pick that lowers a kind, and a re-ask grants authority either way).
+   */
+  internal fun reaskBody(ask: SetupReadsAsk, kinds: Map<String, String>?, kindsSaid: Map<String, String>?): ByteArray {
+    val fields = buildMap {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(ask.digest))
+      if (!kinds.isNullOrEmpty()) {
+        // The two go together: planque and KIFF refuse one without the other.
+        require(!kindsSaid.isNullOrEmpty()) { "kinds go with kinds_said" }
+        put("kinds", JsonObject(kinds.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+        put("kinds_said", JsonObject(kindsSaid.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+      }
+    }
+    return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
+  }
+
+  suspend fun approveReask(grant: Grant, kinds: Map<String, String>?, kindsSaid: Map<String, String>?, approval: suspend (built: () -> ByteArray) -> String): Approved {
+    val ask = grant.setupReadsAsk ?: throw PlanqueError.DigestMismatch
+    val body = reaskBody(ask, kinds, kindsSaid)
+    // Always the approval key behind its own fingerprint, with or without picks: a v1, never a tap inside a window.
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, approval = approval))
+  }
+
+  /**
    * Approves [grantId] with the body tafs cloud built for it (kiff/tafs#413): sent as it is, signed by the device. The phone
    * checks nothing of it; tafs cloud read the grant and decided.
    */
@@ -551,11 +649,13 @@ class PlanqueClient(
    * ended when the vendor's page took the screen, and a confirm signed in it is refused. planque's confirm is a routine route, which
    * the approval key always passes (kiff/tafs#494).
    */
-  suspend fun confirmWithApprovalKey(grantId: String, code: String, signApproval: suspend (built: () -> ByteArray) -> String): Grant {
+  suspend fun confirmWithApprovalKey(
+    grantId: String, code: String, picked: List<String>? = null, signApproval: suspend (built: () -> ByteArray) -> String,
+  ): Grant {
     val account = tenant ?: throw PlanqueError.NotSigning
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
     val uri = "/v1/accounts/${escaped(account)}/grants/${escaped(grantId)}/confirm"
-    val sentBody = body("confirm" to code)
+    val sentBody = confirmBody(code, picked)
     var signedAt = ""
     val signature = signApproval {
       signedAt = signingTime.next()
@@ -582,8 +682,45 @@ class PlanqueClient(
   }
 
   /** Confirms the vendor sign-in with the code it handed back to the app. Only the phone that approved can, within 15 minutes; then planque registers the tools in KIFF. */
-  suspend fun confirm(grantId: String, code: String): Grant =
-    decode(raw("POST", "grants/${escaped(grantId)}/confirm", body("confirm" to code)))
+  suspend fun confirm(grantId: String, code: String, picked: List<String>? = null): Grant =
+    decode(raw("POST", "grants/${escaped(grantId)}/confirm", confirmBody(code, picked)))
+
+  /**
+   * A confirm's body: the one-use [code], and for an app that reaches only the files the owner picks, `picked`, the ids of the
+   * files picked for this sign-in ([Grant.pickedForSignIn]), exactly those. planque connects only with exactly the files picked;
+   * for any other app it's left out.
+   */
+  private fun confirmBody(code: String, picked: List<String>?): ByteArray {
+    val fields = linkedMapOf<String, JsonElement>("confirm" to JsonPrimitive(code))
+    picked?.takeIf { it.isNotEmpty() }?.let { ids -> fields["picked"] = kotlinx.serialization.json.JsonArray(ids.map { JsonPrimitive(it) }) }
+    return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
+  }
+
+  /**
+   * Asks planque for its picker page, to change which files a connected grant reaches: a link to planque's own page
+   * (`/oauth/pick`), with its one-use key in the fragment, so it's never logged. Nothing changes until the files picked there are
+   * signed ([setPicked]). A link anywhere else is refused, never opened. [approval] signs it behind the person's fingerprint.
+   */
+  suspend fun askPicking(grantId: String, approval: (suspend (built: () -> ByteArray) -> String)? = null): String {
+    val answer = KiffClient.json.parseToJsonElement(String(raw("POST", "grants/${escaped(grantId)}/picking", "{}".toByteArray(), approval = approval)))
+    val link = runCatching { (answer.jsonObject["pick_url"] as? JsonPrimitive)?.takeIf { it.isString }?.content }.getOrNull()
+    if (link == null || !ownsPickLink(link)) throw PlanqueError.Server(502, Words.Connect.Picked.notOpened)
+    return link
+  }
+
+  /** Signs exactly the files a change picked ([Grant.pickedForChange]), which then replace the grant's. */
+  suspend fun setPicked(grantId: String, picked: List<String>, approval: (suspend (built: () -> ByteArray) -> String)? = null): Grant {
+    val sent = JsonObject(mapOf("picked" to kotlinx.serialization.json.JsonArray(picked.map { JsonPrimitive(it) })))
+    return decode(raw("POST", "grants/${escaped(grantId)}/picked", KiffClient.json.encodeToString(JsonObject.serializer(), sent).toByteArray(), approval = approval))
+  }
+
+  /** planque's own picker page: its scheme, host and port, the path `/oauth/pick`, no user info and no query. */
+  fun ownsPickLink(link: String): Boolean {
+    val url = runCatching { java.net.URI(link) }.getOrNull() ?: return false
+    val base = runCatching { java.net.URI(baseUrl) }.getOrNull() ?: return false
+    return url.scheme == base.scheme && url.host != null && url.host == base.host && url.port == base.port &&
+      url.rawUserInfo == null && url.rawQuery == null && url.rawPath == "/oauth/pick"
+  }
 
   /** The channels a Slack bot connection can see (at most 200, no message content), for a Slack door. A signed read. */
   /**
@@ -712,7 +849,11 @@ class PlanqueClient(
    * is the one `kiff.requests.v1` signature over the pairing and KIFF's device, and the confirm carries what the extension
    * rebuilds it from (`tenant`, `signed_at`, `kiff_request_sha256`), which planque relays beside it.
    */
-  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null) {
+  /**
+   * Confirms pairing [id]; the answer's `chrome_id`, which the phone pins the proven key under ([ChromePins]), or empty when
+   * planque sent none.
+   */
+  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null): String {
     val fields = linkedMapOf<String, JsonElement>(
       "chrome_key_sha256" to JsonPrimitive(c.chromeKeySha256), "name" to JsonPrimitive(c.name), "phone_key" to JsonPrimitive(c.phoneKey),
       "phone_proof" to JsonPrimitive(c.phoneProof), "phone_sig" to JsonPrimitive(phoneSig),
@@ -731,7 +872,10 @@ class PlanqueClient(
       fields["kiff_request_sha256"] = JsonPrimitive(it.kiffRequestSha256)
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
-    raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    val answer = raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    return runCatching {
+      KiffClient.json.parseToJsonElement(String(answer)).let { it as JsonObject }["chrome_id"]?.let { (it as JsonPrimitive).content }
+    }.getOrNull().orEmpty()
   }
 
   /**
@@ -827,19 +971,35 @@ class PlanqueClient(
 
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
-  private suspend fun raw(method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap()): ByteArray {
+  private suspend fun raw(
+    method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap(),
+    /**
+     * Signs with the approval key behind its own fingerprint, as KIFF's approvalSigner does: the message is built inside it, so the
+     * signed time is when the person confirmed. A `planque.request.v1`, never inside a window.
+     */
+    approval: (suspend (built: () -> ByteArray) -> String)? = null,
+  ): ByteArray {
     val account = tenant
-    val sign = override ?: signer
-    if (account == null || sign == null) throw PlanqueError.NotSigning
+    // A routine call's own signing, carried with that call (`PlanqueCall`): never another call's, made beside it.
+    val scoped = kotlinx.coroutines.currentCoroutineContext()[PlanqueCall]
+    val sign = override ?: scoped?.signer ?: signer
+    // A routine call with no window to hold: the approval key signs it, unless the caller signs it itself.
+    @Suppress("NAME_SHADOWING") val approval = approval ?: scoped?.approval.takeIf { override == null }
+    if (account == null || (sign == null && approval == null)) throw PlanqueError.NotSigning
     // The account itself when path is empty (erasing it), else one of its routes.
     val uri = "/v1/accounts/${escaped(account)}" + if (path.isEmpty()) "" else "/$path"
-    val signedAt = signingTime.next()
-    // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one.
-    val held = window.takeIf { override == null }
+    var signedAt = signingTime.next()
+    // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one, or a routine
+    // call in the window it was given.
+    val held = (scoped?.window ?: window).takeIf { override == null && approval == null }
     val message = messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), signedAt, held)
     // planque asks KIFF whether this device signed: never a key alone. One read while the account changed is kept only if the
     // account is still this request's: kept otherwise, it would name the last account's device to the next.
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
+    // Signed only once the device is known: a call that can't be sent signs nothing.
+    val signature = if (approval != null) {
+      approval { signingTime.next().also { signedAt = it }.let { at -> messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), at, null) } }
+    } else sign!!(message)
     val sent = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -847,7 +1007,7 @@ class PlanqueClient(
       "Accept-Language" to KiffClient.screenLanguage(),
       // The person's time zone, as tafs cloud gets it: the times in planque's words are in it ("last used 00:32").
       "X-Time-Zone" to java.time.ZoneId.systemDefault().id,
-      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=${sign(message)},w=$held,d=$device" else "t=$signedAt,v1=${sign(message)},d=$device",
+      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=$signature,w=$held,d=$device" else "t=$signedAt,v1=$signature,d=$device",
     )
     if (body != null) sent["Content-Type"] = "application/json"
     sent.putAll(headers)
@@ -1007,9 +1167,20 @@ fun chromeSites(connections: List<ChromeConnection>?): String =
 @Serializable
 private data class ChromeList(val chromes: List<Chrome> = emptyList())
 
-/** One picture kept for an operation's Chrome step, as planque lists it: the step, when it was taken, its hash. No bytes. */
+/**
+ * One picture kept for an operation's step, as planque lists it: the step, when it was taken, its hash, and whether the cloud
+ * browser took it (planque's `hosted`, only there as `true`). No bytes.
+ */
 @Serializable
-data class ChromeShotRef(val step: String, @SerialName("taken_at") val takenAt: String? = null, val sha256: String? = null)
+data class ChromeShotRef(
+  val step: String,
+  @SerialName("taken_at") val takenAt: String? = null,
+  val sha256: String? = null,
+  @SerialName("hosted") val hostedField: JsonElement? = null,
+) {
+  /** The cloud browser's picture: planque's `hosted` is `true`. Absent, or anything else, is the person's own Chrome's. */
+  val hosted: Boolean get() = (hostedField as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+}
 
 @Serializable
 private data class ChromeShotList(val shots: List<ChromeShotRef> = emptyList())
@@ -1020,7 +1191,7 @@ private data class ChromeShotList(val shots: List<ChromeShotRef> = emptyList())
  * before they're shown. A Chrome's picture is WebP; a hosted browser's step (planque's `hosted: true`) is a JPEG, named
  * `image/jpeg`. Neither is ever taken for the other.
  */
-class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val image: ByteArray) {
+class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val image: ByteArray, val hosted: Boolean = false) {
   companion object {
     /** The most a picture may weigh: planque keeps none over 120 KB. */
     const val LARGEST = 120 * 1024
@@ -1043,7 +1214,7 @@ class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val ima
       val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
       if (hash != sha) return null
       val at = text("taken_at")?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: return null
-      return ChromeScreenshot(step, at, bytes)
+      return ChromeScreenshot(step, at, bytes, hosted)
     }
   }
 }

@@ -78,9 +78,70 @@ data class Door(
   val counts: DoorCounts? = null,
   /** A door "From another application" (`api`): the last request's state and when. None on any other door. */
   @SerialName("last_request") val lastRequest: DoorLastRequest? = null,
+  /** A phone door's own greeting, as tafs cloud keeps it: the owner's opening and its language. None: the line's own greeting. */
+  val greeting: DoorGreeting? = null,
 ) {
   val holdsKeys: Boolean get() = proof == "proven"
 }
+
+/** What a phone door says first: the owner's [opening], in [language], before tafs cloud's own line (docs/doors.md). */
+@Serializable
+data class DoorGreeting(val opening: String, val language: String)
+
+/**
+ * A phone door's greeting sheet, in tafs cloud's words: its name and line, the field's hint, tafs cloud's own line said after
+ * the opening (drawn as it is, never edited), the fingerprint prompt's words, and the languages a greeting can be set in today.
+ * Drawn only [whole]: no words callers hear, and no signed change, come from the app's own words.
+ */
+@Serializable
+data class GreetingText(
+  val title: String = "",
+  val line: String = "",
+  val hint: String = "",
+  @SerialName("fixed_line") val fixedLine: String = "",
+  @SerialName("on_prompt") val onPrompt: String = "",
+  /**
+   * Why an opening with markup can't be saved, in tafs cloud's words: drawn under the field while the opening holds `<`, `>`,
+   * `&`, `{` or `}` (Save is off then, with or without them: tafs cloud refuses them in a greeting).
+   */
+  val markup: String = "",
+  /** Clearing it, back to the line's own greeting: offered only while a greeting is set, and only with these words. */
+  val clear: String = "",
+  val languages: List<GreetingLanguage> = emptyList(),
+) {
+  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && fixedLine.isNotBlank() && onPrompt.isNotBlank() &&
+    languages.isNotEmpty() && languages.all { it.code.isNotBlank() && it.name.isNotBlank() }
+
+  /** tafs cloud's own line as callers would hear it in [language]: that language's, else the sheet's. */
+  fun fixedLineIn(language: String): String = languages.firstOrNull { it.code == language }?.fixedLine?.takeIf { it.isNotBlank() } ?: fixedLine
+
+  companion object {
+    /** The sheet's words, only when tafs cloud serves them whole; anything else (absent, partial, another shape) draws no sheet. */
+    fun read(json: kotlinx.serialization.json.JsonElement?): GreetingText? =
+      json?.let { runCatching { KiffClient.json.decodeFromJsonElement(serializer(), it) }.getOrNull() }?.takeIf { it.whole }
+  }
+}
+
+@Serializable
+data class GreetingLanguage(val code: String, val name: String, @SerialName("fixed_line") val fixedLine: String = "")
+
+/** The opening at most, as tafs cloud takes it (doors/greeting.ts): the field stops there. */
+const val GREETING_OPENING_MAX = 300
+
+/** An opening tafs cloud refuses: it may not hold `<`, `>`, `&`, `{` or `}` (speech markup, or a fill), so it's never sent. */
+fun greetingHasMarkup(opening: String): Boolean = opening.any { it in "<>&{}" }
+
+/** Setting a phone door's greeting: the greeting alone, as tafs cloud requires, in the exact bytes that are signed. */
+fun doorGreetingBody(opening: String, language: String): ByteArray =
+  KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+    put("greeting", kotlinx.serialization.json.buildJsonObject {
+      put("opening", kotlinx.serialization.json.JsonPrimitive(opening))
+      put("language", kotlinx.serialization.json.JsonPrimitive(language))
+    })
+  }).toByteArray()
+
+/** Clearing it: the line's own greeting again. Never signed. */
+val GREETING_CLEAR_BODY: ByteArray = """{"greeting":null}""".toByteArray()
 
 @Serializable
 data class DoorCounts(val today: Int? = null, val waiting: Int? = null)
@@ -118,7 +179,17 @@ data class DoorText(
   /** An email door that proves who writes: tafs cloud's lines for "answers anyone proven" and "sends its replies by itself". */
   @SerialName("proven_senders") val provenSenders: DoorSettingText? = null,
   val replies: DoorSettingText? = null,
-)
+  /** Pairing's ⓘ sheet, as served: read apart ([pairSheetShown]), so a sheet that isn't whole takes nothing else with it. */
+  @SerialName("pair_sheet") val pairSheet: kotlinx.serialization.json.JsonElement? = null,
+  /** A phone door's greeting sheet, as served: read apart ([greetingShown]), so words that aren't whole take nothing else with them. */
+  val greeting: kotlinx.serialization.json.JsonElement? = null,
+) {
+  /** Pairing's ⓘ sheet, only when tafs cloud serves it whole. */
+  val pairSheetShown: SettingSheet? get() = SettingSheet.read(pairSheet)
+
+  /** The greeting sheet's words, only when tafs cloud serves them whole. */
+  val greetingShown: GreetingText? get() = GreetingText.read(greeting)
+}
 
 /**
  * One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, and the fingerprint prompt's words
@@ -130,8 +201,13 @@ data class DoorSettingText(
   val title: String = "",
   val line: String = "",
   @SerialName("on_prompt") val onPrompt: String = "",
+  /** Its ⓘ sheet, as served: read apart ([sheetShown]), so a sheet that isn't whole takes nothing else with it. */
+  val sheet: kotlinx.serialization.json.JsonElement? = null,
 ) {
   val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+
+  /** Its ⓘ sheet, only when tafs cloud serves it whole. */
+  val sheetShown: SettingSheet? get() = SettingSheet.read(sheet)
 }
 
 /** An app a door can open on here. */
@@ -201,7 +277,44 @@ data class DoorsRead(
   @Serializable(with = EachUnanswered::class) val unanswered: List<Unanswered> = emptyList(),
   /** The door tools and their Cards still to give, while the taf has an open email door (docs/doors.md, "Connecting them"). */
   @SerialName("send_connect") @Serializable(with = LenientSendConnect::class) val sendConnect: DoorSendConnect? = null,
+  /** A phone line Coach proposed for the taf, and the one step it still needs before its claim (docs/doors.md, "A phone line"). */
+  @SerialName("phone_connect") @Serializable(with = LenientPhoneConnect::class) val phoneConnect: PhoneConnect? = null,
 )
+
+/**
+ * A phone line proposed for a taf, and what the person still gives before the taf claims it (`phone_connect`, docs/doors.md,
+ * "A line proposed, signed and claimed"), one step at a time: the callers' [notice] to confirm; the account's two relay tools
+ * to [connect]; the taf's phone [card] to sign; then [claim]. The number is [line]'s, as tafs cloud proposed it, never read
+ * from words. The phone signs a batch or a Card only after [PhoneConnectCheck] holds it to [line].
+ */
+@Serializable
+data class PhoneConnect(
+  val words: Words = Words(),
+  val line: Line = Line(),
+  /** tafs cloud's words for the callers' notice the person confirms before anything is connected or drafted. */
+  val notice: String? = null,
+  val connect: CoachConnect? = null,
+  val card: CoachCardDraft? = null,
+  val claim: Boolean = false,
+) {
+  /** tafs cloud's words: the title and intro, and, when it serves them, the notice's confirm and the claim's start. */
+  @Serializable
+  data class Words(val title: String = "", val intro: String = "", val confirm: String = "", val claim: String = "")
+
+  @Serializable
+  data class Line(val number: String = "", val country: String = "", val type: String = "", val credits: Long = 0, val until: String = "")
+
+  /** The line the batch and the Card are checked against. */
+  val checked: PhoneLine get() = PhoneLine(number = line.number, country = line.country, type = line.type, credits = line.credits)
+
+  /** How many of the four steps this read offers: a step is drawn only when it's exactly one. */
+  val steps: Int get() = listOf(!notice.isNullOrBlank(), connect != null, card != null, claim).count { it }
+}
+
+/** Drawn only with its title, a line and exactly one step: anything else reads as none. */
+object LenientPhoneConnect : LenientOne<PhoneConnect>(PhoneConnect.serializer(), {
+  it.words.title.isNotBlank() && it.line.number.isNotBlank() && it.line.credits > 0 && it.steps == 1
+})
 
 /**
  * A taf's door tools and their Cards for the owner to give (`send_connect`, docs/doors.md): while a tool isn't connected, the
@@ -362,6 +475,10 @@ internal data class DoorResponse(val door: Door)
 
 @Serializable
 internal data class KnockAnswered(val state: String = "")
+
+/** A held reply set aside, as tafs cloud answers it: its run and "set_aside". */
+@kotlinx.serialization.Serializable
+data class HeldReplySetAside(val run: String = "", val state: String = "")
 
 /** A door's message or its answer: which door, who wrote and the email's subject; on the answer, whether it went back. */
 @Serializable

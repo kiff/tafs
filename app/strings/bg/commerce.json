@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Одобряване на телефона",
+  "commerce.ask_about_it": "Попитай за това",
   "commerce.compare.delivery": "Доставка",
   "commerce.compare.price": "Цена",
   "commerce.compare.returns": "Връщане",
@@ -24,6 +25,7 @@
     "other": "До {count} дни"
   },
   "commerce.found": "Резултати: {count}",
+  "commerce.lowest_found": "Най-евтиното намерено",
   "commerce.no_answer": "Не отговори навреме",
   "commerce.not_stated": "Магазинът не го посочва",
   "commerce.pay_in_chrome.body": "Плащането е отворено и попълнено във вашия Chrome. Там ще видите условията на магазина и ще платите със собствената си карта. taf продължава, щом платите.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Избрани сред магазините, които отговориха, според заявката ви: цена с доставка, срок на доставка, връщане и това, което поискахте. Никой магазин не плаща, за да бъде избран.",
   "commerce.price_from": "от {price}",
   "commerce.price_was": "Преди {price}, според магазина",
+  "commerce.prices_as_of": "Цени към",
+  "commerce.products": "Продукти",
   "commerce.rank": "№ {rank}",
   "commerce.returns.days": {
     "one": "Връщане: {count} ден",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Безплатно връщане: по всяко време",
   "commerce.returns.not_permitted": "Без връщане",
   "commerce.returns.unlimited": "Връщане: по всяко време",
+  "commerce.search_again": "Търси отново",
   "commerce.seller_unstated": "Магазинът не е посочил кой продава това",
   "commerce.shop_late": "{shop} не отговори навреме, затова не е в този списък.",
+  "commerce.shops_picked_from": "Магазини, от които е избрано",
   "commerce.show_more": "Показване на още {count}",
   "commerce.still_checking": "Още се проверява: {shops}…",
   "commerce.unit.item": "бр.",

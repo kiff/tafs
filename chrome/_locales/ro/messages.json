@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tafs-urile dvs. și pagina pe care vă aflați" },
   "settings_title": { "message": "Setări" },
   "setup_taf": { "message": "Configurați un taf nou pentru acest site" },
+  "steer_held": { "message": "Așteaptă să termine, apoi pleacă drept următorul dvs. mesaj" },
+  "steer_reads_next": { "message": "$TAF$ citește asta la următorul pas", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "A revenit" },
   "step_act_check": { "message": "S-a bifat o casetă" },
   "step_act_click": { "message": "S-a dat clic" },

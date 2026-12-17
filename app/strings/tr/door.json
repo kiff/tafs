@@ -143,6 +143,26 @@
   "door.paired": "Eşleştirildi",
   "door.paired_senders_today_more_dropped": "Bugün sizden ve eşleştirilmiş gönderenlerden {limit} / {limit_2}. Fazlası yarına kadar bırakılır.",
   "door.paired_senders_today_text_only": "Bugün sizden ve eşleştirilmiş gönderenlerden {today} / {limit}. Yalnızca metin: ekler açılmaz ve yanıt bunu belirtir.",
+  "door.phone.credits_month": {
+    "one": "ayda {count} kredi",
+    "other": "ayda {count} kredi"
+  },
+  "door.phone.customer_duty": "Bu numarayı arayanlara aramalarını nasıl kullandığınızı söylemek sizin sorumluluğunuzdadır. KIFF'in DPA'sı, KIFF ve AWS'nin bunlarla ne yaptığını kapsar.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} dakika dahil",
+    "other": "{count} dakika dahil"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} kaldı",
+    "other": "{count} kaldı"
+  },
+  "door.phone.release": "Bırak",
+  "door.phone.renews": "{date} tarihinde yenilenir",
+  "door.phone.type.local": "yerel",
+  "door.phone.type.toll_free": "ücretsiz",
+  "door.phone.where": "{country}, {type} · bu taf yanıtlar",
+  "door.phone.zero_credits": "Bu hattın ayı için yeterli kredi yok: {date} tarihine kadar yalnızca sesli mesaj alır, ardından bırakılır ve bırakılan bir numara geri alınamaz. Hattı tutmak için kredi ekleyin.",
   "door.press_add_door": "Kapı eklemek için {taf} üzerine basın",
   "door.press_close": "{door} kapısını kapatmak için {taf} üzerine basın",
   "door.press_open": "{door} kapısını açmak için {taf} üzerine basın",

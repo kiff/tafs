@@ -25,6 +25,15 @@ import bot.tafs.app.views.TafActions
 import bot.tafs.app.views.TafChatView
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.time.Instant
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import bot.tafs.app.model.Answer
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -110,5 +119,48 @@ class ArrowOverCardTest {
       compose.mainClock.advanceTimeBy(3_000)
     }
     compose.onNodeWithTag(JUMP_TO_LATEST).assertExists()
+  }
+
+  /**
+   * A held call answered in the chat, while the person had read back up: the chat follows to what the taf says next, as after a
+   * send, so the reply the yes lets it give lands on screen, never below the fold under a still screen.
+   */
+  @Test fun answeringAHeldCallInTheChatFollowsToTheTafsNextWords() {
+    compose.mainClock.autoAdvance = false
+    // One who answers holds for the account (KIFF's holds.answer), so the card offers its buttons.
+    // One who answers holds for the account (KIFF's holds.answer), on a call still waiting (it expires a day from now), so the card
+    // offers its buttons.
+    var shown by mutableStateOf(state().let { s ->
+      s.copy(
+        kiffAccount = s.kiffAccount?.copy(capabilities = listOf("cards.manage", "holds.answer")),
+        held = s.held.map { it.copy(expiresAt = Instant.now().plusSeconds(86_400)) },
+      )
+    })
+    val answered = mutableListOf<Answer>()
+    val acts = TafActions(
+      answer = { _, a -> answered += a }, togglePause = {}, revoke = {}, loadMemory = {}, forget = { _, _ -> }, loadChat = {},
+      sendChat = { _, _, _, _ -> }, issuer = "KIFF",
+      doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
+      coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
+      connections = ConnectionActions({}, { false }),
+    )
+    compose.setContent { TafsTheme { TafChatView("refunds-1", shown, acts) } }
+    compose.mainClock.advanceTimeBy(3_000)
+    // Read back a little: the thread stops following, and the held card is still on screen to answer.
+    compose.onNodeWithTag("chat-thread").performTouchInput { swipeDown(startY = centerY, endY = centerY + 40f, durationMillis = 400) }
+    compose.mainClock.advanceTimeBy(3_000)
+    compose.onNode(hasText("Approve once", substring = true), useUnmergedTree = true).performClick()
+    compose.mainClock.advanceTimeBy(1_000)
+    assertEquals(listOf<Answer>(Answer.ApproveOnce), answered)
+    // The taf goes on and writes after the yes: its words arrive at the end of the thread, below the answered card (as the app shows
+    // it, the card stays in place until KIFF's read moves it), and longer than the screen, so only following brings the last line.
+    val start = Instant.parse("2026-12-04T08:00:00Z")
+    val long = "Checked the order, the customer's message and the refund rules for this case. ".repeat(6)
+    val more = (0 until 3).map { i -> ChatMessage(start.plusSeconds(60L * 21 + i), ChatMessage.From.taf, "Step $i: $long", "s9$i") }
+    shown = shown.copy(
+      chats = mapOf("refunds-1" to shown.chats["refunds-1"].orEmpty() + more + ChatMessage(start.plusSeconds(60L * 22), ChatMessage.From.taf, "Refunded order 1042 after your yes", "s99")),
+    )
+    compose.mainClock.advanceTimeBy(3_000)
+    compose.onNodeWithText("Refunded order 1042 after your yes").assertIsDisplayed()
   }
 }

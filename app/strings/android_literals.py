@@ -16,6 +16,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SOURCES = os.path.join(REPO, "android", "app", "src", "main", "kotlin", "bot", "tafs", "app")
+# The call's session, shared by the phone and the Wear OS watch (android/voice): the same package, so its files are named
+# from the same root ("kiff/VoiceSession.kt") and android_kept.json keeps them under the same names.
+VOICE = os.path.join(REPO, "android", "voice", "src", "main", "kotlin", "bot", "tafs", "app")
+ROOTS = (SOURCES, VOICE)
 KEPT = os.path.join(HERE, "android_kept.json")
 
 # Whole files that stay in code, and why.
@@ -180,34 +184,44 @@ def kept_by_rule(text, before, after):
     return None
 
 
-def scan(sources=SOURCES, kept_path=KEPT):
-    """The English literals left in code: [(file, line, body)]."""
+def path_of(rel):
+    """Where a file named from the app's root is: in the app, or in the shared call session."""
+    for root in ROOTS:
+        path = os.path.join(root, rel)
+        if os.path.exists(path):
+            return path
+    return os.path.join(SOURCES, rel)
+
+
+def scan(sources=None, kept_path=KEPT):
+    """The English literals left in code: [(file, line, body)], in every root of ROOTS, or in [sources] alone."""
     kept = {}
     if kept_path and os.path.exists(kept_path):
         with open(kept_path, encoding="utf-8") as f:
             kept = json.load(f)
     left = []
-    for root, _, files in os.walk(sources):
-        for name in sorted(files):
-            if not name.endswith(".kt"):
-                continue
-            path = os.path.join(root, name)
-            rel = os.path.relpath(path, sources).replace(os.sep, "/")
-            if any(rel == f or (f.endswith("/") and rel.startswith(f)) for f in KEPT_FILES):
-                continue
-            with open(path, encoding="utf-8") as f:
-                text = f.read()
-            for start, end, body in literals(text):
-                if not english(body):
+    for top in ([sources] if sources else ROOTS):
+        for root, _, files in os.walk(top):
+            for name in sorted(files):
+                if not name.endswith(".kt"):
                     continue
-                line_start = text.rfind("\n", 0, start) + 1
-                if text[line_start:start].lstrip().startswith(("//", "*")):
+                path = os.path.join(root, name)
+                rel = os.path.relpath(path, top).replace(os.sep, "/")
+                if any(rel == f or (f.endswith("/") and rel.startswith(f)) for f in KEPT_FILES):
                     continue
-                if kept_by_rule(body, text[line_start:start], text[end:end + 40]):
-                    continue
-                if body in kept.get(rel, {}):
-                    continue
-                left.append((rel, text.count("\n", 0, start) + 1, body))
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                for start, end, body in literals(text):
+                    if not english(body):
+                        continue
+                    line_start = text.rfind("\n", 0, start) + 1
+                    if text[line_start:start].lstrip().startswith(("//", "*")):
+                        continue
+                    if kept_by_rule(body, text[line_start:start], text[end:end + 40]):
+                        continue
+                    if body in kept.get(rel, {}):
+                        continue
+                    left.append((rel, text.count("\n", 0, start) + 1, body))
     return sorted(set(left))
 
 

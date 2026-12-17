@@ -48,6 +48,18 @@
     <string name="taf_halt_title">Bekukan</string>
     <string name="taf_pause">Jeda</string>
     <string name="taf_state_halted">Dibekukan</string>
+    <string name="voice_bubble_label">Bicara dengan %1$s</string>
+    <string name="voice_bubble_talk">Bicara</string>
+    <string name="voice_call_connecting">Menghubungkan…</string>
+    <string name="voice_call_end_call">Akhiri panggilan</string>
+    <string name="voice_call_ended">Panggilan berakhir.</string>
+    <string name="voice_call_ended_credits">Panggilan berakhir: menit suara dan kredit Anda habis.</string>
+    <string name="voice_call_ended_limit">Panggilan mencapai batas waktunya.</string>
+    <string name="voice_call_listening">Mendengarkan…</string>
+    <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
+    <string name="voice_call_speaking">Berbicara…</string>
+    <string name="voice_call_thinking">Berpikir…</string>
+    <string name="voice_minutes_out">Tidak ada menit suara tersisa hari ini.</string>
     <string name="watch_all_chats">Semua obrolan</string>
     <string name="watch_all_your_tafs">Semua tafs Anda</string>
     <string name="watch_already_answered">Sudah dijawab, atau sudah berakhir.</string>
@@ -60,6 +72,7 @@
     <string name="watch_ask_text_only">tafs menerima kata-kata Anda sebagai teks, tidak pernah suara Anda.</string>
     <string name="watch_asking_phone">Bertanya ke ponsel Anda…</string>
     <string name="watch_calendar_today">Kalender hari ini</string>
+    <string name="watch_call_tile">Bicara</string>
     <string name="watch_check_phone">Periksa koneksi ponsel Anda</string>
     <string name="watch_check_phone_sub">Setujui panggilan di sana, di Menunggu Anda.</string>
     <string name="watch_check_phone_title">Periksa ponsel Anda</string>
@@ -97,6 +110,7 @@
     <string name="watch_mic_needed">Untuk bertanya dengan suara, izinkan mikrofon untuk tafs di jam tangan ini.</string>
     <string name="watch_more_on_phone">Selebihnya ada di ponsel Anda.</string>
     <string name="watch_needs_lock">Untuk mengirim, menolak, atau membekukan dari jam tangan ini, atur kunci layar di jam tangan dan buka kuncinya.</string>
+    <string name="watch_needs_phone_tafs">tafs di jam ini memerlukan tafs di ponsel Anda.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s menunggu Anda</item>
     </plurals>
@@ -113,8 +127,12 @@
     <string name="watch_phone_link_failed">Tidak dapat berkomunikasi dengan ponsel Anda. Coba lagi.</string>
     <string name="watch_phone_no_answer">Ponsel Anda tidak menjawab tepat waktu. Coba lagi.</string>
     <string name="watch_phone_no_app">tafs tidak ada di ponsel Anda. Pasang di sana, lalu coba lagi.</string>
+    <string name="watch_phone_not_near_call">Ponsel Anda tidak di dekat, jadi Anda tidak bisa bicara dengan %1$s sekarang.</string>
     <string name="watch_phone_not_reachable">Ponsel Anda tidak terjangkau. Dekatkan, lalu coba lagi.</string>
     <string name="watch_phone_update_app">Perbarui tafs di ponsel Anda, lalu coba lagi.</string>
+    <string name="watch_pin_hint">Untuk menyimpan taf di sini, ketuk “Sematkan” di halamannya.</string>
+    <string name="watch_pin_to_call">Sematkan</string>
+    <string name="watch_pinned">Disematkan</string>
     <string name="watch_play">Putar</string>
     <string name="watch_qr_needs_me_today">Apa yang butuh saya hari ini?</string>
     <string name="watch_qr_not_now">Nanti saja</string>
@@ -138,6 +156,7 @@
     <string name="watch_resume_on_phone">Lanjutkan di ponsel Anda</string>
     <string name="watch_retry">Coba lagi</string>
     <string name="watch_review">Periksa sebelum mengirim</string>
+    <string name="watch_sample_tag">Contoh</string>
     <string name="watch_seconds_left">Tersisa %1$s dtk</string>
     <string name="watch_sending">Mengirim…</string>
     <string name="watch_sent">Terkirim</string>
@@ -153,12 +172,18 @@
     <string name="watch_signed_out_here">Keluar di jam tangan ini. Ponsel Anda tetap masuk.</string>
     <string name="watch_stopped_at_limit">Berhenti di batas %1$s. Yang terdengar ada di bawah.</string>
     <string name="watch_swipe_settings">Geser ke kiri untuk pengaturannya</string>
+    <string name="watch_talk_line">Suara Anda dikirim melalui tafs cloud ke Microsoft Azure di Uni Eropa.</string>
+    <string name="watch_talk_needs_lock">Untuk bicara dari jam ini, atur kunci layar di jam ini.</string>
+    <string name="watch_talked_lately">Baru diajak bicara</string>
     <string name="watch_tap_start">Ketuk Mulai, lalu bicara. Kata-kata Anda muncul di sini saat Anda berbicara.</string>
     <string name="watch_timing">Mendengarkan %1$s md · tanda terima %2$s md · hasil %3$s md</string>
     <string name="watch_transcribing">Mengubahnya menjadi teks di ponsel Anda…</string>
     <string name="watch_trust">Jam tangan ini tidak menyimpan kata sandi atau kunci apa pun, dan tidak menyetujui apa pun: yang memerlukan persetujuan Anda menunggu ponsel Anda. tafs Anda hanya melakukan apa yang diizinkan Card-nya.</string>
     <string name="watch_type">Ketik</string>
     <string name="watch_type_hint">Tulis ke Coach…</string>
+    <string name="watch_unlock_to_call">Buka kunci untuk bicara</string>
+    <string name="watch_unpin">Lepas sematan</string>
+    <string name="watch_unpin_hint">Untuk melepas sematan, buka halamannya.</string>
     <string name="watch_update_phone">Perbarui tafs di ponsel Anda, lalu coba lagi.</string>
     <string name="watch_view_on_phone">Lihat di ponsel</string>
     <string name="watch_view_only_phone">Ponsel ini hanya dapat melihat, jadi Anda tidak dapat bertanya dari jam tangan. Masuk di ponsel yang dapat menyetujui.</string>

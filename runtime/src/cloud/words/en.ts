@@ -1,10 +1,17 @@
-/** A time as a line says it: hours and minutes, and the weekday when it isn't today ("Fri"), in the language. */
-export interface When { hm: string; day?: string }
+/**
+ * A time as a line says it: hours and minutes, and its day when it isn't today, in the language, by the served date rule
+ * (work.ts dayOf): a weekday ("Fri") or a date ("Sun 13 Dec"); or, with `rel`, the language's own word for yesterday,
+ * which a line says without an article ("gestern um 09:00", never "am gestern").
+ */
+export interface When { hm: string; day?: string; rel?: true }
 
 /** A run's count of its calls, from its record (kiff/agents' `tally`, summed over its tools). */
 export interface Counted { sent: number; held: number; refused: number; failed: number; unknown: number }
 
-const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
+const bare = (t: When) => (t.rel ? `${t.hm} ${t.day}` : t.day ? `${t.day} ${t.hm}` : t.hm);
+/** A time naming a run or a check: "the Wed 09:00 run", and yesterday's as "yesterday's 09:00 run"; `The` starts a line. */
+const the = (t: When) => (t.rel ? `${t.day}'s ${t.hm}` : `the ${bare(t)}`);
+const The = (t: When) => { const x = the(t); return x.charAt(0).toUpperCase() + x.slice(1); };
 const list = (xs: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(xs);
 const day = (d: number) => new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d)));
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
@@ -28,7 +35,6 @@ export const en = {
   your_step_done: "Done",
   your_step_skip: "Skip it",
   your_step_open: (vendor: string) => `Open in ${vendor}`,
-  your_step_reminder: (what: string) => `Your step is still waiting: ${what}`,
   your_step_line: (what: string) => `Your step: ${what}`,
   // "Your turn" in the hosted browser: a step its taf handed to the owner, done in the live view (hands.ts).
   your_turn_title: (site: string) => `Your turn on ${site}`,
@@ -69,6 +75,14 @@ export const en = {
   coach_waiting_clear_title: (n: number) => `End ${n} waiting Coach chats?`,
   coach_waiting_clear_text: "Nothing is approved or sent. Each chat ends, and a connection it asked for that no taf uses is withdrawn.",
   coach_waiting_clear_no: "Keep them",
+  // Coach's offer of a phone line for a taf's phone door (the phone line in credits): the label shape "({country}, {type})" so
+  // no language inflects a country, and the figures already said, from the door's own plurals (door.phone.*), so no plural
+  // logic here. Nothing is bought until the person approves the Card; add_credits when the balance can't pay the first month.
+  coach_phone_propose: (country: string, type: string, creditsMonth: string, minutesIncluded: string, rate: string) => `I suggest a phone line (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, then ${rate} a minute. Pick one:`,
+  coach_phone_toll_free_instead: "Toll-free instead",
+  coach_phone_another_country: "Another country",
+  coach_phone_nothing_bought: "Nothing is bought until you approve the Card.",
+  coach_phone_add_credits: (creditsMonth: string, balance: string) => `Add credits to get this line. It needs: ${creditsMonth}. You have: ${balance}.`,
   // A new taf's result answered as not made because its draft was never approved: the owner reads it on the result's
   // card, and Coach asks for the approval. A taf with no app has no Card, so its line names none.
   setup_card_not_approved: (taf: string) => `${taf} isn't set up yet: its Card wasn't approved. Approve it to finish.`,
@@ -107,6 +121,7 @@ export const en = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach's reads of ${vendor} couldn't be set up` : "Coach's reads of the app couldn't be set up",
   step_reads_why: (vendor: string) => vendor ? `${vendor} is connected: only the reads Coach makes while it sets up weren't allowed.` : "The app is connected: only the reads Coach makes while it sets up weren't allowed.",
   step_reads_next: (vendor: string) => vendor ? `Next: ask Coach to go on without reading ${vendor} first.` : "Next: ask Coach to go on without reading the app first.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} is connected` : "The app is connected"}: the reads Coach makes while it sets up weren't approved again${why ? `: ${why}` : ""}. Nothing was approved. The request is kept: approve again when you're ready.`,
   removal_goes: (apps: string[]) => `${new Intl.ListFormat("en", { type: "conjunction" }).format(apps)} ${apps.length > 1 ? "go" : "goes"} with it.`,
   removal_stays: (app: string, tafs: string[]) => `${app} stays: ${new Intl.ListFormat("en", { type: "conjunction" }).format(tafs)} ${tafs.length > 1 ? "use" : "uses"} it.`,
   doing_draft: "Drafting the Card…",
@@ -175,9 +190,13 @@ export const en = {
   check_dropped_hourly: "Its check couldn't read the app, so it runs without the check for now, at most once an hour. Coach can fix the check.",
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
+  approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
+  approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
+  approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_registered_name: (asked: string, given: string) => `This Card names "${asked}", but the connection gives the taf that tool as "${given}". Nothing was approved. Coach drafts it again.`,
@@ -189,6 +208,7 @@ export const en = {
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_card_lines: "This Card's words didn't match what it allows. Nothing was approved. Coach drafts it again.",
   approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
   approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
   approval_rules_required: "Coach drafted this without showing you the rules to agree to. Nothing was approved. Coach shows you the rules first.",
@@ -278,7 +298,7 @@ export const en = {
   approval_drive_key: "Letting Coach drive the app takes your fingerprint. Nothing started; approve it again with your fingerprint.",
   // A taf's removal unsigned, or signed without the screen lock, once signing is required (handler.ts, removalSigned).
   remove_signed: "Remove it from your device: removing a taf asks for your screen lock each time. Nothing was removed.",
-  version_signed: "Install it from your device: this version asks for your screen lock. Nothing was installed.",
+  version_signed: "This version installs only once you confirm it with your screen lock. Nothing was installed.",
   // A version's Card couldn't be got ready to try or install it: said on the refusal, which both apps show.
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
@@ -381,16 +401,16 @@ export const en = {
   work_replied_at: (t: When) => `Replied at ${bare(t)}`,
   work_reply_not_sent: (why: string) => `Reply not sent: ${why}`,
   work_provider_refused: "the provider didn't take it",
-  work_skipped_busy: (t: When) => `Skipped the ${bare(t)} run: the last one was still working`,
-  work_skipped_late: (t: When) => `Skipped the ${bare(t)} run: it came too late to run`,
-  work_skipped_too_large: (t: When) => `Skipped the ${bare(t)} run: its work was too big for one run`,
-  work_skipped_credits: (t: When) => `Skipped the ${bare(t)} run: your account's tafs wait for credits`,
-  work_skipped_sign_in: (t: When) => `Held the ${bare(t)} run: its saved sign-in at a site stopped working`,
-  work_skipped_switching: (t: When) => `Skipped the ${bare(t)} run: its taf was switching versions`,
-  work_check_failed: (t: When, app?: string) => `The ${bare(t)} check couldn't read ${app ?? "the app"}`,
-  work_check_stuck: (t: When) => `The ${bare(t)} check failed`,
-  work_run_retrying: (t: When) => `The ${bare(t)} run didn't finish: its work goes to the next run`,
-  work_run_unfinished: (t: When) => `The ${bare(t)} run stopped part-way: what it was working on won't be tried again`,
+  work_skipped_busy: (t: When) => `Skipped ${the(t)} run: the last one was still working`,
+  work_skipped_late: (t: When) => `Skipped ${the(t)} run: it came too late to run`,
+  work_skipped_too_large: (t: When) => `Skipped ${the(t)} run: its work was too big for one run`,
+  work_skipped_credits: (t: When) => `Skipped ${the(t)} run: your account's tafs wait for credits`,
+  work_skipped_sign_in: (t: When) => `Held ${the(t)} run: its saved sign-in at a site stopped working`,
+  work_skipped_switching: (t: When) => `Skipped ${the(t)} run: its taf was switching versions`,
+  work_check_failed: (t: When, app?: string) => `${The(t)} check couldn't read ${app ?? "the app"}`,
+  work_check_stuck: (t: When) => `${The(t)} check failed`,
+  work_run_retrying: (t: When) => `${The(t)} run didn't finish: its work goes to the next run`,
+  work_run_unfinished: (t: When) => `${The(t)} run stopped part-way: what it was working on won't be tried again`,
   health_streak: (n: number) => `Its last ${n} scheduled runs couldn't start`,
   health_streak_one: "Its last scheduled run couldn't start",
   health_check_failing: (n: number, since: string, app?: string) => `The scheduled check couldn't read ${app ?? "the app"} ${n} times in a row, since ${since}`,
@@ -525,6 +545,13 @@ export const en = {
   item_state_in_progress: "In progress",
   item_state_failed: "Failed",
   item_kind_label: "Item",
+  picked_how: "Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.",
+  products_kind_label: "Products",
+  products_lowest_found: "Lowest found",
+  products_shops_picked_from: "Shops picked from",
+  products_prices_as_of: "Prices as of",
+  products_ask_about_it: "Ask about it",
+  products_search_again: "Search again",
   item_source: (taf: string) => `by ${taf}`,
   item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
@@ -535,6 +562,9 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `From version ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
   // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
   version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
   version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
@@ -612,7 +642,7 @@ export const en = {
   cr_export_current: "This period",
   cr_export_previous: "Last period",
   cr_raise_to: (eur: string) => `Raise the spend limit to ${eur}`,
-  cr_plan_used_up: (plan: string) => `${plan} · this period's credits and your packs are used`,
+  cr_plan_used_up: (plan: string) => `${plan} · this period's credits are used, and none are left in packs`,
   cr_plan_left: (plan: string, credits: string) => `${plan} · ${credits} left this period`,
   cr_packs_left: (credits: string) => `${credits} in packs, which never expire`,
   cr_your_plan: "Your plan",
@@ -650,8 +680,8 @@ export const en = {
   cr_w_limit_raise: (day: string) => `Spend limit reached. Raise it, or your tafs go on from ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Your tafs are waiting: the spend limit is reached, and it can't go higher from the app. Contact KIFF to raise it further, or ${again}.`,
   cr_w_limit_admin: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
-  cr_w_used_pack: (again: string) => `Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or ${again}.`,
-  cr_w_used_wait: (day: string) => `Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on ${day}.`,
+  cr_w_used_pack: (again: string) => `Your tafs are waiting: this period's credits are used, and none are left in packs. A pack lets them go on, or ${again}.`,
+  cr_w_used_wait: (day: string) => `Your tafs are waiting: this period's credits are used, and none are left in packs. They go on when the period starts again on ${day}.`,
   // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat,
   // a taf's hand-off, Coach's task, tafs trying a delivery again, a purchase's outcome, and else Run now.
   from_door: (channel?: string) => `By ${channel ?? "its door"}`,
@@ -665,6 +695,8 @@ export const en = {
   // Push alerts (push.ts, handler.ts): to each phone in its own language, kept from when it registered.
   push_held_title: "A taf needs you",
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
+  // A computer that can't sign asks its phone: the alert names no item, amount or computer, since it goes through Apple's or Google's servers.
+  push_ask_body: "Your computer asks for your approval. Open tafs to see it.",
   push_a_call: "A call",
   push_signed_out: (who: string, taf: string) => `${who} signed ${taf} out · sign in again`,
   push_a_provider: "A provider",
@@ -758,6 +790,16 @@ export const en = {
   case_pair: "Pair",
   case_do_it: "Do it",
   case_says: (taf: string) => `Note from ${taf}`,
+  // A sent message on a case's thread, by whose mail it is (cases.ts byLineOf): the taf's on its own, or a person's on the
+  // account. Never "you": `by: owner` doesn't say which person, and a manager opening the case didn't send it.
+  case_sent_by_person: "Sent by a person",
+  case_sent_by_taf: (taf: string) => `Sent by ${taf}`,
+  // The thread's lines (work#1036), one key each, never joined in an app: the note went to no one, the draft isn't sent yet.
+  case_note_line: (taf: string, who: string) => `Note from ${taf} · not sent to ${who}`,
+  case_note_short: (taf: string) => `Note from ${taf} · not sent`,
+  case_draft_line: (who: string, channel?: string) => (channel ? `To ${who} · by ${channel} · not sent yet` : `To ${who} · not sent yet`),
+  case_draft_short: "Not sent yet",
+  case_since: (date: string) => `Since ${date}`,
   // A case's state, drawn as a pill as item_state_* is (cases.ts CaseStatus): a short label, not a sentence.
   case_state_waiting_on_you: "Needs you",
   case_state_working: "Working on it",
@@ -789,6 +831,12 @@ export const en = {
   // Two or more at once, in one push: either count can be 0, never both.
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered: your tafs waited for credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "event" : "message"}${form === "one" ? "" : "s"} went unanswered while halted`,
+  unanswered_door_halted: (who: string, door: string) => `A message by ${door} from ${who} went unanswered while halted.`,
+  unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
@@ -880,6 +928,32 @@ export const en = {
   act_sending: "Sent; waiting for the app's answer",
   act_unknown: "The app's answer wasn't recorded; check its records",
   act_today: "Today",
+  // The running list (handling.ts): the chat's line, served whole as handling_count.line so no app joins plurals ("Handling 11 · 2 need you";
+  // "Handling 3" when none needs the person), and its full page's group titles after Needs you and Today.
+  handling_line: (open: number, needYou: number, _formOpen: Intl.LDMLPluralRule, formNeedYou: Intl.LDMLPluralRule) => (needYou > 0 ? `Handling ${open} · ${(formNeedYou === "one" ? `${needYou} needs you` : `${needYou} need you`)}` : `Handling ${open}`),
+  handling_group_this_week: "This week",
+  handling_group_earlier: "Earlier",
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
+  case_handle: (n: number) => `Case ${n}`,
+  case_nudge_ready: (who: string) => `A reply to ${who} is ready. Not sent yet.`,
+  case_review: "Review",
+  handling_row_line: (door: string, since: string) => `${door} · since ${since}`,
+  handling_empty: "Nothing open right now.",
+  case_files_in: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file came with it` : `${n} files came with it`),
+  case_files_out: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file goes with the reply` : `${n} files go with the reply`),
+  case_show_original: "Show the original",
+  case_reply_title: "The reply",
+  case_sent_update: (taf: string) => `Sent. ${taf} goes on when they answer.`,
+  case_redrafted: "Redrafted",
+  act_section_cases: "Cases",
+  act_section_knocks: "Unknown senders",
+  act_section_runs: "Runs",
+  act_answer_in_chat: (taf: string) => `Answer in ${taf}'s chat`,
+  act_knock_unknown: "An unknown sender wrote",
+  act_knock_line: (door: string) => `${door} · not paired · nothing was done`,
+  act_empty: "Nothing has happened yet.",
+  act_empty_line: (taf: string) => `Every case ${taf} handles, and every run, shows here.`,
+  shown_stays: "What's shown stays.",
   act_end: "Nothing older in this view",
   record_hint: "Search by order, invoice, amount or action",
   record_removed: (name: string) => `${name} (removed)`,
@@ -1044,6 +1118,42 @@ export const en = {
   door_replies_title: "Sends its replies by itself",
   door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
+  // Each door switch's ⓘ sheet (doors.ts switchSheet): its headings, then each section, with the taf's name and the
+  // door's own limits. Every line says what the code does, nothing more.
+  sheet_heading_does: "What it does",
+  sheet_heading_why_off: "Why it starts off",
+  sheet_heading_risk: "What could go wrong",
+  sheet_heading_safe: "When to turn it on",
+  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Mail from someone you haven't paired can start ${taf}, if the door proves the mail really comes from that address. Up to ${perSender} a day from one address, and ${perDay} a day in all. Anything else waits for you under Unknown senders, and nothing runs.`,
+  sheet_proven_why_off: (taf: string) => `${taf} acts for you. A stranger who can start it can ask it for what it does.`,
+  sheet_proven_risk: (taf: string) => `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${taf} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.`,
+  sheet_proven_safe: "For a desk that answers the public, when its Card can't move money or send by itself.",
+  sheet_replies_does: (n: number) => `A reply to someone you paired goes out without waiting for you, up to ${n} a day. Replies to anyone else, and any past ${n}, always wait for you.`,
+  sheet_replies_why_off: (taf: string) => `What ${taf} writes goes out in your name. Off, you read every reply before it leaves.`,
+  sheet_replies_risk: "A wrong reply reaches someone you paired before you see it.",
+  sheet_replies_safe: (taf: string) => `For routine answers to people you trust, once ${taf}'s drafts have been right for a while.`,
+  sheet_pair_title: "Pair someone",
+  sheet_pair_heading_why_off: "Why no one is paired at first",
+  sheet_pair_heading_safe: "When to pair",
+  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Replies to them wait for you unless "${replies}" is on.`,
+  sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
+  sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
+  sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
+  // Pause every start's sheet, beside its button on Starts when (knob.ts pause_sheet).
+  sheet_pause_title: "Pause every start",
+  sheet_pause_heading_not_stop: "What it doesn't stop",
+  sheet_pause_heading_safe: "When to use it",
+  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later.`,
+  sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
+  sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
+  // Halt all's ⓘ sheet (E) and Resume's held count: what waits while halted runs on its own once resumed, oldest first (tafs#3513).
+  sheet_halt_title: "Halt all",
+  sheet_halt_heading_waits: "What waits",
+  sheet_halt_heading_safe: "When to use it",
+  sheet_halt_does: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume.",
+  sheet_halt_waits: "Mail to their doors and app events wait, up to 48 hours. When you resume, they run on their own, oldest first. To keep a door's mail from running, close its door before you resume.",
+  sheet_halt_safe: "When a taf does what it shouldn't and everything has to stop now. To stop one taf starting on its own, use Pause every start.",
+  sheet_halt_resume_held: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 message waits: it runs as soon as you resume." : `${n} messages wait: they run as soon as you resume, oldest first.`),
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,
@@ -1137,6 +1247,7 @@ export const en = {
   ct_taf_pause: "Pause or resume a taf's schedule",
   ct_taf_results: "Set where a taf's results go",
   ct_taf_door_api: "Draft a door from another application",
+  ct_taf_phone_line: "Propose a phone number for a taf",
   ct_taf_dial: "Draft a change to a taf",
   ct_taf_estimate: "Say what a taf will likely use",
   ct_taf_offering: "Read the plans and packs on sale",
@@ -1201,6 +1312,20 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
+  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
+  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
+  pl_title: (taf: string) => `Give ${taf} a phone number`,
+  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
+  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
+  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
+  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
+  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
+  pl_confirm: "I'll publish this notice",
+  pl_claim_button: "Get this number",
+  pl_open: "Open the phone step",
+  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
+  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1261,6 +1386,9 @@ export const en = {
   cts_taf_door_api: "Draft a door for an application",
   cts_taf_door_api_does: "Write a door through which your company's own software hands a taf work. Nothing is made from a draft: you approve the door yourself.",
   cts_taf_door_api_why: "A draft is what you'd approve.",
+  cts_taf_phone_line: "Propose a phone number",
+  cts_taf_phone_line_does: "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself.",
+  cts_taf_phone_line_why: "A proposal is what you'd approve.",
   cts_taf_estimate: "Estimate a taf's credits",
   cts_taf_estimate_does: "Say what a taf will likely use in a month, from records, before you approve it. It calls no app.",
   cts_taf_estimate_why: "It reads your tafs' runs and your plan.",

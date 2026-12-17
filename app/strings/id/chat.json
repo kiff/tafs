@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "File itu tidak dapat dibaca.",
   "chat.file.uploading": "Mengunggah",
+  "chat.handling.case_from": "Melalui {door}",
+  "chat.handling.more": {
+    "other": "{count} lagi"
+  },
+  "chat.handling.run": "Eksekusi terjadwal",
+  "chat.handling.run_scheduled": "Terjadwal: {job}",
+  "chat.handling.state_waiting_on_them": "Menunggu balasan",
+  "chat.handling.state_waiting_on_you": "Menunggu Anda",
+  "chat.handling.state_working": "Sedang dikerjakan",
+  "chat.handling.title": "Yang sedang saya tangani",
   "chat.held": "Menunggu sampai selesai, lalu dikirim sebagai pesan Anda berikutnya",
   "chat.it_fallback": "Ia",
   "chat.it_lower": "ia",

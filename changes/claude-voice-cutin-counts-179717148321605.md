@@ -1,0 +1,1 @@
+- **Voice calls:** each call's end line now counts how often the person, or another voice, began speaking while the voice was heard, and whether that stopped it, and on an iPad why the call used the raw microphone (tafs cloud's relay). [docs/voice.md](../docs/voice.md)

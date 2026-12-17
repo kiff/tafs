@@ -1,0 +1,4 @@
+Neu:
+• Hält ein taf einen Schritt für deine Antwort an, zählt seine Mitteilung bis zu deiner Antwortfrist herunter, auch auf dem Sperrbildschirm, wo sie weiter nur „Ein taf braucht dich“ zeigt.
+• In der Einrichtungs-Zustimmung von Coach zeigt ein Tool, das KIFF nicht kennt und das seine App als schreibgeschützt markiert, seine Auswahl samt „Es liest nur“ ohne vorheriges Tippen.
+• Für Admins enthält „Meine Daten herunterladen“ jetzt auch die Kontodaten von KIFF, ohne Umweg über kiff.dev.

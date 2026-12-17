@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, your tafs and the page you're on", "description": "Settings: the heading of the section about Coach and tafs reading the page in front." },
   "settings_title": { "message": "Settings", "description": "The ⋮ menu's item, and the heading of the side panel's Settings screen." },
   "setup_taf": { "message": "Set up a new taf for this site" },
+  "steer_held": { "message": "Waits until it's done, then goes as your next message" },
+  "steer_reads_next": { "message": "$TAF$ reads this at its next step", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Went back", "description": "A step in the side panel's list: the taf went back to the page before." },
   "step_act_check": { "message": "Ticked a box" },
   "step_act_click": { "message": "Clicked" },

@@ -143,6 +143,26 @@
   "door.paired": "Զուգակցված է",
   "door.paired_senders_today_more_dropped": "{limit} {limit_2}-ից ձեզանից և զուգակցված ուղարկողներից այսօր։ Ավելինները դեն են գցվում մինչև վաղը։",
   "door.paired_senders_today_text_only": "{today} {limit}-ից ձեզանից և զուգակցված ուղարկողներից այսօր։ Միայն տեքստ․ կցորդները չեն բացվում, և պատասխանն այդ մասին ասում է։",
+  "door.phone.credits_month": {
+    "one": "ամսական {count} կրեդիտ",
+    "other": "ամսական {count} կրեդիտ"
+  },
+  "door.phone.customer_duty": "Դուք պետք է ասեք այս համարին զանգողներին, թե ինչպես եք օգտագործում նրանց զանգերը։ KIFF-ի DPA-ն ներառում է այն, ինչ KIFF-ը և AWS-ն անում են դրանց հետ։",
+  "door.phone.kind": "Հեռախոս",
+  "door.phone.minutes_included": {
+    "one": "ներառված է {count} րոպե",
+    "other": "ներառված է {count} րոպե"
+  },
+  "door.phone.minutes_left": {
+    "one": "մնացել է {count}",
+    "other": "մնացել է {count}"
+  },
+  "door.phone.release": "Ազատել",
+  "door.phone.renews": "թարմացվում է {date}",
+  "door.phone.type.local": "տեղական",
+  "door.phone.type.toll_free": "անվճար",
+  "door.phone.where": "{country}, {type} · պատասխանում է այս taf-ը",
+  "door.phone.zero_credits": "Այս գծի ամսվա համար կրեդիտները բավարար չեն. մինչև {date} այն ընդունում է միայն ձայնային փոստ, ապա ազատվում է, և ազատված համարը հնարավոր չէ հետ ստանալ։ Ավելացրեք կրեդիտներ՝ այն պահելու համար։",
   "door.press_add_door": "Սեղմեք {taf}-ը՝ դուռ ավելացնելու համար",
   "door.press_close": "Սեղմեք {taf}-ը՝ {door}-ը փակելու համար",
   "door.press_open": "Սեղմեք {taf}-ը՝ {door}-ը բացելու համար",

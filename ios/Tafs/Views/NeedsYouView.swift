@@ -13,6 +13,8 @@ struct NeedsYouView: View {
                 }
                 // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
                 ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
+                // A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android.
+                ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
@@ -23,15 +25,19 @@ struct NeedsYouView: View {
                 }
                 // A saved sign-in that needs the owner, soon or stopped and holding a run (docs/api.md, "Needs you, and the
                 // run that waits"), in tafs cloud's words, as on the Mac and Android.
-                ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
-                // A knock at a taf's door waits for the owner too (kiff/tafs#236, item 17).
-                // Or a reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
-                let knocked = model.tafs.filter { knocks($0) > 0 || $0.heldReplyLine != nil }
+                Group {
+                    ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
+                    // An app a taf uses whose sign-in ended (the brief's "Sign in again"), in tafs cloud's words, as on Android.
+                    ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id("reconnect|" + r.id) }
+                }
+                // A reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
+                // A knock waits on nothing of the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
+                let replying = model.tafs.filter(\.waitsInNeedsYou)
                 // A money call whose outcome KIFF can't prove: the owner says whether it happened.
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -51,35 +57,7 @@ struct NeedsYouView: View {
                     }
                     .accessibilityIdentifier("needs-you.held-unread")
                 }
-                if !knocked.isEmpty {
-                    ForEach(knocked) { taf in
-                        // Its door requests are answered on Activity, so it opens there, not on Chat.
-                        NavigationLink { TafDetailView(tafID: taf.id, opensOn: TafDetailView.activitySection) } label: {
-                            Panel(stroke: Theme.amber.opacity(0.4)) {
-                                HStack(spacing: 10) {
-                                    TafAvatar(taf: taf, size: 32)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(taf.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                                        if let line = taf.heldReplyLine {
-                                            Text(line)
-                                                .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                                        }
-                                        let n = knocks(taf)
-                                        if n > 0 {
-                                            Text(Words.NeedsYou.knocks(count: n))
-                                                .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                                        }
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.dim)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                        }
-                        .buttonStyle(.drivablePlain)
-                        .accessibilityHint(Words.NeedsYou.opensWhereYouAnswer(taf: "\(taf.name)"))
-                    }
-                }
+                ForEach(replying) { taf in HeldReplyRow(taf: taf) }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -97,12 +75,14 @@ struct NeedsYouView: View {
         .refreshable {
             await model.refresh()
             await model.loadUnproven()
+            await model.loadAsks()
         }
         // Opened, it reads KIFF's held calls again, as a pull does: a hold that came while the app was open, with no
         // alert delivered, shows here.
         .task {
             await model.refresh()
             await model.loadUnproven()
+            await model.loadAsks()
         }
         .screenBackground()
     }
@@ -112,8 +92,6 @@ struct NeedsYouView: View {
         withMotion { reader.scrollTo(handoff, anchor: .top) }
         model.requestedStep = nil
     }
-
-    private func knocks(_ taf: Taf) -> Int { (taf.doors ?? []).reduce(0) { $0 + $1.knocks } }
 
     private func scroll(to request: AppModel.HoldRequest?, _ reader: ScrollViewProxy) {
         guard let request else { return }
@@ -179,6 +157,8 @@ struct HeldCallCard: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.layoutDirection) private var direction
     let call: HeldCall
+    /// In the chat that asked, or on its taf's own page: an approval here stays here. On Needs you, it goes back to that chat.
+    var inChat = false
     @State private var sending = false
     /// A purchase's lines, opened with Show more: closed each time the card is drawn (Thune).
     @State private var purchaseOpen = false
@@ -281,7 +261,7 @@ struct HeldCallCard: View {
             // A third answer, for someone who manages Cards: change the Card so calls like this
             // go on their own (docs/allow-from-now-on.md). Shown from the held call itself.
             if !refuseOnly, !model.showsApprovalKeyLost, model.offersAllow(call) {
-                Button { model.openAllow(call) } label: {
+                Button { model.openAllow(call, inChat: inChat) } label: {
                     Text(Words.NeedsYou.allowFromNowOn)
                 }
                 .buttonStyle(OutlineButtonStyle())
@@ -360,7 +340,16 @@ struct HeldCallCard: View {
                 // A purchase this app can't read: its name only, and nothing approved here.
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             } else {
-                if let amount = call.proposed.amount {
+                // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency; when KIFF couldn't,
+                // that's said in its place, never a figure worked out here. With no `moves`, as before (as Android's).
+                if let moves = call.moves, moves.read, let text = moves.text {
+                    Text(Words.shown(text, direction)).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                        .accessibilityIdentifier("held.amount")
+                } else if call.moves?.read == false {
+                    Text(Words.NeedsYou.movesUnread).scaledFont(16, weight: .semibold).foregroundColor(Theme.amberText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("held.amount-unread")
+                } else if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
@@ -540,10 +529,20 @@ struct HeldCallCard: View {
 
     /// The hold as VoiceOver reads it: "Rae asks: Refund order 42, €150.00. Over €50 each.
     /// It lapses at 14:05. Nothing is sent until you approve."
+    /// The amount as the card draws it, said as Android's label: "Amount: …" for KIFF's own, that it couldn't read it, or the
+    /// numbers as before with no `moves`. Never a figure worked out here over KIFF's.
+    static func spokenAmount(_ call: HeldCall) -> String? {
+        if let moves = call.moves {
+            if moves.read, let text = moves.text { return Words.NeedsYou.moves(amount: text) }
+            if !moves.read { return Words.NeedsYou.movesUnread }
+        }
+        return call.proposed.amount?.formatted
+    }
+
     static func sentence(_ call: HeldCall, taf: String?) -> String {
         // A purchase reads as KIFF names it: the shop and the total.
         let what = call.purchase.map { "\($0.words.title), \($0.words.total)" }
-            ?? [call.proposed.summary, call.proposed.amount?.formatted].compactMap { $0 }.joined(separator: ", ")
+            ?? [call.proposed.summary, spokenAmount(call)].compactMap { $0 }.joined(separator: ", ")
         return Words.NeedsYou.asksLapses(taf: taf ?? Words.NeedsYou.aTaf, what: what, reason: call.reason, time: call.expiresAt.shortTime, nothingSent: nothingSent)
     }
 
@@ -580,7 +579,7 @@ struct HeldCallCard: View {
     private func send(_ answer: Answer, fromNotification: Bool = false) {
         sending = true
         Task {
-            await model.answer(call, with: answer, fromNotification: fromNotification)
+            await model.answer(call, with: answer, fromNotification: fromNotification, inChat: inChat)
             sending = false
         }
     }
@@ -842,6 +841,56 @@ struct ReplyWaitingCard: View {
             Button(waiting.words.open) { model.openReplyWaiting(waiting) }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("needs-you.reply-waiting." + waiting.run)
+        }
+    }
+}
+
+/// A taf with a reply waiting for its owner to send, in Needs you: its newest reply's line, opening the taf's door page,
+/// where the reply is with Send and Don't send (as Android's opens its doors; Activity is the record, with no buttons). When tafs cloud serves its words (`reply_set_aside`), Set aside sits under it: tafs
+/// cloud's "not now", which sends nothing, signs nothing, and keeps the reply in the taf's doors.
+struct HeldReplyRow: View {
+    @EnvironmentObject private var model: AppModel
+    let taf: Taf
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // Its door requests are answered on the door page, so it opens there; on the taf's Setup, where its doors are
+            // listed, before its doors are read.
+            NavigationLink {
+                if let doors = model.doors(for: taf.id) {
+                    DoorsView(taf: taf, doors: doors, manages: true, myEmail: model.kiffAccount?.email)
+                } else {
+                    TafDetailView(tafID: taf.id, opensOn: TafDetailView.setupSection)
+                }
+            } label: {
+                Panel(stroke: Theme.amber.opacity(0.4)) {
+                    HStack(spacing: 10) {
+                        TafAvatar(taf: taf, size: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(taf.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                            if let line = taf.heldReplyLine {
+                                Text(line)
+                                    .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.dim)
+                    }
+                    .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(.drivablePlain)
+            .accessibilityHint(Words.NeedsYou.opensWhereYouAnswer(taf: "\(taf.name)"))
+            if let aside = taf.heldReplyAside {
+                Button(aside.words) { Task { await model.setAsideHeldReply(taf) } }
+                    .buttonStyle(OutlineButtonStyle(color: Theme.soft))
+                    .disabled(model.settingReplyAside.contains(aside.run))
+                    // Coach driving the app never sets a reply aside: it's the person's to confirm (docs/drive.md).
+                    .confirming()
+                    .driveID("needs-you.reply-set-aside." + aside.run)
+                    .driveWords(aside.words)
+                    .accessibilityIdentifier("needs-you.reply-set-aside." + aside.run)
+            }
         }
     }
 }

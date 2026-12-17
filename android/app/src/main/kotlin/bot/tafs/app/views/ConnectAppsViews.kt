@@ -261,6 +261,10 @@ fun ConnectAppsSheet(
   onSiteSignIn: ((String) -> Unit)? = null,
   /** No Chrome paired yet: the Chrome way's card opens Account › Chrome to pair one. */
   onPairChrome: (() -> Unit)? = null,
+  /** Changes which files a connection that reaches only picked files may act on (two fingerprints); null for someone who can't. */
+  onChangePicked: ((bot.tafs.app.kiff.Grant) -> Unit)? = null,
+  /** A change of picked files under way, and why one didn't go through. */
+  pickedFiles: bot.tafs.app.app.PickedFilesState = bot.tafs.app.app.PickedFilesState(),
 ) {
   val readScope = androidx.compose.runtime.rememberCoroutineScope()
   var query by rememberSaveable { mutableStateOf("") }
@@ -366,6 +370,7 @@ fun ConnectAppsSheet(
                   g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   holderLine(app, g.id)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+                  PickedFilesLines(g, pickedFiles, onChangePicked?.let { f -> { f(g) } })
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
                   val fix = if (g.takesKey) onReplaceKey else onSignInAgain
@@ -443,6 +448,7 @@ fun ConnectAppsSheet(
             live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
             connectionChromeLine(live)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             live.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+            PickedFilesLines(live, pickedFiles, onChangePicked?.let { f -> { f(live) } })
             state.coachNotes[live.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
             live.actions.orEmpty().forEach { a ->
               val act: (() -> Unit)? = when (a.how) {
@@ -679,7 +685,11 @@ fun ConnectAppsSheet(
         // Browsers, first, while not searching (design/connect-apps-mockup, "Browsers, then each browser"): where the tafs browse,
         // the two ways in tafs cloud's words (docs/api.md, "The two ways"), and the sites signed in to on the cloud browser under
         // its way, inset. tafs cloud lists only cloud connections' sign-ins; with no cloud way sent they go after the ways.
-        if (query.isBlank() && apps != null) BrowsersSection(apps, pairChromeIfOffered(state.chromes, onPairChrome), onSiteSignIn)
+        if (query.isBlank() && apps != null) BrowsersSection(
+          apps, pairChromeIfOffered(state.chromes, onPairChrome), onSiteSignIn, noChromeListed = state.chromes?.isEmpty() == true,
+          // planque's list never read: its why, with Try again (Account › Chrome reads it again), never a card with nothing.
+          chromesNotLoaded = state.chromesError?.takeIf { state.chromes == null }, onRetryChromes = onPairChrome,
+        )
         if (yours.isNotEmpty()) {
           bot.tafs.app.design.Eyebrow(Words.Connect.Apps.yours)
           yours.forEach { row(it) }
@@ -722,13 +732,16 @@ fun ConnectAppsSheet(
  * sign-ins). No cloud way sent: the sign-ins after the ways, never dropped. Nothing at all with neither.
  */
 @Composable
-internal fun BrowsersSection(apps: ConnectApps, onPairChrome: (() -> Unit)?, onSiteSignIn: ((String) -> Unit)?) {
+internal fun BrowsersSection(
+  apps: ConnectApps, onPairChrome: (() -> Unit)?, onSiteSignIn: ((String) -> Unit)?, noChromeListed: Boolean = false,
+  chromesNotLoaded: String? = null, onRetryChromes: (() -> Unit)? = null,
+) {
   if (apps.ways.isEmpty() && apps.savedSignIns.isEmpty()) return
   bot.tafs.app.design.Eyebrow(Words.Connect.V2.browsers)
   Text(Words.Connect.V2.browsersSubtitle, style = scaled(13, color = Theme.soft))
   val cloud = apps.ways.indexOfFirst { it.way == "cloud" }
   apps.ways.forEachIndexed { i, way ->
-    WayCard(way, onPairChrome)
+    WayCard(way, noChromeListed = noChromeListed, chromesNotLoaded = chromesNotLoaded, onRetryChromes = onRetryChromes, onPairChrome = onPairChrome)
     if (i == cloud && apps.savedSignIns.isNotEmpty()) SavedSignIns(apps.savedSignIns, onSignIn = onSiteSignIn, inset = true)
   }
   if (cloud < 0 && apps.savedSignIns.isNotEmpty()) SavedSignIns(apps.savedSignIns, onSignIn = onSiteSignIn)
@@ -809,9 +822,16 @@ internal fun pairChromeIfOffered(chromes: List<bot.tafs.app.kiff.Chrome>?, onPai
  * account as a pill.
  */
 @Composable
-internal fun WayCard(way: ConnectApps.Way, onPairChrome: (() -> Unit)? = null) {
+internal fun WayCard(
+  way: ConnectApps.Way, noChromeListed: Boolean = false, chromesNotLoaded: String? = null, onRetryChromes: (() -> Unit)? = null,
+  // Last, so a trailing lambda is still the pairing, as before.
+  onPairChrome: (() -> Unit)? = null,
+) {
   // No Chrome paired: the whole card leads to pairing one, in Account › Chrome. Pairing is the person's own touch (docs/drive.md).
-  val pairs = onPairChrome?.takeIf { way.unpairedChrome }
+  // tafs cloud's `paired: false`; or, where it left `paired` out, planque's list read with no Chrome in it.
+  val pairs = onPairChrome?.takeIf { way.unpairedChrome || (way.way == "chrome" && way.paired == null && noChromeListed) }
+  // planque's list couldn't be read: its why and Try again, so the card never says nothing (as the Mac's).
+  val notLoaded = chromesNotLoaded?.takeIf { way.way == "chrome" && pairs == null && onRetryChromes != null }
   Panel(modifier = Modifier.testTag("way-" + way.way).then(if (pairs != null) Modifier.confirms().tapping(onClickLabel = Words.Chrome.pair) { pairs() } else Modifier)) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       // A picture by the way's code: the cloud, or the browser. A way this build doesn't know has none.
@@ -832,6 +852,12 @@ internal fun WayCard(way: ConnectApps.Way, onPairChrome: (() -> Unit)? = null) {
         // Not offered on this account: tafs cloud's reason, where Connect would be.
         way.notOffered?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft), modifier = Modifier.padding(top = 4.dp).testTag("way-reason-" + way.way)) }
         if (pairs != null) Text(Words.Chrome.pair, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.padding(top = 4.dp).testTag("way-pair-chrome"))
+        notLoaded?.let { why ->
+          Text(why, style = scaled(13, FontWeight.Medium, Theme.soft), modifier = Modifier.padding(top = 4.dp).testTag("way-chromes-not-loaded"))
+          Text(Words.Common.tryAgain, style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+            modifier = Modifier.padding(top = 4.dp).confirms().tapping(onClickLabel = Words.Common.tryAgain) { onRetryChromes?.invoke() }
+              .testTag("way-chromes-retry"))
+        }
       }
     }
   }
@@ -1103,9 +1129,35 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
     holder?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+    pickedFilesLine(g)?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(PICKED_FILES)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
+
+/** The files a connection that reaches only picked files may act on, by their titles ("Reaches only: Budget, Leads"); none for any other. */
+internal fun pickedFilesLine(g: bot.tafs.app.kiff.Grant): String? =
+  g.picked.takeIf { it.isNotEmpty() }?.let { Words.Connect.Picked.reaches(files = bot.tafs.app.kiff.Grant.shownTitles(it)) }
+
+/**
+ * A connection's picked files, and for a connected one someone may change, Choose which files it reaches ([onChange]): two
+ * fingerprints, planque's picker page between them. While a change is under way it says so, and no other starts; one that didn't
+ * go through says why.
+ */
+@Composable
+internal fun PickedFilesLines(g: bot.tafs.app.kiff.Grant, picked: bot.tafs.app.app.PickedFilesState, onChange: (() -> Unit)?) {
+  val line = pickedFilesLine(g) ?: return
+  Text(line, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(PICKED_FILES))
+  if (onChange != null && g.connected) Text(
+    if (picked.changing == g.id) Words.Connect.Picked.changing else Words.Connect.Picked.change,
+    style = scaled(15, FontWeight.SemiBold, if (picked.changing == null) Theme.amberText else Theme.dim),
+    modifier = Modifier.heightIn(min = 44.dp).testTag(PICKED_FILES_CHANGE).confirms().tapping(enabled = picked.changing == null) { onChange() }.padding(top = 6.dp),
+  )
+  picked.errors[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+}
+
+/** A connection's picked files line, and its Choose which files it reaches, for tests. */
+internal const val PICKED_FILES = "picked-files"
+internal const val PICKED_FILES_CHANGE = "picked-files-change"
 
 /** A connections sheet emptied by a removal closes, unless the read failed: then it says why. */
 internal fun closesWhenEmptied(connectionsError: String?): Boolean = connectionsError == null

@@ -31,6 +31,9 @@ extension TafsCloud {
         /// KIFF's hand-off id: what the answer names and signs.
         let handoff: String
         var run = ""
+        /// The chat that asked (`session`), for the app to go back to once the step is done on Needs you: given only when it's
+        /// this person's own chat with this taf. Empty, nothing moves.
+        var session = ""
         /// Home's steps name their taf; a taf's request view, already on its taf, doesn't.
         var taf: Taf?
         var what = ""
@@ -48,11 +51,12 @@ extension TafsCloud {
             self.link = link; self.linkHost = linkHost; self.since = since; self.expires = expires; self.words = words
         }
 
-        enum CodingKeys: String, CodingKey { case handoff, run, taf, what, why, link, since, expires, words, linkHost = "link_host" }
+        enum CodingKeys: String, CodingKey { case handoff, run, session, taf, what, why, link, since, expires, words, linkHost = "link_host" }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             handoff = try c.decode(String.self, forKey: .handoff)
             run = (try? c.decodeIfPresent(String.self, forKey: .run)) ?? ""
+            session = ((try? c.decodeIfPresent(String.self, forKey: .session)) ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             taf = try? c.decodeIfPresent(Taf.self, forKey: .taf)
             what = (try? c.decodeIfPresent(String.self, forKey: .what)) ?? ""
             why = (try? c.decodeIfPresent(String.self, forKey: .why)) ?? ""

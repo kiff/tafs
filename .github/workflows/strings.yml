@@ -7,9 +7,9 @@ name: Strings
 on:
   push:
     branches: [main]
-    paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", "chrome/_locales/**", ".github/workflows/strings.yml"]
+    paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", "android/voice/src/main/kotlin/**", "chrome/_locales/**", ".github/workflows/strings.yml"]
   pull_request:
-    paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", "chrome/_locales/**", ".github/workflows/strings.yml"]
+    paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", "android/voice/src/main/kotlin/**", "chrome/_locales/**", ".github/workflows/strings.yml"]
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions
   # outage): the same checks, whatever paths the branch changed.
   workflow_dispatch:

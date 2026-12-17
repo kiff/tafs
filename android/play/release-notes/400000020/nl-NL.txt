@@ -1,0 +1,5 @@
+Nieuw:
+• Je horloge opent op je vastgezette tafs, elk één tik van een gesprek; Vastzetten en Losmaken staan op de pagina van een taf.
+• Een tegel ‘Praten’ met je vastgezette tafs, of de laatste twee die je belde, elk één tik van zijn gesprek.
+• In een gesprek speelt de stem van het taf als media en klinkt die minder dof.
+• ‘Praten’ speelt een stijgende toon als het luistert en zachte tikjes terwijl het taf werkt.

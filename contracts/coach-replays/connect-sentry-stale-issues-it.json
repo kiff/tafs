@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 18, a random Composio app (Sentry, drawn with Slackbot and OneDrive from the apps KIFF has a class table for): a real job with no recipe, asked in Italian, every Monday the owner hears which Sentry issues have been unresolved for more than a week. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Sentry with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Ogni lunedì alle 9 dimmi quali problemi di Sentry sono aperti da più di una settimana.",
+      "text": "Va bene: ogni lunedì alle 9 leggo i problemi in Sentry e ti dico quali sono aperti da più di una settimana.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "it"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Non so ancora dire quanti crediti userà. Dopo la prima settimana vedrai quanto usa davvero.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Non so ancora dire quanti crediti userà. Dopo la prima settimana vedrai quanto usa davvero. Per farlo gli serve Sentry, per leggere i problemi. Ecco la connessione da approvare.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:sentry",
+            "name": "stale-issues",
+            "taf_name": "Problemi aperti da una settimana"
+          },
+          "result": {
+            "id": "grt_b18sentry",
+            "agent": "stale-issues-p4w8n2rc",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-sentry",
+            "grant": "grt_b18sentry"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Sentry è connesso. Ora preparo la sua Card: solo leggere i problemi, e un messaggio ogni lunedì.",
+      "calls": []
+    }
+  ]
+}

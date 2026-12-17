@@ -172,6 +172,8 @@ export interface Mandate {
   environment?: string | null;
   /** Its title for people, when KIFF has one for it. */
   title?: string | null;
+  /** What KIFF may add to it with no new signature ("coach_listed"), when it was signed with that. */
+  ceiling?: string | null;
   grants?: { action: string; title?: string | null; per_action_max?: { quantity: string; max: number; unit?: string | null; scale?: number | null }[] | null }[] | null;
   /** per: a total for each value of that argument apart ("for each invoice id"), never the Card's single total. */
   aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null; origin?: string | null }[] | null;
@@ -207,6 +209,8 @@ export interface Held {
   id?: string; kind?: string; action?: string; title?: string; status?: string; count?: number; proposal_id?: string;
   created_at?: string; last_at?: string; accounting_version?: number;
   breaches?: Array<{ outcome?: string; unit?: string; card_unit?: string }>;
+  /** For a held money call, what it moves, as KIFF read it (brief.ts heldMoves reads it). */
+  moves?: unknown;
 }
 
 /** The colours the app has for tafs (`Theme.tafColors`). */
@@ -303,6 +307,17 @@ export async function readArchived(token: string, doFetch: Fetch = fetch, base =
   return new Map(out.agents.flatMap((a) => (typeof a.id === "string" && a.id && typeof a.archived_at === "string" && a.archived_at ? [[a.id, a.archived_at] as const] : [])));
 }
 
+/**
+ * KIFF's id for the device this session signed in from (`GET /v1/me/devices`: the entry marked `this_device` whose id is a
+ * device's, `dev_…`), read with the person's own session. It's the id a computer's ask names as the phone it waits on, so
+ * the phone never vouches for its own id. Undefined when the session signed in from no such device.
+ */
+export async function readThisDevice(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<string | undefined> {
+  const out = await read<{ devices?: Array<{ id?: unknown; this_device?: unknown }> }>("/v1/me/devices", token, doFetch, base, "this device");
+  const d = Array.isArray(out.devices) ? out.devices.find((x) => x?.this_device === true && typeof x.id === "string" && x.id.startsWith("dev_")) : undefined;
+  return d ? (d.id as string) : undefined;
+}
+
 /** Whether the list shows an agent: KIFF says the person may use it or oversee it. tafs cloud decides nothing. */
 export function listable(access: Map<string, Access>, agent: string): boolean {
   const a = agent ? access.get(agent) : undefined;
@@ -329,12 +344,13 @@ const label = (action: string, title?: string | null) => title?.trim() || action
 /**
  * Lines that would read the same get what tells them apart (kiff/tafs#138, item 53): two
  * tools a vendor titles alike ("Read Stripe API data", for listing charges and for getting
- * one) read as the title and the tool's own words, its name without the grant's prefix.
+ * one) read as the title and the tool's own words, its name without the grant's prefix. One tool's own lines, as a money
+ * tool's on the Card that asks and the one that refuses past its cap, are told apart by their limits: never its name.
  */
 export function distinct(rules: Rule[]): Rule[] {
-  const seen = new Map<string, number>();
-  for (const r of rules) seen.set(r.label, (seen.get(r.label) ?? 0) + 1);
-  return rules.map((r) => ((seen.get(r.label) ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
+  const tools = new Map<string, Set<string>>();
+  for (const r of rules) tools.set(r.label, (tools.get(r.label) ?? new Set<string>()).add(r.action));
+  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
 }
 
 /**

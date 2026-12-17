@@ -1,0 +1,4 @@
+Nieuw:
+• Als je een taf goedkeurt, zegt elke tool nu wat KIFF met zijn aanroepen doet: binnen de grenzen van de Card, elke keer met een vraag aan jou, of gesloten.
+• De kaart van Setup markeert een tool die volgens jou alleen leest. ‘Hij leest alleen’ wordt alleen aangeboden bij een tool die voor meer bedoeld is.
+• In ‘Apps koppelen’ zegt de Chrome-kaart waarom je Chromes niet gelezen konden worden, met ‘Opnieuw proberen’, en biedt ‘Een Chrome koppelen’ als er geen is.

@@ -27,6 +27,27 @@ the terms below, so a word on a button is the word in a notification, an email a
   language's own figures: Turkmen -nji, or -njy where n % 10 is 6 or 9 or n is 10 (6-njy); Urdu ویں (6ویں); Hindi in
   the feminine, as a call is, ली री री थी ठी then वीं, with 0 bare (6ठी); Bengali ম য় য় র্থ ষ্ঠ by class, else তম (৬ষ্ঠ, ২১তম);
   Mongolian -р (6-р). iOS writes them in `Words.ordinal`, Android in `Ordinals`.
+- **A line never guesses the person's gender.** Where a language would mark it in how a line addresses the
+  person (French *prêt*, Italian *pronto*, Portuguese *pronto*, Latvian *gatavs*, Hebrew *מוכן*, Arabic
+  *مستعدًا*), it says the same another way: "approve again when you're ready" is *quand vous le souhaitez*,
+  *quando vuoi*, *quando quiser*, *kad vēlies*, *בכל עת*, *kdykoli budete chtít*, *في أي وقت*. The same
+  goes for a participle about the person: "you're signed out" is *votre session est fermée*, never *vous êtes
+  déconnecté*; "didn't recognise you" is *n'a pas pu vous reconnaître*, never *ne vous a pas reconnu*. A word about
+  a thing keeps its own gender ("when it's ready", *quando estiver pronto*). The polite plural that Czech, Slovak,
+  Lithuanian, Croatian, Serbian, Slovenian and Bulgarian use for "you" (*odhlásili jste se*, *odhlásili ste sa*) is
+  how those languages address anyone, and stays; a new line still prefers a form with no participle where one reads
+  as naturally (*kdykoli budete chtít* over *až budete připraveni*). A singular form that marks one gender is a guess
+  wherever it appears (*sunteți conectat*, *не си најавен*, Latvian *esi pierakstījies*), and says the same another
+  way (*Conectare reușită*, *Нема активна најава*, *kurā ir pierakstīts tavs konts*). Arabic's imperative (*اختر*,
+  *سجّل الدخول*) is how Arabic addresses anyone, and stays; an adjective about the person (*أنت متصل*,
+  *مسجّل الدخول*) is a guess, and says it another way (*تم الاتصال*, *تم تسجيل الدخول*).
+  Polish marks it in the past and the conditional (*zaakceptowałeś*, *płaciłbyś*), and Catalan in a participle
+  (*estàs connectat*): those say it another way too (*zasady zaakceptowane przez Ciebie*, *Connexió establerta*).
+  Hebrew marks it in a verb, a pronoun or an imperative addressed to the person (*אתה עונה*, *עד שתאשר*, *עליך*,
+  *נסה שוב*), and Urdu in the verb that goes with آپ (*آپ … کر سکتے ہیں*, *آپ … پائیں گے*): those say it another way
+  too, with Hebrew's impersonal or a noun (*יש לאשר*, *אפשר לנסות שוב*, *עד לאישור שלך*) and Urdu's passive or
+  آپ کو (*کیا جا سکتا ہے*, *آپ کو نظر آتا ہے*, *آپ کی منظوری کے لیے*). Urdu's polite imperative (*منظور کریں*) is the
+  same for anyone, and stays.
 - **The binding texts are in English:** Terms, Privacy and the DPA. Their translations, and each country's section,
   are published in the country's language beside English; the English text binds, except where local law requires
   the local-language text to bind (Quebec's Charter of the French language). The owner's ruling, 20 Nov.
@@ -62,6 +83,15 @@ The same as English: plain, short, specific. Say what happened and what the pers
 
 **A time with a weekday** reads as each language says "at" it: "Done at Fri 09:00", "Erledigt am Fr. um 09:00",
 "Terminé le ven. à 09:00", "Hecho el vie. a las 09:00". Today's times have no weekday: "um 09:00", "à 09:00".
+
+**The served date rule** (`work.ts` `dayOf`, one rule for every app): today is the time alone; yesterday is the
+language's own word, from the runtime's locale data ("Done at 09:00 yesterday", "Erledigt gestern um 09:00",
+"Terminé hier à 09:00"), said without the article a weekday takes; the other days within a week either side are
+the weekday; any day further off is its date with its weekday ("Done at Tue 13 Oct 09:00", "am Di., 13. Okt. um
+09:00"), and the year once it isn't this year. A week away is a date, never a bare weekday, which would read as
+today's. Days are counted in the account's zone. Activity's `day_title` follows it with the long weekday
+("Today", "Yesterday", "Wednesday", "Sunday 25 Oct"). A line that names a run by its time says yesterday's as the
+language does ("Skipped yesterday's 09:00 run").
 
 ## Names that stay as they are
 
@@ -154,6 +184,8 @@ Korean or Japanese phone reads them in English (`recipesFor`). Their terms are k
 **Small section headings** (iOS's and Android's `Eyebrow`) are monospaced and letter-spaced in the Latin languages. A heading
 in Hangul, kana or Han keeps the plain face, untracked, since the monospaced face's wide spaces and the tracking pull its words
 apart ("내   TAFS"): `Eyebrow.ideographic` on iOS, `ideographic`/`eyebrowStyle` on Android (`EyebrowTest`).
+On Android the same holds for Arabic and for the scripts whose letters join or stack, Devanagari (Hindi, Nepali), Bengali, Thai,
+Lao and Khmer: their headings take the plain face too, and those languages never get the monospaced face (`JOINED_SCRIPTS`).
 
 | Language | Code | Address | Notes |
 |---|---|---|---|
@@ -881,7 +913,11 @@ verb forms); buttons are polite imperatives ("Odobrite", "Odbijte", "Nastavite")
 tafa, tafovi, tafova; Card, Carda, Cardovi, Cardova); Coach, KIFF and Setup are names and stay as they are. A value is a
 name and doesn't decline, so a line that would need a case words around it. A door is "vrata", a call "poziv", a held
 call "zadržan poziv". Apple's menu paths are the Serbian (Latin) ones ("Podešavanja", "Sistemska podešavanja", "Privatnost
-i bezbednost"). The plural forms are one, few (2–4) and other.
+i bezbednost"). The plural forms are one, few (2–4) and other. Croatian words that came along from those lines are
+replaced with Serbian ones: "ovde" (not "ovdje"), "niko" and "neko", "poslato", "urađeno", "napravite" (not "izradite"),
+"izaberite" (not "odaberite"), "tastatura" and "kucati", "zabeleženo", "sopstveni" (not "vlastiti"), "pregledač" for a
+browser, and the future "pojaviće se". "šta" asks a question ("Pitajte šta je napravio"); after "ono", "sve", "nego",
+"nakon" and the like it is "što" ("ono što", "pre nego što").
 
 | English | Serbian |
 |---|---|
@@ -1102,7 +1138,12 @@ Latin digits, isolated as in the other languages. Bengali's "one" covers 0 and 1
 
 Modern Hebrew, written right to left. Addressed to one reader; Hebrew is gendered, so buttons and titles are verbal nouns
 ("אישור", "דחייה", "המשך", "ביטול"), as Apple's Hebrew writes them, and a sentence that must address the reader uses the
-masculine as Hebrew software does ("אתה", "שלך") or an impersonal "יש ל…". taf, Card, Coach, KIFF and Setup stay in Latin
+impersonal "יש ל…" or "אפשר ל…", a noun ("עד לאישור שלך") or "שלך", which reads the same for anyone. "אתה", an
+imperative ("אשר", "נסה שוב") and a second-person verb ("שתאשר") mark the reader as a man, so a line never uses them
+(see "A line never guesses the person's gender" above). The legal and consent lines read this way too, since the owner's yes of
+14 Dec: the sign-in line that agrees to the Terms ("הכניסה מהווה הסכמה ל…"), the age lines ("יש להיות בגיל…"), the Terms tick, still the
+person's own yes ("…מקובלים עליי"), and the Chrome page consent. kiff.dev's Hebrew legal pages (the Terms and Privacy) read the
+same way since 15 Dec (kiff/cloud#669, #675): the impersonal or "שלך", never the plural "אתם", "לכם" or "שלכם". taf, Card, Coach, KIFF and Setup stay in Latin
 letters, and a Hebrew prefix joins one with a hyphen ("ה-taf", "ל-Coach", "ב-KIFF"); a value is a name that takes no
 prefix, so a line that would need one words around it ("ההתקן הזה ({device})", "{name} שלו"). A door is "דלת", a call "קריאה", a
 request "בקשה", a held call "קריאה מוחזקת", a receipt "קבלה", a brief "סיכום". Figures are Western digits (0–9), as the
@@ -1443,7 +1484,12 @@ a native read fixes it forward.
 ### Urdu (ur)
 
 Urdu in Nastaliq-style Arabic script, written right to left, addressed as **آپ**, the polite form, with buttons in the polite imperative
-("منظور کریں", "مسترد کریں", "جاری رکھیں"). taf, Card, Coach, KIFF, Setup, Halt and planque are names and stay in Latin letters; a plural
+("منظور کریں", "مسترد کریں", "جاری رکھیں"). The verb that goes with آپ marks the reader's gender ("سکتے/سکتی", "کرتے/کرتی",
+"گے/گی"), so a line about what the person does uses the passive ("کیا جا سکتا ہے"), آپ کو with the verb on the thing ("آپ کو نظر آتا
+ہے") or a noun ("آپ کی منظوری"); the polite imperative reads the same for anyone. The sign-in line and the key sheet's line that agree to the Terms
+("…کا مطلب … سے اتفاق ہے"), the Terms tick, still the person's own yes ("مجھے … سے اتفاق ہے"), the AI consent's current
+lines, the Chrome page consent and the voice call's line read this way too, since the owner's yes of 14 Dec. The AI consent's earlier
+versions (v2, v3) keep the words people agreed to. taf, Card, Coach, KIFF, Setup, Halt and planque are names and stay in Latin letters; a plural
 "s" is never added to taf in a count ("3 taf"), while "tafs" stays the product's name. Plural forms are written out where Urdu marks them
 ("1 کال", "2 کالیں"). The English possessive "{owner}'s Card" is
 "{owner} کا Card". A door is "دروازہ", a knock "دستک", a call "کال", a receipt "رسید", the Record "ریکارڈ", a run "رن". Numbers are Western

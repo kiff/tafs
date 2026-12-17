@@ -1,6 +1,7 @@
 {
   "pair.added": "Questo {device} è aggiunto.",
   "pair.added_passkey": "Questo {device} non può firmare le approvazioni da solo. Approva sul telefono o con una passkey.",
+  "pair.already_connected": "Questo computer è già collegato al tuo account.",
   "pair.check_code_lead": "Il telefono ti chiede se il tuo {device} mostra questo codice:",
   "pair.code_expired": "Questo codice è scaduto.",
   "pair.device_name": "tafs su questo {device}",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Il telefono non ha aggiunto questo {device}",
   "pair.steps": "Sul telefono, apri tafs, poi {account}, {devices}, {pair}. Scansiona questo codice.",
   "pair.title": "Aggiungi questo {device} con il telefono",
+  "pair.via_phone.lead": "Questo {device} fa tutto il resto. Quando qualcosa richiede il tuo ok, lo chiede al tuo telefono, e lì approvi con l'impronta o il volto.",
+  "pair.via_phone.title": "Approvazione sul telefono",
   "pair.view_only.add": "Aggiungi questo {device}",
   "pair.view_only.lead": "Questo {device} mostra i tuoi tafs, Ti aspetta e il Registro. Non può approvare finché non lo aggiungi con il telefono.",
   "pair.view_only.title": "Solo lettura",

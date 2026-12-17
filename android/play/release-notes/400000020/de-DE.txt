@@ -1,0 +1,5 @@
+Neu:
+• Deine Uhr öffnet mit deinen angehefteten tafs, jeder einen Tipp von einem Anruf entfernt; Anheften und Lösen findest du auf der Seite eines tafs.
+• Eine Kachel „Sprechen“ mit deinen angehefteten tafs oder den letzten zwei, die du angerufen hast, jeder einen Tipp von seinem Anruf entfernt.
+• Im Anruf spielt die Stimme des tafs als Medien-Sprache und klingt weniger dumpf.
+• „Sprechen“ spielt einen steigenden Ton, wenn es zuhört, und leise Klopfer, während der taf arbeitet.

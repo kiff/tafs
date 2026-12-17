@@ -1,0 +1,7 @@
+Novedades:
+• Una llamada con el micrófono desactivado sigue activa: 30 segundos de silencio ya no la terminan.
+• La voz de la llamada suena más alta en el altavoz del teléfono, sin distorsión.
+• TalkBack nombra el botón que minimiza una llamada: «Minimizar la llamada».
+• Silenciar ahora se llama «Desactivar micrófono».
+• Llama a un taf desde tu reloj Wear OS, con el teléfono cerca.
+• «Descargar mis datos» guarda y comparte la copia más reciente, cada vez.

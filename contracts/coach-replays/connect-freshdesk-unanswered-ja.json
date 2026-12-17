@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 22, a random Composio app (Freshdesk, drawn with Trello and Todoist): a real job with no recipe, asked in Japanese (です/ます), every morning at 8 the owner hears which Freshdesk tickets have gone more than 24 hours without a reply. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Freshdesk with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "毎朝8時に、Freshdeskで24時間以上返信のないチケットを教えてください。",
+      "text": "承知しました。毎朝8時にFreshdeskを確認し、24時間以上返信のないチケットをお知らせします。",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "ja"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "クレジットをどのくらい使うかは、まだわかりません。 最初の1週間が過ぎると、実際の使用量がわかります。",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "クレジットをどのくらい使うかは、まだわかりません。 最初の1週間が過ぎると、実際の使用量がわかります。 そのためにFreshdeskが必要です。チケットを読むだけです。こちらで承認してください。",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:freshdesk",
+            "name": "unanswered-tickets",
+            "taf_name": "未返信のチケット"
+          },
+          "result": {
+            "id": "grt_b22freshdesk",
+            "agent": "unanswered-tickets-r5t8k2vb",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-freshdesk",
+            "grant": "grt_b22freshdesk"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Freshdeskに接続しました。次にCardを準備します。チケットを読むだけで、毎朝1件のメッセージをお送りします。",
+      "calls": []
+    }
+  ]
+}

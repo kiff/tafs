@@ -1,0 +1,7 @@
+Novidades:
+• Uma chamada que caiu e você encerra no app não bloqueia mais a próxima.
+• Uma nova versão pede sua digital quando precisa, em vez de falhar na instalação.
+• "Falar" no relógio ouve você de mais longe.
+• As chamadas mostram os minutos restantes e os créditos baixos, e você responde quando o taf pergunta se continua.
+• O download dos seus dados tem o dia do seu fuso horário.
+• Os títulos em hindi, nepalês, bengali, tailandês, laosiano e khmer ficam inteiros.

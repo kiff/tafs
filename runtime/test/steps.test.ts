@@ -68,6 +68,14 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     const refused = whyOf("Refused by planque: in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given; this address is neither. Open the site's start page, or the page as the latest read named it. Nothing was sent.")!;
     expect(refused).toBe("in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given.");
     expect(whyOf("Refused by planque: the page isn't the read named: read it again first. Nothing was sent.")).toBe("the page isn't the read named: read it again first. Nothing was sent.");
+    // A purchase run's pay step (try 3, 15 Dec): KIFF's refusal has its why before a colon and its next step after it,
+    // with no full stop in between, so the line was cut mid-clause at "…ask…". It ends with the why, whole.
+    const pay = whyOf("Refused by KIFF (refused: purchase_needs_way). Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay, among card_on_page, shop_page; nothing was bought")!;
+    expect(pay).toBe("Refused by KIFF. Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page.");
+    // Only a colon with a space after it ends a clause: a time's colon ("17:30") never does, so a long reason with one and
+    // no stop is cut at a word, never at "…closed at 17.".
+    const time = whyOf("The shop answered that the order can't be placed now because its last pickup slot closed at 17:30 and the next opens tomorrow morning, so nothing was bought or held")!;
+    expect(time).toBe("The shop answered that the order can't be placed now because its last pickup slot closed at 17:30 and the next opens tomorrow morning, so nothing was bought…");
   });
 
   it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {
@@ -361,6 +369,10 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     // The request's own shape, as planque checks it: Coach wrote it, and Coach fixes it (job 3's pinned post tool).
     expect(keptCoachGuard("fixed argument visibility.com.linkedin.ugc.MemberNetworkVisibility must be a dotted path with a JSON value")).toBe(true);
     expect(keptCoachGuard("argument post_text is not a valid name")).toBe(true);
+    // A field the request left out (the owner's lead-triage job, 16 Dec: Typeform's key entry with no region).
+    expect(keptCoachGuard("base is required: the region, one of api.typeform.com, api.eu.typeform.com, api.typeform.eu")).toBe(true);
+    expect(keptCoachGuard("planque answered 400: base is required: the region, one of api.typeform.com")).toBe(true);
+    expect(keptCoachGuard("the sign-in is required again: Typeform signed planque out")).toBe(false);
     // How a request is written, as planque refuses it: Coach's to fix, never the person's app.
     expect(keptCoachGuard("reusing a managed app's sign-in takes agent, agent_name and tools: [] alone")).toBe(true);
     expect(keptCoachGuard("grant is planque's grant id")).toBe(true);

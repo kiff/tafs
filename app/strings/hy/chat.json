@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Այդ ֆայլը չկարողացավ կարդացվել։",
   "chat.file.uploading": "Վերբեռնվում է",
+  "chat.handling.case_from": "Աղբյուր՝ {door}",
+  "chat.handling.more": {
+    "one": "Եվս {count}",
+    "other": "Եվս {count}"
+  },
+  "chat.handling.run": "Պլանավորված գործարկում",
+  "chat.handling.run_scheduled": "Ժամանակացույց՝ {job}",
+  "chat.handling.state_waiting_on_them": "Սպասում է պատասխանի",
+  "chat.handling.state_waiting_on_you": "Սպասում է ձեզ",
+  "chat.handling.state_working": "Աշխատանքի մեջ է",
+  "chat.handling.title": "Ինչով եմ զբաղված",
   "chat.held": "Սպասում է, մինչև ավարտվի, ապա գնում է որպես ձեր հաջորդ հաղորդագրությունը",
   "chat.it_fallback": "Այն",
   "chat.it_lower": "այն",

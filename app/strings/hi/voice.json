@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "म्यूट है · taf आपको नहीं सुन रहा",
   "voice.call.no_plan": "वॉइस कॉल प्लान के साथ आती हैं। अपने taf से बात करने के लिए एक प्लान चुनें।",
   "voice.call.note_label": "आवाज़ की टिप्पणी · आपके taf को नहीं भेजी जाती",
+  "voice.call.only_output": "अभी सिर्फ़ {output} है। यहाँ चुनने के लिए हेडफ़ोन या AirPods कनेक्ट करें।",
   "voice.call.speaking": "बोल रहा है…",
   "voice.call.still_there": "अभी भी हैं?",
   "voice.call.tap_to_go_on": "जारी रखने के लिए टैप करें",

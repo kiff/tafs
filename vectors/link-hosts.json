@@ -1,0 +1,264 @@
+{
+  "about": "How a link's host shows when an app asks \"Open this link?\", the same on every app. The host is read as a browser reads it (UTS 46, nontransitional: ß and the final sigma ς are kept, never turned into ss and σ, which would name another domain; folded; its punycode the serialized form). An ASCII host shows as it is. A host whose every label is in one script of `scripts` shows as its letters, and its punycode goes in brackets after the whole address: `https://مثال.example/a (xn--mgbh0fb.example)`. A host with any label that mixes scripts, or holds a letter in no script of `scripts`, shows as punycode alone. `scripts` is the table every app's ChatLinks already reads a label by (`singleScript`): Han, kana and Hangul count as one, as Japanese and Korean names mix them; `neutral` (ASCII that isn't a letter: digits, the hyphen) goes with any; nothing else is neutral, so a non-ASCII character that isn't a letter (the middle dot ·) counts as a script not listed. The path and the query stay as the serialized address writes them (%-codes). Each app wraps the whole of it in its one isolated run; the isolate is not in `shown`. The shown string is never cut: a long one wraps, so the punycode in brackets is always on screen. The site named before a taf's link keeps ChatLinks.host. Each script has a case shown as letters. Ranges are inclusive code points.",
+  "scripts": {
+    "Latin": [
+      [
+        "U+0041",
+        "U+005A"
+      ],
+      [
+        "U+0061",
+        "U+007A"
+      ],
+      [
+        "U+00C0",
+        "U+024F"
+      ],
+      [
+        "U+1E00",
+        "U+1EFF"
+      ]
+    ],
+    "Greek": [
+      [
+        "U+0370",
+        "U+03FF"
+      ],
+      [
+        "U+1F00",
+        "U+1FFF"
+      ]
+    ],
+    "Cyrillic": [
+      [
+        "U+0400",
+        "U+052F"
+      ]
+    ],
+    "Armenian": [
+      [
+        "U+0530",
+        "U+058F"
+      ]
+    ],
+    "Hebrew": [
+      [
+        "U+0590",
+        "U+05FF"
+      ]
+    ],
+    "Arabic": [
+      [
+        "U+0600",
+        "U+06FF"
+      ],
+      [
+        "U+0750",
+        "U+077F"
+      ]
+    ],
+    "Devanagari": [
+      [
+        "U+0900",
+        "U+097F"
+      ]
+    ],
+    "Bengali": [
+      [
+        "U+0980",
+        "U+09FF"
+      ]
+    ],
+    "Thai": [
+      [
+        "U+0E00",
+        "U+0E7F"
+      ]
+    ],
+    "Georgian": [
+      [
+        "U+10A0",
+        "U+10FF"
+      ]
+    ],
+    "Han, kana and Hangul": [
+      [
+        "U+3040",
+        "U+30FF"
+      ],
+      [
+        "U+3400",
+        "U+4DBF"
+      ],
+      [
+        "U+4E00",
+        "U+9FFF"
+      ],
+      [
+        "U+AC00",
+        "U+D7AF"
+      ]
+    ]
+  },
+  "neutral": [
+    [
+      "U+0000",
+      "U+0040"
+    ],
+    [
+      "U+005B",
+      "U+0060"
+    ],
+    [
+      "U+007B",
+      "U+007F"
+    ]
+  ],
+  "cases": [
+    {
+      "address": "https://shop.example/a",
+      "shown": "https://shop.example/a",
+      "why": "an ASCII host shows as it is"
+    },
+    {
+      "address": "https://مثال.example/a",
+      "shown": "https://مثال.example/a (xn--mgbh0fb.example)",
+      "why": "one script (Arabic) in each label: its letters, its punycode beside them"
+    },
+    {
+      "address": "https://xn--mgbh0fb.example/a",
+      "shown": "https://مثال.example/a (xn--mgbh0fb.example)",
+      "why": "written as punycode, it is the same host: shown the same"
+    },
+    {
+      "address": "https://pаypal.com/",
+      "shown": "https://xn--pypal-4ve.com/",
+      "why": "a Cyrillic а among Latin letters: the label mixes scripts, punycode alone"
+    },
+    {
+      "address": "https://xn--pypal-4ve.com/",
+      "shown": "https://xn--pypal-4ve.com/",
+      "why": "the same mixed host written as punycode: punycode alone"
+    },
+    {
+      "address": "https://аррӏе.com/",
+      "shown": "https://аррӏе.com/ (xn--80ak6aa92e.com)",
+      "why": "all-Cyrillic letters copying a Latin name: one script, so the pair, and the xn-- form gives it away"
+    },
+    {
+      "address": "https://аррlе.com/",
+      "shown": "https://xn--l-7sbq6ba.com/",
+      "why": "Cyrillic with a Latin l: mixed, punycode alone"
+    },
+    {
+      "address": "https://МОЙ.example/",
+      "shown": "https://мой.example/ (xn--i1afg.example)",
+      "why": "capitals are folded as the host is: the letters in lower case"
+    },
+    {
+      "address": "https://café.example/",
+      "shown": "https://café.example/ (xn--caf-dma.example)",
+      "why": "Latin with a diacritic: one script"
+    },
+    {
+      "address": "https://faß.example/",
+      "shown": "https://faß.example/ (xn--fa-hia.example)",
+      "why": "ß is kept, as a browser keeps it (nontransitional): read as fass.example it would be another domain"
+    },
+    {
+      "address": "https://ςοφία.example/",
+      "shown": "https://ςοφία.example/ (xn--kxae4blv.example)",
+      "why": "a final sigma is kept, as a browser keeps it (nontransitional): read as σ it would be another domain"
+    },
+    {
+      "address": "https://παράδειγμα.δοκιμή/",
+      "shown": "https://παράδειγμα.δοκιμή/ (xn--hxajbheg2az3al.xn--jxalpdlp)",
+      "why": "every label Greek, the TLD too: one punycode for the whole host"
+    },
+    {
+      "address": "https://דוגמה.example/",
+      "shown": "https://דוגמה.example/ (xn--6dbbec0c.example)",
+      "why": "Hebrew"
+    },
+    {
+      "address": "https://مثال-1.example/",
+      "shown": "https://مثال-1.example/ (xn---1-btdp0kd.example)",
+      "why": "digits and hyphens belong to no script"
+    },
+    {
+      "address": "https://例え.テスト/",
+      "shown": "https://例え.テスト/ (xn--r8jz45g.xn--zckzah)",
+      "why": "Han and kana count as one script, as Japanese names mix them"
+    },
+    {
+      "address": "https://例子.example/",
+      "shown": "https://例子.example/ (xn--fsqu00a.example)",
+      "why": "Han"
+    },
+    {
+      "address": "https://한국.example/",
+      "shown": "https://한국.example/ (xn--3e0b707e.example)",
+      "why": "Hangul"
+    },
+    {
+      "address": "https://ตัวอย่าง.example/",
+      "shown": "https://ตัวอย่าง.example/ (xn--72c1a1bt4awk9o.example)",
+      "why": "Thai, its marks inside the Thai range"
+    },
+    {
+      "address": "https://उदाहरण.example/",
+      "shown": "https://उदाहरण.example/ (xn--p1b6ci4b4b3a.example)",
+      "why": "Devanagari, its signs inside the Devanagari range"
+    },
+    {
+      "address": "https://テスト.example/",
+      "shown": "https://テスト.example/ (xn--zckzah.example)",
+      "why": "Katakana"
+    },
+    {
+      "address": "https://れい.example/",
+      "shown": "https://れい.example/ (xn--n8jyh.example)",
+      "why": "Hiragana"
+    },
+    {
+      "address": "https://উদাহরণ.example/",
+      "shown": "https://উদাহরণ.example/ (xn--d5b6ci4b4b3a.example)",
+      "why": "Bengali"
+    },
+    {
+      "address": "https://მაგალითი.example/",
+      "shown": "https://მაგალითი.example/ (xn--lodafveble.example)",
+      "why": "Georgian"
+    },
+    {
+      "address": "https://உதாரணம்.example/",
+      "shown": "https://xn--zkc6cc5bi7f6e.example/",
+      "why": "a script that isn't in the table (Tamil) is never shown as letters: punycode alone"
+    },
+    {
+      "address": "https://col·legi.cat/",
+      "shown": "https://xn--collegi-xma.cat/",
+      "why": "a character that is neither ASCII nor a letter (the Catalan middle dot) is in no script and isn't neutral: punycode alone"
+    },
+    {
+      "address": "https://مثال.example/منتج?q=שלום",
+      "shown": "https://مثال.example/%D9%85%D9%86%D8%AA%D8%AC?q=%D7%A9%D7%9C%D7%95%D7%9D (xn--mgbh0fb.example)",
+      "why": "the path and the query stay as their %-codes; the punycode goes after the whole address"
+    },
+    {
+      "address": "https://مثال.example:8443/a",
+      "shown": "https://مثال.example:8443/a (xn--mgbh0fb.example)",
+      "why": "a port stays where it is"
+    },
+    {
+      "address": "https://օրինակ.example/",
+      "shown": "https://օրինակ.example/ (xn--y9atn0a2c3a.example)",
+      "why": "Armenian"
+    },
+    {
+      "address": "https://192.168.1.10/x",
+      "shown": "https://192.168.1.10/x",
+      "why": "an address by number shows as it is"
+    }
+  ]
+}

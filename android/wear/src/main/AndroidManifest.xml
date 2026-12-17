@@ -6,6 +6,12 @@
 
     <!-- Ask tafs: the watch's own speech recognizer turns words into text on the watch; only the text goes to the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- A call's communication mode (AudioManager.mode): without it the system refuses the call's mode, and the call loses the
+         platform's voice processing and call volume. A normal permission, granted at install. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Talk from the wrist (docs/watch-wear.md, Talk): the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile
+         data or through the phone's, with the one ticket the phone started the call with. Nothing else of the watch's goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- A result's notification, on the watch (Wear OS 4 and later ask for it). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -22,6 +28,7 @@
     <application
         android:name=".WatchApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -69,6 +76,20 @@
             android:name=".NeedsYouTileService"
             android:exported="true"
             android:label="@string/app_name"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_launcher_foreground" />
+        </service>
+
+        <!-- The Talk tile: the pinned tafs, a tap from their call, only while the watch is unlocked (docs/watch-wear.md). -->
+        <service
+            android:name=".TalkTileService"
+            android:exported="true"
+            android:label="@string/watch_call_tile"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />

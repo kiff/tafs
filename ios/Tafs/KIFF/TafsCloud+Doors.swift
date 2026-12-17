@@ -84,17 +84,70 @@ extension TafsCloud {
             }
         }
 
-        /// Where the door stands, what a tap on it does, and that its settings are below.
+        /// Where the door stands, what a tap on it does, and that its settings are below; on an email door that proves who
+        /// writes, its two answer settings' words (`proven_senders`, `replies`), each drawn only when whole, and Pair
+        /// someone's ⓘ sheet (`pair_sheet`), whole or none, as on Android.
         struct Words: Decodable, Equatable {
             let state: String
             let tap: String
             let settings: String
+            var provenSenders: SettingText? = nil
+            var replies: SettingText? = nil
+            var pairSheet: SwitchSheet? = nil
+
+            enum CodingKeys: String, CodingKey { case state, tap, settings, provenSenders = "proven_senders", replies, pairSheet = "pair_sheet" }
+            init(state: String, tap: String, settings: String, provenSenders: SettingText? = nil, replies: SettingText? = nil, pairSheet: SwitchSheet? = nil) {
+                self.state = state; self.tap = tap; self.settings = settings
+                self.provenSenders = provenSenders; self.replies = replies; self.pairSheet = pairSheet
+            }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                state = try c.decode(String.self, forKey: .state)
+                tap = try c.decode(String.self, forKey: .tap)
+                settings = try c.decode(String.self, forKey: .settings)
+                provenSenders = try c.decodeIfPresent(SettingText.self, forKey: .provenSenders)
+                replies = try c.decodeIfPresent(SettingText.self, forKey: .replies)
+                // A sheet that isn't whole is none, and never stops the door's words being read.
+                pairSheet = c.switchSheet(forKey: .pairSheet)
+            }
+        }
+
+        /// One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, the Face ID prompt's
+        /// words when it's turned on, and its ⓘ sheet. The switch is drawn only with the first three, as on Android: no
+        /// setting that lets a taf answer strangers or send unread is drawn in the app's own words. Read leniently, so a
+        /// setting of another shape is none, never an unread door.
+        struct SettingText: Decodable, Equatable {
+            var title = ""
+            var line = ""
+            var onPrompt = ""
+            var sheet: SwitchSheet? = nil
+
+            var whole: Bool { [title, line, onPrompt].allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+
+            enum CodingKeys: String, CodingKey { case title, line, onPrompt = "on_prompt", sheet }
+            init(title: String = "", line: String = "", onPrompt: String = "", sheet: SwitchSheet? = nil) {
+                self.title = title; self.line = line; self.onPrompt = onPrompt; self.sheet = sheet
+            }
+            init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                func text(_ key: CodingKeys) -> String { ((try? c.decodeIfPresent(String.self, forKey: key)) ?? nil) ?? "" }
+                title = text(.title); line = text(.line); onPrompt = text(.onPrompt)
+                sheet = c.switchSheet(forKey: .sheet)
+            }
         }
 
         enum CodingKeys: String, CodingKey {
             case id, app, kind, label, open, address, proof, how, keys, today, limit, resting, words, grant, channel, trigger, counts
             case othersToday = "others_today", othersLimit = "others_limit", lastRequest = "last_request"
+            case provenSenders = "proven_senders", replies
         }
+
+        /// The email door's answer settings, as tafs cloud keeps them: whether a proven sender who isn't paired starts work,
+        /// and whether replies to paired senders go by themselves (`auto`) or wait (`ask`). Nil from a door without them.
+        var provenSenders: Bool? = nil
+        var replies: String? = nil
+        /// Whether this door draws its answer settings: an email door that proves who writes.
+        var hasAnswerSettings: Bool { kind == "email" && proof == "proven" }
 
         var holdsKeys: Bool { proof == "proven" }
         /// A door "From another application": its keys, reopening and removal are signed (docs/doors.md).
@@ -206,6 +259,28 @@ extension TafsCloud {
         let r: DoorResponse = try await send("POST", "/v1/tafs/\(escaped(id))/doors", body: body,
                                              headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
         return r.door
+    }
+
+    /// The email door's answer settings, as sent to `PATCH …/doors/{door}`: only the fields that change, in this order, as
+    /// Android sends them. The bytes are what Face ID signs when the change widens.
+    nonisolated static func doorAnswersBody(replies: String? = nil, provenSenders: Bool? = nil) -> Data {
+        var fields: [String] = []
+        if let replies { fields.append("\"replies\":\"\(replies == "auto" ? "auto" : "ask")\"") }
+        if let provenSenders { fields.append("\"proven_senders\":\(provenSenders)") }
+        return Data(("{" + fields.joined(separator: ",") + "}").utf8)
+    }
+
+    /// Turning either on lets the taf answer someone outside, or send, with no one reading first: Face ID signs it.
+    nonisolated static func doorAnswersWiden(replies: String?, provenSenders: Bool?) -> Bool {
+        replies == "auto" || provenSenders == true
+    }
+
+    /// Changes the email door's answer settings, signed when it widens (`KIFF-Device-Signature`), else with the session.
+    /// tafs cloud answers with the door as it now is.
+    func setDoorAnswers(_ id: String, door: String, body: Data, signature: String?) async throws -> Door {
+        let data = try await sendData("PATCH", doorPath(id, door: door), body: KIFFClient.RawJSON(data: body),
+                                      headers: signature.map { ["KIFF-Device-Signature": $0] } ?? [:])
+        return try KIFFClient.decoder.decode(DoorResponse.self, from: data).door
     }
 
     func setDoorOpen(_ id: String, door: String, open: Bool) async throws -> Door {

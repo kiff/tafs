@@ -26,4 +26,5 @@ export const az: Partial<Words> = {
   ai_consent_paused_no_one: "Fasilədədir: bu taf-ın işləmələri üçün hələ heç kim süni intellektin istifadəsinə icazə verməyib. taf-ları idarə edən kimsə Hesab bölməsində icazə verən kimi davam edəcək.",
   ai_consent_paused_not_given: "Fasilədədir: bu taf-ın işləmələri üçün süni intellektin istifadəsinə icazə geri götürülüb. Yenidən icazə veriləndə və ya taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
   ai_consent_paused_left: "Fasilədədir: işləmələrinin süni intellekt razılığından istifadə etdiyi şəxs artıq hesabda deyil. taf-ları idarə edən kimsə onu öz üzərinə götürəndə davam edəcək.",
+  push_ask_body: "Kompüteriniz təsdiqinizi istəyir. Nə olduğunu görmək üçün tafs-ı açın.",
 };

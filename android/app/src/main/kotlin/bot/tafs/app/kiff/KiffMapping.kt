@@ -176,6 +176,11 @@ object KiffMapping {
       // from ("Works from its doors and its chat" for one with an open door), the app's own only where it sends none.
       h.state == "working" && h.unscheduled == true ->
         taf.copy(state = TafState.idle, now = h.work?.line?.takeIf { it.isNotBlank() }?.let(::visible) ?: Words.Taf.Now.worksFromChat)
+      // On, with no run open (`state` says the taf is on; its work says whether a run is open): never "Working" then, but tafs
+      // cloud's line for what's next ("Next run Thu 19:00"), and the app's own Ready only where it sends none (as the Mac's
+      // head). A tafs cloud that sends no work is read as before.
+      h.state == "working" && h.work != null && h.work.status != "working" ->
+        taf.copy(state = TafState.idle, now = h.work.line.takeIf { it.isNotBlank() }?.let(::visible) ?: Words.Taf.State.ready)
       h.state == "working" -> taf.copy(
         state = TafState.working,
         // tafs cloud's words, with the day when it isn't today; the app's own format only where an older tafs cloud sends none.
@@ -210,6 +215,11 @@ object KiffMapping {
       knocks = h.doors.orEmpty().sumOf { it.knocks.coerceAtLeast(0) },
       heldReplies = h.doors.orEmpty().sumOf { it.replies.coerceAtLeast(0) },
       heldReplyLine = h.doors.orEmpty().firstNotNullOfOrNull { d -> d.replyLine?.takeIf { d.replies > 0 && it.isNotBlank() }?.let(::visible) },
+      // The same door's reply, set aside from Needs you: its run and tafs cloud's words, both or neither.
+      heldReplyRun = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replyRun,
+      heldReplySetAside = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replySetAside?.let(::visible),
       kiffCardIds = h.card.ids,
       // Each Card on its own (kiff/tafs#211), as tafs cloud read it from KIFF.
       kiffCards = h.card.cards?.map { c ->
@@ -412,8 +422,11 @@ object KiffMapping {
     val breach = reasonBreach(e)
     // A held purchase draws KIFF's words for its case, and signs the case as the answer's last line (docs/purchases.md).
     val purchase = PurchaseHold.read(e.purchase)
-    // KIFF's own words first; the app's only where KIFF sends none.
-    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: moneyReason(e) ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
+    // KIFF's own words first; the app's only where KIFF sends none. A held money call that carries KIFF's `moves` (read or not)
+    // takes its amount from KIFF alone: no figure is worked out from the call's parameters then, not even in the reason.
+    val noMoves = e.moves == null || e.moves is kotlinx.serialization.json.JsonNull
+    val fromParameters = if (noMoves) moneyReason(e) else null
+    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: fromParameters ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
@@ -427,6 +440,7 @@ object KiffMapping {
       id = heldId(e.id),
       tafId = e.subject,
       proposed = ProposedAction(e.action, summary, amountOf(e)),
+      moves = bot.tafs.app.model.HeldMoves.read(e.moves),
       reason = if (installs != null) "" else visible(reason),
       // The same words with KIFF's line breaks kept, for the card only: a per-send ask names each thing that leaves on a line of its own.
       reasonLines = if (installs != null) null else visibleLines(reason).takeIf { '\n' in it },

@@ -1,0 +1,3 @@
+Correções:
+• «Transferir os meus dados» só abre a ligação quando é um endereço https simples, sem nome de utilizador nem palavra-passe.
+• Em português, francês, italiano e outras línguas, as frases sobre uma aprovação que não foi concluída, o fim de sessão ou um início de sessão cancelado já não presumem se é homem ou mulher.

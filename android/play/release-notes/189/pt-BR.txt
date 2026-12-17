@@ -1,0 +1,6 @@
+Novidades:
+• Aprove em “Precisa de você” e você volta ao chat que pediu, com quantos mais precisam de você.
+• A aprovação de configuração do Coach mostra o que um taf pode fazer, tipo a tipo.
+• “Falar” toca um som ascendente quando escuta e toques suaves enquanto o taf trabalha.
+• Em um celular sem cancelamento de eco, uma chamada no viva-voz não confunde mais a voz do taf com a sua.
+• “Baixar meus dados” avisa quando você saiu da conta e para de verificar.

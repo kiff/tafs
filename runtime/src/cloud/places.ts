@@ -203,11 +203,14 @@ export function placesInstructions(ps: VendorPlace[]): string | undefined {
     // The hand-off is tafs cloud's to make: the taf only writes it, once, for every taf place.
     const fills = tafs.filter((p) => p.fill).map((p) => Object.values(p.fill!).join(", "));
     parts.push(`Your result is also handed to another taf as its work. End every result with a section headed "${HANDOFF_HEADING}", the last one, ` +
-      "written for a taf that takes it on without having seen your work: what you did, what it acts on (by its reference), and " +
-      (fills.length ? `${[...new Set(fills)].join("; ")}. ` : "what it needs next. ") +
-      "For each thing you acted on, say where it stands as the app's own answer gave it: its status, in the app's word. " +
+      "written for a taf that takes it on without having seen your work. " +
+      (fills.length ? `It acts on only this: ${[...new Set(fills)].join("; ")}. ` : "It acts on what it needs next from your work. ") +
+      "Name each thing it acts on by its reference, with what you did to it and where it stands as the app's own answer gave it: its status, in the app's word. " +
       "If the answer gave no status, say so; never your own summary of how it went. " +
       `Write the heading on its own line every time, even when there is nothing to hand. ` +
+      "Only what went through goes in: a call KIFF refused, or holds for the owner's approval, changed nothing for it, " +
+      "so leave that item out of the hand-off altogether, even to say it didn't go through. " +
+      "Your result says it above, as it says anything else you did that this taf doesn't act on. " +
       `When there is nothing for it to act on, write "${NOTHING_TO_HAND}" as the section's first line, in those words, then why in one line. ` +
       `When there is something, never write "${NOTHING_TO_HAND}" in it: start with what it acts on. ` +
       "tafs cloud hands it over and decides how far it goes; you call nothing for it.");

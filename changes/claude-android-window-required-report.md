@@ -1,0 +1,1 @@
+- Android: when an approval card's answer arrives after its approval window ended, the card now says the window ended, instead of saying your role doesn't allow it. Nothing is signed again; tap Approve again.

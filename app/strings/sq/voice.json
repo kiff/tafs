@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Mikrofoni i çaktivizuar · taf-i nuk ju dëgjon",
   "voice.call.no_plan": "Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.",
   "voice.call.note_label": "Shënimi i zërit · nuk i dërgohet taf-it tuaj",
+  "voice.call.only_output": "Për momentin ka vetëm {output}. Lidhni kufje ose AirPods për t'i zgjedhur këtu.",
   "voice.call.speaking": "Po flet…",
   "voice.call.still_there": "Jeni ende aty?",
   "voice.call.tap_to_go_on": "Prekni për të vazhduar",

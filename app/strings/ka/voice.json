@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "მიკროფონი გამორთულია · taf ვერ გისმენთ",
   "voice.call.no_plan": "ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.",
   "voice.call.note_label": "ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან",
+  "voice.call.only_output": "ჯერჯერობით მხოლოდ {output} არის. ყურსასმენების ან AirPods-ის ასარჩევად დააკავშირეთ ისინი.",
   "voice.call.speaking": "საუბრობს…",
   "voice.call.still_there": "ისევ აქ ხართ?",
   "voice.call.tap_to_go_on": "შეეხეთ გასაგრძელებლად",

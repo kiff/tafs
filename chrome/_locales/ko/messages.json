@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tafs, 지금 보고 있는 페이지" },
   "settings_title": { "message": "설정" },
   "setup_taf": { "message": "이 사이트용 새 taf 설정" },
+  "steer_held": { "message": "작업이 끝날 때까지 기다렸다가 다음 메시지로 보냅니다" },
+  "steer_reads_next": { "message": "$TAF$이(가) 다음 단계에서 읽습니다", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "뒤로 감" },
   "step_act_check": { "message": "체크박스 선택" },
   "step_act_click": { "message": "클릭" },

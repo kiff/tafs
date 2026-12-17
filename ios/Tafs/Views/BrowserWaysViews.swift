@@ -59,6 +59,32 @@ struct SignInNeedCard: View {
     }
 }
 
+/// An app a taf uses whose sign-in ended, on Needs you (`reconnects`): tafs cloud's title and line, and Sign in again,
+/// which starts that app's sign-in from its Connect apps entry, or opens Connect apps (`AppModel.reconnect`).
+struct ReconnectCard: View {
+    @EnvironmentObject private var model: AppModel
+    let reconnect: Reconnect
+    @State private var busy = false
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.45)) {
+            Text(KIFFMapping.visible(reconnect.words.title)).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(KIFFMapping.visible(reconnect.words.line)).scaledFont(14).foregroundColor(Theme.soft)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(KIFFMapping.visible(reconnect.words.signIn)) {
+                busy = true
+                Task { await model.reconnect(reconnect); busy = false }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(busy)
+            .accessibilityIdentifier("needs-you.reconnect." + reconnect.id)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("needs-you.reconnect")
+    }
+}
+
 // MARK: Connect apps
 
 /// The two ways, at the account level (frame 2a): each with its title, line, two facts and, when tafs cloud has one, its

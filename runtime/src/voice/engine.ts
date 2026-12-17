@@ -3,12 +3,12 @@ import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type 
 import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho, wordCount } from "./echo.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
-import type { HeldMail, RunEvent } from "./stream.js";
+import type { HeldMail, RunEvent, RunToolStatus } from "./stream.js";
 import { whereToSay } from "./where.js";
 
 /**
  * One voice call's conversation, held by the relay: what the person says, what goes to the taf, and what the voice
- * says back. The voice decides what the person meant (its five tools); this decides only what may go and when:
+ * says back. The voice decides what the person meant (its tools); this decides only what may go and when:
  * - Only the person's own transcribed words go, never a tool's argument, each turn at most once, and never a turn
  *   from before the taf's last answer or the voice's last reply.
  * - A send waits 2.5 s, longer while they're still talking (8 s at most, then 6 s more for words still coming); a
@@ -22,6 +22,10 @@ import { whereToSay } from "./where.js";
  *   it's muted, the nudge waits 5 minutes from the mute instead. Anything the person says keeps the call. If they ask
  *   for no more reminders, the voice calls reminders_off: no nudge comes again in the call, and only 3 minutes of
  *   complete quiet end it (muted, counted from 5 minutes after the mute). A call has no length of its own: its credits end it (the relay's).
+ * - When the person says they're done, in any words, the voice calls end_call, says goodbye, and the call
+ *   ends after it, as the hang-up does (`end:goodbye`); goodbyeMs at most, whatever the voice says.
+ * - In the car, the person's speech doesn't cut the voice off by itself: the voice calls skip when they ask it to stop
+ *   talking or skip, in any words, and only then is it stopped.
  * - When the account's credits pay for under 2 more minutes and no more can be held, the voice is told so once, with
  *   the minutes and the rate, and tells the person in its own words.
  * Nothing here logs what anyone said.
@@ -58,6 +62,8 @@ export const TIMING = {
   mutedQuietMs: 300000,
   /** With reminders off, complete quiet this long still ends the call: a call left open never runs on unheard. */
   quietFloorMs: 3 * 60000,
+  /** After end_call, the call ends this long later: time for the voice's goodbye. */
+  goodbyeMs: 4000,
   /** The credits paying for less than this, with no more to hold: the voice says so, once. */
   lowCreditMs: 120000,
   /** A line waits at most this long for the voice's answer in progress to end; past it, it's said anyway. */
@@ -69,6 +75,8 @@ export const TIMING = {
 export type Timing = typeof TIMING;
 
 export type AppState = "listening" | "heard" | "holding" | "sending" | "working" | "speaking";
+/** What the call is doing, for a car's screen: the voice speaking, or the run's tool reading or acting (its KIFF class). */
+export type CallStatus = RunToolStatus | "speaking";
 export type EndReason = "hangup" | "quiet" | "time" | "day" | "credits" | "consent" | "signed_out" | "error";
 
 /** What the app is told. Audio goes as binary frames; the rest as small typed messages. */
@@ -80,6 +88,7 @@ export type ToApp =
   | { type: "sent"; message: string; text: string }
   | { type: "cancelled" }
   | { type: "held"; card: string }
+  | { type: "status"; status: CallStatus }
   | { type: "nudge"; on: boolean }
   | { type: "low_credit"; left_seconds: number; credits_per_minute?: number }
   | { type: "minutes"; included_seconds_left: number }
@@ -191,6 +200,10 @@ export class VoiceCall {
   private lastReplyAt = 0;
   private spokeEndAt = 0;
   private speaking = false;
+  /** The run's latest tool, as its KIFF class says: reading or writing. Cleared when the run ends. */
+  private toolStatus: RunToolStatus | null = null;
+  /** The last status the app was sent, while the call works or speaks; null once it rests. */
+  private shownStatus: CallStatus | null = null;
   private speechLive = false;
   /** The app's mute (appMute), and since when. */
   private muted = false;
@@ -207,6 +220,8 @@ export class VoiceCall {
   /** The person's last turn: whether a tool took it, and how many words the voice said in answer. Counts only. */
   private turnAnswer: { tool: boolean; words: number } | null = null;
   private alone = { voice_alone: 0, voice_alone_long: 0 };
+  /** Speech that began while the voice was heard: stopped it (`cut_in_stopped`), or didn't in the car (`cut_in_car`). Counts only. */
+  private cuts = { cut_in: 0, cut_in_stopped: 0, cut_in_car: 0 };
   /** The response whose audio past HOLD_WORD_MS from its send_to_taf call is stopped, and how much has come since. */
   private hold: { response: string; ms: number } | null = null;
   private playEnd = 0;
@@ -249,6 +264,8 @@ export class VoiceCall {
   private lowDue: { leftSeconds: number; perMinute?: number } | null = null;
   private state: AppState | null = null;
   private ended = false;
+  /** Set by end_call: the call ends when it fires. */
+  private goodbyeTimer?: NodeJS.Timeout;
 
   constructor(private readonly d: EngineDeps) {
     this.T = { ...TIMING, ...d.timing };
@@ -259,6 +276,14 @@ export class VoiceCall {
   }
   private now() {
     return Date.now();
+  }
+  /** Sends the call's status when it changes: speaking while the voice plays, else the run's tool's. Nothing while it rests. */
+  private showStatus() {
+    if (this.ended) return;
+    const status: CallStatus | null = this.speaking ? "speaking" : this.run ? this.toolStatus : null;
+    if (status === this.shownStatus) return;
+    this.shownStatus = status;
+    if (status) this.d.toApp({ type: "status", status });
   }
   private setState(state: AppState, window_ms?: number) {
     if (this.ended || (state === this.state && window_ms === undefined)) return;
@@ -307,6 +332,14 @@ export class VoiceCall {
     if (!t || t.tool || !t.words) return;
     this.alone.voice_alone++;
     if (t.words > VOICE_ALONE_LONG_WORDS) this.alone.voice_alone_long++;
+  }
+  /**
+   * How often the person, or another voice, began speaking while the voice was heard, for the call's ended line: each
+   * stops the voice (cancel and flush), except in the car, where speech alone doesn't. Counts only. On an app that silences
+   * its microphone while the voice plays, a cut-in reaches here only once the answer has played, so it counts none.
+   */
+  cutIns(): { cut_in: number; cut_in_stopped: number; cut_in_car: number } {
+    return { ...this.cuts };
   }
   /** The turns the voice answered alone, for the call's ended line: counts only. */
   answers(): { voice_alone: number; voice_alone_long: number } {
@@ -386,6 +419,7 @@ export class VoiceCall {
   /** The call ends here, whatever ended it: nothing held is sent, and no timer speaks into it. */
   close(): void {
     if (this.ended) return;
+    clearTimeout(this.goodbyeTimer);
     if (this.held) this.keepHeld();
     if (this.window) clearTimeout(this.window.timer);
     this.window = null;
@@ -414,9 +448,22 @@ export class VoiceCall {
     this.log(on ? "mute:on" : "mute:off");
   }
 
-  /** The app's stop tap: the send in its window is cancelled, or the run is stopped. */
+  /**
+   * The app's stop tap: the voice stops speaking, and the send in its window is cancelled, or the run is stopped. In the
+   * car, where speech doesn't cut the voice off, a tap while it speaks quiets it and cancels a send still in its window,
+   * but a run already at work goes on: it's the sure way to quiet the voice (the stop button). A second tap stops the run.
+   */
   appStop(): void {
-    if (!this.cancelWindow("tap") && this.run) void this.stopRun("tap");
+    const spoke = this.speaking;
+    if (spoke) {
+      this.log("voice:stop_tap");
+      if (this.responseId) this.d.toVoice(cancelResponse(this.responseId));
+      this.voiceCleared();
+      this.lines = this.lines.filter((l) => !l.moment);
+    }
+    if (this.cancelWindow("tap")) return;
+    if (spoke && this.d.car) return;
+    if (this.run) void this.stopRun("tap");
   }
 
   // ---- Voice Live ----
@@ -429,9 +476,15 @@ export class VoiceCall {
         // First: their turn has begun, so the voice stopping below sends no waiting line under them.
         this.speechLive = true;
         // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
-        // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
-        if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
-        if (this.speaking) this.voiceCleared();
+        // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first. In the car
+        // speech alone doesn't stop it (road noise, a passenger): the voice calls skip when they ask (onSkip).
+        if (this.speaking) {
+          this.cuts.cut_in++;
+          if (this.d.car) this.cuts.cut_in_car++;
+          else this.cuts.cut_in_stopped++;
+        }
+        if (!this.d.car && this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
+        if (!this.d.car && this.speaking) this.voiceCleared();
         if (this.lines.some((l) => l.moment)) this.log("line:dropped");
         this.lines = this.lines.filter((l) => !l.moment);
         // Anything they say answers a nudge.
@@ -509,6 +562,8 @@ export class VoiceCall {
         else if (h.name === "stop") this.onStop(h.call);
         else if (h.name === "hear_result") this.onHearResult(h.call, h.id, h.part);
         else if (h.name === "reminders_off") this.onRemindersOff(h.call);
+        else if (h.name === "end_call") this.onEndCall(h.call);
+        else if (h.name === "skip") this.onSkip(h.call);
         break;
       case "error":
         this.log(`voice_error:${h.code}`);
@@ -520,6 +575,7 @@ export class VoiceCall {
     this.speaking = true;
     this.spokeFrom = this.now();
     this.setState("speaking");
+    this.showStatus();
     this.replyStarted();
   }
   /** The voice's response has ended: it stops speaking once the app has played what it got. */
@@ -541,6 +597,7 @@ export class VoiceCall {
     this.voiceHeard = [...this.voiceHeard.filter((x) => this.now() - x.to <= ECHO_KEEP_MS), { from: this.spokeFrom, to: this.now() }].slice(-20);
     this.replyStopped();
     this.setState(this.restState());
+    this.showStatus();
     this.flushStatus();
     this.idle();
     // A line that waited for the voice's last word is said now.
@@ -815,6 +872,7 @@ export class VoiceCall {
 
   private async onSendToTaf(call: string, request: string) {
     this.settleReply(true);
+    if (this.goodbyeTimer) return this.answerTool(call, "not_sent", "the call is ending; say nothing more");
     if (request) this.d.toApp({ type: "note", text: forVoice(request) });
     if (this.window) {
       this.window.answering = false;
@@ -832,6 +890,11 @@ export class VoiceCall {
     this.held = null;
     const words = (await Promise.all(items.map((it) => this.transcriptOf(it)))).map((t) => t.trim()).filter(Boolean).join(" ");
     if (this.ended) return;
+    // The person said goodbye while their words were still being transcribed: the call is ending, so nothing opens.
+    if (this.goodbyeTimer) {
+      this.log("window:cancelled:goodbye");
+      return this.answerTool(call, "not_sent", "the call is ending; say nothing more");
+    }
     if (!words) {
       this.answerTool(call, "not_sent", "no request heard");
       return this.speak("Say only, in at most five words, that you didn't catch it.", null, true);
@@ -918,6 +981,31 @@ export class VoiceCall {
     return true;
   }
 
+  /**
+   * end_call: the person is done. The voice says its goodbye, then the call ends as a hang-up does: a request still in
+   * its send window is cancelled at once (a hang-up's end sends none), and nothing held is sent (close keeps it, as on
+   * any end). A run at work goes on: its answer is in the chat.
+   */
+  private onEndCall(call: string) {
+    if (this.goodbyeTimer) return this.answerTool(call, "accepted", "the call is ending; say nothing more");
+    this.log("end:goodbye");
+    this.cancelWindow("goodbye");
+    this.answerTool(call, "accepted", "say a short goodbye in their language; the call ends after it");
+    this.goodbyeTimer = setTimeout(() => {
+      if (!this.ended) this.d.end("hangup");
+    }, this.T.goodbyeMs);
+  }
+
+  /** skip, in the car: the person asked the voice to stop talking. What it was saying stops; nothing else does. */
+  private onSkip(call: string) {
+    if (!this.d.car) return this.answerTool(call, "not_sent", "not on this call; say nothing");
+    this.log("voice:skip");
+    if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
+    if (this.speaking) this.voiceCleared();
+    this.lines = this.lines.filter((l) => !l.moment);
+    this.answerTool(call, "stopped", "say nothing");
+  }
+
   private onStop(call: string) {
     const last = this.items[this.items.length - 1];
     if (last) last.stop = true;
@@ -980,6 +1068,8 @@ export class VoiceCall {
     } finally {
       if (this.run === run) this.run = null;
       this.pendingStatus = null;
+      this.toolStatus = null;
+      this.showStatus();
       this.setState(this.speaking ? "speaking" : this.restState());
       this.idle();
     }
@@ -989,6 +1079,10 @@ export class VoiceCall {
     switch (e.event) {
       case "status":
         this.queueStatus(e.data.words);
+        break;
+      case "acting":
+        this.toolStatus = e.data.status;
+        this.showStatus();
         break;
       case "step":
         if (e.data.failed) this.log("run:step_failed");

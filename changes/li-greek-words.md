@@ -1,0 +1,1 @@
+- **Greek:** CarPlay's screens, Needs you's "Asked in … chat", "Asked in Coach" and "{count} more need you", and the watch's Talk tile are in Greek. The tile says Talk ("Ομιλία"), as Greek's own Talk button does, not "call".

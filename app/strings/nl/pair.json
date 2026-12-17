@@ -1,6 +1,7 @@
 {
   "pair.added": "Deze {device} is toegevoegd.",
   "pair.added_passkey": "Deze {device} kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon, of met een toegangssleutel.",
+  "pair.already_connected": "Deze computer is al met je account verbonden.",
   "pair.check_code_lead": "Je telefoon vraagt of je {device} deze code toont:",
   "pair.code_expired": "Deze code is verlopen.",
   "pair.device_name": "tafs op deze {device}",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Je telefoon heeft deze {device} niet toegevoegd",
   "pair.steps": "Open tafs op je telefoon, dan {account}, {devices}, {pair}. Scan deze code.",
   "pair.title": "Voeg deze {device} toe met je telefoon",
+  "pair.via_phone.lead": "Deze {device} doet al het andere. Als iets je akkoord nodig heeft, vraagt hij het aan je telefoon, en daar keur je goed met je vingerafdruk of gezicht.",
+  "pair.via_phone.title": "Goedkeuren op je telefoon",
   "pair.view_only.add": "Deze {device} toevoegen",
   "pair.view_only.lead": "Deze {device} toont je tafs, Wacht op jou en het Logboek. Hij kan niets goedkeuren tot je hem toevoegt met je telefoon.",
   "pair.view_only.title": "Alleen bekijken",

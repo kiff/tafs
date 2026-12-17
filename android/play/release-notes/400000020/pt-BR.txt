@@ -1,0 +1,5 @@
+Novidades:
+• O relógio abre nos seus tafs fixados, cada um a um toque de uma chamada; Fixar e Desafixar ficam na página de cada taf.
+• Um bloco “Falar” com seus tafs fixados, ou os dois últimos para os quais você ligou, cada um a um toque da sua chamada.
+• Em uma chamada, a voz do taf toca como mídia e soa menos abafada.
+• “Falar” toca um som ascendente quando escuta e toques suaves enquanto o taf trabalha.

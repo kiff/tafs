@@ -46,6 +46,8 @@ struct HaltScreen: View {
                         }
                     }
                 }
+                // Halt all's sheet, in tafs cloud's words, when it sends one (`GET /v1/halt` `sheet`).
+                if let sheet = h.sheet { HStack { Spacer(); InfoSheetButton(sheet: sheet) } }
                 switch h.state {
                 case .running:
                     Button(busy ? Words.Taf.Halt.halting : (tafID == nil ? Words.Halt.allNow : Words.Halt.now)) { halt() }
@@ -71,6 +73,10 @@ struct HaltScreen: View {
                         .buttonStyle(OutlineButtonStyle())
                         .confirming()
                         .disabled(busy)
+                        // What runs first once it's resumed, in tafs cloud's words, only when something waits (`held_line`).
+                        if let line = h.heldLine {
+                            Text(line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 if let error = model.haltError(tafID) {

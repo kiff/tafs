@@ -12,6 +12,6 @@
   },
   "halt_all.halting_all": "Blocco dei tuoi tafs in corso: nessuna esecuzione parte. KIFF non ha ancora confermato ogni parte; tafs lo mostra quando l'ha fatto.",
   "halt_all.running": "tafs non è riuscita a bloccare i tuoi tafs. Apri tafs per bloccarli.",
-  "halt_all.signed_out": "Sei disconnesso da tafs. Accedi per bloccare i tuoi tafs.",
+  "halt_all.signed_out": "La tua sessione tafs è chiusa. Accedi per bloccare i tuoi tafs.",
   "halt_all.title": "Blocca tutti i tafs"
 }

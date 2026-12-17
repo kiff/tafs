@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, вашите tafs и страницата, на която сте" },
   "settings_title": { "message": "Настройки" },
   "setup_taf": { "message": "Създайте нов taf за този сайт" },
+  "steer_held": { "message": "Изчаква да приключи, след това заминава като следващото ви съобщение" },
+  "steer_reads_next": { "message": "$TAF$ чете това на следващата си стъпка", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Върна се назад" },
   "step_act_check": { "message": "Отбелязано квадратче" },
   "step_act_click": { "message": "Щракнато" },

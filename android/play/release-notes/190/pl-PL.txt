@@ -1,0 +1,4 @@
+Nowości:
+• W zatwierdzeniu konfiguracji w Coachu możesz powiedzieć, że narzędzie, którego KIFF nie zna, tylko odczytuje, jeśli jego aplikacja oznacza je jako tylko do odczytu, albo zaostrzyć rodzaj narzędzia.
+• Narzędzia, których KIFF nie zna, są oznaczone jako „nieznane”.
+• Rozmowa przez „Mów” trafia do zestawu głośnomówiącego w aucie lub słuchawek Bluetooth, gdy są połączone, także w trakcie rozmowy, a muzyka cichnie lub się zatrzymuje, dopóki trwa.

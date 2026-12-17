@@ -84,8 +84,12 @@ function companyLine(kit: Kit): string {
   return [c.legal_name, c.registry, c.address, c.vat].filter(Boolean).join(" · ");
 }
 
-/** The frame every branded mail shares: the header with the logo and name, then the parts, then the footer. */
-function frame(kit: Kit, lang: string, inner: string): string {
+/**
+ * The frame every branded mail shares: the header with the logo and name, then the parts, then the footer. A mail to the
+ * owner (`owner`) leaves out the kit's footer line, which is written for the people the door answers ("Reply to this
+ * email to write back"): a reply to the owner's notice goes to the door as the owner's own mail, never to them.
+ */
+function frame(kit: Kit, lang: string, inner: string, owner = false): string {
   const accent = colour(kit.colours.accent, "#ff9a1a");
   const ink = colour(kit.colours.ink, "#111318");
   const head = `<tr><td style="background:${ink};color:#ffffff;padding:16px 24px;font:700 16px/1.3 Helvetica,Arial,sans-serif">` +
@@ -96,7 +100,8 @@ function frame(kit: Kit, lang: string, inner: string): string {
     return href ? `<a href="${href}" style="color:#6a6660">${escapeHTML(l.shown)}</a>` : escapeHTML(l.shown);
   }).join(" · ");
   const foot = `<tr><td style="border-top:3px solid ${accent};background:#faf8f3;padding:14px 24px 18px;font:12px/1.5 Helvetica,Arial,sans-serif;color:#6a6660">` +
-    [footerIn(kit, lang), companyLine(kit), links].filter(Boolean).map((x, i) => `<div${i ? ' style="margin-top:4px"' : ""}>${i === 2 ? x : escapeHTML(x)}</div>`).join("") + "</td></tr>";
+    [owner ? "" : footerIn(kit, lang), companyLine(kit), links].map((x, i) => ({ x, link: i === 2 })).filter((l) => l.x)
+      .map((l, i) => `<div${i ? ' style="margin-top:4px"' : ""}>${l.link ? l.x : escapeHTML(l.x)}</div>`).join("") + "</td></tr>";
   const dir = /^(ar|he|ur|fa)\b/.test(lang) ? "rtl" : "ltr";
   return `<!doctype html><html lang="${escapeHTML(lang)}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>` +
     `<body style="margin:0;padding:20px 8px;background:#eeece6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-collapse:collapse">` +
@@ -125,9 +130,9 @@ function mailtoOf(href: string): string | undefined {
   return m ? `mailto:${escapeHTML(m[1]!)}` : undefined;
 }
 
-/** The plain-text footer: the kit's line, company and links, under a signature separator. */
-function plainFooter(kit: Kit, lang: string): string {
-  const lines = [footerIn(kit, lang), companyLine(kit), footerLinks(kit, lang).map((l) => l.plain).join(" · ")].filter(Boolean);
+/** The plain-text footer: the kit's line (never in a mail to the owner, as in frame), company and links, under a signature separator. */
+function plainFooter(kit: Kit, lang: string, owner = false): string {
+  const lines = [owner ? "" : footerIn(kit, lang), companyLine(kit), footerLinks(kit, lang).map((l) => l.plain).join(" · ")].filter(Boolean);
   return lines.length ? `\n\n-- \n${lines.join("\n")}` : "";
 }
 
@@ -163,7 +168,7 @@ export function ownerMail(kit: Kit | undefined, lang: string, o: { state: string
     (o.sent ? `<tr><td style="padding:14px 24px 22px;font:15px/1.55 Helvetica,Arial,sans-serif;color:#3b3e46">` +
       (o.sentLabel ? `<p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#6a6660;text-transform:uppercase;letter-spacing:.06em">${escapeHTML(o.sentLabel)}</p>` : "") +
       `<div style="border-left:3px solid #e2ddd2;padding-left:12px">${paragraphs(o.sent, o.live)}</div></td></tr>` : "");
-  return { text: `${plain}${plainFooter(kit, lang)}`, html: frame(kit, lang, inner), ...(kit.logo_sha256 ? { logo: { sha256: kit.logo_sha256 } } : {}) };
+  return { text: `${plain}${plainFooter(kit, lang, true)}`, html: frame(kit, lang, inner, true), ...(kit.logo_sha256 ? { logo: { sha256: kit.logo_sha256 } } : {}) };
 }
 
 /** Every link and image source in an HTML mail, for the check that no host but the allowed ones is ever there. */

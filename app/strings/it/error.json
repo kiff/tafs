@@ -27,5 +27,5 @@
   "error.sign_in_pending": "In attesa che tu approvi l'accesso.",
   "error.signed_out": "Disconnesso da KIFF. Accedi di nuovo.",
   "error.slow_down": "Troppe richieste a KIFF; rallento.",
-  "error.youre_signed_out": "Sei disconnesso. Accedi di nuovo."
+  "error.youre_signed_out": "La tua sessione è chiusa. Accedi di nuovo."
 }

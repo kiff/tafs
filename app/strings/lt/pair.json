@@ -1,6 +1,7 @@
 {
   "pair.added": "Šis įrenginys ({device}) pridėtas.",
   "pair.added_passkey": "Šis įrenginys ({device}) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone arba prieigos raktu.",
+  "pair.already_connected": "Šis kompiuteris jau prijungtas prie jūsų paskyros.",
   "pair.check_code_lead": "Telefonas paklaus, ar jūsų įrenginys ({device}) rodo šį kodą:",
   "pair.code_expired": "Šis kodas nebegalioja.",
   "pair.device_name": "tafs šiame įrenginyje ({device})",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Jūsų telefonas nepridėjo šio įrenginio ({device})",
   "pair.steps": "Telefone atidarykite tafs, tada {account}, {devices}, {pair}. Nuskaitykite šį kodą.",
   "pair.title": "Pridėkite šį įrenginį ({device}) telefonu",
+  "pair.via_phone.lead": "Šis įrenginys ({device}) atlieka visa kita. Kai kam nors reikia jūsų sutikimo, jis klausia jūsų telefono, o jūs ten patvirtinate pirštu arba veidu.",
+  "pair.via_phone.title": "Tvirtinama telefone",
   "pair.view_only.add": "Pridėti šį įrenginį ({device})",
   "pair.view_only.lead": "Šis įrenginys ({device}) rodo jūsų taf, „Laukia jūsų“ ir Žurnalą. Jis negali tvirtinti, kol nepridėsite jo telefonu.",
   "pair.view_only.title": "Tik peržiūra",

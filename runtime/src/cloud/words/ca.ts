@@ -26,4 +26,5 @@ export const ca: Partial<Words> = {
   ai_consent_paused_no_one: "En pausa: encara ningú no ha permès l'ús de la IA per a les execucions d'aquest taf. Continuarà quan algú que gestiona taf ho permeti a Compte.",
   ai_consent_paused_not_given: "En pausa: s'ha retirat l'ús de la IA per a les execucions d'aquest taf. Continuarà quan es torni a permetre, o quan algú que gestiona taf se'n faci càrrec.",
   ai_consent_paused_left: "En pausa: la persona el consentiment d'IA de la qual feien servir les seves execucions ja no és al compte. Continuarà quan algú que gestiona taf se'n faci càrrec.",
+  push_ask_body: "El teu ordinador et demana l'aprovació. Obre tafs per veure de què es tracta.",
 };

@@ -1,0 +1,3 @@
+Novedades:
+• En Inicio, «Prepara tafs» marca cada paso en cuanto está hecho. Al activar las alertas ahí, ves que está en marcha y luego «Las alertas están activadas.»
+• Mientras este teléfono muestra el ejemplo, tu reloj Wear OS también lo muestra, una vez que tenga su actualización 0.4.16, marcado como «Ejemplo». Desde el reloj no se envía nada.

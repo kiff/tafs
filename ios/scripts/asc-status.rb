@@ -49,7 +49,8 @@ module AscStatus
       mine.each do |v|
         state = v.dig("attributes", "appStoreState").to_s
         asked ||= ASKS.include?(state)
-        out.puts "  #{label} #{v.dig("attributes", "versionString")}: #{state.empty? ? "unknown" : state}"
+        build = version_build(api, v["id"])
+        out.puts "  #{label} #{v.dig("attributes", "versionString")}: #{state.empty? ? "unknown" : state}#{build ? " (build #{build})" : ""}"
       end
     end
     out.puts "  Apple has asked for something: #{asked ? "yes (a version was rejected)" : "no"}"
@@ -87,6 +88,16 @@ module AscStatus
       raise Failure, "a version on sale has no plain version string" if on_sale && !VERSION.match?(version)
       [key, on_sale ? { "live" => true, "version" => version } : { "live" => false }]
     end
+  end
+
+  # The build a version is made of, by its number: which build is on sale, or in review. Nil with no build chosen yet
+  # (404 or none), or a number of another shape, which is never printed.
+  def version_build(api, id)
+    return nil unless id.is_a?(String) && !id.empty?
+    status, data = api.("get", "/v1/appStoreVersions/#{id}/build", "a version's build", [404])
+    return nil if status >= 400
+    number = data.is_a?(Hash) && data["data"].is_a?(Hash) ? data["data"].dig("attributes", "version").to_s : ""
+    number.match?(/\A[0-9]{1,9}\z/) ? number : nil
   end
 
   # Raises for a refusal whose status isn't in `ok`. The message names the step and Apple's error *codes* only: never the

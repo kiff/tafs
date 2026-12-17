@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "ის ფაილი ვერ წაიკითხა.",
   "chat.file.uploading": "იტვირთება",
+  "chat.handling.case_from": "წყარო: {door}",
+  "chat.handling.more": {
+    "one": "კიდევ {count}",
+    "other": "კიდევ {count}"
+  },
+  "chat.handling.run": "დაგეგმილი გაშვება",
+  "chat.handling.run_scheduled": "განრიგი: {job}",
+  "chat.handling.state_waiting_on_them": "პასუხს ელოდება",
+  "chat.handling.state_waiting_on_you": "გელოდებათ",
+  "chat.handling.state_working": "მუშავდება",
+  "chat.handling.title": "რაზე ვმუშაობ",
   "chat.held": "ელოდება, სანამ დასრულდება, შემდეგ იგზავნება როგორც თქვენი შემდეგი შეტყობინება",
   "chat.it_fallback": "ის",
   "chat.it_lower": "ის",

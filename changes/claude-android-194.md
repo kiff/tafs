@@ -1,0 +1,1 @@
+- Android 1.94.0 (194): each tool on a taf's approval says what KIFF does with its calls; Setup's card marks a tool you said only reads; the Chrome card in Connect apps says why it couldn't read your Chromes, or offers to pair one.

@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "ອ່ານໄຟລ໌ນັ້ນບໍ່ໄດ້.",
   "chat.file.uploading": "ກຳລັງອັບໂຫຼດ",
+  "chat.handling.case_from": "ທາງ {door}",
+  "chat.handling.more": {
+    "other": "ອີກ {count}"
+  },
+  "chat.handling.run": "ການເຮັດວຽກຕາມຕາຕະລາງ",
+  "chat.handling.run_scheduled": "ຕາມຕາຕະລາງ: {job}",
+  "chat.handling.state_waiting_on_them": "ລໍຖ້າການຕອບກັບ",
+  "chat.handling.state_waiting_on_you": "ຕ້ອງການທ່ານ",
+  "chat.handling.state_working": "ກຳລັງດຳເນີນການ",
+  "chat.handling.title": "ສິ່ງທີ່ກຳລັງຈັດການ",
   "chat.held": "ລໍຈົນມັນເຮັດແລ້ວ ແລ້ວສົ່ງເປັນຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ",
   "chat.it_fallback": "ມັນ",
   "chat.it_lower": "ມັນ",

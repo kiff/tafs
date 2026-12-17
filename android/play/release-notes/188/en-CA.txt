@@ -1,0 +1,7 @@
+New:
+• A dropped call you end in the app no longer blocks the next one.
+• A new version asks for your fingerprint when it needs it, instead of failing to install.
+• Talk on your watch hears you from further away.
+• Calls show the minutes left and low credits, and you can answer when the taf asks whether to go on.
+• Your data download is named for the day in your time zone.
+• Headings in Hindi, Nepali, Bengali, Thai, Lao and Khmer stay whole.

@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, თქვენი taf-ები და გვერდი, რომელზეც ხართ" },
   "settings_title": { "message": "პარამეტრები" },
   "setup_taf": { "message": "ამ საიტისთვის ახალი taf-ის დაყენება" },
+  "steer_held": { "message": "ელოდება, სანამ დასრულდება, შემდეგ იგზავნება როგორც თქვენი შემდეგი შეტყობინება" },
+  "steer_reads_next": { "message": "$TAF$ ამას თავის შემდეგ ნაბიჯზე წაიკითხავს", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "უკან დაბრუნდა" },
   "step_act_check": { "message": "მონიშნულია უჯრა" },
   "step_act_click": { "message": "დაწკაპუნდა" },

@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Ta {device} ni mogel shraniti datotek.",
   "export.download_about": "Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.",
   "export.download_failed": "Vaših podatkov ni bilo mogoče pripraviti.",
   "export.download_gone": "Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.",

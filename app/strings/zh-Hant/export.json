@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "這部{device}無法儲存檔案。",
   "export.download_about": "您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。",
   "export.download_failed": "無法準備您的資料。",
   "export.download_gone": "這個下載內容已不再保留。請從「下載我的資料」重新開始。",

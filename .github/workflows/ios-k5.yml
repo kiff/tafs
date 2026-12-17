@@ -19,11 +19,28 @@ concurrency:
   group: ios-k5-${{ github.run_id }}
 
 jobs:
+  # The job's own one-time label, as in ios.yml's mac-label: cloud-mac-<32 random hex> with CLOUD_MAC on and only for
+  # this repository's own code, else macos-26. Not a secret; the gates are approval for outside contributors and the
+  # cloud Mac's check of each run (docs/mac-app.md, "The cloud Mac").
+  mac-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ci: ${{ steps.label.outputs.ci }}
+    steps:
+      - name: One label per job
+        id: label
+        env:
+          OWN: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') }}
+          CLOUD_MAC: ${{ vars.CLOUD_MAC }}
+        run: |
+          if [ "$OWN" = true ] && [ "$CLOUD_MAC" = on ]; then echo "ci=cloud-mac-$(openssl rand -hex 16)"; else echo ci=macos-26; fi >> "$GITHUB_OUTPUT"
+
   k5:
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    needs: mac-label
+    # With CLOUD_MAC on, on a cloud Mac runner made for this job alone by its own label; a fork's pull request stays on
+    # GitHub's runners. Only pull_request, never pull_request_target.
+    runs-on: ${{ needs.mac-label.outputs.ci }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

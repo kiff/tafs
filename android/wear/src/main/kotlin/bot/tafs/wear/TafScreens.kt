@@ -103,6 +103,9 @@ internal fun TafScreen(
   }
 }
 
+/** The taf page's Pin or Unpin. */
+internal const val TAF_PIN = "taf_pin"
+
 private fun ScalingLazyListScope.tafPage(
   open: WatchModel.OpenTaf,
   outcome: WatchModel.Outcome?,
@@ -116,6 +119,16 @@ private fun ScalingLazyListScope.tafPage(
     item {
       Text(it.state, style = MaterialTheme.typography.bodySmall, color = if (it.halted) Look.danger else Look.dim, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth())
+    }
+  }
+  // Talk from the wrist: under its name and state, where Talk is on and the taf isn't halted.
+  if (bot.tafs.watchlink.WatchLink.TALK && page != null && !page.halted) {
+    talkButton(open.tafId, open.name, act)
+    // Pin keeps it first on the watch's first screen, with Talk (option B: the pins stay on this watch).
+    val isPinned = open.tafId in act.pins
+    if (isPinned || act.pins.size < PinnedTafs.MAX_PINNED) item {
+      Button(onClick = { if (isPinned) act.unpinTaf(open.tafId) else act.pinTaf(open.tafId) }, modifier = Modifier.fillMaxWidth().testTag(TAF_PIN),
+        colors = neutralButton()) { Text(if (isPinned) Words.Watch.unpin else Words.Watch.pinToCall) }
     }
   }
   outcome?.let { item { OutcomeCard(it, act) } }

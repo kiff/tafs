@@ -12,7 +12,7 @@ import type { Run, SessionEvent } from "./agents.js";
 import type { AccountConnection } from "./connections.js";
 import { tafPageSites } from "./connections.js";
 import { onSites } from "./page-sites.js";
-import { type Lang, wordsIn } from "./words/index.js";
+import { hasOwnWords, type Lang, wordsIn } from "./words/index.js";
 
 /** KIFF's code for a call its Card covers but holds closed until the owner opens its class (kiff/cloud gateway result.go). */
 export const CLOSED_CODE = "mandate_category_closed";
@@ -90,7 +90,7 @@ export function signedSiteOf(url: string | undefined, sites: readonly string[]):
 }
 
 /** A sentence's end, in the languages that don't end one with a full stop. */
-const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ " };
+const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ ", ur: "۔ " };
 
 /**
  * The message the card's button writes in Coach for the owner to send: the taf, the card's own title and its button's
@@ -120,9 +120,12 @@ export function refusalOf(taf: { id: string; name: string; kiffAgent: string }, 
   if (!site) return undefined;
   const w = wordsIn(lang);
   const title = w.refusal_closed_title(site);
+  // The sentences end as the language they're written in does: a partial language without its own two lines is sent
+  // English's, which end with a full stop.
+  const said: Lang = hasOwnWords(lang, "refusal_closed_title") && hasOwnWords(lang, "refusal_closed_add") ? lang : "en";
   return {
     id: `refusal:${run.id}:${tool}`, kind: "refusal", code: CLOSED_CODE, action: "open_card", taf: { id: taf.id, name: taf.name }, run: run.id, tool, site, since: found.at,
-    ask: { taf: taf.id, message: askOf(taf.name, title, w.refusal_closed_add, lang) },
+    ask: { taf: taf.id, message: askOf(taf.name, title, w.refusal_closed_add, said) },
     words: { title, body: w.refusal_closed_body, add: w.refusal_closed_add },
   };
 }

@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 20, a random Composio app (Intercom, drawn with Discord and Shopify): a real job with no recipe, asked in Portuguese, every Monday at 9 the owner hears which Intercom conversations have waited more than two days for a reply. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Intercom with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Todas as segundas às 9h, diz-me que conversas do Intercom estão há mais de dois dias à espera de resposta.",
+      "text": "Combinado: todas as segundas às 9h vejo o seu Intercom e digo-lhe que conversas estão há mais de dois dias sem resposta.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "pt"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Ainda não consigo dizer quantos créditos vai usar. Depois da primeira semana, verá quanto usa realmente.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Ainda não consigo dizer quantos créditos vai usar. Depois da primeira semana, verá quanto usa realmente. Para isso precisa do Intercom, só para ler as conversas. Aqui está a ligação para aprovar.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:intercom",
+            "name": "waiting-conversations",
+            "taf_name": "Conversas à espera"
+          },
+          "result": {
+            "id": "grt_b20intercom",
+            "agent": "waiting-conversations-q4k8r2wn",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-intercom",
+            "grant": "grt_b20intercom"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "O Intercom está ligado. Agora preparo o Card: só ler as conversas, e uma mensagem para si todas as segundas.",
+      "calls": []
+    }
+  ]
+}

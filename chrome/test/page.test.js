@@ -1064,7 +1064,7 @@ test("a pin never refuses the taf's own later act or the person's edit: a date o
   await page.keyboard.press("End");
   await page.keyboard.type(" green");
   const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
-  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0Ab&pack=one", JSON.stringify(exact));
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "byte for byte");
@@ -1137,19 +1137,44 @@ test("a submit input with no value sends Chrome's own label, so its step is refu
   await page.close();
 });
 
-test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its ends as the browser does, and keeps a space typed inside", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
   const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
   const held = await page.evaluate(() => {
     const p = document.createElement("input");
     p.type = "url";
-    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    p.value = "  https://shop.example/a b ";
     return p.value;
   });
-  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  assert.equal(held, "https://shop.example/a b", "the ends cleaned, the space inside kept");
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, with its space");
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");
+  await page.close();
+});
+
+test("a typing that would end anywhere but where one set of the whole text would is refused before any key, and nothing is typed", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form action="/call"><input type="tel" name="p" aria-label="Phone"><button>Go</button></form></body></html>`);
+  // A field whose cleaning the key-by-key table doesn't know: a phone field made to drop a space at its end, as an email
+  // field does. Typed key by key, "06 12" would end as "0612"; set in one go, it keeps its space.
+  await page.evaluate(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(HTMLInputElement.prototype, "value", { ...d, set(v) { d.set.call(this, this.type === "tel" ? String(v).trimEnd() : v); } });
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const f = read.fields.find((x) => x.label === "Phone");
+  for (const value of ["06 12", "06 12\n"]) {
+    const r = await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: f.ref, keys: true, value, ...(value.endsWith("\n") ? { submits: true } : {}) }, read.read_id]);
+    assert.equal(r.ok, false, JSON.stringify(value));
+    assert.equal(r.code, "bad_step", JSON.stringify(r));
+    assert.equal(await page.$eval("[name=p]", (e) => e.value), "", "nothing typed");
+  }
+  // Where the two agree (no space to lose), the same field takes the typing.
+  const again = await page.evaluate(() => TafsPage.read());
+  const g = again.fields.find((x) => x.label === "Phone");
+  assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: g.ref, keys: true, value: "0612" }, again.read_id]), { ok: true });
+  assert.equal(await page.$eval("[name=p]", (e) => e.value), "0612");
   await page.close();
 });
 
@@ -1459,6 +1484,98 @@ test("an act on a ref needs its own aim in the page: none, or an aim at another 
   assert.deepEqual(await act(), { ok: true });
   assert.deepEqual(await act(), { ok: false, code: "page_changed" }, "the aim was used by the first act");
   assert.equal(await page.evaluate(() => window.__saved), 1, "clicked once, through its aim");
+});
+
+test("the person's pointer moving past 16 px while the taf aims at an act is told as a move, once an aim; a smaller move, or one with no aim, is not", { skip: !playwright }, async () => {
+  const page = await openWithSigns();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+    document.getElementById("save").addEventListener("click", (e) => e.preventDefault());
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const save = read.controls.find((c) => c.label === "Save");
+  const told = () => page.evaluate(() => globalThis.__owner.length);
+  // No aim: a hand resting on the mouse, or moving it about, never stops a run.
+  await page.mouse.move(10, 10);
+  await page.mouse.move(300, 300, { steps: 5 });
+  assert.equal(await told(), 0, "no aim, no pause");
+  // Aimed: a small move (a hand settling) isn't input; past 16 px from where it was when the aim began, it is, once.
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+  await page.mouse.move(310, 305);
+  await page.mouse.move(300, 312);
+  assert.equal(await told(), 0, "within 16 px");
+  await page.mouse.move(330, 300, { steps: 3 });
+  assert.equal(await told(), 1, "past 16 px");
+  const [m] = await page.evaluate(() => globalThis.__owner);
+  assert.deepEqual(m, { type: "owner_input", move: true }, "a move: no time, nothing about any field, never a held submit");
+  await page.mouse.move(100, 100, { steps: 3 });
+  await page.mouse.move(500, 500, { steps: 3 });
+  assert.equal(await told(), 1, "once an aim");
+  // The aim spent by its act: moving afterwards is a resting hand again.
+  await page.evaluate(() => (globalThis.__owner = []));
+  await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]);
+  await page.mouse.move(332, 302);
+  await page.evaluate(([r, id]) => TafsPage.act({ kind: "click", ref: r }, id), [save.ref, read.read_id]);
+  await page.mouse.move(600, 600, { steps: 5 });
+  assert.equal(await told(), 0, "after the act, no pause");
+  // Each aim starts afresh: where the pointer was in the last aim says nothing about this one. (The act spent the read: a
+  // new one, as the runner reads before its next step.)
+  const after = await page.evaluate(() => TafsPage.read());
+  const saveAgain = after.controls.find((c) => c.label === "Save");
+  const aimAgain = () => page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [saveAgain.ref, after.read_id]);
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.mouse.move(604, 603);
+  await page.mouse.move(600, 608);
+  assert.equal(await told(), 0, "a small move in a new aim");
+  // A synthetic move, the page's own or a taf's, is never the person's, however far, and never where theirs is measured from.
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.evaluate(() => {
+    for (const x of [400, 0, 2]) document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: x, clientY: x }));
+  });
+  assert.equal(await told(), 0, "an untrusted move");
+  await page.mouse.move(603, 604);
+  await page.mouse.move(606, 600);
+  assert.equal(await told(), 0, "a small move after a synthetic one far off");
+  await page.close();
+});
+
+// A move during an aim only pauses. Under the run's held fence, a submit right after it is left to the fence, as one with no
+// input of the person's is: a hand on the mouse as the taf's act fires never makes that act's send theirs. Their press is.
+test("under a held fence, a submit right after the person's pointer moves during an aim is left to the fence; one right after their press is held for them", { skip: !playwright }, async () => {
+  for (const [what, touch, heldForThem] of [
+    ["a move", (page) => page.mouse.move(330, 300, { steps: 3 }), false],
+    ["a press", (page) => page.mouse.down().then(() => page.mouse.up()), true],
+  ]) {
+    const page = await openWithSigns();
+    await page.evaluate(() => {
+      globalThis.__owner = [];
+      globalThis.__submits = 0;
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      document.querySelector("form").addEventListener("submit", (e) => (e.preventDefault(), globalThis.__submits++));
+      // Off the button, so the press lands on the page and not on Save.
+      document.body.style.minHeight = "2000px";
+      TafsPage.setHeld(true);
+    });
+    const read = await page.evaluate(() => TafsPage.read());
+    const save = read.controls.find((c) => c.label === "Save");
+    await page.mouse.move(300, 300);
+    assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+    await page.mouse.move(301, 301);
+    await touch(page);
+    // The taf's act sends the form (Chrome marks every submit trusted, whoever started it).
+    await page.evaluate(() => document.querySelector("form").requestSubmit());
+    const owner = await page.evaluate(() => globalThis.__owner);
+    const submits = await page.evaluate(() => globalThis.__submits);
+    if (heldForThem) {
+      assert.ok(owner.some((m) => m.held === true), what + ": page.js holds the submit for the person until the fence lifts");
+      assert.equal(submits, 0, what + ": no page listener told yet");
+    } else {
+      assert.deepEqual(owner, [{ type: "owner_input", move: true }], what + ": told as a move, and nothing held for the person");
+      assert.equal(submits, 1, what + ": the submit goes on to the page and the fence, as the act's");
+    }
+    await page.close();
+  }
 });
 
 test("before an act the pointer goes to the element's middle with its words, outlined; the act lands there, through the pointer", { skip: !playwright }, async () => {
@@ -2440,5 +2557,42 @@ test("a filled value where the page's text is cut into windows is masked before 
   const both = first.text + second.text;
   assert.ok(!both.includes(user) && !both.includes("sealed-user"), "no window holds the value or a part of it");
   assert.ok(both.includes("[sealed] and the rest"));
+  await page.close();
+});
+
+test("under a held fence, each key in the same field is told at once; with none held, a second key there within 2 s is not", { skip: !playwright }, async () => {
+  const keys = async (held) => {
+    const page = await open();
+    await page.evaluate((h) => {
+      globalThis.__owner = [];
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      TafsPage.setHeld(h);
+    }, held);
+    await page.focus("#email");
+    await page.keyboard.press("End");
+    await page.keyboard.press("a");
+    const owner = await page.evaluate(() => globalThis.__owner);
+    await page.close();
+    return owner;
+  };
+  // The worker hasn't lifted the fence here (no reply comes): while page.js holds it, no key waits behind the 2 s throttle.
+  const held = await keys(true);
+  assert.equal(held.length, 2, "both keys told");
+  assert.ok(held.every((m) => typeof m.at === "number" && !m.held), "each with its time, neither a held submit");
+  assert.equal((await keys(false)).length, 1, "the second key in the same field waits for the throttle");
+});
+
+test("with no fence held, a key in a new field is told at once, even within 2 s of the last", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+  });
+  await page.focus("#email");
+  await page.keyboard.press("End");
+  await page.focus("#otp");
+  await page.keyboard.press("End");
+  const owner = await page.evaluate(() => globalThis.__owner);
+  assert.equal(owner.length, 2, "each new field typed into is told, so none is missed");
   await page.close();
 });

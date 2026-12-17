@@ -1,0 +1,1 @@
+- **Chrome:** a message typed in the side panel while its taf works goes to the run at work, read at its next step, as on the phones: "‹taf› reads this at its next step", or, once the run is done, it waits in that chat and goes as your next message ([chrome.md](docs/chrome.md#writing-while-the-taf-works), [chat.md](docs/chat.md#writing-while-the-taf-works)).

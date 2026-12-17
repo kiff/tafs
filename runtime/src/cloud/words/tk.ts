@@ -26,4 +26,5 @@ export const tk: Partial<Words> = {
   ai_consent_paused_no_one: "Bes edildi: bu taf-yň işlemeleri üçin heniz hiç kim AI ulanmaga rugsat bermedi. taf-lary dolandyrýan biri Hasap bölüminde rugsat bereninde dowam eder.",
   ai_consent_paused_not_given: "Bes edildi: bu taf-yň işlemeleri üçin AI ulanmaga berlen rugsat yzyna alyndy. Gaýtadan rugsat berlende ýa-da taf-lary dolandyrýan biri ony öz üstüne alanda dowam eder.",
   ai_consent_paused_left: "Bes edildi: işlemeleri AI razylygyny ulanan adam indi hasapda ýok. taf-lary dolandyrýan biri ony öz üstüne alanda dowam eder.",
+  push_ask_body: "Kompýuteriňiz siziň tassyklamaňyzy soraýar. Görmek üçin tafs-y açyň.",
 };

@@ -1,6 +1,7 @@
 {
   "pair.added": "تمت إضافة هذا الجهاز ({device}).",
   "pair.added_passkey": "لا يستطيع هذا الجهاز ({device}) توقيع الموافقات بنفسه. وافق من هاتفك أو بمفتاح مرور.",
+  "pair.already_connected": "هذا الكمبيوتر مرتبط بحسابك بالفعل.",
   "pair.check_code_lead": "يسأل هاتفك هل يعرض جهازك ({device}) هذا الرمز:",
   "pair.code_expired": "انتهت صلاحية هذا الرمز.",
   "pair.device_name": "tafs على هذا الجهاز ({device})",
@@ -18,6 +19,8 @@
   "pair.refused_title": "لم يضف هاتفك هذا الجهاز ({device})",
   "pair.steps": "على هاتفك افتح tafs، ثم {account}، {devices}، {pair}. امسح هذا الرمز.",
   "pair.title": "أضف هذا الجهاز ({device}) بواسطة هاتفك",
+  "pair.via_phone.lead": "هذا الجهاز ({device}) يقوم بكل ما عدا ذلك. وعندما يحتاج أمر إلى موافقتك، يطلبها من هاتفك، وتتم الموافقة هناك ببصمة الإصبع أو الوجه.",
+  "pair.via_phone.title": "الموافقة من هاتفك",
   "pair.view_only.add": "إضافة هذا الجهاز ({device})",
   "pair.view_only.lead": "يعرض هذا الجهاز ({device}) tafs لديك و«بانتظارك» و«السجل». لا يستطيع الموافقة حتى تضيفه بواسطة هاتفك.",
   "pair.view_only.title": "عرض فقط",

@@ -1,0 +1,5 @@
+Novedades:
+• Tu reloj se abre con tus tafs fijados, cada uno a un toque de una llamada; Fijar y Quitar están en la página de cada taf.
+• Una tarjeta «Hablar» con tus tafs fijados, o los dos últimos a los que llamaste, cada uno a un toque de su llamada.
+• En una llamada, la voz del taf suena como contenido multimedia, menos apagada.
+• «Hablar» suena con un tono ascendente cuando escucha y con toques suaves mientras el taf trabaja.

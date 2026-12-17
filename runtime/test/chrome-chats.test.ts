@@ -358,6 +358,20 @@ describe("a Chrome sees the turn of a run that worked in it, wherever it was sen
     expect(texts((await threadOf(w, "phone", session, RAE)).body)).toEqual(["My private note", "Noted, privately.", "Toulouse", "Toulouse is in Occitanie."]);
   });
 
+  // Invariant: a run that worked in this Chrome and ended with no answer, one call's outcome unknown, says how it ended in the panel's read of it too
+  it("says how the run ended when it answered nothing and a call's outcome isn't known", async () => {
+    const w = await world();
+    const { session, run } = await phoneChat(w);
+    const list = w.agents.events.get(session)!;
+    list.splice(list.findIndex((e) => e.run === run && e.kind === "agent_message"), 1);
+    Object.assign(w.agents.runs.find((r) => r.id === run)!, { stop: "answered", tally: { browse_open_k1: { sent: 1, unknown: 1 } } });
+    const r = await threadOf(w, "chromeA", session, RAE);
+    expect(r.status).toBe(200);
+    expect(r.body.ended?.run).toBe(run);
+    expect(r.body.ended?.words).toMatch(/^Ended at .*isn't known/);
+    expect(r.body.failed).toBeUndefined();
+  });
+
   // Invariant: a run's chat is read-only from the panel: no message, archive or delete into it, and the live thread stays the Chrome's own
   it("never writes into the run's chat from the panel", async () => {
     const w = await world();

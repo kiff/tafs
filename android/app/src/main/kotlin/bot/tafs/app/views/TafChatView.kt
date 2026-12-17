@@ -119,6 +119,9 @@ import kotlinx.coroutines.launch
 /** The chat's widest column: about 75 characters of text. */
 private val Readable = bot.tafs.app.design.PageWidth.Reading
 
+/** Each chat's latest run that said nothing while a call wasn't sent or its outcome isn't known, as tafs cloud served it. */
+val LocalRunEnded = androidx.compose.runtime.compositionLocalOf { emptyMap<String, bot.tafs.app.kiff.TafsCloud.RunEnded>() }
+
 /** The row a run at work is drawn in: the dots, then its answer as it's written. */
 private const val WORKING = "working"
 
@@ -197,7 +200,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (voiceUi.tafId == tafId) {
       // End call ends the call and lands in this chat, where its results are (the design's one button); the chevron and Back
       // make it small, a bar over this chat (VoiceCallBar).
-      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) }, onUnmute = { voice.mute(false) })
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) }, onUnmute = { voice.mute(false) }, onKeepGoing = voice::keepGoing, onRemindersOff = voice::remindersOff, now = voice.now)
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
@@ -243,6 +246,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (!filesOn) emptyMap() else Chat.lastAnswers(items)
   }
   val thinking = state.thinking(tafId)
+  val runEnded = LocalRunEnded.current[tafId]
   // Someone without a key wrote through a door (docs/doors.md): the owner decides here.
   val showKnocks = state.mode == Mode.kiff && state.doorsOffered.isNotEmpty() && !isTrialChat(tafId) && tafId != COACH_CHAT && taf?.cloudId != null
   val knocks = if (showKnocks) state.doors[tafId]?.openKnocks.orEmpty() else emptyList()
@@ -445,6 +449,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (voice != null && voiceUi?.tafId == tafId) {
       VoiceCallBar(voiceUi, taf?.name, onOpen = { voice.small(false) }, onMute = voice::mute, onEnd = voice::leave, now = voice.now)
     }
+    // The taf's running list, above the thread so it stays in view: drawn only when tafs cloud serves it.
+    if (tafId != COACH_CHAT) HandlingBlock(tafId, Modifier.align(Alignment.CenterHorizontally))
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
         Modifier.widthIn(max = Readable).fillMaxSize().testTag("chat-thread"),
@@ -527,7 +533,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                     )
                   }
                 }
-                is ChatItem.Held -> HeldCallCard(item.call, state, actions.answer)
+                // Answered here, the chat follows to what the taf says next, as after a send: the reply that a yes lets it give
+                // lands at the end, never below the fold under a still screen.
+                is ChatItem.Held -> HeldCallCard(item.call, state) { call, answer -> actions.answer(call, answer); unpin(); following = true }
                 is ChatItem.Outcome -> OutcomeLine(Chat.outcomeText(item.entry), outcomeTone(item.entry.kind), outcomeMark(item.entry.kind))
                 is ChatItem.Card -> if (item.shown.component.type == bot.tafs.app.app.ASK_COACH && tafId != COACH_CHAT) {
                   AskCoachCard(item.shown.component.text.orEmpty(), if (state.manages(tafId) && state.mayUseCoach) ({ words -> actions.askCoachAbout(tafId, words) }) else null)
@@ -558,6 +566,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         if (!thinking) state.chatEnded[tafId]?.let { end ->
           item(key = "ended") { EndedLine(end, taf?.name ?: Words.Chat.itFallback, state, onRetry = { text -> pinOnSend(text); actions.sendChat(text, tafId, false) { unpin(); following = true } }) }
         }
+        // A run that said nothing while a call wasn't sent or its outcome isn't known: tafs cloud's words for how it ended, as
+        // Activity says them, so the person's message never sits with nothing under it. Only while no failed run, no ended line of
+        // the live run, and nothing at work says otherwise.
+        if (!thinking && state.chatFailed[tafId] == null && state.chatEnded[tafId] == null) runEnded?.let { e ->
+          item(key = "run-ended." + e.run) {
+            Text(e.words, style = scaled(13, color = Theme.dim), modifier = Modifier.fillMaxWidth().testTag("chat.runEnded"))
+          }
+        }
         // Room under a sent message at the top, so a short one reaches the top at once; it stays once the run ends, until the next.
         if (pinned != null || pinText != null) item(key = ROOM) {
           Box(Modifier.fillMaxWidth().height(with(LocalDensity.current) { room.toDp() }))
@@ -569,8 +585,11 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           TalkButton(taf?.name, enabled = voiceUi?.busy != true, onTalk = talk, modifier = Modifier.padding(end = 16.dp, bottom = 8.dp))
         }
       }
-      // The held call waiting for the owner, when it's out of view; and the way back down: above Talk, never over it.
-      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (talkShown) TalkRoom else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The way back down, when the thread isn't at its end and no waiting card is under it.
+      val arrowShown = !atBottom && !following && !arrowOverCard
+      // The held call waiting for the owner, when it's out of view: above Talk, never over it, since it's as wide as its words, and
+      // above the way back down while that shows (its 38dp, 8dp under it and 6dp between).
+      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = maxOf(if (talkShown) TalkRoom else 8.dp, if (arrowShown) 52.dp else 8.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val waiting = items.lastOrNull { it is ChatItem.Held }
         if (waiting is ChatItem.Held) {
           val index = items.indexOf(waiting)
@@ -586,8 +605,12 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = true)
         }
         LaunchedEffect(atBottom) { newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = false) }
+      }
+      // The way back down sits just above the message box, centred: Talk floats at the end, so the two never meet (as on the
+      // iPhone, 10 pt over the box), and [arrowZone] measures the 8dp under it.
+      Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
         // Never over a card that waits for the owner: the way down comes back once the card has scrolled out from under it.
-        if (!atBottom && !following && !arrowOverCard) {
+        if (arrowShown) {
           Box(
             Modifier
               .size(38.dp)

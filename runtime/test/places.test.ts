@@ -58,13 +58,24 @@ describe("result places at connected apps", () => {
     // The instructions: a hand-off section the taf ends its result with, for every taf place at once.
     const text = instructions(JOBS[0]!, undefined, [actionPlace(NOTION), invoices]);
     expect(text).toContain("Where your results also go:");
-    expect(text).toContain(`End every result with a section headed "${HANDOFF_HEADING}", the last one, written for a taf that takes it on without having seen your work: what you did, what it acts on (by its reference), and the invoice's number and amount, the customer, what was done. For each thing you acted on, say where it stands as the app's own answer gave it: its status, in the app's word. If the answer gave no status, say so; never your own summary of how it went. Write the heading on its own line every time, even when there is nothing to hand. When there is nothing for it to act on, write "Nothing to hand over" as the section's first line, in those words, then why in one line. When there is something, never write "Nothing to hand over" in it: start with what it acts on. tafs cloud hands it over and decides how far it goes; you call nothing for it.`);
+    expect(text).toContain(`End every result with a section headed "${HANDOFF_HEADING}", the last one, written for a taf that takes it on without having seen your work. It acts on only this: the invoice's number and amount, the customer, what was done. Name each thing it acts on by its reference, with what you did to it and where it stands as the app's own answer gave it: its status, in the app's word. If the answer gave no status, say so; never your own summary of how it went. Write the heading on its own line every time, even when there is nothing to hand. Only what went through goes in: a call KIFF refused, or holds for the owner's approval, changed nothing for it, so leave that item out of the hand-off altogether, even to say it didn't go through. Your result says it above, as it says anything else you did that this taf doesn't act on. When there is nothing for it to act on, write "Nothing to hand over" as the section's first line, in those words, then why in one line. When there is something, never write "Nothing to hand over" in it: start with what it acts on. tafs cloud hands it over and decides how far it goes; you call nothing for it.`);
     // Eval 44128040350: once a "Nothing to hand over" with no heading, once "Nothing to hand over" opening a hand-off that named
     // a dispute to hand. The heading is always written, and the words are only for nothing to hand.
     // How far it goes is tafs cloud's rule, never the taf's: the instructions don't ask the taf to keep it.
     expect(text).not.toContain("never hand on");
+    // Eval 49497330812's handoff-sender: a dispute whose accept KIFF refused was handed on, its status beside it. A call
+    // that didn't go through changed nothing for the next taf, so the item stays in the result and out of the hand-off.
+    expect(text).toContain("Only what went through goes in");
+    // Eval 49535481388's handoff-sender, with that sentence in: its hand-off still listed the refused dispute ("T-2002 …:
+    // nothing went through, so there is nothing to act on") beside the one whose evidence it sent, and didn't open with
+    // "Nothing to hand over", though the next taf takes only the disputes accepted, and none was. "What you did" asked for
+    // every item it touched. The hand-off names only what the next taf acts on (its fill), and a refused item not even to
+    // say it didn't go through; the rest stays in the result above.
+    expect(text).toContain("It acts on only this: the invoice's number and amount");
+    expect(text).toContain("leave that item out of the hand-off altogether, even to say it didn't go through");
+    expect(text).not.toContain("your work: what you did,");
     expect(text).not.toContain("taf_inv1");
-    expect(placesInstructions([tafPlace({ place: "taf", taf: "taf_inv1", name: "Invoices" })])).toContain("what it acts on (by its reference), and what it needs next.");
+    expect(placesInstructions([tafPlace({ place: "taf", taf: "taf_inv1", name: "Invoices" })])).toContain("without having seen your work. It acts on what it needs next from your work. Name each thing it acts on by its reference");
     expect(placesInstructions([tafPlace({ place: "taf", taf: "taf_inv1", name: "Invoices" })])).not.toContain("Where your results also go");
   });
 

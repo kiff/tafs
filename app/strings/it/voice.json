@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Microfono disattivato · il taf non ti sente",
   "voice.call.no_plan": "Le chiamate vocali sono incluse in un piano. Scegline uno per parlare con i tuoi tafs.",
   "voice.call.note_label": "Nota della voce · non inviata al tuo taf",
+  "voice.call.only_output": "{output} è l'unica opzione per ora. Collega cuffie o AirPods per sceglierli qui.",
   "voice.call.speaking": "Sta parlando…",
   "voice.call.still_there": "Ci sei ancora?",
   "voice.call.tap_to_go_on": "Tocca per continuare",

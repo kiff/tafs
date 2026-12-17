@@ -1,0 +1,4 @@
+Neu:
+• In der Einrichtungs-Zustimmung von Coach kannst du sagen, dass ein Tool, das KIFF nicht kennt, nur liest, wenn seine App es als schreibgeschützt markiert, oder die Art eines Tools strenger machen.
+• Tools, die KIFF nicht kennt, sind als „unbekannt“ markiert.
+• Ein Anruf mit „Sprechen“ läuft über die Freisprechanlage deines Autos oder ein Bluetooth-Headset, sobald eines verbunden ist, auch mitten im Anruf, und Musik wird leiser oder pausiert, solange er läuft.

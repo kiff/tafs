@@ -26,12 +26,28 @@ final class IsolatedValuesTests: XCTestCase {
         XCTAssertEqual(Words.withoutDirection("DE89 3704\nشركة"), "DE89 3704\nشركة", "letters and line breaks stay")
     }
 
+    /// A small heading is capitalised by its language's own rules: Turkish and Azerbaijani "i" is "İ", never "I"; Georgian
+    /// letters stay as written, never Mtavruli; every other shipped language is as before.
+    func testHeadingsAreCapitalisedByTheirLanguagesRules() {
+        XCTAssertEqual(Eyebrow.caps("kim saxlayır", locale: Words.locale(for: "az")), "KİM SAXLAYIR")
+        XCTAssertEqual(Eyebrow.caps("istifadə", locale: Words.locale(for: "az")), "İSTİFADƏ")
+        XCTAssertEqual(Eyebrow.caps("bekliyor", locale: Words.locale(for: "tr")), "BEKLİYOR")
+        XCTAssertEqual(Eyebrow.caps("waiting", locale: Words.locale(for: "en")), "WAITING")
+        XCTAssertEqual(Eyebrow.caps("straße", locale: Words.locale(for: "de")), "STRASSE")
+        XCTAssertEqual(Eyebrow.caps("გელოდებათ", locale: Words.locale(for: "ka")), "გელოდებათ", "Georgian stays as written")
+        XCTAssertEqual(Eyebrow.caps("მისი Card", locale: Words.locale(for: "ka")), "მისი CARD", "a Latin name still goes to capitals")
+        XCTAssertEqual(Eyebrow.caps("taf-ის", locale: Words.locale(for: "ka")), "TAF-ის")
+        XCTAssertEqual(Eyebrow.caps("ელოდება", locale: Words.locale(for: "ka")), "ელოდება", "never Mtavruli")
+    }
+
     /// The ko preview: a section's small heading in Korean or Japanese keeps the plain face, untracked, so its words
     /// aren't pulled apart; Latin headings keep the monospaced, tracked look.
     func testIdeographicHeadingsKeepThePlainFace() {
         XCTAssertTrue(Eyebrow.ideographic("기억하는 것"))
         XCTAssertTrue(Eyebrow.ideographic("確認が必要"))
         XCTAssertTrue(Eyebrow.ideographic("内 TAFS"))
+        // Joined and stacked scripts break the same way: Devanagari, Bengali, Thai, Lao and Khmer, as every app's list.
+        for text in ["आपकी प्रतीक्षा", "অপেক্ষা করছে", "รอคุณอยู่", "ລໍຖ້າທ່ານ", "កំពុងរង់ចាំ"] { XCTAssertTrue(Eyebrow.ideographic(text), text) }
         // Arabic is formatted with Western digits and the Gregorian calendar: its figures read 0–9, as its
         // legal pages and its lines write them, and a date isn't the Hijri one. Any other language is its own code.
         let arabic = Words.locale(for: "ar")

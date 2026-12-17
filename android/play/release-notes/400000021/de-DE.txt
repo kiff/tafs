@@ -1,0 +1,3 @@
+Neu:
+• Solange dein Handy das Beispiel zeigt, zeigt die Uhr dieselben Beispiel-tafs, markiert als „Beispiel“. Eine Aktion bittet dich, dich auf dem Handy anzumelden, und nichts wird gesendet.
+• Ohne Handy in der Nähe sagt der erste Bildschirm „tafs auf dieser Uhr braucht tafs auf deinem Handy.“ Ohne tafs auf dem Handy öffnet „Auf dem Handy öffnen“ die Play-Seite.

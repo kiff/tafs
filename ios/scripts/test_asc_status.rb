@@ -16,9 +16,11 @@ class AscStatusTest < Minitest::Test
     {
       "/v1/apps?filter[bundleId]=bot.tafs.app" => [200, { "data" => [{ "id" => "SECRET-APP-ID" }] }],
       "/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30" => [200, { "data" => [
-        { "attributes" => { "platform" => "IOS", "versionString" => "1.0", "appStoreState" => rejected ? "REJECTED" : "WAITING_FOR_REVIEW", "createdDate" => "2026-11-20T10:00:00Z" } },
-        { "attributes" => { "platform" => "MAC_OS", "versionString" => "1.0", "appStoreState" => "IN_REVIEW", "createdDate" => "2026-11-21T10:00:00Z" } },
+        { "id" => "SECRET-V-IOS", "attributes" => { "platform" => "IOS", "versionString" => "1.0", "appStoreState" => rejected ? "REJECTED" : "WAITING_FOR_REVIEW", "createdDate" => "2026-11-20T10:00:00Z" } },
+        { "id" => "SECRET-V-MAC", "attributes" => { "platform" => "MAC_OS", "versionString" => "1.0", "appStoreState" => "IN_REVIEW", "createdDate" => "2026-11-21T10:00:00Z" } },
       ] }],
+      "/v1/appStoreVersions/SECRET-V-IOS/build" => [200, { "data" => { "id" => "SECRET-B", "attributes" => { "version" => "170" } } }],
+      "/v1/appStoreVersions/SECRET-V-MAC/build" => [404, { "errors" => [{ "code" => "NOT_FOUND" }] }],
       "/v1/builds?filter[app]=SECRET-APP-ID&sort=-uploadedDate&limit=6&include=preReleaseVersion" => [200, {
         "data" => [{ "id" => "b-175", "attributes" => { "version" => "175", "processingState" => "VALID", "expired" => false, "uploadedDate" => "2026-11-22T09:00:00Z" },
                      "relationships" => { "preReleaseVersion" => { "data" => { "id" => "p1" } } } }],
@@ -36,8 +38,9 @@ class AscStatusTest < Minitest::Test
 
   def test_it_says_each_platforms_state_and_the_builds
     text = report(routes)
-    assert_includes text, "iPhone and iPad 1.0: WAITING_FOR_REVIEW"
-    assert_includes text, "macOS 1.0: IN_REVIEW"
+    # Each version says the build it's made of, when one is chosen: which build is on sale, or in review.
+    assert_includes text, "iPhone and iPad 1.0: WAITING_FOR_REVIEW (build 170)\n"
+    assert_includes text, "macOS 1.0: IN_REVIEW\n"
     assert_includes text, "Apple has asked for something: no"
     assert_includes text, "iPhone and iPad 1.0 (build 175): VALID, internal IN_BETA_TESTING, external READY_FOR_BETA_SUBMISSION, uploaded 2026-11-22"
   end
@@ -46,9 +49,15 @@ class AscStatusTest < Minitest::Test
     assert_includes report(routes(rejected: true)), "Apple has asked for something: yes"
   end
 
+  def test_a_build_number_of_another_shape_is_not_printed
+    r = routes
+    r["/v1/appStoreVersions/SECRET-V-IOS/build"] = [200, { "data" => { "attributes" => { "version" => "170 SECRET" } } }]
+    assert_includes report(r), "iPhone and iPad 1.0: WAITING_FOR_REVIEW\n"
+  end
+
   def test_it_prints_no_id
     text = report(routes)
-    refute_match(/SECRET-APP-ID|b-175|\bp1\b/, text)
+    refute_match(/SECRET|b-175|\bp1\b/, text)
   end
 
   def test_it_only_reads

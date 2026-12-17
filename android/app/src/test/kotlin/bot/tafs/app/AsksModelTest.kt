@@ -1,0 +1,232 @@
+package bot.tafs.app
+
+import bot.tafs.app.app.AppModel
+import bot.tafs.app.kiff.Ask
+import bot.tafs.app.kiff.AskAct
+import bot.tafs.app.kiff.AskFrame
+import bot.tafs.app.kiff.Asks
+import bot.tafs.app.kiff.InMemorySecretStore
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.askTitle
+import java.security.MessageDigest
+import java.time.Instant
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * A computer's asks on the phone (design/add-this-mac.md): read with Needs you and again on a `computer_ask` push, approved by
+ * sending the stored request behind the fingerprint, declined signed, and never sent when the phone has no screen for the act.
+ */
+class AsksModelTest {
+  private val transport = FakeTransport()
+  private val secrets = InMemorySecretStore()
+  private val auth = FakeAuthenticator()
+  private val signer = softwareSigner(auth)
+  private val t0 = Instant.parse("2026-12-12T21:00:00Z")
+  private val asksRead = "GET /v1/me/asks"
+
+  private fun sha(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
+  private fun ask(id: String, url: String, body: String) = Ask(id = id, status = "open", computer = "dev_mac", computerName = "Work Mac", method = "POST", url = url, body = body, bodySha256 = sha(body))
+
+  private fun asksJson(vararg asks: Ask) = asks.joinToString(",", """{"asks":[""", "]}") {
+    """{"id":"${it.id}","status":"open","computer":"dev_mac","computer_name":"Work Mac","method":"POST","url":"${it.url}","body":${quoted(it.body)},"body_sha256":"${it.bodySha256}"}"""
+  }
+
+  private fun quoted(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+  private suspend fun model(): AppModel {
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
+    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/me/access", 200, """{"agents":{}}""")
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false).also { it.restore() }
+  }
+
+  @Test fun aComputerAskPushReadsTheAsksAgain() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, asksJson(room))
+    m.readChange(bot.tafs.app.push.AlertPayload.COMPUTER_ASK, null)
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    assertEquals(AskAct.ExtraRoom("c_9"), m.askAct(m.asks.value.single()))
+  }
+
+  @Test fun approvingSendsTheStoredRequestNamingTheAskThenReadsAgain() = runTest {
+    val m = model()
+    val body = """{ "agent":"ag_1","grants":[{"action":"gmail_read"}] }"""
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", body)
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail","20 calls a day"]}""")
+    transport.answer("POST /v1/me/mandates", 200)
+    m.loadAsks()
+    // What's signed is drawn first: KIFF's own lines for that exact body, from its preview, which issues nothing.
+    assertEquals(AskFrame.Lines(listOf("Reads your Gmail", "20 calls a day")), m.askFrames.value["ask_1"])
+    assertArrayEquals(body.toByteArray(), transport.requestsTo("POST /v1/me/mandates/preview").single().body)
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(m.asks.value.single(), Words.Version.newCard))
+    val sent = transport.requestsTo("POST /v1/me/mandates").single()
+    assertArrayEquals(body.toByteArray(), sent.body)
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+    assertTrue(sent.headers["KIFF-Device-Signature"]!!.startsWith("t="))
+    assertTrue(m.asks.value.isEmpty())
+    assertNull(m.askError.value)
+  }
+
+  /** An act the phone has no screen for is never sent, whatever is pressed. */
+  @Test fun anAskThePhoneCantDrawIsNeverSent() = runTest {
+    val m = model()
+    val pair = ask("ask_2", "https://api.kiff.dev/v1/me/pairings", """{"device":"x"}""")
+    transport.answer(asksRead, 200, asksJson(pair))
+    m.loadAsks()
+    assertNull(m.askAct(m.asks.value.single()))
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+    assertTrue(transport.requestsTo("POST /v1/me/pairings").isEmpty())
+  }
+
+  /**
+   * The phone signs what it shows: an act it has no frame for yet (extra room, go back, a trial) or one whose frame couldn't be
+   * read (KIFF's preview refused) is drawn with Decline only, and Approve sends nothing.
+   */
+  @Test fun anAskWithNoFrameShownIsNeverSigned() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    val card = ask("ask_2", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    transport.answer(asksRead, 200, asksJson(room, card))
+    transport.answer("POST /v1/me/mandates/preview", 503, """{"error":"try again"}""")
+    m.loadAsks()
+    assertTrue(m.askFrames.value.isEmpty())
+    assertFalse(m.approveAsk(m.asks.value[0], "Extra room"))
+    assertFalse(m.approveAsk(m.asks.value[1], Words.Version.newCard))
+    assertTrue(transport.requestsTo("POST /v1/me/mandates/c_9/extra-room").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/mandates").isEmpty())
+  }
+
+  /** A drafted Card's confirm shows the draft read by its id, as the version sheet shows it. */
+  @Test fun aConfirmShowsTheDraftItConfirms() = runTest {
+    val m = model()
+    val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
+    transport.answer(asksRead, 200, asksJson(confirm))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    m.loadAsks()
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Draft
+    assertEquals(listOf(listOf("Sends invoices from Stripe")), frame.draft.cardLines)
+  }
+
+  /** A version's switch shows its note and the Cards its draft brings; with no draft, the taf's Cards don't change. */
+  @Test fun aVersionAskShowsItsNoteAndItsCardsOrNoneWhenItKeepsThem() = runTest {
+    val m = model()
+    val keeps = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{}""")
+    val brings = ask("ask_2", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/4/live", """{}""")
+    val unread = ask("ask_3", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/5/live", """{}""")
+    transport.answer(asksRead, 200, asksJson(keeps, brings, unread))
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[
+      {"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"},
+      {"n":4,"note":"Adds Stripe","created":"2026-12-12T20:10:00Z","draft":"dr_4"},
+      {"n":5,"note":"Adds Slack","created":"2026-12-12T20:20:00Z","draft":"dr_5"}]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_4", 200, """{"id":"dr_4","status":"draft","cards":[{"lines":["Reads Stripe"]}]}""")
+    m.loadAsks()
+    assertEquals(AskFrame.Version("Answers in French", null), m.askFrames.value["ask_1"])
+    val four = m.askFrames.value["ask_2"] as AskFrame.Version
+    assertEquals("Adds Stripe", four.note)
+    assertEquals(listOf(listOf("Reads Stripe")), four.draft!!.cardLines)
+    // Its draft wouldn't read: its Cards can't be shown, so it offers Decline only.
+    assertNull(m.askFrames.value["ask_3"])
+  }
+
+  /** A version with no note and no draft has nothing to draw under its title: no frame, Decline only. */
+  @Test fun aVersionWithNothingToShowGetsNoFrame() = runTest {
+    val m = model()
+    val bare = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/6/switch", """{}""")
+    transport.answer(asksRead, 200, asksJson(bare))
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":6,"note":"  ","created":"2026-12-12T20:30:00Z"}]}""")
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/6/switch").isEmpty())
+  }
+
+  /**
+   * The phone signs the stored body, so it draws a frame only when the body asks for nothing the frame doesn't show: a confirm
+   * naming another version of the draft, or adding `as` or `hold`; a switch with `stop_blocking` or `redraft`; going live with
+   * `check`. Each offers Decline only.
+   */
+  @Test fun aBodyThatAsksForMoreThanTheFrameShowsGetsNoFrame() = runTest {
+    val m = model()
+    val draft = """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
+    val asks = listOf(
+      ask("later", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v4"}"""),
+      ask("trial", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","as":"trial"}"""),
+      ask("hold", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","hold":"h_1"}"""),
+      ask("stops", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"stop_blocking":true}"""),
+      ask("redraft", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"redraft":true}"""),
+      ask("check", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/live", """{"check":{"name":"orders"}}"""),
+      ask("plain", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"stop_blocking":false}"""),
+      ask("same", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}"""),
+    )
+    transport.answer(asksRead, 200, asksJson(*asks.toTypedArray()))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, draft)
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"}]}""")
+    m.loadAsks()
+    assertEquals(setOf("plain", "same"), m.askFrames.value.keys)
+    // A string "false" isn't JSON false: it asks for something the frame doesn't show.
+    assertFalse(Asks.asksNothing(kotlinx.serialization.json.JsonPrimitive("false")))
+    assertTrue(Asks.asksNothing(kotlinx.serialization.json.JsonPrimitive(false)))
+    for (id in listOf("later", "trial", "hold", "stops", "redraft", "check")) {
+      assertFalse(id, m.approveAsk(m.asks.value.first { it.id == id }, "x"))
+    }
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/dr_7/confirm").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/3/switch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/3/live").isEmpty())
+  }
+
+  /**
+   * An ask first seen on a Needs you refresh, with no push (the app wasn't running when the computer asked), is read with its
+   * frame too: a new Card shows its lines and can be approved, never Decline only for want of a push.
+   */
+  @Test fun anAskReadOnARefreshIsDrawnWithItsFrame() = runTest {
+    val m = model()
+    val body = """{"agent":"ag_1"}"""
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", body)
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    m.refresh()
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    assertEquals(AskFrame.Lines(listOf("Reads your Gmail")), m.askFrames.value["ask_1"])
+  }
+
+  @Test fun decliningIsSignedAndReadsAgain() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    transport.answer(asksRead, 200, asksJson(room))
+    transport.answer("POST /v1/me/asks/ask_1/decline", 200)
+    m.loadAsks()
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.declineAsk(m.asks.value.single(), Words.Coach.Approval.decline))
+    assertTrue(transport.requestsTo("POST /v1/me/asks/ask_1/decline").single().headers["KIFF-Device-Signature"]!!.startsWith("t="))
+    assertTrue(m.asks.value.isEmpty())
+  }
+
+  @Test fun eachActIsTitledInTheWordsThePhoneAlreadyShows() {
+    val names = mapOf("tf_1" to "Inbox")
+    assertEquals(Words.Version.newCard, askTitle(AskAct.NewCard, names::get))
+    assertEquals(Words.Version.newCard, askTitle(AskAct.ConfirmDraft("d_1"), names::get))
+    assertEquals(Words.NeedsYou.extraRoom, askTitle(AskAct.ExtraRoom("c_9"), names::get))
+    assertEquals(Words.Version.Prompt.use(n = "3", taf = "Inbox"), askTitle(AskAct.Switch("tf_1", 3), names::get))
+    // A taf this phone doesn't know: drawn as one a phone can't approve.
+    assertNull(askTitle(AskAct.Live("tf_unknown", 2), names::get))
+  }
+}

@@ -1,0 +1,1 @@
+- **Coach:** setting up a taf whose job takes calls, Coach asks once whether callers should reach it by phone, and proposes the number once the taf is set up, where phone lines are offered. See [docs/doors.md](docs/doors.md).

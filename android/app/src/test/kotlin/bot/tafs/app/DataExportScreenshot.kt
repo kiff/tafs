@@ -64,6 +64,12 @@ class DataExportScreenshot {
     Words.Export.downloadKept,
   )
 
+  /** Ready with no usable size: the line reads "Ready", as on Linux and Windows, never the row's own name. */
+  @Test fun readyWithNoSizeSaysReady() {
+    shot("3b-ready-no-size", DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", url = "https://files.example/z.zip"), "Ready")
+    org.junit.Assert.assertEquals("Ready", bot.tafs.app.views.readyWithNoSize())
+  }
+
   @Test fun failed() = shot("4-failed", DataExportStatus(DataExportStatus.FAILED, at = "2026-12-08T17:00:00.000Z"), Words.Export.downloadFailed)
 
   /** Delete account's first panel, ready (frame 1's second phone): the line under the title is that it can't be had once the account goes. */

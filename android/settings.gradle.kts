@@ -36,3 +36,5 @@ include(":app")
 // The Wear OS watch (docs/watch-wear.md): its app, and the messages it and the phone exchange, which both build on.
 include(":watchlink")
 include(":wear")
+// A call to a taf (docs/voice.md): the relay's session, which the phone and the watch both carry.
+include(":voice")

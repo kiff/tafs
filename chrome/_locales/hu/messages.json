@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, a tafjaid és az oldal, amelyen vagy" },
   "settings_title": { "message": "Beállítások" },
   "setup_taf": { "message": "Új taf beállítása ehhez az oldalhoz" },
+  "steer_held": { "message": "Megvárja, amíg végez, aztán a következő üzeneteként megy el" },
+  "steer_reads_next": { "message": "$TAF$ a következő lépésénél elolvassa", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Visszalépett" },
   "step_act_check": { "message": "Jelölőnégyzet bejelölve" },
   "step_act_click": { "message": "Kattintás" },

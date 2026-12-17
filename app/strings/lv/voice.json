@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "Mikrofons izslēgts · taf tevi nedzird",
   "voice.call.no_plan": "Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.",
   "voice.call.note_label": "Balss piezīme · netiek sūtīta tavam taf",
+  "voice.call.only_output": "Pagaidām ir tikai {output}. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit.",
   "voice.call.speaking": "Runā…",
   "voice.call.still_there": "Vēl esi šeit?",
   "voice.call.tap_to_go_on": "Pieskaries, lai turpinātu",

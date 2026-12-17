@@ -22,6 +22,7 @@
   "watch.listening": "Ouvindo",
   "watch.more_on_phone": "O resto está no celular.",
   "watch.needs_lock": "Para enviar, recusar ou bloquear a partir deste relógio, defina um bloqueio de tela e desbloqueie-o.",
+  "watch.needs_phone_tafs": "O tafs neste relógio precisa do app tafs no celular.",
   "watch.needs_you_count": {
     "one": "{count} precisa de você",
     "other": "{count} precisam de você"
@@ -34,8 +35,11 @@
   "watch.phone_link_failed": "Não foi possível se comunicar com o celular. Tente novamente.",
   "watch.phone_no_answer": "O celular não respondeu a tempo. Tente novamente.",
   "watch.phone_no_app": "O app tafs não está no celular. Instale-o e tente novamente.",
+  "watch.phone_not_near_call": "Seu celular não está perto, então você não pode falar com {taf} agora.",
   "watch.phone_not_reachable": "O celular não está ao alcance. Aproxime-o e tente novamente.",
   "watch.phone_update_app": "Atualize o app tafs no celular e tente novamente.",
+  "watch.pin_hint": "Para manter um taf aqui, toque em “Fixar” na página dele.",
+  "watch.pin_to_call": "Fixar em “Ligar”",
   "watch.recording": "Gravando",
   "watch.recording_not_received": "A gravação não chegou ao celular. Tente novamente ou digite.",
   "watch.refuse_on_phone": "Não foi recusado. Recuse no seu celular.",
@@ -52,10 +56,13 @@
   "watch.signed_in": "Conectado",
   "watch.signed_out_here": "Sessão encerrada neste relógio. O celular continua conectado à sua conta.",
   "watch.swipe_settings": "Deslize para a esquerda para as configurações",
+  "watch.talk_line": "Sua voz passa pelo tafs cloud até a Microsoft Azure na UE.",
+  "watch.talk_needs_lock": "Para falar a partir deste relógio, defina um bloqueio de tela.",
   "watch.timing": "Escuta {listen} ms · recepção {receipt} ms · resultado {result} ms",
   "watch.transcribing": "O celular está convertendo isso em texto…",
   "watch.trust": "Este relógio não guarda senhas nem chaves e não aprova nada: o que precisa do seu sim espera pelo celular. Os seus tafs só fazem o que os seus Cards permitem.",
   "watch.update_phone": "Atualize o tafs no celular e tente novamente.",
+  "watch.view_on_phone": "Ver no celular",
   "watch.view_only_phone": "Este celular só pode ver, por isso não pode pedir a partir do relógio. Entre em um celular que possa aprovar.",
   "watch.waiting_for_phone": "Aguardando seu celular…"
 }

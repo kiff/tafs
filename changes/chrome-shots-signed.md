@@ -1,0 +1,1 @@
+- **Chrome: a picture of an act is taken only when planque asks for it.** The extension pictures an act only when the step planque signed carries `shots: true`. Any other act takes no picture and sends nothing, so no picture leaves the browser unless planque would keep it. See [docs/chrome.md](../docs/chrome.md), "Screenshots of a run's acts".

@@ -1,4 +1,5 @@
 import type { Fetch } from "../kiff.js";
+import { HIDDEN_IN_NAMES } from "../plain.js";
 import type { Arrival } from "./model.js";
 import { address, displayName, htmlText, ownText } from "./text.js";
 
@@ -62,6 +63,67 @@ export interface OutgoingEmail {
 export interface EmailProvider {
   received(id: string): Promise<ReceivedEmail>;
   send(email: OutgoingEmail): Promise<void>;
+  /** A phone door's call, as chutchut files it (GET /calls/{id}): only a provider with phone doors has it. */
+  call?(id: string): Promise<ReceivedCall>;
+  /**
+   * A phone door's own greeting, set whole (PUT /phone/greetings/{number}) or cleared (null: DELETE), so its flow says
+   * it before recording: only a provider with phone doors has it.
+   */
+  greet?(number: string, greeting: { text: string; busy: string; language: string } | null): Promise<void>;
+  /**
+   * A phone door's live words (doors/live.ts), set whole (PUT /phone/live/{number}) or cleared (null: DELETE), so its
+   * flow answers with the voice AI, told only these; cleared, it takes voicemail again. Only a provider with phone doors.
+   */
+  live?(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null): Promise<void>;
+}
+
+/**
+ * A call to a phone door, as chutchut gives it to tafs cloud: the number called (the door), the caller's last 4 digits
+ * only (the full number stays in chutchut, for a person's call back), when and how long, whether anything was heard,
+ * the voicemail's words and their language. Never the recording.
+ */
+export interface ReceivedCall {
+  id: string;
+  door: string;
+  callerLast4: string;
+  createdAt: string;
+  seconds: number;
+  heard: boolean;
+  transcript: string;
+  language?: string;
+  /**
+   * A live call: Connect's voice AI answered it inside the door's live words. Its turns, both sides in order, are the
+   * call's record only: never a run's input, since a caller can steer what the bot says. The run reads `transcript`,
+   * the caller's words alone, as for a voicemail.
+   */
+  mode?: "live";
+  turns?: Array<{ who: "caller" | "assistant"; text: string }>;
+}
+
+const MAX_TURNS = 200;
+const MAX_TURN = 2000;
+
+/** The provider's call, read defensively: a field it doesn't send is empty, and last 4 digits are digits, at most 4. */
+export function parseCall(raw: unknown): ReceivedCall {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const s = (v: unknown) => (typeof v === "string" ? v : "");
+  const last4 = s(r.caller_last4).replace(/\D/g, "").slice(-4);
+  const seconds = typeof r.seconds === "number" && Number.isFinite(r.seconds) && r.seconds >= 0 ? Math.round(r.seconds) : 0;
+  const language = s(r.language).trim();
+  return { id: s(r.id), door: s(r.door), callerLast4: last4, createdAt: s(r.created_at), seconds, heard: r.heard === true, transcript: s(r.transcript),
+    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}),
+    ...(r.mode === "live" ? { mode: "live" as const, turns: turnsOf(r.turns) } : {}) };
+}
+
+function turnsOf(raw: unknown): NonNullable<ReceivedCall["turns"]> {
+  if (!Array.isArray(raw)) return [];
+  const out: NonNullable<ReceivedCall["turns"]> = [];
+  for (const t of raw.slice(0, MAX_TURNS)) {
+    const who = (t as { who?: unknown })?.who;
+    const text = (t as { text?: unknown })?.text;
+    if ((who === "caller" || who === "assistant") && typeof text === "string" && text.trim() !== "") out.push({ who, text: text.trim().slice(0, MAX_TURN) });
+  }
+  return out;
 }
 
 export class EmailError extends Error {
@@ -102,6 +164,32 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
       if (!res.ok) throw new EmailError(res.status, `the email provider answered ${res.status}`);
       return parseReceived(await res.json());
     },
+    // Only through a provider of our own (chutchut): Resend has no phone doors.
+    ...(base !== API ? {
+      async call(id: string) {
+        if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) throw new EmailError(400, "not a call id");
+        const res = await doFetch(`${base}/calls/${id}`, { headers });
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
+        return parseCall(await res.json());
+      },
+      async live(number: string, words: { opening: string; instructions: string; purpose: string; language: string } | null) {
+        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");
+        const res = await doFetch(`${base}/phone/live/${encodeURIComponent(number)}`, words
+          ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(words) }
+          : { method: "DELETE", headers });
+        // A chutchut from before its live route answers a clear 404: nothing can be live there, so it's cleared. A number's
+        // claim clears it first and is given back when that fails, so this keeps claims working on such a chutchut.
+        if (!words && res.status === 404) return;
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
+      },
+      async greet(number: string, greeting: { text: string; busy: string; language: string } | null) {
+        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");
+        const res = await doFetch(`${base}/phone/greetings/${encodeURIComponent(number)}`, greeting
+          ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(greeting) }
+          : { method: "DELETE", headers });
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
+      },
+    } : {}),
     async send(e) {
       const res = await doFetch(`${base}/emails`, {
         method: "POST",
@@ -228,6 +316,8 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
   const ours = [from, ...e.from.split(/[\s<>,;"]+/)].some((m) => m.includes("@") && ownDomain(m, [d, ...own]));
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
+  const subject = e.subject.replace(HIDDEN_IN_NAMES, "");
+  const names = (e.attachmentNames ?? []).map((n) => n.replace(HIDDEN_IN_NAMES, "")).filter((n) => n.trim());
   return {
     route: `email:${to}`,
     id: e.messageID || e.id,
@@ -237,11 +327,13 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
     ...(spoofed ? { spoofed } : {}),
     ...(ours ? { ours: true as const } : {}),
     ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
-    ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
+    // A stranger's subject and file names lose the characters that turn text around or hide it (HIDDEN_IN_NAMES), as their
+    // name does: "Invoice <U+202E>fdp.exe" can't be drawn as "Invoice exe.pdf" on the thread or a reply's "Re:".
+    ...(subject ? { subject: subject.slice(0, 300) } : {}),
     text: body,
     attachments: e.attachments,
-    ...(e.attachmentNames?.length ? { attachmentNames: e.attachmentNames } : {}),
-    thread: { message_id: e.messageID, references: [...refs, e.messageID].filter(Boolean).join(" "), subject: e.subject },
+    ...(names.length ? { attachmentNames: names } : {}),
+    thread: { message_id: e.messageID, references: [...refs, e.messageID].filter(Boolean).join(" "), subject },
     // A thread is named by its first message: the root of References, else this one.
     threadKey: refs[0] || e.inReplyTo || e.messageID || e.id,
     at: e.created || new Date().toISOString(),

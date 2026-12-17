@@ -72,13 +72,13 @@ fun ExportChatsRow(onExport: suspend () -> ExportResult, share: ((ChatExport) ->
     scope.launch {
       try {
         when (val r = onExport()) {
-          // Writing the files or opening the sheet can fail too (a full disk, no app to share to): said the same way, to try again.
+          // Writing the files or opening the sheet can fail too (a full disk, no app to share to): this device couldn't save them.
           is ExportResult.Ready -> try {
             offer(r.export)
           } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
           } catch (_: Exception) {
-            error = ExportWords.notExported(ExportWords.NOT_OFFERED)
+            error = ExportWords.chatsNotSaved()
           }
           is ExportResult.NotExported -> error = ExportWords.notExported(r.why)
         }
@@ -142,7 +142,7 @@ fun DataExportRow(
   status: DataExportStatus,
   onRead: suspend () -> DataExportStatus?,
   onStart: suspend () -> String?,
-  fetch: suspend (String, File) -> Boolean = ::fetchToFile,
+  fetch: suspend (String, File) -> Fetched = ::fetchToFile,
   share: ((File) -> Unit)? = null,
   /** The line under the title: what the download carries, or in Delete account, that it can't be had once the account goes. */
   about: String = Words.Export.downloadAbout,
@@ -163,12 +163,15 @@ fun DataExportRow(
       }
       // Saved where the person picked: the phone's own copy goes, so their whole data isn't left in the cache.
       withContext(Dispatchers.IO) { file.delete() }
-      if (!copied) error = ExportWords.NOT_OFFERED
+      if (!copied) error = ExportWords.dataNotSaved()
     }
   }
 
-  LaunchedEffect(status.preparing) {
-    while (current.preparing) {
+  // Why the status can't be read now (a session tafs cloud refused): said under the row, and the poll stops until it's read again.
+  val refused = LocalDataExportWhy.current
+  val refusedNow by rememberUpdatedState(refused)
+  LaunchedEffect(status.preparing, refused) {
+    while (current.preparing && refusedNow == null) {
       delay(DATA_EXPORT_POLL_MS)
       onRead()
     }
@@ -194,19 +197,23 @@ fun DataExportRow(
     error = null
     scope.launch {
       try {
-        val fresh = onRead()
-        val url = fresh?.url?.takeIf { fresh.ready }
-        if (url == null) {
-          error = Words.Error.onOurSide
+        val read = onRead()
+        val fresh = freshZip(read)
+        val url = fresh?.url
+        if (fresh == null || url == null) {
+          // A download no longer kept says so; one preparing or failed shows on the row; only a read that failed is on our side.
+          error = zipMissingWords(read)
           return@launch
         }
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         // One download on the phone at a time: an earlier one, or a stream that stopped halfway, goes first.
         clearDownloads(dir)
         val file = File(dir, ExportWords.zipName(fresh.at))
-        if (!fetch(url, file)) {
+        val fetched = fetch(url, file)
+        if (fetched != Fetched.Saved) {
           clearDownloads(dir)
-          error = ExportWords.NOT_OFFERED
+          // A download that stopped (no network, a timeout, a link run out) says so; only a write that failed asks for space.
+          error = if (fetched == Fetched.Stopped) Words.Export.downloadStopped else ExportWords.dataNotSaved()
           return@launch
         }
         try {
@@ -214,7 +221,7 @@ fun DataExportRow(
         } catch (e: kotlinx.coroutines.CancellationException) {
           throw e
         } catch (_: Exception) {
-          error = ExportWords.NOT_OFFERED
+          error = ExportWords.dataNotSaved()
         }
       } finally {
         busy = false
@@ -244,7 +251,7 @@ fun DataExportRow(
           Chip(Theme.ok.copy(alpha = 0.14f)) {
             Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Theme.ok, modifier = Modifier.size(14.dp))
             Text(
-              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: Words.Export.downloadRow,
+              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: readyWithNoSize(),
               style = scaled(14, FontWeight.SemiBold, Theme.ok),
             )
           }
@@ -255,7 +262,7 @@ fun DataExportRow(
       }
     }
     // tafs cloud says the last one failed: said as that, and the tap starts a new one.
-    val shown = error ?: if (status.failed && !busy) Words.Export.downloadFailed else null
+    val shown = error ?: refused ?: if (status.failed && !busy) Words.Export.downloadFailed else null
     shown?.let {
       Text(it, style = scaled(13, color = Theme.no))
       if (!status.preparing) Pill(ExportWords.TRY_AGAIN, null, enabled = !busy) { if (status.ready) withZip(offer) else start() }
@@ -263,6 +270,9 @@ fun DataExportRow(
   }
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }
+
+/** Why Download my data's status can't be read now (AppModel.dataExportWhy), from the app's root; null when it can. */
+val LocalDataExportWhy = androidx.compose.runtime.compositionLocalOf<String?> { null }
 
 /** A state under the row's title and line, as the frame draws it: a soft rounded tint, its words beside a mark. */
 @Composable
@@ -289,27 +299,91 @@ private fun Pill(words: String, tag: String?, enabled: Boolean, onClick: () -> U
   )
 }
 
+/** How a download of the person's data ended: [Saved] whole, [Stopped] before it was read whole, or [NotSaved] on this device. */
+enum class Fetched { Saved, Stopped, NotSaved }
+
 /**
  * Streams the .zip at [url] (a minute's link signed for that one object) to [to], with no token of the person's and over https
- * only, so a large download never sits in the phone's memory. False when it can't be read whole.
+ * only, so a large download never sits in the phone's memory. [Fetched.Stopped] when the answer isn't 2xx or the stream can't
+ * be read whole; [Fetched.NotSaved] when the file can't be written or put in place.
  */
-suspend fun fetchToFile(url: String, to: File): Boolean = withContext(Dispatchers.IO) {
-  if (!url.startsWith("https://")) return@withContext false
-  runCatching {
-    val connection = java.net.URL(url).openConnection() as javax.net.ssl.HttpsURLConnection
-    connection.instanceFollowRedirects = false
-    connection.connectTimeout = 15_000
-    connection.readTimeout = 60_000
-    try {
-      if (connection.responseCode !in 200..299) return@runCatching false
-      val part = File(to.parentFile, to.name + ".part")
-      connection.inputStream.use { input -> part.outputStream().use { input.copyTo(it) } }
-      to.delete()
-      part.renameTo(to)
-    } finally {
-      connection.disconnect()
+suspend fun fetchToFile(url: String, to: File): Fetched {
+  if (!url.startsWith("https://")) return Fetched.Stopped
+  return fetchVia(url, to) { it.openConnection() as javax.net.ssl.HttpsURLConnection }
+}
+
+/**
+ * [fetchToFile]'s download, through the connection [open] makes: no redirect followed (a link that moves the zip elsewhere is a
+ * stop, never a fetch from a second host), no session or cookie sent (the link carries its own signature), and only a 2xx read.
+ */
+internal suspend fun fetchVia(url: String, to: File, open: (java.net.URL) -> java.net.HttpURLConnection): Fetched = withContext(Dispatchers.IO) {
+  val connection = runCatching { open(java.net.URL(url)) }.getOrNull() ?: return@withContext Fetched.Stopped
+  connection.instanceFollowRedirects = false
+  connection.useCaches = false
+  connection.connectTimeout = 15_000
+  connection.readTimeout = 60_000
+  try {
+    val ok = runCatching { connection.responseCode in 200..299 }.getOrDefault(false)
+    if (!ok) return@withContext Fetched.Stopped
+    val input = runCatching { connection.inputStream }.getOrNull() ?: return@withContext Fetched.Stopped
+    input.use { copyToFile(it, to) }
+  } finally {
+    connection.disconnect()
+  }
+}
+
+/**
+ * Copies [input] to [to] through a `.part` file: a read that fails is [Fetched.Stopped], a write or the final rename that fails
+ * is [Fetched.NotSaved]. A partial file never stays.
+ */
+internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
+  val part = File(to.parentFile, to.name + ".part")
+  val out = runCatching { part.outputStream() }.getOrNull() ?: return Fetched.NotSaved
+  val buffer = ByteArray(64 * 1024)
+  var ended: Fetched? = null
+  out.use {
+    while (ended == null) {
+      val n = try { input.read(buffer) } catch (_: java.io.IOException) { -2 }
+      ended = when {
+        n == -2 -> Fetched.Stopped
+        n < 0 -> Fetched.Saved
+        else -> try { it.write(buffer, 0, n); null } catch (_: java.io.IOException) { Fetched.NotSaved }
+      }
     }
-  }.getOrDefault(false)
+  }
+  if (ended != Fetched.Saved) {
+    part.delete()
+    return ended ?: Fetched.Stopped
+  }
+  to.delete()
+  if (!part.renameTo(to)) {
+    part.delete()
+    return Fetched.NotSaved
+  }
+  return Fetched.Saved
+}
+
+/**
+ * The zip Save and Share download, as read anew at the tap (its link and its date), never the one the row was drawn with, since tafs cloud presigns each
+ * link for a minute and a row can stay on screen far longer. Null when the read fails or the zip isn't ready any more, and then
+ * nothing is downloaded: the row's old link is never tried.
+ */
+internal fun freshZip(read: bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  read?.takeIf { it.ready }
+
+/** [freshZip] of a read made now, at the tap. */
+internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  freshZip(onRead())
+
+/**
+ * What the row says when there's no zip to download at the tap. A download no longer kept (`none`: its 24 hours are over, or a
+ * new one replaced it) says so, so the person can start a new one. One preparing or failed says nothing more: the fresh read is
+ * already on the row, which shows it in its own words. A read that failed (null) is on our side.
+ */
+internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String? = when {
+  read == null -> Words.Error.onOurSide
+  read.preparing || read.failed -> null
+  else -> Words.Export.downloadGone
 }
 
 /** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
@@ -349,3 +423,9 @@ fun YourCopyFirst(
 }
 
 internal const val YOUR_COPY_FIRST = "your-copy-first"
+
+/**
+ * The ready line when tafs cloud sends no usable size: "Ready · {size}" with the size left out and its separator trimmed, so it
+ * reads "Ready" as on Linux and Windows, never the row's own name.
+ */
+internal fun readyWithNoSize(): String = Words.Export.downloadReady("").trim(' ', '\u00A0', '·')

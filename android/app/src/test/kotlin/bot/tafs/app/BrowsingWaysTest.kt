@@ -137,4 +137,48 @@ class BrowsingWaysTest {
     assertNull(bot.tafs.app.views.pairChromeIfOffered(null, open))
     assertEquals(open, bot.tafs.app.views.pairChromeIfOffered(emptyList(), open))
   }
+
+  @Test fun aChromeWayWithNoPairedSaidLeadsToPairingOnlyWhenPlanqueListsNone() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    // tafs cloud left `paired` out: planque's list, read and empty, is what says none is paired.
+    val chrome = KiffClient.json.decodeFromString<ConnectApps.Way>("""{"way":"chrome","words":{"title":"Chrome extension","line":"Works in your Chrome."}}""")
+    var opened = 0
+    val listedNone = androidx.compose.runtime.mutableStateOf(true)
+    compose.setContent { TafsTheme { WayCard(chrome, noChromeListed = listedNone.value) { opened++ } } }
+    compose.onNodeWithTag("way-pair-chrome", useUnmergedTree = true).assertExists()
+    compose.onNodeWithTag("way-chrome").performClick()
+    assertEquals(1, opened)
+    // A Chrome in the list: nothing to pair, and no other line either.
+    listedNone.value = false
+    compose.waitForIdle()
+    compose.onNodeWithTag("way-pair-chrome", useUnmergedTree = true).assertDoesNotExist()
+    compose.onNodeWithTag("way-chromes-not-loaded", useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test fun aChromeListThatCouldntBeReadSaysWhyWithTryAgainNeverNothing() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val chrome = KiffClient.json.decodeFromString<ConnectApps.Way>("""{"way":"chrome","paired":false,"words":{"title":"Chrome extension","line":"Works in your Chrome."}}""")
+    val why = bot.tafs.app.model.Words.Chrome.notLoaded(why = "The connection timed out.")
+    var retried = 0
+    // No list (pairChromeIfOffered gives no pairing), and planque's read failed: its why, and Try again.
+    compose.setContent { TafsTheme { WayCard(chrome, chromesNotLoaded = why, onRetryChromes = { retried++ }) } }
+    compose.onNodeWithTag("way-pair-chrome", useUnmergedTree = true).assertDoesNotExist()
+    compose.onNodeWithText(why, useUnmergedTree = true).assertExists()
+    compose.onNodeWithTag("way-chromes-retry", useUnmergedTree = true).performClick()
+    assertEquals(1, retried)
+  }
+
+  @Test fun theCloudWayNeverDrawsTheChromeListsWhy() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val cloud = KiffClient.json.decodeFromString<ConnectApps>(read).ways.first()
+    compose.setContent { TafsTheme { WayCard(cloud, noChromeListed = true, chromesNotLoaded = "Couldn't read your Chromes.", onRetryChromes = {}) } }
+    compose.onNodeWithTag("way-chromes-not-loaded", useUnmergedTree = true).assertDoesNotExist()
+    compose.onNodeWithTag("way-pair-chrome", useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test fun settingsKeepsTheChromeRowWhenTheListCouldntBeReadAndA404ClearsTheWhy() {
+    val src = { f: String -> java.io.File("src/main/kotlin/bot/tafs/app/" + f).readText() }
+    org.junit.Assert.assertTrue("if (state.chromes != null || state.chromesError != null) Action(Words.Chrome.title" in src("views/SettingsView.kt"))
+    org.junit.Assert.assertTrue("if (e.status == 404) _state.update { it.copy(chromes = null, chromesError = null) }" in src("app/AppModel.kt"))
+  }
 }

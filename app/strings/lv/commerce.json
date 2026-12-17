@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Apstiprināt tālrunī",
+  "commerce.ask_about_it": "Pajautā par to",
   "commerce.compare.delivery": "Piegāde",
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Atgriešana",
@@ -28,6 +29,7 @@
     "other": "Maks. {count} dienas"
   },
   "commerce.found": "Rezultāti: {count}",
+  "commerce.lowest_found": "Lētākais atrastais",
   "commerce.no_answer": "Neatbildēja laikus",
   "commerce.not_stated": "Veikals to nenorāda",
   "commerce.pay_in_chrome.body": "Kase ir atvērta un aizpildīta tavā Chrome. Tur redzēsi veikala noteikumus un maksāsi ar savu karti. taf turpina, tiklīdz maksājums ir veikts.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "Izvēlēts no veikaliem, kas atbildēja, pēc tava pieprasījuma: cena ar piegādi, piegādes laiks, atgriešana un tas, ko lūdzi. Neviens veikals nemaksā, lai tiktu izvēlēts.",
   "commerce.price_from": "no {price}",
   "commerce.price_was": "Iepriekš {price}, saka veikals",
+  "commerce.prices_as_of": "Cenas uz",
+  "commerce.products": "Produkti",
   "commerce.rank": "Nr. {rank}",
   "commerce.returns.days": {
     "zero": "Atgriešana: {count} dienas",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "Bezmaksas atgriešana: jebkurā laikā",
   "commerce.returns.not_permitted": "Bez atgriešanas",
   "commerce.returns.unlimited": "Atgriešana: jebkurā laikā",
+  "commerce.search_again": "Meklēt vēlreiz",
   "commerce.seller_unstated": "Veikals nav norādījis, kas to pārdod",
   "commerce.shop_late": "{shop} neatbildēja laikus, tāpēc šajā sarakstā tā nav.",
+  "commerce.shops_picked_from": "Veikali, no kuriem izvēlēts",
   "commerce.show_more": "Rādīt vēl: {count}",
   "commerce.still_checking": "Vēl pārbauda: {shops}…",
   "commerce.unit.item": "gab.",

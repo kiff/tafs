@@ -224,7 +224,24 @@ data class YourTurn(
   val expires: String? = null,
   val taf: YourTurnTaf? = null,
   val words: YourTurnWords,
-)
+  /**
+   * `turn` for a handed step (`your_turns`); `send` for a send the hosted browser held for the person, or `send_not_shown` for
+   * one it couldn't show (`held_sends`). A held send opens the same signed view, where planque's page shows what it would send,
+   * with Send it and Don't send.
+   */
+  val kind: String = TURN,
+  /** A held send's destination host, as tafs cloud names it. */
+  val to: String = "",
+) {
+  /** A held send planque couldn't show: tafs cloud's line and OK only, which puts it off. */
+  val notShown: Boolean get() = kind == SEND_NOT_SHOWN
+
+  companion object {
+    const val TURN = "turn"
+    const val SEND = "send"
+    const val SEND_NOT_SHOWN = "send_not_shown"
+  }
+}
 
 @Serializable
 data class YourTurnTaf(val id: String = "", val name: String = "")
@@ -285,6 +302,49 @@ internal object EachSignInItem : EachReadable<SignInItem>(SignInItem.serializer(
           (it.kind == SignInItem.STOPPED && it.words.skip.isNotBlank() && !it.taf?.id.isNullOrBlank()))
     }.distinctBy { it.key }
 }
+
+/** A proposed phone line while it waits, as Home lists it: its taf, its last four digits, and tafs cloud's words and route. */
+@Serializable
+data class HomePhoneLine(
+  val taf: YourTurnTaf? = null,
+  val last4: String = "",
+  val expires: String = "",
+  val route: String = "",
+  val words: HomePhoneLineWords = HomePhoneLineWords(),
+) {
+  /** Drawn only when it's whole: its taf, a route to open, and tafs cloud's title, line and button. */
+  val drawable: Boolean get() =
+    !taf?.id.isNullOrBlank() && route.isNotBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.open.isNotBlank()
+
+  /** Its row in Needs you: its taf, its number and its route, so no two lines tafs cloud lists share one. */
+  val key: String get() = "pl|" + taf?.id.orEmpty() + "|" + last4 + "|" + route
+}
+
+@Serializable
+data class HomePhoneLineWords(val title: String = "", val line: String = "", val open: String = "")
+
+/**
+ * A connection a taf uses that needs its owner to sign in again, as Home lists it with `can=reconnect` (docs/api.md, Home): the
+ * brief's own `connection` decision, with its id and words. [entry] is the Connect-apps entry its sign-in starts from; with
+ * none, Sign in again opens Connect apps. Every word is tafs cloud's.
+ */
+@Serializable
+data class HomeReconnect(
+  val kind: String = "",
+  /** Stable, the brief decision's own id (`connection:<taf>:<vendor>`): its row's key in Needs you. */
+  val id: String = "",
+  val taf: YourTurnTaf? = null,
+  val vendor: String = "",
+  val entry: String? = null,
+  val words: HomeReconnectWords = HomeReconnectWords(),
+) {
+  /** Drawn only when it's whole: its id, its taf, and tafs cloud's title, line and button. */
+  val drawable: Boolean get() =
+    id.isNotBlank() && !taf?.id.isNullOrBlank() && words.title.isNotBlank() && words.line.isNotBlank() && words.signIn.isNotBlank()
+}
+
+@Serializable
+data class HomeReconnectWords(val title: String = "", val line: String = "", @SerialName("sign_in") val signIn: String = "")
 
 /**
  * A taf's fill and click that KIFF refused because it's closed on its Card (docs/api.md › Needs you, refusals), as tafs cloud
@@ -371,9 +431,13 @@ data class YourTurnWords(
   val until: String = "",
   val open: String = "",
   @SerialName("not_now") val notNow: String = "",
+  /** A held send's line: what it is and that nothing was sent yet. */
+  val line: String = "",
+  /** A held send planque couldn't show: its one button. */
+  val ok: String = "",
 )
 
-/** Home's `your_turns`, one at a time: one that can't be read, or has no words to draw, is left out. */
+/** Home's `your_turns` and `held_sends`, one at a time: one that can't be read, or has no words to draw, is left out. */
 object EachYourTurn : EachReadable<YourTurn>(YourTurn.serializer())
 
 /** One door's light on Home: how many knocks wait at it for the owner (docs/doors.md). */
@@ -383,6 +447,9 @@ data class HomeDoorLight(
   /** Replies at this door waiting for the owner to send them, and the newest one's line, as its notification said it. */
   val replies: Int = 0,
   @SerialName("reply_line") val replyLine: String? = null,
+  /** The newest held reply's run, and Set aside's words, when tafs cloud offers it: Needs you's row sets that reply aside. */
+  @SerialName("reply_run") val replyRun: String? = null,
+  @SerialName("reply_set_aside") val replySetAside: String? = null,
 )
 
 /** A mission, as its label carries it on Home: what the filtered list's mission row shows, and the id its log is read by. */
@@ -426,6 +493,8 @@ data class Home(
   @SerialName("card_unit_exceptions") val cardUnitExceptions: List<CardUnitException>? = null,
   /** Steps a taf handed its owner in planque's hosted browser ("Your turn"), in tafs cloud's words; absent while it's off. */
   @SerialName("your_turns") @Serializable(with = EachYourTurn::class) val yourTurns: List<YourTurn>? = null,
+  /** Sends the hosted browser held for the person (tafs cloud's `held_sends`), drawn as Your turn is. */
+  @SerialName("held_sends") @Serializable(with = EachYourTurn::class) val heldSends: List<YourTurn>? = null,
   /** A cloud browser sign-in that needs the owner, or holds a run (docs/api.md, "Needs you, and the run that waits"). */
   @SerialName("sign_ins") @Serializable(with = EachSignInItem::class) val signIns: List<SignInItem>? = null,
   /** A taf's fill and click refused because it's closed on its Card, with its one action (docs/api.md): Needs you draws them. */
@@ -434,6 +503,10 @@ data class Home(
   @SerialName("replies_waiting") @Serializable(with = EachReplyWaiting::class) val repliesWaiting: List<ReplyWaiting>? = null,
   /** Steps a taf handed its owner, oldest first (docs/api.md › Your step): Needs you draws them. */
   @SerialName("your_steps") val yourSteps: List<YourStep>? = null,
+  /** Proposed phone lines that wait, for tafs the person manages (a card in Coach's chat too): Needs you draws each, by its route. */
+  @SerialName("phone_lines") val phoneLines: List<HomePhoneLine>? = null,
+  /** Connections that need signing in again (`can=reconnect`): Needs you's rows for the brief's `connection` decisions. */
+  val reconnects: List<HomeReconnect>? = null,
   /** Coach's chats waiting on this person for an answer or approval, oldest first (docs/api.md › Coach waiting): Needs you draws them. */
   @SerialName("coach_waiting") val coachWaiting: List<CoachWaiting>? = null,
   /** "Set all aside", when two or more Coach chats wait: drawn only when sent. */
@@ -495,7 +568,12 @@ data class YourStep(
   val since: String? = null,
   val expires: String? = null,
   val words: YourStepWords = YourStepWords(),
+  /** The chat that asked for the step, read leniently as [session]. */
+  @SerialName("session") val sessionValue: JsonElement? = null,
 ) {
+  /** The chat the step was asked in (`your_steps[].session`), this person's own with its taf; empty when tafs cloud names none. */
+  val session: String get() = AskingChat.text(sessionValue)
+
   /**
    * The vendor's page, only as tafs cloud vouched for it: an https link, its host apart ([linkHost]) and the button's words. The
    * host must be the link's own, so the line under the button names where it really goes; anything else is no button, only the
@@ -510,6 +588,29 @@ data class YourStep(
     return OpenLink(w, l, host)
   }
 }
+
+/**
+ * The chat that asked for a held call or a step (`chat: {taf, session}`): this person's own chat with that taf, the one an approval
+ * made elsewhere goes back to. Coach's chat names `setup` as its taf. Read leniently: missing, empty or of another shape is none.
+ */
+data class AskingChat(val taf: String, val session: String) {
+  companion object {
+    /** The chat [value] names, only with both its taf and its session as text. */
+    fun of(value: JsonElement?): AskingChat? {
+      val o = value as? kotlinx.serialization.json.JsonObject ?: return null
+      val taf = text(o["taf"])
+      val session = text(o["session"])
+      return if (taf.isNotEmpty() && session.isNotEmpty()) AskingChat(taf, session) else null
+    }
+
+    /** [value] when it's text, else empty. */
+    fun text(value: JsonElement?): String =
+      (value as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.trim().orEmpty()
+  }
+}
+
+/** What going on answered: the run's status ("waiting" while KIFF still holds one of its calls), and the chat that asked, when it's this person's own. */
+data class HeldContinued(val status: String, val chat: AskingChat?)
 
 /** A step's button: its words, the link it opens, and the host shown under it. */
 data class OpenLink(val words: String, val link: String, val host: String)
@@ -637,6 +738,14 @@ data class WireThread(
   val steering: JsonElement? = null,
   /** Each run's result card (docs/api.md, "A run's result"), each read apart: one the app can't read is left out. */
   val results: List<JsonElement>? = null,
+  /** The taf's running list (docs/chat.md, "What I'm handling"), served only while its switch is on: read apart, see [bot.tafs.app.model.Handling]. */
+  val handling: JsonElement? = null,
+  /** How many more items the running list holds past the served ones. */
+  val more: JsonElement? = null,
+  /** The running list's line in the chat (`{open, need_you, line}`), only while something is open: read apart, see [bot.tafs.app.model.HandlingPage.Count]. */
+  @kotlinx.serialization.SerialName("handling_count") val handlingCount: JsonElement? = null,
+  /** A chat run that ended with no answer while a call wasn't sent or its outcome isn't known (`{run, words}`), read apart. */
+  val ended: JsonElement? = null,
   /** Whether Talk can be drawn on this taf's chat (`{available, why?}`), read apart: see [TafsCloud.Thread.voice]. */
   val voice: JsonElement? = null,
 )
@@ -826,6 +935,8 @@ data class CardException(
   val details: JsonElement? = null,
   val amount: JsonElement? = null,
   @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** For a held money call, what it moves as KIFF read it (KIFF's `moves`), read apart ([bot.tafs.app.model.HeldMoves.read]). */
+  val moves: JsonElement? = null,
   /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
   @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
   /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */

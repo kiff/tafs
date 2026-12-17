@@ -47,6 +47,17 @@
   },
   "chat.file.unreadable": "Αυτό το αρχείο δεν διαβάστηκε.",
   "chat.file.uploading": "Μεταφόρτωση",
+  "chat.handling.case_from": "Μέσω {door}",
+  "chat.handling.more": {
+    "one": "Ακόμη {count}",
+    "other": "Ακόμη {count}"
+  },
+  "chat.handling.run": "Προγραμματισμένη εκτέλεση",
+  "chat.handling.run_scheduled": "Χρονοπρόγραμμα: {job}",
+  "chat.handling.state_waiting_on_them": "Αναμονή απάντησης",
+  "chat.handling.state_waiting_on_you": "Σε χρειάζεται",
+  "chat.handling.state_working": "Σε εξέλιξη",
+  "chat.handling.title": "Με τι ασχολούμαι",
   "chat.held": "Περιμένει μέχρι να τελειώσει και μετά στέλνεται ως το επόμενο μήνυμά σου",
   "chat.it_fallback": "Αυτό",
   "chat.it_lower": "αυτό",

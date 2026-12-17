@@ -143,6 +143,26 @@
   "door.paired": "জোড়া লাগানো",
   "door.paired_senders_today_more_dropped": "আজ আপনার ও জোড়া লাগানো প্রেরকদের কাছ থেকে {limit_2}-এর মধ্যে {limit}। আগামীকাল পর্যন্ত আরও বাদ দেওয়া হয়।",
   "door.paired_senders_today_text_only": "আজ আপনার ও জোড়া লাগানো প্রেরকদের কাছ থেকে {limit}-এর মধ্যে {today}। শুধু লেখা: সংযুক্তি খোলা হয় না, এবং উত্তরে তা বলা হয়।",
+  "door.phone.credits_month": {
+    "one": "মাসে {count}টি ক্রেডিট",
+    "other": "মাসে {count}টি ক্রেডিট"
+  },
+  "door.phone.customer_duty": "এই নম্বরে যাঁরা কল করেন, তাঁদের কলগুলো আপনি কীভাবে ব্যবহার করেন তা জানানো আপনার দায়িত্ব। KIFF-এর DPA-তে KIFF ও AWS সেগুলো নিয়ে কী করে তা অন্তর্ভুক্ত।",
+  "door.phone.kind": "ফোন",
+  "door.phone.minutes_included": {
+    "one": "{count} মিনিট অন্তর্ভুক্ত",
+    "other": "{count} মিনিট অন্তর্ভুক্ত"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} বাকি",
+    "other": "{count} বাকি"
+  },
+  "door.phone.release": "ছেড়ে দিন",
+  "door.phone.renews": "{date} তারিখে নবায়ন",
+  "door.phone.type.local": "স্থানীয়",
+  "door.phone.type.toll_free": "টোল-ফ্রি",
+  "door.phone.where": "{country}, {type} · এই taf উত্তর দেয়",
+  "door.phone.zero_credits": "এই লাইনের মাসের জন্য যথেষ্ট ক্রেডিট নেই: {date} পর্যন্ত এটি শুধু ভয়েসমেইল নেয়, তারপর ছেড়ে দেওয়া হয়, আর ছেড়ে দেওয়া নম্বর ফেরত পাওয়া যায় না। এটি রাখতে ক্রেডিট যোগ করুন।",
   "door.press_add_door": "দরজা যোগ করতে {taf} চাপুন",
   "door.press_close": "{door} বন্ধ করতে {taf} চাপুন",
   "door.press_open": "{door} খুলতে {taf} চাপুন",

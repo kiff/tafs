@@ -1,0 +1,3 @@
+Behoben:
+• „Meine Daten herunterladen“ öffnet den Link nur, wenn er eine einfache https-Adresse ohne Benutzernamen oder Passwort ist.
+• Auf Französisch, Italienisch, Portugiesisch und in anderen Sprachen raten Zeilen zu einer nicht erfolgten Zustimmung, zur Abmeldung oder zu einer abgebrochenen Anmeldung nicht mehr, ob du ein Mann oder eine Frau bist.

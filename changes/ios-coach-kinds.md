@@ -1,0 +1,1 @@
+- iPhone and iPad: Coach's setup approval shows what the taf may do by kind, a tool KIFF guessed marked so. [What this taf may do](docs/ios-app.md)

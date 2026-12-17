@@ -69,7 +69,8 @@ jobs:
           cd ios && xcodegen generate
 
       # The Mac's entitlements are their own files (docs/mac-app.md): each holds every key
-      # the iPhone and iPad's has, push by its Mac name, and the App Sandbox.
+      # the iPhone and iPad's has, push by its Mac name, and the App Sandbox. CarPlay is the
+      # iPhone's alone: the Mac has none, and a Mac profile can't carry it.
       - name: Check the Mac's entitlements
         run: |
           cd ios
@@ -79,11 +80,14 @@ jobs:
           import plistlib, sys
           ios, mac = (plistlib.load(open(p, "rb")) for p in sys.argv[1:])
           name = {"aps-environment": "com.apple.developer.aps-environment"}
-          missing = [name.get(k, k) for k in ios if name.get(k, k) not in mac]
+          phone_only = {"com.apple.developer.carplay-voice-based-conversation"}
+          missing = [name.get(k, k) for k in ios if k not in phone_only and name.get(k, k) not in mac]
+          wrong = [k for k in phone_only if k in mac]
           off = [k for k in ("com.apple.security.app-sandbox", "com.apple.security.network.client") if mac.get(k) is not True]
           for k in missing: print(f"::error file=ios/{sys.argv[2]}::{k} is in {sys.argv[1]} but not here")
           for k in off: print(f"::error file=ios/{sys.argv[2]}::{k} must be true")
-          sys.exit(1 if missing or off else 0)
+          for k in wrong: print(f"::error file=ios/{sys.argv[2]}::{k} is the iPhone's alone, never the Mac's")
+          sys.exit(1 if missing or off or wrong else 0)
           PY
           }
           # The Mac App Store refuses a Mac upload without a category (Mac TestFlight's first run).

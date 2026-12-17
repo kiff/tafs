@@ -1,0 +1,4 @@
+- Android: a taf's chat shows what it's handling above the thread (its open cases and paused scheduled runs), when tafs cloud serves the list.
+- Android: a taf's chat says how its latest run ended when the run gave no answer and an action's outcome isn't known, in tafs cloud's words, as Activity does.
+- Android: People and groups opens full screen and lists the account's people when no group holds everyone, so an account with no group still shows who's on it.
+- Android 1.95.0 (195): People and groups' people and full screen; a silent run's end line; a step's picture from the cloud browser says so; Coach's tools and an approval's rows read again from KIFF after a start or a pick.

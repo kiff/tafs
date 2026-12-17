@@ -1,0 +1,1 @@
+- A Gorgias job asked in Hebrew replays through the handler: Coach says tafs cloud's estimate as given, in Hebrew, right before the one approval, then asks for Gorgias on its own card (cases batch 27).

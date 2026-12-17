@@ -32,7 +32,6 @@
   "paths": {
     "kiff/tafs": [
       {"prefix": "runtime/skills/coach/connect-an-app/", "suites": ["connect", "plan-words", "setup"]},
-      {"prefix": "runtime/skills/coach/name-the-tools/", "suites": ["connect", "plan-words", "setup"]},
       {"prefix": "runtime/skills/coach/draft-the-card/", "suites": ["connect", "plan-words", "setup"]},
       {"prefix": "runtime/skills/coach/set-up-a-taf/", "suites": ["connect", "plan-words", "setup"]},
       {"prefix": "runtime/skills/coach/ask-a-taf/", "suites": ["route"]},

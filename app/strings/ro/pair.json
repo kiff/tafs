@@ -1,6 +1,7 @@
 {
   "pair.added": "Acest dispozitiv ({device}) a fost adăugat.",
   "pair.added_passkey": "Acest dispozitiv ({device}) nu poate semna singur aprobările. Aprobați pe telefon sau cu o cheie de acces.",
+  "pair.already_connected": "Acest computer este deja conectat la contul dvs.",
   "pair.check_code_lead": "Telefonul vă întreabă dacă dispozitivul dvs. ({device}) afișează acest cod:",
   "pair.code_expired": "Acest cod a expirat.",
   "pair.device_name": "tafs pe acest dispozitiv ({device})",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Telefonul nu a adăugat acest dispozitiv ({device})",
   "pair.steps": "Pe telefon, deschideți tafs, apoi {account}, {devices}, {pair}. Scanați acest cod.",
   "pair.title": "Adăugați acest dispozitiv ({device}) cu telefonul",
+  "pair.via_phone.lead": "Acest dispozitiv ({device}) face tot restul. Când ceva are nevoie de acordul dumneavoastră, întreabă telefonul, iar dumneavoastră aprobați acolo cu amprenta sau fața.",
+  "pair.via_phone.title": "Aprobare pe telefon",
   "pair.view_only.add": "Adăugați acest dispozitiv ({device})",
   "pair.view_only.lead": "Acest dispozitiv ({device}) afișează tafurile, Vă așteaptă și Jurnalul. Nu poate aproba până nu îl adăugați cu telefonul.",
   "pair.view_only.title": "Doar vizualizare",

@@ -1,0 +1,1 @@
+- **A Card draft that gives a tool a kind below its class isn't signed.** Coach drafts it again, and the note says why. tafs cloud ([coach.md](../docs/coach.md))

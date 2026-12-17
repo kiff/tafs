@@ -37,6 +37,7 @@
   "voice.call.muted_cant_hear": "Wyciszono · taf Cię nie słyszy",
   "voice.call.no_plan": "Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.",
   "voice.call.note_label": "Notatka głosu · nie trafia do Twojego tafa",
+  "voice.call.only_output": "{output} to na razie jedyna opcja. Podłącz słuchawki lub AirPods, aby wybrać je tutaj.",
   "voice.call.speaking": "Mówi…",
   "voice.call.still_there": "Jesteś tam?",
   "voice.call.tap_to_go_on": "Dotknij, aby kontynuować",

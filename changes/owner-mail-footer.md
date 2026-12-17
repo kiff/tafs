@@ -1,0 +1,1 @@
+- **An owner's notice no longer says "Reply to this email to write back".** That line is the brand kit's footer for the people a door answers, and a reply to the owner's notice never reaches them. Owner mails keep the company line and links. tafs cloud ([doors.md](../docs/doors.md))

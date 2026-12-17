@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Micro coupé · le taf ne vous entend pas",
   "voice.call.no_plan": "Les appels vocaux sont inclus dans un forfait. Choisissez-en un pour parler à vos tafs.",
   "voice.call.note_label": "Note de la voix · non envoyée à votre taf",
+  "voice.call.only_output": "{output} est la seule option pour l'instant. Connectez un casque ou des AirPods pour les choisir ici.",
   "voice.call.speaking": "Parle…",
   "voice.call.still_there": "Toujours là ?",
   "voice.call.tap_to_go_on": "Touchez pour continuer",

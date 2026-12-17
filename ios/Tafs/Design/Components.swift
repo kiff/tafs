@@ -111,20 +111,48 @@ struct Eyebrow: View {
         // the monospaced face's wide spaces split "기억하는 것" into "기억하는   것" (the ko preview), and tracking cuts
         // Arabic's joined letters apart (the ar preview: "بـانـتـظـار ك").
         let ideographic = Eyebrow.ideographic(text)
-        Text(text.uppercased())
+        Text(Eyebrow.caps(text, locale: Words.locale))
             .tracking(ideographic ? 0 : 0.7)
             .scaledFont(12, design: ideographic ? .default : .monospaced, relativeTo: .caption)
             .foregroundColor(color)
     }
 
-    /// Whether a line is written in Hangul, kana, Han or Arabic script, which a monospaced face and letter-spacing only pull apart
-    /// (Arabic's letters join, so spacing them breaks the word).
+    /// The line in capitals by the app's language's own rules, not the device's and not Swift's locale-free ones: Turkish
+    /// and Azerbaijani capitalise "i" as "İ" ("KİM", "İSTİFADƏ"), never "I". Georgian letters stay as written (Mkhedruli,
+    /// never Mtavruli, which Georgian text isn't written in); a Latin name among them (KIFF, Card) still goes to capitals.
+    nonisolated static func caps(_ text: String, locale: Locale) -> String {
+        var out = ""
+        var run = ""
+        for character in text {
+            if isGeorgian(character) {
+                out += run.uppercased(with: locale)
+                run = ""
+                out.append(character)
+            } else {
+                run.append(character)
+            }
+        }
+        return out + run.uppercased(with: locale)
+    }
+
+    /// Georgian script: Mkhedruli and Asomtavruli (U+10A0–10FF), Mtavruli (U+1C90–1CBF), Nuskhuri (U+2D00–2D2F).
+    nonisolated static func isGeorgian(_ character: Character) -> Bool {
+        guard let scalar = character.unicodeScalars.first?.value else { return false }
+        return (0x10A0...0x10FF).contains(scalar) || (0x1C90...0x1CBF).contains(scalar) || (0x2D00...0x2D2F).contains(scalar)
+    }
+
+    /// Whether a line is written in Hangul, kana, Han or Arabic script, or in Devanagari, Bengali, Thai, Lao or Khmer, which a
+    /// monospaced face and letter-spacing only pull apart (Arabic's letters join, so spacing them breaks the word; headstrokes and
+    /// stacked marks break the same way). The same ranges on every app.
     static func ideographic(_ text: String) -> Bool {
         text.unicodeScalars.contains { s in
             (0x1100...0x11FF).contains(s.value) || (0x3040...0x30FF).contains(s.value) || (0x3130...0x318F).contains(s.value)
                 || (0x3400...0x4DBF).contains(s.value) || (0x4E00...0x9FFF).contains(s.value) || (0xAC00...0xD7AF).contains(s.value)
                 || (0x0600...0x06FF).contains(s.value) || (0x0750...0x077F).contains(s.value) || (0x08A0...0x08FF).contains(s.value)
                 || (0xFB50...0xFDFF).contains(s.value) || (0xFE70...0xFEFF).contains(s.value)
+                // Devanagari, Bengali, Thai, Lao and Khmer: headstrokes and stacked marks break the same way.
+                || (0x0900...0x097F).contains(s.value) || (0x0980...0x09FF).contains(s.value) || (0x0E00...0x0E7F).contains(s.value)
+                || (0x0E80...0x0EFF).contains(s.value) || (0x1780...0x17FF).contains(s.value)
         }
     }
 }
@@ -372,6 +400,10 @@ extension Date {
 
     /// `shortTime`, with the account zone's short name when it isn't this device's.
     var zonedShortTime: String { shortTime + AccountTime.label(at: self) }
+
+    /// An "answer by" deadline in the account's zone (`ChatTime.deadline`): the time alone today, with its day on
+    /// another, and the zone's short name when it isn't this device's.
+    var zonedDeadline: String { ChatTime.deadline(self, calendar: AccountTime.calendar) + AccountTime.label(at: self) }
 
     /// `shown(date:time:)`, with the account zone's short name when it isn't this device's.
     func zonedShown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {

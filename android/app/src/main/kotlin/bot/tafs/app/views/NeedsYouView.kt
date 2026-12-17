@@ -9,6 +9,7 @@ import bot.tafs.app.model.shortTime
 import bot.tafs.app.model.dayTitle
 import bot.tafs.app.model.localDate
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,10 +50,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.app.AppState
+import bot.tafs.app.app.heldAskable
 import bot.tafs.app.app.Mode
 import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.Version
@@ -206,12 +210,22 @@ fun NeedsYouView(
   onOpenCoach: ((bot.tafs.app.kiff.CoachWaiting) -> Unit)? = null,
   /** Sets a Coach chat aside, or all with null: tafs cloud's "not now". Null where it can't be done (sample mode). */
   onSetAside: ((String?) -> Unit)? = null,
-  /** Opens a taf on Activity, where its doors' knocks are answered. Null where there are no doors (sample mode): no knock rows. */
+  /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
+  /** Sets a taf's newest held reply aside (tafs cloud's Set aside, nothing sent). Null where it can't be done: no Set aside. */
+  onSetAsideReply: ((String) -> Unit)? = null,
+  /** A Set aside that didn't go, by taf: why, in the person's words. */
+  setAsideErrors: Map<String, String> = emptyMap(),
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
   onSignIn: ((bot.tafs.app.kiff.SignInItem, SignInAnswer) -> Unit)? = null,
+  /** Proposed phone lines that wait (AppModel.phoneLines): each opens the taf's doors step by tafs cloud's route. */
+  phoneLines: List<bot.tafs.app.kiff.HomePhoneLine> = emptyList(),
+  onOpenRoute: (String) -> Unit = {},
+  /** Connections to sign in again (AppModel.reconnects): each one's Sign in again. Null in the sample: no such rows. */
+  reconnects: List<bot.tafs.app.kiff.HomeReconnect> = emptyList(),
+  onSignInAgain: ((bot.tafs.app.kiff.HomeReconnect) -> Unit)? = null,
   /** A taf's fill and click refused because it's closed on its Card, as tafs cloud lists them (AppModel.refusals). */
   refusals: List<bot.tafs.app.kiff.RefusalItem> = emptyList(),
   /** Its one action: Coach, with tafs cloud's message written in for the owner to send. Null in the sample: no such rows. */
@@ -220,7 +234,17 @@ fun NeedsYouView(
   repliesWaiting: List<bot.tafs.app.kiff.ReplyWaiting> = emptyList(),
   /** Opens the taf whose chat the question waits in, where a reply answers it. Null in the sample: no such rows. */
   onReplyWaiting: ((bot.tafs.app.kiff.ReplyWaiting) -> Unit)? = null,
+  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
+  asks: List<bot.tafs.app.kiff.Ask> = emptyList(),
+  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
+  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
+  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame? = { null },
+  /** Why the last answer to an ask didn't go through, or null. */
+  askError: String? = null,
+  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
+  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)? = null,
 ) {
+  val asked = if (onAsk == null) emptyList() else asks
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
   val questions = if (onReplyWaiting == null) emptyList() else repliesWaiting
@@ -276,6 +300,8 @@ fun NeedsYouView(
     }
     // A row being set aside goes at once, so one full swipe takes on the first try (the owner's sprang back and looked
     // untouched until tafs cloud answered); a refusal brings it back, with why.
+    items(phoneLines, key = { it.key }) { line -> PhoneLinePanel(line, onOpenRoute) }
+    if (onSignInAgain != null) items(reconnects, key = { "rc|" + it.id }) { item -> ReconnectPanel(item, onSignInAgain) }
     items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
     // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
     items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
@@ -284,7 +310,7 @@ fun NeedsYouView(
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -297,6 +323,17 @@ fun NeedsYouView(
         }
       }
     } else {
+      if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
+      items(asked, key = { "ask-" + it.id }) { ask ->
+        val act = askAct(ask)
+        val frame = askFrame(ask)
+        // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
+        val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
+        val title = if (frame == null) null
+          else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+          else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+        AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+      }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
       if (onYourTurn != null) items(turns, key = { "yt|" + it.hand }) { turn -> YourTurnPanel(turn, busy = state.answeringTurn != null, answer = onYourTurn) }
@@ -310,7 +347,11 @@ fun NeedsYouView(
       // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
       if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
       // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
-      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf -> KnockedRow(taf, taf.heldReplyLine!!, "replying-") { onOpenKnocks(taf.id) } }
+      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
+        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
+        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
+      }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
     items(state.unsure, key = { "u|" + it.proposal }) { call ->
@@ -395,7 +436,19 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase whose words can't be read: said so, never drawn as an ordinary call, never approved.
         Text(Words.Purchase.unreadable, style = scaled(14, color = Theme.soft))
       } else {
-        call.proposed.amount?.let { Text(it.formatted, style = scaled(44, FontWeight.Bold, Theme.ink, display = true)) }
+        // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency, said as "Amount: …"; when KIFF
+        // couldn't, that's said in its place, never a figure worked out here. With no `moves`, as before.
+        val moves = call.moves
+        val amountStyle = scaled(44, FontWeight.Bold, Theme.ink, display = true)
+        when {
+          moves?.read == true && moves.text != null -> Text(
+            moves.text,
+            style = amountStyle,
+            modifier = Modifier.testTag("held-amount").semantics { contentDescription = Words.NeedsYou.moves(moves.text) },
+          )
+          moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
+          else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
+        }
         Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
@@ -718,12 +771,15 @@ internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
   }
 }
 
-/** A taf with knocks waiting at its doors: its name and how many, one tap to its Activity, where they're answered. */
+/** A taf with knocks waiting at its doors: its name and how many, one tap to its doors in Setup, where they're answered. */
 @Composable
 private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
   line: String = Words.NeedsYou.knocks(count = taf.knocks),
   tag: String = "knocked-",
+  /** A second action under the line, in tafs cloud's words: a held reply's Set aside. */
+  setAside: Pair<String, () -> Unit>? = null,
+  setAsideError: String? = null,
   open: () -> Unit,
 ) {
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag(tag + taf.id).tapping(onClickLabel = Words.NeedsYou.opensWhereYouAnswer(taf = taf.name)) { open() }) {
@@ -735,12 +791,22 @@ private fun KnockedRow(
       }
       bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
     }
+    setAside?.let { (words, act) ->
+      Text(
+        words,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.testTag("set-aside-reply-" + taf.id).heightIn(min = 44.dp).tapping(onClickLabel = words) { act() },
+      )
+      setAsideError?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag("set-aside-error-" + taf.id)) }
+    }
   }
 }
 
 /**
  * "Your turn on {site}": the taf's ask in quotes, when it's open until, then Open and Not now, every word tafs cloud's. The step
- * itself is done in planque's live view, which Open asks for, signed, each time.
+ * itself is done in planque's live view, which Open asks for, signed, each time. A send the hosted browser held (`held_sends`)
+ * draws the same way, with its line: its view is planque's page with what it would send, Send it and Don't send. One planque
+ * couldn't show has only its OK.
  */
 @Composable
 private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answer: (bot.tafs.app.kiff.YourTurn, Boolean) -> Unit) {
@@ -748,11 +814,127 @@ private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answe
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag("your-turn-" + turn.hand)) {
     Text(bot.tafs.app.kiff.KiffMapping.visible(w.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (w.ask.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.ask), style = scaled(14, color = Theme.ink))
+    // A held send's line: what it is, and that nothing was sent yet.
+    if (w.line.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.line), style = scaled(14, color = Theme.ink))
     if (w.until.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.until), style = scaled(13, color = Theme.amberText))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      PrimaryButton(w.open, { answer(turn, true) }, Modifier.weight(1f), enabled = !busy)
-      OutlineButton(w.notNow, { answer(turn, false) }, Modifier.weight(1f), enabled = !busy)
+    if (turn.notShown) {
+      // One planque couldn't show: its OK puts it off, as Not now does.
+      OutlineButton(w.ok, { answer(turn, false) }, Modifier.fillMaxWidth(), enabled = !busy)
+    } else {
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrimaryButton(w.open, { answer(turn, true) }, Modifier.weight(1f), enabled = !busy)
+        OutlineButton(w.notNow, { answer(turn, false) }, Modifier.weight(1f), enabled = !busy)
+      }
     }
+  }
+}
+
+/** The tag on a computer's ask, with its id after it. */
+const val ASK_CARD = "ask-"
+
+/**
+ * What a computer's ask asks for, in the words the phone already shows for that act; null when it names a taf this phone doesn't
+ * know, so it's drawn as one a phone can't approve.
+ */
+internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String?): String? = when (act) {
+  is bot.tafs.app.kiff.AskAct.ConfirmDraft, bot.tafs.app.kiff.AskAct.NewCard -> Words.Version.newCard
+  is bot.tafs.app.kiff.AskAct.ExtraRoom -> Words.NeedsYou.extraRoom
+  is bot.tafs.app.kiff.AskAct.Switch -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
+  // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
+  is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
+}
+
+/**
+ * A computer's ask (design/add-this-mac.md): what it asks for, and the computer it comes from, in the person's own name for it.
+ * Approve sends the stored request behind the fingerprint; with no [title] (an act this phone has no screen for), only Decline.
+ */
+@Composable
+internal fun AskPanel(
+  ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.tafs.app.kiff.AskFrame?, failed: String?,
+  /** A held call's ask: the held call this phone read from KIFF, which [frame] names. */
+  held: HeldCall? = null,
+  state: AppState? = null,
+  answer: (Boolean, String) -> Unit,
+) {
+  val biometry = LocalBiometry.current
+  // Pressed once, until the list moves on or the answer fails ([failed] changes): never sent twice.
+  var sending by remember(ask.id, failed) { mutableStateOf(false) }
+  val reason = title ?: Words.Coach.Approval.decline
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(ASK_CARD + ask.id)) {
+    Eyebrow(Words.NeedsYou.title, Theme.amberText)
+    val heldFrame = frame is bot.tafs.app.kiff.AskFrame.Held && held != null
+    // A held call's ask says first where it comes from (approval.asked_from_device, as on iPhone), then the call itself.
+    if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
+    if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
+    when (frame) {
+      is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        frame.lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+      }
+      is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft) }
+      is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+        frame.draft?.let { DraftCardsView(it) }
+      }
+      is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
+      null -> {}
+    }
+    if (!heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
+    if (title != null) ApprovalGate { PrimaryButton(Words.Approval.approveWith(biometry), { sending = true; answer(true, reason) }, Modifier.fillMaxWidth(), enabled = !sending) }
+    OutlineButton(Words.Coach.Approval.decline, { sending = true; answer(false, reason) }, Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !sending)
+  }
+}
+
+/** The tag on what an ask shows before it's signed, with the ask's id after it. */
+const val ASK_FRAME = "ask-frame-"
+
+/** The computer an ask comes from, by the name in the Devices list: words a computer chose, so drawn cleaned and capped. */
+internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
+  bot.tafs.app.kiff.KiffMapping.visible(ask.computerName.ifBlank { ask.computer }).trim().take(ASK_COMPUTER_MAX)
+
+/** The most of a computer's name an ask draws. */
+internal const val ASK_COMPUTER_MAX = 64
+
+/**
+ * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record
+ * (its taf, amount, summary and context, the mail or KIFF's reason, a browser step, the taf's line and Details), and nothing
+ * of the computer's. A purchase, a sealed fill and Coach's install never get here: their ask offers Decline only.
+ */
+@Composable
+internal fun HeldAskFace(call: HeldCall, state: AppState?) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val taf = state?.holder(call.tafId)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+      if (taf != null) TafAvatar(taf, 32.dp)
+      Text(taf?.name ?: Words.NeedsYou.aTaf, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+    }
+    call.proposed.amount?.let { Text(it.formatted, style = scaled(32, FontWeight.Bold, Theme.ink, display = true)) }
+    if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
+    val mail = call.mail
+    val lines = call.reasonLines?.takeIf { it.isNotBlank() }
+    if (mail != null) HeldMailView(mail)
+    else if (lines != null) Text(
+      lines,
+      style = scaled(13, FontWeight.Medium, Theme.ink),
+      modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f)).padding(horizontal = 12.dp, vertical = 10.dp),
+    ) else if (call.reason.isNotBlank()) Text(
+      call.reason,
+      style = scaled(12, FontWeight.Medium, Theme.amberText),
+      modifier = Modifier.clip(CircleShape).background(Theme.amber.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 5.dp),
+    )
+    call.browser?.let { BrowserStepBlock(it) }
+    if (call.tafAbout != null || call.tafSays != null) {
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Eyebrow(Words.NeedsYou.tafSays)
+        call.tafAbout?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+        call.tafSays?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+      }
+    }
+    call.details?.takeIf { it.isNotEmpty() }?.let { Details(it) }
   }
 }
 
@@ -931,3 +1113,29 @@ const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
 const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
 const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
 const val BROWSER_STEP = "needs-you.browser-step"
+
+/**
+ * A connection a taf uses that needs its owner to sign in again: tafs cloud's title and line, and Sign in again, which opens
+ * Connect apps and that app's sign-in there (AppModel.signInAgainOnConnectApps). Every word is tafs cloud's, the brief's own.
+ */
+@Composable
+internal fun ReconnectPanel(item: bot.tafs.app.kiff.HomeReconnect, onSignInAgain: (bot.tafs.app.kiff.HomeReconnect) -> Unit) {
+  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(RECONNECT_ROW)) {
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.line), style = scaled(14, color = Theme.soft))
+    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(item.words.signIn), { onSignInAgain(item) }, Modifier.testTag(RECONNECT_SIGN_IN))
+  }
+}
+
+const val RECONNECT_ROW = "needs-you.reconnect"
+const val RECONNECT_SIGN_IN = "needs-you.reconnect.sign-in"
+
+/** A proposed phone line that waits: tafs cloud's title and line, and its button, which opens the taf's doors step by its route. */
+@Composable
+internal fun PhoneLinePanel(line: bot.tafs.app.kiff.HomePhoneLine, onOpenRoute: (String) -> Unit) {
+  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("phone-line-" + line.last4)) {
+    Text(bot.tafs.app.kiff.KiffMapping.visible(line.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(bot.tafs.app.kiff.KiffMapping.visible(line.words.line), style = scaled(14, color = Theme.soft))
+    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(line.words.open), { onOpenRoute(line.route) }, Modifier.testTag("phone-line-open-" + line.last4))
+  }
+}

@@ -1,0 +1,1 @@
+- iPhone and iPad: when Setup asks again for its reads on a connection already signed in, Coach's approval shows its read Card, and you can say a tool KIFF doesn't know only reads before approving with Face ID.

@@ -1,0 +1,1 @@
+- Android: a held call's notification counts down to the time it must be answered by, on the lock screen too, where it still names nothing but "A taf needs you".

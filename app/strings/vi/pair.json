@@ -1,6 +1,7 @@
 {
   "pair.added": "{device} này đã được thêm.",
   "pair.added_passkey": "{device} này không thể tự ký các phê duyệt. Hãy phê duyệt trên điện thoại của bạn, hoặc bằng khóa truy cập.",
+  "pair.already_connected": "Máy tính này đã được kết nối với tài khoản của bạn.",
   "pair.check_code_lead": "Điện thoại của bạn hỏi liệu {device} của bạn có hiển thị mã này không:",
   "pair.code_expired": "Mã này đã hết hạn.",
   "pair.device_name": "tafs trên {device} này",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Điện thoại của bạn đã không thêm {device} này",
   "pair.steps": "Trên điện thoại của bạn, mở tafs, rồi {account}, {devices}, {pair}. Quét mã này.",
   "pair.title": "Thêm {device} này bằng điện thoại của bạn",
+  "pair.via_phone.lead": "{device} này làm mọi việc khác. Khi có việc cần bạn đồng ý, nó sẽ hỏi điện thoại của bạn, và bạn phê duyệt ở đó bằng vân tay hoặc khuôn mặt.",
+  "pair.via_phone.title": "Phê duyệt trên điện thoại của bạn",
   "pair.view_only.add": "Thêm {device} này",
   "pair.view_only.lead": "{device} này hiển thị các tafs của bạn, Đang chờ bạn và Sổ ghi. Nó không thể phê duyệt cho đến khi bạn thêm nó bằng điện thoại.",
   "pair.view_only.title": "Chỉ xem",

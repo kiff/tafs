@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Este {device} não conseguiu salvar os arquivos.",
   "export.download_about": "Seus chats e notas, suas aprovações e dispositivos, e o que a sua função deixa você ver dos tafs, Cards e conexões da conta, em um só download.",
   "export.download_gone": "Este download não fica mais guardado. Comece um novo em Baixar meus dados.",
   "export.download_kept": "O download fica guardado por 24 horas. Um novo download substitui o anterior.",

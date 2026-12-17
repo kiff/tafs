@@ -49,7 +49,7 @@ export function allSkillRefs(): SkillRef[] {
  * knock) sets one up; an improvement improves; a delivery note is the dial's; a "Did this happen?" tap
  * is its own flow; coach lines (a task's outcome before the owner's words) are the tafs'.
  */
-const SETUP = ["set-up-a-taf", "connect-an-app", "name-the-tools", "draft-the-card", "usage-and-plans"];
+const SETUP = ["set-up-a-taf", "connect-an-app", "draft-the-card", "usage-and-plans"];
 const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
   // Setting up a taf connects an app, names its tools and drafts its Card; those tools (planque's, KIFF's)
   // go through KIFF's gateway and never reach tafs cloud, so their skills come with the start, and so does
@@ -58,7 +58,7 @@ const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
   recipe: SETUP,
   door: SETUP,
   // An improvement often adds a tool and drafts its Card, through the same gateway tools.
-  improve: ["improve-a-taf", "connect-an-app", "name-the-tools", "draft-the-card"],
+  improve: ["improve-a-taf", "connect-an-app", "draft-the-card"],
   coach_lines: ["the-tafs"],
   delivery: ["the-dial"],
   did_this_happen: ["did-this-happen", "cards-and-holds"],
@@ -74,7 +74,7 @@ const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
 const TOOL_SKILLS: Record<string, string[]> = {
   tafs_state: ["the-tafs"], taf_run: ["the-tafs"], taf_check: ["the-tafs"], taf_task: ["the-tafs"], run_stop: ["the-tafs"], taf_pause: ["halting"],
   version_try: ["the-tafs"], version_install: ["the-tafs"],
-  taf_results: ["the-dial"], taf_dial: ["the-dial"], taf_door_api: ["the-dial"],
+  taf_results: ["the-dial"], taf_dial: ["the-dial"], taf_door_api: ["the-dial"], taf_phone_line: ["the-dial"],
   app_look: ["drive-the-app"], app_act: ["drive-the-app"],
   // A public page is read to connect an app by its published API description.
   web_read: ["connect-an-app"],
@@ -93,6 +93,10 @@ export interface CoachState {
   heldCall?: boolean;
   /** The conversation improves a taf that works on websites (its `browse` is set): its setup's rules come with it. */
   browserTaf?: boolean;
+  /** The account has a taf that works on websites (its `browse` is set), whichever the conversation opens on. */
+  hasBrowserTaf?: boolean;
+  /** planque offers the account its hosted browser (the Hosted browser line, connections.ts's browserLine). */
+  hostedBrowser?: boolean;
 }
 
 /** The entry point of a conversation, from the first message as the app or tafs cloud wrote it. */
@@ -132,7 +136,16 @@ export function startSkills(entry: CoachEntry, state: CoachState = {}): SkillRef
   // owner to look) is there from the first turn, not only once a tafs tool is used (the Coach testing's run 3, 8 Dec).
   if (state.hasTaf) names.add("the-tafs");
   // Changing a browser taf's sites, start pages or driver keeps the rules it was set up with (Limited, the blocked kinds).
-  if (entry === "improve" && state.browserTaf) names.add("a-browser-taf");
+  // An account with a browser taf may ask, from a new conversation as well as from the taf's own improve, to add one of the
+  // hosted browser's tools: the skill that lists them comes with the start, so Coach never says one doesn't exist (a new
+  // conversation, 13 Dec: "The hosted browser has no tool called browse_product", which a-browser-taf names). Only where a
+  // tool is added, a free start and an improvement, so the other entries stay light.
+  if ((entry === "improve" && state.browserTaf) || ((entry === "free" || entry === "improve") && state.hasBrowserTaf)) names.add("a-browser-taf");
+  // A setup on an account the hosted browser is offered to may make its first browser taf: the skill that names the
+  // browser's tools (browse_product among them) comes with the start, so a first shopping taf is drafted with the product
+  // reads, not only Open a page and Read a page (b-tc-typed-activity, the desk account's draft, 15 Dec). Without the hosted
+  // browser it isn't loaded, so a start that can't use it stays as light as before.
+  if ((entry === "free" || entry === "recipe" || entry === "door") && state.hostedBrowser) names.add("a-browser-taf");
   return ordered(names);
 }
 

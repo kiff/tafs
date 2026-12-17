@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, taf ของคุณ และหน้าที่คุณเปิดอยู่" },
   "settings_title": { "message": "การตั้งค่า" },
   "setup_taf": { "message": "ตั้งค่า taf ใหม่สำหรับเว็บไซต์นี้" },
+  "steer_held": { "message": "รอจนกว่ามันจะเสร็จ แล้วส่งเป็นข้อความถัดไปของคุณ" },
+  "steer_reads_next": { "message": "$TAF$ อ่านสิ่งนี้ในขั้นตอนถัดไป", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "กลับแล้ว" },
   "step_act_check": { "message": "ติ๊กช่องแล้ว" },
   "step_act_click": { "message": "คลิกแล้ว" },

@@ -1,0 +1,1 @@
+- Coach opens a tool KIFF doesn't know, but whose app marks it read-only, on a Card that counts its calls, so the person can say it only reads at setup; Coach never signs that kind itself (`draft-the-card@87`).

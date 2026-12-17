@@ -31,7 +31,7 @@ describe("the balance, in words", () => {
     expect(de.balance.words).toBe(`Company · 4 Plätze · ${fmt("de", 6850)} vom Ausgabenlimit (${new Intl.NumberFormat("de", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(80)}) verbraucht`);
     expect(de.balance.warning).toBe("85 % des Ausgabenlimits sind verbraucht. Am Limit warten deine tafs, bis ein Admin es erhöht.");
     const fr = balanceView(balance({ state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 }), "fr");
-    expect(fr.balance.warning).toBe(`Vos tafs attendent : les crédits de cette période et vos packs sont utilisés. Un pack leur permet de continuer, sinon ils reprennent au début de la prochaine période, le 1 déc.`);
+    expect(fr.balance.warning).toBe(`Vos tafs attendent : les crédits de cette période sont utilisés, et il ne reste rien en packs. Un pack leur permet de continuer, sinon ils reprennent au début de la prochaine période, le 1 déc.`);
     expect(dec1("fr")).toBe("1 déc."); // its own period ends the sentence
     // Polish counts in its three forms; 1,240 written as Polish writes it.
     expect(balanceView(balance({ left: 1 }), "pl").balance.words).toBe("Solo · zostało 1 kredyt w tym okresie");
@@ -110,7 +110,7 @@ describe("the balance, in words", () => {
     expect(plus.balance.detail).toBe("6,000 credits in packs, which never expire");
     expect(plus.plan_line).toBe("Solo Plus · 3,000 credits left");
     expect(balanceView(balance({ tier: "max", state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 })).balance.words)
-      .toBe("Solo Max · this period's credits and your packs are used");
+      .toBe("Solo Max · this period's credits are used, and none are left in packs");
     expect(balanceView(balance({ tier: "max", state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 })).plan_line)
       .toBe("Solo Max · waiting: this period's credits are used");
     // A tier KIFF doesn't give, or one this doesn't know: never called Solo.
@@ -141,10 +141,10 @@ describe("the balance, in words", () => {
     expect(noPacks.balance.buy).toBeNull();
     const waiting = balanceView(balance({ state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 }));
     expect(waiting).toMatchObject({
-      balance: { state: "waiting", why: "credits_used_up", words: "Solo · this period's credits and your packs are used",
-        warning: "Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or they go on when the period starts again on 1 Dec." },
+      balance: { state: "waiting", why: "credits_used_up", words: "Solo · this period's credits are used, and none are left in packs",
+        warning: "Your tafs are waiting: this period's credits are used, and none are left in packs. A pack lets them go on, or they go on when the period starts again on 1 Dec." },
       plan_line: "Solo · waiting: this period's credits are used", plan_tone: "waiting",
-      home_line: "Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or they go on when the period starts again on 1 Dec.",
+      home_line: "Your tafs are waiting: this period's credits are used, and none are left in packs. A pack lets them go on, or they go on when the period starts again on 1 Dec.",
     });
   });
 
@@ -259,7 +259,7 @@ describe("the balance, in words", () => {
   it("words a refusal by its code, for this reader", () => {
     expect(waitingWords({ ...balance(), why: "no_plan" })).toBe("Choose a plan to start your tafs.");
     expect(waitingWords({ ...balance({ can_buy: { solo: false, packs: false } }), why: "credits_used_up" }))
-      .toBe("Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on 1 Dec.");
+      .toBe("Your tafs are waiting: this period's credits are used, and none are left in packs. They go on when the period starts again on 1 Dec.");
   });
 
   it("says what Coach's help includes with every store offer, in all 8 languages, and nothing without one", () => {

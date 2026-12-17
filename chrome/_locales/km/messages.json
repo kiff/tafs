@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, taf របស់អ្នក និងទំព័រដែលអ្នកកំពុងនៅ" },
   "settings_title": { "message": "ការកំណត់" },
   "setup_taf": { "message": "រៀបចំ taf ថ្មីសម្រាប់គេហទំព័រនេះ" },
+  "steer_held": { "message": "រង់ចាំរហូតដល់វាចប់ រួចទៅជាសារបន្ទាប់របស់អ្នក" },
+  "steer_reads_next": { "message": "$TAF$ អានរឿងនេះនៅជំហានបន្ទាប់របស់វា", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "បានត្រឡប់ក្រោយ" },
   "step_act_check": { "message": "បានធីកប្រអប់មួយ" },
   "step_act_click": { "message": "បានចុច" },

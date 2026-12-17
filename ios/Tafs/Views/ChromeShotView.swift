@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The page as a Chrome showed it just before a taf's step acted, kept for 30 days (docs/chrome.md, "Screenshots of a run's
+/// The page as the browser showed it just before a taf's step acted, kept for 30 days (docs/chrome.md, "Screenshots of a run's
 /// acts"). Opened from a taf's Activity row that names a Chrome step; planque keeps no picture while its switch is off, and
 /// the sheet then says so plainly.
 struct ChromeShotView: View {
@@ -34,6 +34,9 @@ struct ChromeShotView: View {
                                 .accessibilityIdentifier("chrome.shot.image")
                         }
                         Text(shot.takenAt.formatted(date: .abbreviated, time: .standard)).scaledFont(13).foregroundColor(Theme.dim)
+                        if let mark = PlanqueClient.ChromeShotRef.mark(hosted: shot.hosted) {
+                            Text(mark).scaledFont(13).foregroundColor(Theme.dim).accessibilityIdentifier("chrome.shot.cloud")
+                        }
                         Text(Words.Chrome.shotKept).scaledFont(13).foregroundColor(Theme.dim)
                     case .none:
                         Text(Words.Chrome.shotNone).scaledFont(15).foregroundColor(Theme.dim)

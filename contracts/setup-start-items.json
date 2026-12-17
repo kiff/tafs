@@ -70,6 +70,15 @@
               "idempotency_argument": "tafs_op"
             },
             {
+              "name": "taf_phone_line",
+              "url": "https://tafs.test/v1/mcp",
+              "tool": "taf_phone_line",
+              "mode": "verify",
+              "audience": "https://tafs.test/v1/mcp",
+              "control": true,
+              "idempotency_argument": "tafs_op"
+            },
+            {
               "name": "taf_door_api",
               "url": "https://tafs.test/v1/mcp",
               "tool": "taf_door_api",
@@ -246,6 +255,7 @@
           "Give a taf a task or a message",
           "Stop a taf's run",
           "Pause or resume a taf's schedule",
+          "Propose a phone number for a taf",
           "Draft a door from another application",
           "Set where a taf's results go",
           "Draft a change to a taf",
@@ -417,6 +427,24 @@
               "grants": [
                 {
                   "action": "taf_door_api"
+                }
+              ],
+              "aggregates": [
+                {
+                  "quantity": "count",
+                  "limit": 20,
+                  "window": "calendar_day"
+                }
+              ]
+            },
+            {
+              "id": "coach-taf-phone",
+              "subject": "setup",
+              "domain": "gateway",
+              "on_exceed": "refuse",
+              "grants": [
+                {
+                  "action": "taf_phone_line"
                 }
               ],
               "aggregates": [
@@ -680,6 +708,12 @@
             "id": "coach-taf-door",
             "lines": [
               "KIFF's line for coach-taf-door"
+            ]
+          },
+          {
+            "id": "coach-taf-phone",
+            "lines": [
+              "KIFF's line for coach-taf-phone"
             ]
           },
           {
@@ -951,6 +985,16 @@
               "why": "A draft is what you'd approve.",
               "tool": "taf_door_api",
               "card": "coach-taf-door",
+              "limit": 20,
+              "asks": false,
+              "in_draft": true
+            },
+            {
+              "name": "Propose a phone number",
+              "does": "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself. Up to 20 a day.",
+              "why": "A proposal is what you'd approve.",
+              "tool": "taf_phone_line",
+              "card": "coach-taf-phone",
               "limit": 20,
               "asks": false,
               "in_draft": true

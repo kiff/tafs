@@ -31,6 +31,7 @@
   "voice.call.muted_cant_hear": "Dibisukan · taf tidak mendengar Anda",
   "voice.call.no_plan": "Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.",
   "voice.call.note_label": "Catatan dari suara · tidak dikirim ke taf Anda",
+  "voice.call.only_output": "Untuk saat ini hanya ada {output}. Hubungkan headphone atau AirPods untuk memilihnya di sini.",
   "voice.call.speaking": "Berbicara…",
   "voice.call.still_there": "Masih di sana?",
   "voice.call.tap_to_go_on": "Ketuk untuk melanjutkan",

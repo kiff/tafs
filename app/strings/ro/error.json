@@ -27,5 +27,5 @@
   "error.sign_in_pending": "Se așteaptă să aprobați conectarea.",
   "error.signed_out": "Deconectat de la KIFF. Conectați-vă din nou.",
   "error.slow_down": "KIFF a fost întrebat prea des; se încetinește.",
-  "error.youre_signed_out": "Sunteți deconectat. Conectați-vă din nou."
+  "error.youre_signed_out": "Sesiunea este închisă. Conectați-vă din nou."
 }

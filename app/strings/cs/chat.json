@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "Ten soubor nešlo načíst.",
   "chat.file.uploading": "Nahrávám",
+  "chat.handling.case_from": "Zdroj: {door}",
+  "chat.handling.more": {
+    "one": "Další: {count}",
+    "few": "Další: {count}",
+    "other": "Další: {count}"
+  },
+  "chat.handling.run": "Plánovaný běh",
+  "chat.handling.run_scheduled": "Plán: {job}",
+  "chat.handling.state_waiting_on_them": "Čeká na odpověď",
+  "chat.handling.state_waiting_on_you": "Čeká na vás",
+  "chat.handling.state_working": "Pracuje na tom",
+  "chat.handling.title": "Čemu se věnuji",
   "chat.held": "Počká, až skončí, a pak odejde jako vaše další zpráva",
   "chat.it_fallback": "On",
   "chat.it_lower": "on",

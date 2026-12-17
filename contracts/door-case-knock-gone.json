@@ -5,6 +5,8 @@
     "door": "email",
     "app": "email",
     "label": "Email",
+    "source_line": "By email",
+    "since_line": "Since 24 Oct",
     "from": "lea@customer.example",
     "name": "Lea",
     "subject": "Order 4471",

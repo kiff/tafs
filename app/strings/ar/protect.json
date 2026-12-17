@@ -41,7 +41,7 @@
   "protect.wall.payment": "وصل {site} إلى خطوة دفع، وتبقى هذه الخطوة لك.",
   "protect.wall.refused": "رفض {site} الطلب.",
   "protect.wall.robot_check": "طلب {site} التحقق من أنك لست روبوتًا.",
-  "protect.wall.sign_in": "يريد {site} أن تكون مسجّل الدخول.",
+  "protect.wall.sign_in": "يطلب {site} تسجيل الدخول.",
   "protect.wall.sign_in_hint": "سجّل الدخول على {site}، ثم انقر على تم.",
   "protect.wall.still_waiting": "لم يصل ضغطك على تم في {site} بعد، لذا لا يزال ينتظرك هناك.",
   "protect.wall.stopped_waiting": "توقف عن انتظارك على {site}.",

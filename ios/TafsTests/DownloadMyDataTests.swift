@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Tafs
 
@@ -35,8 +36,18 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(read(#"{"status":"archived"}"#).status, .none)
         XCTAssertEqual(read("not json").status, .none)
         XCTAssertEqual(read(#"{"status":"ready","url":"http://exports.test/z"}"#).status, .failed)
+        // A user or a password in the link reads failed too, as tafs cloud, Linux and Windows refuse it.
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://u@exports.test/z"}"#).status, .failed)
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://u:p@exports.test/z"}"#).status, .failed)
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://:p@exports.test/z"}"#).status, .failed)
+        // An empty user (`@` alone) is refused too, whichever way this iOS's URL parser reads it.
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready"}"#).status, .failed)
         XCTAssertNil(read(#"{"status":"ready","size":true,"url":"https://exports.test/z"}"#).size)
+        // A size below zero is left out too, and the answer still reads ready; zero is a size.
+        XCTAssertNil(read(#"{"status":"ready","size":-1,"url":"https://exports.test/z"}"#).size)
+        XCTAssertEqual(read(#"{"status":"ready","size":-1,"url":"https://exports.test/z"}"#).status, .ready)
+        XCTAssertEqual(read(#"{"status":"ready","size":0,"url":"https://exports.test/z"}"#).size, 0)
     }
 
     /// Off (404, `data_export_off`) reads as nil, so Settings keeps Export my chats; on, the state.
@@ -64,6 +75,52 @@ final class DownloadMyDataTests: XCTestCase {
         let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
         let none = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(bare.httpBody)) as? [String: Any])
         XCTAssertNil(none["planque_signatures"])
+    }
+
+    /// An admin's tap carries `kiff_signature`: the device key's signature over exactly KIFF's `GET /v1/me/export` with an
+    /// empty body (`kiff.request.v1`), as `t=…,v1=…`, verified here with the key's public half; no Face ID. A member, no
+    /// account, or a key that can't sign: none, and the body leaves the key out.
+    func testAnAdminsTapSignsKIFFsWholeAccountExportWithTheDeviceKey() async throws {
+        let key = P256.Signing.PrivateKey()
+        // Kept in a box: a global-actor closure mutating a captured var is refused in Swift 6.
+        final class Signed { var messages: [Data] = [] }
+        let signed = Signed()
+        let sign: @MainActor (Data) throws -> String = { message in
+            signed.messages.append(message)
+            return try key.signature(for: message).derRepresentation.base64EncodedString()
+        }
+        let header = try XCTUnwrap(AppModel.kiffExportSignature(admin: true, tenant: "t_01", signedAt: "1765700000", signedBy: sign))
+        let parts = header.split(separator: ",", maxSplits: 1).map(String.init)
+        XCTAssertEqual(parts.first, "t=1765700000")
+        let v1 = try XCTUnwrap(parts.last.flatMap { $0.hasPrefix("v1=") ? String($0.dropFirst(3)) : nil })
+        let message = KIFFClient.requestMessage(tenant: "t_01", method: "GET", uri: "/v1/me/export", body: Data(), signedAt: "1765700000")
+        XCTAssertEqual(signed.messages, [message], "exactly KIFF's export GET, once")
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: try XCTUnwrap(Data(base64Encoded: v1)))
+        XCTAssertTrue(key.publicKey.isValidSignature(signature, for: message), "the device key over GET /v1/me/export, empty body")
+        // A member, no account, or a key that can't sign: none.
+        signed.messages = []
+        XCTAssertNil(AppModel.kiffExportSignature(admin: false, tenant: "t_01", signedAt: "1", signedBy: sign))
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: nil, signedAt: "1", signedBy: sign))
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: "", signedAt: "1", signedBy: sign))
+        XCTAssertEqual(signed.messages, [], "nothing signed for a member or with no account")
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: "t_01", signedAt: "1", signedBy: { _ in throw ApprovalSigner.SignerError.notAuthenticated }))
+        // tafs cloud gets it as `kiff_signature`, beside planque's proofs; left out when there's none.
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/me/data-export"] = (200, #"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#)
+        _ = try await cloud.startDataExport(mine: "t=1,v1=m,d=dev", account: "t=1,v1=a,d=dev", kiff: header)
+        let sent = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(sent.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["kiff_signature"] as? String, header)
+        XCTAssertEqual(body["planque_signatures"] as? [String: String], ["mine": "t=1,v1=m,d=dev", "account": "t=1,v1=a,d=dev"])
+        _ = try await cloud.startDataExport(mine: "t=1,v1=m,d=dev", account: nil)
+        let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let none = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(bare.httpBody)) as? [String: Any])
+        XCTAssertFalse(none.keys.contains("kiff_signature"), "no key at all, not even null")
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/export" }, "the phone never calls KIFF's export")
+        // The tap signs it for an admin only, with the device key's confirmed signer (no Face ID), and sends it.
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("let kiffProof = Self.kiffExportSignature(admin: exportsAccount, tenant: kiffTenant, signedAt: SigningTime.next(), signedBy: planqueSigning())"))
+        XCTAssertTrue(model.contains("let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account, kiff: kiffProof)"))
     }
 
     /// The proofs are for planque's own export reads, signed by the device key: the person's own, and the account's only
@@ -109,6 +166,18 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
 
+    /// Ready with no usable size reads Ready, never a dangling separator, as Android, the Mac, Linux and Windows do.
+    func testReadyWithNoSizeReadsReady() {
+        let english = Words.Export.downloadReady(size: "")
+        XCTAssertTrue(english.contains("\u{00B7}") || english.contains(" "), "the line has a separator to trim")
+        XCTAssertEqual(TafsCloud.DataExport.readyLine(size: ""), english.trimmingCharacters(in: CharacterSet(charactersIn: " \u{00A0}\u{00B7}")))
+        XCTAssertFalse(TafsCloud.DataExport.readyLine(size: "").hasSuffix("\u{00B7}"))
+        XCTAssertFalse(TafsCloud.DataExport.readyLine(size: "").isEmpty)
+        XCTAssertEqual(TafsCloud.DataExport.readyLine(size: "12.4 MB"), Words.Export.downloadReady(size: "12.4 MB"))
+        XCTAssertEqual(DownloadMyDataSection.size(-1), "", "a negative size gives no size")
+        XCTAssertEqual(DownloadMyDataSection.size(nil), "")
+    }
+
     /// The zip is named for the day of the tap that made it, else today.
     func testTheZipIsNamedForTheTapsDay() {
         let noon = "2026-12-03T12:00:00Z"
@@ -117,6 +186,10 @@ final class DownloadMyDataTests: XCTestCase {
         let now = Date()
         XCTAssertEqual(AppModel.exportDay(nil, now: now), ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate]))
         XCTAssertEqual(AppModel.exportDay("not a date", now: now), AppModel.exportDay(nil, now: now))
+        // tafs cloud's `at` carries milliseconds: a tap at 00:30 in Paris on 14 Dec is the 14th, whatever day it's saved.
+        let paris = TimeZone(identifier: "Europe/Paris")!
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00.000Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
     }
 
     /// A sign-out while the proofs are made, or while the zip downloads, leaves nothing: no start for the person before,
@@ -298,5 +371,93 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertNil(got.why, "nothing is said to the next person")
         let left = (try? FileManager.default.contentsOfDirectory(atPath: AppModel.dataExportFiles.path)) ?? []
         XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
+    }
+
+    /// A Download my data tap with no connection never reached tafs cloud, so it says the shared offline line, never that the
+    /// data couldn't be prepared; a timeout reads the state again first; a refusal keeps tafs cloud's words, and anything
+    /// else says it couldn't be prepared.
+    @MainActor
+    func testATapWithNoConnectionSaysItDidntReachTheServer() {
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.notConnectedToInternet)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.cannotConnectToHost)), Words.Error.offline)
+        // A timeout or a connection lost midway may have reached tafs cloud: nil, so the state is read again first.
+        XCTAssertNil(AppModel.exportStartWords(URLError(.timedOut)))
+        XCTAssertNil(AppModel.exportStartWords(URLError(.networkConnectionLost)))
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.badServerResponse)), Words.Export.downloadFailed)
+        XCTAssertEqual(AppModel.exportStartWords(CocoaError(.fileReadUnknown)), Words.Export.downloadFailed)
+        // A refusal with no words of tafs cloud's: an expired session says it's signed out, a right not held says so.
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 401, message: "KIFF did not accept this sign-in")), Words.Error.youreSignedOut)
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 410, message: "gone")), Words.Export.downloadFailed)
+    }
+
+    /// Signed out elsewhere while the zip is preparing: the next read is refused (401), so the row says "You're signed
+    /// out" under it, and the reads stop, as Linux and Windows say it. A read that only failed keeps reading.
+    func testAReadRefusedWhilePreparingSaysSignedOutAndStops() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let first = await model.loadDataExport()
+        XCTAssertNil(first)
+        XCTAssertEqual(model.dataExport?.status, .preparing)
+        // The session is gone: tafs cloud's answer, with no words (runtime/src/cloud/export.ts).
+        StubProtocol.responses["GET /v1/me/data-export"] = (401, #"{"error":"KIFF did not accept this sign-in"}"#)
+        let refused = await model.loadDataExport()
+        XCTAssertEqual(refused, Words.Error.youreSignedOut)
+        XCTAssertEqual(model.dataExport?.status, .preparing, "what was shown stays")
+        // The follow stops at that read, with the why, and doesn't read again with the refused session.
+        let reads = StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count
+        // Bounded: a follow that didn't stop would read every 5 s for ever, so it's cancelled after 15 s and fails here.
+        let follow = Task { @MainActor in await model.followDataExport() }
+        let bound = Task { try? await Task.sleep(nanoseconds: 15_000_000_000); follow.cancel() }
+        let followed = await follow.value
+        bound.cancel()
+        XCTAssertEqual(followed, Words.Error.youreSignedOut)
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count, reads + 1, "one read, then it stops")
+        // Only a refusal stops it: a read that only failed, or a server error, gives no why.
+        XCTAssertNil(AppModel.exportReadRefused(URLError(.timedOut)))
+        XCTAssertNil(AppModel.exportReadRefused(TafsCloud.CloudError(status: 500, message: "x")))
+        XCTAssertEqual(AppModel.exportReadRefused(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
+    }
+
+    /// Save at a moment the fresh read fails: the row's earlier Ready link is never fetched. A refusal says its words, and a
+    /// read with no answer says it's on our side (as Linux, Windows and Android).
+    func testASaveWhoseFreshReadFailsFetchesNoEarlierLink() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/old"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        await model.loadDataExport()
+        XCTAssertEqual(model.dataExport?.url?.absoluteString, "https://exports.test/old")
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        var asked: [String] = []
+        AppModel.exportDownload = { link in asked.append(link.absoluteString); throw URLError(.notConnectedToInternet) }
+        // The session is refused at the tap: its words, and nothing fetched.
+        StubProtocol.responses["GET /v1/me/data-export"] = (401, #"{"error":"KIFF did not accept this sign-in"}"#)
+        let refused = await model.dataExportFile()
+        XCTAssertNil(refused.file)
+        XCTAssertEqual(refused.why, Words.Error.youreSignedOut)
+        // No answer at the tap (a 5xx): on our side, and nothing fetched.
+        StubProtocol.responses["GET /v1/me/data-export"] = (503, "")
+        let failed = await model.dataExportFile()
+        XCTAssertNil(failed.file)
+        XCTAssertEqual(failed.why, Words.Error.ours)
+        XCTAssertEqual(asked, [], "the earlier read's link is never fetched")
+        // Offline at the tap: it didn't reach the server, as the start says, never "on our side".
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.notConnectedToInternet)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.timedOut)), Words.Error.ours)
+        XCTAssertEqual(AppModel.exportTapWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
     }
 }

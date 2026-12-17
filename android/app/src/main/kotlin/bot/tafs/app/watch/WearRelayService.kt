@@ -32,17 +32,19 @@ class WearRelayService : WearableListenerService() {
     val failed = { WatchLink.encodeReply(bot.tafs.watchlink.WatchReply.Failed(bot.tafs.app.model.Words.Watch.openOnPhone)) }
     scope.launch {
       // Only a watch connected to this phone now: the Data Layer names the node it came from, and it must be one of them.
-      val connected = runCatching { Wearable.getNodeClient(this@WearRelayService).connectedNodes.await().any { it.id == nodeId } }.getOrDefault(false)
+      val node = runCatching { Wearable.getNodeClient(this@WearRelayService).connectedNodes.await().firstOrNull { it.id == nodeId } }.getOrNull()
+      val connected = node != null
       // Not connected now is answered as a path this phone doesn't serve: the watch's words are the same (Open on phone), and
       // a new reason would be one an older watch can't read. In logs, UNKNOWN_PATH from here means "not a connected node".
-      val (reply, mark) = if (!connected) bot.tafs.watchlink.WatchReply.Refused(bot.tafs.watchlink.NotAccepted.UNKNOWN_PATH) to null
+      val sent = if (!connected) WatchLink.Marked(bot.tafs.watchlink.WatchReply.Refused(bot.tafs.watchlink.NotAccepted.UNKNOWN_PATH), null)
       else runCatching {
-        WatchRelay(model = { app.restoredModel(onScreen = false) }, floor = floor, voice = voice(), transcriber = OnDeviceTranscriber(applicationContext), background = app.background, chats = app.watchChats)
-          .answerMarked(path, request)
+        WatchRelay(model = { app.restoredModel(onScreen = false) }, floor = floor, voice = voice(), transcriber = OnDeviceTranscriber(applicationContext), background = app.background, chats = app.watchChats, near = node?.isNearby == true)
+          .answerForWatch(path, request)
       }
-        .getOrElse { bot.tafs.watchlink.WatchReply.Failed(bot.tafs.app.model.Words.Watch.openOnPhone) to null }
-      // With this sign-in's account mark: a watch that sees it change forgets what it kept of the one before.
-      answer.trySetResult(WatchLink.encodeReply(reply, mark))
+        .getOrElse { WatchLink.Marked(bot.tafs.watchlink.WatchReply.Failed(bot.tafs.app.model.Words.Watch.openOnPhone), null) }
+      // With this sign-in's account mark: a watch that sees it change forgets what it kept of the one before. From the sample,
+      // marked as the sample, with no mark: the watch forgets what it kept and keeps none of it.
+      answer.trySetResult(WatchLink.encodeReply(sent.reply, sent.mark, sent.sample))
     }.invokeOnCompletion {
       // Cancelled before it answered (the service went away, even before the work began): the watch hears Open on phone,
       // never silence until its own limit.

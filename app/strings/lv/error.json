@@ -27,5 +27,5 @@
   "error.sign_in_pending": "Gaida, kad tu apstiprināsi pierakstīšanos.",
   "error.signed_out": "Izrakstīts no KIFF. Pieraksties vēlreiz.",
   "error.slow_down": "KIFF tika vaicāts pārāk bieži; palēninām.",
-  "error.youre_signed_out": "Tu esi izrakstījies. Pieraksties vēlreiz."
+  "error.youre_signed_out": "Tava sesija ir beigusies. Pieraksties vēlreiz."
 }

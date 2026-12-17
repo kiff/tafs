@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "そのファイルを読み込めませんでした。",
   "chat.file.uploading": "アップロード中",
+  "chat.handling.case_from": "{door}から",
+  "chat.handling.more": {
+    "other": "ほか {count} 件"
+  },
+  "chat.handling.run": "予定された実行",
+  "chat.handling.run_scheduled": "スケジュール: {job}",
+  "chat.handling.state_waiting_on_them": "返信待ち",
+  "chat.handling.state_waiting_on_you": "要確認",
+  "chat.handling.state_working": "作業中",
+  "chat.handling.title": "対応中の件",
   "chat.held": "完了を待って、次のメッセージとして送信します",
   "chat.it_fallback": "このtaf",
   "chat.it_lower": "このtaf",

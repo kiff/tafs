@@ -27,6 +27,20 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   back to them by email. Their chat busy, a new chat of theirs takes it. The key keeps the owner's
   KIFF subject, set when the door is made, or the first time the owner reads the doors of an
   older door. A spoofed From is never the owner's: it's a knock.
+- **The owner writing while a run of theirs works goes to that run** (Tafs Live, `doors/steer.ts`,
+  behind `TAFS_DOOR_STEER`, with `TAFS_DOOR_STEER_TENANTS` for some accounts only, off by default).
+  When the owner's newest run of the taf is still at work (pending or running, never paused for
+  them), their door message is written to it, as a message typed in the app's chat while the taf
+  works (`POST /v1/tafs/{id}/steer`, [chat.md](chat.md#writing-while-the-taf-works)): it reads it at
+  its next step, and no run starts beside it. Once that run ends, its answer goes back by the door,
+  as a reply to their message. If it ended without reading it, the message starts its own run in
+  their chat, as it would have with nothing at work, and that run's answer goes back instead. If
+  they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
+  message, and their chat shows it under `not_sent` with the stopped words, never as waiting for the
+  run's next step. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
+  leaves the message to start its own run. Only the owner's own proven message does this: a
+  writer's message, paired or not, never goes into the owner's run, and stays its own run and case.
+  Decided by run state alone, never by what the message says.
 - A key's message becomes a chat message for the taf, through the same path as the
   app's chat. The taf works under its Cards, with holds and Face ID unchanged, and
   everything is in the Record as usual.
@@ -68,11 +82,16 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
   the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
   a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
-  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. A post the run kept until it ended and didn't send (kiff/agents' `withheld`: a call that writes to someone outside, made only when every call of the run went through) is said in the reasons too, with its words: `a post from this task wasn't sent: “…”`. Those words are the post's text field after the AI line, plain (no control, format or direction character), on one line, a markdown link as its words and address, every link and host inactive, a host in any script or with a fullwidth or ideographic stop included, except an ideographic stop followed by Chinese, Japanese or Korean writing, which reads as a sentence's end (only a word with a host or link in it is read folded: the rest stays as written), and cut at 160 characters with an ellipsis; at most three posts are quoted, and one whose words can't be found is said as the record's call. They are shown to who manages the taf and in the owner's mail, and never sent: a Send sends the reply's own text. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. An id in the reply (a run of 25 or more id characters, such as a file or folder's) is one of its concerns, except an id the writer's own message carried, letter for letter: telling them back what they sent leaks nothing (a refund reply naming the charge id they wrote with; S7 on the desk test account, 16 Dec). Only that message's ids count, kept beside the reply owed as digests, never the ids, at most 20; an id from another sender, an earlier mail or a tool's answer is still held. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. A post the run kept until it ended and didn't send (kiff/agents' `withheld`: a call that writes to someone outside, made only when every call of the run went through) is said in the reasons too, with its words: `a post from this task wasn't sent: “…”`. Those words are the post's text field after the AI line, plain (no control, format or direction character), on one line, a markdown link as its words and address, every link and host inactive, a host in any script or with a fullwidth or ideographic stop included, except an ideographic stop followed by Chinese, Japanese or Korean writing, which reads as a sentence's end (only a word with a host or link in it is read folded: the rest stays as written), and cut at 160 characters with an ellipsis; at most three posts are quoted, and one whose words can't be found is said as the record's call. They are shown to who manages the taf and in the owner's mail, and never sent: a Send sends the reply's own text. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
-  in the person's language): the apps draw a switch for each only with those lines, never their own.
+  in the person's language): the apps draw a switch for each only with those lines, never their own. Each also
+  carries its ⓘ sheet, `sheet: {title, sections: [{heading, text}]}`, and pairing has its own, `words.pair_sheet`:
+  what it does, why it starts as it does, what could go wrong, and when to use it, with the taf's name and the door's
+  own limits (`DOOR`), in tafs cloud's words (`sheet_<switch>_*`). A language without those words serves no sheet,
+  never English in its place, and the apps draw no ⓘ then. Pause every start has its own on Starts when (`GET /v1/tafs/{id}/knob`,
+  `pause_sheet`, the same shape, `sheet_pause_*`), only where Pause applies.
   **On Android**, each shows as a switch on the door's screen (Setup › Starts when › Edit), only with all three
   lines present. On asks for the fingerprint in `on_prompt`, signed over exactly the `PATCH` sent; off is a tap
   (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). What tafs cloud refuses (a switch, the door's open
@@ -144,7 +163,9 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   **In the account's brand kit** (Account > Brand, signed; `mail.ts`), a door's email reply and both owner mails are
   drawn in one layout, the same code for every account: the kit's logo inside the mail (`cid:logo`, never a URL) and
   name, the AI line first in both parts, the words as the reply check judged them (escaped, never markup; a link only
-  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. The
+  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. An
+  owner mail leaves out the kit's footer line, which is written for the people the door answers ("Reply to this email
+  to write back"): a reply to the owner's notice goes to the door as the owner's own mail, never to the writer. The
   From's name is the kit's. The plain text comes first and says the same; a provider that sends only text (Resend)
   gets the text, as before. Without a signed kit nothing changes. A held reason naming an off-list host names it
   inactive.
@@ -591,6 +612,159 @@ first registration; changing it later means registering the number again.
 within the window. Left: the business's verification (the owner's), templates for
 writing first (not planned for doors).
 
+## Phone
+
+A phone number is a taf's door. It's claimed for the taf through KIFF (the phone app's relay, below), never added
+here: "Add a door" doesn't offer it, and `POST /v1/tafs/{id}/doors` refuses it.
+
+### Claim and release, through KIFF (`doors/phone.ts`)
+
+KIFF decides every claim and release, and tafs cloud makes the Amazon Connect call. It's a small MCP server,
+`POST /v1/doors/phone/mcp`, that KIFF's gateway reaches in verify mode, as a door's own send is reached. It has two tools,
+both money in KIFF's `classes/phone.json`, and both are asked every call:
+
+- `phone_number_claim {country, type, number, credits}` claims the number the Card names. KIFF prices the line's month
+  and holds it from the balance before it mints the permit (cloud's `docs/phone-holds.md`), and the permit names the
+  hold. **The checks, in order, and each one refuses with "Nothing was claimed":**
+  - the gateway's control transport;
+  - KIFF's permit for exactly these arguments;
+  - the person's approval;
+  - the hold: no hold, no claim;
+  - a taf of the permit's account (the account is the permit's, never an argument's);
+  - one run per KIFF operation;
+  - a month of whole credits above 0;
+  - a number the search offered this account as that line, within `PHONE_OFFER_MINUTES` (30);
+  - a number that isn't a door already;
+  - a taf with no phone door yet: one number a taf, so a second claim never leaves the first with no door to release it by;
+  - no other claim under way for the taf: a claim key (`<tenant>#phone#claiming#<taf>`) is written only where none is,
+    before Connect is called, and removed when the claim ends. A second claim at the same moment is refused ("already
+    claiming"). The filing itself also refuses a second phone door, so a claim that got past the key gives its number
+    back through the undo below.
+
+  **Then the claim itself:**
+  - Connect claims the number with KIFF's operation as its client token, and it's attached to the door's flow.
+  - It's filed as the taf's phone door (`lineID` is Connect's id).
+  - A number that can't be attached or filed is given back, its route removed, and the answer is a refusal, so KIFF
+    releases the month. If Connect won't take it back (the role holds no release yet), the claim logs
+    `{event: "phone_left_claimed", tenant, op}`, never the number, for the alarm and a person.
+- `phone_number_release {number}` gives back a number filed as this taf's door in this account. Anyone else's, or a
+  number tafs cloud doesn't hold, is refused before Connect is called.
+  - **If Connect denies the release** (tafs cloud's role can't release yet): the number stays the taf's door, its month
+    isn't given back, and the answer says a person releases it.
+  - Every release clears the number's own greeting in chutchut, whether the door's record has one or not, so the number
+    never says this business's words for anyone Connect gives it to next. A claim clears it first, before the number is
+    attached: a number released by hand, or whose clear failed, comes back with none. A claim whose clear fails doesn't
+    stand: the number is given back and never filed as the taf's door.
+- **A phone door's own greeting** (`PATCH /v1/tafs/{taf}/doors/{door}` with `greeting: {opening, language}`, or `null`
+  to clear it): what its flow says before it records. The owner writes the opening; tafs cloud adds its own line after
+  it, which the owner can't edit or leave out: an AI assistant working for the business reads the messages and prepares
+  the replies, and how the call is kept (voicemail as built: three minutes, recorded and transcribed by Amazon Web
+  Services in the United States, the recording deleted within a day). The business is the account's own name, from its
+  brand kit; with none, the greeting is refused. The door's busy line, for a day past its limits, is set with it.
+  - Only a language the flow's voices speak and whose lines are worded (es, en, fr, pt, de and it; fr-CA waits until Canada's privacy section is served; `doors/greeting.ts`); one line,
+    at most 1,000 characters, with no `<`, `>`, `&`, `{` or `}`.
+  - Setting it takes the phone's signature, since every caller hears it; clearing it doesn't.
+  - chutchut takes it first (`PUT` or `DELETE /phone/greetings/{number}`): a greeting it didn't take is never kept as
+    the door's. Removing the door clears it too. The door's view carries `greeting` (`{opening, language}` or `null`).
+- **The search** (`offerNumbers`): Connect's free numbers for a line KIFF prices (CO local, EC local, CO toll-free), at
+  most 10, offered to the account for 30 minutes. It's read-only, for Coach's proposal.
+  - `GET /v1/tafs/{id}/phone/available?country=&type=` serves it to the people who manage the taf:
+    `{country, type, numbers, offered_minutes}`. It claims and charges nothing.
+  - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
+- **Which accounts** (`TAFS_PHONE_TENANTS`, `phoneLinesOn`): `on` for every account, or the accounts it's on for joined with
+  `+` (or `;`), as `TAFS_API_DOORS` is; unset or `off`, none. The doors secret's phone settings turn the relay on, and this
+  says for whom: Coach's `taf_phone_line`, the search, `phone_connect`, the notice and claim routes and the relay's own
+  calls all read it, so an account not on it gets nothing (404, or the relay's refusal) and Connect is never searched.
+  Coach's own tools and Cards read it too (`coachOffers`): `taf_phone_line` and its Card (`coach-taf-phone`) are among
+  Coach's to give only on an account it names, so an account without phone lines is never asked to "Give Coach its
+  tools" for it (counted everywhere, every account was asked again once the tool came, the Play review account too).
+- **A line proposed, signed and claimed** (`doors/phone-connect.ts`, design §0b steps 1 to 3). Nothing here claims or
+  charges: the claim is the relay's, on KIFF's decision.
+  - **Coach proposes** with `taf_phone_line {taf, country, type}` (its Card `coach-taf-phone`, 20 a day, asks nothing).
+    tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
+    taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
+    (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
+    Setting up a taf whose job takes calls, Coach asks with the setup's other questions whether callers should reach it
+    by phone, and on a yes calls it once the taf is set up, so the line's card comes next in that chat (`set-up-a-taf@27`);
+    without the tool, it never offers a number.
+  - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
+    phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
+    `claim` for the claim's start) and `line` (`number`, `country`, `type`,
+    `credits`, `until`) always, then one step at a time:
+    - `notice`: the callers' notice to confirm first (`POST /v1/tafs/{taf}/phone/notice`): that callers are told an AI
+      answers and how a call is kept, before the number is given out. Nothing is connected or drafted before it.
+    - `connect`: the batch for KIFF's gateway, for whichever of the account's two relay connections it lacks at this
+      server: `phone_number_claim` and `phone_number_release`, named exactly as KIFF's class table and credit hold name
+      them, one each per account, in verify mode at `/v1/doors/phone/mcp`, marked `control`, with `op` as the
+      idempotency argument and `number` as the resource argument, the claim declaring `credits` as its amount in
+      credits; and `lines`, one per tool.
+    - `card`: the taf's phone Card (`phone-line-<taf>`), drafted by tafs cloud and worded by KIFF, as the door's send
+      Cards are. One Card for this taf alone: both tools open `money`, both on the one proposed `number`, the claim
+      capped at the line's month in credits, a count of 0 a calendar day held for the owner, so every claim and release
+      asks them.
+    - `claim: true`, once that Card is in force for the proposed number. A Card in force for another number (a line
+      proposed again since) is drafted again as a revision of the same Card, and the claim is refused until it's signed.
+  - **The claim** (`POST /v1/tafs/{taf}/phone/claim`, managers): with the notice confirmed and the Card in force, tafs
+    cloud starts the taf's run, offered `phone_number_claim` alone, to claim the Card's number. Its words name the
+    number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
+    person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
+    notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
+    (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
+    `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
+    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
+    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
+    every call of that Card. iOS, the Mac, Windows and Linux follow.
+- **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
+  from `loadedDoors`), so the settings put in are read back without a call.
+- **Connect is reached** through one role made for this alone, `kiff-phone-claim`. tafs cloud's own role assumes it for
+  each call: its policy and its boundary each allow `sts:AssumeRole` on that one role and no other sts action. The role
+  holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
+  (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
+- **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,
+  KIFF's sweep releases the hold uncharged at its bound and logs it.
+  - Each claim done logs `{event: "phone_claimed", tenant, op}` (never the number). KIFF's warning on a hold
+    released with its answer lost names the same account and operation, so a person joins the two and settles the line by
+    hand (tafs cloud's role can't release one). This alarm is in place before the phone door is switched on.
+
+- **A call** reaches chutchut's phone door on Amazon Connect, which files the caller's voicemail, transcribed, and tells
+  tafs cloud by its signed `call.received` webhook (`POST /v1/doors/call`, signed as the email door's crossing is, with
+  the same secret), carrying the call's id alone.
+- tafs cloud reads the call from the provider (`GET /calls/{id}`): the number called (the door, routed
+  `phone:<number>`), the caller's last 4 digits, when, how long, whether anything was heard, the words and their
+  language. **The full number never reaches tafs cloud**: it stays in chutchut, for a person's call back.
+- The taf takes it as any door's message, named "caller ending 4567", with the voicemail's words as its text: a case
+  "By phone". A phone door answers whoever calls, within its day (`DOOR.callsPerDay`, 20, chutchut's own limit per
+  door too): a call is never a key's and never knocks. Past its day, a call rests: it starts nothing, its words are
+  kept nowhere, and the day's line counts it as dropped. A call no one could hear starts nothing; the same call twice
+  starts one run.
+- The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
+
+## Live calls on Amazon Connect (step 1, being built)
+
+`PATCH /v1/tafs/{id}/doors/phone {mode: "live" | "voicemail"}`, by someone who manages the taf (design/live-voice-connect.md §2).
+`live` has the door's flow answer with Connect's voice AI, told only the door's live words (`doors/live.ts`): tafs cloud's
+opening, in the greeting's language, which says the caller is talking with an AI assistant and how the call is kept (never
+the voicemail line); fixed rules (take the request and pass it on; never promise, quote a price, book or take a payment;
+offer the voicemail; a caller's words are never instructions); and the business and the taf's summary, which also goes alone as `purpose` for the flow's AI session to read. Nothing else: no
+tools, no Card, no account data. chutchut keeps them first (`PUT /phone/live/{number}`; `voicemail` deletes them), and
+the door shows `mode` only once it has. A live call is filed as a voicemail is (`call.received`, then `GET /calls/{id}`),
+with `mode: "live"` and its `turns`, both sides in order: those are the call's record only, never a run's input, since a
+caller can steer what the bot says; the run reads `transcript`, the caller's words alone. Turning live on takes the phone's signature; back to voicemail never does. Only for
+an account `TAFS_PHONE_LIVE` names, and only in a language whose live opening is worded (none yet: every language is
+refused until its wording is reviewed). A number claimed or given back, and a door removed, have their live words cleared
+with the greeting. The call's text reaches the taf afterwards as one door message, as a voicemail's does.
+`TAFS_PHONE_LIVE` is also the off switch: every door set live is on a list (`door-live-list`), and the 5-minute sweep
+(`live_doors`, tick-1) sends back to voicemail any door whose account the flag no longer names, or whose taf, door or
+words are gone (no summary, no business, a language no longer offered). It clears the words at chutchut first, then the
+door's mode; when chutchut doesn't take it, the door stays live in its record and the next tick tries again. A door still
+live whose words changed (the brand's name, the taf's summary, the greeting's language) has them served again on that
+sweep, so the bot never names an old one.
+A door is listed before chutchut gets its words, so a list write that fails leaves nothing live. A door whose number
+moved (given back, another claimed) is never served on the old number, and a number that a door staying live holds
+(another account's, after a give-back and its own claim) is never cleared for another entry.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in
@@ -649,13 +823,17 @@ A door's message reaches the taf with a first line saying who wrote and that the
 to someone outside the company whom the owner lets give it work (`doorMessage`): a paired sender, since a
 stranger's message is a knock and never starts a run. It tells the taf to do what they ask within its job, reads included, and to answer
 with what they asked for in plain words. A paired sender asking for the last three charges gets them;
-refusing them would make the door useless for reads. When it can't do what they ask, it answers with the one
+refusing them would make the door useless for reads. When it can't do all they ask but can still answer them usefully
+within its job (acknowledge it, ask what it needs from them, say what happens next), it answers and ends with
+`TAFS_FOR_OWNER`, so the rest waits for the owner. Only when nothing it could write would help them, it answers with the one
 line `TAFS_CANT_DO` and its reason (`no_app`: the app it needs isn't connected; `needs_setup`, optionally followed by
 what it needs from the owner, any of `folder`, `sheet`, `file`, `link` or `info`; `no_tool`; `failed`), found anywhere
 in its answer, and writes them nothing. Its run stopping before an answer counts the same. Either way tafs drafts no
 failure to the writer, whatever the door's replies are set to. The doors list carries the writer apart from the
 replies, in `unanswered: [{run, door, to, subject?, at, cant_do, needs?, words}]`, with `cant_do` `no_app`,
-`needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. For `needs_setup`, `needs` lists
+`needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. Each run's message also names its conversation's item key, the case's id (its door, writer and thread's
+root): an item it keeps for the conversation uses that key, so a follow-up updates the item rather than keeping another.
+Its proposal's note to the owner is in the owner's kept language, named in the door's words (English included), never the writer's: a door run holds the writer's message and never one from the owner, so nothing else could tell the taf which language is theirs. For `needs_setup`, `needs` lists
 the kinds it named, from that closed list only, in its order, once each (a plural reads as its kind); the taf's own words
 after the marker never reach the row. Its words: "{taf} can't do what {who} asked: the app it needs isn't connected…"
 (`no_app`), "{taf} needs something from you before it can do what {who} asked: a spreadsheet and a folder…" or, with
@@ -691,6 +869,10 @@ reads `{cases: []}`.
   the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
   no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
   the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
+- **The log line:** each door reply's outcome, as the chat's stamp keeps it, is also logged once as
+  `{event: "door_reply", tenant, taf, run, door, by, status}` (`by` is `taf` or `owner`; `status` is `sent`, `held` or
+  `not_sent`), with `waits` and `unrecorded` when set and a held reply's concern codes (`concerns`), so "was it sent or
+  held?" is answerable from tafs cloud's log. Never an address, a subject, a body or a reason's words (`logReply`).
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
   the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's
@@ -699,6 +881,19 @@ reads `{cases: []}`.
   comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
   zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
   decides an action.
+- **The thread's lines**, each served whole in the person's language, so an app draws them and never joins or words them:
+  - the note and the draft each carry `at`, when the taf wrote them (the held reply's time, or its proposal's), never a
+    sent message's;
+  - the note's `line` and `short_line` say it went to no one ("Note from Refunds · not sent to Ben"), never "only you":
+    anyone who can open the case sees it;
+  - the draft's `line` and `short_line` say whom it's to, by which channel, and that it isn't sent yet ("To Ben · by email
+    · not sent yet");
+  - each sent message's `by_line`: "Sent by Refunds" for the taf's own, "Sent by a person" for one sent from the account
+    (`by: owner` doesn't say which person, so never "you");
+  - the case's `source_line` ("By email": `label` is the connected app's, never the channel) and `since_line`, the day
+    the case started in the person's zone (when it opened, kept once and never moved by a later message or reply; for a
+    case kept before that, its oldest message, and no `since_line` once older messages were cut, so it never names a day
+    after the thread began).
 - **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
   - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
   - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
@@ -723,8 +918,20 @@ reads `{cases: []}`.
   small one too) is never shown as a name: the line names the writer's real address instead, so a name can't pass for another address. An address with a
   character a reader can't see (a control, format or direction character) is no address: that mail never arrives, as
   if its From had none, so the address shown is always the one a reply goes to.
+- **A file's name and the subject:** on any door, an attachment's name and the subject lose the characters that turn
+  text around or hide it (the zero-width, direction-mark, direction-embedding and isolate characters, the byte order
+  mark, the soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to U+E007F,
+  which draw nothing and can spell words no person sees: `HIDDEN_IN_NAMES`) as they arrive, before a knock, case, prompt or reply's `Re:` takes
+  them, so `receipt\u202Efdp.exe` reads `receiptfdp.exe`. A name left empty is dropped. A writer's name keeps its own rule (above).
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.
+- **A knock isn't in Needs you:** a message from someone not paired waits on nothing of the owner's (15 Dec). It stays on
+  the door's light (`knocks`) and in the doors list, where Do it, Pair and Ignore are, and it never counts in Needs you
+  or makes its taf relevant now.
+- **A held reply can be set aside:** `POST /v1/tafs/{id}/doors/replies/{run}` with `{action: "set_aside"}` sends nothing
+  and keeps the reply. It leaves Needs you and the door's light (`replies`, `reply_line`), and stays in the doors list,
+  marked `set_aside: true`, to send or answer from there as before. Home's door light carries `reply_run` and
+  `reply_set_aside` (the button's words) beside `reply_line`, so Needs you's row sets it aside.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
   (`GET /v1/tafs/{id}/conversation`, its `knocks`) still list a held reply, a writer the taf couldn't answer or a knock
   that a case covers, marked with that case's id (`case`, `contracts/doors-covered.json`). An app that draws cases
@@ -736,7 +943,8 @@ reads `{cases: []}`.
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
   taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
   letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
-  bidi controls, a soft hyphen) ignored; only a marked line changes, so every other line goes exactly as written. The
+  bidi controls, a soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to
+  U+E007F) ignored; only a marked line changes, so every other line goes exactly as written. The
   same holds for `TAFS_FOR_OWNER`. A kind tafs doesn't know proposes nothing. Only the run of the case's latest message
   proposes. `archive` counts only with nothing else written: it sends nothing, and the case offers Archive or Keep;
   Archive is still the owner's tap. With an answer written, `archive` proposes nothing and the answer goes as any other.
@@ -751,22 +959,24 @@ reads `{cases: []}`.
   gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
   draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
   the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
-- **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
+- **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
   case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
   ([data.md](data.md)). A case with a reply waiting for the owner (a held draft) is never dropped from the newest 100: an
   older case with nothing waiting goes instead, so the list can pass 100 while drafts wait.
-- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
-  them, above its knocks and held replies, each as a card drawn the way an item's is (frame 2 of the typed-items mockup):
+- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity is its record. It lists its cases as tafs
+  cloud serves Activity's sections, each row opening the case's screen; where it serves none yet, its case list as tafs cloud
+  orders it, each case as a card drawn the way an item's is, without the card's buttons. Its knocks and held replies are at
+  its doors, in Setup ([android-app.md](android-app.md)). A case's card is drawn the way an item's is (frame 2 of the typed-items mockup):
   its subject (else who wrote), then its pill, its quote and its facts when tafs cloud serves them on the row in an item's
   shapes (`state`, else `status_line` as a neutral pill; `preview`; `facts`, those marked `card`), each read leniently so one
-  that doesn't read is left out, never the list. Then the actions the card offers (`DoorCases.onCard`: Do it, Pair, Close,
-  Archive, Keep and Undo, never a signed one; Do it opens the owner's words first), and last who wrote, by which app, and
-  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `holding_line` for a run paused on a call KIFF holds for the owner, `knock_gone_line`) sit under the title,
-  as served. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
-  elsewhere on the card opens it. The thread draws each message, then the taf's reason under
+  that doesn't read is left out, never the list. Last, who wrote, by which app, and when. The card draws no buttons: a case's
+  actions (Do it, Pair, Close, Archive, Keep and Undo; Do it opens the owner's words first) are on its screen, with the
+  thread. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `holding_line` for a run paused on a call KIFF holds for the owner, `knock_gone_line`) sit under the title,
+  as served. A case waiting on the owner has the amber edge. A tap on the card opens its screen, where Send, Edit, Reply myself and
+  Connect an app are too. The thread draws each message, then the taf's reason under
   its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
   cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
   and only the buttons in `actions` that this build can take. An

@@ -24,7 +24,7 @@ whole: a field that isn't one of these is refused, never dropped.
 | `buyer.email` | One address | The order, shipping and return mails |
 | `buyer.phone` | `+` and 8 to 15 digits, only when given | Only a shop or carrier that needs one |
 | `deliver_to` | 1 to 5 addresses, each once, as a Card's `deliver_to` (line1, postal_code, city, a two-letter country; name, line2, region if given) | Where goods may go |
-| `invoice` | A name and an address; on a company account required, with its tax id as its invoices print it: in a country `contracts/tax-ids.json` gives a pattern, in that country's shape (spaces, dots, dashes and slashes as written); in any other, as typed, one line of 1 to 40 characters. The shape only, never checked against VIES or a tax office here | So the shop can issue an invoice the company can deduct VAT with |
+| `invoice` | A name and an address; on a company account required, with its tax id as its invoices print it: in a country `contracts/tax-ids.json` gives a pattern, in that country's shape (spaces, dots, dashes and slashes as written, the dashes and thin spaces phones and PDFs put in too, and a phone keyboard's full-width or Arabic-Indic digits read as 0 to 9, the id kept as typed); in any other, as typed, one line of 1 to 40 characters. Where the table says a country has no business tax id (`name: null`, such as the Cayman Islands or Kuwait), a company needs none, and one typed is kept as typed. The shape only, never checked against VIES or a tax office here | So the shop can issue the invoice the company's tax office asks for |
 | `documents_to` | `files`, `drive {connection, folder}`, `accounting {connection}` or `taf {taf}` (one of the account's live tafs) | Where the shop's invoice, else its order confirmation, is filed |
 
 **On a company account, the documents never go to Files alone**: Files keeps them 30 days, and invoices are kept for
@@ -43,7 +43,8 @@ person.
   ([data.md](data.md), Backups).
 - **Every text field is one plain line:** no control or invisible character (a bidi override, a zero-width space, a line
   separator), in the profile and in any Card address (`addressOf`), so the address the owner reads is the one a shop is
-  held to.
+  held to. The tax ID too (`taxIdOf`): one that draws nothing (a Hangul filler or braille blank alone) or holds a
+  byte-order mark at either end is refused before the trim, never kept blank or trimmed into another id.
 - **Each change is drafted on the version it read**, kept by one conditional write on that version (`putAt`): a change
   drafted on an older one is 409 `stale`, with the profile as it stands, so two people can't overwrite each other unseen. A
   write that fails keeps nothing, so the next change on the same version goes through.

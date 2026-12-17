@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "อ่านไฟล์นั้นไม่ได้",
   "chat.file.uploading": "กำลังอัปโหลด",
+  "chat.handling.case_from": "ผ่าน {door}",
+  "chat.handling.more": {
+    "other": "อีก {count} รายการ"
+  },
+  "chat.handling.run": "การทำงานตามกำหนดการ",
+  "chat.handling.run_scheduled": "ตามกำหนดการ: {job}",
+  "chat.handling.state_waiting_on_them": "รอการตอบกลับ",
+  "chat.handling.state_waiting_on_you": "รอคุณอยู่",
+  "chat.handling.state_working": "กำลังทำอยู่",
+  "chat.handling.title": "สิ่งที่กำลังดูแลอยู่",
   "chat.held": "รอจนกว่ามันจะเสร็จ แล้วส่งเป็นข้อความถัดไปของคุณ",
   "chat.it_fallback": "มัน",
   "chat.it_lower": "มัน",

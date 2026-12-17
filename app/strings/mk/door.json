@@ -143,6 +143,26 @@
   "door.paired": "Спарен",
   "door.paired_senders_today_more_dropped": "{limit} од {limit_2} од тебе и спарени испраќачи денес. Повеќето се отфрлаат до утре.",
   "door.paired_senders_today_text_only": "{today} од {limit} од тебе и спарени испраќачи денес. Само текст: прилозите не се отвораат, а одговорот го кажува тоа.",
+  "door.phone.credits_month": {
+    "one": "{count} кредит месечно",
+    "other": "{count} кредити месечно"
+  },
+  "door.phone.customer_duty": "Ти треба да им кажеш на луѓето што го повикуваат овој број како ги користиш нивните повици. DPA на KIFF опфаќа што прават KIFF и AWS со нив.",
+  "door.phone.kind": "Телефон",
+  "door.phone.minutes_included": {
+    "one": "{count} минута вклучена",
+    "other": "{count} минути вклучени"
+  },
+  "door.phone.minutes_left": {
+    "one": "останува {count}",
+    "other": "остануваат {count}"
+  },
+  "door.phone.release": "Ослободи",
+  "door.phone.renews": "се обновува на {date}",
+  "door.phone.type.local": "локален",
+  "door.phone.type.toll_free": "бесплатен",
+  "door.phone.where": "{country}, {type} · одговара овој taf",
+  "door.phone.zero_credits": "Нема доволно кредити за месецот на оваа линија: до {date} прима само говорна пошта, потоа се ослободува, а ослободен број не може да се врати. Додај кредити за да ја задржиш.",
   "door.press_add_door": "Притисни {taf} за да додадеш врата",
   "door.press_close": "Притисни {taf} за да ги затвориш {door}",
   "door.press_open": "Притисни {taf} за да ги отвориш {door}",

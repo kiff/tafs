@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tafs-laryňyz we açan sahypaňyz" },
   "settings_title": { "message": "Sazlamalar" },
   "setup_taf": { "message": "Bu sahypa üçin täze taf guruň" },
+  "steer_held": { "message": "Ol gutarýança garaşýar, soňra indiki habaryňyz hökmünde gidýär" },
+  "steer_reads_next": { "message": "$TAF$ muny indiki ädiminde okaýar", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Yzyna gaýdyldy" },
   "step_act_check": { "message": "Gutujyk bellendi" },
   "step_act_click": { "message": "Basyldy" },

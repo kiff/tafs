@@ -132,7 +132,7 @@ internal class AudioTap(
   /**
    * Stop: the microphone stops and the recognizer's pipe closes, so the recognizer reaches the end of the audio and returns the
    * words. The recording stays, for [finish]. Without it the recognizer waits on a pipe the app goes on filling to the 30 s limit,
-   * and Stop ends in "Didn't catch that" (the owner's Galaxy Watch 5, 0.4.0-test).
+   * and Stop ends in "Didn't catch that" (a Galaxy Watch 5, 0.4.0-test).
    */
   fun endFeed() {
     running = false

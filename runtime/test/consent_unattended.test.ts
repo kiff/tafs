@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { AI_CONSENT_VERSION, consentPauseOf, recordMaker, tafConsentOf, unattendedConsent, waitsForConsent } from "../src/cloud/consent.js";
+import { accountPicturesYes, AI_CONSENT_VERSION, consentPauseOf, recordMaker, tafConsentOf, unattendedConsent, waitsForConsent } from "../src/cloud/consent.js";
 import { waitsToStart } from "../src/cloud/doors/hold.js";
 import { handle, type HTTPEvent, settleConsent, sweepConsent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -186,6 +186,26 @@ describe("the person whose consent a taf takes leaves the account", () => {
     expect(k.reads()).toBe(1);
     // Ana takes it over with her own consent: it goes on.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/ai-consent`, "ana")).status).toBe(200);
+    expect(await halted(w)).toBe(false);
+  });
+
+  // The account's picture yes is kept apart from each taf's consent: its holder may consent for no taf at all.
+  it("stops counting a removed manager's picture yes, though they consent for no taf, and pauses no taf for it", async () => {
+    const w = world();
+    await recordMaker(w.coach, "t_acme", RAE, "u_ana", NOW);
+    // Cy's yes comes first, so it's the account's picture yes; Rae takes Ana's, its maker's.
+    await allow(w, "cy");
+    await allow(w, "ana");
+    expect(await accountPicturesYes(w.coach, "t_acme")).toEqual({ subject: "u_cy" });
+    expect(await tafConsentOf(w.coach, "t_acme", RAE)).toMatchObject({ subject: "u_ana" });
+    // Cy was removed: a manager opening Home finds it, and the account's browser connections lose the yes.
+    const k = people(w, [{ subject: "u_ana", status: "active" }, { subject: "u_cy", status: "removed" }]);
+    await call(w, "GET", "/v1/home", "ana");
+    expect(k.reads()).toBe(1);
+    expect(await accountPicturesYes(w.coach, "t_acme")).toBeUndefined();
+    // Rae takes Ana's consent, so it goes on.
+    expect(await unattendedConsent(w.coach, "t_acme", RAE)).toEqual({ subject: "u_ana" });
+    expect(await consentPauseOf(w.coach, "t_acme", RAE)).toBeUndefined();
     expect(await halted(w)).toBe(false);
   });
 

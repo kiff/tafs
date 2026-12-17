@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.CoachStart
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
@@ -192,6 +193,23 @@ class CoachStartTogetherTest {
     assertEquals("setup_1", m.state.value.coachCloudId)
     // The read after the start failed: nothing stands for Coach's tools, so no row says to give them again.
     assertNull(m.state.value.coachTools)
+  }
+
+  /**
+   * After the one-fingerprint start, a read of Coach's tools that failed is made once more on the next read of Coach's thread, so
+   * the row draws from what KIFF says once caught up, never from nothing for good. Fails when the re-read is dropped.
+   */
+  @Test fun aFailedToolsReadAfterTheStartIsMadeOnceMoreOnTheNextThreadRead() = runTest {
+    reads("""{"setup":null,"tools":null,"start":${start()}}""", afterStart = 500)
+    val m = model()
+    m.loadCoach()
+    startAnswers()
+    assertTrue(m.startCoach())
+    assertNull(m.state.value.coachTools)
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
+    m.loadChat(COACH_CHAT)
+    assertEquals("given", m.state.value.coachTools?.state)
+    assertFalse(m.state.value.coachTools?.toGive == true)
   }
 
   @Test fun anEnrolmentPlanqueRefusesSendsNothingToKiff() = runTest {

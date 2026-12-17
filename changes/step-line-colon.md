@@ -1,0 +1,1 @@
+- **A refused step's line ends with the reason, whole.** A long refusal whose reason is followed by a colon and the next step ("…on the shop's page: ask the owner…") no longer stops mid-clause at "…ask…": the line ends with the reason ([chat.md](docs/chat.md)).

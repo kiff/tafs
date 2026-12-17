@@ -1,6 +1,7 @@
 {
   "pair.added": "Este {device} está añadido.",
   "pair.added_passkey": "Este {device} no puede firmar aprobaciones por sí mismo. Aprueba en tu teléfono o con una llave de acceso.",
+  "pair.already_connected": "Este ordenador ya está conectado a tu cuenta.",
   "pair.check_code_lead": "Tu teléfono te pregunta si tu {device} muestra este código:",
   "pair.code_expired": "Este código ha caducado.",
   "pair.device_name": "tafs en este {device}",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Tu teléfono no ha añadido este {device}",
   "pair.steps": "En tu teléfono, abre tafs y luego {account}, {devices}, {pair}. Escanea este código.",
   "pair.title": "Añade este {device} con tu teléfono",
+  "pair.via_phone.lead": "Este {device} hace todo lo demás. Cuando algo necesita tu visto bueno, se lo pregunta a tu teléfono, y lo apruebas allí con tu huella o tu cara.",
+  "pair.via_phone.title": "Se aprueba en tu teléfono",
   "pair.view_only.add": "Añadir este {device}",
   "pair.view_only.lead": "Este {device} muestra tus tafs, Te necesita y el Registro. No puede aprobar hasta que lo añadas con tu teléfono.",
   "pair.view_only.title": "Solo ver",

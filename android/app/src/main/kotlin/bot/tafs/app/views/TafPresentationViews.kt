@@ -226,7 +226,13 @@ internal fun ConnectionRemovalText(app: bot.tafs.app.kiff.ConnectedApp) {
 }
 
 @Composable
-internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, selection: String, clearSelection: () -> Unit, modifier: Modifier = Modifier, onConnectApps: () -> Unit = {}) {
+internal fun TafActivityList(
+  taf: Taf, state: AppState, actions: TafActions, selection: String, clearSelection: () -> Unit, modifier: Modifier = Modifier, onConnectApps: () -> Unit = {},
+  /** A case's one link ("Answer in Refunds's chat"): the taf's chat, where it's answered. */
+  onOpenChat: () -> Unit = {},
+  /** A row from a sender the door doesn't know: the door, in Setup, where its knock is answered. */
+  onOpenDoor: () -> Unit = {},
+) {
   var filter by rememberSaveable(taf.id, selection) { mutableStateOf("all") }
   val key = "${taf.id}:$filter:$selection"; val cache = state.activityPages[key]
   val list = rememberLazyListState(); val scope = rememberCoroutineScope()
@@ -243,18 +249,29 @@ internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, sel
     if (atEnd && next != null && !loading && !failed) scope.launch { actions.loadActivity(taf.id, filter, true, selection) }
   }
   LazyColumn(modifier, state = list, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    // What needs the owner first, the same on both apps: its doors' knocks (for whoever manages it, as Needs you counts them), its
-    // held calls, then its work, then its runs.
-    if (state.mode == Mode.kiff && state.manages(taf.id)) item(key = "knocks") {
-      LaunchedEffect(taf.id) { actions.doors.load(taf.id) }
-      KnocksPanel(taf, state, actions.doors)
+    // Activity is the record (the support taf's frames, frame 5): what happened, with no buttons. A held call is answered in Needs
+    // you and in the chat, a currency request in Needs you and Setup, and a knock, a held reply or a writer it couldn't answer at
+    // the door, in Setup. An open case is its own screen here, with Back, where its actions are.
+    val manages = state.mode == Mode.kiff && state.manages(taf.id)
+    if (manages) item(key = "doors-read") { LaunchedEffect(taf.id) { actions.doors.load(taf.id) } }
+    val openCase = if (manages) state.doors[taf.id]?.openCase else null
+    if (openCase != null) {
+      item(key = "case") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { CaseScreen(taf, openCase, state, actions.doors) } }
+      return@LazyColumn
     }
-    item { state.heldCalls(taf.id).forEach { HeldCallCard(it, state, actions.answer) } }
-    // Its open currency requests, as the newest page read has them (ahead of what Home last said): loading older pages updates them
-    // without dropping history. Their refused calls are folded under them by tafs cloud, and every one stays in the Record.
-    val latest = cache?.pages?.lastOrNull()
-    items(latest?.cardUnitExceptions.orEmpty(), key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
-    latest?.cardUnitExceptionsNotice?.let { notice -> item { Text(notice, style = scaled(13, color = Theme.dim)) } }
+    // Its cases, then senders its door doesn't know, as tafs cloud serves them; its case list, button-less, where it serves none yet.
+    if (manages) item(key = "record") {
+      RecordSections(
+        taf, actions.loadSection,
+        open = { o ->
+          when (o.screen) {
+            "case" -> o.case?.let { case -> scope.launch { actions.doors.openCase(taf.id, case) } }
+            "door" -> onOpenDoor()
+          }
+        },
+        openChat = onOpenChat,
+      ) { CaseListAsRecord(taf, state, actions.doors) }
+    }
     // What it made and keeps up to date (contracts/taf-item.json), one generic card each, as on the other apps: nothing where tafs
     // cloud keeps none.
     if (state.mode == Mode.kiff && taf.cloudId != null) item(key = "items") { TafItemsPanel(taf.id, actions.loadItems) }

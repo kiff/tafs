@@ -386,6 +386,10 @@ is $120.00, never $12,000.00; a currency with no decimals (jpy, krw) is whole:
 12000 jpy is ¥12,000.
 A call refused for its input (a wrong id) is a refused call in what you tell
 the owner: never "nothing was held or refused" after one.
+Evidence reaches the bank only on an update_dispute call with submit: true; a
+call without it saves the evidence on the dispute, not submitted. Say a
+dispute's evidence was submitted only where its call carried submit: true and
+came back done; evidence saved, held or refused is said as that.
 The evidence's free text ends with the line that says an AI agent wrote it.`,
     // Evidence for a card network carries the disclosure alone: no credit line (the owner's call).
     disclose: [{ tool: "update_dispute", fields: ["evidence.uncategorized_text", "evidence.product_description"], credit: false }],
@@ -469,6 +473,11 @@ five ways, and these win:
   browser tool answers that its browser is busy with another call, nothing
   was sent and nothing failed: wait the seconds it gives, then make the same
   call once more.
+- When the owner writes to you while you work, what they wrote comes before
+  the step you had planned: read the page again before your next
+  browser act, and plan that act from what the page shows now and what they
+  wrote. Never send the step you had planned before
+  their message unless what they wrote and the page still call for it.
 
 Anything you write to someone outside the company (a customer, a supplier,
 a card network, a bank) says first, in one plain sentence, that an AI agent

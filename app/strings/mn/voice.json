@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Микрофон хаалттай · taf таныг сонсохгүй байна",
   "voice.call.no_plan": "Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.",
   "voice.call.note_label": "Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй",
+  "voice.call.only_output": "Одоогоор зөвхөн {output} байна. Энд сонгохын тулд чихэвч эсвэл AirPods холбоно уу.",
   "voice.call.speaking": "Ярьж байна…",
   "voice.call.still_there": "Байгаа юу?",
   "voice.call.tap_to_go_on": "Үргэлжлүүлэхийн тулд товшино уу",

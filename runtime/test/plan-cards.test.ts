@@ -69,7 +69,7 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPer
     const sold = web || (!!p.product && (priced === undefined || priced.includes(p.product)));
     if (d === "current") slot = "current";
     // A plan the store has scheduled for the renewal: KIFF's line in the button's place (it sends no buy, so its draw is none).
-    else if (p.scheduled === true && !!p.scheduled_line && d !== "choose") slot = "scheduled";
+    else if (p.scheduled === true && !!p.scheduled_line?.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim() && d !== "choose") slot = "scheduled";
     else if (d === "choose") slot = sold && period ? "choose" : "not_priced";
     else if (a.billed_by !== undefined && a.billed_by !== biller && a.words?.billed_elsewhere) slot = "billed_elsewhere";
     else if (a.store === "web" && a.billed_by === biller && a.words?.cancel_first) slot = "cancel_first";

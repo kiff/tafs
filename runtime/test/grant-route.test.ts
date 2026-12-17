@@ -145,6 +145,17 @@ describe("Coach's grant, from the phone", () => {
     expect((await silent.call("POST", "/v1/coach/grant", { session: silent.session, mode: "go", hands: ["app"], tafs: [JOB], minutes: 30 }, SIGNED)).status).toBe(403);
   });
 
+  it("never puts Setup's own taf in a Go job, even when KIFF says the person manages Coach's agent (cases 48)", async () => {
+    const w = await world(OWNER, [JOB, OTHER, COACH]);
+    const go = (tafs: string[]) => w.call("POST", "/v1/coach/grant", { session: w.session, mode: "go", hands: ["app"], tafs, minutes: 30 }, SIGNED);
+    expect((await go([COACH])).status).toBe(403);
+    expect((await go([JOB, COACH])).status).toBe(403);
+    expect((await w.call("GET", `/v1/coach/grant/steps?taf=${COACH}`)).status).toBe(404);
+    // The same person's Go on a job taf, and their Admin: managing Coach's agent neither adds nor takes away.
+    expect((await go([JOB])).status).toBe(200);
+    expect((await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "admin", hands: ["app"], minutes: 30 }, SIGNED)).status).toBe(200);
+  });
+
   it("never lends one chat's grant to a call that isn't told its chat", async () => {
     const w = await world();
     const other = await w.chat();

@@ -1,0 +1,1 @@
+- **Coach knows the hosted browser's tools from a new conversation** (tafs cloud): on an account with a taf that works on websites, asking Coach to add one of the hosted browser's tools, from a new conversation as well as from the taf's own Improve, no longer gets "there's no such tool" ([docs/coach.md](../docs/coach.md)).

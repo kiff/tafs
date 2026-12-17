@@ -9,7 +9,10 @@
           "name": "Ben",
           "subject": "Re: Order 4471",
           "text": "I filed your receipt in Google Drive.",
-          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80"
+          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80",
+          "at": "2026-10-24T09:00:00.000Z",
+          "line": "À Ben · par e-mail · pas encore envoyé",
+          "short_line": "Pas encore envoyé"
         },
         "concerns": [
           "elle nomme google drive"
@@ -46,7 +49,10 @@
           "name": "Ben",
           "subject": "Re: Order 4471",
           "text": "I filed your receipt in Google Drive.",
-          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80"
+          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80",
+          "at": "2026-10-24T09:00:00.000Z",
+          "line": "To Ben · by email · not sent yet",
+          "short_line": "Not sent yet"
         },
         "concerns": [
           "it names google drive"

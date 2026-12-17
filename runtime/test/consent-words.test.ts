@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AI_CONSENT_VERSION, aiConsentView, allowsPictures } from "../src/cloud/consent.js";
 import { en } from "../src/cloud/words/en.js";
@@ -68,6 +69,31 @@ describe("the AI consent's words", () => {
       const own = writtenIn(lang) as Record<string, unknown>;
       expect(keys.filter((k) => own[k] === undefined), lang).toEqual([]);
       for (const k of keys) expect(JSON.stringify(own[k]), `${lang}.${k}`).not.toBe(JSON.stringify((en as Record<string, unknown>)[k]));
+    }
+  });
+});
+
+// Each earlier version's lines are what people said yes to, and a yes at that version is shown them as its own words. So
+// they're pinned, in every language, as they were last served: a change to what a version says is a new version, never an
+// edit of an earlier one. A version that becomes earlier (its lines move to ai_consent_lines_v<N>) is pinned here too.
+describe("the AI consent's earlier versions", () => {
+  const pinned = JSON.parse(readFileSync(new URL("./fixtures/ai-consent-earlier.json", import.meta.url), "utf8")) as
+    { versions: Record<string, Record<string, string[]>> };
+  const earlierKeys = Object.keys(en).filter((k) => /^ai_consent_lines_v\d+$/.test(k));
+
+  it("pins every earlier version the words still keep, and only those", () => {
+    expect(earlierKeys.map((k) => k.slice("ai_consent_lines_v".length)).sort()).toEqual(Object.keys(pinned.versions).sort());
+    for (const v of Object.keys(pinned.versions)) expect(Number(v), v).toBeLessThan(Number(AI_CONSENT_VERSION));
+  });
+
+  it("keeps each earlier version's lines in every language exactly as pinned", () => {
+    for (const [v, byLang] of Object.entries(pinned.versions)) {
+      expect(Object.keys(byLang).sort(), `v${v}`).toEqual([...LANGUAGES].sort());
+      for (const lang of LANGUAGES) {
+        const served = (wordsIn(lang) as unknown as Record<string, unknown>)[`ai_consent_lines_v${v}`];
+        expect(served, `v${v} ${lang}`).toEqual(byLang[lang]);
+        expect(aiConsentView({ at: "2026-11-01T09:00:00.000Z", version: v }, lang).words.lines, `v${v} ${lang} shown`).toEqual(byLang[lang]);
+      }
     }
   });
 });

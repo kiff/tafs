@@ -143,7 +143,11 @@ struct DoorsView: View {
                 Text(settings).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     .frame(maxWidth: .infinity)
             }
-            if let door { panel(door) } else if focus != nil {
+            if let door {
+                panel(door)
+                // The email door's answer settings, for whoever manages the taf (design/door-switches-apple-mockup).
+                if manages, door.hasAnswerSettings { DoorAnswerSettings(door: door, doors: doors) }
+            } else if focus != nil {
                 Text(Words.Door.doorRemoved).scaledFont(15).foregroundColor(Theme.soft)
             } else if manages, knob == nil { addPanel } else if !manages {
                 Text(Words.Door.noDoorYet(taf: "\(taf.name)"))
@@ -281,7 +285,11 @@ struct DoorsView: View {
                     Text(Words.Door.Key.foot(how: "\(door.how)"))
                         .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     if manages {
-                        Button(Words.Door.pairSomeone) { pairing = door }.buttonStyle(OutlineButtonStyle()).confirming()
+                        HStack(spacing: 8) {
+                            Button(Words.Door.pairSomeone) { pairing = door }.buttonStyle(OutlineButtonStyle()).confirming()
+                            // Pair someone's sheet, in tafs cloud's words, when it sends one (`words.pair_sheet`).
+                            if let sheet = door.words?.pairSheet { InfoSheetButton(sheet: sheet) }
+                        }
                     }
                 } else {
                     Text(Words.Door.Key.none(how: "\(door.how)", taf: "\(taf.name)"))

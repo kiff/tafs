@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "Fișierul nu a putut fi citit.",
   "chat.file.uploading": "Se încarcă",
+  "chat.handling.case_from": "Prin {door}",
+  "chat.handling.more": {
+    "one": "Încă {count}",
+    "few": "Încă {count}",
+    "other": "Încă {count}"
+  },
+  "chat.handling.run": "O rulare programată",
+  "chat.handling.run_scheduled": "Program: {job}",
+  "chat.handling.state_waiting_on_them": "Așteaptă răspuns",
+  "chat.handling.state_waiting_on_you": "Vă așteaptă",
+  "chat.handling.state_working": "Lucrează la asta",
+  "chat.handling.title": "De ce mă ocup",
   "chat.held": "Așteaptă să termine, apoi pleacă drept următorul dvs. mesaj",
   "chat.it_fallback": "El",
   "chat.it_lower": "el",

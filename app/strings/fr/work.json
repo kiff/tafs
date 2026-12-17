@@ -8,7 +8,7 @@
     "one": "{count} heure",
     "other": "{count} heures"
   },
-  "work.answer_within_line": "Vous êtes prévenu quand un cas attend plus longtemps.",
+  "work.answer_within_line": "Vous recevez une alerte quand un cas attend plus longtemps.",
   "work.answer_within_none": "Non défini",
   "work.answer_within_not_set": "Impossible de le définir. {why}",
   "work.asking_kiff_run": "Demande à KIFF d'exécuter {tool}…",

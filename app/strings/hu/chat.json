@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Ezt a fájlt nem sikerült beolvasni.",
   "chat.file.uploading": "Feltöltés",
+  "chat.handling.case_from": "Forrás: {door}",
+  "chat.handling.more": {
+    "one": "Még {count}",
+    "other": "Még {count}"
+  },
+  "chat.handling.run": "Ütemezett futás",
+  "chat.handling.run_scheduled": "Ütemezés: {job}",
+  "chat.handling.state_waiting_on_them": "Válaszra vár",
+  "chat.handling.state_waiting_on_you": "Rád vár",
+  "chat.handling.state_working": "Dolgozik rajta",
+  "chat.handling.title": "Amin dolgozom",
   "chat.held": "Megvárja, amíg végez, aztán a következő üzeneteként megy el",
   "chat.it_fallback": "Ez",
   "chat.it_lower": "ez",

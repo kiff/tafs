@@ -19,7 +19,7 @@
  * no Card covering it has another figure for the same quantity and window, stricter or looser. A figure with `per` is a
  * total for each item ("one invoice per order, ever": `count`, `lifetime`, `per: order_id`), in any of an aggregate's
  * windows, matched on its quantity, window and per alike. A tool's per totals are held to its rule's when the rule names
- * one, and to the letter, on a rule that names none too, once `TAFS_RULES_PER=on` (when Coach's rules carry them).
+ * one, and to the letter, on a rule that names none too.
  *
  * A figure may say what happens past it (`over`), when it isn't the tool's: "ask past €5 a refund, refuse past €50 a
  * day" is one tool, `over: refuse`, whose call figure says `over: ask`. A Card's `on_exceed` is then the `over` of the
@@ -27,13 +27,34 @@
  * one Card: one Card has one `on_exceed`.
  */
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
-import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
-import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
+import { type Way, WAYS } from "./buy-route.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
-export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: AgreedLimit[]; deliver_to?: CardAddress }
+export interface AgreedRule {
+  tool: string;
+  over: "ask" | "refuse";
+  limits?: AgreedLimit[];
+  deliver_to?: CardAddress;
+  /**
+   * How the owner pays, on a checkout pay's rule only (KIFF's Card `purchase.ways`, buy-route.ts): the ways they picked,
+   * in their order, each once. A pay whose agreed rule names none is never drafted (tries 4 and 5, 15 Dec: Coach asked a
+   * pay's mode and cap, never how the owner pays).
+   */
+  ways?: Way[];
+}
+
+/** A notice's ways as given, read whole or not at all: known ways, each once, in order; undefined for anything else. */
+function waysGiven(v: unknown): Way[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: Way[] = [];
+  for (const w of v) {
+    if (typeof w !== "string" || !(WAYS as readonly string[]).includes(w) || out.includes(w as Way)) return undefined;
+    out.push(w as Way);
+  }
+  return out;
+}
 
 /**
  * The one address a checkout pay's purchases are delivered to, as the owner gave it (KIFF's Card `purchase.deliver_to`):
@@ -128,7 +149,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -136,6 +157,22 @@ export type RulesAgreement =
  * the tools it says the connection holds it for, by planque's name. Approve holds it to the grant's pins (unpinnedConnection).
  */
 export interface ConnectionLine { text: string; tools: string[] }
+
+/** A line of a rules notice: its words, and the tools of the notice's rules it's about, by planque's name (none: the notice's). */
+export type NoticeLine = ConnectionLine;
+
+/** A notice's words as an agreement holds them: its text, and each of its lines with the tools it names. */
+export interface NoticeWords { text: string; lines?: readonly NoticeLine[] }
+
+/** Each of the notice's lines with its words and its tools, by planque's name. */
+function noticeLinesOf(c: Record<string, unknown>): NoticeLine[] {
+  if (!Array.isArray(c.lines)) return [];
+  return (c.lines as unknown[]).map((l) => {
+    const line = (l ?? {}) as Record<string, unknown>;
+    const tools = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : [];
+    return { text: typeof line.text === "string" ? line.text : "", tools };
+  });
+}
 
 /** The notice's connection lines: those with kept "connection" and their tools, each by planque's name. */
 function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
@@ -276,7 +313,11 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     const to = (r as { deliver_to?: unknown }).deliver_to;
     const deliverTo = to === undefined ? undefined : addressOf(to);
     if (to !== undefined && (!deliverTo || !isCheckoutPay({ tool }))) return undefined;
-    const at = deliverTo ? { deliver_to: deliverTo } : {};
+    // The ways go on a checkout pay's rule only, read whole: anything else and the notice carries no rules.
+    const rawWays = (r as { ways?: unknown }).ways;
+    const ways = rawWays === undefined ? undefined : waysGiven(rawWays);
+    if (rawWays !== undefined && (!ways || !isCheckoutPay({ tool }))) return undefined;
+    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}) };
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
       out.push({ tool: tool.trim(), over, ...at });
@@ -334,17 +375,69 @@ function limitsOf(given: unknown): AgreedLimit[] | undefined {
   return out;
 }
 
+/** A notice's words, its text and each of its lines', that write KIFF's own count as a figure (guardCountWritten). */
+function saidOf(c: Record<string, unknown>): string[] {
+  const lines = Array.isArray(c.lines) ? (c.lines as unknown[]).map((l) => (l as { text?: unknown } | null)?.text) : [];
+  return [c.text, ...lines].filter((t): t is string => typeof t === "string" &&
+    numbersWritten(t).some((f) => f.money !== "money" && f.values.includes(KIFF_COUNT_A_DAY)));
+}
+
+/**
+ * The first of a notice's words that writes KIFF's own count (KIFF_COUNT_A_DAY) as a figure, when no rule the owner agreed
+ * (reads' counts dropped: readsCountDropped) has it as their own limit; undefined when none does. KIFF's count is a guard,
+ * never a count the owner set: the 14 Dec ruling (a guard is never drawn as a count), and the desk account's replay
+ * (15 Dec, draft-the-card@83: "KIFF adds a count of 10,000 a day" on three rules). A line says "KIFF adds it", no figure.
+ */
+export function guardCountWritten(said: readonly string[], rules: readonly AgreedRule[]): string | undefined {
+  const owners = rules.some((r) => (r.limits ?? []).some((l) => !l.quantity.startsWith("sum(") && l.limit === KIFF_COUNT_A_DAY));
+  if (owners) return undefined;
+  return said.find((t) => numbersWritten(t).some((f) => f.money !== "money" && f.values.includes(KIFF_COUNT_A_DAY)));
+}
+
+/**
+ * The ways question of a questions card, by its id: the one question whose options are the four ways (buy-route.ts WAYS),
+ * each once and nothing else, by their values. A card's words never make it one: its options are data the app sends back.
+ */
+export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
+  if (c.type !== "questions" || !Array.isArray(c.questions)) return undefined;
+  for (const q of c.questions as unknown[]) {
+    const { id, options } = (q ?? {}) as { id?: unknown; options?: unknown };
+    if (typeof id !== "string" || !id || !Array.isArray(options)) continue;
+    const values = (options as unknown[]).map((o) => (o as { value?: unknown } | null)?.value);
+    if (values.length === WAYS.length && WAYS.every((w) => values.filter((v) => v === w).length === 1)) return id;
+  }
+  return undefined;
+}
+
+/** The ways the owner ticked on a ways question, in the order the answer gives them: undefined for anything else. */
+function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
+  const a = (answer && typeof answer === "object" && !Array.isArray(answer) ? (answer as Record<string, unknown>)[question] : undefined) as { value?: unknown; values?: unknown } | undefined;
+  const given = Array.isArray(a?.values) ? a.values : typeof a?.value === "string" ? [a.value] : undefined;
+  const ways = given === undefined ? undefined : waysGiven(given);
+  return ways?.length ? ways : undefined;
+}
+
 /**
  * The rules this conversation agreed, read from its events in order. Only the person's own tap counts: an `answered`
  * event for a confirm with `agrees`, answered `agree`, with no `answered_by` (tafs cloud's own answers carry it), not
  * words written while the card waited, and not a card that stopped waiting unanswered. `agrees` must name a rules notice
  * shown in this conversation before the answer; anything else agrees to nothing. The newest agreement counts, and a
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
+ * An agreement also carries the ways the owner last ticked on a ways question before it (waysQuestionOf), by the
+ * person's own answer as a confirm's is: a pay's rule names those ways or none is drafted (payRulesOff).
  */
-export function rulesAgreement(events: readonly Event[]): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff }>();
+/**
+ * `approveAgrees`: the Card's lines are on for the account (TAFS_CARD_LINES), so the person agrees once, with the approval's
+ * own tap on the lines they read (one approval per job, no separate Agree): the conversation's newest rules notice is the
+ * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
+ */
+export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; ways?: Way[]; said: string[] } | undefined;
+  // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
+  const waysQuestions = new Map<string, string | undefined>();
+  let ticked: Way[] | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -354,10 +447,19 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules) });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
+      if (body.type === "questions") waysQuestions.set(`${e.run ?? ""}|${id}`, waysQuestionOf(body));
+      return;
+    }
+    if (e.kind === "answered" && body.type === "questions" && typeof body.id === "string") {
+      // Only the person's own answer: never tafs cloud's, or words written while the card waited.
+      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && body.wrote.trim())) return;
+      const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
+      // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
+      if (question) ticked = waysTickedOf(body.answer, question);
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
@@ -365,16 +467,27 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
+  if (opts.approveAgrees) {
+    const n = notices.get(newest.id);
+    if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
+      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+    }
+  }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
-  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits) && sameAddress(r.deliver_to, b[i]!.deliver_to));
+  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits) && sameAddress(r.deliver_to, b[i]!.deliver_to) && sameWays(r.ways, b[i]!.ways));
+}
+
+function sameWays(a: readonly Way[] | undefined, b: readonly Way[] | undefined): boolean {
+  const x = a ?? [], y = b ?? [];
+  return x.length === y.length && x.every((w, i) => w === y[i]);
 }
 
 /** The same figures, in any order: a rule shown again with another figure is other rules. */
@@ -403,7 +516,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t)) continue;
       const covering = cards.filter((raw) => covers(raw, name));
-      if (!covering.length) continue;
+      if (!covering.length || moneyLookup(t, cards, name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) {
@@ -490,9 +603,24 @@ function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): Agr
 }
 
 /** Whether a drafted Card covers a tool (its KIFF name, folded). */
-function covers(raw: unknown, name: string): boolean {
+export function covers(raw: unknown, name: string): boolean {
   const card = raw as { grants?: unknown };
   return Array.isArray(card.grants) && card.grants.some((x) => fold((x as { action?: unknown }).action) === name);
+}
+
+/**
+ * Whether a tool is a money lookup on these Cards: one planque marks read-only that KIFF shows as class money on a Card
+ * covering it (a charge or payment read). Its Card is moneyLookupsOff's alone (count 0, held for the owner, money opened),
+ * so the rules' on_exceed and figure checks leave it: a notice that wrote it as a read refusing past a limit would
+ * otherwise contradict the only Card KIFF runs it under, and no draft could pass both (Setup alone, 49801994722).
+ */
+function moneyLookup(t: { read_only?: boolean }, cards: readonly unknown[], name: string): boolean {
+  // A browser's fill and click is the same: browseOpensOff holds its Card to asking each call, whatever the notice said.
+  if (/^browse_act(_[a-z0-9]+)?$/.test(name)) return true;
+  return t.read_only === true && cards.some((raw) => {
+    const g = (raw as { grants?: unknown }).grants;
+    return Array.isArray(g) && g.some((x) => fold((x as { action?: unknown }).action) === name && fold((x as { tool_class?: unknown }).tool_class) === "money");
+  });
 }
 
 /**
@@ -514,6 +642,8 @@ export interface PayPurchase {
   purchases_per_hour?: number;
   /** Where its purchases are delivered, as the owner agreed it: the drafted purchase rule carries exactly this, or none. */
   deliver_to?: CardAddress;
+  /** How the owner pays, as they agreed it: the drafted purchase rule carries exactly these, in this order. */
+  ways?: Way[];
 }
 
 /** Why a pay's drafted Cards aren't its agreed rules (payRulesOff). */
@@ -522,7 +652,10 @@ export type PayOff =
   | { kind: "unheld"; tool: string; limit: AgreedLimit }
   | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
   | { kind: "purchase"; tool: string; want: PayPurchase }
-  | { kind: "within_limits"; tool: string };
+  /** The agreed rule names no way to pay: ask the owner, and show the rules again with their ways. */
+  | { kind: "ways"; tool: string }
+  /** The agreed rule's ways aren't the ones the owner ticked on the ways question (Coach's own, or another order). */
+  | { kind: "ways_unasked"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
@@ -535,10 +668,9 @@ const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purcha
  * other figure (an item's total, a week's) is one a purchase rule can't hold: refused, never moved anywhere. The
  * drafted purchase must be exactly that, with no other limit, no per_action_max on the pay, and no total on a Card
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
- * them), never a figure here. Unless `withinLimits` (false by default, so a caller that doesn't say so never allows it), a
- * pay that would buy without asking (agreed or drafted so) is refused as such: only asking each time is signed.
+ * them), never a figure here.
  */
-export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], withinLimits = false): PayOff | undefined {
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], ticked?: readonly Way[]): PayOff | undefined {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -550,6 +682,10 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const tool = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) return { kind: "missing", tool };
+      if (!rule.ways?.length) return { kind: "ways", tool };
+      // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
+      // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
+      if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
       let asks = rule.over === "ask";
       const want: Omit<PayPurchase, "mode"> = {};
       for (const l of rule.limits ?? []) {
@@ -564,15 +700,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
         else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
         else return { kind: "unheld", tool, limit: l };
       }
-      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}) };
-      // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would have the owner sign its limits
-      // unseen: only asking each time is signed (withinLimits off), whatever was drafted.
-      const draftedWithin = covering.some((raw) => {
-        const grants = (raw as { grants?: unknown }).grants;
-        return Array.isArray(grants) && (grants as Array<{ action?: unknown; purchase?: { mode?: unknown } } | null>)
-          .some((x) => fold(x?.action) === name && x?.purchase?.mode === "within_limits");
-      });
-      if (!withinLimits && (wanted.mode === "within_limits" || draftedWithin)) return { kind: "within_limits", tool };
+      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways };
       let drafted: Record<string, unknown> | undefined;
       let grantsOnPay = 0;
       for (const raw of covering) {
@@ -596,6 +724,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       // read), or one left off, isn't signed.
       const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);
       if ((drafted.deliver_to !== undefined && !draftedTo) || !sameAddress(draftedTo, wanted.deliver_to)) return { kind: "purchase", tool, want: wanted };
+      // Paid only the ways the owner agreed, in their order: a way they didn't pick is never drafted, nor one left off.
+      const draftedWays = drafted.ways === undefined ? [] : waysGiven(drafted.ways);
+      if (!draftedWays || !sameWays(draftedWays, wanted.ways)) return { kind: "purchase", tool, want: wanted };
     }
   }
   return undefined;
@@ -636,12 +767,18 @@ export function payShapeOff(cards: readonly unknown[]): PayShapeOff | undefined 
   return undefined;
 }
 
-/** A Card tafs cloud builds for a money tool: one action, the agreed figures, and what happens past them. */
+/**
+ * A Card tafs cloud builds for a money tool: one action, opening money, the agreed figures, and what happens past them.
+ * KIFF opens money on a grant only when the grant names it, never by itself (cloud's draftOpenings, the 28 Nov ruling), and
+ * every Card covering a call applies, so a Card that doesn't open money has the tool's every call refused before any
+ * figure (`mandate_category_closed`: S7's refunds on the desk test account, 16 Dec). The owner agreeing a money rule for
+ * the tool is the ask that opens it.
+ */
 export interface MoneyCard {
   id: string;
   subject: string;
   domain: "gateway";
-  grants: [{ action: string; per_action_max?: Array<{ quantity: string; max: number }> }];
+  grants: [{ action: string; opens: [{ class: "money"; within: true }]; per_action_max?: Array<{ quantity: string; max: number }> }];
   aggregates: Array<{ quantity: string; limit: number; window: string; per?: string; origin?: "guard" }>;
   on_exceed: "owner" | "refuse";
 }
@@ -649,9 +786,10 @@ export interface MoneyCard {
 /**
  * Why a money tool's agreed rules give no Cards KIFF signs: a refused limit with no refused total (KIFF needs a total on
  * every Card), a held Card that would bound no amount, a held Card with no total of its own and no refused day's total
- * beside it for KIFF's count, or a count of a money tool's calls (its limits are its amounts).
+ * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or Cards that wouldn't hold the
+ * rule's figures as stated (cardsKeepRule).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "asks_unnamed" | "every_call_unheld";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "unkept";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -669,48 +807,82 @@ const summed = (quantity: string) => quantity.startsWith("sum(");
  *   past it breaches both Cards, and the refusing one wins (KIFF's authorizer: refuse takes precedence), so it is
  *   refused, never held. The person reads that cap once (home.ts). A held Card with no total of its own carries KIFF's
  *   count (kiffsOwnCount), beside the refused day's total.
+ * The Card is the rule: the Cards hold the figures the rules state, each on the Card of its own
+ * `over`, and no other term but KIFF's own count where KIFF needs one, on any connection, one set up on the owner's pick
+ * (the grant's `on_demand`) too. A Card that doesn't keep the rule so (cardsKeepRule) isn't built. A guard the owner
+ * wants, such as every call asking, is a figure of the rules they agreed (count, 0, calendar_day), never added here.
  * Every other tool is the checks' as before. `agent` is the Cards' subject.
  */
-export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string, text = ""): MoneyCards[] {
-  const everyCall = saysEveryCallAsks(text);
-  const out: MoneyCards[] = [];
+export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string): MoneyCards[] {
+  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule }> = [];
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const action = (t.name || t.tool || "").trim();
-      if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || out.some((m) => fold(m.action) === fold(action))) continue;
+      if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || money.some((m) => fold(m.action) === fold(action))) continue;
       const rule = ruleOf(t, suffix, rules);
-      if (!rule?.limits?.some((l) => summed(l.quantity))) continue;
-      const tool = t.title || action;
-      const built = moneyCardsOf(rule, action, agent, everyCall);
-      out.push(typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built });
+      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule });
     }
   }
-  return out;
+  return money.map(({ t, action, rule }) => {
+    const tool = t.title || action;
+    const built = moneyCardsOf(rule, action, agent);
+    return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
+  });
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall = false): MoneyCard[] | MoneyUnbuilt {
+/**
+ * Whether `cards` hold `rule` exactly: each figure it states on the Card of its own `over`, the refused
+ * Card holding the refused figures and no other, the held Card the asked ones and, beside them, only the refused Card's
+ * caps on each call (KIFF needs every Card on a money tool to bound its amount, and past that cap the refused Card wins),
+ * and no total marked a guard but KIFF's own count. One Card of each at most, and one where a figure has that `over`.
+ */
+export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): boolean {
+  const limits = rule.limits ?? [];
+  const over = (l: AgreedLimit) => l.over ?? rule.over;
+  const term = (window: string, quantity: string, limit: number, per?: string) => `${window}\u0000${quantity}\u0000${limit}\u0000${per ?? ""}`;
+  const stated = (o: "refuse" | "ask") => limits.filter((l) => over(l) === o).map((l) => term(l.window, l.quantity, l.limit, l.window === "call" ? undefined : l.per)).sort();
+  const termsOf = (c: MoneyCard | undefined) => !c ? [] : [
+    ...(c.grants[0]?.per_action_max ?? []).map((m) => term("call", m.quantity, m.max)),
+    ...c.aggregates.filter((a) => a.origin !== "guard").map((a) => term(a.window, a.quantity, a.limit, a.per)),
+  ].sort();
+  const guard = term("calendar_day", "count", KIFF_COUNT_A_DAY);
+  if (cards.some((c) => c.aggregates.some((a) => a.origin === "guard" && term(a.window, a.quantity, a.limit, a.per) !== guard))) return false;
+  const refusing = cards.filter((c) => c.on_exceed === "refuse");
+  const holding = cards.filter((c) => c.on_exceed === "owner");
+  if (refusing.length + holding.length !== cards.length || refusing.length > 1 || holding.length > 1) return false;
+  const [refused, asked] = [stated("refuse"), stated("ask")];
+  if ((refused.length > 0) !== (refusing.length > 0) || (asked.length > 0) !== (holding.length > 0)) return false;
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+  if (!same(termsOf(refusing[0]), refused)) return false;
+  const held = termsOf(holding[0]);
+  const rest = [...held];
+  for (const t of asked) {
+    const i = rest.indexOf(t);
+    if (i < 0) return false;
+    rest.splice(i, 1);
+  }
+  return rest.every((t) => t.startsWith("call\u0000") && refused.includes(t));
+}
+
+function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
+  // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
+  // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney), and each money opening says `within`, the
+  // owner having read the figures as the limits under which it runs (limit_lines.ts): every Card built here says it. Otherwise it asks the owner before every call
+  // where a Card covering it comes home (proposals_class.go: a money call's owner ask, on any custody); with none, its
+  // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
+  // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
+  // from the rule alone, never from the notice's words: what the owner reads about a money tool is tafs cloud's own limit
+  // lines (limit_lines.ts), which say its figures where they bound it twice, and otherwise that every call asks, or every
+  // one is refused; the notice's own lines about it are dropped (withoutMoneyLines).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
-  // A rule that says its calls ask, with no figure that asks, names nothing a Card can hold: built as its refused figures
-  // alone, every call under them would run unasked, though the owner read that it asks (a phone test, 25 Nov: "Every refund
-  // asks you first", agreed as `over: "ask"` beside a refused €50 a refund and €200 a day). It's never guessed either way:
-  // the rules are shown again with the figure that asks ("every call asks" is a count of 0 a day), or with nothing asking.
-  if (rule.over === "ask" && !limits.some((l) => over(l) === "ask")) return "asks_unnamed";
-  // A figure that says nothing of its own over takes the rule's (`over`, above): under a rule that asks, a cap that asks
-  // past it, and calls under it run by themselves, as "up to €5 each, by itself; over €5 asks you first" reads. Never
-  // refused for that alone (an Eval, 26 Nov: a refusal of it steered Coach to tell the owner such a cap couldn't be set,
-  // and a €4 refund meant to run by itself was held). Words that say every call asks are every_call_unheld's, below.
-  // The notice says every call asks, and this rule asks past a figure, but none of them is a count of 0 a day that asks:
-  // a positive cap, or one a figure inherits from the rule's `over`, lets every call under it run unasked.
-  if (everyCall && limits.some((l) => over(l) === "ask") &&
-    !limits.some((l) => over(l) === "ask" && l.quantity === "count" && l.limit === 0 && l.window === "calendar_day" && !l.per)) return "every_call_unheld";
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
     id: `${agent}-${action}-${kind}`, subject: agent, domain: "gateway",
-    grants: [{ action, ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
+    grants: [{ action, opens: [{ class: "money", within: true }], ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
     on_exceed: kind === "refused" ? "refuse" : "owner",
   });
   const refused = limits.filter((l) => over(l) === "refuse");
@@ -735,7 +907,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
     }
     out.push(card("held", caps, totals));
   }
-  return out;
+  return cardsKeepRule(rule, out) ? out : "unkept";
 }
 
 /**
@@ -747,8 +919,8 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
  * when every one matches. The drafted Cards are read as KIFF shows a draft (GET /v1/me/agent-drafts/{id}), so the words
  * KIFF writes on each for the owner to read are set aside first (kiffShownAside), and only those.
  */
-export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string, text = ""): MoneyCards | undefined {
-  for (const m of cardsFromRules(grants, rules, agent, text)) {
+export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], agent: string): MoneyCards | undefined {
+  for (const m of cardsFromRules(grants, rules, agent)) {
     if ("unbuilt" in m) return m;
     const name = fold(m.action);
     const drafted = cards.filter((raw) => covers(raw, name)).map((c) => limitsKey(kiffShownAside(c), agent));
@@ -768,8 +940,15 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
  * them set aside, every money draft read from KIFF has a field the allowlist doesn't name, and is refused whatever it
  * holds, the Cards the refusal prescribes included.
  */
-const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged"];
-const KIFF_SHOWN_ON_GRANT = ["title"];
+// On a grant, KIFF also writes its tool's class and the lowest kind a Card may sign for it (tool_class, kind_floor),
+// whether review says what it does and its app (kind_known, app), and whether no rule knows it (kind_unknown); on a
+// Card that lowers a kind, the digest of the lines that say so (kinds_said). Each is for the apps to draw, read only:
+// read as terms, they made every money draft KIFF showed differ from the Cards its refusal prescribes. Since kiff/cloud#656
+// and #664, KIFF also writes on each grant what it does with the grant's calls, for the apps' "may do" row (gate, gate_why,
+// gate_else, gate_when, gate_from, gate_limit: KIFF's inForceGrantKeys, pinned there by its own test): read only, and missed here, they made every money draft money_cards again (the
+// Eval's Setup chat over the refunds taf, agents run 49720116756).
+const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
+const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"];
 const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
@@ -791,10 +970,33 @@ function kiffShownAside(raw: unknown): unknown {
   return card;
 }
 
+/**
+ * The grant fields a draft's money Cards carry that the comparison neither reads as a term (GRANT_FIELDS) nor sets aside as
+ * KIFF's own words (KIFF_SHOWN_ON_GRANT), by name only, sorted: what a money_cards refusal logs, so a field KIFF starts
+ * writing on its draft view shows by name the first time it refuses a draft, never as a loop. Setting such a field aside
+ * instead would fail open: a field the check doesn't read (an opening, a kind) can widen what a Card lets through.
+ */
+export function unreadGrantFields(cards: readonly unknown[]): string[] {
+  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  const names = new Set<string>();
+  for (const raw of cards) {
+    const card = kiffShownAside(raw);
+    if (!isObject(card) || !Array.isArray(card.grants)) continue;
+    for (const g of card.grants) if (isObject(g)) for (const k of Object.keys(g)) if (!GRANT_FIELDS.has(k)) names.add(k);
+  }
+  // The keys are the draft's, which the model writes: the log line stays short whatever they are.
+  return [...names].sort().slice(0, UNREAD_NAMES_MAX).map((n) => n.slice(0, UNREAD_NAME_LENGTH));
+}
+
+/** How many unread names one line logs, and how much of each: the names are the model's, so the line is capped. */
+const UNREAD_NAMES_MAX = 10;
+const UNREAD_NAME_LENGTH = 40;
+
 /** The fields a money tool's drafted Card may have: the built Cards' own, and a title, which limits nothing. */
 const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
-const GRANT_FIELDS = new Set(["action", "per_action_max"]);
+const GRANT_FIELDS = new Set(["action", "opens", "per_action_max"]);
 const CAP_FIELDS = new Set(["quantity", "max"]);
+const OPENING_FIELDS = new Set(["class", "within"]);
 const TOTAL_FIELDS = new Set(["quantity", "limit", "window", "per", "measure", "origin"]);
 
 /**
@@ -814,7 +1016,13 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (!within(g, GRANT_FIELDS) || typeof g.action !== "string") return undefined;
     const caps = g.per_action_max === undefined ? [] : g.per_action_max;
     if (!Array.isArray(caps) || !caps.every((c) => within(c, CAP_FIELDS))) return undefined;
-    grants.push(JSON.stringify([fold(g.action), (caps as Array<Record<string, unknown>>).map((c) => JSON.stringify([c.quantity, c.max])).sort()]));
+    // What the grant opens is part of what limits it: money's alone, or nothing (a money write's call refused unopened).
+    const opens = g.opens === undefined ? [] : g.opens;
+    // `within` is part of it too: a money opening without it asks every call (kiff/cloud BoundedMoney), so a draft that
+    // drops it isn't the Cards the rules give. Only `true` says it: any other value keys as none.
+    if (!Array.isArray(opens) || !opens.every((o) => within(o, OPENING_FIELDS) && typeof o.class === "string")) return undefined;
+    grants.push(JSON.stringify([fold(g.action), (caps as Array<Record<string, unknown>>).map((c) => JSON.stringify([c.quantity, c.max])).sort(),
+      (opens as Array<Record<string, unknown>>).map((o) => `${fold(o.class)}${o.within === true ? "+within" : ""}`).sort()]));
   }
   const totals: string[] = [];
   for (const a of raw.aggregates) {
@@ -993,6 +1201,27 @@ export interface CardUnit { unit: string; scale?: number }
  * or the connection names. A count, a figure no Card holds, one on two units, or one a Card holds at another figure has
  * none, and its line stays unsaid (`rules_unsaid`).
  */
+/**
+ * The argument each rule's tool carries its amount under, as the connection's tool names it (`amount_argument`): the one
+ * KIFF reads a money call's amount from (kiff/cloud: the gateway's amount_arg, from the same definition) and bounds it
+ * by. Undefined for a tool that names none, or whose granted tools under one rule name two.
+ */
+export function amountArgOf(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[]): (tool: string) => string | undefined {
+  return (tool) => {
+    const found = new Set<string>();
+    for (const g of grants) {
+      const suffix = grantSuffix(g.id);
+      for (const t of g.request.tools ?? []) {
+        if (ruleOf(t, suffix, rules)?.tool !== tool) continue;
+        const a = (t as { amount_argument?: unknown }).amount_argument;
+        found.add(typeof a === "string" ? a.trim().toLowerCase() : "");
+      }
+    }
+    const [only] = [...found];
+    return found.size === 1 && only ? only : undefined;
+  };
+}
+
 export function cardUnitOf(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): (tool: string, l: AgreedLimit) => CardUnit | undefined {
   return (tool, l) => {
     if (!l.quantity.startsWith("sum(")) return undefined;
@@ -1054,24 +1283,20 @@ export interface UnnamedFigure { tool: string; quantity: string; window: string;
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
- * with the same quantity, window and per: on a rule that names a per total, every one is held to it; on a rule that names
- * none, only with `perToTheLetter` (TAFS_RULES_PER=on, once Coach's rules carry them; until then the shape checks before
- * this one judge them). Not named: a count of 0 (each call asks), which only asks, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
+ * with the same quantity, window and per, on any rule with figures: a per total the rule doesn't give is unnamed. Not named: a count of 0 (each call asks), which only asks, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
  * titles it.
  */
-export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], perToTheLetter = false): UnnamedFigure[] {
+export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): UnnamedFigure[] {
   const out: UnnamedFigure[] = [];
   for (const g of grants) {
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
-      if (!name || isCheckoutPay(t)) continue;
+      if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
       if (!rule?.limits) continue;
-      const namesPer = rule.limits.some((l) => l.per);
       for (const f of figuresInAnyWindow(cards, name)) {
         if (f.quantity === "count" && f.limit === 0) continue;
-        if (f.per && !namesPer && !perToTheLetter) continue;
         if (!rule.limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }
@@ -1177,152 +1402,3 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
   }
   return undefined;
 }
-
-/**
- * Whether a rules notice's words say every call asks the owner: "every refund asks you first", "chaque remboursement attend
- * votre accord". Read in the languages tafs cloud speaks to Coach in most (en, fr, de, es, it, nl, pl, pt), as each says it:
- * a word for every or each, then the verb that asks, with no digit between them, since "every refund over 50 EUR asks" is a
- * figure that asks, not every call; nor with a figure after the verb set by an amount word right beside it, in the same clause
- * ("every refund asks you first when it's over 5 EUR"; "over the phone" and a condition word alone set nothing), up to a
- * comma or the language's "and" or "but". Used only to hold a money rule that asks to a count of 0 a day (moneyCardsOf); words in
- * another language aren't read, and the rule's own figures stand, as before.
- */
-export function saysEveryCallAsks(text: string): boolean {
-  // Turkish and Azerbaijani İ lower-cases to i with a combining dot (U+0307): dropped, so "SİZE" reads as "size". Catalan's
-  // l·l is read as ll, so its middle dot (U+00B7, which is also the Greek semicolon after NFC) never ends a clause.
-  const folded = text.normalize("NFC").toLowerCase().replace(/\u0307/g, "").replace(/l\u00b7l/g, "ll");
-  return EVERY_CALL_ASKS.some((re) => re.test(folded));
-}
-
-const between = "[^\\d.;:!?\\n]{1,60}?";
-// Words that set an amount's threshold with the figure right beside them, in the same order as the languages below: one
-// with its figure after the verb, in the same clause, is a figure that asks, not every call ("every refund asks you first
-// when it's over 5 EUR"; an Eval, 26 Nov, read it as every call, the rules were held to a count of 0 a day, and a €4 refund
-// was held). A condition word ("when", "if") sets nothing alone, nor an amount word with no figure right after it: "every
-// refund asks you first over the phone, up to €50 a day" is every call ("over the phone", "über das Handy" read as a
-// threshold whenever any figure followed, which failed open). "up to €50 a day" names no threshold either.
-const AMOUNTS = [
-  "over|above|past|beyond|more than|greater than|exceeds?|exceeding",
-  "au-delà de|au-dessus de|plus de|dépasse|dépassant|supérieure? à",
-  "über|ab|mehr als|übersteigt|oberhalb von|höher als",
-  "más de|por encima de|supera|superior a|a partir de",
-  "oltre|sopra|più di|supera|superiore a",
-  "boven|meer dan|vanaf|overschrijdt|hoger dan",
-  "powyżej|ponad|więcej niż|przekracza|przekroczy",
-  "acima de|mais de|ultrapassa|ultrapassar|excede|superior a|passa de|passar de|a partir de",
-];
-// The same with the figure right before them ("€5 or more", "wenn sie 5 € übersteigt").
-const AMOUNTS_AFTER = [
-  "or more|or above|or over|and (?:more|above|over|up)", "ou plus|et plus|et au-delà", "oder mehr|und mehr|übersteigt|überschreitet",
-  "o más|y más", "o più|e oltre", "of meer|en meer|overschrijdt|overstijgt", "lub więcej|i więcej", "ou mais|e acima",
-];
-// Where the clause after the verb ends for that look: a comma (unless a word that opens a condition follows it), or the
-// language's "and" or "but", as well as a stop. So
-// "every refund asks you first, and refunds over €200 a day are refused" still reads as every call: that figure is another
-// rule's.
-const CLAUSE_JOINS = ["and|but|while", "et|mais", "und|aber", "y|pero", "e|ma", "en|maar", "i|a|ale", "e|mas"];
-// The words that open a condition after a comma ("…asks you first, when it's over 5 EUR"): German and Polish put a comma
-// there by rule, and the others often do, so a comma ends the look only when what follows isn't one of these. A comma
-// before "over …" or anything else still ends it, so "…, over a day refunds stop at 50 EUR" stays every call.
-const CONDITIONS = [
-  // "once" opens a condition only before what it's about ("…, once it's over 5 EUR"), not in "…, once a day at 9".
-  "when|whenever|if|once(?= (?:it|they|its|the|that|this|a refund|a payment)(?![\\p{L}\\p{N}]))", "quand|si|s'il|s’il|dès que|dès qu'il|dès qu’il|lorsque|lorsqu'il|lorsqu’il", "wenn|falls|sobald",
-  "cuando|si|una vez que", "quando|se|una volta che", "als|wanneer|zodra", "gdy|jeśli|jeżeli|kiedy", "quando|se|caso",
-];
-// A clause's end in each script's own punctuation too: ، ؛ ؟ ۔ । ॥, Armenian ։, Khmer ។ ៕, full-width ； ：, and the Greek
-// semicolon (U+0387, which NFC writes as U+00B7, the form read here).
-const CLAUSE_ENDS = "،؛؟۔।॥։។៕；：\\u00b7";
-const COMMAS = ",،、，";
-const STOPS = `.;:!?\\n。．！？；：${CLAUSE_ENDS}`;
-const wordIn = (w: string, unspaced = false) => (unspaced ? `(?:${w})` : `(?<![\\p{L}\\p{N}])(?:${w})(?![\\p{L}\\p{N}])`);
-// Between an amount word and its figure: a currency sign or code, and a word of up to three letters (an article: "τα 5 €").
-const TO_FIGURE = `\\s{0,2}(?:\\p{L}{1,3}\\s{1,2})?(?:[^\\p{L}\\p{Nd}\\s${COMMAS}${STOPS}]{1,2}\\s{0,2}|(?:eur|euros?|usd|gbp|chf)\\s{0,2})?\\p{Nd}`;
-interface AmountWords { amounts?: string; after?: string; joins: string; conditions: string; unspaced?: boolean }
-// After the verb that asks: an amount word with its figure, in the same clause. The look ends at a stop, at a comma unless a
-// condition word follows it, and at the language's "and" or "but" (joins, a whole pattern).
-const amountLook = ({ amounts, after, joins, conditions, unspaced }: AmountWords) => {
-  const sets = [
-    amounts ? `${wordIn(amounts, unspaced)}${TO_FIGURE}` : "",
-    after ? `\\p{Nd}[^\\p{Nd}${COMMAS}${STOPS}]{0,15}?${wordIn(after, unspaced)}` : "",
-  ].filter(Boolean);
-  if (!sets.length) return "";
-  return `(?!(?:(?!${joins})(?:[^${COMMAS}${STOPS}]|[${COMMAS}](?=\\s*${wordIn(conditions, unspaced)}))){0,80}?(?:${sets.join("|")}))`;
-};
-const EVERY_CALL_ASKS: RegExp[] = [
-  ["every|each", [
-    "(?:will |must |should |always |first )?asks? (?:you|first)",
-    "(?:will |must |should |always )?waits? for (?:your|you)",
-    "(?:will |must |should )?(?:needs?|requires?) (?:your (?:approval|ok|okay|yes|confirmation)|you to (?:approve|confirm|ok))",
-    "(?:is|are|will be|must be|gets?|has to be) (?:approved|confirmed|okayed|ok'?d|checked) by you",
-    "(?:goes|go|will go|is sent|comes|will come) to you first",
-  ].join("|")],
-  ["chaque|tout|toute", [
-    "vous (?:demande|demandera|sera soumise?|est soumise?|est envoyée?)",
-    "(?:attend|attendra|nécessite|nécessitera|requiert|demande|demandera) votre (?:accord|approbation|validation|feu vert)",
-    "(?:est|sera|doit être) (?:validée?|approuvée?|confirmée?) par vous",
-    "passe (?:d'abord |d’abord )?par vous",
-  ].join("|")],
-  ["jede|jeder|jedes|jeden", [
-    "fragt (?:dich|sie)", "wird (?:dich|sie) (?:zuerst )?fragen",
-    "(?:wartet|wird) auf (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:braucht|benötigt|erfordert|muss|wird) (?:deine|ihre) (?:zustimmung|freigabe|genehmigung)",
-    "(?:wird|muss) (?:zuerst )?von (?:dir|ihnen) (?:freigegeben|genehmigt|bestätigt)",
-    "geht (?:zuerst )?an (?:dich|sie)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:te|le) (?:pregunta|preguntará)",
-    "(?:espera|esperará|necesita|necesitará|requiere|requerirá) (?:tu|su) (?:aprobación|visto bueno|autorización|confirmación)",
-    "(?:es|será|debe ser) (?:aprobad[oa]|confirmad[oa]|autorizad[oa]) por (?:ti|usted)",
-    "(?:pasa|pasará|va) (?:primero )?por (?:ti|usted)",
-  ].join("|")],
-  ["ogni", [
-    "(?:ti|le) (?:chiede|chiederà)",
-    "(?:aspetta|aspetterà|attende|attenderà|richiede|richiederà) la (?:tua|sua) (?:approvazione|conferma|autorizzazione)",
-    "ha bisogno della (?:tua|sua) (?:approvazione|conferma)",
-    "(?:è|sarà|deve essere) (?:approvat[oa]|confermat[oa]|autorizzat[oa]) da te",
-    "passa (?:prima )?da te",
-  ].join("|")],
-  ["elke|iedere|ieder", [
-    "vraagt (?:je|jou|u)", "zal (?:je|jou|u) (?:eerst )?vragen",
-    "(?:wacht|zal wachten) op (?:je|jouw|uw) (?:goedkeuring|akkoord|ok)",
-    "(?:heeft|vereist|vraagt) (?:je|jouw|uw) (?:goedkeuring|akkoord)",
-    "(?:wordt|moet worden|zal worden) (?:eerst )?(?:goedgekeurd|bevestigd) door (?:jou|u)",
-    "gaat (?:eerst )?naar (?:jou|u)",
-  ].join("|")],
-  ["każdy|każda|każde|każdego|każdej", [
-    "pyta (?:cię|ciebie|pana|panią)", "zapyta (?:cię|ciebie|pana|panią)",
-    "(?:czeka|będzie czekać) na (?:twoją|pana|pani) (?:zgodę|akceptację|zatwierdzenie)",
-    "(?:wymaga|potrzebuje|będzie wymagać) (?:twojej|pana|pani) (?:zgody|akceptacji|zatwierdzenia)",
-    "(?:jest|będzie|musi być) (?:najpierw )?(?:zatwierdzan[yae]|zatwierdzon[yae]|akceptowan[yae]) przez (?:ciebie|pana|panią)",
-    "trafia (?:najpierw )?do (?:ciebie|pana|pani)",
-  ].join("|")],
-  ["cada|todo|toda", [
-    "(?:lhe|te) (?:pergunta|perguntará)", "(?:pergunta|perguntará)-(?:lhe|te)",
-    "(?:espera|esperará|aguarda|aguardará|precisa|precisará|requer|exige) (?:da |a |pela )?(?:sua|tua) (?:aprovação|autorização|confirmação)",
-    "(?:é|será|tem de ser|deve ser) (?:aprovad[oa]|confirmad[oa]|autorizad[oa]) por (?:você|ti)",
-    "(?:passa|vai) (?:primeiro )?por (?:você|ti)",
-  ].join("|")],
-].map(([every, asks], i) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${every})\\s${between}(?:${asks})(?![\\p{L}\\p{N}])${amountLook({ amounts: AMOUNTS[i]!, after: AMOUNTS_AFTER[i]!, joins: wordIn(CLAUSE_JOINS[i]!), conditions: CONDITIONS[i]! })}`, "u"));
-
-// The other 35 app languages, and pt-BR's own forms (every-call-words.ts): a gap that may be empty (Mongolian's "бүр" sits
-// right before the verb), and, in scripts written without spaces, no word boundaries, within 40 characters of one clause.
-// In the languages that put "over €5" before the noun (EVERY_CALL_CLAUSE_STARTS), never after a figure earlier in the same
-// clause. Elsewhere the gap's refusal of a digit already keeps "every refund over €5 asks you" a cap, and a guard would miss
-// "€50 a day and every refund asks you first".
-// A figure in any script's digits (٥, ५, ５…), and a clause's end in its own punctuation (CLAUSE_ENDS).
-// The guard: no figure within 30 characters before "every", unless a stop or the language's "and" or "but" comes between.
-const noFigureBefore = (starts: string) => `(?<!\\p{Nd}(?:(?!${starts})[^\\p{Nd}.,;:!?\\n、，。．！？${CLAUSE_ENDS}]){0,30})`;
-const betweenOrNone = `[^\\p{Nd}.;:!?\\n${CLAUSE_ENDS}]{0,60}?`;
-const guardFor = (lang: string) => (EVERY_CALL_CLAUSE_STARTS[lang] ? noFigureBefore(EVERY_CALL_CLAUSE_STARTS[lang]!) : "");
-// After the verb, as for the eight (amountLook), in each language's own words (every-call-thresholds.ts).
-const UNSPACED_THRESHOLDS = new Set(["zh-Hant", "th", "lo", "km"]);
-const lookFor = (lang: string) => amountLook({
-  amounts: EVERY_CALL_AMOUNTS[lang], after: EVERY_CALL_AMOUNTS_AFTER[lang], joins: EVERY_CALL_JOINS[lang] ?? "(?!)",
-  conditions: EVERY_CALL_CONDITIONS[lang] ?? "(?!)", unspaced: UNSPACED_THRESHOLDS.has(lang),
-});
-EVERY_CALL_ASKS.push(
-  ...Object.entries(EVERY_CALL_SPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?<![\\p{L}\\p{N}])(?:${every})\\s${betweenOrNone}(?:${asks.join("|")})(?![\\p{L}\\p{N}])${lookFor(lang)}`, "u")),
-  ...Object.entries(EVERY_CALL_UNSPACED).map(([lang, [every, asks]]) =>
-    new RegExp(`${guardFor(lang)}(?:${every})[^\\p{Nd}。．！？!?.\\n${CLAUSE_ENDS}]{0,40}?(?:${asks.join("|")})${lookFor(lang)}`, "u")),
-);

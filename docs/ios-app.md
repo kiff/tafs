@@ -12,7 +12,7 @@ The same project builds the Mac app, with Mac Catalyst: [mac-app.md](mac-app.md)
 | Target | Sources | What it is |
 |---|---|---|
 | `Tafs` | `ios/Tafs`, `ios/Shared` | The app |
-| `TafsWidgets` | `ios/TafsWidgets`, `ios/Shared` | The Live Activity for the first held call, on the lock screen and in the Dynamic Island (iOS 16.1) |
+| `TafsWidgets` | `ios/TafsWidgets`, `ios/Shared` | The Live Activity for the first held call, on the lock screen and in the Dynamic Island (iOS 16.1). It carries nothing private, since it shows on a locked phone: "A taf needs you", how many more wait and the countdown (`HeldLockScreenView`). The taf, the amount, the payee and the reason stay in Needs you, and its words are the app's |
 | `TafsNotify` | `ios/Notify` | The notification service extension: fills in a hold's alert from KIFF ([approvals.md](approvals.md#alerts-while-tafs-is-closed)) |
 | `TafsTests` | `ios/TafsTests` | Unit tests |
 | `TafsUITests` | `ios/TafsUITests` | UI tests |
@@ -108,6 +108,16 @@ so a door's knocks sit in the chat at their own times (`ChatItem.knock`). A pair
 message, kept from its knock, reads "Paired · Do it or Ignore this message", calmly, and sits
 apart from strangers' knocks on the door's own screen. A door shows tafs cloud's words for itself
 (`words`: `state`, `tap`, `settings`); the app's own lines stand in only where it sends none.
+
+**An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
+email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
+replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
+switch, drawn only with its title, line and `on_prompt`. **Pair someone** has its own ⓘ beside it, tafs cloud's
+`words.pair_sheet`, read whole or not at all, as on Android: a door without it draws no ⓘ. Turning either on is signed over the exact
+`PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
+Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
+tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
+it, with tafs cloud's words.
 
 **A connection its vendor signed out** (`needs_reconnect`): its taf waits on the owner at the
 top of the home list, its row reading planque's `status_words` ("Signed out by Stripe · sign in
@@ -337,8 +347,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
     per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
     unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
-    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
-    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's `scheduled_line` on a plan KIFF
+    marks `scheduled` where a tap wouldn't buy (the App Store already holds the move at the renewal, a downgrade chosen
+    in the period, so Choose would ask for the same change again; a mark with no visible line is any card, as Android's
+    `cardSlot`); KIFF's billed-elsewhere line in the buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
     offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again
@@ -652,6 +664,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   words. The bubble shows tafs cloud's words and **Resume**, which opens that Halt screen: the account's, in Coach's
   chat too, or the taf's own. Resuming there is the person's act behind Face ID; the bubble resumes nothing by itself.
   Retry then sends the message.
+- **Halt all's words** (`HaltScreen` with no taf): tafs cloud serves its ⓘ sheet (`sheet`) and, when mail or app events
+  wait, Resume's line on what runs first (`held_line`) beside `halt` in `GET /v1/halt`, and the app reads both from there
+  (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
+  neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
   amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps
@@ -997,11 +1013,79 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
 
 As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
 
+## Back to the chat that asked
+
+An approval made on Needs you, the lock screen or the watch goes back to the chat that asked, at the request (`design/approve-back-to-chat-mockup`):
+
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on `holds/{id}/continue`, only for this person's own chat with that taf). Only the held call's own taf's chat, or Coach's (`setup`), is opened (`AppModel.backTo`); another taf's chat never is. Extra room goes back too, and so does Allow this from now on when the call goes with it (its run goes on at once). Approved on the chat's own card or the taf's own page (`HeldCallCard(inChat: true)`), nothing moves. Refused, failed or with no chat named, Needs you stays.
+- **A step a taf handed its owner:** Done on Needs you goes back to `your_steps[].session`. The row says "Asked in {taf}'s chat" when it names one. Skip, or Done on the taf's own page, stays.
+- **The pill:** back in the chat, "{n} more need you" at its top while others wait. A tap opens Needs you.
+
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). A row is ? guessed when KIFF's `kind_floor` is below the tool's class, ✓ known only when KIFF serves `kind_known: true`, and unmarked otherwise; a tap on a mark says why. Hands-out tools sit under their class until KIFF marks them. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.
+
+A tool KIFF doesn't know (`kind_known: false`, its class irreversible only because unknown is closed) has its own lines, in every app language (`app/strings/<lang>/may_do.json`), for whichever app draws it first:
+
+- **The mark:** "not known" (`may_do.kind.unknown`); the section's summary counts them (`may_do.kind.unknown_count`).
+- **A tap on the mark:** where KIFF serves `kind_floor: read` (its app marks it read-only, the grant opens it and the Card counts its calls), `may_do.kind.unknown_why` ends "if it only reads, you can say so", and the sheet offers "It only reads" (`may_do.kind.say_reads`). Anywhere else, `may_do.kind.unknown_why_write` says only that it asks each time, and nothing is offered.
+- **Where the pick can't be signed** (the Windows and Linux apps, from their own repos; never the phones or the iPad, which sign the pick): on a re-ask of Setup's reads, whose pick only the phone's approval key signs, that row's tap says `may_do.kind.unknown_why_phone`, which ends "you can say so when you approve on your phone or iPad", and nothing is offered there. The gate is the same: a row that wouldn't offer the pick anywhere says `unknown_why_write`.
+- **The app's own description** sits under "How {app} describes it" (`may_do.kind.tool_says`), drawn apart as the app's words.
+- **Picking "It only reads"** shows `may_do.kind.you_say_reads` before signing: it runs without asking within this Card's limits, a call that names an amount still asks, and a changed Card asks again. The row is then marked "you said it only reads" (`may_do.kind.you_said_reads`).
+- **If KIFF refuses the pick** because it knows the tool, the row says `may_do.kind.kept`.
+
+**On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_unknown: true`, on any floor, and the
+section counts every such row, as KIFF and the desktops do. Only where KIFF also serves `kind_floor: read` above the class (the app
+marks it read-only and the Card counts its calls) are its choices `read`, or its class and stricter, never `write` (`kindBelowFloor`):
+a tap there says `unknown_why` and offers "It only reads", whose line shows before OK keeps the pick. On any other floor a tap says
+`unknown_why_write`, with no button. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
+its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
+asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
+description and a mark for which rows they fit.
+
+**How each row runs is KIFF's served gate, never the kind alone** (`ToolKinds.rule`, `accessLines`, `unknownWhy`; kiff/cloud
+`handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
+an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
+(the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
+unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
+is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
+KIFF's own mark that the Card signs a tool a read the person said (`gate_from: person_read` beside a `limits` gate for every call)
+reads "you said it only reads", with no why and nothing to pick, under the tool's class (`ToolKindRow.markedRead`). "It only reads"
+is offered only where the kind on offer is above a read (`mayBeSaidToRead`), so a Card already signed a read isn't asked again.
+With a pick, the card's lines are KIFF's preview of the draft with it (`AppModel.kindPreviews`), and so are the rows' gates
+(`ToolKinds.rows`'s `preview`): each row's `gate`, `gate_why`, `gate_when`, `gate_else` and `gate_limit` are the preview's grant
+for its action, so the rows say what the lines above them say. Its kind, floor, offer and KIFF's said-reads mark stay the draft's,
+since a preview marks a pick `person_read` before anything is signed, and a pick said to only read takes its why from the draft's
+gate (`ToolKindRow.draftGate`). The Mac and Android take the same rule.
+
+**A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
+never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from
+KIFF's preview, `GET /v1/me/setup-reads/preview?grant=…&tool=…` (every tool asked, sorted), read as a one-Card draft keyed
+`reask:<grant>` at the re-ask's digest (`KIFFClient.setupReadsPreview`, `AppModel.loadReask`). So a new re-ask is a new key and
+asks again. Its kinds section offers "It only reads" where KIFF does, and a pick reads the preview again with `kind=<tool>:read`.
+Approve sends tafs cloud the re-ask's digest as the shown digest, with no draft. tafs cloud answers with a `connect` step over that
+digest (`tafs.connect.v1|<tenant>|<grant>|<digest>`, key `critical`), checked as any connect step. The phone then sends planque's
+approve itself (`PlanqueClient.approveReask`): `{digest}`, plus `kinds` and `kinds_said` from KIFF's preview for exactly those
+picks, in sorted keys. It's signed by the approval key behind that Face ID as a `planque.request.v1`, with or without picks. A tap in a window
+doesn't count for a re-ask, nor does the device's signing key, so a re-ask never takes the window tafs cloud may hint.
+Nothing is signed for a re-ask whose Card wasn't read at that digest, a pick whose preview hasn't come, a session with no
+approval key, or kinds with no `kinds_said`. A failed approve with picks reads the preview again.
+
+**The pick, signed** (kiff/cloud k4 › the setup's one approval): a pick reads KIFF's preview of the draft with it
+(`GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>`, `KIFFClient.draft(id:kinds:)`), and the approval draws that preview's
+lines, "You said…" included. Every setup confirm of that version (`connect`, `approveKeyAndCard`, `approveToolsAndCard`,
+`makeAskedCall`) then sends `kinds` and each previewed Card's `kinds_said` beside `version` (`KIFFClient.ConfirmBody`, sorted
+keys), in the body the approval key signs behind Face ID. With no pick, the confirm is the one it always was. A preview KIFF
+refuses, or one for another version, drops the pick, never signs it unshown. A pick sent before its preview came goes with no
+digest, and KIFF refuses it (`read_again`), never a confirm that drops the person's word. A confirm with picks that didn't go
+through reads the preview again, so the next try signs KIFF's new lines.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
-someone outside"). Both show on the taf's Activity (`TafKnocksPanel`) and in its Doors tab, before the knocks, only to
-someone who manages the taf, and every word is tafs cloud's: an item without its words isn't drawn.
+someone outside"). Both show on the taf's door page (`DoorsView`), before the knocks, only to
+someone who manages the taf (Activity is the record, with no buttons: "Activity's record in sections" below), and every word is tafs cloud's: an item without its words isn't drawn.
 
 - **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
   would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
@@ -1016,8 +1100,8 @@ someone who manages the taf, and every word is tafs cloud's: an item without its
   own word: tafs cloud sends none for it yet), behind Face ID with tafs cloud's prompt, signs `{action: "send", text,
   text_sha256}`: the text exactly as typed and the phone's own hash of it. Send stays off while the field is blank, and
   a refusal keeps the writer and says why. **Ignore** signs nothing.
-- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening it on
-  Activity, beside its knocks.
+- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening the
+  taf's door page, where the reply is (its Setup, where its doors are listed, before its doors are read).
 
 `DoorsModel.send`, `discard`, `answer`, `ignore`. As on Android. Tests: `HeldReplyTests`.
 
@@ -1413,6 +1497,25 @@ Account → Devices → **Add a device** pairs one of the person's computers, or
   the code.
 - **Coach** can't start or confirm a pairing: both controls carry the confirm mark.
 - Its lines are tafs#1033's `settings.devices.pair*` keys, shared with Android.
+
+## A computer's asks
+
+A computer this phone added as `phone` (design/add-this-mac.md) approves nothing itself: it sends KIFF the exact request it would
+send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?for=me`, `AppModel.loadAsks`), and a
+`computer_ask` push reads them again with the phone's own session, trusting nothing from the push.
+
+- **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
+  port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
+  new Card and extra room; tafs cloud's for a version's switch and live, and a trial's install). The path is read as
+  written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
+- **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
+  draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
+  act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
+  "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
+- **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
+  approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
+  (`KIFFClient.answerAsk`), to tafs cloud for a version's or a trial's (`TafsCloud.answerAsk`). **Declining** is
+  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android.
 
 ## Pairing a Chrome
 
@@ -1850,6 +1953,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 
 `ChromeShotView` shows the picture a paired Chrome kept just before a taf's step acted (kept 30 days by planque, which keeps none while its switch is off). It reads `GET /v1/accounts/{tenant}/chromes/screenshots/{step}` through `PlanqueClient.chromeScreenshot(step:)`, signed by the device as the Chromes list is, and shows the bytes only if they are WebP, at most 120 KB, and hash to the `sha256` planque sent (`ChromeScreenshot.read`). A 404 reads "No picture is kept for this step"; anything else that goes wrong reads "The picture couldn't be loaded". A call's receipt (`ReceiptView`, from the Record) lists the pictures kept for it: `PlanqueClient.chromeShots(op:)` asks `GET /v1/accounts/{tenant}/chromes/screenshots?op=<proposal_id>` (device-signed, the query covered), which answers the step ids and times (oldest first, the newest 20, none past 30 days, no bytes). Each picture is a "See the page before this step" button that opens the viewer, which then reads that step's bytes. A call that was not a Chrome step, a failed list, or planque keeping none shows nothing: `AppModel.chromeShots` answers `[]` on any failure.
 
+**Which browser took it.** planque's list marks a picture the cloud browser took with `hosted: true` (absent on a paired Chrome's). `ChromeShotRef.readList` keeps it, and anything but `true` reads as the person's own Chrome, never dropping the picture. The receipt's row and the sheet then say "In the cloud browser" (`chrome.shot_from_cloud`, `ChromeShotRef.mark`); a paired Chrome's picture has no line. Test: `ChromeScreenshotTests.testTheCloudBrowsersPicturesAreMarkedAndAChromesAreNot`.
+
 ## A held sign-in fill: Refuse only, until the release card
 
 A held Chrome step whose `browser` block carries `sealed_fill` (or a plain `fill`) is a sign-in fill. Allowing it takes a
@@ -1895,7 +2000,8 @@ window narrower than the width nothing changes, so the iPhone is as it was. No p
 
 `.github/workflows/store-status.yml` (by hand, and twice a day at 06:17 and 17:17 UTC) says where the App Store stands without
 anyone signing in to App Store Connect: for iPhone and iPad and for macOS, the newest two App Store versions with Apple's review
-state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …), whether Apple has asked for something (a rejected
+state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …) and the build each is made of, once one is chosen
+(`(build N)`, from `GET /v1/appStoreVersions/{id}/build`; a number of another shape isn't printed), whether Apple has asked for something (a rejected
 version), and the latest TestFlight builds with their processing, internal and external states. It's `ios/scripts/asc-status.rb`,
 tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 
@@ -1981,6 +2087,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   The open submission's items are read with `include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion`, since App
   Store Connect sends an item's target only when it's named there. An item whose target doesn't come back counts as another
   item and stops the run.
+- **`withdraw` puts a newer build in place of a version waiting for review,** as Remove from Review and a rename do in the
+  console, with no web sign-in. App Store Connect keeps one open version per platform. It takes `version` (the one in review)
+  and `rename_to` (the one it becomes, later than it, not yet made), and writes nothing unless the version is
+  `WAITING_FOR_REVIEW` and the one submission waiting for review holds it alone. It then cancels that submission, reads the
+  version back until it's `DEVELOPER_REJECTED` (12 reads at most), renames it and reads the name back. `prepare` and
+  `submit` take a `DEVELOPER_REJECTED` version as they take a new one, so `prepare` with the new build and `submit` follow.
+  The cancel can't be undone: the version waits at the back of App Review's queue once it's submitted again.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
@@ -2084,3 +2197,70 @@ field draws tafs cloud's help line under it when `words.help` gives one for its 
   where the preview was.
 - **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
   a check the phone rebuilt (`BrandCheck.signable`).
+
+## CarPlay
+
+`CarPlay/CarScene.swift`, `Services/CarLines.swift` (`design/carplay-mockup`, the owner's answers of 13 Dec). The car lists
+the app only once the CarPlay "Voice Based Conversation" capability is in the iPhone app's profile. Not on the Mac.
+
+- **Your tafs**, the first screen: the tafs this phone talked to lately (`CarLately`, ids only, four at most), then the
+  others, each with its state; a halted or stopped taf isn't listed. Pins stay on the watch, so the car doesn't show them.
+  A tap starts that taf's call. It reads Talk's state from tafs cloud first when nothing on the phone has (the car can open
+  the app), and a tap that can't start always says why on the car's screen, never nothing: the call's own error; "It didn't
+  reach the server" when Talk's state can't be read; Talk off for the account (`car.talk_off`); voice consent still to give
+  on the phone (`car.allow_voice_first`); a taf with no tafs cloud id (`car.cant_take_calls`). A car call takes a voice
+  call's mode with no loudspeaker override, so the car's microphone and speakers carry it, asks for the car's own input by
+  name (`CarAudio`, else Bluetooth hands-free), and lowers other audio while it runs, back at its end. The microphone's tap
+  is made again on every route change. The `mic` message says the input (`in_port`) and the route changes (`route_changes`).
+- **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
+  an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
+  the car or by voice.
+- **The call's screen, iOS 26.4 and later** (design/carplay-redesign-mockup, frames 1 and 2): Apple's voice control screen
+  (`CPVoiceControlTemplate`), made once per call with one state for each moment (`CarCallScreen.all`): connecting, listening,
+  thinking, speaking and muted, each with the mascot, the call's own state words and at most the template's two buttons
+  (`CPVoiceControlState.actionButtons`). Listening has Mute and End, speaking has Stop and End, muted has Unmute and End, and
+  End is always on the right. The car switches to the call's state as it changes (`CarCallScreen.shown`). Frame 2's status
+  line ("Reading", "Working") waits on tafs cloud's `status` message, so until then the screen says the call's own state,
+  never a guessed one. Before iOS 26.4, the information screen below.
+- **A taf needs you, while driving** (frame 3, `CarNeedsYou`): a hold that comes while the car is connected is said once,
+  on the car's screen and aloud (`car.approve_on_phone`: the taf and the kind, never an amount or payee), with "Remind me
+  after the drive" and "Not now". Not over a call or another alert: one at a time, soonest first, and only the hold said is marked
+  said (`CarNeedsYou.step`), so a second one, or one that came during a call, is said when the alert closes or the call ends. Neither button answers it: nothing is approved in the
+  car. Remind me keeps the hold, and when CarPlay disconnects the phone shows a reminder for each one still held, titled
+  `alert.needs_you` (no taf): to approve it on the phone, or, past `expires_at`, `needs_you.expired_line`.
+- **Needs you on the car's dashboard, iOS 18 and later** (frame 5): the held Live Activity's small family
+  (`onCarDashboard()`: `supplementalActivityFamilies([.small])` on iOS 18, as an opaque result that differs by
+  `#available`, since `WidgetBundleBuilder` takes no `if`), drawn from the same fail-closed state as the lock
+  screen: "Needs you" and the countdown to `expires_at`, never a taf, a kind or an app. The car isn't a private screen
+  (passengers, a parked or shared car), and the car starts no activity of its own (`CarDashboardTests`).
+- **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
+  state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
+  Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way
+  to stop it mid-sentence. A car call
+  opens with the phone's own screen away (`VoiceCalls.car`), since the car's screen is where the person sees it.
+- **One unlock per drive:** the phone must have been unlocked once since it connected to the car (protected data at the
+  connect, or `protectedDataDidBecomeAvailable` after it). Without it the car says `car.unlock_once` and asks for no
+  ticket; the start sends `car: true` with `car_unlocked`, and tafs cloud refuses a car call without the unlock
+  (`car_locked`, docs/voice.md).
+- The car can connect before the phone's window (the phone in a pocket): its lists fill once `TafsApp` sets
+  `CarScene.model`.
+
+## Activity's record in sections
+
+For whoever manages a taf, its Activity starts with its record, as on Android (tafs#3576): tafs cloud's sections, its
+cases then senders its door doesn't know (`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, by the taf's tafs
+cloud id), each under tafs cloud's title and grouped by the served `day_title`, with each row's `time`
+(`RecordSectionsView`, `TafsCloud.ActivitySection`).
+
+- **No buttons.** A row opens where its item is: a case's thread on Activity (Back returns to the record), or the
+  door's page, where Do it, Pair and Ignore are, in a sheet. A case waiting on the person carries tafs cloud's `link`
+  ("Answer in Refunds's chat"), which opens the taf's chat.
+- **20 rows a page**, each section with its own cursor, the next read as the section's end comes into view: one read at a
+  time for each, each row once across pages (`ActivitySection.join`: its newest read wins), and a `next` that's a cursor
+  already read ends that section's paging. A failed page says so in the section with Try again.
+- **Every word is tafs cloud's**, drawn without direction characters; a row that doesn't read is left out, never the
+  section.
+- **Where tafs cloud serves no sections yet** (either answers 404), Activity draws the door's case list as before,
+  button-free. Held replies, unanswered writers and knocks are on the door page with their buttons, and the knocks are
+  in the chat at their times, so Activity no longer draws them.
+

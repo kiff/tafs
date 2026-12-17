@@ -1,0 +1,1 @@
+- **iPhone and iPad:** an admin's Download my data now includes KIFF's record of the whole account. The tap carries this device's signature for KIFF's account export, made with the device key and no Face ID, as on Android. A member's download is unchanged. ([docs/data.md](../docs/data.md))

@@ -1,0 +1,5 @@
+Novità:
+• L'orologio si apre sui tafs fissati, ognuno a un tocco da una chiamata; Fissa e Rimuovi sono nella pagina di un taf.
+• Un riquadro «Parla» con i tafs fissati, o gli ultimi due che hai chiamato, ognuno a un tocco dalla sua chiamata.
+• In una chiamata, la voce del taf suona come un contenuto multimediale, meno ovattata.
+• «Parla» emette un tono ascendente quando ascolta e lievi tocchi mentre il taf lavora.

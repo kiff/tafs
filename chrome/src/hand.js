@@ -12,12 +12,14 @@ export const WORDS_MAX = 280;
 // the taf's words can't be drawn as something other than what they say.
 const CONTROL = /\p{Cc}/u;
 const DIRECTION = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+// Characters that draw nothing, so words could hide inside them: refused the same way (tafs cloud's UNSEEN, plain.ts).
+const UNSEEN = /[\u00ad\u180e\u2060-\u2064\u206a-\u206f\ufeff\u{e0000}-\u{e007f}]/u;
 
-/** Whether `words` is what a hand-over may say: a string of 1 to 280 characters, no control or direction characters. */
+/** Whether `words` is what a hand-over may say: a string of 1 to 280 characters, no control, direction or unseen characters. */
 export function validWords(words) {
   if (typeof words !== "string") return false;
   const n = [...words].length;
-  return n >= 1 && n <= WORDS_MAX && words.trim().length > 0 && !CONTROL.test(words) && !DIRECTION.test(words);
+  return n >= 1 && n <= WORDS_MAX && words.trim().length > 0 && !CONTROL.test(words) && !DIRECTION.test(words) && !UNSEEN.test(words);
 }
 
 /**

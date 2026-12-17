@@ -259,6 +259,44 @@ class VoiceCallsTest {
     assertEquals(listOf("taf_1"), reloaded)
   }
 
+  /**
+   * End call on an open call tells tafs cloud too (`POST /v1/me/voice/end`), beside the relay's hang-up, since that socket may be
+   * gone: otherwise the account's call can stay open and the next Talk is refused `voice_open`. A refusal changes nothing.
+   */
+  @Test fun endingAnOpenCallTellsTafsCloudTooAndARefusalChangesNothing() {
+    openCall()
+    reading.leave()
+    scope.runCurrent()
+    assertTrue("the relay hears the hang-up", line.texts.any { it.contains("hangup") })
+    val end = transport.requestsTo("POST /v1/me/voice/end").single()
+    // Named by the id the start answered, so tafs cloud ends only this call.
+    val callId = kotlinx.serialization.json.Json.parseToJsonElement(start).let { (it as kotlinx.serialization.json.JsonObject)["call"]!!.toString().trim('"') }
+    assertEquals("""{"call":"$callId"}""", String(end.body!!))
+    assertEquals(1, transport.requestsTo("POST /v1/me/voice/end").size)
+    assertNull(reading.ui.value.call)
+    assertNull("a 404 there is no error on the screen", reading.ui.value.error)
+  }
+
+  @Test fun aHangUpOnAnOpenCallTellsTafsCloudOnceAndAnEndedCallNever() {
+    openCall()
+    transport.answer("POST /v1/me/voice/end", 200, """{"ended":true}""")
+    reading.hangUp()
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/me/voice/end").size)
+    reading.leave()
+    scope.runCurrent()
+    assertEquals("a call already ended isn't ended again", 1, transport.requestsTo("POST /v1/me/voice/end").size)
+  }
+
+  @Test fun leavingACallThatEndedOnItsOwnTellsTafsCloudNothing() {
+    openCall()
+    listener!!.onText("""{"type":"ended","reason":"time"}""")
+    scope.runCurrent()
+    reading.leave()
+    scope.runCurrent()
+    assertTrue(transport.requestsTo("POST /v1/me/voice/end").isEmpty())
+  }
+
   /** Leaving with no call reads nothing. */
   @Test fun leavingWithNoCallReadsNothing() {
     reading.leave()

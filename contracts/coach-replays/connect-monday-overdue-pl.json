@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 21, a random Composio app (Monday.com, drawn with HubSpot and Mailchimp): a real job with no recipe, asked in Polish, every Friday at 17:00 the owner hears which of their Monday.com items are past their due date. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Monday.com with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "W każdy piątek o 17:00 powiedz mi, które moje zadania w Monday.com są po terminie.",
+      "text": "Dobrze: w każdy piątek o 17:00 sprawdzę twój Monday.com i napiszę ci, które zadania są po terminie.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "pl"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Nie wiem jeszcze, ile kredytów zużyje. Po pierwszym tygodniu zobaczysz, ile naprawdę zużywa.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Nie wiem jeszcze, ile kredytów zużyje. Po pierwszym tygodniu zobaczysz, ile naprawdę zużywa. Do tego potrzebuję Monday.com, tylko do odczytu zadań. Oto prośba do zatwierdzenia.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:monday",
+            "name": "overdue-items",
+            "taf_name": "Zadania po terminie"
+          },
+          "result": {
+            "id": "grt_b21monday",
+            "agent": "overdue-items-m7p3x9qd",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-monday",
+            "grant": "grt_b21monday"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Monday.com jest połączony. Teraz przygotuję Card: tylko odczyt zadań i jedna wiadomość do ciebie w każdy piątek.",
+      "calls": []
+    }
+  ]
+}

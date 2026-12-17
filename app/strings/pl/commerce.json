@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Zatwierdź na telefonie",
+  "commerce.ask_about_it": "Zapytaj o to",
   "commerce.compare.delivery": "Dostawa",
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Zwroty",
@@ -32,6 +33,7 @@
     "other": "Maks. {count} dnia"
   },
   "commerce.found": "Wyniki: {count}",
+  "commerce.lowest_found": "Najtańsze znalezione",
   "commerce.no_answer": "Brak odpowiedzi na czas",
   "commerce.not_stated": "Sklep tego nie podaje",
   "commerce.pay_in_chrome.body": "Kasa jest otwarta i wypełniona w Twoim Chrome. Zobaczysz tam warunki sklepu i zapłacisz własną kartą. taf działa dalej, gdy zapłacisz.",
@@ -43,6 +45,8 @@
   "commerce.picked_how": "Wybrane spośród sklepów, które odpowiedziały, według Twojej prośby: cena z dostawą, czas dostawy, zwroty i to, o co prosisz. Żaden sklep nie płaci za to, by zostać wybranym.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Wcześniej {price}, według sklepu",
+  "commerce.prices_as_of": "Ceny z dnia",
+  "commerce.products": "Produkty",
   "commerce.rank": "nr {rank}",
   "commerce.returns.days": {
     "one": "Zwroty: {count} dzień",
@@ -59,8 +63,10 @@
   "commerce.returns.free_unlimited": "Darmowe zwroty: w dowolnym momencie",
   "commerce.returns.not_permitted": "Bez zwrotów",
   "commerce.returns.unlimited": "Zwroty: w dowolnym momencie",
+  "commerce.search_again": "Szukaj ponownie",
   "commerce.seller_unstated": "Sklep nie podał, kto to sprzedaje",
   "commerce.shop_late": "{shop} nie odpowiedział na czas, więc nie ma go na tej liście.",
+  "commerce.shops_picked_from": "Sklepy, z których wybrano",
   "commerce.show_more": "Pokaż więcej: {count}",
   "commerce.still_checking": "Wciąż sprawdzam: {shops}…",
   "commerce.unit.item": "szt.",

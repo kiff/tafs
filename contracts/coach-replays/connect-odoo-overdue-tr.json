@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 25, a random Composio app (Odoo, drawn with Discord and GitHub from the apps planque has a guide for): a real job with no recipe, asked in Turkish, every weekday morning at 8 the owner hears which Odoo invoices are past due. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Odoo with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Her iş günü sabah 8'de Odoo'da vadesi geçmiş faturaları bana söyle.",
+      "text": "Tamam: her iş günü sabah 8'de Odoo'daki faturalara bakıp vadesi geçenleri size söyleyeceğim.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "tr"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Kaç kredi kullanacağını henüz söyleyemem. İlk haftanın ardından gerçekte ne kullandığını göreceksiniz.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Kaç kredi kullanacağını henüz söyleyemem. İlk haftanın ardından gerçekte ne kullandığını göreceksiniz. Bunun için faturaları okumak üzere Odoo gerekiyor. Onaylamanız için bağlantı burada.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:odoo",
+            "name": "overdue-invoices",
+            "taf_name": "Vadesi geçmiş faturalar"
+          },
+          "result": {
+            "id": "grt_b25odoo",
+            "agent": "overdue-invoices-r4n8w2kd",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-odoo",
+            "grant": "grt_b25odoo"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Odoo bağlandı. Şimdi Kartını hazırlıyorum: yalnızca faturaları okumak ve her iş günü bir mesaj.",
+      "calls": []
+    }
+  ]
+}

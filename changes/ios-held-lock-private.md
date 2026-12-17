@@ -1,0 +1,1 @@
+- iPhone and iPad: a held call's Live Activity no longer shows its amount, payee, reason or the taf's name on the lock screen, only "A taf needs you" and the time left; the details are in Needs you. Its lines are now in your language.

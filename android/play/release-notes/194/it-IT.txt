@@ -1,0 +1,4 @@
+Novità:
+• Quando approvi un taf, ogni strumento ora dice cosa fa KIFF con le sue chiamate: entro i limiti della Card, chiedendoti ogni volta, oppure chiuso.
+• La scheda di Setup segna uno strumento che hai detto che legge soltanto. «Legge soltanto» è offerto solo per uno strumento previsto per fare di più.
+• In «Collega app», la scheda di Chrome dice perché non è stato possibile leggere i tuoi Chrome, con «Riprova», e offre «Associa un Chrome» se non ce n’è nessuno.

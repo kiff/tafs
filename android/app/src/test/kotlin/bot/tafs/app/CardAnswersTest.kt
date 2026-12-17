@@ -164,6 +164,26 @@ class CardAnswersTest {
     assertTrue(m.state.value.cardsTaken.isEmpty())
   }
 
+  @Test fun aCardCoachSendsAgainUnderTheSameIdIsOpenToAnswerNotTaken() = runTest {
+    reads()
+    val confirm = cards.first().second
+    // The rules changed after the owner agreed: Coach asks again with the same card id, unanswered, with its new words.
+    val again = """{"type":"confirm","id":"c1","title":"Use these updated rules?","options":[{"label":"Agree","value":"agree"}]}"""
+    transport.answer(conversation, 200, """{"messages":[],"components":[${shown("c1", confirm)}]}""")
+    transport.answer(conversation, 200, """{"messages":[],"components":[{"at":"2026-10-30T05:05:00Z","session":"s1","run":"r2","component":$again}]}""")
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertTrue(m.answerCard("confirm", "c1", "agree"))
+    settle()
+    val card = m.state.value.coachComponents.single()
+    assertEquals("Use these updated rules?", card.component.title)
+    assertNull(card.answer)
+    assertFalse("a card sent again with new words waits for its own answer, not drawn as taken", m.state.value.cardsTaken.contains(card.ref))
+  }
+
   @Test fun aQuestionsCardsAnswerGoesAsItsJson() = runTest {
     reads()
     transport.answer(conversation, 200, """{"messages":[],"components":[${shown("q1", cards[1].second)}]}""")

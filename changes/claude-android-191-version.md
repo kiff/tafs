@@ -1,0 +1,1 @@
+- Android 1.91.0 (191): Download my data opens its link only when it is a plain https address with no user name or password; approval, sign-out and sign-in lines that never guess a gender, and Brazilian Portuguese lines that read as Brazilian.

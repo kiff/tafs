@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "{device} ini tidak dapat menyimpan file.",
   "export.download_about": "Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.",
   "export.download_failed": "Data Anda tidak dapat disiapkan.",
   "export.download_gone": "Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.",

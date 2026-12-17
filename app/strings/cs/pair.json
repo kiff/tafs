@@ -1,6 +1,7 @@
 {
   "pair.added": "Tento {device} je přidaný.",
   "pair.added_passkey": "Tento {device} nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.",
+  "pair.already_connected": "Tento počítač je už k vašemu účtu připojený.",
   "pair.check_code_lead": "Telefon se zeptá, jestli váš {device} ukazuje tento kód:",
   "pair.code_expired": "Platnost tohoto kódu vypršela.",
   "pair.device_name": "tafs na tomto zařízení ({device})",
@@ -18,6 +19,8 @@
   "pair.refused_title": "Telefon tento {device} nepřidal",
   "pair.steps": "V telefonu otevřete tafs, pak {account}, {devices}, {pair}. Naskenujte tento kód.",
   "pair.title": "Přidejte tento {device} pomocí telefonu",
+  "pair.via_phone.lead": "Tento {device} dělá všechno ostatní. Když něco potřebuje váš souhlas, zeptá se vašeho telefonu a vy to tam schválíte otiskem prstu nebo obličejem.",
+  "pair.via_phone.title": "Schvaluje se v telefonu",
   "pair.view_only.add": "Přidat tento {device}",
   "pair.view_only.lead": "Tento {device} ukazuje vaše tafy, Čeká na vás a Záznam. Schvalovat může až poté, co ho přidáte pomocí telefonu.",
   "pair.view_only.title": "Jen prohlížení",

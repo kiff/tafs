@@ -1,0 +1,1 @@
+- **Every Coach replay is now checked for an Agree that names its rules ([runtime/test/coach-replay.test.ts](../runtime/test/coach-replay.test.ts)).** A confirm with an Agree must name a notice shown earlier in the same chat. A set-up's Agree with no rules is a card the person can't answer, and the check carries that failing chat.

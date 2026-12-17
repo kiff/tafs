@@ -1,0 +1,4 @@
+Novedades:
+• En la aprobación de configuración de Coach, puedes decir que una herramienta que KIFF no conoce solo lee, si su app la marca como de solo lectura, o hacer más estricto el tipo de una herramienta.
+• Las herramientas que KIFF no conoce aparecen como «desconocido».
+• Una llamada con «Hablar» va al manos libres de tu auto o a unos audífonos Bluetooth cuando hay uno conectado, incluso a mitad de la llamada, y la música baja o se pausa mientras dura.

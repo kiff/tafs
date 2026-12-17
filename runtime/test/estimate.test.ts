@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { type CreditRun, type KIFFBalance, type KIFFRun, readCoachCredits } from "../src/cloud/credits.js";
-import { estimate, ESTIMATES_KEY, type Own, paceLine, testsFor, testsIn, weekOneWords } from "../src/cloud/estimate.js";
+import { estimate, ESTIMATES_KEY, type Own, paceLine, samplesFromKIFF, testsFor, testsIn, weekOneWords } from "../src/cloud/estimate.js";
 import { coachTool, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { baseLanguage, FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -18,8 +18,12 @@ const UNKNOWN = "I can't tell yet how many credits it will use.";
 
 /** n runs, one a day back from now, each with these credits. */
 const daily = (credits: number[]): Own["runs"] => credits.map((c, i) => ({ at: new Date(NOW.getTime() - (i + 1) * DAY).toISOString(), credits: c }));
-/** Twenty days of history: enough for a pace. */
-const own = (credits: number[], days = 20): Own => ({ runs: daily(credits), from: new Date(NOW.getTime() - days * DAY).toISOString() });
+/**
+ * Twenty days of history: enough for a pace. A run a day for every one of them puts the oldest on the taf's start, where
+ * it would be the run its start fired (estimate.ts OPENING_RUN_MS): that taf started an hour before, so it's the timetable's.
+ */
+const own = (credits: number[], days = 20): Own =>
+  ({ runs: daily(credits), from: new Date(NOW.getTime() - days * DAY - (credits.length >= days ? 3_600_000 : 0)).toISOString() });
 const solo = { kind: "solo" as const, included: 500, limit_cents: 0 };
 const company = { kind: "company" as const, included: 500, limit_cents: 5000 };
 
@@ -61,6 +65,30 @@ describe("a taf's estimate: the source, best first", () => {
     const e = estimate({ own: { runs: [], from: new Date(NOW.getTime() - 3 * DAY).toISOString() }, now: NOW });
     expect(e).toEqual({ source: "none", words: `${UNKNOWN} ${FIRST_WEEK}` });
     expect(e.words).not.toMatch(/\d/);
+  });
+});
+
+// Real asks (cases 34): "How many credits will Refunds use a month?" A month's estimate comes from the taf's own
+// counted runs of the last 30 days only: never a run a trial started, and never a busy month long gone.
+describe("a taf's estimate: only its own recent counted runs", () => {
+  it("leaves out a run a trial started, even one KIFF counted", () => {
+    const at = new Date(NOW.getTime() - DAY).toISOString();
+    const runs: CreditRun[] = [
+      { run: "r1", ended: at, credits: 40, counted: true },
+      { run: "r2", ended: at, credits: 900, counted: true, trigger: "trial" },
+      { run: "r3", ended: at, credits: 700, counted: true, free: "trial" },
+    ];
+    expect(samplesFromKIFF(runs)).toEqual([{ at, credits: 40, run: "r1" }]);
+  });
+
+  it("takes its pace from the last 30 days only, however far back the record goes", () => {
+    // Sixty days of record: forty runs a day apart from 31 to 70 days ago, and six in the last 30.
+    const old = Array.from({ length: 40 }, (_, i) => ({ at: new Date(NOW.getTime() - (31 + i) * DAY).toISOString(), credits: 20 }));
+    const recent = Array.from({ length: 6 }, (_, i) => ({ at: new Date(NOW.getTime() - (1 + i * 5) * DAY).toISOString(), credits: 20 }));
+    const e = estimate({ own: { runs: [...recent, ...old], from: new Date(NOW.getTime() - 70 * DAY).toISOString() }, now: NOW });
+    // Six runs in 30 days: six a month, at 20 credits each.
+    expect(e.runs_a_month).toEqual({ low: 6, high: 6 });
+    expect(e.credits).toEqual({ low: 120, high: 120 });
   });
 });
 
@@ -466,6 +494,17 @@ describe("the week-one note, on the taf's conversation read", () => {
     const r = await get(deps, `/v1/tafs/${REFUNDS}/conversation`);
     return { status: r.status, notes: (r.body.messages as Array<{ text: string; note?: boolean }>).filter((m) => m.note).map((m) => m.text) };
   };
+
+  // Cases batch 39: the run its start fired is on top of its timetable. Kept by id (POST /v1/tafs), it's left out of the
+  // month at this pace, however long after the start it ended, and still counted in the first week's credits.
+  it("leaves the run its start fired, by its kept id, out of the month, and counts its credits", async () => {
+    const w = world(kiff({ runs: firstWeek(), manage: true }), START);
+    const key = `t_acme#${REFUNDS}`;
+    w.tafs.held.set(key, { ...w.tafs.held.get(key)!, firstRun: "r1" });
+    w.deps.now = () => new Date("2026-11-19T10:00:00Z");
+    expect(await read(w.deps)).toEqual({ status: 200, notes: ["Refunds used 120 credits in its first week, so about 340 a month at this pace."] });
+    expect(w.tafs.held.get(key)!.weekOne).toMatchObject({ credits: 120, month: 340 });
+  });
 
   it("is posted once, on the first read 7 days after the taf started, from its first week's counted credits in KIFF", async () => {
     const seen: KIFFOpts["seen"] = [];

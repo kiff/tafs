@@ -1,0 +1,4 @@
+New:
+• On Coach's setup approval, you can say a tool KIFF doesn't know only reads, where its app marks it read-only, or make a tool's kind stricter.
+• Tools KIFF doesn't know are marked "not known".
+• A Talk call goes to your car's hands-free or a Bluetooth headset when one is connected, even mid-call, and music lowers or pauses while it runs.

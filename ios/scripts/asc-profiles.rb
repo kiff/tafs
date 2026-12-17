@@ -56,6 +56,9 @@ CAPABILITIES = {
   "timesensitive" => [nil, "com.apple.developer.usernotifications.time-sensitive"],
   # webcredentials:kiff.dev, so the app's passkeys are kiff.dev's (KIFF's fixed origin list).
   "associateddomains" => ["ASSOCIATED_DOMAINS", "com.apple.developer.associated-domains"],
+  # CarPlay as a voice-based conversation app: granted by Apple and on for the iPhone app's identifier;
+  # the API has no type to turn it on, so only a profile that names it is taken. The iPhone's only.
+  "carplay" => [nil, "com.apple.developer.carplay-voice-based-conversation"],
 }
 
 def api(method, path, body = nil)

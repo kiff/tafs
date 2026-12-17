@@ -1,0 +1,3 @@
+Corregido:
+• «Descargar mis datos» abre el enlace solo si es una dirección https sencilla, sin nombre de usuario ni contraseña.
+• En francés, italiano, portugués y otros idiomas, las líneas sobre una aprobación que no se completó, el cierre de sesión o un inicio de sesión cancelado ya no suponen si eres hombre o mujer.

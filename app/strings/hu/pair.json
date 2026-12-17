@@ -1,6 +1,7 @@
 {
   "pair.added": "Ez az eszköz ({device}) hozzáadva.",
   "pair.added_passkey": "Ez az eszköz ({device}) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon vagy jelkulccsal.",
+  "pair.already_connected": "Ez a számítógép már csatlakozik a fiókodhoz.",
   "pair.check_code_lead": "A telefonod megkérdezi, hogy az eszközöd ({device}) ezt a kódot mutatja-e:",
   "pair.code_expired": "Ez a kód lejárt.",
   "pair.device_name": "tafs ezen az eszközön ({device})",
@@ -18,6 +19,8 @@
   "pair.refused_title": "A telefonod nem adta hozzá ezt az eszközt ({device})",
   "pair.steps": "A telefonodon nyisd meg a tafst, majd: {account}, {devices}, {pair}. Olvasd be ezt a kódot.",
   "pair.title": "Add hozzá ezt az eszközt ({device}) a telefonoddal",
+  "pair.via_phone.lead": "Ez az eszköz ({device}) minden mást elvégez. Ha valamihez a jóváhagyásod kell, megkérdezi a telefonodat, és ott ujjlenyomattal vagy arccal hagyod jóvá.",
+  "pair.via_phone.title": "A telefonodon hagyod jóvá",
   "pair.view_only.add": "Eszköz hozzáadása ({device})",
   "pair.view_only.lead": "Ez az eszköz ({device}) mutatja a tafjaidat, a Rád vár részt és a Naplót. Jóváhagyni csak akkor tud, ha hozzáadod a telefonoddal.",
   "pair.view_only.title": "Csak megtekintés",

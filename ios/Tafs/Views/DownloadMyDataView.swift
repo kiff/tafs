@@ -30,7 +30,7 @@ struct DownloadMyDataSection: View {
                 .accessibilityIdentifier("download-preparing")
                 Text(Words.Export.downloadLeave).scaledFont(13).foregroundColor(Theme.dim)
             case .ready:
-                Text(Words.Export.downloadReady(size: Self.size(model.dataExport?.size)))
+                Text(TafsCloud.DataExport.readyLine(size: Self.size(model.dataExport?.size)))
                     .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                     .accessibilityIdentifier("download-ready")
                 HStack(spacing: 16) {
@@ -57,7 +57,8 @@ struct DownloadMyDataSection: View {
         }
         .sheet(item: $share) { ShareSheet(items: $0.urls).ignoresSafeArea() }
         .sheet(item: $save) { SaveSheet(urls: $0.urls).ignoresSafeArea() }
-        .task(id: model.dataExport?.status) { await model.followDataExport() }
+        // A read refused while preparing says why under the row ("You're signed out…"), and the reads stop.
+        .task(id: model.dataExport?.status) { if let refused = await model.followDataExport() { why = refused } }
     }
 
     private func start() {
@@ -87,7 +88,7 @@ struct DownloadMyDataSection: View {
 
     /// The zip's size as the system writes a file's (e.g. "12.4 MB"); empty when tafs cloud didn't say.
     static func size(_ bytes: Int?) -> String {
-        guard let bytes else { return "" }
+        guard let bytes, bytes >= 0 else { return "" }
         return ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 }

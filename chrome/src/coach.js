@@ -46,6 +46,18 @@ export function failedOf(t) {
 }
 
 /**
+ * What the owner wrote to the run at work, as the thread's `steering` says it (docs/chat.md, "Writing while the taf
+ * works"): `untaken`, the words its run hasn't read yet, in order, and `held`, the words tafs cloud keeps for that chat
+ * until the taf is done. Words only, each trimmed; none of either is `{untaken: [], held: null}`.
+ */
+export function steeringOf(s) {
+  const words = (m) => (m && typeof m.text === "string" ? m.text.trim() : "");
+  const untaken = (s && Array.isArray(s.untaken) ? s.untaken : []).map(words).filter(Boolean);
+  const held = s ? words(s.held) : "";
+  return { untaken, held: held || null };
+}
+
+/**
  * A card of the chat, as tafs cloud sends it: `{at, session, run, seq, component, answer?}`, the card's own fields in
  * `component` and its answer beside them (docs/chat.md, "Cards that wait for an answer"). A flat card is read as it is.
  */
@@ -156,11 +168,26 @@ export class Coach {
     return {
       messages: chatMessages(t.messages),
       working: t.working ? t.working.session : null,
+      // The run at work, which a message typed while it works is written to (`steerTaf`).
+      run: t.working && typeof t.working.run === "string" && t.working.run ? t.working.run : null,
+      steering: steeringOf(t.steering),
       failed: failedOf(t),
       waitsOnPhone: waitsOnPhoneOf(t.components),
       // The taf's question its run waits on the person with: answered here, by a choice or by a message typed in this chat.
       question: questionOf(t.components),
     };
+  }
+
+  /**
+   * Writes the owner's words to taf `id`'s run at work (`POST /v1/tafs/{id}/steer` with `hold: true`), as the phones do
+   * (docs/chat.md, "Writing while the taf works"): the run reads them at its next step, or tafs cloud holds them for that
+   * chat and sends them once the taf is done (`{sent}` or `{held}`). Sent once: a refusal is never sent again from here.
+   * Words only; a message with files goes as a new message.
+   */
+  async steerTaf(id, run, words, clientID) {
+    const text = String(words || "").trim().slice(0, MAX_TEXT);
+    if (!text || typeof run !== "string" || !run) throw Object.assign(new Error("nothing to write"), { code: "empty" });
+    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/steer", { run, text, hold: true, client_message_id: clientID });
   }
 
   /**

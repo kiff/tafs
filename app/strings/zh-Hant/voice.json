@@ -31,6 +31,7 @@
   "voice.call.muted_cant_hear": "已靜音 · taf 聽不到您",
   "voice.call.no_plan": "語音通話包含在方案中。選擇方案即可和您的 taf 說話。",
   "voice.call.note_label": "語音寫下的備註 · 不會傳送給您的 taf",
+  "voice.call.only_output": "目前只有 {output}。連接耳機或 AirPods 後即可在這裡選擇。",
   "voice.call.speaking": "正在說話…",
   "voice.call.still_there": "還在嗎？",
   "voice.call.tap_to_go_on": "輕觸以繼續",

@@ -1,6 +1,7 @@
 // The service worker (docs/chrome.md): it keeps the pairing, connects to planque when paired, and runs what planque sends
 // through the runner. It wakes on an alarm while it sleeps, connects, and lets the connection drop when no run is on.
 
+import { steerRefusal } from "./steer.js";
 import { asideTab, readForCoach, offTafSites } from "./asideread.js";
 import { allowedHere, pageForSend, PAGE_CONSENT_VERSION } from "./pageconsent.js";
 import { config } from "./config.js";
@@ -9,7 +10,7 @@ import { actionBadge, actionTitle } from "./coachchat.js";
 import { newKeyPair, sha256, b64u, sign, LABEL, manifestHashOf } from "./crypto.js";
 import { parseCode, offer, checkConfirmation, postOffer } from "./pairing.js";
 import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
-import { Runner } from "./runner.js";
+import { Runner, ownerInputMessage } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
 import { tafOfRun, tafsHere, waitsForQuestion } from "./coachchat.js";
 import { Nonces, signedSitesOf } from "./protocol.js";
@@ -24,6 +25,10 @@ import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
 import { askNoSaleOf, goOnAfterUseOf } from "./choices.js";
 import { keptSealKey } from "./seal.js";
+import { installTrace } from "./trace.js";
+
+// Every request from here to our own services carries a fresh trace, and no other carries one (trace.js).
+installTrace();
 
 const WAKE = "tafs-wake";
 
@@ -512,10 +517,7 @@ async function asideSwitch(host, off) {
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || typeof m.type !== "string") return;
   // Only the extension's own pages speak to it, apart from a content script's "owner_input".
-  if (m.type === "owner_input") {
-    if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null });
-    return;
-  }
+  if (m.type === "owner_input") return ownerInputMessage(runner, m, sender, reply);
   // A press on the floating bar (bar.js): only from the extension's own content script in a tab, and only for a run it holds.
   if (m.type === "bar") {
     if (sender.tab && sender.id === chrome.runtime.id && typeof m.run === "string") runner.barPress(m.run, String(m.act || ""), sender.tab.id).catch(() => {});
@@ -577,6 +579,13 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     // The page in front goes with it as with Coach's (docs/chrome.md, "A taf works where you are"): the same consent, the same
     // gate and masked read, only with words, and only on the taf's own sites as the paired phone signed them for its
     // connections here; off them, nothing of the page is read, and the answer says why.
+    // A message typed in the panel while its taf works, written to the run at work with `hold: true` (docs/chrome.md, "Writing
+    // while the taf works"). No page goes with it: the run reads the page itself at its next step, in the tab it already has.
+    taf_steer: async () => {
+      await onlyHere(m.taf);
+      // A refusal comes back whole (its status, code and words), for the panel to tell a full hold from an older tafs cloud.
+      return await (await coach()).steerTaf(m.taf, m.run, m.words, m.clientID).catch(steerRefusal);
+    },
     taf_send: async () => {
       await onlyHere(m.taf);
       const alone = m.alone === true || !String(m.words || "").trim();

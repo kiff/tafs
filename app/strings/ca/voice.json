@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Micròfon silenciat · el taf no et sent",
   "voice.call.no_plan": "Les trucades de veu formen part d'un pla. Tria'n un per parlar amb els teus taf.",
   "voice.call.note_label": "Nota de la veu · no s'envia al teu taf",
+  "voice.call.only_output": "De moment només hi ha {output}. Connecta uns auriculars o uns AirPods per triar-los aquí.",
   "voice.call.speaking": "Parlant…",
   "voice.call.still_there": "Encara hi ets?",
   "voice.call.tap_to_go_on": "Toca per continuar",

@@ -3,6 +3,7 @@ package bot.tafs.app.app
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.kiff.VoiceAudio
+import bot.tafs.app.kiff.VoiceStart
 import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceConsentRead
 import bot.tafs.app.kiff.VoiceDialer
@@ -179,8 +180,25 @@ class VoiceCalls(
 
   /** The person's hang-up, or leaving the call. */
   fun hangUp() {
+    val open = session != null && !over()
     session?.hangUp()
+    if (open) endOnCloud()
   }
+
+  private fun over() = _ui.value.call?.phase.let { it == VoiceCallState.Phase.Ended || it == VoiceCallState.Phase.MicRefused }
+
+  /**
+   * The hang-up goes over the relay's socket, which may already be gone (the app left with the call on, the network dropped), so
+   * tafs cloud is also told the person ended their own call (`POST /v1/me/voice/end`). Its answer changes nothing here, and a
+   * refusal or no connection is dropped: the relay's own end, or its hold running out, still closes the call.
+   */
+  private fun endOnCloud() {
+    val call = callId
+    scope.launch { runCatching { cloud.endVoice(call) } }
+  }
+
+  /** The open call's id, from its start's answer: End names it, so only this call ends. */
+  private var callId: String? = null
 
   /** The call made small ([on]): a bar over its taf's chat, and the call goes on; false opens the full call screen again. */
   fun small(on: Boolean) {
@@ -194,6 +212,16 @@ class VoiceCalls(
     _ui.update { it.copy(muted = on) }
   }
 
+  /** Keep going, the answer to the voice's nudge: the relay keeps the call, and the nudge goes. */
+  fun keepGoing() {
+    session?.keepGoing()
+  }
+
+  /** "Don't ask again this call": no more nudges in this call. */
+  fun remindersOff() {
+    session?.remindersOff()
+  }
+
   /** [tafId]'s chat read said whether a call to it would start ([available]); null when tafs cloud didn't say. */
   fun offered(tafId: String, available: Boolean?) =
     _ui.update { it.copy(offered = if (available == null) it.offered - tafId else it.offered + (tafId to available)) }
@@ -204,9 +232,10 @@ class VoiceCalls(
    */
   fun leave() {
     // A call that already ended was read when it ended: leaving it after reads nothing more.
-    val over = _ui.value.call?.phase.let { it == VoiceCallState.Phase.Ended || it == VoiceCallState.Phase.MicRefused }
+    val over = over()
     val was = _ui.value.tafId?.takeIf { session != null && !over }
     session?.hangUp()
+    if (session != null && !over) endOnCloud()
     following?.cancel()
     session = null
     _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }
@@ -232,6 +261,18 @@ class VoiceCalls(
   companion object {
     /** Consent A asked from Account, not for a taf. */
     const val ACCOUNT = "#account"
+  }
+
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): a call to [tafId] started with this phone's session for the watch,
+   * which dials tafs cloud's relay itself. Only the start: no session opens here, no microphone runs on the phone, and nothing is
+   * kept. tafs cloud checks the switch, consent A, the taf, the minutes and that no other call is open, as for the phone's own
+   * call. Null for Coach and for a taf tafs cloud doesn't run; a refusal throws [CloudError] with tafs cloud's line.
+   */
+  suspend fun startForWatch(tafId: String): VoiceStart? {
+    if (tafId == COACH_CHAT) return null
+    val id = cloudId(tafId) ?: return null
+    return cloud.startVoice(id, language())
   }
 
   private suspend fun start(tafId: String) {
@@ -270,6 +311,7 @@ class VoiceCalls(
     }
     val call = VoiceSession(started, dialer, sound, scope)
     session = call
+    callId = started.call.ifBlank { null }
     following?.cancel()
     following = scope.launch {
       var over = false

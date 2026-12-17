@@ -1,0 +1,1 @@
+- **Android:** a phone door's own greeting, what every caller hears first, is set on the door: the owner writes the opening and picks a language, tafs cloud's own line follows it as callers hear it, and Save asks for the fingerprint (an opening with markup is never sent); going back to the line's own greeting is a tap ([android-app.md](../docs/android-app.md)).

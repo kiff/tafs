@@ -2,8 +2,8 @@
   "report.already": "Već ste prijavili ovaj odgovor.",
   "report.cant_from_here": "Ovaj se odgovor odavde ne može prijaviti.",
   "report.menu": "Prijavite ovaj odgovor",
-  "report.not_sent": "Vaša prijava nije poslana. {why}",
-  "report.not_sent_why": "Nije poslano: {failed}",
+  "report.not_sent": "Vaša prijava nije poslata. {why}",
+  "report.not_sent_why": "Nije poslato: {failed}",
   "report.note_hint": "Dodajte belešku (neobavezno)",
   "report.note_most_characters": "Beleška može imati najviše 1000 znakova.",
   "report.person_kiff_reads_your_report": "Osoba u KIFF-u čita vašu prijavu, s odgovorom onako kako je napisan.",
@@ -12,6 +12,6 @@
   "report.reason.other": "Drugo",
   "report.reason.wrong": "Netočan",
   "report.runs_not_loaded": "Njegova izvršavanja nije bilo moguće učitati. {why}",
-  "report.thanks": "Hvala. Netko iz KIFF-a pročitat će vašu prijavu.",
+  "report.thanks": "Hvala. Neko iz KIFF-a pročitaće vašu prijavu.",
   "report.what_wrong": "Šta nije u redu s njim?"
 }

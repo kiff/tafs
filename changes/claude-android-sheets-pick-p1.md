@@ -1,0 +1,2 @@
+- Android: an app that reaches only the files you pick (Google Sheets) confirms its sign-in with exactly those files, behind a fingerprint that names them, and its connection lists them, with Choose which files it reaches.
+- Android: a computer that can't sign can ask the phone to approve a held call once. The phone shows that call from its own read of KIFF, under the computer's name, and its fingerprint signs the answer; the alert names no item and is cleared when the ask ends.

@@ -14,6 +14,7 @@ import { localOf } from "./calendar.js";
 import type { CoachStore } from "./coach.js";
 import { RETENTION_NS } from "./tafdef.js";
 import { wordsIn, type Lang } from "./words/index.js";
+import { UNSEEN } from "./plain.js";
 
 export type AskState = "accepted" | "working" | "done" | "no_taf" | "failed";
 
@@ -126,6 +127,7 @@ export function checkedLine(raw: unknown, max = LINE_MAX): string | undefined {
   let s = raw
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/https?:\/\/\S+/g, "")
+    .replace(UNSEEN, "")
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, " ")
     .replace(/[*_`#>~|]/g, "")
     .replace(/\s+/g, " ")

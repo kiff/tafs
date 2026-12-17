@@ -221,6 +221,16 @@ struct DecisionCard: View {
                 }
             }
             Text(decision.question).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            // A held money call's amount, KIFF's own: "Amount: …" when it read it, said when it couldn't (as Android's).
+            if let moves = decision.moves {
+                if moves.read, let text = moves.text {
+                    Text(Words.NeedsYou.moves(amount: text)).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                        .accessibilityIdentifier("decision.amount")
+                } else if !moves.read {
+                    Text(Words.NeedsYou.movesUnread).scaledFont(15, weight: .semibold).foregroundColor(Theme.amberText)
+                        .accessibilityIdentifier("decision.amount-unread")
+                }
+            }
             if let pick = decision.recommended, let why = decision.why {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("\(words.recommends): \(pick.words)", systemImage: "sparkle")

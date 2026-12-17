@@ -87,15 +87,11 @@ final class LockScreen {
             }
             return
         }
-        let taf = tafs.first { $0.id == first.tafID }
+        // Nothing private: the taf, the amount, the payee and the reason stay in Needs you, behind the unlock.
         let state = HeldActivityAttributes.ContentState(
-            tafName: taf?.name ?? names[first.tafID] ?? Words.NeedsYou.aTaf,
-            tafInitial: taf?.initial ?? "t",
-            summary: first.proposed.summary,
-            amount: first.proposed.amount?.formatted,
-            reason: first.reason,
-            expiresAt: first.expiresAt,
-            waiting: held.count
+            title: Words.Alert.needsYou,
+            waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil,
+            expiresAt: first.expiresAt
         )
         if Activity<HeldActivityAttributes>.activities.isEmpty {
             _ = try? Activity.request(attributes: HeldActivityAttributes(), contentState: state)

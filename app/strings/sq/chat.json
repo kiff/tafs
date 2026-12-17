@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Ai skedar nuk u lexua dot.",
   "chat.file.uploading": "Po ngarkohet",
+  "chat.handling.case_from": "Burimi: {door}",
+  "chat.handling.more": {
+    "one": "Edhe {count}",
+    "other": "Edhe {count}"
+  },
+  "chat.handling.run": "Ekzekutim i planifikuar",
+  "chat.handling.run_scheduled": "Orari: {job}",
+  "chat.handling.state_waiting_on_them": "Në pritje të përgjigjes",
+  "chat.handling.state_waiting_on_you": "Ju pret",
+  "chat.handling.state_working": "Në punë",
+  "chat.handling.title": "Me çfarë po merrem",
   "chat.held": "Pret derisa të mbarojë, pastaj shkon si mesazhi juaj tjetër",
   "chat.it_fallback": "Ai",
   "chat.it_lower": "ai",

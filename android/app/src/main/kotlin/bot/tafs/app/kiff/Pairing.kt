@@ -124,9 +124,34 @@ data class PairQr(
 @Serializable
 data class PairCredential(val id: String = "", @SerialName("public_key") val publicKey: String = "")
 
-/** KIFF's answer to a pairing: its id, the check code it computed, and when it expires (§5.3). */
+/**
+ * KIFF's answer to a pairing: its id, the check code it computed, and when it expires (§5.3). Or, for a computer that's already
+ * this account's device ([alreadyPaired], KIFF's `already_paired`), that device as the Devices list names it: a success that
+ * changed nothing (design/2026-12-15-computer-asks-phone.md §2b).
+ */
 @Serializable
-data class Pairing(val id: String = "", val code: String = "", val expires: String = "")
+data class Pairing(
+  val id: String = "", val code: String = "", val expires: String = "",
+  @kotlinx.serialization.Transient val alreadyPaired: Boolean = false,
+  @kotlinx.serialization.Transient val device: PairedDevice? = null,
+) {
+  companion object {
+    /** KIFF's answer, read: `already_paired` with its device, or the pairing it made. */
+    fun read(body: ByteArray): Pairing {
+      val o = runCatching { bot.tafs.app.kiff.KiffClient.json.parseToJsonElement(String(body)) as? kotlinx.serialization.json.JsonObject }.getOrNull()
+      val status = (o?.get("status") as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      if (status == "already_paired") {
+        val d = o["device"] as? kotlinx.serialization.json.JsonObject
+        fun text(k: String) = (d?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+        return Pairing(alreadyPaired = true, device = PairedDevice(text("id"), text("name")).takeIf { it.id.isNotEmpty() })
+      }
+      return bot.tafs.app.kiff.KiffClient.json.decodeFromString(PairingBody.serializer(), String(body)).pairing
+    }
+  }
+}
+
+/** The device an already-paired computer is, as KIFF's Devices list names it. */
+data class PairedDevice(val id: String, val name: String)
 
 @Serializable
 internal data class PairingBody(val pairing: Pairing = Pairing())
@@ -187,6 +212,8 @@ data class PairOffer(
  * shown, that, so they can sign the device out.
  */
 internal fun pairedLine(qr: PairQr, pairing: Pairing): String {
+  // Already this account's device: nothing was added, and nothing needs doing on the computer.
+  if (pairing.alreadyPaired) return bot.tafs.app.model.Words.Pair.alreadyConnected
   val shown = qr.checkCode.orEmpty()
   return if (pairing.code.isNotBlank() && pairing.code != shown) {
     bot.tafs.app.model.Words.Settings.Devices.pairCodeDiffers(device = qr.name, kiff = pairing.code, shown = shown)

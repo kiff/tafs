@@ -1,0 +1,1 @@
+- **A computer can ask you to approve a held reply once** (iPhone and iPad): the phone shows the reply from its own Needs you, never the computer's copy, and approves it with Face ID or the passcode.
