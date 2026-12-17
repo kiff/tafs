@@ -317,7 +317,7 @@ struct OverviewView: View {
                             Circle().fill(Theme.amber).frame(width: 8, height: 8)
                             Text("\(taf.name) · \(call.proposed.summary)").scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).oneLineUnlessLarge()
                             Spacer()
-                            Text(Words.NeedsYou.answerBy(time: "\(call.expiresAt.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+                            Text(Words.NeedsYou.answerBy(time: "\(call.expiresAt.zonedDeadline)")).scaledFont(12).foregroundColor(Theme.soft)
                         }
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.raised))

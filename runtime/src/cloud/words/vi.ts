@@ -20,10 +20,6 @@ export const vi: Words = {
   hold_run_ended: "Lượt chạy đó đã kết thúc, nên không có gì được thực hiện.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Việc cài đặt phiên bản này đã dừng việc đang chờ câu trả lời của bạn: lệnh gọi bị giữ đã được rút lại và tin nhắn chưa được thực hiện. Bạn có thể gửi lại.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} đang ở phiên bản ${n}`,
-  push_installed_unattended_body: "Coach đã cài đặt: chỉ hướng dẫn thay đổi, Card vẫn giữ nguyên. Bạn có thể quay lại trong 24 giờ, trừ khi nó hoặc Card của nó thay đổi trước đó.",
-  go_back_label: "Quay lại",
-  go_back_refused: (n: number) => `Không có gì được quay lại. Thay vào đó, hãy cài đặt phiên bản ${n} từ Phiên bản.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Từ phiên bản ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `Từ phiên bản ${n}: ${missing.length === 1 ? `không gồm thay đổi của phiên bản ${missing[0]}` : `không gồm các thay đổi của các phiên bản ${new Intl.ListFormat("vi", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

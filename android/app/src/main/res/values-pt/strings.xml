@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Libertar o nome de utilizador para %1$s</string>
     <string name="chrome_release_sensitive">É um site sensível que não permitiu para este Chrome, por isso não pode ser permitido.</string>
     <string name="chrome_release_title">Preencher um início de sessão guardado?</string>
-    <string name="chrome_release_unreadable">Este preenchimento não pode ser lido, por isso não pode ser permitido. Pode sempre recusá-lo.</string>
+    <string name="chrome_release_unreadable">Esta app não permite preencher um início de sessão guardado, por isso este passo não pode ser permitido. Pode sempre recusá-lo.</string>
     <string name="chrome_release_username">Nome de utilizador ou email</string>
     <string name="chrome_remove">Desassociar</string>
     <string name="chrome_remove_named">Desassociar %1$s</string>

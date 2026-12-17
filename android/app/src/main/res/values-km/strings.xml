@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">ផ្តល់ឈ្មោះអ្នកប្រើសម្រាប់ %1$s</string>
     <string name="chrome_release_sensitive">នេះជាគេហទំព័ររសើបដែលអ្នកមិនបានអនុញ្ញាតសម្រាប់ Chrome នេះ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។</string>
     <string name="chrome_release_title">បំពេញការចូលគណនីដែលបានរក្សាទុកឬ?</string>
-    <string name="chrome_release_unreadable">មិនអាចអានការបំពេញនេះបានទេ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
+    <string name="chrome_release_unreadable">កម្មវិធីនេះមិនអនុញ្ញាតឱ្យបំពេញព័ត៌មានចូលគណនីដែលបានរក្សាទុកទេ ដូច្នេះមិនអាចអនុញ្ញាតជំហាននេះបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
     <string name="chrome_release_username">ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល</string>
     <string name="chrome_remove">ឈប់ផ្គូផ្គង</string>
     <string name="chrome_remove_named">ឈប់ផ្គូផ្គង %1$s</string>

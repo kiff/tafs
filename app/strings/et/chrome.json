@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Anna kasutajanimi saidile {site}",
   "chrome.release_sensitive": "See on tundlik sait, mida sa pole selle Chrome'i jaoks lubanud, seega ei saa seda lubada.",
   "chrome.release_title": "Kas täita salvestatud sisselogimine?",
-  "chrome.release_unreadable": "Seda täitmist ei saa lugeda, seega ei saa seda lubada. Keelduda saad ikka.",
+  "chrome.release_unreadable": "See rakendus ei luba salvestatud sisselogimisandmeid täita, seega ei saa seda sammu lubada. Keelduda saad ikka.",
   "chrome.release_username": "Kasutajanimi või e-post",
   "chrome.remove": "Tühista sidumine",
   "chrome.remove_named": "Tühista sidumine: {name}",

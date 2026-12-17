@@ -89,21 +89,17 @@ final class OnboardingTests: XCTestCase {
         XCTAssertNil(TafsCloud.Recipes(recipes: [proved]).firstToTry)
     }
 
-    /// The cards follow the celebration once on this device, and only with the new onboarding on.
-    func testTheCardsShowOnceAndOnlyWhenOn() {
-        XCTAssertTrue(Onboarding.showsCards(on: true, seen: false))
-        XCTAssertFalse(Onboarding.showsCards(on: true, seen: true), "seen here: Home at once")
-        XCTAssertFalse(Onboarding.showsCards(on: false, seen: false), "off: the celebration goes straight to Home, as it ships")
-        XCTAssertTrue(Onboarding.showsCards(seen: false), "ships on, in every build (K5)")
+    /// The cards follow the celebration once on this device.
+    func testTheCardsShowOnce() {
+        XCTAssertTrue(Onboarding.showsCards(seen: false))
+        XCTAssertFalse(Onboarding.showsCards(seen: true), "seen here: Home at once")
     }
 
-    /// The first Home shows for anyone who may use Coach with the new onboarding on, whatever tafs cloud says there;
-    /// never with it off, and never for someone who may not use Coach.
-    func testTheFirstHomeShowsWithTheSwitchForWhoeverMayUseCoach() {
-        XCTAssertTrue(Onboarding.showsFirstHome(on: true, mayUseCoach: true))
-        XCTAssertFalse(Onboarding.showsFirstHome(on: true, mayUseCoach: false), "a viewer reads where shared tafs show, as today")
-        XCTAssertFalse(Onboarding.showsFirstHome(on: false, mayUseCoach: true), "off: Home as it ships")
-        XCTAssertTrue(Onboarding.showsFirstHome(mayUseCoach: true), "ships on, in every build (K5)")
+    /// The first Home shows for anyone who may use Coach, whatever tafs cloud says there, and never for someone who
+    /// may not use Coach.
+    func testTheFirstHomeShowsForWhoeverMayUseCoach() {
+        XCTAssertTrue(Onboarding.showsFirstHome(mayUseCoach: true))
+        XCTAssertFalse(Onboarding.showsFirstHome(mayUseCoach: false), "a viewer reads where shared tafs show, as today")
     }
 
     /// tafs cloud's own empty line comes first when it sends one; the app's words only when it doesn't.

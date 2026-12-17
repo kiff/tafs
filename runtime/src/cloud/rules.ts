@@ -594,7 +594,7 @@ type GrantTool = NonNullable<ApprovalGrant["request"]["tools"]>[number];
  * app's `tool` is its connector's id, which no rule names (the owner's phone, 18 Nov: a Gmail write refused three times
  * though every notice named it).
  */
-function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): AgreedRule | undefined {
+export function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): AgreedRule | undefined {
   const name = fold(t.name || t.tool);
   const before = fold(t.tool || t.name);
   const job = jobOf(name, suffix);
@@ -660,6 +660,35 @@ export type PayOff =
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
+ * A checkout pay's purchase rule from its agreed rule and the ways the owner ticked, or why there is none: no rule, no
+ * ways, ways the owner didn't pick, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
+ * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
+ * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
+ */
+export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: readonly Way[]): { want: PayPurchase } | PayOff {
+  if (!rule) return { kind: "missing", tool };
+  if (!rule.ways?.length) return { kind: "ways", tool };
+  // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
+  // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
+  if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
+  let asks = rule.over === "ask";
+  const want: Omit<PayPurchase, "mode"> = {};
+  for (const l of rule.limits ?? []) {
+    const q = fold(l.quantity), w = fold(l.window);
+    if ((l.over ?? rule.over) === "ask") asks = true;
+    if (fold(l.per)) return { kind: "unheld", tool, limit: l };
+    if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
+    else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
+    else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
+    else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
+    else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
+    else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
+    else return { kind: "unheld", tool, limit: l };
+  }
+  return { want: { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways } };
+}
+
+/**
  * The first checkout pay whose drafted Cards aren't the purchase rule its agreed rules give, or undefined. An agreed
  * figure maps to the pay's purchase rule (30 Nov, a test purchase: the rules check built sum(amount) Cards for a pay, which KIFF
  * refused, and moved "3 purchases a day" into the taf's instructions): an amount for each call is per_purchase, a
@@ -680,27 +709,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const covering = cards.filter((raw) => covers(raw, name));
       if (!covering.length) continue;
       const tool = t.title || t.name || t.tool || name;
-      const rule = ruleOf(t, suffix, rules);
-      if (!rule) return { kind: "missing", tool };
-      if (!rule.ways?.length) return { kind: "ways", tool };
-      // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
-      // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
-      if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
-      let asks = rule.over === "ask";
-      const want: Omit<PayPurchase, "mode"> = {};
-      for (const l of rule.limits ?? []) {
-        const q = fold(l.quantity), w = fold(l.window);
-        if ((l.over ?? rule.over) === "ask") asks = true;
-        if (fold(l.per)) return { kind: "unheld", tool, limit: l };
-        if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
-        else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
-        else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
-        else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
-        else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
-        else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
-        else return { kind: "unheld", tool, limit: l };
-      }
-      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways };
+      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool, ticked);
+      if ("kind" in purchase) return purchase;
+      const wanted = purchase.want;
       let drafted: Record<string, unknown> | undefined;
       let grantsOnPay = 0;
       for (const raw of covering) {
@@ -865,7 +876,7 @@ export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): bo
   return rest.every((t) => t.startsWith("call\u0000") && refused.includes(t));
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
+export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
@@ -946,9 +957,10 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // read as terms, they made every money draft KIFF showed differ from the Cards its refusal prescribes. Since kiff/cloud#656
 // and #664, KIFF also writes on each grant what it does with the grant's calls, for the apps' "may do" row (gate, gate_why,
 // gate_else, gate_when, gate_from, gate_limit: KIFF's inForceGrantKeys, pinned there by its own test): read only, and missed here, they made every money draft money_cards again (the
-// Eval's Setup chat over the refunds taf, agents run 49720116756).
+// Eval's Setup chat over the refunds taf, agents run 49720116756). KIFF also writes which of a money grant's openings run
+// within the Cards' figures while its gate asks (gate_within), read only, for the Card's lines.
 const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"];
+const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
 const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */

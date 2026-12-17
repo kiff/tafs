@@ -128,8 +128,6 @@ final class DemoPhone: PhoneAsking {
             ], halted: false))
         case .account:
             return WatchReply(.ok, account: WatchAccount(email: "owner@example.com", account: "Example Shop", plan: "Solo · 1,200 credits left"))
-        case .brief:
-            return WatchReply(.ok)
         case .coach:
             return WatchReply(.ok, coach: Self.coach(request.text))
         case .coachSend:

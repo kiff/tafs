@@ -17,10 +17,6 @@ export const es: Words = {
   hold_run_ended: "Esa ejecución ya había terminado, así que no se hizo nada.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Al instalar esta versión se detuvo lo que esperaba tu respuesta: se retiró la llamada retenida y el mensaje no se ejecutó. Puedes volver a enviarlo.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} está en la versión ${n}`,
-  push_installed_unattended_body: "La instaló Coach: solo cambiaron sus instrucciones, con las mismas Cards. Puedes volver atrás durante 24 horas, salvo que la versión o sus Cards cambien antes.",
-  go_back_label: "Volver atrás",
-  go_back_refused: (n: number) => `No se ha vuelto atrás. Instala la versión ${n} desde Versiones.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `A partir de la versión ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `A partir de la versión ${n}: ${missing.length === 1 ? `sin el cambio de la versión ${missing[0]}` : `sin los cambios de las versiones ${new Intl.ListFormat("es", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

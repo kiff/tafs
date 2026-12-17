@@ -189,11 +189,6 @@ final class SignInTests: XCTestCase {
         XCTAssertFalse(tick.canContinue, "untapped, Continue waits again")
     }
 
-    /// The new welcome, the in-app sign-in and the three cards are on in every build.
-    func testTheNewOnboardingShipsOn() {
-        XCTAssertTrue(Onboarding.on)
-    }
-
     /// A row says the page is in English only when it opens in English from another language.
     func testALegalRowSaysInEnglishOnlyWhenThePageIs() {
         XCTAssertEqual(Legal.label("Terms", language: "en"), "Terms")

@@ -10,15 +10,9 @@ enum WatchV2 {
 /// v2's pages, one under the other, moved between with the crown or a swipe: Coach is home, since talking to Coach is
 /// what the wrist is for.
 enum WatchPage: String, CaseIterable, Identifiable {
-    case coach, inbox, tafs, brief, account
+    case coach, inbox, tafs, account
 
     var id: String { rawValue }
-
-    /// The pages in order; Brief only with Your brief on the watch (`NeedsYouModel.briefOnWatch`), which waits for the
-    /// owner's yes.
-    static func pages(briefOn: Bool = NeedsYouModel.briefOnWatch) -> [WatchPage] {
-        allCases.filter { $0 != .brief || briefOn }
-    }
 
     /// Each page's name, in the menu and on its header: the phone's own word where the phone has the page.
     var title: String {
@@ -26,7 +20,6 @@ enum WatchPage: String, CaseIterable, Identifiable {
         case .coach: return Words.Coach.title
         case .inbox: return Words.Watch.Page.inbox
         case .tafs: return Words.Home.title
-        case .brief: return Words.Watch.Page.brief
         case .account: return Words.Settings.title
         }
     }
@@ -66,7 +59,7 @@ struct WatchPagesView: View {
 
     var body: some View {
         TabView(selection: $page) {
-            ForEach(WatchPage.pages()) { shown in
+            ForEach(WatchPage.allCases) { shown in
                 pageView(shown).tag(shown)
             }
         }
@@ -85,7 +78,7 @@ struct WatchPagesView: View {
         // The complication was tapped with the app open (row 24): Coach's home, which then listens.
         .onChange(of: coach.askRequests) { _, _ in page = .coach }
         .sheet(isPresented: $menu) {
-            WatchMenu(pages: WatchPage.pages(), tafs: tafs) { chosen in
+            WatchMenu(pages: WatchPage.allCases, tafs: tafs) { chosen in
                 menu = false
                 page = chosen
             }
@@ -98,9 +91,6 @@ struct WatchPagesView: View {
             CoachHome(needsYou: needsYou, coach: coach, inbox: inbox, openInbox: { page = .inbox }, openMenu: { menu = true }, tafs: tafs)
         case .inbox:
             InboxScreen(inbox: inbox, needsYou: needsYou)
-        case .brief:
-            // Your brief as v1 draws it, in Needs you's place, while the brief's switch is on.
-            NeedsYouScreen(model: needsYou)
         case .tafs:
             TafsScreen(model: tafs, offersHalt: false, opensPages: true, openInbox: { page = .inbox })
         case .account:

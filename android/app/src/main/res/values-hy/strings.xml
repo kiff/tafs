@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Տրամադրել օգտանունը %1$s-ի համար</string>
     <string name="chrome_release_sensitive">Սա զգայուն կայք է, որը դուք չեք թույլատրել այս Chrome-ի համար, ուստի այն հնարավոր չէ թույլատրել։</string>
     <string name="chrome_release_title">Լրացնե՞լ պահված մուտքի տվյալները</string>
-    <string name="chrome_release_unreadable">Այս լրացումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։</string>
+    <string name="chrome_release_unreadable">Այս հավելվածը թույլ չի տալիս լրացնել պահված մուտքի տվյալները, ուստի այս քայլը հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։</string>
     <string name="chrome_release_username">Օգտանուն կամ էլ. փոստ</string>
     <string name="chrome_remove">Չեղարկեք զուգակցումը</string>
     <string name="chrome_remove_named">Չեղարկեք զուգակցումը՝ %1$s</string>

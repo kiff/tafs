@@ -7,7 +7,6 @@
     "new_card",
     "extra_room",
     "switch",
-    "go_back",
     "live",
     "trial_install"
   ],
@@ -65,17 +64,6 @@
     },
     {
       "method": "POST",
-      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/4/go-back",
-      "body": "{}",
-      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "act": {
-        "kind": "go_back",
-        "taf": "t_1",
-        "version": 4
-      }
-    },
-    {
-      "method": "POST",
       "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/2/live",
       "body": "{}",
       "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -119,6 +107,13 @@
     }
   ],
   "never_drawn": [
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/4/go-back",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "going back from a version Coach installed on its own is gone, with the unattended install: never askable"
+    },
     {
       "method": "POST",
       "url": "https://api.kiff.dev/v1/me/pairings",

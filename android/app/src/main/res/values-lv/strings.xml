@@ -868,7 +868,7 @@
     <string name="chrome_release_prompt_username">Nodot lietotājvārdu vietnei %1$s</string>
     <string name="chrome_release_sensitive">Šī ir sensitīva vietne, kuru šim Chrome neatļāvi, tāpēc to nevar atļaut.</string>
     <string name="chrome_release_title">Aizpildīt saglabātu pierakstīšanos?</string>
-    <string name="chrome_release_unreadable">Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Tu joprojām vari to noraidīt.</string>
+    <string name="chrome_release_unreadable">Šī lietotne neļauj aizpildīt saglabātus pieteikšanās datus, tāpēc šo soli nevar atļaut. Tu joprojām vari to noraidīt.</string>
     <string name="chrome_release_username">Lietotājvārds vai e-pasts</string>
     <string name="chrome_remove">Atvienot</string>
     <string name="chrome_remove_named">Atvienot %1$s</string>

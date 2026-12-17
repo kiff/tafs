@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Lepaskan nama pengguna untuk {site}",
   "chrome.release_sensitive": "Ini situs sensitif yang belum Anda izinkan untuk Chrome ini, jadi tidak bisa diizinkan.",
   "chrome.release_title": "Isi info masuk yang tersimpan?",
-  "chrome.release_unreadable": "Pengisian ini tidak bisa dibaca, jadi tidak bisa diizinkan. Anda tetap bisa menolaknya.",
+  "chrome.release_unreadable": "Aplikasi ini tidak mengizinkan pengisian info masuk yang tersimpan, jadi langkah ini tidak bisa diizinkan. Anda tetap bisa menolaknya.",
   "chrome.release_username": "Nama pengguna atau email",
   "chrome.remove": "Lepas pasangan",
   "chrome.remove_named": "Lepas pasangan {name}",

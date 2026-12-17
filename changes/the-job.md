@@ -1,0 +1,1 @@
+- Coach: one skill, `the-job`, conducts a setup and an improvement alike: the job as the owner said it, what only the owner decides, the approvals, plain words and the closing message. `set-up-a-taf` and `improve-a-taf` keep only their own steps, Connect apps' rules move into `set-up-a-taf`, and the skill that held them alone is removed.

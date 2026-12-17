@@ -54,7 +54,7 @@ class IconsTest(private val language: String) {
   }
 
   @Test fun typeAndQuickReplyFitUnderTheirIcons() {
-    val pages = pages(false)
+    val pages = pages()
     compose.setContent {
       MaterialTheme {
         WatchPages(read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(),

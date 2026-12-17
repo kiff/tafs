@@ -3659,7 +3659,7 @@ final class AppModel: ObservableObject {
                 // Needs you's own read of KIFF, by the hold's id; a hold this phone can't approve whole gets no frame.
                 guard let call = held.first(where: { $0.kiffID == id }), Self.askableHeld(call, now: clock()) else { return nil }
                 return .held(call)
-            case .newCard, .extraRoom, .goBack, .trialInstall:
+            case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
         } catch {
@@ -8677,33 +8677,6 @@ final class AppModel: ObservableObject {
 
     /// Why the last read of the connections failed, for a line that says so; nil once one goes through.
     private(set) var connectionsReadError: String?
-
-    /// Sets this phone up with planque, once per account, behind one Face ID: planque gets
-    /// the phone's key, and a KIFF key that connects tools and does nothing else, minted
-    /// with a signed setup call and never kept on the phone. Done before a
-    /// connection is asked for, so every grant is read and shown before it is approved.
-    func setUpPlanque() async -> Bool {
-        guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else {
-            lastError = Words.SignIn.againToSign
-            return false
-        }
-        if planqueReady { return true }
-        let gen = accountGeneration
-        await loadDeviceID()
-        do {
-            _ = try await signer.sign(Data("tafs.planque.v1|\(tenant)".utf8), reason: Words.Connect.Prompt.keepSealed)
-        } catch { return false }
-        guard gen == accountGeneration else { return false }
-        let signer = self.signer
-        kiff.tenant = tenant
-        kiff.setupSigner = { try signer.signConfirmed($0) }
-        planque.tenant = tenant
-        planque.signer = { try signer.signConfirmed($0) }
-        defer { kiff.setupSigner = nil; planque.signer = nil }
-        guard await enrolPlanque(tenant: tenant, gen: gen) else { return false }
-        await refreshConnections()
-        return true
-    }
 
     /// Reads this device's id in KIFF once per sign-in, so each signature planque gets
     /// names the device and planque asks KIFF about it (kiff/planque#10): any of the

@@ -17,10 +17,6 @@ export const nl: Words = {
   hold_run_ended: "Die run was al afgelopen, dus er is niets uitgevoerd.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Door deze versie te installeren is gestopt wat op je antwoord wachtte: de vastgehouden oproep is ingetrokken en het bericht is niet uitgevoerd. Je kunt het opnieuw sturen.",
-  push_installed_unattended: (taf: string, n: number) => `${taf} staat nu op versie ${n}`,
-  push_installed_unattended_body: "Coach heeft die geïnstalleerd: alleen de instructies zijn veranderd, de Cards zijn dezelfde. Je kunt 24 uur lang teruggaan, tenzij de versie of de Cards eerder veranderen.",
-  go_back_label: "Teruggaan",
-  go_back_refused: (n: number) => `Er is niets teruggezet. Installeer in plaats daarvan versie ${n} via Versies.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `Vanaf versie ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `Vanaf versie ${n}: ${missing.length === 1 ? `zonder de wijziging uit versie ${missing[0]}` : `zonder de wijzigingen uit versies ${new Intl.ListFormat("nl", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,

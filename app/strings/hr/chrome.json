@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Otpusti korisničko ime za {site}",
   "chrome.release_sensitive": "Ovo je osjetljiva web-stranica koju niste dopustili za ovaj Chrome, pa se ne može dopustiti.",
   "chrome.release_title": "Ispuniti spremljenu prijavu?",
-  "chrome.release_unreadable": "Ovo ispunjavanje ne može se pročitati, pa se ne može dopustiti. I dalje ga možete odbiti.",
+  "chrome.release_unreadable": "Ova aplikacija ne dopušta ispunjavanje spremljene prijave, pa se ovaj korak ne može dopustiti. I dalje ga možete odbiti.",
   "chrome.release_username": "Korisničko ime ili e-pošta",
   "chrome.remove": "Prekinite uparivanje",
   "chrome.remove_named": "Prekinite uparivanje: {name}",

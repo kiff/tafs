@@ -27,7 +27,7 @@ object HoldAllow {
 
   /** A hold (not a currency mismatch, not Coach's install) whose every breach a Card change can lift. */
   fun allowable(call: HeldCall): Boolean =
-    // A sealed fill is always held, and allowed only with its release (docs/chrome.md): no standing rule ever takes it.
+    // A step that fills a sign-in value is always held and never allowed from the phone (docs/chrome.md): no standing rule takes it.
     // A held purchase is answered once, never by a standing rule: buying within limits is the Card's own mode (docs/purchases.md).
     !call.unreadable && !call.needsRelease && !call.isPurchase && call.install == null && call.kind != "card_unit" && call.breachOutcomes.isNotEmpty() && call.breachOutcomes.all { it in ALLOWABLE }
 
