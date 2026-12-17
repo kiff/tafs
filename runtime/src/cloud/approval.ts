@@ -1393,7 +1393,7 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
 /**
  * The draft's Cards against the rules the owner agreed in the conversation (rules.ts). With no conversation to read (a
  * caller that draws no card), nothing to check. A conversation that can't be read isn't checked on trust: read again.
- * With no rules shown, a draft is approved as before and logged, unless the rules are required (TAFS_RULES_REQUIRED).
+ * With no rules shown, a draft is refused (`rules_required`): what happens past each limit is the owner's to agree.
  */
 async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
@@ -1406,11 +1406,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state === "none") {
-    if (ctx.rulesRequired) {
-      return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}] and a confirm with agrees naming it, and draft once the owner tapped agree.`, note: W.rulesRequired, code: "rules_required" };
-    }
-    console.log("approval rules: none agreed in the conversation");
-    return undefined;
+    return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}] and a confirm with agrees naming it, and draft once the owner tapped agree.`, note: W.rulesRequired, code: "rules_required" };
   }
   if (agreement.state === "unagreed") {
     return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
@@ -1557,8 +1553,6 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
-  /** A draft with no agreed rules is refused too (TAFS_RULES_REQUIRED=on), once every Coach run sends them. */
-  rulesRequired?: boolean;
   /** A total for each item no agreed figure names is refused on a rule that names none too (TAFS_RULES_PER=on), once Coach's rules carry them. */
   rulesPerToTheLetter?: boolean;
   /**

@@ -1,0 +1,1 @@
+- Approvals: a draft with no rules the owner agreed is always refused (rules_required), and the TAFS_RULES_REQUIRED switch is removed with its off path.

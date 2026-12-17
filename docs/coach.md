@@ -586,9 +586,8 @@ things (`runtime/src/cloud/approval.ts`):
   again and show a new approval." in place of "Draft it again now…", and then that nothing waits for the
   owner until Coach shows the rules' confirm, so Coach shows it in the same turn and never ends one on
   "waiting for your approval" with no card to tap (`SHOW_NOW`). With no rules notice in the
-  conversation, the draft is approved as before and one line is logged ("approval rules: none
-  agreed in the conversation"); with `TAFS_RULES_REQUIRED=on` it's refused (`rules_required`),
-  once every Coach run sends them. A conversation that can't be read is read again, never trusted.
+  conversation, the draft is refused (`rules_required`): what happens past each limit is the
+  owner's to agree. A conversation that can't be read is read again, never trusted.
   The check route (`…/check`) checks them in the conversation its caller shows
   (`conversation`, its events), as the e2e does with the setup it runs itself; with none, it
   doesn't, and says so on every answer (`rules_unchecked: true`). Coach sends the
