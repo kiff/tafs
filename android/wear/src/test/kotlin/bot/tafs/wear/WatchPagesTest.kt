@@ -83,7 +83,7 @@ class WatchPagesTest {
     ready: List<AskLine> = emptyList(),
     answered: List<AskLine> = ready,
     confirmingHaltAll: Boolean = false,
-    pages: List<Page> = pages(false),
+    pages: List<Page> = pages(),
     voice: WatchModel.Voice? = null,
     kept: WatchModel.Draft? = null,
     thread: List<Pair<WatchModel.Said, AskLine>> = emptyList(),
@@ -101,10 +101,8 @@ class WatchPagesTest {
     assertFalse("a watch shows v1 whole until the last v2 step lands", WATCH_V2)
   }
 
-  @Test fun thePagesAreCoachInboxTafsAndAccountWithBriefOnlyOnItsSwitch() {
-    assertEquals(listOf(Page.Coach, Page.Inbox, Page.Tafs, Page.Account), pages(briefOn = false))
-    assertEquals(listOf(Page.Coach, Page.Inbox, Page.Tafs, Page.Brief, Page.Account), pages(briefOn = true))
-    assertEquals(pages(BRIEF_ON_WATCH), pages())
+  @Test fun thePagesAreCoachInboxTafsAndAccount() {
+    assertEquals(listOf(Page.Coach, Page.Inbox, Page.Tafs, Page.Account), pages())
   }
 
   @Test fun coachsHomeIsTheMicrophoneThenWhatWaitsInTheInbox() {
@@ -136,7 +134,7 @@ class WatchPagesTest {
     compose.setContent {
       MaterialTheme {
         WatchPages(read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = listOf(working), ready = emptyList(), act = actions,
-          pages = pages(false), thread = listOf(WatchModel.Said("Move my call to six", 1_763_244_000_000L) to working))
+          pages = pages(), thread = listOf(WatchModel.Said("Move my call to six", 1_763_244_000_000L) to working))
       }
     }
     compose.onAllNodesWithText("Calendar is on it", substring = true).assertCountEquals(1)
@@ -158,7 +156,7 @@ class WatchPagesTest {
     compose.setContent {
       MaterialTheme {
         WatchPages(WatchModel.Shown.Asking, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
-          pages = pages(false), linking = true)
+          pages = pages(), linking = true)
       }
     }
     compose.mainClock.advanceTimeBy(LINKING_SHOWN_AFTER_MS + 100)
@@ -210,7 +208,7 @@ class WatchPagesTest {
     compose.setContent {
       MaterialTheme {
         WatchPages(WatchModel.Shown.Asking, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
-          pages = pages(false), linking = true)
+          pages = pages(), linking = true)
       }
     }
     compose.mainClock.advanceTimeByFrame()
@@ -263,7 +261,7 @@ class WatchPagesTest {
   @Test fun theMenuNamesEveryPageAndHaltIsAtItsFoot() {
     show(read)
     compose.onNodeWithText(Words.Watch.menu).performClick()
-    for (page in pages(false)) compose.onNodeWithText(page.title).assertExists()
+    for (page in pages()) compose.onNodeWithText(page.title).assertExists()
     // Step (v): Halt opens Choose which to halt, which asks once more (TafScreensTest).
     compose.onNodeWithText(Words.Taf.Halt.title).performClick()
     assertEquals(listOf("pick to halt"), did)
@@ -596,7 +594,7 @@ class WatchPagesTest {
       MaterialTheme {
         WatchPages(
           read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
-          pages = pages(false), pager = rememberPagerState(initialPage = 0) { pages(false).size }, thread = turns.value,
+          pages = pages(), pager = rememberPagerState(initialPage = 0) { pages().size }, thread = turns.value,
         )
       }
     }
@@ -712,7 +710,7 @@ class WatchPagesTest {
   private fun showInbox(inbox: List<InboxItem>, page: Page = Page.Inbox, shown: WatchModel.Shown = read) = compose.setContent {
     MaterialTheme {
       WatchPages(shown, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
-        pages = pages(false), pager = rememberPagerState(initialPage = pages(false).indexOf(page)) { pages(false).size }, inbox = inbox)
+        pages = pages(), pager = rememberPagerState(initialPage = pages().indexOf(page)) { pages().size }, inbox = inbox)
     }
   }
 
@@ -770,7 +768,7 @@ class WatchPagesTest {
     compose.setContent {
       MaterialTheme {
         WatchPages(read, outcome = WatchModel.Outcome.NeedsLock, confirmingHaltAll = false, voice = null, result = null, working = emptyList(),
-          ready = emptyList(), act = actions, pages = pages(false))
+          ready = emptyList(), act = actions, pages = pages())
       }
     }
     compose.onNodeWithText(Words.Watch.menu).performClick()
@@ -782,7 +780,7 @@ class WatchPagesTest {
     compose.setContent {
       MaterialTheme {
         WatchPages(read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = actions,
-          pages = pages(false), pager = rememberPagerState(initialPage = 1) { pages(false).size }, inbox = null)
+          pages = pages(), pager = rememberPagerState(initialPage = 1) { pages().size }, inbox = null)
       }
     }
     compose.onNodeWithText("Reship order #5098").assertExists()

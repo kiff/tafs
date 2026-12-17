@@ -1043,9 +1043,6 @@ data class AppState(
 
   fun taf(id: String): Taf? = tafs.firstOrNull { it.id == id } ?: otherAgents.firstOrNull { it.id == id } ?: trialTaf(id) ?: coachTaf(id)
 
-  /** Of [goBacks] (AppModel.goBacks), the way back kept for a taf from a version Coach installed itself, while it hasn't ended at [now]. */
-  fun goBack(tafId: String, goBacks: Map<String, bot.tafs.app.push.Alert.GoBack>, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? =
-    taf(tafId)?.cloudId?.let { goBacks[it] }?.takeIf { it.until.isAfter(now) }
 
   /**
    * Whether this person may use Coach: KIFF's answer for the account's Setup agent, else by default an account admin
@@ -1406,8 +1403,7 @@ class AppModel(
    * What a setup confirm carries for [draft]'s picks: the kinds by tool and each Card's `kinds_said`, from a preview read for exactly
    * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview.
    */
-  internal fun kindsToConfirm(draft: AgentDraft, on: Boolean = bot.tafs.app.model.KindPicking.ON): KindsToConfirm? {
-    if (!on) return null
+  internal fun kindsToConfirm(draft: AgentDraft): KindsToConfirm? {
     val key = bot.tafs.app.model.ToolKinds.pickKey(draft)
     val picks = _kindPicks.value[key]?.takeIf { it.isNotEmpty() } ?: return null
     val (readFor, preview) = _kindPreviews.value[key] ?: return KindsToConfirm.Refused
@@ -1647,11 +1643,8 @@ class AppModel(
    * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
    * constructor is at the JVM's limit on arguments.
    */
-  private val _goBacks = MutableStateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>>(emptyMap())
-  val goBacks: StateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>> = _goBacks
 
   /** The way back kept for [tafId], while it hasn't ended at [now]. */
-  fun goBack(tafId: String, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? = _state.value.goBack(tafId, _goBacks.value, now)
 
   /**
    * App 1.2's reads: KIFF's offering and tafs cloud's "Get tafs ready". A flow of their own, beside [state]: AppState is at the
@@ -2836,7 +2829,6 @@ class AppModel(
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
     _heldUnread.value = 0
-    _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
     _purchaseConfirm.value = null
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
@@ -9865,12 +9857,9 @@ class AppModel(
       return false
     }
     val kiffId = call.kiffId
-    // A sealed fill is allowed only with its release, made here behind its own fingerprint: never with the switch off, from a
-    // notification's action or an approval window's tap (presigned), or by any other way round. Refusing it is always open.
-    // Extra room would let it go on with no release at all, so it's never offered for one.
-    if (call.needsRelease && (answer is Answer.ExtraRoom ||
-        answer is Answer.ApproveOnce && (call.browser?.fill == null || !sealedReleaseOn || kiffId == null || presigned != null || confirmed || installed || approvedWithCard))
-    ) {
+    // A step that fills a sign-in value in the person's Chrome is never allowed from the phone, which signs no release for one:
+    // approving it, or giving it extra room, is refused here. Refusing it is always open.
+    if (call.needsRelease && (answer is Answer.ExtraRoom || answer is Answer.ApproveOnce)) {
       fail(Words.Chrome.releaseUnreadable)
       return false
     }
@@ -9901,19 +9890,11 @@ class AppModel(
       fail(KiffClient.APPROVAL_KEY_LOST)
       return false
     }
-    // A sealed fill (docs/chrome.md, "The phone's release card"): the release first, behind its own fingerprint, then the hold's
-    // answer behind another (Android's approval key unlocks for one signature each). Nothing is sent unless both are signed.
-    val fill = call.browser?.fill?.takeIf { answer is Answer.ApproveOnce }
-    val release = if (fill == null) null else when (val made = release(call, fill)) {
-      null -> return false
-      else -> made
-    }
     val generation = accountGeneration
     val answered = try {
       presigned ?: signAnswer(
         call, answer,
         when {
-          release != null -> Words.Chrome.releasePromptAllow(site = call.browser?.site.orEmpty())
           // KIFF's own words for what's bought: the shop and the total.
           call.purchase != null -> call.purchase.words.prompt
           else -> Words.NeedsYou.Prompt.answer(summary = call.proposed.summary)
@@ -9937,7 +9918,7 @@ class AppModel(
     if (kiffId != null) {
       try {
         when (answer) {
-          Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, release, ask)
+          Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, ask = ask)
           Answer.Refuse -> kiff.reject(kiffId, null, signed)
           is Answer.NextStep -> kiff.reject(kiffId, answer.step, signed)
           is Answer.Change -> kiff.reject(kiffId, null, signed, answer.note)
@@ -9973,44 +9954,6 @@ class AppModel(
       refresh()
     }
     return true
-  }
-
-  /**
-   * The release card's switch ([SealedRelease.ENABLED]): off until planque holds a sealed fill. Tests turn it on to check the
-   * card's two signatures; nothing else does.
-   */
-  internal var sealedReleaseOn: Boolean = bot.tafs.app.kiff.SealedRelease.ENABLED
-
-  /** Why the phone won't sign [call]'s release, by its own checks; null where it may, or where the call isn't a sealed fill. */
-  fun fillRefusal(call: HeldCall): bot.tafs.app.kiff.SealedRelease.Refusal? {
-    val fill = call.browser?.fill ?: return null
-    return bot.tafs.app.kiff.SealedRelease.refusal(fill, pairedChromes(), _state.value.grants, signer.approvalPublicKeyDER, clock().toEpochMilli())
-  }
-
-  private fun pairedChromes(): Set<String> = _state.value.chromes.orEmpty().map { it.id }.toSet()
-
-  /**
-   * The release for a sealed fill, behind the approval key's own fingerprint, whose prompt says which part goes to which site.
-   * Null when the phone's checks refuse it or the owner didn't confirm: the card then says why, and nothing is sent.
-   */
-  private suspend fun release(call: HeldCall, fill: bot.tafs.app.kiff.SealedRelease.Fill): bot.tafs.app.kiff.SealedRelease.Release? {
-    val r = bot.tafs.app.kiff.SealedRelease
-    fillRefusal(call)?.let { refused ->
-      fail(r.refusalWords(refused) ?: Words.NeedsYou.expiredLine)
-      return null
-    }
-    val part = r.part(fill.sealed) ?: return null
-    return try {
-      r.release(fill, pairedChromes(), _state.value.grants, signer.approvalPublicKeyDER, clock().toEpochMilli(), clock = { clock().toEpochMilli() }) { built ->
-        signer.signCritical(r.prompt(part, call.browser?.site.orEmpty()), built)
-      } ?: run { fail(Words.Chrome.releaseUnreadable); null }
-    } catch (e: SignerException) {
-      fail(
-        if (e is bot.tafs.app.signing.PromptClosed) Words.Approval.cancelledNothingApprovedRequestKept
-        else "${notSigned(e, Words.Common.notSentUnconfirmed)} ${bot.tafs.app.model.ApprovalWords.KEPT}",
-      )
-      null
-    }
   }
 
   /** An answer to a held call, signed: [value] for the Record, and [kiff] what KIFF checks, for a call KIFF holds. */
@@ -10242,62 +10185,6 @@ class AppModel(
         chatEnded = if (retry != null) s.chatEnded + (tafId to ChatEnd.Failed(retry, emptyList(), words)) else s.chatEnded,
       )
     }
-  }
-
-  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
-  fun offerGoBack(goBack: bot.tafs.app.push.Alert.GoBack) {
-    _goBacks.update { it + (goBack.tafCloudId to goBack) }
-  }
-
-  /**
-   * Goes back from the version Coach installed itself (install line B, `POST …/versions/{from}/go-back`): the person's own signed
-   * act, the fingerprint over the request as `…/live` is, never sent unsigned or from a view-only session. Backed out, nothing is
-   * sent and the way back stays. Refused (409 `go_back_*`), nothing switched: the way back is dropped, and tafs cloud's words,
-   * or the app's own until it sends some, say version [from] is still in Versions. Any other refusal (the check's `no_tool`,
-   * a 503 `cards_unread`) spends nothing, so the way back stays under its words. 409 with no code is tafs cloud saying that
-   * version is live already, as is `go_back_live_already`: done. True when version [from] is live.
-   */
-  suspend fun goBackFromCoach(tafId: String): Boolean {
-    val s = _state.value
-    val tenant = kiffTenant
-    val taf = s.taf(tafId)
-    val cloudId = taf?.cloudId
-    if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
-    val back = goBack(tafId, clock()) ?: return false
-    if (s.approvalViewOnly) {
-      versionError(tafId, Words.Approval.viewOnly)
-      return false
-    }
-    val generation = accountGeneration
-    versionError(tafId, null)
-    try {
-      cloud.goBackSigned(cloudId, back.from, back.token, tenant) { built ->
-        signer.signCritical(Words.Version.Prompt.use(n = back.from.toString(), taf = taf.name)) { built() }
-      }
-    } catch (e: SignerException) {
-      return false
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: CloudError) {
-      if (generation != accountGeneration) return false
-      // A Go back refused (`go_back_*`) is spent; any other refusal comes before the token is taken (the check's, `no_tool`),
-      // so the way back stays. Version [from] live already (`go_back_live_already`, or a 409 with no code from a tafs cloud
-      // before it) is done: the versions are read again and nothing is said.
-      if (e.status == 409 && (e.code == null || e.code.startsWith("go_back_"))) _goBacks.update { it - cloudId }
-      if (e.status == 409 && (e.code == null || e.code == GO_BACK_LIVE_ALREADY)) {
-        loadVersions(tafId)
-        return generation == accountGeneration
-      }
-      versionError(tafId, e.words ?: Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
-      return false
-    } catch (e: Exception) {
-      if (generation == accountGeneration) versionError(tafId, Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
-      return false
-    }
-    if (generation != accountGeneration) return false
-    _goBacks.update { it - cloudId }
-    loadVersions(tafId)
-    return generation == accountGeneration
   }
 
   /**
@@ -13600,4 +13487,3 @@ private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 data class NoAppWords(val title: String, val text: String, val draftVersion: String)
 
 /** tafs cloud's code for a Go back whose version is live already (install line B). */
-private const val GO_BACK_LIVE_ALREADY = "go_back_live_already"
