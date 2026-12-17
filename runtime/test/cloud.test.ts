@@ -17,7 +17,7 @@ import { COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, coachConnect, keys as c
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
-import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
+import { headlineOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
 import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
@@ -2471,15 +2471,17 @@ describe("tafs cloud", () => {
 });
 
 describe("countedLine", () => {
-  it("tells every app how to move the mascot, simple unless tafs cloud is set otherwise", async () => {
+  it("tells every app to move the mascot with its body motion, for every account, whatever tafs cloud's settings say", async () => {
     const w = world();
-    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.look).toEqual({ mascot_motion: "simple" });
-    for (const motion of ["rich", "still"] as const) {
-      const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...depsOf(w), mascotMotion: motion });
-      expect(JSON.parse(r.body).look).toEqual({ mascot_motion: motion });
+    const was = process.env.TAFS_MASCOT_MOTION;
+    try {
+      for (const set of [undefined, "simple", "still"]) {
+        if (set === undefined) delete process.env.TAFS_MASCOT_MOTION; else process.env.TAFS_MASCOT_MOTION = set;
+        expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.look).toEqual({ mascot_motion: "rich" });
+      }
+    } finally {
+      if (was === undefined) delete process.env.TAFS_MASCOT_MOTION; else process.env.TAFS_MASCOT_MOTION = was;
     }
-    // The setting as configured: unset, empty or anything else is simple.
-    expect([undefined, "", "video", "RICH", " still "].map(mascotMotionOf)).toEqual(["simple", "simple", "simple", "rich", "still"]);
   });
 
   it("sums the run's count over its tools, leaves out each part at 0, and says nothing for nothing counted", () => {

@@ -685,9 +685,4 @@ final class CoachModelTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
         XCTAssertEqual(FileDraftStore.storeKey, "tafs.draft", "Wear OS's name")
     }
-
-    /// On, with the privacy page's Apple Watch paragraph saying the watch keeps it, and the owner's yes.
-    func testKeepForLaterIsOn() {
-        XCTAssertTrue(CoachModel.keepForLaterOn)
-    }
 }

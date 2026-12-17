@@ -1,0 +1,1 @@
+- **tafs cloud: a drafted grant's `gate_within` is KIFF's own word, never a term.** KIFF can say which of a money grant's openings run within the Cards' figures while its gate asks, for the Card's lines. tafs cloud sets it aside with KIFF's other shown fields when it compares a draft's money Cards, so a draft showing it isn't refused.

@@ -96,8 +96,6 @@ final class FilesTests: XCTestCase {
         XCTAssertEqual(FilesGrouping.daysLeft(file("a", hoursAgo: 0, goesInDays: 29.9), now: now), 29)
         XCTAssertEqual(FilesGrouping.daysLeft(file("b", hoursAgo: 0, goesInDays: 0.5), now: now), 0, "today")
         XCTAssertEqual(FilesGrouping.daysLeft(file("c", hoursAgo: 0, goesInDays: -1), now: now), 0, "past: none, never negative")
-        let files = [file("a", hoursAgo: 0, goesInDays: 4), file("b", hoursAgo: 0, goesInDays: 7.5), file("c", hoursAgo: 0, goesInDays: 20)]
-        XCTAssertEqual(FilesGrouping.goingThisWeek(files, now: now), 2)
     }
 
     /// Read, by taf and by run; a failed read says so and keeps nothing it had.

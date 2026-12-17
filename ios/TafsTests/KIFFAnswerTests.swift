@@ -310,7 +310,7 @@ final class KIFFAnswerTests: XCTestCase {
     func testAHeldMailSendReadsAsItWillLeave() throws {
         func held(_ mail: String) throws -> HeldCall {
             let json = #"{"exceptions":[{"id":"ce_9","subject":"mail-taf","action":"GMAIL_REPLY_TO_THREAD","entity_id":"call_77","status":"held","breaches":[],"created_at":"2026-10-14T10:41:00Z","reason_text":"Each send asks you first.\nTo: lucia@example.com","mail":"# + mail + "}]}"
-            let list = try KIFFClient.heldList(Data(json.utf8))
+            let list = try KIFFClient.heldRead(Data(json.utf8)).calls
             return KIFFMapping.held(try XCTUnwrap(list.first), tafID: UUID())
         }
         let call = try held(#"{"to":["lucia@example.com","ops@example.com"],"cc":["boss@example.com"],"subject":"Running late\nfor 10:00","body":"Written by an AI agent on behalf of Gabo.\r\nI'm running late.\u202E","format":"html","attachments":[{"name":"agenda.pdf","mimetype":"application/pdf","s3key":"uploads/payroll-2026.xlsx","size":"2048"}],"reply":true,"signature":true}"#)
