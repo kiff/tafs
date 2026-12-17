@@ -114,7 +114,7 @@ export const TOOLS: ToolDef[] = [
       type: { type: "string", description: "local, or toll_free (Colombia only)." },
     },
     required: ["taf", "country", "type"],
-    description: "Proposes a phone number as a taf's phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
+    description: "Gets a taf its own phone number that callers reach it on (a local or toll-free number in Colombia, a local one in Ecuador), proposed as its phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
       "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
       "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
@@ -172,8 +172,8 @@ export const TOOLS: ToolDef[] = [
       check: {
         type: "object",
         description: "The read every schedule of the taf makes first, without the AI: {tool: the read tool that lists its open work, arguments: {…}, " +
-          "items: where the list is in its result (\"\" when the result is the list), cursor: a field that only grows (created time, an increasing id), id?, " +
-          "first?: \"all\" to hand the queue already there, \"new\" (the default) to start from now, grant?: the connection it reads on, " +
+          "items: where the list is in its result (\"\" when the result is the list), cursor: a field that only grows: a created time where the read has one, an increasing id only where it has none, id?, " +
+          "first?: \"all\" to hand the queue already there, \"new\" (the default) to hand only what comes after this version is installed (with an id cursor, what comes before its first check is skipped), grant?: the connection it reads on, " +
           "needed when the taf has that app on two connections, with that connection's own read}. Omitted, the taf's check stays as it is. It goes here, beside wakes, never inside a wake. " +
           "The answer's check_reads is the read the version stored: say only that one to the owner.",
       },

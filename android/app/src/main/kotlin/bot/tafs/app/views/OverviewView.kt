@@ -38,7 +38,7 @@ import bot.tafs.app.design.TafAvatar
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.model.OverviewWords
-import bot.tafs.app.model.shortTime
+import bot.tafs.app.model.answerByWords
 import bot.tafs.app.design.PageWidth
 import bot.tafs.app.design.pageColumn
 
@@ -109,7 +109,7 @@ fun OverviewView(
           ) {
             Dot(Theme.amber, 8.dp)
             Text("${taf.name} · ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(Words.NeedsYou.answerBy(shortTime(call.expiresAt)), style = scaled(12, color = Theme.soft))
+            Text(Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(12, color = Theme.soft))
           }
         }
         // What else waits (Coach's chats, steps, "Did this happen?", Card units): tafs cloud's count, in its words, opening Needs

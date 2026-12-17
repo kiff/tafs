@@ -1,0 +1,1 @@
+- **Coach finds the phone tool however it's asked:** the-dial says to search for the phone number tool by name before saying it isn't offered, and the tool's description leads with getting a taf its own phone number.

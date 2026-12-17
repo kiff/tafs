@@ -54,11 +54,15 @@ describe("Coach's skills, as files", () => {
     expect(description).toMatch(/Colombia/);
     expect(description).toMatch(/Ecuador/);
     expect(description).toMatch(/asks for a phone number/);
-    expect(dial.body).toContain("Then call taf_phone_line {taf, country, type}");
+    // Seam 13: on "get it a number" Coach read the-dial, never searched for the deferred tool, and said it wasn't
+    // available. The skill says to search for it by name first, whatever the owner's words.
+    const plain = dial.body.replace(/\s+/g, " ");
+    expect(plain).toContain("A phone number as a taf's door, however it's asked");
+    expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@46", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@105", "drive-the-app@3", "halting@3", "improve-a-taf@12", "name-the-tools@27", "set-up-a-taf@27", "the-dial@14", "the-tafs@6", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@46", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@106", "drive-the-app@3", "halting@3", "improve-a-taf@12", "name-the-tools@27", "set-up-a-taf@27", "the-dial@15", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -231,13 +235,15 @@ describe("Coach's skills, as files", () => {
       // for it, "May move money", is true (a Setup chat told the owner the lookups "can't move money").
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
       // connect-an-app at 2,670 (@46), 16 Dec: a catalog app's held sign-in read before the rules goes by its entry with setup_reads (planque reuses the sign-in), never reuse, and the first tools request names those reads read-only.
+      // the-dial at 2,580 (@15), 17 Dec: search for the deferred phone tool by name before saying it isn't offered (seam
+      // 13: "get it a number" read the-dial and never searched).
       // the-dial at 2,570 (@13), 17 Dec: after an install that lapsed, was refused or didn't install, tafs_state first (the
       // owner installed from the card, the held ask lapsed, and Coach said the install didn't happen).
       // set-up-a-taf at 2,840 (@27), 17 Dec: a job that takes calls is offered a phone number with the setup's questions, and
         // taf_phone_line's card comes next once it's set up (work#1200 §4.4), only where the tool is offered.
       // set-up-a-taf at 2,700 (@26), 16 Dec: a job that starts when something happens wakes on it (the app's event, else a
       // check), or Coach says it works only when asked (the lead-triage taf, set up with no watch on its form).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5710, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2570 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 2670, "draft-the-card": 5710, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -374,7 +380,7 @@ describe("Coach's core", () => {
     // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
     // reaching a taf by voice "depends on its doors in tafs". 2,700 with who Coach is (Gabi, an AI, never the
     // model or its maker), asked its name: with none, the voice once said a model's name. 2,710 since 17 Dec: the map's
-    // line for the-dial@14 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
+    // line for the-dial@15 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
     // couldn't give the support desk a number, and never read the skill that does.
     expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2710);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
@@ -563,11 +569,15 @@ describe("Coach's core", () => {
   });
 
   // The owner's row 4 B (12 Dec): an app set up on demand is treated like every other app. Coach's first draft holds its
-  // writes, and the owner may open any of them; money still asks each call. The setup screen is where they change it.
-  it("drafts an on-demand app's writes to ask first, and lets the owner open them as any other app's", () => {
+  // writes, and the owner may open any of them. The setup screen is where they change it. The Card is
+  // the rule, with no hidden rule beside it, so a money tool of it is drafted from the figures the owner agrees alone.
+  it("drafts an on-demand app's writes to ask first, lets the owner open them as any other app's, and its money from their figures", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("first draft every tool of it that changes data or moves money to ask the owner each time");
-    expect(body).toContain("The owner may open any of its writes as any other app's; money still asks each call.");
+    expect(body).toContain("first draft every tool of it that changes data to ask the owner each time (0 a day, held)");
+    expect(body).toContain("The owner may open any of its writes as any other app's.");
+    expect(body).toContain("A tool of it that moves money is drafted from the figures the owner agrees, as on any app, never with a 0 a day they didn't agree: the Card is the rule.");
+    expect(body).not.toContain("money still asks each call");
+    expect(body).not.toContain("a money tool still names an amount limit");
     expect(body).toContain("Ask about each limit they didn't give, but a held write's (below).");
     expect(body).not.toContain("Never ask how many a day for those writes");
   });
@@ -618,7 +628,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
   });
 
-  // In earlier runs (the-dial@14), Coach asked for a channel's id, said a door made at install still waited for
+  // In earlier runs (the-dial@15), Coach asked for a channel's id, said a door made at install still waited for
   // approval, and offered the owner's own Slack after they declined the bot.
   it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
@@ -1623,17 +1633,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@105", "halting@3", "name-the-tools@27", "set-up-a-taf@27", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@105", "improve-a-taf@12", "name-the-tools@27"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@106", "halting@3", "name-the-tools@27", "set-up-a-taf@27", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@106", "improve-a-taf@12", "name-the-tools@27"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@105", "halting@3", "name-the-tools@27", "set-up-a-taf@27", "the-tafs@6", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@105", "halting@3", "improve-a-taf@12", "name-the-tools@27", "the-tafs@6"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@106", "halting@3", "name-the-tools@27", "set-up-a-taf@27", "the-tafs@6", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@46", "draft-the-card@106", "halting@3", "improve-a-taf@12", "name-the-tools@27", "the-tafs@6"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@46", "draft-the-card@105", "halting@3", "improve-a-taf@12", "name-the-tools@27", "the-tafs@6"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@46", "draft-the-card@106", "halting@3", "improve-a-taf@12", "name-the-tools@27", "the-tafs@6"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
@@ -1688,7 +1698,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@14"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@15"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@6"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -1736,7 +1746,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
 
   it("proposes a phone line only through taf_phone_line, which picks the number, and never says the full number", () => {
     const body = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("taf_phone_line {taf, country, type}");
+    expect(body).toContain("call it {taf, country, type}");
     expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
     expect(body).toContain("Never say the full number.");
     expect(body).toContain("confirm the callers' notice");

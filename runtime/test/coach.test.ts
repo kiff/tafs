@@ -30,6 +30,16 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     for (const [name, kind] of COACH_LISTED) expect(TOOLS.find((t) => t.name === name)?.read === true, name).toBe(kind === "read");
   });
 
+  it("says \"new\" hands what comes after the version's install only for a time cursor, so Coach picks a created time", () => {
+    // 17 Dec: Coach told the owner a check "starts from now"; with an id cursor a lead between the install and the
+    // first check is skipped, so the check's text says which cursor counts from the install.
+    const props = (TOOLS.find((t) => t.name === "taf_dial") as unknown as { properties: Record<string, { description: string }> }).properties;
+    const check = props.check.description;
+    expect(check).toContain("cursor: a field that only grows: a created time where the read has one, an increasing id only where it has none");
+    expect(check).toContain("\"new\" (the default) to hand only what comes after this version is installed (with an id cursor, what comes before its first check is skipped)");
+    expect(check).not.toContain("to start from now");
+  });
+
   it("splits the missing tools into the listed and the rest, and finds the first consent where the gateway does", () => {
     const by = (...names: string[]) => names.map((n) => TOOLS.find((t) => t.name === n)!);
     expect(coachListed(by("web_read", "app_act", "taf_dial", "version_install"))).toEqual({ listed: by("web_read", "taf_dial"), unlisted: by("app_act", "version_install") });

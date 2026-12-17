@@ -344,12 +344,13 @@ const label = (action: string, title?: string | null) => title?.trim() || action
 /**
  * Lines that would read the same get what tells them apart (kiff/tafs#138, item 53): two
  * tools a vendor titles alike ("Read Stripe API data", for listing charges and for getting
- * one) read as the title and the tool's own words, its name without the grant's prefix.
+ * one) read as the title and the tool's own words, its name without the grant's prefix. One tool's own lines, as a money
+ * tool's on the Card that asks and the one that refuses past its cap, are told apart by their limits: never its name.
  */
 export function distinct(rules: Rule[]): Rule[] {
-  const seen = new Map<string, number>();
-  for (const r of rules) seen.set(r.label, (seen.get(r.label) ?? 0) + 1);
-  return rules.map((r) => ((seen.get(r.label) ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
+  const tools = new Map<string, Set<string>>();
+  for (const r of rules) tools.set(r.label, (tools.get(r.label) ?? new Set<string>()).add(r.action));
+  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
 }
 
 /**
