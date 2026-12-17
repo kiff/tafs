@@ -9,7 +9,7 @@ import Foundation
 /// No Card's figures are held here: KIFF's rules stay KIFF's, and the phone holds the bytes to what was shown.
 /// - **A draft:** its bytes are their own canonical JSON (RFC 8785, `JCS`); it holds only a draft's keys; every Card in it came
 ///   back worded by the preview, with lines; its KIFF digests are exactly the preview's (absent where the preview answered
-///   none); and its agent is the step's own.
+///   none); and its agent is the step's own, at the top and as every Card's `subject` (a Card with none is refused).
 /// - **Connections:** canonical bytes holding `connections` alone, each a name the step offers (once), at the step's own server
 ///   as both `url` and `audience`, as the account's control server.
 /// Anything else, a preview that failed, or bytes that aren't their own JCS: nothing is drawn and nothing is signed.
@@ -50,7 +50,7 @@ enum SignCheck {
         var lines: [[String]] = []
         for c in cards {
             guard case .object(let card) = c else { return .refuse(why: "unworded") }
-            if let subject = text(card["subject"]), subject != expected.agent { return .refuse(why: "agent") }
+            guard text(card["subject"]) == expected.agent else { return .refuse(why: "agent") }
             guard let id = text(card["id"]), let said = worded[id] else { return .refuse(why: "unworded") }
             var words: [String] = []
             if case .array(let each)? = said["lines"] {

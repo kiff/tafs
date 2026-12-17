@@ -74,6 +74,7 @@ final class SignCheckTests: XCTestCase {
     func testADraftForAnotherAgentSignsNothing() {
         refused(draftCheck(draft.replacingOccurrences(of: #""agent_id":"\#(agent)""#, with: #""agent_id":"agent-other""#)), "agent")
         refused(draftCheck(draft.replacingOccurrences(of: #""subject":"\#(agent)""#, with: #""subject":"agent-other""#)), "agent")
+        refused(draftCheck(draft.replacingOccurrences(of: #""subject":"\#(agent)","#, with: "")), "agent")  // a Card with no subject
     }
 
     /// Condition 5: fail closed.
