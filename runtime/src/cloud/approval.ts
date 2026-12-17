@@ -1446,7 +1446,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (!off) {
     // A limit the owner never agreed, in any window, is never signed (Eval 43927756622: an hour's €50 held, beside the
     // agreed €5 a refund held and €50 a day refused). Coach hears the one figure to drop, and to change nothing else.
-    const extra = rulesUnnamedFigures([grant, ...others], cards, rules, ctx.rulesPerToTheLetter)[0];
+    const extra = rulesUnnamedFigures([grant, ...others], cards, rules)[0];
     if (extra) {
       const per = (extra.window === "call" ? "each call" : extra.window ? `per ${extra.window}` : "with no window") + (extra.per ? ` for each ${extra.per}` : "");
       return { outcome: "answered", answer: `failed: the draft gives "${extra.tool}" a limit the owner never agreed: ${extra.limit} on ${extra.quantity}, ${per}. The rules they agreed name every limit it has, and a Card carries those alone: no other ceiling, total or count, even as a safety margin. Draft it again without that one, and change nothing else: no new limit, Card or tool in its place.`, note: W.rulesFigures(extra.tool), code: "rules_unagreed_figure" };
@@ -1553,8 +1553,6 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
-  /** A total for each item no agreed figure names is refused on a rule that names none too (TAFS_RULES_PER=on), once Coach's rules carry them. */
-  rulesPerToTheLetter?: boolean;
   /**
    * A checkout pay may buy within its limits without asking (TAFS_PAY_WITHIN_LIMITS=on), once KIFF's Card lines word a
    * purchase rule, so the owner reads its limits where they sign it. Off, a pay is only ever signed asking each time.

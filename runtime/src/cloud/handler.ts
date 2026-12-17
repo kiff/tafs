@@ -6905,9 +6905,7 @@ function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import(".
 
 /**
  * The rules the owner agreed in the card's conversation (rules.ts), read with their own access when a draft is checked
- * (a draft with none is refused, rules_required), and whether a
- * total for each item is held to the agreed figures on a rule that names none too (TAFS_RULES_PER=on, once Coach's
- * rules carry them).
+ * (a draft with none is refused, rules_required).
  */
 function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity, session: string, deps: Deps): import("./approval.js").DecideContext {
   // The conversation, read once for whichever of these the decision asks.
@@ -6915,7 +6913,6 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   const conversation = () => (read ??= deps.agents.session(me.tenantID, session, ownerKey(me)));
   return {
     ...ctx,
-    rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
     sessionStarted: async () => (await conversation()).session.started,
@@ -6934,7 +6931,6 @@ const CHECK_EVENTS_MAX = 2000;
 function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>): import("./approval.js").DecideContext {
   return {
     ...ctx,
-    rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
     payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
   };

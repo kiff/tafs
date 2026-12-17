@@ -19,7 +19,7 @@
  * no Card covering it has another figure for the same quantity and window, stricter or looser. A figure with `per` is a
  * total for each item ("one invoice per order, ever": `count`, `lifetime`, `per: order_id`), in any of an aggregate's
  * windows, matched on its quantity, window and per alike. A tool's per totals are held to its rule's when the rule names
- * one, and to the letter, on a rule that names none too, once `TAFS_RULES_PER=on` (when Coach's rules carry them).
+ * one, and to the letter, on a rule that names none too.
  *
  * A figure may say what happens past it (`over`), when it isn't the tool's: "ask past €5 a refund, refuse past €50 a
  * day" is one tool, `over: refuse`, whose call figure says `over: ask`. A Card's `on_exceed` is then the `over` of the
@@ -1267,12 +1267,10 @@ export interface UnnamedFigure { tool: string; quantity: string; window: string;
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
- * with the same quantity, window and per: on a rule that names a per total, every one is held to it; on a rule that names
- * none, only with `perToTheLetter` (TAFS_RULES_PER=on, once Coach's rules carry them; until then the shape checks before
- * this one judge them). Not named: a count of 0 (each call asks), which only asks, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
+ * with the same quantity, window and per, on any rule with figures: a per total the rule doesn't give is unnamed. Not named: a count of 0 (each call asks), which only asks, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
  * titles it.
  */
-export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], perToTheLetter = false): UnnamedFigure[] {
+export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): UnnamedFigure[] {
   const out: UnnamedFigure[] = [];
   for (const g of grants) {
     for (const t of g.request.tools ?? []) {
@@ -1281,10 +1279,8 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
       if (!rule?.limits) continue;
-      const namesPer = rule.limits.some((l) => l.per);
       for (const f of figuresInAnyWindow(cards, name)) {
         if (f.quantity === "count" && f.limit === 0) continue;
-        if (f.per && !namesPer && !perToTheLetter) continue;
         if (!rule.limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }

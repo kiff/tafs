@@ -338,7 +338,9 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     const count = { quantity: "count", window: "calendar_day", limit: 100 };
     const cards = [refund(500, [day(5000), count, day(9, { per: "customer" })])];
     expect(rulesMismatch([stripe], cards, rule())).toBeUndefined();
-    expect(rulesUnnamedFigures([stripe], cards, rule())).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 100 }]);
+    // A per total the rule doesn't give is unnamed too (held to the letter, on every account).
+    expect(rulesUnnamedFigures([stripe], cards, rule())).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 100 },
+      { tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", per: "customer", limit: 9 }]);
     // The Eval's draft: the agreed figures, plus an hour's total on the held Card.
     const split = [{ tool: "refund_charge", over: "refuse" as const, limits: [{ ...EACH, over: "ask" as const }, DAY] }];
     const hour = [refund(500, [{ quantity: "sum(amount)", window: "rolling_1h", limit: 5000 }], "owner"), refund(undefined, [day(5000)])];
@@ -347,9 +349,10 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     for (const window of ["rolling_24h", "rolling_7d", "lifetime", "ROLLING_1H"]) {
       expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "sum(amount)", window, limit: 1 }])], rule())).toHaveLength(1);
     }
-    // As agreed, a total for each item (another check's), and a count of 0 (each call asks): none named.
+    // As agreed, and a count of 0 (each call asks): none named. A total for each item the rule doesn't give is named.
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000)])], rule())).toEqual([]);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), day(9, { per: "customer" }), { quantity: "count", window: "calendar_day", limit: 0 }])], rule())).toEqual([]);
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "count", window: "calendar_day", limit: 0 }])], rule())).toEqual([]);
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), day(9, { per: "customer" })])], rule())).toHaveLength(1);
     // KIFF's own count (10,000 a day) as a held Card's only total is never the owner's: not named. On a refused Card,
     // beside another total, or at another figure, it is (Eval 43975057022, Setup run 3).
     const kiffs = { quantity: "count", window: "calendar_day", limit: 10_000 };
@@ -359,7 +362,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs, { quantity: "sum(amount)", window: "rolling_1h", limit: 1 }], "owner"), refund(undefined, [day(5000)])], split)).toHaveLength(2);
     expect(rulesUnnamedFigures([stripe], [refund(500, [{ ...kiffs, limit: 9_999 }], "owner"), refund(undefined, [day(5000)])], split)).toHaveLength(1);
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner")], split)).toHaveLength(1);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(1);
+    // Beside a day's total for each customer only: KIFF's count is named, and so is the customer's total the rule doesn't give.
+    expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(2);
     // A rule with no figures names none to compare: nothing is named.
     expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }])).toEqual([]);
   });
@@ -385,9 +389,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     }
     // A per total for the day isn't the day's total: the rule's day figure doesn't name it.
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once, day(5000, { per: "customer" })])], rule([EACH, DAY, PER]))).toEqual([{ tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", per: "customer", limit: 5000 }]);
-    // On a rule that names no per total: left to the shape checks, until TAFS_RULES_PER holds it to the letter.
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule())).toEqual([]);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule(), true)).toEqual([{ tool: "refund charge", ...once }]);
+    // On a rule that names no per total: held to the letter too, so a per total it doesn't give is unnamed.
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule())).toEqual([{ tool: "refund charge", ...once }]);
   });
 
   it("figures the notice's words don't say are listed, in the Card's units or major units", () => {

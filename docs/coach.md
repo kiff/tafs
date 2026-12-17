@@ -659,9 +659,7 @@ things (`runtime/src/cloud/approval.ts`):
   draft again without it, changing nothing else. The person reads the rules-figures note (Eval
   43927756622: after a refused draft, Coach signed an hour's €50 held beside the agreed €5 a refund
   and €50 a day refused). A total for each item (`per`) is unagreed unless a figure with the same
-  quantity, window and per names it: on a rule that names a `per` figure, always; on a rule that
-  names none, only with `TAFS_RULES_PER=on`, switched on once Coach's rules carry `per` figures,
-  and until then left to the earlier checks. A count of 0 (each call asks) only asks, so it isn't
+  quantity, window and per names it, on any rule with figures. A count of 0 (each call asks) only asks, so it isn't
   refused here. **A figure the notice's words don't say is refused** (`rules_unsaid`): the owner
   agrees to what they read, so each agreed figure's number, in the Card's units or in hundredths,
   is in the notice's `text` in digits ("€5", "5,00 €", "1.000"), or, for 1, as a word for one that
