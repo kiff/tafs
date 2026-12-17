@@ -238,7 +238,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = askRefusedOff(draft.cards);
@@ -247,7 +247,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (await rulesRefuseAsk(refusedAsk.tool, grant, others, draft, ctx)) {
       return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefusedRules(refusedAsk.tool), code: "ask_refused_rules" };
     }
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else.`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
   // The reads' Card counts KIFF's own 10,000 a day, never the owner's: drafted unmarked, KIFF draws it as a limit the owner
   // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
@@ -430,6 +430,7 @@ export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
   held_total: "its held limits have no total, and no refused day's total on the amount stands beside them for KIFF's own count: the rules need a day's total on the amount",
   count: "the rules count its calls, and a money tool is limited by its amounts: each call's and a day's total, no count of calls but 0 (every call asks)",
+  unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };
 
 /** A checkout pay's drafted Cards that aren't its agreed rules (payRulesOff), said to Coach with what to draft instead. */
@@ -688,6 +689,19 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
   }
   return undefined;
 }
+
+/**
+ * What a refusal that makes Coach change a Card the owner didn't ask about adds: Coach says that change before they
+ * approve. S7's re-draft, 17 Dec: the owner asked for one figure, the money-lookup refusal moved the charge lookups, and
+ * Coach's question still said "everything else unchanged".
+ */
+export const UNASKED_SAID = "This is a change the owner didn't ask for: before they approve, tell them it in its own sentence, and never that the rest stays as it was.";
+
+/**
+ * What Coach says of the money lookups' move: they still wait for the owner each time, since KIFF asks before every
+ * money-class call. The Card's lines don't say it until KIFF draws that ask (tafs#3653's Words read).
+ */
+export const LOOKUPS_STILL_ASK = "Say the lookups still ask the owner each time.";
 
 export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 

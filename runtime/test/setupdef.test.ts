@@ -240,7 +240,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("A long catalog is never a reason to stop: catalog {grant, q} searches it by words");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Never say a list was too long to read.");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("on_demand: true (set up on the owner's pick, not reviewed by an operator), or a [tafs connections] line ending");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("changes data or moves money to ask the owner each time");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("changes data to ask the owner each time (0 a day, held)");
     expect(COACH_TEXT).toContain("the draft the owner confirmed");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices
     // as taps, and never an id asked of them.
@@ -273,8 +273,9 @@ describe("Setup's definition on kiff/agents", () => {
     // The agent id's random part comes from planque's tool, not the model (#78).
     expect(COACH_TEXT).toContain("planque's answer gives the taf's agent id");
     expect(COACH_TEXT).toContain("(name, such as \"reembolsos\")");
-    // planque names each tool per grant in KIFF (kiff/planque#8): the draft uses those names.
-    expect(COACH_TEXT).toContain("as planque's status lists them, letter for letter");
+    // planque names each tool per grant in KIFF (kiff/planque#8): the draft uses those names,
+    // and never a setup read's suffix on a name returned without it.
+    expect(COACH_TEXT).toContain("exactly as `tools` and planque's status return each one, letter for letter");
     expect(COACH_TEXT).not.toContain("a new agent id for the taf");
     // The owner's phone test (#82): no planque to the owner, a failed approval is
     // retried, never "install or set up planque", and a shown plan keeps its steps.

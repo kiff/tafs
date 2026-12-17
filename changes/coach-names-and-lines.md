@@ -1,0 +1,1 @@
+- **Coach drafts the Card's lines on its first draft, with each tool's own name.** While the Card's lines are on, every draft Coach submits carries them, the first one included, and names each tool exactly as it was returned, never with another tool's suffix. tafs cloud. [docs/coach.md](docs/coach.md)

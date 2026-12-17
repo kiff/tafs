@@ -796,9 +796,10 @@ export interface MoneyCard {
 /**
  * Why a money tool's agreed rules give no Cards KIFF signs: a refused limit with no refused total (KIFF needs a total on
  * every Card), a held Card that would bound no amount, a held Card with no total of its own and no refused day's total
- * beside it for KIFF's count, or a count of a money tool's calls (its limits are its amounts).
+ * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or Cards that wouldn't hold the
+ * rule's figures as stated (cardsKeepRule).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "unkept";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -816,53 +817,70 @@ const summed = (quantity: string) => quantity.startsWith("sum(");
  *   past it breaches both Cards, and the refusing one wins (KIFF's authorizer: refuse takes precedence), so it is
  *   refused, never held. The person reads that cap once (home.ts). A held Card with no total of its own carries KIFF's
  *   count (kiffsOwnCount), beside the refused day's total.
- * On a connection set up on the owner's pick (the grant's `on_demand`), a money tool whose figures ask has every call ask:
- * its held Card carries a count of 0 a day that asks (ON_DEMAND_EVERY_CALL), as draft-the-card drafts it ("0 a day, held;
- * a money tool still names an amount limit"). KIFF's own ask on each money call (kiff/cloud gateway.go, ownerAsk) holds only
- * for a tool no permit binds, so the Card says it whatever the tool's custody. Narrower than the figures, never wider.
+ * The Card is the rule: the Cards hold the figures the rules state, each on the Card of its own
+ * `over`, and no other term but KIFF's own count where KIFF needs one, on any connection, one set up on the owner's pick
+ * (the grant's `on_demand`) too. A Card that doesn't keep the rule so (cardsKeepRule) isn't built. A guard the owner
+ * wants, such as every call asking, is a figure of the rules they agreed (count, 0, calendar_day), never added here.
  * Every other tool is the checks' as before. `agent` is the Cards' subject.
  */
 export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], agent: string): MoneyCards[] {
-  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule; onDemand: boolean }> = [];
+  const money: Array<{ t: GrantTool; action: string; rule: AgreedRule }> = [];
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const action = (t.name || t.tool || "").trim();
       if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || money.some((m) => fold(m.action) === fold(action))) continue;
       const rule = ruleOf(t, suffix, rules);
-      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule, onDemand: g.on_demand === true });
+      if (rule?.limits?.some((l) => summed(l.quantity))) money.push({ t, action, rule });
     }
   }
-  return money.map(({ t, action, rule, onDemand }) => {
+  return money.map(({ t, action, rule }) => {
     const tool = t.title || action;
-    const built = moneyCardsOf(onDemand ? everyCallAsks(rule) : rule, action, agent);
+    const built = moneyCardsOf(rule, action, agent);
     return typeof built === "string" ? { tool, action, unbuilt: built } : { tool, action, cards: built };
   });
 }
 
 /**
- * A count of 0 calls a calendar day that asks: every call is the owner's. On a money tool of a grant set up on demand, its
- * held Card carries it (cardsFromRules). The setup Eval at 082b4cb (agents run 50027493494): the refunds connection was set
- * up in the chat, Coach drafted its held Card "0 a day" as the skill says, the Cards built from the rules alone had KIFF's
- * count there instead, and the refusal's Cards contradicted the skill: money_cards twice.
+ * Whether `cards` hold `rule` exactly: each figure it states on the Card of its own `over`, the refused
+ * Card holding the refused figures and no other, the held Card the asked ones and, beside them, only the refused Card's
+ * caps on each call (KIFF needs every Card on a money tool to bound its amount, and past that cap the refused Card wins),
+ * and no total marked a guard but KIFF's own count. One Card of each at most, and one where a figure has that `over`.
  */
-export const ON_DEMAND_EVERY_CALL: AgreedLimit = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" };
-
-/** `rule` with every call asking, where a figure of it asks and no count of 0 a day that asks is there yet. */
-function everyCallAsks(rule: AgreedRule): AgreedRule {
+export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): boolean {
   const limits = rule.limits ?? [];
-  const asks = (l: AgreedLimit) => (l.over ?? rule.over) === "ask";
-  if (!limits.some(asks)) return rule;
-  if (limits.some((l) => asks(l) && l.quantity === "count" && l.limit === 0 && l.window === "calendar_day" && !l.per)) return rule;
-  return { ...rule, limits: [...limits, ON_DEMAND_EVERY_CALL] };
+  const over = (l: AgreedLimit) => l.over ?? rule.over;
+  const term = (window: string, quantity: string, limit: number, per?: string) => `${window}\u0000${quantity}\u0000${limit}\u0000${per ?? ""}`;
+  const stated = (o: "refuse" | "ask") => limits.filter((l) => over(l) === o).map((l) => term(l.window, l.quantity, l.limit, l.window === "call" ? undefined : l.per)).sort();
+  const termsOf = (c: MoneyCard | undefined) => !c ? [] : [
+    ...(c.grants[0]?.per_action_max ?? []).map((m) => term("call", m.quantity, m.max)),
+    ...c.aggregates.filter((a) => a.origin !== "guard").map((a) => term(a.window, a.quantity, a.limit, a.per)),
+  ].sort();
+  const guard = term("calendar_day", "count", KIFF_COUNT_A_DAY);
+  if (cards.some((c) => c.aggregates.some((a) => a.origin === "guard" && term(a.window, a.quantity, a.limit, a.per) !== guard))) return false;
+  const refusing = cards.filter((c) => c.on_exceed === "refuse");
+  const holding = cards.filter((c) => c.on_exceed === "owner");
+  if (refusing.length + holding.length !== cards.length || refusing.length > 1 || holding.length > 1) return false;
+  const [refused, asked] = [stated("refuse"), stated("ask")];
+  if ((refused.length > 0) !== (refusing.length > 0) || (asked.length > 0) !== (holding.length > 0)) return false;
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+  if (!same(termsOf(refusing[0]), refused)) return false;
+  const held = termsOf(holding[0]);
+  const rest = [...held];
+  for (const t of asked) {
+    const i = rest.indexOf(t);
+    if (i < 0) return false;
+    rest.splice(i, 1);
+  }
+  return rest.every((t) => t.startsWith("call\u0000") && refused.includes(t));
 }
 
 function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
-  // KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud, handlers: a money
-  // call's owner ask, each_call, which no count or cap answers; the Card view's gate "asks"); with none, its refused Card
-  // refuses the ask (withOwnerAsk). A figure that asks goes on the held Card, as the owner set it; a rule whose figures all
+  // Today KIFF asks the owner before every call of a money tool where a Card covering it comes home (kiff/cloud
+  // proposals_class.go: a money call's owner ask, each_call, which no count or cap answers, on any custody); with none, its
+  // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes on the held Card, as the owner set it; a rule whose figures all
   // refuse is its refused Card alone, and KIFF refuses every call. The Cards are built from the rule alone, never from the
   // notice's words: what the owner reads about a money tool is tafs cloud's own limit lines (limit_lines.ts), which say
   // every call asks, or every one is refused, and the notice's own lines about it are dropped (withoutMoneyLines).
@@ -896,7 +914,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCar
     }
     out.push(card("held", caps, totals));
   }
-  return out;
+  return cardsKeepRule(rule, out) ? out : "unkept";
 }
 
 /**
