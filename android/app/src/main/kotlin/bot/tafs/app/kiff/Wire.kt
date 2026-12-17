@@ -420,6 +420,9 @@ data class HomeDoorLight(
   /** Replies at this door waiting for the owner to send them, and the newest one's line, as its notification said it. */
   val replies: Int = 0,
   @SerialName("reply_line") val replyLine: String? = null,
+  /** The newest held reply's run, and Set aside's words, when tafs cloud offers it: Needs you's row sets that reply aside. */
+  @SerialName("reply_run") val replyRun: String? = null,
+  @SerialName("reply_set_aside") val replySetAside: String? = null,
 )
 
 /** A mission, as its label carries it on Home: what the filtered list's mission row shows, and the id its log is read by. */
@@ -903,6 +906,8 @@ data class CardException(
   val details: JsonElement? = null,
   val amount: JsonElement? = null,
   @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** For a held money call, what it moves as KIFF read it (KIFF's `moves`), read apart ([bot.tafs.app.model.HeldMoves.read]). */
+  val moves: JsonElement? = null,
   /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
   @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
   /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */

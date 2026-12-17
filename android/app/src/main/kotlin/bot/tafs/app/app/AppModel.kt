@@ -1321,6 +1321,10 @@ class AppModel(
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
    */
+  /** A held reply's Set aside that didn't go, by taf: the person's words for why, drawn under its row in Needs you. */
+  private val _setAsideErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+  val setAsideErrors: StateFlow<Map<String, String>> = _setAsideErrors
+
   private val _moreNeedYou = MutableStateFlow<Int?>(null)
   val moreNeedYou: StateFlow<Int?> = _moreNeedYou
 
@@ -9841,6 +9845,9 @@ class AppModel(
         if (generation != accountGeneration) return false
         fail(AnswerRefusals.answerRefusedWords(e))
         AnswerRefusals.lastingRefusal(e)?.let { code -> _state.update { it.copy(unanswerable = it.unanswerable + (call.id to code)) } }
+        // A conflict (answered on another device, or its hold ended): Your brief is read again, so a decision tafs cloud no longer
+        // lists leaves it now, not at the next full refresh.
+        if (e is KiffError.Server && e.status == 409) loadBrief()
         return false
       }
     }
@@ -11058,6 +11065,28 @@ class AppModel(
   }
 
   /** The owner's answer to a knock. "do" starts the taf's run from their words. */
+  /**
+   * Sets the taf's newest held reply aside from Needs you: tafs cloud keeps it and sends nothing, and it leaves Needs you and the
+   * door's light; it stays in the doors list. Home is read again, so the row goes as tafs cloud says. A failure leaves the row.
+   */
+  suspend fun setAsideHeldReply(tafId: String) {
+    val taf = _state.value.taf(tafId) ?: return
+    val cloudId = taf.cloudId
+    val run = taf.heldReplyRun
+    if (_state.value.mode != Mode.kiff || cloudId == null || run == null) return
+    _setAsideErrors.update { it - tafId }
+    try {
+      cloud.setAsideHeldReply(cloudId, run)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // Said under the row, in the person's words; the reply stays held.
+      _setAsideErrors.update { it + (tafId to ErrorWords.of(e)) }
+      return
+    }
+    refresh()
+  }
+
   suspend fun answerKnock(tafId: String, knock: Knock, action: String, say: String? = null) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return

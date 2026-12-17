@@ -232,6 +232,20 @@ private fun tafOf(decision: Brief.Decision, state: AppState): Taf? =
     ?: if (state.mode == Mode.sample) state.tafs.firstOrNull { it.name == decision.ref.taf } else null
 
 /**
+ * A held money call's amount on its decision, above the answers: "Amount: {KIFF's text}" when KIFF read it, "KIFF couldn't read
+ * the amount." when it couldn't. Never a figure from the question's words or one worked out here.
+ */
+@Composable
+internal fun DecisionMoves(moves: bot.tafs.app.model.HeldMoves) {
+  val text = moves.text
+  if (moves.read && text != null) {
+    Text(Words.NeedsYou.moves(text), style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("decision-amount"))
+  } else if (!moves.read) {
+    Text(Words.NeedsYou.movesUnread, style = scaled(15, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("decision-amount-unread"))
+  }
+}
+
+/**
  * One decision: its taf, the question, Coach's recommendation with its why, what happens meanwhile, why it can't wait when it can't,
  * and its answers. The recommended answer is filled; the others, a decline in red, and Later beside them. Nothing is decided here.
  */
@@ -259,6 +273,7 @@ private fun DecisionCard(decision: Brief.Decision, words: BriefWords, state: App
       }
     }
     Text(decision.question, style = scaled(17, FontWeight.SemiBold, Theme.ink))
+    decision.moves?.let { DecisionMoves(it) }
     val pick = decision.recommended
     if (pick != null && decision.why != null) {
       Column(
