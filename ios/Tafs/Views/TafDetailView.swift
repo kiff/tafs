@@ -205,7 +205,7 @@ struct TafDetailView: View {
                 .accessibilityIdentifier("taf-page-name")
             Spacer(minLength: 8)
             // What went wrong is said on its Activity, in place of "Working" (docs/reliability.md).
-            if !(taf.attention && taf.state == .working) { StateChip(state: taf.state) }
+            if !(taf.attention && (taf.state == .working || taf.state == .idle)) { StateChip(state: taf.state) }
         }
     }
 
