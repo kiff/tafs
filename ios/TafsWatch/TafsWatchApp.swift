@@ -10,7 +10,7 @@ struct TafsWatchApp: App {
     @StateObject private var tafs = TafsModel(phone: WatchDemo.phone, lock: WatchDemo.lock)
     /// v2 keeps one message for later on the watch (row 8), behind its switch; v1 keeps nothing.
     @StateObject private var coach = CoachModel(phone: WatchDemo.phone, lock: WatchDemo.lock,
-                                                drafts: WatchV2.on && CoachModel.keepForLaterOn ? FileDraftStore() : nil,
+                                                drafts: WatchV2.on ? FileDraftStore() : nil,
                                                 account: WatchDemo.on ? nil : .shared)
     /// v2's Inbox, kept on the watch while it has a passcode (step iv). The demo keeps it in its own folder, emptied at launch.
     @StateObject private var inbox = WatchDemo.on

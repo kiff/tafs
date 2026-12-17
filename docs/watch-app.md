@@ -31,9 +31,9 @@ What the watch asks and the phone answers is `ios/WatchShared/WatchMessage.swift
 apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the watch's is
 `ios/TafsWatch/PhoneLink.swift`.
 
-- **Ten requests:** Needs you, your tafs, Refuse (naming its held call), Halt (naming its
-  taf), Halt all, Coach (the words dictated on the watch, never audio), Your brief (a read,
-  behind the watch's switch), and the watch v2 pages below (reads). Nothing else decodes, so an
+- **The requests:** Needs you, your tafs, Refuse (naming its held call), Halt (naming its
+  taf), Halt all, Coach (the words dictated on the watch, never audio), and the watch v2 pages
+  below (reads). Nothing else decodes, so an
   approval can't even be asked for.
 - **Refused before anything is read:** an unknown or malformed request, or one missing what
   it names: a taf's page with no taf or an id over 128 characters, a calendar day that isn't
@@ -103,7 +103,7 @@ apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the w
   chat.
   On the wrist, `CoachModel` takes the taf's id: its Send names it, a phone from before it never sends the words to
   Coach by v1's send, and its answers never go to the Inbox.
-- **The wrist's screens (the owner's picks 1A and 2A, behind `WatchTafChat.on`, on since 20 Nov once the privacy paragraph was live).**
+- **The wrist's screens (the owner's picks 1A and 2A, on since 20 Nov once the privacy paragraph was live, with no switch since).**
   - **1A:** Your tafs opens a taf's own chat (`TafChatScreen`), with its page one swipe below. Each taf's chat is one
     `CoachModel` for the visit (`TafsModel.chat`), gone when the app leaves the screen.
   - **The chat:** the taf's state, this visit's turns (your words orange, the taf's green, `WatchLook.taf`), then "Message
@@ -146,32 +146,10 @@ apps compile. The phone's end is `ios/Tafs/Services/WatchRelay.swift`, and the w
 - **Refused:** without the AI-use consent, "allow AI use in tafs on your phone"; past the
   credits, the app's own words; anything else, "Not sent" and why.
 
-## Your brief (behind a switch)
+## Your brief
 
-Where the phone shows Your brief in Needs you's place, the watch can show it too, in tafs cloud's words, as
-Wear OS's (`docs/watch-wear.md`). It's built and **off**: `NeedsYouModel.briefOnWatch` is `false`, and turns on
-with the owner's yes, as that one line. Off, the watch asks and draws exactly what it did before
-(`NeedsYouModelTests.testTheBriefIsOffAndOffChangesNothing`).
-
-With it on (`NeedsYouModel(briefOn: true)` in the tests):
-- **The read.** After Needs you, the watch asks `brief`. The phone reads `GET /v1/brief` with the session it
-  keeps, as Needs you's read is made, since tafs may be closed (`KeptWatchReading.brief`). A route tafs cloud
-  doesn't serve (404), or a brief with nothing in it, is no brief: the watch shows Needs you. So does a failed
-  read, a phone that doesn't know the request, and no answer. The phone answers `brief` whatever the watch's
-  switch, as answering a read is harmless.
-- **What's sent** (`WatchBrief`, `KeptWatchReading.watchBrief`): the title and its `when` line; the decisions
-  the phone draws, every one tafs cloud sends (it caps them itself and keeps every urgent one), in its order, each with its question, its taf by the phone's name for it,
-  its deadline, why it can't wait, what it's about (`ref` kind and id), and the held call's id when it's about
-  one (`holdID`). **No answers are sent:** decisions are answered on the phone. Then the line for more, Done's
-  heading and its first two cases by name, and the rest line.
-- **What's drawn** (`BriefList`): the brief in Needs you's place, then Your tafs with Halt, unchanged. Each
-  decision says **Approve on your phone**. **Refuse** shows only where the watch's own Needs you read lists the
-  same held call, as Needs you's own row (`HeldCallRow`): the same request, confirmed, behind the passcode.
-  Under it, Needs you's count of what the brief doesn't show, matched item by item, never by number (as the phone's
-  `needsYouBeyondBrief`): each held call no decision names, by KIFF's id, plus the rest of Needs you's count less
-  the brief's steps. A held call the brief names but Needs you no longer lists never hides one it does.
-- **Unchanged:** no keys and nothing signed on the watch; kept in memory and forgotten when the app leaves the
-  screen; no new words (the brief's are tafs cloud's, the rest the watch's own).
+Not on the watch: the owner chose to delete it (17 Dec) rather than turn it on. The phone shows Your brief; the watch
+shows Needs you, as it always has.
 
 ## Version 2 (on since 19 Nov)
 
@@ -181,7 +159,7 @@ Sign out on this watch was live in 8 languages; turned off, a watch shows v1 who
 
 **Step (ii), the pages and Coach's home** (`WatchPagesView`, tested in `WatchPagesTests`):
 - **The pages,** one under the other, moved between with the crown or a swipe: Coach (home), Inbox, Your tafs and
-  Account; Brief after Your tafs only with `NeedsYouModel.briefOnWatch` on, which still waits for the owner's yes. Each
+  Account. Each
   is named with the phone's own word where the phone has the page.
 - **Coach's home:** "Ask Coach" first, which opens v1's Coach screen; then "N unread in Inbox", only once the phone has
   answered and only while something waits (never "0 unread"), a tap going to the Inbox; the line that Coach gets words, never a
@@ -218,9 +196,8 @@ Nothing leaves the watch before Send:
 - **Not in this step:** Ask tafs (`ask` instead of `coach`, below), which waits on the Wear OS slice and tafs cloud's
   iPhone push. Keep for later came later, behind its own switch (below).
 - **Keep for later** (row 8, as Wear OS's `keepForLater`; `CoachModel.keepForLater`, `FileDraftStore`; tested in
-  `CoachModelTests`), **on** (`CoachModel.keepForLaterOn`): it keeps the person's words on the watch, so it was switched on
-  with its sentence in the privacy page's Apple Watch paragraph and the owner's yes. Off, no store is given, and nothing is
-  offered or kept.
+  `CoachModelTests`), **on**, with no switch since: it keeps the person's words on the watch, so it was switched on
+  with its sentence in the privacy page's Apple Watch paragraph and the owner's yes.
   - **Offered** in the review, beside Send, when a Send to Coach got no reply from the phone (no answer, the link failed, or
     not in reach, as Wear OS's "Not sure it arrived"), with the words still the ones sent. Never for a taf's message: nothing
     of a taf's chat is kept on the watch, so that's Send again or close.
@@ -748,11 +725,11 @@ and never to tafs cloud directly.
   and each held call's end time are held in memory only.
 - **v2, behind its switch:** after Sign out on this watch, one empty file, `tafs.signed_out_here`, until Sign in with your
   phone.
-- **Keep for later, behind `CoachModel.keepForLaterOn` (on; row 8, as Wear OS's):** `tafs.draft.json`, one message to
+- **Keep for later (on, no switch since; row 8, as Wear OS's):** `tafs.draft.json`, one message to
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
   the phone takes it, on Delete, on either sign-out, and, as the Inbox, when the app opens or is put away without a passcode. **On with its sentence on the privacy page** and the owner's
   yes.
-- **So it opens at once, behind `WatchCache.on` (on with the privacy page's line; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
+- **So it opens at once (`WatchCache`, on with the privacy page's line and no switch since; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
   tafs as last read: each taf's id, name, and whether it's halted or paused. Never a taf's state line (it can name what a
   held call wants), a held call's details, an amount, or a chat. Needs you isn't kept: with a passcode the Inbox already
   opens at once with its count. Complete file protection, so it can't be read while the watch is locked or off the wrist;

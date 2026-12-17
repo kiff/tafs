@@ -1,0 +1,1 @@
+- **tafs cloud:** builds a money write's refused and held Cards, the money lookups' Card, the browser's fill and click Card and a browser's pay Card itself, from a taf's tools, KIFF's classes and the rules the owner agreed: the Cards the precheck prescribes. Not wired in yet; the checks still run.
