@@ -1,1 +1,0 @@
-- **iPhone and iPad: a Coach card this app can't draw says so.** Instead of leaving it out of the chat, the app says to open it on another device or update the app, with its answer-by time when there is one.
