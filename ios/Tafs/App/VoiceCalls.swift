@@ -296,8 +296,6 @@ final class VoiceCalls: ObservableObject {
         _ = await leftovers()
     }
 
-    /// Clears a refusal shown above the box.
-    func clearError() { error = nil; errorTaf = nil }
 
     /// Signed out, or another account: hang up, and nothing of the account stays.
     func signedOut() {
