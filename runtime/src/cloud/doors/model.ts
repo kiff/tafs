@@ -124,6 +124,11 @@ export interface Door {
    * instance's own greeting.
    */
   greeting?: { opening: string; language: string };
+  /**
+   * How a phone door answers (doors/live.ts): `live`, the voice AI told only the door's live words, which chutchut keeps;
+   * absent, the voicemail, as built.
+   */
+  mode?: "live";
   /** A Slack or Telegram door's connection in planque (the grant whose bot it listens through); a Slack door's channel. */
   grant?: string;
   channel?: string;

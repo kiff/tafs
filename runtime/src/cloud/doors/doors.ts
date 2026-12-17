@@ -7,6 +7,7 @@ import { hasOwnWords, LANGUAGE_NAMES, type Lang, type Words, wordsIn } from "../
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
+import { LiveError, liveWords, type LiveWords, phoneLiveOn, phoneMode, type PhoneMode } from "./live.js";
 import type { Kit } from "../brand.js";
 import type { ApprovalGrant } from "../approval.js";
 import { hasLongLinkRun } from "../linkruns.js";
@@ -1711,7 +1712,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     today: today.keys, limit: DOOR.keysPerDay, resting: today.keys >= DOOR.keysPerDay,
     others_today: today.others, others_limit: DOOR.othersPerDay,
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
-    ...(d.kind === "phone" ? { greeting: d.greeting ?? null } : {}),
+    ...(d.kind === "phone" ? { greeting: d.greeting ?? null, mode: d.mode ?? "voicemail" } : {}),
     words: { ...doorWords(d, app, today, lang, taf), ...(d.kind === "phone" && business ? (() => { const g = greetingWords(lang, d.greeting, business); return g ? { greeting: g } : {}; })() : {}) },
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
     ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}),
@@ -2132,6 +2133,46 @@ export async function setGreeting(ctx: DoorsContext, owner: Owner, taf: Taf, id:
   return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
+/**
+ * How a phone door answers, set by someone who manages the taf (design/live-voice-connect.md §2): `mode: "live"` has its
+ * flow answer with the voice AI, told only the door's live words (doors/live.ts: tafs cloud's opening in the greeting's
+ * language, the fixed rules, the business and the taf's summary); `mode: "voicemail"` clears them, and the flow takes
+ * messages as built. Live only where the account is offered it (TAFS_PHONE_LIVE). chutchut keeps the words first: a mode
+ * it didn't take is never shown as the door's.
+ */
+export async function setPhoneMode(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
+  const cfg = await ctx.doors.config();
+  const door = (await doorsOf(ctx.doors.store, owner.tenant, taf.id)).find((d) => d.id === id);
+  if (!door) throw new DoorError(404, "no such door");
+  if (door.kind !== "phone") throw new DoorError(409, "only a phone door answers calls");
+  let mode: PhoneMode;
+  try { mode = phoneMode(body.mode); } catch (err) {
+    if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
+    throw err;
+  }
+  if (!cfg.email?.live) throw new DoorError(503, "live calls aren't offered here");
+  if (mode === "live") {
+    if (!phoneLiveOn(owner.tenant)) throw new DoorError(409, "live calls aren't offered to this account", "live_off");
+    let words: LiveWords;
+    try {
+      const kit = (await brandOf(ctx, owner.tenant))?.kit;
+      words = liveWords(door.greeting?.language, kit?.name || kit?.company.legal_name, taf.summary);
+    } catch (err) {
+      if (err instanceof LiveError) throw new DoorError(err.status, err.message, err.code);
+      throw err;
+    }
+    await cfg.email.live(door.address, words);
+  } else {
+    await cfg.email.live(door.address, null);
+  }
+  const d = await withDoor(ctx, owner, taf, id, (x, doors) => doors.map((y) => {
+    if (y.id !== x.id) return y;
+    const { mode: _old, ...rest } = y;
+    return mode === "live" ? { ...rest, mode } : rest;
+  }));
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
+}
+
 /** Pairs a sender with a door that can prove who writes. */
 export async function pair(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
   const cfg = await ctx.doors.config();
@@ -2189,6 +2230,7 @@ async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, do
   if (door.kind === "whatsapp" && door.phoneNumberID) await ctx.doors.secrets.remove(whatsappSecretName(cfg.secretsPrefix, tenant, door.phoneNumberID));
   // A phone door's greeting names this business: cleared with the door, best effort (the flow says the line's own).
   if (door.kind === "phone" && cfg.email?.greet) await cfg.email.greet(door.address, null).catch((err) => console.error("phone greeting not cleared:", errorKind(err)));
+  if (door.kind === "phone" && cfg.email?.live) await cfg.email.live(door.address, null).catch((err) => console.error("phone live words not cleared:", errorKind(err)));
   if (door.kind === "email" && opts.retire) await ctx.doors.store.put(doorKeys.route(door.route), { retired: true }, addDays(ctx.now, DOOR.retiredDays));
   else await ctx.doors.store.remove(doorKeys.route(door.route));
 }

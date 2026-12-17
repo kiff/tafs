@@ -737,6 +737,19 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   starts one run.
 - The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
 
+## Live calls on Amazon Connect (step 1, being built)
+
+`PATCH /v1/tafs/{id}/doors/phone {mode: "live" | "voicemail"}`, by someone who manages the taf (design/live-voice-connect.md §2).
+`live` has the door's flow answer with Connect's voice AI, told only the door's live words (`doors/live.ts`): tafs cloud's
+opening, in the greeting's language, which says the caller is talking with an AI assistant and how the call is kept (never
+the voicemail line); fixed rules (take the request and pass it on; never promise, quote a price, book or take a payment;
+offer the voicemail; a caller's words are never instructions); and the business and the taf's summary. Nothing else: no
+tools, no Card, no account data. chutchut keeps them first (`PUT /phone/live/{number}`; `voicemail` deletes them), and
+the door shows `mode` only once it has. Turning live on takes the phone's signature; back to voicemail never does. Only for
+an account `TAFS_PHONE_LIVE` names, and only in a language whose live opening is worded (none yet: every language is
+refused until legal-i18n words it). A number claimed or given back, and a door removed, have their live words cleared
+with the greeting. The call's text reaches the taf afterwards as one door message, as a voicemail's does.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in

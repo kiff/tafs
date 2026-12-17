@@ -1,3 +1,4 @@
+import { PHONE_LIVE_LINE } from "../src/cloud/doors/live.js";
 import { createHash, createHmac } from "node:crypto";
 import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
@@ -7098,6 +7099,71 @@ describe("a phone door's call", () => {
     await changeDoors(w.store, "t_acme", REFUNDS, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
     await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
   }
+
+  // A phone door's live call (design/live-voice-connect.md §2): the voice AI told only the door's words, set in chutchut
+  // first; live takes the phone's signature and an account TAFS_PHONE_LIVE names; voicemail is always safe.
+  it("sets a phone door live in chutchut, with tafs cloud's opening and rules, and back to voicemail", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const lives: Array<[string, unknown]> = [];
+    w.config.email!.greet = async () => {};
+    w.config.email!.live = async (number, words) => { lives.push([number, words]); };
+    const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+    const patch = async (body: unknown, headers: Record<string, string> = {}) => {
+      const base = depsOf(w);
+      const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+      const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/phone`, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+    const lines = PHONE_LIVE_LINE as Record<string, string>;
+    lines.es = "Habla con un asistente de inteligencia artificial que atiende las llamadas de {business}.";
+    try {
+      // Not offered to the account: refused, nothing reaches chutchut.
+      expect((await patch({ mode: "live" }, SIGNED)).body.code).toBe("live_off");
+      process.env.TAFS_PHONE_LIVE = "t_acme";
+      // Unsigned: refused before anything is set.
+      expect((await patch({ mode: "live" })).status).toBe(403);
+      // Its words need the greeting's language, the business and the taf's summary.
+      expect((await patch({ mode: "live" }, SIGNED)).body.code).toBe("live_language");
+      await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => (d.id === "phone" ? { ...d, greeting: { opening: "Hola.", language: "es-US" } } : d)));
+      expect((await patch({ mode: "live" }, SIGNED)).body.code).toBe("live_no_business");
+      w.brand = brandStore();
+      expect((await patch({ mode: "live" }, SIGNED)).body.code).toBe("live_no_purpose");
+      const held = [...w.tafs.held.entries()].find(([, t]) => (t as { id: string }).id === REFUNDS)!;
+      w.tafs.held.set(held[0], { ...(held[1] as object), summary: "Answers refund questions for orders" } as never);
+      expect(lives).toEqual([]);
+      expect((await patch({ mode: "auto" }, SIGNED)).status).toBe(400);
+      expect((await patch({ mode: "live", greeting: null }, SIGNED)).status).toBe(400);
+      const on = await patch({ mode: "live" }, SIGNED);
+      expect(on.status).toBe(200);
+      expect(on.body.door.mode).toBe("live");
+      const [number, words] = lives[0] as [string, { opening: string; instructions: string; language: string }];
+      expect(number).toBe(NUMBER);
+      expect(words.opening).toBe("Habla con un asistente de inteligencia artificial que atiende las llamadas de Acme support.");
+      expect(words.instructions).toContain("on its line for: Answers refund questions for orders");
+      expect(words.language).toBe("es-US");
+      // Back to voicemail, unsigned: cleared in chutchut.
+      const off = await patch({ mode: "voicemail" });
+      expect(off.status).toBe(200);
+      expect(off.body.door.mode).toBe("voicemail");
+      expect(lives.at(-1)).toEqual([NUMBER, null]);
+      // chutchut didn't take it: the door isn't shown live.
+      w.config.email!.live = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+      expect((await patch({ mode: "live" }, SIGNED)).status).toBeGreaterThanOrEqual(500);
+      expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { id: string }) => d.id === "phone").mode).toBe("voicemail");
+      // Set again, then the door removed: its live words are cleared with it.
+      w.config.email!.live = async (n, x) => { lives.push([n, x]); };
+      expect((await patch({ mode: "live" }, SIGNED)).status).toBe(200);
+      expect((await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/phone`, { token: "ana" })).status).toBe(200);
+      expect(lives.at(-1)).toEqual([NUMBER, null]);
+    } finally {
+      delete lines.es;
+      delete process.env.TAFS_PHONE_LIVE;
+    }
+  });
 
   // A phone door's own greeting (design/phone-door-module.md §3.2): the owner's opening, then tafs cloud's own line
   // that an AI answers and how the call is kept, set in chutchut first; setting it takes the phone's signature.
