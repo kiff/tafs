@@ -82,7 +82,7 @@ class ContractAppsTest {
       val consent = KiffClient.json.decodeFromJsonElement(AIConsent.serializer(), body["consent"]!!)
       assertTrue("$name: the screen has its words", consent.drawable)
       when (status) {
-        200 -> assertEquals(name, name == "given", consent.given)
+        200 -> assertEquals(name, name == "given" || name.startsWith("an earlier yes"), consent.given)
         403 -> assertEquals(name, AI_CONSENT_REQUIRED, body["code"]!!.jsonPrimitive.content)
         409 -> assertFalse(name, consent.given)
         else -> fail("$name: an answer the app doesn't read ($status)")
