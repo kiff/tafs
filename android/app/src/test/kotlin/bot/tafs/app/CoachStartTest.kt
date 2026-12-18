@@ -334,6 +334,48 @@ class CoachStartTest {
     assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Goes ahead, up to 5 a day")), m.askFrames.value[m.asks.value.single().id])
   }
 
+  /** The ask for [connectBody] once Coach exists, with tafs cloud's step read as [tools]: never drawn, never sent. */
+  private suspend fun neverDrawnOnceCoachExists(tools: String) {
+    reads()
+    startAnswers()
+    val m = model()
+    m.refreshConnections()
+    assertTrue(m.startCoach())
+    transport.reset()
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$tools}""")
+    m.loadCoachTools()
+    transport.answer("GET /v1/me/asks", 200, askFor(connectBody))
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertEquals(bot.tafs.app.kiff.AskAct.CoachTools, m.askAct(ask))
+    assertNull("no frame: Decline only", m.askFrames.value[ask.id])
+    val before = auth.asked.size
+    assertFalse(m.approveAsk(ask, "Give Coach its Card"))
+    assertEquals("no fingerprint asked", before, auth.asked.size)
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  /**
+   * Shown = signed: a step with its batch and no Cards' draft has no KIFF lines to draw, so a computer's ask for that batch is never
+   * drawn or sent. Fails when the step's Cards aren't required (plant: `tools.card ?: return null` dropped).
+   */
+  @Test fun aComputersAskForABatchWithNoCardsOnceCoachExistsIsNeverDrawnOrSent() = runTest {
+    neverDrawnOnceCoachExists("""{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]}}""")
+  }
+
+  /**
+   * A step whose Cards' draft holds a Card KIFF's lines leave out would be signed partly unread: never drawn or sent. Fails when
+   * an unworded Card isn't held back (plant: `card.unworded` dropped).
+   */
+  @Test fun aComputersAskWhoseCardsArentWordedOnceCoachExistsIsNeverDrawnOrSent() = runTest {
+    // Two Cards drafted, one drawn: there are lines to show, yet one Card would go unread.
+    val two = cardBody.replace("""]}]}""", """]},{"id":"coach-other","subject":"setup-acme","domain":"gateway","on_exceed":"owner","grants":[{"action":"taf_results"}],"aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}]}]}""")
+    neverDrawnOnceCoachExists(
+      """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$two,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}""",
+    )
+  }
+
   /** Once Coach exists, a computer's ask for another batch than the step's is never drawn or sent: Decline only. */
   @Test fun aComputersAskForAnotherBatchOnceCoachExistsIsNeverDrawnOrSent() = runTest {
     reads()
