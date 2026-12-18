@@ -193,11 +193,11 @@ enum Words {
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
         /// No answer from your phone. Nothing was sent.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
-        /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
+        /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
         /// Paused: three of its asks in an hour were declined or went unanswered.
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
-        /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
+        /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }

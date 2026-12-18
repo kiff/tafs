@@ -31,7 +31,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup,
   draft the lookups onto a Card of their own (each grant opens [{class: "money"}] alone, the only total KIFF's own
   count: count, 10000, calendar_day, origin "guard"; on_exceed "owner") and the Card they leave as its new version
-  without them, every other rule kept; never a new connection, never "no change", and say it in its own sentence before they approve: the lookups move to a Card of their own and still ask them each time. Its row in the notice says
+  without them, every other rule kept; never a new connection, never "no change", and say it in its own sentence before they approve: the lookups move to a Card of their own and still ask them each time. Say it in the line's own words ("Looks up payments: asks you each time"), never "money lookup" or any class name. Its row in the notice says
   "Asks you each time for now", never a 0 or any count. Say when a call was refused only from taf_check's at.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
