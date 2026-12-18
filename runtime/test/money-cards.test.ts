@@ -87,7 +87,7 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
       expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
     // What Coach tells the owner, and the money line's group, follow the same two bounds the notice's lines read
-    // (limit_lines.ts bounded): a rule with both runs alone within them, any other asks or is refused every call.
+    // (a rule bounded twice): a rule with both runs alone within them, any other asks or is refused every call.
     expect(body).toContain("Where its rule caps each call's amount and has a total on that amount above 0 over all its calls (none per item), KIFF runs a call within both on its own");
     expect(body).toContain("Say a money call runs on its own only under a rule with both");
     expect(body).toContain("in goes_ahead only under a rule with both, else asks_first, or cant where every figure refuses.");
@@ -225,7 +225,7 @@ describe("a draft's money Cards are the built ones, compared on what limits them
   });
 
   // KIFF answers a money call by its Cards' bounds only where each covering money opening says `within` (kiff/cloud
-  // BoundedMoney), the words the owner read before signing (limit_lines.ts): a draft without it would ask on every call
+  // BoundedMoney), the words the owner reads before signing: a draft without it would ask on every call
   // under figures the lines say run on their own, so it isn't the Cards the rules give.
   it("each money opening says within, and a draft without it, or with another value, isn't the built Cards", () => {
     for (const c of [REFUSED, HELD]) expect(c.grants[0].opens).toEqual([{ class: "money", within: true }]);

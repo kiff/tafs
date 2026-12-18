@@ -4187,7 +4187,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
   // The agreed notice's money figure is said in the currency its draft's Card holds it in, once the Card's approval is
   // read to be signed: never the notice's own currency. With no unit on the Card, it stays unsaid.
-  it("says the agreed notice's money figure in its Card's unit, never the notice's currency", async () => {
+  it("serves an agreed money notice with no limit lines of its own, since what the owner signs is KIFF's rows", async () => {
     const notice = async (unit?: string, asks = false) => {
       const t = await setUp("refuse");
       const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000 };
@@ -4207,17 +4207,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
       return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
     };
-    // Held past €5 a refund and refused past €50 a day: KIFF bounds each refund twice across its two Cards, so each
-    // figure is said as the owner agreed it, in the Card's EUR; with no unit on the Cards, neither is said.
-    const held = await notice("EUR", true);
-    expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €5.00 each time; past that, it asks you" },
-      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
-    expect((await notice(undefined, true)).lines ?? []).toEqual([]);
-    // Its one figure a day's total, refused, with no cap on each refund: KIFF refuses every refund. One line, with no
-    // figure, whatever the Card's unit.
-    expect((await notice("EUR")).signs).toMatchObject({ card: true });
-    for (const unit of ["EUR", undefined]) expect((await notice(unit)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one is refused" }]);
+    // No app drew tafs cloud's limit lines, and KIFF's rows are what the owner signs (notice-rows.ts): a notice carries
+    // none, the money Card is still signable, and a notice's own limit_lines are never passed on.
+    for (const [unit, asks] of [["EUR", true], [undefined, true], ["EUR", false], [undefined, false]] as const) {
+      const n = await notice(unit, asks);
+      expect(n.signs).toMatchObject({ card: true });
+      expect(n.lines).toBeUndefined();
+    }
   });
 
   // Setup alone (runs 49794504345, 49801994722), replayed: the notice wrote the charge lookup as a read that refuses, and

@@ -1,0 +1,1 @@
+- **Rules notices:** tafs cloud no longer writes `limit_lines` on a rules notice. No app drew them, and what the owner signs is KIFF's rows for the Cards. Nothing anyone reads changes ([docs/coach.md](../docs/coach.md)).
