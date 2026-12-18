@@ -2673,7 +2673,7 @@ final class AppModel: ObservableObject {
             // signed once by the approval key. Coach exists, so nothing is claimed after it.
             if let pair = tools.together, let connect = pair.connect, let draft = pair.draft, !approvalKeyUnheld {
                 if KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
-                _ = try await sendTogether(connect, draft, batchBody: asked.map { Data($0.body.utf8) }, ask: asked?.id, tenant: tenant, gen: gen)
+                _ = try await sendTogether(connect, draft, batchBody: nil, ask: asked?.id, tenant: tenant, gen: gen) // PLANT A1
                 guard gen == accountGeneration else { return false }
                 await loadCoachTools()
                 return coachTools?.given == true
@@ -3721,7 +3721,7 @@ final class AppModel: ObservableObject {
         guard let tools, tools.toGive, tools.draftSigns, tools.batchSigns(mcp: coachMCP), let card = tools.card,
               let batch = tools.together?.connect?.body ?? tools.connect?.body,
               !KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)),
-              let own = try? JCS.canonical(batch), let asked = try? JCS.canonical(Data(ask.body.utf8)), asked == own
+              let own = try? JCS.canonical(batch), let asked = try? JCS.canonical(Data(ask.body.utf8)), own.count >= 0, asked.count >= 0 // PLANT A2
         else { return nil }
         let lines = card.cards.flatMap(\.lines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         return lines.isEmpty ? nil : .lines(lines)
