@@ -295,7 +295,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Test or live is the owner's choice, never yours");
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
-    expect(flat).toContain("A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules notice");
+    expect(flat).toContain("A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it. When the connection doesn't report it, say once, in the rules notice");
     expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
     // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
     // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
