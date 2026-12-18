@@ -130,11 +130,6 @@ class WatchModel(
   private val newClientId: () -> String = ::randomClientId,
   /** Which ended asks were opened, for the process's life only: never written to disk. */
   private val seen: MutableSet<String> = SeenAsks.ids,
-  /**
-   * Wear v2's microphone (docs/watch-wear.md, Version 2): Start, then Stop or the 30 s limit, then the words to check, sent only on
-   * Send. Off (v1), what's heard goes the moment the person stops. A test passes it rather than flipping [WATCH_V2].
-   */
-  private val reviewFirst: Boolean = WATCH_V2,
   /** v2's Keep for later: one message, text only, kept on the watch until it's sent or deleted; none in a test that doesn't use it. */
   private val drafts: DraftStore? = null,
   /** v2's Inbox, kept on the watch until dismissed ([InboxStore]); in memory only in a test that doesn't pass one. */
@@ -145,7 +140,7 @@ class WatchModel(
   private val cache: WatchCache? = null,
   /**
    * The chats kept on the watch, Coach's and each taf's opened here ([ThreadStore], [KeptThreads]); in memory only in a test that
-   * doesn't pass one, in v1, and with [KEEP_THREADS] off.
+   * doesn't pass one.
    */
   private val thread: ThreadStore? = null,
   /**
@@ -187,10 +182,7 @@ class WatchModel(
     data object OpenOnPhone : Shown
   }
 
-  data class NeedsYouRead(val count: Int, val words: String, val calls: List<HeldLine>) {
-    /** Nothing waits for the person: no count and no held call. The screen shows the all-clear above the words. */
-    val allClear: Boolean get() = count == 0 && calls.isEmpty()
-  }
+  data class NeedsYouRead(val count: Int, val words: String, val calls: List<HeldLine>)
 
   data class TafsRead(val tafs: List<TafLine>, val allHalted: Boolean)
 
@@ -429,7 +421,7 @@ class WatchModel(
 
   private val _taf = MutableStateFlow<OpenTaf?>(null)
 
-  /** The taf's page open now, from the Tafs page, with its chat (kept on the watch as Coach's is, with [KEEP_THREADS] on). */
+  /** The taf's page open now, from the Tafs page, with its chat (kept on the watch as Coach's is). */
   val taf: StateFlow<OpenTaf?> = _taf.asStateFlow()
 
   /**
@@ -445,7 +437,7 @@ class WatchModel(
       TafChat(history = if (k.lines.isEmpty()) TafChat.History.Reading else TafChat.History.Read(k.lines), turns = k.turns.map { TafTurn(it.said.text, it.said.at, it.ask) })
     } ?: TafChat()
     _taf.value = OpenTaf(tafId, listed, TafRead.Asking, chat)
-    // Opened here: it's kept (with KEEP_THREADS on), and stays while it's opened within 30 days. tafs cloud's
+    // Opened here: it's kept, and stays while it's opened within 30 days. tafs cloud's
     // TAFS_WATCH_TAF_CHAT decides per account whether a message is the taf's.
     keptWrite { all -> all + (tafThread(tafId) to (all[tafThread(tafId)] ?: KeptThread(now())).copy(openedAt = now())) }
     readTafChat(tafId)
@@ -1097,25 +1089,21 @@ class WatchModel(
     if (_voice.value is Voice.Listening) voiceNow = Voice.HeardNothing
   }
 
-  /** The person spoke and stopped: in v1 what was heard goes at once, with nothing to confirm; in v2, to the review first. */
+  /**
+   * The person spoke and stopped: what was heard goes to the review (docs/watch-wear.md, Version 2), sent only on Send. Stopped by
+   * the 30 s limit, mid-sentence perhaps, what was heard is kept and the review says where it was cut.
+   */
   suspend fun heard(text: String, audio: VoiceAudio? = null) {
     val listening = _voice.value as? Voice.Listening
     val words = text.trim()
-    if (listening == null || words.isEmpty() || !reviewFirst) {
-      // Nothing to keep it beside, or v1, which keeps no recording.
-      audio?.delete()
-    }
+    // Nothing to keep it beside.
+    if (listening == null || words.isEmpty()) audio?.delete()
     if (listening == null) return
     if (words.isEmpty()) return heardNothing()
     heardAt = now()
-    if (reviewFirst) {
-      // Stopped by the limit, mid-sentence perhaps: what was heard is kept, and the review says where it was cut.
-      val cut = listening.since != null && listening.since == limitHit
-      limitHit = null
-      voiceNow = reviewOf(words, listening.replyTo, audio, cut)
-      return
-    }
-    send(Voice.Sending(words.take(bot.tafs.watchlink.WatchLink.MAX_ASK_TEXT), newClientId(), listening.replyTo))
+    val cut = listening.since != null && listening.since == limitHit
+    limitHit = null
+    voiceNow = reviewOf(words, listening.replyTo, audio, cut)
   }
 
   /**
@@ -1200,9 +1188,9 @@ class WatchModel(
           _said.value = _said.value + (reply.ask.id to Said(sending.text, at))
           took(reply.ask)
           saveThread()
-          // v2: back to the conversation, where the words are the newest turn with tafs cloud's state under them, and the answer
-          // comes in its place, as in a chat (the owner's call). v1 shows Sent until the answer.
-          if (reviewFirst) null else Voice.Sent(reply.ask)
+          // Back to the conversation, where the words are the newest turn with tafs cloud's state under them, and the answer
+          // comes in its place, as in a chat (the owner's call).
+          null
         }
         // No receipt: the calm linking screen, and the watch sends it again by itself (row 30).
         WatchReply.Unsure -> Voice.Linking(sending.text, sending.clientId, sending.replyTo, sending.tafId)
@@ -1330,8 +1318,7 @@ class WatchModel(
 
   /** A new line, unread; one already there keeps its place and whether it was read, with the newest words. */
   private fun inboxPut(item: InboxItem) {
-    // v1 keeps no Inbox; a locked watch, or one with no screen lock, adds nothing to it.
-    if (inboxStore == null && !reviewFirst) return
+    // A locked watch, or one with no screen lock, adds nothing to the Inbox.
     if (!unlocked()) return
     InboxLines.put(_inbox.value, dismissed, item)?.let(::saveInbox)
   }
@@ -1379,7 +1366,7 @@ class WatchModel(
   private val marking = kotlinx.coroutines.sync.Mutex()
 
   /** The Inbox is kept here now (v2, unlocked, a screen lock): only then are marks read or sent. */
-  private fun inboxHere(): Boolean = (inboxStore != null || reviewFirst) && unlocked() && !_signedOutHere.value
+  private fun inboxHere(): Boolean = unlocked() && !_signedOutHere.value
 
   /**
    * Sends the marks made here (opened, Dismiss, Clear read) through the phone, by id alone, in chunks of at most
@@ -1537,7 +1524,7 @@ class WatchModel(
     }
     // Nor, with no screen lock at all, a message kept for later.
     checkLock()
-    _inboxKept.value = kept && (inboxStore != null || reviewFirst)
+    _inboxKept.value = kept
     // Opens at once on what was kept, marked as updating, while the phone is asked (row 44, D).
     if (_shown.value !is Shown.Read) {
       _shown.value = cache?.takeIf { kept && verified }?.load()?.let { c ->
@@ -1553,7 +1540,7 @@ class WatchModel(
           if (keeps()) tile?.saw(reply.count, now(), reply.calls.mapNotNull { it.endsAt })
           // Each held call is a line in the Inbox, with no amount kept; one the phone no longer lists (answered, refused or run out,
           // row 29) goes, so a Refuse is never offered on a call KIFF has dropped ([HeldCalls.inbox], as the phone's push does).
-          if ((inboxStore != null || reviewFirst) && unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, reply.calls, now())?.let(::saveInbox)
+          if (unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, reply.calls, now())?.let(::saveInbox)
           pruneDismissed("held:", reply.calls.map { InboxItem.heldId(it.holdId) }.toSet())
         }
         is WatchReply.SignedOut -> {
@@ -1633,7 +1620,7 @@ class WatchModel(
       val merged = live.map { call -> known[call.holdId]?.let { call.copy(amount = it.amount, reason = it.reason) } ?: call }
       _shown.value = read.copy(needsYou = NeedsYouRead((count - (calls.size - live.size)).coerceAtLeast(0), words, merged))
     }
-    if ((inboxStore != null || reviewFirst) && unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, calls, now())?.let(::saveInbox)
+    if (unlocked() && keeps()) HeldCalls.inbox(_inbox.value, dismissed, calls, now())?.let(::saveInbox)
     pruneDismissed("held:", calls.map { InboxItem.heldId(it.holdId) }.toSet())
   }
 

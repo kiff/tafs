@@ -115,6 +115,9 @@ object Words {
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
     val askPausedRow: String get() = Res.s(R.string.approval_ask_paused_row)
     val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
+    fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
+    fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
+    val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
@@ -136,6 +139,7 @@ object Words {
     val checkTimedOut: String get() = Res.s(R.string.approval_check_timed_out)
     val continueWithout: String get() = Res.s(R.string.approval_continue_without)
     val deviceCanNotApproveApprove: String get() = Res.s(R.string.approval_device_can_not_approve_approve)
+    val deviceCanNotApprovePhone: String get() = Res.s(R.string.approval_device_can_not_approve_phone)
     fun didNotRecogniseYouNothing(either: String): String = Res.s(R.string.approval_did_not_recognise_you_nothing, either)
     val faceId: String get() = Res.s(R.string.approval_face_id)
     val faceIdTouchId: String get() = Res.s(R.string.approval_face_id_touch_id)
