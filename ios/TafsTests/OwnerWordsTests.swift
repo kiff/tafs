@@ -356,7 +356,9 @@ final class HeldReasonWordsTests: XCTestCase {
         let money = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}"#
         let amount = #""parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"#
         let machine = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2,"reason":"KIFF: over one call"}"#
-        for (breach, extra) in [(money, amount), (money, amount + #""reason_text":"  ","#), (machine, amount)] {
+        // Only invisible characters (a direction mark, an isolate pair, a control character) are no reason either: the why
+        // would be drawn empty, so it's decided on the text as drawn.
+        for (breach, extra) in [(money, amount), (money, amount + #""reason_text":"  ","#), (money, amount + #""reason_text":"\u200e","#), (money, amount + #""reason_text":"\u2066\u2069","#), (money, amount + #""reason_text":"\u0007","#), (machine, amount)] {
             let call = try held(breach: breach, extra: extra)
             XCTAssertEqual(call.partlyRead, true, extra)
             XCTAssertFalse(call.approvableOnce, extra)

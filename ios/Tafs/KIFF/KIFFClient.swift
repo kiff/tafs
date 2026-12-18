@@ -843,10 +843,13 @@ final class KIFFClient {
         }
 
         /// Why the call is held, in KIFF's own words for the owner: its `reason_text`, in the reader's language. Never the
-        /// breach's or the hold's `reason`, KIFF's words for machines. Nil when KIFF sent none, or only blank: the hold then
-        /// shows its outcome's label and is Refuse only (`partlyRead`), as on every app.
+        /// breach's or the hold's `reason`, KIFF's words for machines. Nil when KIFF sent none, or nothing that shows once drawn
+        /// (blank, or only direction marks and control characters, which `visible` takes out): the hold then shows its
+        /// outcome's label and is Refuse only (`partlyRead`), as on every app. Decided on the text as drawn, never the raw one.
         var kiffReason: String? {
-            (reasonText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : reasonText
+            guard let reasonText else { return nil }
+            let drawn = KIFFMapping.visible(reasonText)
+            return drawn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : drawn
         }
 
         /// The hold's `browser` block, read without ever failing the hold: the step card when it can be drawn, and
