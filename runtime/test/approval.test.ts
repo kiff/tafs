@@ -6518,7 +6518,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     send: { tool: "send_reply", name: "send_reply_k3", title: "Send a reply" },
   };
   const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
-  type Row = { n: string; tools: unknown[]; rules: unknown[]; text: string; cards: unknown[]; connections?: unknown[]; want: Record<string, unknown>; why: string };
+  type Row = { n: string; tools: unknown[]; rules: unknown[]; text: string; cards: unknown[]; connections?: unknown[]; newer?: { rules: unknown[]; text: string }; want: Record<string, unknown>; why: string };
   async function run(row: Row) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: row.tools })];
@@ -6529,6 +6529,8 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     w.agents.show(w.stored, { type: "confirm", id: "ok-r1", text: "Agree?", agrees: "r1", options: [{ value: "agree", label: "Agree" }] });
     const list = w.agents.events.get(w.stored.session)!;
     list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-r1", type: "confirm", answer: "agree", words: "Agree" } } as never);
+    // A newer notice after the agreement, not agreed: what the owner read last isn't what they agreed.
+    if (row.newer) w.agents.show(w.stored, { type: "notice", id: "r2", tone: "info", text: row.newer.text, rules: row.newer.rules });
     try {
       return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     } finally {
@@ -6575,6 +6577,17 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
         { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("counts \"Send a reply\" 1 in its whole life") }, why: "one reply in all is not one per order" },
       ];
     })(),
+    ...((): Row[] => {
+      const del = { tool: "delete_ticket", name: "delete_ticket_k3", title: "Delete a ticket" };
+      const conns = [{ name: "delete_ticket_k3", class: "delete" }];
+      const rule = { tool: "delete_ticket", over: "ask" };
+      const card = (grant: Record<string, unknown>) => ({ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_ticket_k3", ...grant }], aggregates: [] });
+      return [
+        { n: "17a delete asks each time, opened and asking", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ opens: [{ class: "delete" }], gate: "asks", tool_class: "delete" })], want: { outcome: "sign" }, why: "a delete opened on a Card that comes home, KIFF asking" },
+        { n: "17b delete asks each time, not opened", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ gate: "closed", tool_class: "delete" })], want: { outcome: "sign" }, why: "GAP, pinned as it is today: signed though every call is refused, where the owner agreed each one asks (the money case, row 15, is refused); the fix widens the asks-each-time check to writes" },
+      ];
+    })(),
+    { n: "22 a newer notice, not agreed", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("isn't agreed yet, so the owner is looking at rules they haven't agreed to") }, why: "the owner's last notice isn't the one they agreed" },
   ];
   for (const row of ROWS) {
     it(`row ${row.n}: ${row.why}`, async () => {
