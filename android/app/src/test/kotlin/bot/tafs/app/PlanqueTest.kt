@@ -2062,6 +2062,24 @@ class PlanqueTest {
     }
   }
 
+  /**
+   * The phone never asks for `built_cards` for a grant in the owner's own Chrome, and tafs cloud answering it anyway signs nothing:
+   * nothing drawn, no fingerprint, no draft sent, and the card says it isn't this card's. Fails when [AppModel]'s `builtCards`
+   * drops its own-Chrome check (plant: remove `ownChrome(grantId)` there).
+   */
+  @Test fun builtCardsForAGrantInTheOwnersChromeAreNeverShownOrSigned() = runTest {
+    request = request.dropLast(1) + ""","browser":{"driver":"extension","chrome":"chr_01HZX5","sites":["shop.example"]}}"""
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+    assertNull(m.builtCardsShown.value)
+    assertTrue("no fingerprint", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
+    assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
   /** A second Approve on the screen does nothing: one fingerprint, one draft sent. Fails when an answer can be taken twice. */
   @Test fun approvingTheBuiltCardsTwiceSignsOnce() = runTest {
     builtReads()
