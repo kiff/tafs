@@ -195,10 +195,62 @@ export function handler(state) {
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
     }
+    // A sign-in's answer: Later (one needed soon) or Skip this run (one stopped); each leaves Home's list.
+    const later = /^\/fake\/cloud\/v1\/needs-you\/sign-in\/([^/]+)\/([^/]+)\/later$/.exec(p);
+    const skip = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/held-sign-in\/skip$/.exec(p);
+    if ((later || skip) && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const list = state.homeNeeds?.sign_ins ?? [];
+      const hit = later
+        ? list.find((s) => s.kind === "sign_in_soon" && s.grant === decodeURIComponent(later[1]) && s.site === decodeURIComponent(later[2]))
+        : list.find((s) => s.kind === "sign_in_stopped" && s.taf.id === decodeURIComponent(skip[1]));
+      if (!hit) return json(res, later ? 404 : 409, { error: "nothing_waiting" });
+      state.signInAnswers = [...(state.signInAnswers ?? []), later ? `later ${hit.site}` : `skip ${hit.taf.id}`];
+      state.homeNeeds.sign_ins = list.filter((s) => s !== hit);
+      return json(res, 200, later ? { later: { grant: hit.grant, site: hit.site, until_check_after: "2026-11-28T06:00:00.000Z" } } : { skipped: "2026-11-28T06:00:00.000Z" });
+    }
+    // Coach's waiting chats set aside: one by its session, or all; each leaves Home's list.
+    const aside = /^\/fake\/cloud\/v1\/home\/coach-waiting(?:\/([^/]+))?\/set-aside$/.exec(p);
+    if (aside && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const one = aside[1] ? decodeURIComponent(aside[1]) : undefined;
+      const waiting = state.homeNeeds?.coach_waiting ?? [];
+      if (one && !waiting.some((c) => c.session === one)) return json(res, 404, { error: "no Coach chat of yours waits by that id" });
+      const gone = one ? [one] : waiting.map((c) => c.session);
+      state.setAside = [...(state.setAside ?? []), ...gone];
+      if (state.homeNeeds) {
+        state.homeNeeds.coach_waiting = waiting.filter((c) => !gone.includes(c.session));
+        if (state.homeNeeds.coach_waiting.length < 2) delete state.homeNeeds.coach_waiting_clear;
+      }
+      return json(res, 200, { set_aside: gone, withdrawn: 0, words: { done: gone.length === 1 ? "Set aside." : `${gone.length} set aside.` } });
+    }
+    // Your step at KIFF: the hand-off read for its version, and the answer, its kiff.handoff.v1 signature checked as KIFF
+    // does. An answered one leaves Home's list; a second answer is 409.
+    const hof = /^\/fake\/kiff\/v1\/me\/handoffs\/([^/]+)(\/answer)?$/.exec(p);
+    if (hof) {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(hof[1]);
+      const x = state.handoffs?.[id];
+      if (!x) return json(res, 404, { error: "not_found" });
+      if (!hof[2] && req.method === "GET") return json(res, 200, { id, version: x.version, status: x.status });
+      if (!hof[2] || req.method !== "POST") return json(res, 405, {});
+      if (x.status !== "waiting") return json(res, 409, { error: "already_answered" });
+      const b = JSON.parse(raw);
+      const message = ["kiff.handoff.v1", s.tenant, id, b.answer, String(x.version), b.signature.signed_at].join("\n");
+      const key = createPublicKey({ key: Buffer.from(s.pub, "base64url"), format: "der", type: "spki" });
+      if (!createVerify("SHA256").update(message).verify(key, Buffer.from(b.signature.value, "base64"))) return json(res, 403, { error: "answer_signature_invalid" });
+      x.status = b.answer;
+      state.answeredSteps = [...(state.answeredSteps ?? []), { id, answer: b.answer }];
+      if (state.homeNeeds?.your_steps) state.homeNeeds.your_steps = state.homeNeeds.your_steps.filter((st) => st.handoff !== id);
+      return json(res, 200, { id, status: b.answer });
+    }
     if (p === "/fake/cloud/v1/home") {
       if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
       const fixture = JSON.parse(await readFile(path.join(ROOT, "contracts", state.home), "utf8"));
-      return json(res, 200, fixture.answer);
+      // A test may add Needs you's parts Home serves (Coach waiting, a taf's question, an app to sign in again).
+      return json(res, 200, state.homeNeeds ? { ...fixture.answer, ...state.homeNeeds } : fixture.answer);
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
@@ -210,6 +262,18 @@ export function handler(state) {
       // A yes at an earlier version: what's new, until the person answers it (Allow, or Not now kept by upgrade-seen).
       const earlier = cases.find((c) => c.name === "an earlier yes, with what's new").body;
       const seen = () => { const b = structuredClone(earlier); delete b.consent.upgrade; return b; };
+      // Withdraw: from now on, not given.
+      if (req.method === "DELETE") {
+        state.sent.push({ route: "ai-consent-withdraw" });
+        // A test may have tafs cloud refuse it: the consent stays given.
+        if (state.withdrawRefused) return json(res, state.withdrawRefused, { error: "unavailable" });
+        state.aiConsent = "withdrawn";
+        // A test may have the read after it fail.
+        if (state.readFailsAfterWithdraw) state.consentReadFails = true;
+        return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
+      }
+      if (req.method === "GET" && state.consentReadFails) { state.consentReadFails = false; return json(res, 503, { error: "unavailable" }); }
+      if (req.method === "GET" && state.aiConsent === "withdrawn") return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
       if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
         : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
       const b = JSON.parse(raw || "{}");
@@ -240,6 +304,27 @@ export function handler(state) {
       delete kept.consent.upgrade;
       return json(res, 200, kept);
     }
+    // Connect apps, from its contracts: the first page, the provider's next page, a search.
+    if (p === "/fake/cloud/v1/connect/apps" && req.method === "GET") {
+      const q = url.searchParams;
+      state.sent.push({ route: "connect-apps", query: Object.fromEntries(q) });
+      if (state.appsFail) return json(res, 503, { error: "unavailable" });
+      // A test may have one search answer late, after a newer one.
+      if (state.appsSlowFor && q.get("q") === state.appsSlowFor) {
+        await new Promise((r) => setTimeout(r, 800));
+        return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "connect-apps.json"), "utf8")).answer);
+      }
+      const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
+      if (!file) return json(res, 400, { error: "bad_cursor" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    // A chat by its session (`/conversation/{session}`): a new conversation's only messages are its own.
+    const one = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/conversation\/([^/]+)$/.exec(p);
+    if (one) {
+      const c = state.chats.get(decodeURIComponent(one[1]));
+      const session = decodeURIComponent(one[2]);
+      return json(res, 200, { messages: (c?.messages ?? []).filter((m) => m.session === session), components: [] });
+    }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {
       const id = decodeURIComponent(chat[1]);
@@ -253,8 +338,11 @@ export function handler(state) {
         return json(res, 403, cases.find((c) => c.name === "a turn refused for want of it").body);
       }
       if (chat[2] === "messages") {
-        c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session: "s1" });
-        return json(res, 200, { session: "s1" });
+        // A new conversation's first message starts a chat of its own.
+        const session = body.new_chat ? "s_new" + c.messages.length : "s1";
+        c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session });
+        // A test may have the answer name no chat.
+        return json(res, 200, state.noSessionInAnswer ? {} : { session });
       }
       if (chat[2] === "steer") return json(res, 200, { sent: true });
       const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));

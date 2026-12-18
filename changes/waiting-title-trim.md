@@ -1,0 +1,1 @@
+- **Home:** a waiting Coach chat whose title ends in a full stop or question mark no longer reads "…for a taf.: Coach has been waiting".

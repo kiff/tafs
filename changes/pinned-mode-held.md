@@ -1,0 +1,4 @@
+- **Coach:** when your app's calls are pinned to test or live mode, Coach no longer tells you the mode isn't set ([coach](../docs/coach.md)).
+- **Coach:** Coach calls a limit its own proposal only where you gave none, and never says you gave none when you did ([coach](../docs/coach.md)).
+- **Coach:** when a refusal changes one of your rules before you approve, Coach shows you the rules again with the change, so what you approve is what's signed ([coach](../docs/coach.md)).
+- **Coach:** Coach no longer puts a read, which carries no amount, on a Card that totals amounts, so KIFF stops refusing that draft ([coach](../docs/coach.md)).
