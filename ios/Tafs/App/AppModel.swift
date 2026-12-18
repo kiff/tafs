@@ -3705,7 +3705,7 @@ final class AppModel: ObservableObject {
     /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
     /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
     /// Decline only.
-    nonisolated static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
+    static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
         guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
               (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
         return grant
