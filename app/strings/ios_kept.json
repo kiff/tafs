@@ -36,7 +36,8 @@
     "kiff.passkey.register.v1\\n\\(tenant)\\n\\(subject)\\n\\(issuedAt)": "the message a passkey's registration challenge is the hash of (KIFF's pairing contract), never shown"
   },
   "KIFF/PlanqueClient.swift": {
-    "chromes/screenshots?op=\\(query)": "a planque route path, never shown"
+    "chromes/screenshots?op=\\(query)": "a planque route path, never shown",
+    "planque grants not read: \\(unread) of \\(read.count)": "the diagnostics, never shown"
   },
   "KIFF/PurchaseReceipt.swift": {
     "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg": "KIFF's pinned receipt key (kiff-receipts-1, raw Ed25519, base64url), never words"

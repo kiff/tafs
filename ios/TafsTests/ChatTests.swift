@@ -361,6 +361,26 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(taf.id, TafsCloud.ChatMessage(at: at, from: .taf, text: "Done.", session: "s1").id)
     }
 
+    /// Connected apps' Ask Coach: a new Coach conversation with "Help me connect {app} for a taf." in the box, nothing sent;
+    /// an app not listed opens a new one, empty. Someone who may not use Coach gets Coach as it opens anywhere else, with no
+    /// words written in. Fails when the box is left empty (plant: no `setupDraft` in `askCoachToConnect`).
+    func testAskCoachFromConnectedAppsOpensANewConversationWithItsFirstMessageWritten() async throws {
+        let (model, _) = await kiffModel()
+        model.askCoachToConnect("Stripe")
+        XCTAssertEqual(model.setupDraft, "", "no words for someone who may not use Coach")
+        StubProtocol.responses["GET /v1/me/access"] = (200, #"{"agents":{"rae-k3f9":{"use":true,"oversee":true,"manage":true,"groups":[]},"setup":{"use":true,"oversee":true,"manage":true,"groups":[]}}}"#)
+        await model.refreshPeople()
+        model.coachOpen = false
+        model.setupDraft = "an old draft"
+        model.askCoachToConnect(" Stripe ")
+        XCTAssertTrue(model.coachOpen)
+        XCTAssertTrue(model.setupFresh, "a new conversation")
+        XCTAssertEqual(model.setupDraft, "Help me connect Stripe for a taf.")
+        model.askCoachToConnect(nil)
+        XCTAssertEqual(model.setupDraft, "", "an app not listed: empty")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" && ($0.url?.path ?? "").hasSuffix("/messages") }.isEmpty, "nothing is sent")
+    }
+
     /// A taf hands a setting to Coach with an `ask_coach` card (kiff/tafs#476, gap 15): it's in
     /// its chat at its time, and no other card of its thread is; Ask Coach opens Coach on the
     /// taf with its words in the box, nothing sent.

@@ -7,7 +7,7 @@
  * prescribes (moneyCardsOff, moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
 import type { Way } from "./buy-route.js";
-import { type AgreedRule, isCheckoutPay, KIFF_COUNT_A_DAY, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { type AgreedRule, grantSuffix as grantSuffixOf, isCheckoutPay, KIFF_COUNT_A_DAY, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -152,4 +152,57 @@ export function cardsFor(brief: Brief): Array<BuiltCard | MoneyCard> {
   const writes = moneyWriteCards(brief).flatMap((m) => ("cards" in m ? m.cards : []));
   const pays = brief.tools.filter((t) => isCheckoutPay({ name: t.name })).map((t) => payCard(brief, t)).flatMap((r) => ("card" in r ? [r.card] : []));
   return [...writes, ...[lookupsCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined)];
+}
+
+/** A grant as tafs cloud reads it from planque: its id (whose suffix names its tools) and the tools it connects, with planque's marks. */
+export interface BriefGrant {
+  id: string;
+  request: { agent?: string; tools?: Array<{ name?: string; tool?: string; read_only?: boolean; setup_reads?: boolean }> };
+}
+
+/**
+ * The brief tafs cloud builds a taf's Cards from, read from what it holds and never from Coach's draft: each grant's tools
+ * with planque's read-only and setup-read marks and their own grant's suffix; each tool's class as KIFF serves it
+ * (`classes`, by the tool's KIFF name, folded), left unset where KIFF served none, so no tool is taken for a lookup or a
+ * write by its name; and the rules the owner agreed, as the notice's fields carry them. A tool on two grants is read once.
+ */
+export function briefOf(agent: string, grants: readonly BriefGrant[], classes: ReadonlyMap<string, string>, rules: readonly AgreedRule[], pay?: Brief["pay"]): Brief {
+  const tools: BriefTool[] = [];
+  for (const g of grants) {
+    const suffix = grantSuffixOf(g.id);
+    for (const t of g.request.tools ?? []) {
+      const name = (t.name || t.tool || "").trim();
+      if (!name || tools.some((x) => fold(x.name) === fold(name))) continue;
+      const kiffClass = classes.get(fold(name));
+      tools.push({ name, readOnly: t.read_only === true, ...(t.setup_reads ? { setupReads: true } : {}), ...(kiffClass ? { kiffClass } : {}), suffix });
+    }
+  }
+  return { agent, tools, rules, ...(pay ? { pay } : {}) };
+}
+
+/**
+ * A drafted Card set with the built Cards in place of every grant they cover: the built Cards replace, never sit beside,
+ * since KIFF applies every Card that covers a call, and a drafted grant left for a tool the builder covers would be
+ * another Card on it (a lookup's leftover reads as shared, the same cause as the Setup Eval's third run). A drafted Card
+ * left with no grant goes; a drafted Card over other tools keeps them.
+ */
+export function withBuilt(drafted: readonly unknown[], built: ReadonlyArray<{ grants: ReadonlyArray<{ action: string }> }>): unknown[] {
+  const covered = new Set(built.flatMap((c) => c.grants.map((g) => fold(g.action))));
+  const kept = drafted.flatMap((raw) => {
+    const card = (raw ?? {}) as { grants?: unknown };
+    if (!Array.isArray(card.grants)) return [raw];
+    const grants = card.grants.filter((g) => !covered.has(fold((g as { action?: unknown })?.action as string | undefined)));
+    if (!grants.length) return [];
+    return [grants.length === card.grants.length ? raw : { ...card, grants }];
+  });
+  return [...kept, ...built];
+}
+
+/**
+ * The request the phone signs at Approve to make the taf's KIFF draft from the built set (3.2 step 4, way (ii): one
+ * signature over the draft and its confirm, `kiff.request.v1`, as Coach's own start does). Its body is tafs cloud's bytes
+ * alone: the taf's agent, its name as the owner reads it, and the Cards built. KIFF works out what the draft revises.
+ */
+export function builtDraftRequest(agent: string, label: string, cards: readonly unknown[]): { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: { agent_id: string; label: string; cards: unknown[] } } {
+  return { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: agent, label, cards: [...cards] } };
 }

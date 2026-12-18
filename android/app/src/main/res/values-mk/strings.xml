@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е испратено.</string>
     <string name="approval_ask_no_answer_unnamed">Нема одговор од твојот телефон. Ништо не е испратено.</string>
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s.</string>
+    <string name="approval_ask_paused_row">Паузирано: за еден час, три негови барања беа одбиени, останаа без одговор или беа откажани.</string>
     <string name="approval_ask_paused_unnamed">Овој компјутер засега не може да бара од твојот телефон.</string>
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Најави се повторно со KIFF за да одобруваш од овој телефон.</string>
     <string name="approval_key_not_accepted">KIFF не го прифати клучот за одобрување на овој уред. Обиди се повторно.</string>
     <string name="approval_key_not_accepted_support">Сè уште не работи? Пиши на support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Дозволи му на овој компјутер повторно да бара</string>
     <string name="approval_locked_after_too_many_tries">%1$s е заклучен по премногу обиди. Заклучи го овој %2$s, отклучи го со неговата лозинка, па провери повторно.</string>
     <string name="approval_locked_unlock_device">%1$s е заклучен по премногу обиди. Отклучи го овој уред со неговата лозинка, па обиди се повторно.</string>
     <string name="approval_new_fingerprint">Ако подоцна додадеш друг отисок, одобрувањето на овој телефон запира додека не го одобриш повторно.</string>
