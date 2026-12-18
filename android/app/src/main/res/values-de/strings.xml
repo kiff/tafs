@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
     <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde gesendet.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen.</string>
+    <string name="approval_ask_paused_row">Pausiert: Drei seiner Anfragen wurden innerhalb einer Stunde abgelehnt, blieben unbeantwortet oder wurden abgebrochen.</string>
     <string name="approval_ask_paused_unnamed">Dieser Computer kann dein Telefon vorerst nicht fragen.</string>
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Melde dich erneut mit KIFF an, um auf diesem Telefon zu genehmigen.</string>
     <string name="approval_key_not_accepted">KIFF hat den Genehmigungsschlüssel dieses Geräts nicht angenommen. Versuch es noch einmal.</string>
     <string name="approval_key_not_accepted_support">Klappt es immer noch nicht? Schreib an support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Erlaube diesem Computer, wieder zu fragen</string>
     <string name="approval_locked_after_too_many_tries">%1$s ist nach zu vielen Versuchen gesperrt. Sperre dieses %2$s, entsperre es mit seinem Code und prüfe dann erneut.</string>
     <string name="approval_locked_unlock_device">%1$s ist nach zu vielen Versuchen gesperrt. Entsperre dieses Gerät mit seinem Code und versuch es dann erneut.</string>
     <string name="approval_new_fingerprint">Fügst du später einen weiteren Fingerabdruck hinzu, kann dieses Telefon nicht mehr genehmigen, bis du es erneut genehmigst.</string>
