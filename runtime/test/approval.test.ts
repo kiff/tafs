@@ -4257,6 +4257,18 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       t.s.previewDown = undefined;
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+      // The Cards are built from KIFF's class for each tool, never the draft's: a charge read KIFF classes money goes on
+      // the lookups' Card, one whose class KIFF marks unknown stays a plain read.
+      const built = async (cls: Record<string, unknown>) => {
+        t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", ...cls }];
+        forgetNoticePreviews();
+        return ((await notice()).cards as Array<{ id: string }>).map((c) => c.id);
+      };
+      expect(await built({ class: "money" })).toContain("refunds-x-money-lookups");
+      expect(await built({ class: "money", class_unknown: true })).not.toContain("refunds-x-money-lookups");
+      expect(await built({ class: "read" })).not.toContain("refunds-x-money-lookups");
+      t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
+      forgetNoticePreviews();
       // In French: KIFF is asked in the reader's language, and its French rows are kept apart from the English ones.
       const fr = await notice({ "accept-language": "fr" });
       const frCards = fr.cards as Array<{ id: string; lines: string[] }>;
