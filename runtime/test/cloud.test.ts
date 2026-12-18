@@ -3216,6 +3216,42 @@ describe("Connect apps' contracts", () => {
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: each app's connections under the tafs they're for, and a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 
+  // 18 Dec (the owner's findings): two connections on one route, one signed out, and planque's entry said connected, so
+  // the row read "Connected". With the phone's proof, a live taf's grant to sign in again makes the row one to sign in again.
+  it("reads a row as one to sign in again when a live taf's connection on it is, whatever planque's entry says", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
+    const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let second = "needs_reconnect";
+    const get = async (proof?: string) => {
+      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana_co", "accept-language": "en", ...(proof ? { "planque-device-signature": proof } : {}) } },
+        { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+          if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return ok({ entries: [
+            { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-1" },
+          ], by_key: true });
+          if (url === "https://planque.test/v1/accounts/t_acme/connections") return ok({ connections: [] });
+          if (url === "https://planque.test/v1/accounts/t_acme/grants") return ok({ grants: [
+            { id: "g-1", entry: "stripe@3", status: "connected", tools: ["stripe.refund"], request: { agent: "rae" } },
+            { id: "g-2", entry: "stripe@3", status: second, tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+          ] });
+          if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+          if (url.endsWith("/v1/me/agents")) return ok({ agents: [] });
+          if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [] });
+          return depsOf(w).fetch!(url, init);
+        }) as Deps["fetch"] });
+      expect(r.statusCode).toBe(200);
+      return (JSON.parse(r.body) as { apps: Array<Record<string, unknown>> }).apps.find((a) => a.name === "Stripe")!;
+    };
+    expect(await get("proof-1")).toMatchObject({ state: "needs_reconnect", connected: false, line: expect.stringContaining("Sign in again") });
+    // Without the proof, the grants are unread: planque's entry is all there is.
+    expect(await get()).toMatchObject({ state: "connected", connected: true });
+    // Signed in again: the row reads connected again.
+    second = "connected";
+    expect(await get("proof-2")).toMatchObject({ state: "connected", connected: true });
+  });
+
   // The Play listing's Connect apps frame, one answer per Play language, so the phone's capture draws tafs cloud's own
   // words in each. The tafs' names are the Android sample's (sample_support_name, sample_leads_name), as
   // the other frames show them; the apps are named alone, with no catalog subtitle, which planque writes in English.
@@ -13092,6 +13128,33 @@ describe("GET /v1/brief and Later", () => {
     expect(viewer.needs_you.count).toBe((await get("/v1/home", "viewer")).needs_you.count);
   });
 
+  // 18 Dec (the owner's findings): a taf whose app was signed out read "Ready" on Android and "Running" on the Mac. Its line
+  // says the app needs signing in again, on Home and on its own page, and goes once planque says it's connected again.
+  it("says a taf's app needs signing in again as its line, never Ready, from planque's list", async () => {
+    const w = world();
+    let conns = [
+      { agent: "rae", vendor: "Outlook", kind: "provider", status: "connected" },
+      { agent: "rae", vendor: "Outlook", kind: "vendor_sign_in", status: "needs_reconnect" },
+      { agent: "max", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, lang?: string) =>
+      JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
+    const rae = async (lang?: string) => (await get("/v1/home", lang)).tafs.find((t: { id: string }) => t.id === RAE);
+    expect((await rae()).work).toMatchObject({ status: "idle", line: "Outlook needs you to sign in again", attention: true });
+    expect((await rae("fr")).work.line).toBe("Outlook : reconnectez-vous");
+    expect((await get(`/v1/tafs/${RAE}/work`)).summary).toMatchObject({ line: "Outlook needs you to sign in again", attention: true });
+    // A connection planque names no app for: the line says it without a name, never "Ready".
+    conns = [{ agent: "rae", vendor: "", kind: "vendor_sign_in", status: "needs_reconnect" }];
+    expect((await rae()).work).toMatchObject({ line: "Sign in again", attention: true });
+    // Signed in again: its line is back to what it was.
+    conns = conns.map((c) => ({ ...c, status: "connected" }));
+    expect((await rae()).work.line).not.toContain("sign in again");
+    expect((await rae()).work.attention).toBeUndefined();
+  });
+
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
@@ -13833,7 +13896,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
   });
 
-  it("reads no session and no connection list when no taf's newest fill and click was refused", async () => {
+  it("reads no session, and the connection list only once, Home's own, when no taf's newest fill and click was refused", async () => {
     const w = world();
     const read: string[] = [];
     await refusedRun(w, { browse_act: { sent: 2 } });
@@ -13842,7 +13905,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
-    expect(read).toEqual([]);
+    expect(read).toEqual(["/v1/accounts/t_acme/connections"]);
   });
 });
 
