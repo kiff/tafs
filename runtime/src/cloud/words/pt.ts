@@ -211,6 +211,7 @@ export const pt: Words = {
   setup_versions_original: "Funciona com a sua definição original",
   setup_custody_provider: "O seu início de sessão é guardado pelo nosso parceiro de início de sessão; o taf nunca o vê.",
   setup_custody_planque: "O seu início de sessão fica guardado e selado no tafs; o taf nunca o vê.",
+  setup_custody_chrome: "O seu início de sessão fica no seu próprio Chrome; o tafs não o guarda.",
   setup_site_sign_in_title: "Iniciar sessão num site",
   setup_site_sign_in_words: "Inicia sessão você mesmo, numa vista em direto do navegador do taf. O que escrever vai para o site, nunca para o taf. Toque em Concluído quando tiver entrado.",
   // Browser batch 2: English until the language review's lines replace them.

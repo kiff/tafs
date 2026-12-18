@@ -205,6 +205,7 @@ export const lt: Words = {
   setup_versions_original: "Veikia pagal pradinį apibrėžimą",
   setup_custody_provider: "Jūsų prisijungimą saugo mūsų prisijungimo partneris; taf jo niekada nemato.",
   setup_custody_planque: "Jūsų prisijungimą užsandarintą saugo tafs; taf jo niekada nemato.",
+  setup_custody_chrome: "Jūsų prisijungimas lieka jūsų pačių Chrome; tafs jo nesaugo.",
   setup_site_sign_in_title: "Prisijungti prie svetainės",
   setup_site_sign_in_words: "Prisijungiate patys, tiesioginiame taf naršyklės vaizde. Tai, ką įvedate, patenka svetainei, niekada ne taf. Kai prisijungsite, bakstelėkite Atlikta.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

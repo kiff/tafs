@@ -205,6 +205,7 @@ export const sk: Words = {
   setup_versions_original: "Beží podľa pôvodnej definície",
   setup_custody_provider: "Vaše prihlásenie uchováva náš prihlasovací partner; taf ho nikdy nevidí.",
   setup_custody_planque: "Vaše prihlásenie uchováva tafs zapečatené; taf ho nikdy nevidí.",
+  setup_custody_chrome: "Vaše prihlásenie zostáva vo vašom vlastnom Chrome; tafs ho neuchováva.",
   setup_site_sign_in_title: "Prihlásiť sa na web",
   setup_site_sign_in_words: "Prihlasujete sa sami, v živom zobrazení prehliadača tafu. To, čo napíšete, ide webu, nikdy tafu. Keď budete vnútri, klepnite na Hotovo.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

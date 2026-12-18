@@ -205,6 +205,7 @@ export const lv: Words = {
   setup_versions_original: "Darbojas pēc sākotnējās definīcijas",
   setup_custody_provider: "Tavu pierakstīšanos glabā mūsu pierakstīšanās partneris; taf to nekad neredz.",
   setup_custody_planque: "Tavu pierakstīšanos noslēgtu glabā tafs; taf to nekad neredz.",
+  setup_custody_chrome: "Tava pierakstīšanās paliek tavā Chrome; tafs to neglabā.",
   setup_site_sign_in_title: "Pierakstīties vietnē",
   setup_site_sign_in_words: "Tu pierakstāties pats, taf pārlūka tiešraides skatā. Tas, ko ievadi, nonāk vietnē, nekad pie taf. Pieskaries Gatavs, kad esi iekšā.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

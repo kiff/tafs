@@ -205,6 +205,7 @@ export const tr: Words = {
   setup_versions_original: "İlk tanımıyla çalışıyor",
   setup_custody_provider: "Oturumunuzu oturum açma ortağımız saklar; taf onu asla görmez.",
   setup_custody_planque: "Oturumunuzu tafs mühürlü olarak saklar; taf onu asla görmez.",
+  setup_custody_chrome: "Oturumunuz kendi Chrome'unuzda kalır; tafs onu saklamaz.",
   setup_site_sign_in_title: "Bir sitede oturum açın",
   setup_site_sign_in_words: "Oturumu kendiniz açarsınız, taf'ın tarayıcısının canlı görünümünde. Yazdığınız siteye gider, taf'a asla gitmez. İçeri girince Bitti'ye dokunun.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

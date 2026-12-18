@@ -211,6 +211,7 @@ export const fr: Words = {
   setup_versions_original: "Fonctionne avec sa définition d'origine",
   setup_custody_provider: "Votre connexion est conservée par notre partenaire de connexion ; le taf ne la voit jamais.",
   setup_custody_planque: "Votre connexion est conservée scellée par tafs ; le taf ne la voit jamais.",
+  setup_custody_chrome: "Votre connexion reste dans votre propre Chrome ; tafs ne la conserve pas.",
   setup_site_sign_in_title: "Se connecter à un site",
   setup_site_sign_in_words: "Vous vous connectez vous-même, dans une vue en direct du navigateur du taf. Ce que vous saisissez va au site, jamais au taf. Touchez Terminé une fois connecté.",
   // Browser batch 2: English until the language review's lines replace them.

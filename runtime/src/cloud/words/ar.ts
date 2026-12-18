@@ -358,6 +358,7 @@ export const ar: Partial<Words> = {
   setup_versions_original: "يعمل بتعريفه الأصلي",
   setup_custody_provider: "يحتفظ شريك تسجيل الدخول لدينا بتسجيل دخولك؛ ولا يراه الـ taf أبدًا.",
   setup_custody_planque: "يحتفظ tafs بتسجيل دخولك مختومًا؛ ولا يراه الـ taf أبدًا.",
+  setup_custody_chrome: "يبقى تسجيل دخولك في Chrome الخاص بك؛ ولا يحتفظ به tafs.",
   setup_site_sign_in_title: "تسجيل الدخول إلى موقع",
   setup_site_sign_in_words: "تسجّل الدخول بنفسك، في عرض مباشر لمتصفح الـ taf. ما تكتبه يذهب إلى الموقع، ولا يذهب إلى الـ taf أبدًا. اضغط تم عندما تدخل.",
   browse_cloud_title: "متصفح سحابي",

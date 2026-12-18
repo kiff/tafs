@@ -205,6 +205,7 @@ export const th: Words = {
   setup_versions_original: "ทำงานตามคำนิยามเดิม",
   setup_custody_provider: "การลงชื่อเข้าใช้ของคุณถูกเก็บโดยพาร์ตเนอร์การลงชื่อเข้าใช้ของเรา taf ไม่เคยเห็นมัน",
   setup_custody_planque: "การลงชื่อเข้าใช้ของคุณถูก tafs เก็บแบบปิดผนึก taf ไม่เคยเห็นมัน",
+  setup_custody_chrome: "การลงชื่อเข้าใช้ของคุณอยู่ใน Chrome ของคุณเอง tafs ไม่ได้เก็บไว้",
   setup_site_sign_in_title: "ลงชื่อเข้าใช้เว็บไซต์",
   setup_site_sign_in_words: "คุณลงชื่อเข้าใช้เอง ในมุมมองสดของเบราว์เซอร์ของ taf สิ่งที่คุณพิมพ์จะไปที่เว็บไซต์ ไม่เคยไปที่ taf แตะเสร็จแล้วเมื่อคุณเข้าไปแล้ว",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.
