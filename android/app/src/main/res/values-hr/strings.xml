@@ -90,8 +90,8 @@
     <string name="approval_ask_declined_on_unnamed">Odbijeno na vašem telefonu. Ništa nije poslano.</string>
     <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije poslano.</string>
     <string name="approval_ask_no_answer_unnamed">Nema odgovora s vašeg telefona. Ništa nije poslano.</string>
-    <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži.</string>
-    <string name="approval_ask_paused_unnamed">Ovo računalo zasad ne može tražiti vaš telefon. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži.</string>
+    <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Ovo računalo zasad ne može tražiti vaš telefon.</string>
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
@@ -1290,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Ponovno povezivanje traži da odobrite i ponovno se prijavite."</string>
     <string name="connect_connection_is">Ova je veza: %1$s.</string>
     <string name="connect_connection_is_because">Ova je veza: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Ove veze nema na ovom telefonu.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Pristup za %1$s njegovih aplikacija nije bilo moguće ukloniti: uklonite ga u Poveži aplikacije."</string>
     <string name="connect_connections_disconnected">" Njegov pristup aplikacijama je uklonjen."</string>
     <string name="connect_could_not_cleared_try_again">Nije bilo moguće očistiti: %1$s. Pokušajte ponovno.</string>

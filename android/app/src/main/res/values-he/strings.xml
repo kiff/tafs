@@ -90,8 +90,8 @@
     <string name="approval_ask_declined_on_unnamed">נדחה בטלפון שלך. שום דבר לא נשלח.</string>
     <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא נשלח.</string>
     <string name="approval_ask_no_answer_unnamed">אין תשובה מהטלפון שלך. שום דבר לא נשלח.</string>
-    <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
-    <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
+    <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע.</string>
+    <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע.</string>
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
@@ -1290,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" חיבור מחדש מבקש ממך לאשר ולהיכנס שוב."</string>
     <string name="connect_connection_is">החיבור הזה %1$s.</string>
     <string name="connect_connection_is_because">החיבור הזה %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">החיבור הזה לא נמצא בטלפון הזה.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" לא ניתן היה להסיר את הגישה ל-%1$s מהאפליקציות שלו: יש להסיר אותה ב«חיבור אפליקציות»."</string>
     <string name="connect_connections_disconnected">" הגישה שלו לאפליקציות הוסרה."</string>
     <string name="connect_could_not_cleared_try_again">%1$s לא ניתן היה לנקות. יש לנסות שוב.</string>

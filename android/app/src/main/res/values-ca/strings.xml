@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Rebutjat al teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha enviat res.</string>
-    <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
-    <string name="approval_ask_paused_unnamed">Ara per ara, aquest ordinador no pot demanar res al teu telèfon. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
+    <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Ara per ara, aquest ordinador no pot demanar res al teu telèfon.</string>
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Tornar a connectar-lo et demana que aprovis i iniciïs la sessió de nou."</string>
     <string name="connect_connection_is">Aquesta connexió està %1$s.</string>
     <string name="connect_connection_is_because">Aquesta connexió està %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Aquesta connexió no és en aquest telèfon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" No s\'ha pogut treure l\'accés a %1$s de les seves aplicacions: treu-lo a Connecta aplicacions."</string>
     <string name="connect_connections_disconnected">" S\'ha tret el seu accés a les aplicacions."</string>
     <string name="connect_could_not_cleared_try_again">No s\'ha pogut esborrar %1$s. Torna-ho a provar.</string>
