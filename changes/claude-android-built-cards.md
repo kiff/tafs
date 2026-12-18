@@ -1,0 +1,1 @@
+- Android: where rules were agreed, Approve can sign the Cards tafs cloud built from them in place of Coach's draft. The phone asks KIFF itself for its words for exactly what's signed, shows them on their own screen after Approve, and signs only on that screen's Approve, with the fingerprint. As on the iPhone.

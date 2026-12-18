@@ -289,9 +289,21 @@ data class ApprovalAsk(
   val key: String? = null,
   val planque: PlanqueAsk? = null,
   val kiff: KiffAsk? = null,
-  /** For `key_and_cards`: `kiff.requests.v1`, the message the phone builds itself from the two requests (`message` is empty). */
+  /**
+   * For `key_and_cards`: `kiff.requests.v1`, the message the phone builds itself from the two requests (`message` is empty). For
+   * `built_cards`: `kiff.request.v1`, over [request] alone.
+   */
   val scheme: String? = null,
+  /**
+   * For `built_cards` (3.2 step 4, docs/secure-connection.md): KIFF's draft route and the Cards tafs cloud built from the brief, which
+   * the phone signs with the approval key, as Coach's own start is signed. The phone holds it to KIFF's preview it asks for itself.
+   */
+  val request: BuiltRequest? = null,
 )
+
+/** The one request a `built_cards` step signs: KIFF's `POST /v1/me/agent-drafts`, and the draft tafs cloud built. */
+@Serializable
+data class BuiltRequest(val id: String, val method: String, val path: String, val body: JsonObject)
 
 /** planque's approve, its body as tafs cloud built it: the phone sends it as it is. */
 @Serializable

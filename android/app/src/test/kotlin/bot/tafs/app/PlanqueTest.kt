@@ -1698,6 +1698,18 @@ class PlanqueTest {
     assertNull(AppModel.expectedApprovalMessage(cards, approvalComponent().copy(draft = "dr_1"), "t_01", null, null))
     assertNull(AppModel.expectedApprovalMessage(cards, approvalComponent(), "t_01", null, "v3"))
     assertNull(AppModel.expectedApprovalMessage(connect.copy(step = "resume"), approvalComponent(), "t_01", "d1", null))
+    // built_cards: no message from tafs cloud, and its one request is KIFF's draft route, for a card with a draft. Anything else, none.
+    val req = bot.tafs.app.kiff.BuiltRequest("draft", "POST", "/v1/me/agent-drafts", KiffClient.json.parseToJsonElement("{}").jsonObject)
+    val built = bot.tafs.app.kiff.ApprovalAsk("ask_1", "built_cards", "", "r", scheme = "kiff.request.v1", request = req)
+    val withDraft = approvalComponent().copy(draft = "dr_1")
+    assertEquals("", AppModel.expectedApprovalMessage(built, withDraft, "t_01", null, null))
+    assertNull(AppModel.expectedApprovalMessage(built, approvalComponent(), "t_01", null, null))
+    assertNull(AppModel.expectedApprovalMessage(built.copy(message = "tafs.cards.v1|t_01|dr_1|v3"), withDraft, "t_01", null, null))
+    assertNull(AppModel.expectedApprovalMessage(built.copy(scheme = "kiff.requests.v1"), withDraft, "t_01", null, null))
+    assertNull(AppModel.expectedApprovalMessage(built.copy(request = null), withDraft, "t_01", null, null))
+    for (other in listOf(req.copy(path = "/v1/me/agent-drafts/dr_1/confirm"), req.copy(method = "PUT"), req.copy(id = "connect"), req.copy(path = "/v1/connections/batch"))) {
+      assertNull(other.toString(), AppModel.expectedApprovalMessage(built.copy(request = other), withDraft, "t_01", null, null))
+    }
   }
 
   @Test fun theConnectStepsBodyMustBeTheOneTheCardShowedWithKiffsProfileWords() {
@@ -1856,7 +1868,7 @@ class PlanqueTest {
     m.approveCoach(approvalComponent().copy(draft = "dr_1", signsRead = KiffClient.json.parseToJsonElement("""{"card":true}""")), digest, "v3")
 
     // The phone said it can sign the step, and that the card drew what it signs; one fingerprint, for both.
-    assertEquals("""["tools_and_cards","signs"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
+    assertEquals("""["tools_and_cards","built_cards","signs"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
     assertEquals(listOf("Connect Stripe to Refunds"), auth.asked)
 
     // planque's approve goes with the body tafs cloud built, and each request carries the one signature and the other's hash.
@@ -1933,8 +1945,95 @@ class PlanqueTest {
     val m = model()
     coachWithCard(m)
     m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
-    assertEquals("""["tools_and_cards"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
+    assertEquals("""["tools_and_cards","built_cards"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
     assertTrue(auth.asked.isEmpty())
+  }
+
+  // MARK: The Cards tafs cloud built from the agreed rules (built_cards, 3.2 step 4)
+
+  /** tafs cloud's built draft, as it serves it: already its own canonical JSON here, every Card the card's draft's agent's. */
+  private val builtBody = """{"agent_id":"refunds-1","cards":[{"grants":[{"action":"create_refund_repg"}],"id":"c-refund","subject":"refunds-1"}],"label":"Refunds","openings_digest":"od1"}"""
+
+  private val builtAsk =
+    """{"outcome":"sign","ask":{"id":"ask_1","step":"built_cards","scheme":"kiff.request.v1","message":"","reason":"Set up Refunds","key":"critical",
+       "request":{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":BODY}}}"""
+
+  /** KIFF's own preview of exactly those bytes, asked for by this phone. */
+  private val builtPreview = """{"openings_digest":"od1","card_title":"Refunds","cards":[{"id":"c-refund","lines":["May refund up to 5.00 EUR a call","Past that it's refused"]}]}"""
+
+  private fun builtReads(preview: String = builtPreview) {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, builtAsk.replace("BODY", builtBody))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, draft)
+    transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_built","agent_id":"refunds-1","status":"confirmed"}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+  }
+
+  /**
+   * The built Cards are shown in KIFF's words for exactly the bytes signed, on their own screen after the card's Approve; only that
+   * screen's Approve signs, with the approval key, `kiff.request.v1` over KIFF's draft route and those bytes; the report names the
+   * draft KIFF made. Fails when they're signed on the card's tap (plant: skip [AppModel.askBuiltCards]), or the report leaves out
+   * KIFF's draft id.
+   */
+  @Test fun theBuiltCardsAreShownInKiffsWordsThenSignedByTheApprovalKeyAndReportedByKiffsDraft() = runTest {
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    // Shown, and nothing signed yet: KIFF's title and its lines for the one Card.
+    val shown = m.builtCardsShown.value
+    assertEquals("Refunds", shown?.title)
+    assertEquals(listOf(listOf("May refund up to 5.00 EUR a call", "Past that it's refused")), shown?.lines)
+    assertTrue("nothing signed before the screen's Approve", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    m.answerBuiltCards(true)
+    run.await()
+    assertNull(m.builtCardsShown.value)
+    assertEquals(listOf("Set up Refunds"), auth.asked)
+    val sent = transport.requestsTo("POST /v1/me/agent-drafts").single()
+    assertEquals(builtBody, String(sent.body!!))
+    val sig = fields(sent.headers.getValue("KIFF-Device-Signature"))
+    val verify = Signature.getInstance("SHA256withECDSA")
+    verify.initVerify(KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(signer.approvalPublicKeyDER)))
+    verify.update(KiffClient.requestMessage("t_01", "POST", "/v1/me/agent-drafts", sent.body!!, sig.getValue("t")))
+    assertTrue(verify.verify(Base64.getDecoder().decode(sig.getValue("v1"))))
+    val report = bodyOf(transport.requestsTo(reportRoute).single())
+    assertEquals("approved", report.getValue("result").jsonPrimitive.content)
+    assertEquals("dr_built", report.getValue("draft").jsonPrimitive.content)
+  }
+
+  /** Cancel on the screen signs nothing, sends nothing to KIFF and reports nothing. Fails when Cancel is read as Approve. */
+  @Test fun cancellingTheBuiltCardsSignsNothing() = runTest {
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    m.answerBuiltCards(false)
+    run.await()
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo(reportRoute).isEmpty())
+  }
+
+  /**
+   * KIFF's own preview of the bytes is what's held: one with another digest, or a Card it left unworded, shows nothing and signs
+   * nothing. Fails when tafs cloud's request is signed without the phone's own preview (plant: skip [SignCheck.draft]).
+   */
+  @Test fun builtCardsKiffDoesntWordForTheseBytesAreNeverShownOrSigned() = runTest {
+    for (preview in listOf(builtPreview.replace("od1", "od2"), builtPreview.replace(""""lines":["May refund up to 5.00 EUR a call","Past that it's refused"]""", """"lines":[]"""))) {
+      builtReads(preview)
+      val m = model()
+      coachWithCard(m)
+      m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+      assertNull(preview, m.builtCardsShown.value)
+      assertTrue(preview, auth.asked.isEmpty())
+      assertTrue(preview, transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+      assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+    }
   }
 
   @Test fun aStepIsSignedOnlyWhenItMatchesWhatTheCardDrew() {
