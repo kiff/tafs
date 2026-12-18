@@ -2902,7 +2902,7 @@ final class TafsCloud {
         var taken: String? = nil
         /// nil from a tafs cloud from before them, or without a line or a button: the step opens as before.
         var words: Words? = nil
-        /// Coach talks before its own Cards (`talks_first`, behind tafs cloud's `TAFS_COACH_TALKS_FIRST`): the start is Coach's
+        /// Coach talks before its own Cards (tafs cloud's `talks_first`): the start is Coach's
         /// agent alone, a draft with no Cards, signed by the device key with no Face ID, so a person writes to Coach at once.
         var talksFirst = false
 

@@ -1,0 +1,1 @@
+- **tafs cloud: Coach always talks before its own Cards, wherever KIFF lets it start.** The switch that held it back is gone; it was on for every account already, so nothing changes for anyone.

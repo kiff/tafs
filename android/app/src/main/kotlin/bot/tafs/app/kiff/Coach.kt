@@ -377,7 +377,7 @@ data class CoachStart(
   val taken: String? = null,
   /** Start's words, tafs cloud's in the person's language: the line before it, its button, and what it does. */
   val words: StartWords? = null,
-  /** Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent alone. */
+  /** Coach talks before its own Cards (tafs cloud's `talks_first` start): its first start is its agent alone. */
   @SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   /**

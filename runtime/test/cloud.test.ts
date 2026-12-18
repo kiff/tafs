@@ -3660,7 +3660,8 @@ describe("Setup (kiff/agents#91)", () => {
 
   it("starts once from the phone's no-tools draft: its key claimed here, its definition, no schedule", async () => {
     const w = world();
-    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toEqual({ setup: null, tools: null });
+    // Before Coach exists, a session that approves is offered Coach talking first.
+    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toMatchObject({ setup: null, tools: null, start: { talks_first: true } });
     const r = await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     expect(r.status).toBe(200);
     expect(r.body.setup).toMatchObject({ id: NEW, name: "Setup", job: "setup", kiff_agent: "setup-acme" });
@@ -3750,7 +3751,8 @@ describe("Setup (kiff/agents#91)", () => {
   it("gives a first start the tools batch and Coach's draft with its Cards, to sign once, and the draft alone when the tools are there", async () => {
     const w = world();
     const mcp = "https://tafs.test/v1/mcp";
-    const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
+    // Coach talks first wherever KIFF takes its agent-alone draft; the pair is for a session that can't (no approval mode).
+    const read = async (token = "ana_nomode") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
     // Off: as before, nothing to sign from tafs cloud before Setup exists.
     expect(await read()).toEqual({ setup: null, tools: null });
     process.env.TAFS_COACH_START_ONE = "on";
@@ -3871,28 +3873,23 @@ describe("Setup (kiff/agents#91)", () => {
     const keys = await testKeys();
     const withKey = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
     const read = async (token: string, deps: Deps) => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" }, deps })).body;
-    process.env.TAFS_COACH_TALKS_FIRST = "on";
-    try {
-      expect((await read("ana_view", withKey)).start?.talks_first).toBe(true);
-      // So is a computer that approves through its phone (Add this Mac): its claim is sealed the same way.
-      expect((await read("ana_phone", withKey)).start?.talks_first).toBe(true);
-      // Not a session with no approval mode, which isn't KIFF's view-only one, and not with the key missing or unusable.
-      expect((await read("ana_nomode", withKey)).start?.talks_first).toBeUndefined();
-      for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => { throw new Error("no access"); }, open: hpkeOpen } }]) {
-        expect((await read("ana_view", deps)).start?.talks_first).toBeUndefined();
-      }
-      // Started from its sealed claim, Coach's tools and Cards are to give, but not from here: the view-only reader is told.
-      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
-      expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps: withKey })).status).toBe(200);
-      const viewer = await read("ana_view", withKey);
-      expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });
-      expect((await read("ana", withKey)).tools).not.toHaveProperty("approves_here");
-      // A computer that approves through its phone (Add this Mac) is offered talks-first as a view-only one, and its tools
-      // are the phone's to give.
-      expect((await read("ana_phone", withKey)).tools).toMatchObject({ talks_first: true, approves_here: false });
-    } finally {
-      delete process.env.TAFS_COACH_TALKS_FIRST;
+    expect((await read("ana_view", withKey)).start?.talks_first).toBe(true);
+    // So is a computer that approves through its phone (Add this Mac): its claim is sealed the same way.
+    expect((await read("ana_phone", withKey)).start?.talks_first).toBe(true);
+    // Not a session with no approval mode, which isn't KIFF's view-only one, and not with the key missing or unusable.
+    expect((await read("ana_nomode", withKey)).start?.talks_first).toBeUndefined();
+    for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => { throw new Error("no access"); }, open: hpkeOpen } }]) {
+      expect((await read("ana_view", deps)).start?.talks_first).toBeUndefined();
     }
+    // Started from its sealed claim, Coach's tools and Cards are to give, but not from here: the view-only reader is told.
+    const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+    expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps: withKey })).status).toBe(200);
+    const viewer = await read("ana_view", withKey);
+    expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });
+    expect((await read("ana", withKey)).tools).not.toHaveProperty("approves_here");
+    // A computer that approves through its phone (Add this Mac) is offered talks-first as a view-only one, and its tools
+    // are the phone's to give.
+    expect((await read("ana_phone", withKey)).tools).toMatchObject({ talks_first: true, approves_here: false });
   });
 
   // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
@@ -3901,7 +3898,6 @@ describe("Setup (kiff/agents#91)", () => {
   it("starts Coach with its agent alone when it talks first, and gives its tools and Cards later as one card, never a second key", async () => {
     const w = world();
     const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
-    process.env.TAFS_COACH_TALKS_FIRST = "on";
     // Over the one-fingerprint pair, too: talking first wins.
     process.env.TAFS_COACH_START_ONE = "on";
     try {
@@ -3928,11 +3924,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect(after.tools.talks_first).toBe(true);
       // One key: a second claim, whoever sends a secret, is refused.
       expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(409);
-      // With the switch off, the box locks on tools to give, as before.
-      delete process.env.TAFS_COACH_TALKS_FIRST;
-      expect((await read()).tools).not.toHaveProperty("talks_first");
     } finally {
-      delete process.env.TAFS_COACH_TALKS_FIRST;
       delete process.env.TAFS_COACH_START_ONE;
     }
   });
@@ -4029,7 +4021,7 @@ describe("Setup (kiff/agents#91)", () => {
   it("leaves the phone line's tool and Card out of a first start, where phone lines aren't offered", async () => {
     const w = world();
     (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
-    const start = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.start;
+    const start = async () => (await call(w, "GET", "/v1/setup", { token: "ana_nomode", headers: { host: "tafs.test" } })).body.start;
     const parts = (s: { requests: Array<{ id: string; body: { connections?: Array<{ name: string }>; cards?: Array<{ id: string }> } }>; coach_tools_step: { groups: Array<{ tools: Array<{ tool: string }> }> } }) => ({
       tools: s.requests.find((r) => r.id === "connect")!.body.connections!.map((c) => c.name),
       cards: s.requests.find((r) => r.id === "draft")!.body.cards!.map((c) => c.id),
@@ -4150,7 +4142,7 @@ describe("Setup (kiff/agents#91)", () => {
   it("gives a first start the item tools with Coach's, under one signature, only to an app that checks them", async () => {
     const w = world();
     (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
-    const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
+    const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana_nomode", headers: { host: "tafs.test", ...headers } })).body.start;
     process.env.TAFS_COACH_START_ONE = "on";
     try {
       // An app that checks them: the connect request carries the four item tools after Coach's, and the step lists them.
@@ -4404,7 +4396,7 @@ describe("Setup (kiff/agents#91)", () => {
     const r = await call(w, "POST", "/v1/setup", { token: "ana", body: { draft_id: "drf_other", claim_secret: "dcs_o" } });
     expect(r.status).toBe(400);
     expect(w.tafs.held.size).toBe(2);
-    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toEqual({ setup: null, tools: null });
+    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toMatchObject({ setup: null, tools: null, start: { talks_first: true } });
   });
 });
 

@@ -192,7 +192,6 @@ isn't that: the step is drawn again with it, as before (Android: `AppModel.giveC
 
 ### Coach talks first
 
-Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
 Coach talks before its own Cards, on a session KIFF lets start it.
 - **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
   (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
