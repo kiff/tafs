@@ -2576,7 +2576,9 @@ final class AppModel: ObservableObject {
     /// Coach's Cards' draft, sent as it came. The phone builds neither: tafs cloud reads KIFF
     /// each time, so every phone of the account agrees. A name a vendor's tool holds stops it
     /// before anything is asked or sent, and says which. True once nothing's left to give.
-    func giveCoachTools() async -> Bool {
+    /// `asked`: a computer's ask for this step once Coach exists, answered only while the step as read now draws the very
+    /// frame the person saw; its stored batch goes byte for byte and names the ask (`approveCoachToolsAsk`).
+    func giveCoachTools(asked: Ask? = nil) async -> Bool {
         // Before Coach exists, its tools are given by starting it: one Face ID for both.
         if setupTaf == nil, coachStart?.startable == true {
             guard !givingCoachTools else { return false }
@@ -2630,6 +2632,13 @@ final class AppModel: ObservableObject {
             return false
         }
         guard tools.connect != nil || tools.card != nil || tools.together != nil else { return false }
+        // A computer's ask answers only the step as read now: the very frame the person saw, or nothing is signed.
+        if let asked {
+            guard let now = coachToolsAskFrameAfter(asked, tools), now == askFrames[asked.id] else {
+                coachToolsError = Words.Version.outOfDateCard
+                return false
+            }
+        }
         // Only the step that was shown is signed: tafs cloud's read now must be byte for byte the batch, the
         // Cards' draft and the pair the person read. On any difference nothing is signed; the step is drawn
         // again from this read (above), and the person reads it and gives again.
@@ -2664,12 +2673,13 @@ final class AppModel: ObservableObject {
             // signed once by the approval key. Coach exists, so nothing is claimed after it.
             if let pair = tools.together, let connect = pair.connect, let draft = pair.draft, !approvalKeyUnheld {
                 if KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
-                _ = try await sendTogether(connect, draft, tenant: tenant, gen: gen)
+                _ = try await sendTogether(connect, draft, batchBody: asked.map { Data($0.body.utf8) }, ask: asked?.id, tenant: tenant, gen: gen)
                 guard gen == accountGeneration else { return false }
                 await loadCoachTools()
                 return coachTools?.given == true
             }
-            if let connect = tools.connect { try await kiff.connectBatch(connect.body) }
+            // A computer's ask: its stored bytes, naming it, so KIFF closes the ask. Otherwise tafs cloud's batch as it comes.
+            if let connect = tools.connect { try await kiff.connectBatch(asked.map { Data($0.body.utf8) } ?? connect.body, ask: asked?.id) }
             guard gen == accountGeneration else { return false }
             // tafs cloud drafts the Cards over tools KIFF holds: where it sent none with the
             // batch, they come once the batch is in. The person never read them, so they're never
@@ -3665,7 +3675,7 @@ final class AppModel: ObservableObject {
             case .coachTools:
                 // Drawn from this phone's own start and KIFF's own lines for its draft, never from the ask: read first when
                 // this phone hasn't read the start yet.
-                if setupTaf == nil, coachStart == nil { await loadSetup() }
+                if coachStart == nil, coachTools == nil { await loadSetup() }
                 return coachToolsAskFrame(ask)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
@@ -3689,7 +3699,8 @@ final class AppModel: ObservableObject {
     /// phone's check of its exact bytes), and the ask's batch the very JSON of this start's. Its frame is KIFF's lines; anything
     /// else, no frame, so Decline only. As Android's `coachToolsAsked`.
     func coachToolsAskFrame(_ ask: Ask) -> AskFrame? {
-        guard setupTaf == nil, let start = coachStart, start.startable, start.together else { return nil }
+        if setupTaf != nil { return coachToolsAskFrameAfter(ask, coachTools) }
+        guard let start = coachStart, start.startable, start.together else { return nil }
         // As this phone's own start signs it (startSetup): where tafs cloud draws the step, both its checks hold.
         if start.cardStep(face: Biometry.isFace), !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) { return nil }
         guard let own = start.connect.flatMap({ try? JCS.canonical($0.body) }),
@@ -3697,6 +3708,21 @@ final class AppModel: ObservableObject {
               let lines = coachDraftSigns(start)?.flatMap({ $0 }).filter({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
               !lines.isEmpty else { return nil }
         return .lines(lines)
+    }
+
+    /// A computer's ask for Coach's tools step once Coach exists, drawn only as this phone's own Give gives it
+    /// (`giveCoachTools`): tafs cloud's step to give, with its batch and its Cards' draft, passing the phone's own checks (the
+    /// batch only the step's tools, the Card step where it's marked, every Card worded), and the asked batch the very JSON of
+    /// the step's. Its frame is the step's Cards in KIFF's words. A batch alone, or another one, has no frame: Decline only.
+    /// As Android's `coachToolsAskedAfter`.
+    func coachToolsAskFrameAfter(_ ask: Ask, _ tools: TafsCloud.CoachTools?) -> AskFrame? {
+        guard let tools, tools.toGive, tools.draftSigns, tools.batchSigns(mcp: coachMCP), let card = tools.card,
+              let batch = tools.together?.connect?.body ?? tools.connect?.body,
+              !KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)),
+              let own = try? JCS.canonical(batch), let asked = try? JCS.canonical(Data(ask.body.utf8)), asked == own
+        else { return nil }
+        let lines = card.cards.flatMap(\.lines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return lines.isEmpty ? nil : .lines(lines)
     }
 
     /// Approves a computer's ask for Coach's tools step through this phone's own first start, as `startSetup` sends it: one
@@ -3714,6 +3740,13 @@ final class AppModel: ObservableObject {
             askError = coachToolsAskFrame(ask) == nil ? Words.Approval.askCantApproveHere : Words.Version.outOfDateCard
             await loadAsks()
             return false
+        }
+        // Coach exists: the step is given through this phone's own Give, behind its own Face ID, with the asked batch.
+        if setupTaf != nil {
+            let given = await giveCoachTools(asked: ask)
+            if !given { askError = coachToolsError ?? Words.Approval.askCantApproveHere }
+            await loadAsks()
+            return given
         }
         do {
             _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)

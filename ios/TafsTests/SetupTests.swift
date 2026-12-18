@@ -363,6 +363,42 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// A computer's ask for Coach's tools once Coach exists (3.1, as Android's): drawn with the step's Cards in KIFF's words,
+    /// and given through this phone's own Give, behind its one Face ID, with the asked batch's own bytes naming the ask; the
+    /// draft carries none, and nothing is claimed. Fails when Give sends tafs cloud's batch, not the asked bytes (plant:
+    /// `asked.map` dropped in `giveCoachTools`).
+    func testAComputersAskForCoachsToolsAfterCoachExistsIsGivenThroughThisPhonesGive() async throws {
+        let batch = #"{"connections":[{"name":"taf_task","control":true}]}"#
+        let connect = #"{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true,"body":\#(batch),"lines":["Hand tasks to your tafs"]}"#
+        let draft = #"{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","cards":[{"title":"Coach's tasks"}]},"card_title":"Coach's Card","cards":[{"title":"Tasks","lines":["Hand a task to a taf, up to 50 a day"]}]}"#
+        let tools = #"{"state":"to_give","scheme":"kiff.requests.v1","requests":[\#(connect),\#(draft)],"connect":{"body":\#(batch),"lines":["Hand tasks to your tafs"]}}"#
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON),"tools":\#(tools)}"#)
+        await model.loadSetup()
+        XCTAssertNotNil(model.setupTaf)
+        // The computer wrote the same batch with its keys in another order.
+        let asked = #"{"connections":[{"control":true,"name":"taf_task"}]}"#
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(asked))
+        await model.loadAsks()
+        let ask = try XCTUnwrap(model.asks.first)
+        XCTAssertEqual(model.askFrames[ask.id], .lines(["Hand a task to a taf, up to 50 a day"]), "the step's Cards in KIFF's words")
+        StubProtocol.responses["POST /v1/connections/batch"] = (200, "{}")
+        StubProtocol.responses["POST /v1/me/agent-drafts"] = (201, #"{"id":"drf_t","agent_id":"setup","status":"confirmed","version":"v2","cards":[]}"#)
+        StubProtocol.thenRespond["POST /v1/me/agent-drafts"] = ["GET /v1/setup": (200, #"{"setup":\#(Self.setupJSON),"tools":{"state":"given"}}"#)]
+        StubProtocol.sent = []
+        let approved = await model.approveAsk(ask, reason: "Give Coach its tools")
+        XCTAssertTrue(approved, model.askError ?? "")
+        XCTAssertEqual(signer.prompts, ["tafs.coach-tools.v1|t_01"], "one Face ID, the Give's own")
+        let sentBatch = try XCTUnwrap(sent("POST", "mcp.test", "/v1/connections/batch").first)
+        XCTAssertEqual(String(decoding: try XCTUnwrap(sentBatch.httpBody), as: UTF8.self), asked, "the asked bytes, so KIFF closes the ask")
+        XCTAssertEqual(sentBatch.value(forHTTPHeaderField: Asks.header), "ask_1")
+        XCTAssertNil(try XCTUnwrap(sent("POST", "api.test", "/v1/me/agent-drafts").first).value(forHTTPHeaderField: Asks.header))
+        XCTAssertTrue(sent("POST", "cloud.test", "/v1/setup").isEmpty, "Coach exists: nothing claimed")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// An asked batch that isn't this phone's own start's is never drawn or sent, and neither is one on an account that already
     /// has Coach (a lone batch: Decline only until KIFF words a batch alone). Nothing asks for Face ID.
     func testAComputersAskForAnotherBatchIsNeverDrawnOrSent() async throws {
