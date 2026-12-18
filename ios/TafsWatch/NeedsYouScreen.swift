@@ -83,8 +83,11 @@ struct HeldCallRow: View {
                 Button(Words.NeedsYou.refuse, role: .destructive) { confirming = true }
                     .buttonStyle(.bordered)
                     .padding(.top, 4)
-                // The watch never approves: the phone opens this call, and an approval is signed there, behind Face ID.
-                if opened.key == call.id {
+                // The watch never approves: the phone opens this call, and an approval is signed there, behind Face ID. A call the
+                // phone lets only be refused offers no Approve here either.
+                if call.refuseOnly == true {
+                    EmptyView()
+                } else if opened.key == call.id {
                     Label(Words.Watch.openedOnPhone, systemImage: "checkmark")
                         .font(.footnote)
                         .foregroundStyle(WatchLook.coach)

@@ -492,8 +492,12 @@ struct WatchNeedsYou: Codable, Equatable, Sendable {
         /// When it lapses, so a line on the watch past it goes by the watch's own clock (`WatchHolds`). Nil from a phone from
         /// before it.
         var ends: Date? = nil
+        /// The phone lets this call only be refused (it isn't read whole, or KIFF sent no words for why it's held): the watch
+        /// offers no "Approve on your phone" for it. Nil from a phone from before it, and for one that can be approved.
+        var refuseOnly: Bool? = nil
 
-        init(id: String, taf: String?, what: String, summary: String? = nil, reason: String, answerBy: String, ends: Date? = nil) {
+        init(id: String, taf: String?, what: String, summary: String? = nil, reason: String, answerBy: String, ends: Date? = nil,
+             refuseOnly: Bool? = nil) {
             self.id = id
             self.taf = taf
             self.what = what
@@ -501,6 +505,7 @@ struct WatchNeedsYou: Codable, Equatable, Sendable {
             self.reason = reason
             self.answerBy = answerBy
             self.ends = ends
+            self.refuseOnly = refuseOnly
         }
     }
 

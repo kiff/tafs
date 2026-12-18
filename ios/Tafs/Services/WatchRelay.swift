@@ -358,7 +358,9 @@ struct KeptWatchReading: WatchReading {
                 return WatchNeedsYou.Call(id: hold.id, taf: taf, what: what,
                                           summary: WatchRelay.withoutAmount(call.proposed.summary, amount: call.proposed.amount),
                                           reason: call.reason,
-                                          answerBy: HoldNotification.time(call.expiresAt, in: zone, now: now), ends: call.expiresAt)
+                                          answerBy: HoldNotification.time(call.expiresAt, in: zone, now: now), ends: call.expiresAt,
+                                          // As the phone's own card: one it lets only be refused gets no Approve on the watch.
+                                          refuseOnly: call.partlyRead == true ? true : nil)
             }
         let count = await home?.needsYou?.count ?? calls.count
         return WatchNeedsYou(count: max(count, calls.count), calls: calls, at: now)

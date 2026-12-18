@@ -1,0 +1,1 @@
+- Apple Watch: a held call the phone lets you only refuse no longer offers "Approve on your phone" on the watch.

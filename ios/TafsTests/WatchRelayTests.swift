@@ -1031,9 +1031,24 @@ final class WatchRelayTests: XCTestCase {
         let call = KIFFMapping.held(hold, tafID: UUID())
         XCTAssertEqual(page.calls[0].what, "\(call.proposed.summary), \(try XCTUnwrap(call.proposed.amount).formatted)")
         XCTAssertEqual(page.calls[0].reason, call.reason)
+        XCTAssertEqual(page.calls.map(\.refuseOnly), [nil, nil], "with KIFF's words, both can be approved on the phone")
         XCTAssertEqual(page.count, 2, "with no count from tafs cloud, the held calls")
         XCTAssertEqual(page.at, now)
         XCTAssertTrue(StubProtocol.sent.allSatisfy { $0.httpMethod == "GET" }, "a read sends nothing")
+    }
+
+    /// A hold the phone lets only be refused (KIFF sent no words for why) is marked so on the watch, which then offers no
+    /// "Approve on your phone"; a row from a phone from before the mark reads as approvable, as it did.
+    func testAHoldThePhoneLetsOnlyBeRefusedIsMarkedRefuseOnly() async throws {
+        let (kiff, cloud) = clients()
+        let unworded = heldJSON.replacingOccurrences(of: #""reason_text":"Over the Card's limit for one call","#, with: "")
+        XCTAssertNotEqual(unworded, heldJSON)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, unworded)
+        let page = try await KeptWatchReading(kiff: kiff, cloud: cloud, signer: CurrentKeyOnly(), tenant: "t1", keyed: true).needsYou(now: now)
+        XCTAssertEqual(page.calls.map(\.refuseOnly), [true, true], "no reason_text: refuse only, as the phone's own card")
+        let old = #"{"id":"ce_1","taf":"Rae","what":"Refund","reason":"Over","answerBy":"19:51"}"#
+        let call = try JSONDecoder().decode(WatchNeedsYou.Call.self, from: Data(old.utf8))
+        XCTAssertNil(call.refuseOnly, "an older phone's row")
     }
 
     func testNoSessionKeptIsSignedOut() {
