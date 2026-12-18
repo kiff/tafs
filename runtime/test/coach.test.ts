@@ -225,8 +225,8 @@ describe("labels and the business description", () => {
     expect(COACH_CARDS.find((c) => c.actions.includes("business_context"))).toMatchObject({ id: "coach-business", limit: 0, asks: true });
     const built = coachCardsDraft("agent_coach").cards.find((c: { id: string }) => c.id === "coach-business");
     expect(built).toMatchObject({ on_exceed: "owner" });
-    const does = coachToolsStep("en").groups.flatMap((g) => g.tools).find((x) => x.name === wordsIn("en").cts_business_context)!.does;
-    expect(does).toMatch(/waits for you|waits for your approval/);
+    // The step says it as data: its line has no figure (KIFF's Card lines carry every figure).
+    expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((x) => x.tool === "business_context")).toMatchObject({ limit: 0, asks: true });
   });
 });
 
@@ -1548,43 +1548,37 @@ describe("a run's note acts at most once (kiff/agents sends it at least once)", 
 });
 
 describe("Coach's tools step, at the end of a first Start", () => {
-  it("groups every tool once, in four groups, with each Card's limit in its line in every language", () => {
+  it("groups every tool once, in four groups, each line saying what it does and why with no figure, in every language", () => {
     const grouped = COACH_TOOL_GROUPS.flatMap((g) => g.tools);
     expect([...grouped].sort()).toEqual(TOOLS.map((t) => t.name).sort());
     for (const lang of LANGUAGES) {
       const step = coachToolsStep(lang);
       expect(step.groups).toHaveLength(4);
       for (const k of ["title", "intro", "details", "give", "not_now", "row"] as const) expect(step[k].trim()).not.toBe("");
-      const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
       COACH_TOOL_GROUPS.forEach((g, gi) => {
         const group = step.groups[gi]!;
         expect(group.name && group.line).toBeTruthy();
         g.tools.forEach((tool, ti) => {
           const line = group.tools[ti]!;
           expect(line.name && line.does && line.why).toBeTruthy();
+          // Every figure on the step is KIFF's own Card lines: tafs cloud's line is the tool's sentence alone, no Card figure.
+          expect(line.does, `${lang} ${tool}`).toBe((wordsIn(lang) as unknown as Record<string, string>)[`cts_${tool}_does`]);
           const card = COACH_CARDS.find((c) => c.actions.includes(tool))!;
-          if (card.limit > 0) expect(line.does, `${lang} ${tool}`).toContain(n(card.limit));
+          if (card.limit > 0) expect(line.does, `${lang} ${tool}`).not.toContain(new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(card.limit));
         });
       });
     }
   });
 
-  it("says a tool waits for you only where its Card holds, and only the limit where it refuses", () => {
+  it("says what each tool does with no figure and no wait: those are KIFF's Card lines, one source", () => {
     const step = coachToolsStep("en");
     const does = Object.fromEntries(COACH_TOOL_GROUPS.flatMap((g, gi) => g.tools.map((t, ti) => [t, step.groups[gi]!.tools[ti]!.does])));
-    for (const card of COACH_CARDS) {
-      for (const tool of card.actions) {
-        expect(/waits for you|waits for your approval/.test(does[tool]!), tool).toBe(card.asks);
-      }
-    }
-    expect(does.tafs_state).toBe("Read each taf, its versions and its open runs. Up to 500 a day, counted with “Read a run”.");
-    expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card. Up to 50 a day; after that, each one waits for you.");
-    expect(does.version_install).toBe("Put a version live. Each one waits for your approval.");
+    for (const tool of Object.keys(does)) expect(does[tool], tool).not.toMatch(/waits for you|waits for your approval|a day/);
+    expect(does.tafs_state).toBe("Read each taf, its versions and its open runs.");
+    expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card.");
+    expect(does.version_install).toBe("Put a version live.");
     // The row shows while any tool is still to give, some given or none: it never says Coach has none.
     expect(step.row).toBe("Coach's tools are waiting for you · Give them");
-    expect(does.app_look).toContain("Up to 2,000 a day.");
-    expect(does.app_act).toContain("Up to 1,000 a day.");
-    expect(coachToolsStep("de").groups[3]!.tools[0]!.does).toContain("2.000");
     // No biometric named and no count of confirmations, in any language: the phone knows what it asks for, and it asks once.
     for (const lang of LANGUAGES) expect(JSON.stringify(coachToolsStep(lang)).toLowerCase(), lang).not.toMatch(/fingerprint|face id|fingerabdruck|empreinte|huella|impronta|impressão digital|vingerafdruck|vingerafdruk|odcisk|twice|zweimal|deux fois|dos veces|due volte|duas vezes|twee keer|dwa razy/);
   });
