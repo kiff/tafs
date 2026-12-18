@@ -154,6 +154,7 @@
   "coach.result.see_version": "Вижте версия {version}",
   "coach.result.set_up": "Настроено · {taf}",
   "coach.result.version_made": "Версия {version} е създадена.",
+  "coach.rules_not_agreeable": "С тези правила все още не може да се изрази съгласие.",
   "coach.rules_not_shown": "Правилата не пристигнаха, така че все още няма с какво да се съгласите.",
   "coach.send_when_answer_done": "Изпращане, когато този отговор е готов",
   "coach.setting_up": "Настройване на {name}…",
