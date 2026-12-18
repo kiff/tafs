@@ -159,7 +159,6 @@ export const et: Words = {
   approval_item_cards: "Selle mustandi kirjete Cardid ei ole sellised, nagu tafs cloud need annab. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_stray: (tool: string) => `See Card lubaks tafil kasutada ka tööriista „${tool}”, mida ükski tema ühendus ei anna. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_money_lookups: (tool: string) => `Selles mustandis ei ole „${tool}” omaette Cardil maksete päringuteks töö piires. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
-  approval_kind_lowered: (tool: string) => `See Card laseks „${tool}” sinult vähem küsida, kui KIFF ette näeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_no_card: "Sellel Cardi mustandil pole Cardi, seega see ei kata ühtegi tafi tööriista. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_registered_name: (tool: string) => `See Card nimetab „${tool}” teise ühenduse nimega, mitte sellega, mille tafi ühendus talle annab. Midagi ei kinnitatud. Coach koostab selle uuesti.`,

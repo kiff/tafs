@@ -165,7 +165,6 @@ export const de: Words = {
   approval_item_cards: "Die Element-Cards in diesem Entwurf sind nicht so, wie tafs cloud sie gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_stray: (tool: string) => `Diese Card würde dem taf auch „${tool}“ erlauben, das keine seiner Verbindungen gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_money_lookups: (tool: string) => `In diesem Entwurf steht „${tool}“ nicht auf einer eigenen Card für Zahlungsabfragen im Rahmen der Aufgabe. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
-  approval_kind_lowered: (tool: string) => `Diese Card würde „${tool}“ dich seltener fragen lassen, als KIFF es vorsieht. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_browse_act_opens: (tool: string) => `Diese Card würde nicht sagen, dass „${tool}“ dich vor jedem Ausfüllen oder Klicken auf deinem Handy fragt, wie KIFF es tut. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_no_card: `Dieser Entwurf enthält keine Card und deckt damit kein Werkzeug des tafs ab. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
   approval_registered_name: (tool: string) => `Diese Card nennt „${tool}“ mit dem Namen einer anderen Verbindung, nicht mit dem, den die Verbindung des taf ihm gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
