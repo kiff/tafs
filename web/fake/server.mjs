@@ -14,8 +14,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
 
+/** KIFF's held calls for the fake: a refund over its Card, a purchase, and one that doesn't read. */
+export function defaultHolds() {
+  const later = new Date(Date.now() + 8 * 60 * 1000).toISOString();
+  return [
+    { id: "exc_refund_1", subject: "rae", title: "Refund a payment", reason_text: "Over the €500 a call this Card allows", taf_about: "Order 1042, a damaged parcel", created_at: "2026-12-18T04:00:00Z", expires_at: later, accounting_version: 3, moves: { read: true, minor: 64000, scale: 2, currency: "EUR", text: "€640.00" } },
+    { id: "exc_buy_1", subject: "rae", title: "Buy labels", reason_text: "A purchase asks you each time", created_at: "2026-12-18T04:01:00Z", expires_at: later, accounting_version: 1, purchase: { case: "p1" } },
+    { id: 7, created_at: null },
+  ];
+}
+
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given" };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined };
 }
 
 const json = (res, status, body) => {
@@ -58,6 +68,54 @@ export function handler(state) {
     if (p === "/fake/kiff/v1/auth/app/terms") return json(res, 200, { terms_version: state.terms });
     const bearer = (req.headers.authorization ?? "").replace(/^Bearer /, "");
 
+    // The phone: it approves the newest pairing KIFF has seen claimed, as a phone that scanned its QR would.
+    if (p === "/fake/phone/approve") {
+      const last = [...state.offers.keys()].pop();
+      if (!last) return json(res, 409, { error: "no_offer" });
+      state.approved.add(last);
+      return json(res, 200, { nonce: last, offer: state.offers.get(last) });
+    }
+    if (p === "/fake/kiff/v1/pair/claim" && req.method === "POST") {
+      const c = JSON.parse(raw || "{}");
+      if (!state.offers.has(c.nonce)) state.offers.set(c.nonce, c);
+      if (!state.approved.has(c.nonce)) return json(res, 400, { error: "authorization_pending" });
+      state.approved.delete(c.nonce);
+      const token = "tok_" + Math.random().toString(36).slice(2);
+      state.sessions.set(token, { tenant: "01faketenant0000000000000", pub: c.pub });
+      return json(res, 200, { access_token: token, tenant: "01faketenant0000000000000", subject: "sub_fake", approval_mode: state.pairMode, expires_in: 0 });
+    }
+    // KIFF's asks: a paired browser asks its phone; the stand-in phone answers one (`/fake/phone/answer?status=done|declined`).
+    if (p === "/fake/kiff/v1/me/asks" && req.method === "POST") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/asks", raw)) return json(res, 401, { error: "bad_signature" });
+      if (state.askRefusal) return json(res, 403, { error: state.askRefusal, phone_name: "Ana's iPhone" });
+      const a = JSON.parse(raw);
+      const m = /^https:\/\/api\.kiff\.dev\/v1\/me\/card-exceptions\/([^/]+)\/approve-once$/.exec(a.url ?? "");
+      if (a.method !== "POST" || !m || a.body !== "" || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
+      const id = "ask_" + (state.asks.size + 1);
+      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", hold: decodeURIComponent(m[1]) });
+      return json(res, 201, state.asks.get(id));
+    }
+    const askPath = /^\/fake\/kiff\/v1\/me\/asks\/([^/]+)(\/cancel)?$/.exec(p);
+    if (askPath) {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "invalid_token" });
+      const a = state.asks.get(askPath[1]);
+      if (!a) return json(res, 404, { error: "not_found" });
+      if (askPath[2]) {
+        if (a.status !== "open") return json(res, 409, { error: "ask_not_open" });
+        a.status = "cancelled";
+        state.calls.push("cancelled " + a.id);
+      }
+      return json(res, 200, a);
+    }
+    if (p === "/fake/phone/answer") {
+      const a = [...state.asks.values()].reverse().find((x) => x.status === "open");
+      if (!a) return json(res, 409, { error: "no_ask" });
+      a.status = url.searchParams.get("status");
+      if (a.status === "done") state.holds = state.holds.filter((h) => h.id !== a.hold);
+      return json(res, 200, a);
+    }
     if (p === "/fake/revoke") {
       state.sessions.clear();
       return json(res, 200, {});
@@ -112,6 +170,28 @@ export function handler(state) {
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
       return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view" });
     }
+    if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", "") + url.search, raw)) return json(res, 401, { error: "bad_signature" });
+      return json(res, 200, { exceptions: state.holds });
+    }
+    const reject = /^\/fake\/kiff\/v1\/me\/card-exceptions\/([^/]+)\/reject$/.exec(p);
+    if (reject && req.method === "POST") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(reject[1]);
+      const hold = state.holds.find((x) => x.id === id);
+      if (!hold) return json(res, 404, { error: "not_found" });
+      const b = JSON.parse(raw);
+      const message = ["kiff.answer.v1", s.tenant, id, "reject", "", "", String(hold.accounting_version), b.signature.signed_at].join("\n");
+      const key = createPublicKey({ key: Buffer.from(s.pub, "base64url"), format: "der", type: "spki" });
+      if (!createVerify("SHA256").update(message).verify(key, Buffer.from(b.signature.value, "base64"))) return json(res, 403, { error: "answer_signature_invalid", words: "KIFF couldn't check this answer's signature." });
+      state.refused.push(id);
+      state.holds = state.holds.filter((x) => x.id !== id);
+      return json(res, 200, { status: "rejected" });
+    }
     if (p === "/fake/cloud/v1/home") {
       if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
       const fixture = JSON.parse(await readFile(path.join(ROOT, "contracts", state.home), "utf8"));
@@ -124,7 +204,11 @@ export function handler(state) {
     if (p === "/fake/cloud/v1/me/ai-consent") {
       const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
       const notYet = cases.find((c) => c.name === "not given yet").body;
-      if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body : notYet);
+      // A yes at an earlier version: what's new, until the person answers it (Allow, or Not now kept by upgrade-seen).
+      const earlier = cases.find((c) => c.name === "an earlier yes, with what's new").body;
+      const seen = () => { const b = structuredClone(earlier); delete b.consent.upgrade; return b; };
+      if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
+        : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
       const b = JSON.parse(raw || "{}");
       state.sent.push({ route: "ai-consent", body: b });
       // A test may have the words change once while the screen is up: the first yes is to the old words, so it's a 409
@@ -138,6 +222,20 @@ export function handler(state) {
       if (b.version !== (state.wordsChangeTo ?? notYet.consent.version)) return json(res, 409, cases.find((c) => c.name === "a yes from an older screen").body);
       state.aiConsent = "given";
       return json(res, 200, cases.find((c) => c.name === "given").body);
+    }
+    // Not now on what's new (tafs#3692): kept for the person; an old screen's version is a 409 with the consent again.
+    // A test may have tafs cloud not know the route yet (404), or hold its answer until `release` is called.
+    if (p === "/fake/cloud/v1/me/ai-consent/upgrade-seen" && req.method === "POST") {
+      const b = JSON.parse(raw || "{}");
+      state.sent.push({ route: "upgrade-seen", body: b });
+      if (state.upgradeSeenMissing) return json(res, 404, { error: "not_found" });
+      if (state.holdUpgradeSeen) await new Promise((r) => { state.release = r; });
+      const earlier = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases.find((c) => c.name === "an earlier yes, with what's new").body;
+      if (b.version !== earlier.consent.version) return json(res, 409, earlier);
+      state.aiConsent = "seen";
+      const kept = structuredClone(earlier);
+      delete kept.consent.upgrade;
+      return json(res, 200, kept);
     }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {

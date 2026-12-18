@@ -114,13 +114,13 @@ test("the pairing's QR is a version 3 code, the same modules every time (decoded
   assert.ok(d.startsWith("M4 4h1v1h-1z"), "a 4-module quiet zone");
 });
 
-test("every version up to 10 is made, in byte and alphanumeric mode; longer is refused", () => {
+test("every version up to 10 is made, in byte and alphanumeric mode", () => {
   const sizes = new Set();
   for (const n of [5, 20, 40, 60, 90, 110, 140, 165, 200]) sizes.add(qrCode("x".repeat(n)).size);
   for (const n of [10, 50, 100, 150, 250, 300]) sizes.add(qrCode("A".repeat(n)).size);
   assert.deepEqual([...sizes].sort((a, b) => a - b), [21, 25, 29, 33, 37, 41, 45, 49, 53, 57].filter((s) => sizes.has(s)));
   assert.ok(sizes.has(57), "version 10");
-  assert.throws(() => qrCode("x".repeat(300)), RangeError);
+  assert.throws(() => qrCode("x".repeat(420)), RangeError);
 });
 
 // A planque that keeps one pairing, and a phone that scans, claims and confirms it, as the phones will.
@@ -332,3 +332,12 @@ test("the Pair question names the one check a stranger who saw the QR can't fake
   assert.ok(html.indexOf('id="showQrBtn"') > html.indexOf('id="codePair"'), "the QR button sits in the from-phone view");
 });
 
+
+test("the QR goes up to version 15, so a computer's KIFF pairing code fits, and says so past it", () => {
+  // Checked module for module against an independent encoder (versions 11 to 15, at the mask this one picks).
+  const pairing = JSON.stringify({ exp: "2026-12-18T05:04:30Z", key_store: "software", kind: "browser", name: "Chrome · macOS", nonce: "n".repeat(43), platform: "web", pub: "M".repeat(124), v: "kiff.pair.v1" });
+  assert.ok(new TextEncoder().encode(pairing).length > 300);
+  assert.equal(qrCode(pairing).size, 17 + 4 * 13);
+  assert.equal(qrCode("x".repeat(400)).size, 17 + 4 * 15);
+  assert.throws(() => qrCode("x".repeat(420)), /version 15/);
+});

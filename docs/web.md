@@ -9,7 +9,7 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, Home, and the chats (a taf's and Coach's).** Needs you and asking the phone, Settings and
+**Built so far: signing in, Home, the chats (a taf's and Coach's), and Needs you with asking the phone.** Settings and
 Connected apps, and the hosting follow, each in its own batch.
 
 ## Signing in
@@ -122,6 +122,77 @@ cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its
   reach tafs cloud says so and works again; while Allow is on its way, Not now and Esc wait for its answer, which decides), and the message keeps the
   `client_message_id` it was given at Send, so tafs cloud keeps it once.
 - A consent without its words is no screen: the refusal is then shown as a failure.
+
+#### What's new
+
+A person whose yes was given to an earlier version of the words is never refused, so they'd never see the new ones. As the
+iPhone, iPad, Mac and Android apps do at launch, Home shows them what's new once it has loaded (`upgradeScreen`): when
+`GET /v1/me/ai-consent` reads `given` with both `upgrade.whats_new` and `upgrade.lines`, the same screen opens over Home,
+with what's new right under the title and the current version's lines below it.
+
+- **Allow** answers the current version (`POST /v1/me/ai-consent {version}`), as above.
+- **Not now** keeps the yes as it is and tells tafs cloud (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692),
+  which keeps it for the person, so the next load and their other devices don't ask again. A tafs cloud that doesn't
+  know the route yet (404) still closes it for this page.
+- Words that changed since (409) open fresh; one with nothing new any more closes it. An answer that doesn't reach tafs
+  cloud says so, and the screen stays.
+- Focus, keys and waiting are the chat's: Not now in focus, no key allows by accident, and while one answer is on its
+  way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
+- Answered on a page, it isn't asked again until the page is loaded again.
+
+## Needs you
+
+The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
+`web/src/ui/needsyou.js`; tafs-macos `docs/approvals.md`). Home's amber line and the **Needs you** button open it.
+
+- **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
+  truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
+  dropped; a list that doesn't read says so, never "Nothing needs you."
+- **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
+  "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
+  name for the call and its reason; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
+  approve."
+- **Refuse** asks first (the hold's name, Refuse and Cancel), then the device key signs `kiff.answer.v1` (the account, the
+  hold, `reject`, its accounting version, the time) in the body, and the request is signed as every KIFF write is
+  (`POST /v1/me/card-exceptions/{id}/reject`). A refusal KIFF doesn't take stays on the card with KIFF's reason. A
+  purchase, or a hold with no accounting version, is never refused from here.
+- **Approve:** a browser that has no phone to ask says "This device can't approve. Approve on another device signed in to
+  your account."
+
+### Adding this browser with your phone
+
+A browser signed in with KIFF is view-only and has no phone to ask: KIFF finds the phone a computer asks from the pairing
+that let it in. So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
+`docs/pairing.md`, "Adding a Mac that is already signed in"):
+
+1. **Add this computer with your phone** (on Needs you, while the browser asks no phone) makes a **new** device key, never
+   the one in use, and shows KIFF's `kiff.pair.v1` QR with it (`platform: "web"`, `kind: "browser"`,
+   `key_store: "software"`, no approval key), with where to scan it on the phone, **Your code** (the 6-character check
+   code, base32 of the key's SHA-256, every app's vector), this browser's name, and the wait. A code is renewed silently
+   before KIFF's 5 minutes run out.
+2. The page claims it every 3 seconds (`POST /v1/pair/claim` with the `kiff.pair.claim.v1` proof; `slow_down` adds 5).
+   A session that asks its phone (`approval_mode: "phone"`) is taken; one that would approve here is signed out at once.
+3. **The new key and session are kept first; then** the old view-only session is signed out at KIFF. A pairing that
+   doesn't happen, or **Cancel**, changes nothing: the old key and session stay.
+
+The QR is drawn by the Chrome extension's encoder (`chrome/src/qr.js`), which goes up to version 15 at level M so a
+computer's pairing code (about 320 bytes) fits; versions 11 to 15 were checked module for module against an independent
+encoder.
+
+### Asking the phone
+
+A browser added with a phone asks that phone to sign one act (`web/src/asks.js`; tafs-macos `docs/approvals.md`, "Asking
+the phone"). The phone's signature grants; the ask grants nothing, so the device key signs it with nothing asked of the
+person.
+
+- **Approve once** on a card sends `POST /v1/me/asks` with the ask `{"method":"POST","url":"https://api.kiff.dev/v1/me/card-exceptions/{id}/approve-once","body":""}`:
+  no body, since the phone reads the hold itself by its id. A purchase is never asked from here.
+- **While it waits:** "Sent to {phone}. Approve it there." (KIFF's `phone_name`, cleaned and capped at 64), the time left
+  to KIFF's end, read again every 2 seconds and for 30 seconds past the end, and **Cancel**
+  (`POST /v1/me/asks/{id}/cancel`, signed, no body).
+- **After:** approved, and the list is read again; declined, or no answer, with **Ask again**; ended, or no phone to ask,
+  as "This device can't approve…" with no Ask again; paused, naming the phone, with no Ask again; cancelled. An ask
+  still read as open past its end is no answer, never done; a status this page doesn't know waits on.
 
 ## Words and languages
 
