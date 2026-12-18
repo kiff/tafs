@@ -2,7 +2,7 @@ import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemC
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
-import { type Brief, briefOf, type BriefGrant } from "./cards.js";
+import { type Brief, briefOf, type BriefGrant, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -822,6 +822,20 @@ export async function briefAtApproval(ctx: DecideContext, grants: readonly Appro
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const own = grants.filter((g) => fold((g.request as { agent?: unknown } | undefined)?.agent) === fold(agent));
   return briefOf(agent, own as unknown as BriefGrant[], classesOf(list), agreement.rules);
+}
+
+/**
+ * The Card set tafs cloud builds at the approval (3.2 step 4): the brief read where the phone's proof is (briefAtApproval),
+ * built by cardsFor, in place of every Card of the draft those Cards cover (withBuilt). A money write whose agreed figures
+ * give no Card is the owner's to answer, as one question (`ask`), never a Card of tafs cloud's own guess. "unread" when the
+ * brief can't be read; undefined with no rules agreed.
+ */
+export async function builtAtApproval(ctx: DecideContext, grants: readonly ApprovalGrant[], agent: string, drafted: readonly unknown[]): Promise<{ cards: unknown[] } | { ask: string; tool: string } | "unread" | undefined> {
+  const brief = await briefAtApproval(ctx, grants, agent);
+  if (brief === undefined || brief === "unread") return brief;
+  const off = moneyWriteCards(brief).find((m): m is { action: string; unbuilt: MoneyUnbuilt } => "unbuilt" in m);
+  if (off) return { ask: MONEY_UNBUILT[off.unbuilt], tool: off.action };
+  return { cards: withBuilt(drafted, cardsFor(brief)) };
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */

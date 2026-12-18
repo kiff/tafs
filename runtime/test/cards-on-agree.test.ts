@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { briefOf, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
-import { briefAtApproval, moneyLookupsOff, type ApprovalGrant, type DecideContext } from "../src/cloud/approval.js";
+import { briefAtApproval, builtAtApproval, moneyLookupsOff, type ApprovalGrant, type DecideContext } from "../src/cloud/approval.js";
 import { cardsFromRules, type AgreedRule, type RulesAgreement } from "../src/cloud/rules.js";
 
 // The Eval's Setup (run 50168392323): a refund write, a plain read and the charge lookup, on planque's managed Stripe.
@@ -85,5 +85,28 @@ describe("the brief read at the approval (briefAtApproval), where the phone's pr
     expect(await briefAtApproval(ctxOf(async () => ({ state: "unagreed", notice: "n1" })), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBeUndefined();
     expect(await briefAtApproval(ctxOf(async () => { throw new Error("down"); }), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBe("unread");
     expect(await briefAtApproval(ctxOf(agreed, null), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBe("unread");
+  });
+});
+
+describe("the Card set built at the approval (builtAtApproval)", () => {
+  const conns = [{ name: "create_refund_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }, { name: "read_charge_k3zz", class: "money" }];
+  const ctxWith = (rules: AgreedRule[]): DecideContext => ({
+    tenant: "t", taf: "", component: "", token: "tok", proof: "p", store: {} as DecideContext["store"], planqueBase: "", kiffGateway: "https://gw.test",
+    now: new Date(0), newID: () => "", rulesAgreement: async () => ({ state: "agreed", notice: "n1", rules, text: "", connection: [] }),
+    fetch: (async (url: string) => (String(url).endsWith("/v1/connections") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : new Response("{}", { status: 503 }))) as DecideContext["fetch"],
+  });
+  const drafted = [{ id: "coach-1", subject: AGENT, on_exceed: "refuse", grants: [{ action: "create_refund_k3zz" }, { action: "list_charges_k3zz" }], aggregates: [] }];
+
+  it("is the built Cards in place of the ones Coach drafted over the same tools", async () => {
+    const out = await builtAtApproval(ctxWith(RULES), [GRANT] as unknown as ApprovalGrant[], AGENT, drafted);
+    expect(out).toEqual({ cards: withBuilt(drafted, cardsFor(briefOf(AGENT, [GRANT], CLASSES, RULES))) });
+  });
+
+  it("asks the owner, never builds a guess, when the agreed figures give a money write no Card", async () => {
+    const out = await builtAtApproval(ctxWith([{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] }]),
+      [GRANT] as unknown as ApprovalGrant[], AGENT, drafted);
+    expect(out).toMatchObject({ tool: "create_refund_k3zz" });
+    expect(out).toHaveProperty("ask");
+    expect(out).not.toHaveProperty("cards");
   });
 });
