@@ -4,7 +4,7 @@ What to test in this build (iPhone, iPad and Mac):
 
 2. Once Coach exists. From the computer, ask again for Coach's tools. The phone shows its own Give step, with that step's Cards in KIFF's words, and gives them with one Face ID or Touch ID.
 
-3. A paused computer. If the phone has paused that computer's asks, the computer says so and tells you where to let it ask again (Devices, on the phone).
+3. A paused computer. If three of a computer's asks are declined or go unanswered within an hour, it stops asking your phone and says so. The phone can't let it ask again yet: if this happens to you, tell us.
 
 On a Mac, this app answers a computer's ask like an iPad, with Touch ID.
 
