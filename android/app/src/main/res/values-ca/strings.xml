@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Tornar a connectar-lo et demana que aprovis i iniciïs la sessió de nou."</string>
     <string name="connect_connection_is">Aquesta connexió està %1$s.</string>
     <string name="connect_connection_is_because">Aquesta connexió està %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Aquesta connexió no és en aquest telèfon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" No s\'ha pogut treure l\'accés a %1$s de les seves aplicacions: treu-lo a Connecta aplicacions."</string>
     <string name="connect_connections_disconnected">" S\'ha tret el seu accés a les aplicacions."</string>
     <string name="connect_could_not_cleared_try_again">No s\'ha pogut esborrar %1$s. Torna-ho a provar.</string>

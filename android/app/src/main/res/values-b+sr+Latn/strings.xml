@@ -1290,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Ponovo povezivanje traži da odobrite i ponovo se prijavite."</string>
     <string name="connect_connection_is">Ova je veza: %1$s.</string>
     <string name="connect_connection_is_because">Ova je veza: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Ove veze nema na ovom telefonu.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Pristup za %1$s njegovih aplikacija nije bilo moguće ukloniti: uklonite ga u Poveži aplikacije."</string>
     <string name="connect_connections_disconnected">" Njegov pristup aplikacijama je uklonjen."</string>
     <string name="connect_could_not_cleared_try_again">Nije bilo moguće očistiti: %1$s. Pokušajte ponovo.</string>

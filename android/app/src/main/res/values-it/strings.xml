@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Per collegarlo di nuovo dovrai approvare e accedere di nuovo."</string>
     <string name="connect_connection_is">Questo collegamento è %1$s.</string>
     <string name="connect_connection_is_because">Questo collegamento è %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Questo collegamento non è su questo telefono.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Non è stato possibile rimuovere l\'accesso a %1$s delle sue app: rimuovilo in Collega app."</string>
     <string name="connect_connections_disconnected">" Il suo accesso alle app è rimosso."</string>
     <string name="connect_could_not_cleared_try_again">%1$s non sono stati eliminati. Riprova.</string>
