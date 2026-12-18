@@ -172,6 +172,7 @@ export const et: Words = {
   approval_rules_unpinned: (tool: string) => `Reeglid, mis sa kinnitasid, ütlevad, et ühendus hoiab tööriista „${tool}” jaoks reeglit, aga see ei hoia. Midagi ei kinnitatud. Coach näitab sulle reegleid uuesti.`,
   approval_rules_figures: (tool: string) => `Sellel Cardil on tööriista „${tool}” jaoks piir, mis pole sama mis reeglites, mis sa kinnitasid. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_card_lines: "Selle Cardi sõnad ei vastanud sellele, mida see lubab. Midagi ei kinnitatud. Coach koostab selle uuesti.",
+  approval_rules_line_figure: (figure: string) => `Reeglid, mis sa kinnitasid, ütlevad ${figure}, aga ükski nende piir pole ${figure}, nii et ükski Card seda ei hoiaks. Midagi ei kinnitatud. Coach näitab reegleid uuesti, et sa need esmalt kinnitaksid.`,
   approval_rules_unsaid: "Reeglid, mis sa kinnitasid, ei maininud kõiki piire, mida see Card sisaldab. Midagi ei kinnitatud. Coach näitab reegleid uuesti, iga piir nende sees, et sa need esmalt kinnitaksid.",
   approval_rules_unagreed: "Coach koostas selle enne, kui sa kinnitasid reeglid, mida ta näitas. Midagi ei kinnitatud. Kinnita esmalt reeglid ja Coach koostab selle uuesti.",
   approval_rules_required: "Coach koostas selle, näitamata sulle reegleid, mida kinnitada. Midagi ei kinnitatud. Coach näitab sulle esmalt reegleid.",
