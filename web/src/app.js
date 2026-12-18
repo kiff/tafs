@@ -32,7 +32,7 @@ let lang, w;
 try {
   const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
   lang = pickLanguage(navigator.languages ?? [navigator.language], languages);
-  w = makeWords(await loadTable(fetch, STRINGS, lang), lang);
+  w = makeWords(await loadTable(fetch, STRINGS, lang, languages.variants), lang);
 } catch {
   root.replaceChildren(h("main", {}, h("p", { role: "alert" }, "tafs"), h("button", { id: "reload", onclick: () => location.reload() }, "↻")));
   throw new Error("words unreadable");

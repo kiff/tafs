@@ -26,8 +26,12 @@ export function pickLanguage(preferred, languages) {
   return "en";
 }
 
-/** Reads one language's files from `base` (the repository's `app/strings`), with English under it for a line it lacks. */
-export async function loadTable(fetchFn, base, lang) {
+/**
+ * Reads one language's files from `base` (the repository's `app/strings`), as every app and the served pack read them:
+ * English, then the variant's base language (`languages.json`'s `variants`: pt-BR's is pt), then the language itself, each
+ * line standing over the one before.
+ */
+export async function loadTable(fetchFn, base, lang, variants = {}) {
   const read = async (l) => {
     const parts = await Promise.all(FILES.map(async (f) => {
       const res = await fetchFn(`${base}/${l}/${f}.json`);
@@ -38,7 +42,9 @@ export async function loadTable(fetchFn, base, lang) {
     return Object.assign({}, ...parts);
   };
   const en = await read("en");
-  return lang === "en" ? en : { ...en, ...(await read(lang)) };
+  if (lang === "en") return en;
+  const under = variants[lang] && variants[lang] !== "en" ? await read(variants[lang]) : {};
+  return { ...en, ...under, ...(await read(lang)) };
 }
 
 function fill(text, values) {
