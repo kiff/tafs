@@ -606,7 +606,9 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
           covering.some((o) => o !== raw && (o as { on_exceed?: unknown }).on_exceed === "refuse" &&
             figuresOn([o], name).some((g) => sameFigure(l, g) && g.limit === f.limit && f.limit === l.limit));
         const carried = new Set(figuresOn([raw], name)
-          .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f)) }))
+          // The agreed figure this one is: the same measure, window and item, and, where two share those (ask past €20 a call,
+          // refuse past €50 a call), the same amount, so each cap reads as its own figure's `over`.
+          .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f) && l.limit === f.limit) ?? rule.limits?.find((l) => sameFigure(l, f)) }))
           .filter((x): x is { f: Figure; l: AgreedLimit } => x.l !== undefined && !refusedToo(x.l, x.f))
           .map(({ l }) => l.over ?? rule.over));
         if (carried.size > 1) return { kind: "mixed", tool: shown };
@@ -616,16 +618,31 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       }
       for (const l of rule.limits ?? []) {
         const drafted = figuresOn(covering, name).filter((f) => sameFigure(l, f)).map((f) => f.limit);
-        // Missing on every Card, or another figure on any of them: what the owner read isn't what's signed.
-        const other = drafted.find((d) => d !== l.limit);
+        // Missing on every Card, or a figure on any of them the owner agreed in no figure of this shape (two can share one:
+        // ask past €20 a call, refuse past €50 a call): what the owner read isn't what's signed.
+        const agreed = (rule.limits ?? []).filter((x) => sameFigure(x, { quantity: l.quantity, window: l.window, per: fold(l.per) })).map((x) => x.limit);
+        const other = drafted.find((d) => !agreed.includes(d));
         const per = l.per ? { per: l.per } : {};
-        if (!drafted.length) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
+        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
         if (other !== undefined) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
       }
     }
   }
   return undefined;
 }
+
+/**
+ * Whether an agreed rule asks the owner before every call: `over: "ask"` with no figure ("Asks you each time for now"),
+ * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
+ */
+export function asksEachTime(rule: AgreedRule | undefined): boolean {
+  if (!rule) return false;
+  const limits = rule.limits ?? [];
+  if (!limits.length) return rule.over === "ask";
+  return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
+}
+
+/**
 
 /**
  * The agreed rules as the checks read them for these grants: on a read tool (`read_only` or `setup_reads`), a figure of
@@ -794,8 +811,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
           if (x.purchase && typeof x.purchase === "object") drafted = x.purchase as Record<string, unknown>;
         }
         for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-          const kiffs = fold(a.quantity) === "count" && fold(a.window) === "calendar_day" && !fold(a.per) && a.limit === KIFF_COUNT_A_DAY;
-          if (!kiffs) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
+          // KIFF's own ceiling, as KIFF marks it (isKiffsGuard), is the one total a pay's Card carries: never a shape
+          // copied here.
+          if (!isKiffsGuard(a)) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
         }
       }
       if (grantsOnPay !== 1 || !drafted || drafted.mode !== wanted.mode) return { kind: "purchase", tool, want: wanted };
@@ -1368,7 +1386,7 @@ function figuresOn(cards: readonly unknown[], name: string): Figure[] {
 export interface UnnamedFigure { tool: string; quantity: string; window: string; per: string; limit: number }
 
 /**
- * The figures the Cards add that the agreed rules don't name: on a tool whose rule has figures, each call's or a total
+ * The figures the Cards add that the agreed rules don't name: on a tool with a rule, figures or none, each call's or a total
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
@@ -1381,12 +1399,18 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
-      const before = fold(t.tool || t.name);
-      const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
-      if (!rule?.limits) continue;
-      for (const f of figuresInAnyWindow(cards, name)) {
+      // The rule as rulesMismatch finds it (ruleOf): a managed app's `tool` is its connector's id, which no rule names.
+      const rule = ruleOf(t, grantSuffix(g.id), rules);
+      // A write's rule with no figure names none: any figure a Card adds on it is one the owner never agreed (a write agreed
+      // as `{over: "refuse"}` drafted with a count of 5 a day was signed). A read's figureless rule leaves its count to KIFF
+      // (readsCountDropped); no rule at all is rulesMismatch's.
+      if (!rule || (!rule.limits && (t.read_only || t.setup_reads))) continue;
+      const limits = rule.limits ?? [];
+      // On a figureless write, KIFF's own ceiling exactly as KIFF marks it (isKiffsGuard) is KIFF's, never a figure of the
+      // owner's: KIFF adds it on accept, so refusing it would have Coach drop what KIFF puts back.
+      for (const f of figuresInAnyWindow(cards, name, !rule.limits)) {
         if (f.quantity === "count" && f.limit === 0) continue;
-        if (!rule.limits.some((l) => sameFigure(l, f))) {
+        if (!limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }
       }
@@ -1400,7 +1424,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
  * `per_action_max` (`call`), and each total from the Cards' `aggregates`, in the window it names, folded (`calendar_day`,
  * `rolling_1h`, `lifetime`…; none written reads as ""), with its `per`, folded. Quantities as `figuresOn` reads them.
  */
-function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
+function figuresInAnyWindow(cards: readonly unknown[], name: string, skipGuard = false): Figure[] {
   const out: Figure[] = figuresOn(cards, name).filter((f) => f.window === "call");
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : -1);
   const trim = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -1409,7 +1433,7 @@ function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
     const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown }>;
     if (!grants.some((g) => fold(g.action) === name)) continue;
     for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-      if (kiffsOwnCount(cards, card, a)) continue;
+      if (kiffsOwnCount(cards, card, a) || (skipGuard && isKiffsGuard(a))) continue;
       out.push({ quantity: trim(a.quantity), window: fold(a.window), per: fold(a.per), limit: num(a.limit) });
     }
   }
