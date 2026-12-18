@@ -6159,7 +6159,7 @@ class AppModel(
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
-  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl)
+  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl)
 
   /**
    * Approves [ask]: the stored request, sent by this phone byte for byte, signed with the approval key behind a fingerprint
@@ -6172,6 +6172,9 @@ class AppModel(
     if (_askFrames.value[ask.id] == null) return false
     val tenant = kiffTenant ?: return false
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
+    // Coach's tools step and its draft are drawn and sent through this phone's own Coach start; until that's wired, they're
+    // never sent from here (they have no frame, so Decline only).
+    if (act is bot.tafs.app.kiff.AskAct.CoachTools || act is bot.tafs.app.kiff.AskAct.CoachDraft) return false
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null

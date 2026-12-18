@@ -58,6 +58,16 @@ sealed interface AskAct {
    * signature over KIFF's record of the held call, read by its id. Never the computer's words.
    */
   data class ApproveOnce(val exception: String) : AskAct
+
+  /**
+   * Coach's tools step (`POST /v1/connections/batch`, KIFF's gateway): only the account's control server's tools, every
+   * connection `control: true` and no key named twice, as KIFF takes the ask. The phone draws the step from its own read of
+   * tafs cloud's start, never from the ask's body, and sends it with Coach's draft under one signature.
+   */
+  data object CoachTools : AskAct
+
+  /** Coach's draft of its Cards (`POST /v1/me/agent-drafts`, KIFF), for a start whose every tool is connected already. */
+  data object CoachDraft : AskAct
 }
 
 /**
@@ -103,7 +113,7 @@ object Asks {
    * [tafs]'s own host (no user info, no other port, no query or fragment); a route not in [AskAct]; one service's route on the
    * other's host; or a body whose SHA-256 isn't the one KIFF stored. Never a guess: a null ask is declined, never signed.
    */
-  fun act(ask: Ask, kiff: String, tafs: String): AskAct? {
+  fun act(ask: Ask, kiff: String, tafs: String, gateway: String? = null): AskAct? {
     if (ask.method != "POST") return null
     if (!bodyMatches(ask)) return null
     val uri = runCatching { URI(ask.url) }.getOrNull() ?: return null
@@ -112,7 +122,9 @@ object Asks {
     val host = uri.host?.lowercase() ?: return null
     val onKiff = host == hostOf(kiff)
     val onTafs = host == hostOf(tafs)
-    if (!onKiff && !onTafs) return null
+    // KIFF's gateway, only where the caller names it: Coach's tools step is its one askable route.
+    val onGateway = gateway != null && host == hostOf(gateway)
+    if (!onKiff && !onTafs && !onGateway) return null
     val parts = (uri.rawPath ?: return null).split("/")
     if (parts.size < 3 || parts[0] != "" || parts[1] != "v1") return null
     val seg = parts.drop(2)
@@ -122,6 +134,8 @@ object Asks {
     return when {
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "agent-drafts" && seg[3] == "confirm" -> AskAct.ConfirmDraft(seg[2])
       onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "mandates" -> AskAct.NewCard
+      onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "agent-drafts" -> AskAct.CoachDraft
+      onGateway && seg.size == 2 && seg[0] == "connections" && seg[1] == "batch" -> if (batchAskable(ask.body)) AskAct.CoachTools else null
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "mandates" && seg[3] == "extra-room" -> AskAct.ExtraRoom(seg[2])
       // A held call's answer is the phone's own signature over KIFF's record: an ask for it carries zero bytes, and any body at
       // all ({}, null, a space) is no such ask. Its reject, change-card and allow-draft are never asked.
@@ -149,6 +163,83 @@ object Asks {
   }
 
   private val SEGMENT = Regex("[A-Za-z0-9._~-]{1,128}")
+
+  /**
+   * Whether [body] is a batch a computer may ask for, as KIFF's `BatchAskable` reads it: one JSON object, no key named twice
+   * anywhere in it, and connections, each `control: true` (the account's control server's tools). Anything else isn't drawn.
+   */
+  fun batchAskable(body: String): Boolean {
+    if (!JsonKeysOnce(body).wholeValue()) return false
+    val connections = runCatching {
+      (kotlinx.serialization.json.Json.parseToJsonElement(body) as? kotlinx.serialization.json.JsonObject)?.get("connections") as? kotlinx.serialization.json.JsonArray
+    }.getOrNull() ?: return false
+    return connections.isNotEmpty() && connections.all { c ->
+      val control = (c as? kotlinx.serialization.json.JsonObject)?.get("control") as? kotlinx.serialization.json.JsonPrimitive
+      control != null && !control.isString && control.content == "true"
+    }
+  }
+
+  /** Reads one JSON value whole, false on any object naming a key twice, bad JSON, or anything after the value. */
+  private class JsonKeysOnce(private val s: String) {
+    private var i = 0
+    fun wholeValue(): Boolean = value() && run { space(); i == s.length }
+    private fun space() { while (i < s.length && s[i] in " \t\r\n") i++ }
+    private fun value(): Boolean {
+      space()
+      if (i >= s.length) return false
+      return when (s[i]) {
+        '{' -> obj()
+        '[' -> arr()
+        '"' -> str() != null
+        else -> literal()
+      }
+    }
+    private fun obj(): Boolean {
+      i++
+      val seen = HashSet<String>()
+      space()
+      if (i < s.length && s[i] == '}') { i++; return true }
+      while (true) {
+        space()
+        val key = str() ?: return false
+        if (!seen.add(key)) return false
+        space()
+        if (i >= s.length || s[i] != ':') return false
+        i++
+        if (!value()) return false
+        space()
+        if (i >= s.length) return false
+        when (s[i]) { ',' -> i++; '}' -> { i++; return true }; else -> return false }
+      }
+    }
+    private fun arr(): Boolean {
+      i++
+      space()
+      if (i < s.length && s[i] == ']') { i++; return true }
+      while (true) {
+        if (!value()) return false
+        space()
+        if (i >= s.length) return false
+        when (s[i]) { ',' -> i++; ']' -> { i++; return true }; else -> return false }
+      }
+    }
+    /** A string's decoded text, so "a" and "\u0061" are the same key, as Go reads them. */
+    private fun str(): String? {
+      if (i >= s.length || s[i] != '"') return null
+      val start = i
+      i++
+      while (i < s.length && s[i] != '"') { if (s[i] == '\\') i++; i++ }
+      if (i >= s.length) return null
+      i++
+      return runCatching { kotlinx.serialization.json.Json.decodeFromString<String>(s.substring(start, i)) }.getOrNull()
+    }
+    private fun literal(): Boolean {
+      val start = i
+      while (i < s.length && s[i] !in ",}] \t\r\n") i++
+      if (i == start) return false
+      return runCatching { kotlinx.serialization.json.Json.parseToJsonElement(s.substring(start, i)) is kotlinx.serialization.json.JsonPrimitive }.getOrDefault(false)
+    }
+  }
 
   /**
    * The stored body's fields, when it's a JSON object (an empty body reads as none); null when it isn't one. The phone signs
