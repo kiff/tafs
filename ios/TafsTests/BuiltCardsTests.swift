@@ -133,6 +133,12 @@ final class BuiltCardsTests: XCTestCase {
         XCTAssertEqual(try check(preview: Self.relayed), .refused(why: words), "tafs cloud's relayed preview is never KIFF's")
         // Not canonical: never what's signed.
         XCTAssertEqual(AppModel.builtCardsCheck(Data(Self.body().utf8), preview: Data(Self.kiffPreview().utf8), agent: "refunds"), .refused(why: words))
+        // An integer above 2^53 has no canonical form (JCS, RFC 8785: it can't be an IEEE double exactly), so the flow gets no
+        // bytes and notes the card (`approveBuiltCards`' first guard): nothing is previewed or signed. Its raw bytes are refused too.
+        let huge = Self.body().replacingOccurrences(of: "40.50", with: "9007199254740993")
+        XCTAssertNotEqual(huge, Self.body())
+        XCTAssertNil(try? Self.signed(huge), "no canonical bytes for an integer above 2^53")
+        XCTAssertEqual(AppModel.builtCardsCheck(Data(huge.utf8), preview: Data(Self.kiffPreview().utf8), agent: "refunds"), .refused(why: words))
     }
 
     /// The flow's order, read from its source: the request checked, its canonical bytes previewed by KIFF and held to it, then
