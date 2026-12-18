@@ -1,0 +1,1 @@
+- **Android:** a computer KIFF stopped from asking shows so on its Devices row, with **Let this computer ask again**, signed with your fingerprint.

@@ -2608,6 +2608,14 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   sealed fill and Coach's install are approved only from their own card, so their ask offers Decline only. **Approve** is Needs
   you's own answer (`answer`), its `kiff.answer.v1` signature over KIFF's record behind the fingerprint, with the ask's id in
   `Kiff-Ask` (`KiffClient.approveOnce`), so KIFF closes the ask; Needs you's own Approve names no ask.
+- **A computer KIFF stopped from asking** (KIFF's ask pause: three of its asks in an hour declined, expired or cancelled):
+  Devices reads KIFF's `ask_paused` on each device (`GET /v1/me/devices`, a JSON `true` only; `Device.askPaused`). Such a row,
+  never this phone's own, says so in KIFF's sense (`approval.ask_paused_row`) and offers **Let this computer ask again**
+  (`approval.let_ask_again`). The tap signs `POST /v1/me/devices/{id}/lift-ask-pause` with `{}` with the approval key
+  behind the fingerprint, never an approval window (`KiffClient.liftAskPause`, `AppModel.liftAskPause`). It's offered only
+  signed in to KIFF with this phone's key. Once KIFF takes it, Devices is read again. If KIFF refuses, Devices is read
+  first, then the refusal is said above the rows. A fingerprint not given sends nothing and says so. KIFF decides whether
+  the pause lifts; the app only draws its `ask_paused`.
 - **The visible alert** (frame A1): tafs cloud's alert naming `computer_ask` (the ask's id) shows tafs cloud's words, which
   name no item, and opens Needs you, where the ask is drawn first. It's tagged `ask:{id}`, so an `answered` push naming the same
   `computer_ask` clears that alert and no other (`AlertPayload.parse`). The background `change: "computer_ask"` reads the asks
