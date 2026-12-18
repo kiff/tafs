@@ -25,8 +25,6 @@ class WatchModelTest {
     override suspend fun ask(request: WatchRequest): Asked = answers(request).also { asked += request }
   }
 
-  /** The all-clear (board 12) shows only when nothing waits: no count and no held call. */
-
   /** Row 44, C: a chat's times are in the account's zone the phone names, as on the phone; signed out, the watch's own again. */
   @Test fun theWatchsChatTimesAreInTheZoneThePhoneNames() = runTest {
     var signedIn = true

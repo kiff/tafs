@@ -36,7 +36,6 @@ data class KeptThread(
   fun sending(ids: List<String>): KeptThread = copy(sent = (sent + ids.filterNot { it in sent }).takeLast(SENT_KEPT))
 }
 
-
 /** The most messages kept of one thread: the newest. A turn sent from the watch is two, its words and its answer. */
 internal const val MESSAGES_MAX = 30
 

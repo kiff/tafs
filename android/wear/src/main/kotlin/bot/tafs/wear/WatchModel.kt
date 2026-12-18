@@ -182,9 +182,7 @@ class WatchModel(
     data object OpenOnPhone : Shown
   }
 
-  data class NeedsYouRead(val count: Int, val words: String, val calls: List<HeldLine>) {
-    /** Nothing waits for the person: no count and no held call. The screen shows the all-clear above the words. */
-  }
+  data class NeedsYouRead(val count: Int, val words: String, val calls: List<HeldLine>)
 
   data class TafsRead(val tafs: List<TafLine>, val allHalted: Boolean)
 
@@ -1320,7 +1318,7 @@ class WatchModel(
 
   /** A new line, unread; one already there keeps its place and whether it was read, with the newest words. */
   private fun inboxPut(item: InboxItem) {
-    // v1 keeps no Inbox; a locked watch, or one with no screen lock, adds nothing to it.
+    // A locked watch, or one with no screen lock, adds nothing to the Inbox.
     if (!unlocked()) return
     InboxLines.put(_inbox.value, dismissed, item)?.let(::saveInbox)
   }

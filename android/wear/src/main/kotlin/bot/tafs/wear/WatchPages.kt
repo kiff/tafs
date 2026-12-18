@@ -40,7 +40,6 @@ import androidx.wear.compose.material3.Text
 import bot.tafs.watchlink.AskLine
 import kotlinx.coroutines.launch
 
-
 /** v2's pages, side by side, moved between with a swipe: Coach is home, since talking to Coach is what the wrist is for. */
 internal enum class Page { Coach, Inbox, Tafs, Account }
 
