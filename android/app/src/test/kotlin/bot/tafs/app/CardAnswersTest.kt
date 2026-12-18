@@ -6,7 +6,9 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.model.CoachWords
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -126,6 +128,35 @@ class CardAnswersTest {
     assertTrue("a planque read proof signed by this device: $proof", proof != null && proof.contains(",v1=") && proof.endsWith(",d=dev_1"))
     val reads = transport.requestsTo(conversation).mapNotNull { it.headers["Planque-Device-Signature"] }
     assertTrue("a fresh one, never the thread read's", reads.none { it == proof })
+  }
+
+  /**
+   * A second tap on Agree while the first's planque proof is still being signed sends nothing: the card is answering from the first
+   * tap on, so exactly one answer goes. Fails when the card is marked answering only after the proof (plant: move the
+   * `cardsAnswering` update below `coachReadProof()`).
+   */
+  @Test fun aSecondTapOnAgreeWhileTheFirstsProofIsSignedSendsNothing() = runTest {
+    reads()
+    val gate = transport.holdNext("GET /v1/me/devices")
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    val thread = """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}"""
+    repeat(3) { transport.answer(conversation, 200, thread) }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    val first = async { m.answerCard("confirm", "c1", "agree") }
+    runCurrent()
+    assertEquals("the first tap waits on its proof", 1, transport.holding.get())
+    assertFalse("the second tap sends nothing", m.answerCard("confirm", "c1", "agree"))
+    gate.complete(Unit)
+    assertTrue(first.await())
+    settle()
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").size)
   }
 
   /** Change something agrees to nothing: it carries no digest and no proof. */
