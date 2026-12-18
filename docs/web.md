@@ -9,8 +9,9 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, Home, the chats (a taf's and Coach's), and Needs you with asking the phone.** Settings and
-Connected apps, and the hosting follow, each in its own batch.
+**Built so far: signing in, adding the browser with a phone, Home, the chats (a taf's and Coach's, and Coach's start),
+Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
+approval (see Hosting).
 
 ## Signing in
 
@@ -42,6 +43,14 @@ the way back (`web/src/signin.js`, `web/src/app.js`).
 
 KIFF and the phones take a `web` device only once KIFF's side is in: the platform, a way back bound to it, and CORS for
 this one origin. Until then the page runs against the local fake (below).
+
+**tafs cloud's CORS** lets `https://tafs.kiff.dev`, exactly, read the answers of the routes the page calls, and no more:
+Home; Coach's and a taf's conversation, a message, a steer, a card's answer and the AI consent
+(`runtime/src/cloud/extension-cors.ts`, beside the Chrome extension's). A route joins the list with the web change that
+first calls it, with the methods the page uses on it (GET for what it reads, POST for
+a message, a steer and a card's answer; both for the AI consent), so a route it only reads is never posted to from it.
+Its preflight allows `authorization`, `content-type`, `x-time-zone` and `x-tafs-app`. Never `*`, never credentials: the bearer rides in its
+header, and the KIFF session behind it is what tafs cloud checks.
 
 ## The device key and the session
 
@@ -87,6 +96,8 @@ this one origin. Until then the page runs against the local fake (below).
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
 (`chrome/src/coach.js`; `web/src/chat.js`, `web/src/ui/chat.js`; tafs-macos `docs/coach.md` and `docs/taf.md`).
 
+- **The message box** wraps and grows to six lines, then scrolls, as the Mac's composer: Return sends, Shift-Return or
+  Option-Return adds a line, and a key that ends an input method's composition never sends.
 - **Read:** Coach's chat is `GET /v1/setup`, then `GET /v1/tafs/{coach}/conversation`; a taf's is
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
@@ -102,7 +113,21 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `hold: true`); otherwise they're a message (`POST /v1/tafs/{id}/messages`, Coach's always). A choice answers its
   question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`): words, never an approval. A refusal says
   tafs cloud's words.
-- **Coach not started** for the person says so (`extension.coach_not_started`).
+- **Coach not started** for the person says so (`extension.coach_not_started`). On a browser that asks its phone, it
+  offers **Start** instead, as the Mac does (tafs-macos#496; `web/src/coachstart.js`):
+  - `GET /v1/setup` is read as text. The first start must name no key twice anywhere (KIFF's `noRepeatedKeys`, checked on
+    the text, since `JSON.parse` keeps the last of two). It must be the pair to give (`kiff.requests.v1`, a `connect` and a
+    `draft`), its draft KIFF's `POST /v1/me/agent-drafts` with at least one Card in KIFF's words (a title or lines), and
+    its batch `POST /v1/connections/batch` on KIFF's gateway, which KIFF's `BatchAskable` takes (each connection
+    `control: true`, a JSON boolean). Anything else offers no Start.
+  - **Start** reads the start again, then asks the phone (`POST /v1/me/asks`, signed by the device key with nothing asked
+    of the person) for that batch alone: `{"method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":…}`,
+    the body read from tafs cloud's text and written again with its keys in order (not its bytes: a number spelled
+    another way, such as `1.0`, may come out different, and then the phone's match fails and it refuses). The phone draws it only from its own read of the same start,
+    matches the asked batch to its own (JCS), adds the draft with its Cards in KIFF's words, and signs the pair.
+  - While it waits: "Sent to {phone}" and **Cancel**, which withdraws it (Start again). Once it's over: its outcome, and
+    **Ask again** where the shared words offer it. When the phone has signed, Coach's chat is read.
+  - It needs KIFF to take a browser's asks (cloud#833).
 
 ### The AI-data consent
 
@@ -140,10 +165,86 @@ with what's new right under the title and the current version's lines below it.
   way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
 - Answered on a page, it isn't asked again until the page is loaded again.
 
+## Account
+
+The macOS 12 app's Account page (`web/src/ui/settings.js`; tafs-macos `Sources/App/account/AccountView.swift`), in its
+order, with what a browser signed in with KIFF has. Home's **Account** button opens it; **Back** goes Home.
+
+- **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed), and who
+  signed in when KIFF names them.
+- **View only:** while the browser asks no phone, the line Needs you uses ("This device can't approve…": a view
+  session approves nothing), and **Add this computer**, the pairing under Needs you, once KIFF takes a browser's pairing
+  (only against the local fake until then).
+- **Language:** the one tafs's lines are in, by its own name, and the page's own list of the shipped languages. A choice
+  is kept on this browser (`localStorage`, `tafs.language`: a preference, never a secret) and comes before the browser's
+  own languages; the page loads again in it.
+- **AI use:** tafs cloud's own words. Given: its "given" line and **Withdraw** (`DELETE /v1/me/ai-consent`), which waits
+  for its answer and then reads the row again (a withdrawal tafs cloud took reads not given even if that read fails). Not given: its title opens the consent screen, as in the chat (Not now in
+  focus, no key allows by accident); Allow gives it to the version read.
+- **People & apps:** Connect apps.
+- **About:** the version.
+- **Sign out**, asked first as the Mac asks ("Sign out of KIFF?"), with Cancel in focus. Home no longer carries it.
+
+### Connect apps
+
+The Mac's Connect apps page (`web/src/apps.js`, `web/src/ui/apps.js`; tafs-macos `ConnectAppsView.swift`), read from
+tafs cloud's `GET /v1/connect/apps?q=`: the account's own apps (**Yours**: connected, signed in or to sign in again),
+then the rest (**Discover**), each with its status in the shared words ("Sign in again", "Signed in · choose its
+actions", "Connected") and who uses it in tafs cloud's words (`used_by_words`; "" says nothing). An app an operator sets
+up first shows tafs cloud's line and no button.
+
+- **Apps connect through Coach** (the page says why, over the rows while not searching): the web has no Connect button.
+  Every row's button (Ask Coach, or Sign in again) opens Coach on a **new conversation**, as the other apps do, with its
+  first message written ("Help me connect {app} for a taf.") in the box for the person to change or send; nothing is sent
+  for them. Its first message starts a chat of its own (`new_chat`), which the page then follows; nothing polls before
+  it, and an answer that names no chat leaves the live chat on show, never an empty page. "Not listed? Ask Coach" opens
+  a new conversation, empty. A connected app has no button.
+- **Not listed? Ask Coach** when tafs cloud says Coach can connect one by its key (`by_key`).
+- **Show more apps** reads the provider's next page (`provider` and `cursor`, passed back as they came); an app already
+  shown is kept once. **Search** reads `q`; a newer read wins over an older one.
+- A page that doesn't read says so, with Try again.
+
 ## Needs you
 
 The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
 `web/src/ui/needsyou.js`; tafs-macos `docs/approvals.md`). Home's amber line and the **Needs you** button open it.
+
+- **Home's parts, before the held calls, in the Mac's order** (`web/src/needsparts.js`; tafs-macos `NeedsYou.swift`),
+  read from `GET /v1/home?can=reconnect` with the held calls: **Your step** first (`your_steps`, `web/src/yourstep.js`:
+  the taf, tafs cloud's line, the taf's why in its own box, its link only as tafs cloud vouched for it (https, its host
+  apart), and Done and Skip it, which read KIFF's hand-off for its version, then answer it at KIFF signed with the device
+  key over `kiff.handoff.v1`; answering grants nothing, and an answered or expired one leaves the list), then Coach's
+  chats waiting on the person (`coach_waiting`, with **Set aside**, which ends that chat's run and approves nothing, and
+  **Set all aside** above them when tafs cloud sends its words for two or more, asked first in those words with No in
+  focus; both are `POST /v1/home/coach-waiting[/{session}]/set-aside`, sent without planque's signed read, so tafs cloud
+  withdraws none of the connections their cards asked for, as the Mac's does with it;
+  its line and Open, which opens Coach), a taf's question waiting for a reply (`replies_waiting`: the taf, its line, the
+  question in its own box, and Reply, which opens the taf's chat), a sign-in the hosted browser needs (`sign_ins`: tafs
+  cloud's eyebrow, title and line, **Why?** opened in place, and **Skip this run** for one that stopped, at
+  `POST /v1/tafs/{taf}/held-sign-in/skip`, or **Later** for one needed soon, at
+  `POST /v1/needs-you/sign-in/{grant}/{site}/later`; and **Sign in again**, below), and an app to sign in again (`reconnects`: its title,
+  line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
+  out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833).
+- **Your turn and held sends** (`your_turns`, then `held_sends`, after a taf's questions, as the Mac lists them;
+  `web/src/hands.js`; tafs-macos `YourTurn.swift`): tafs cloud's title, the taf's ask, a held send's line and "Open until
+  …", with **Open** and **Not now**; a held send planque couldn't show (`send_not_shown`) has its **OK** only. One without
+  its buttons, or of a kind the web doesn't draw, is left out.
+  - **Open** asks planque for its live view (`POST /v1/accounts/{tenant}/grants/{grant}/hands/{hand}/view`), and a
+    sign-in's **Sign in again** for its sign-in view (`…/grants/{grant}/sign-in`). The view is a one-time URL asked for
+    fresh each time and opened in its own tab (made on the click, so no blocker stops it, with no opener), on planque's
+    own origin only: scheme, host and port compared exactly. Any other view, or none, opens nothing: a Your turn row
+    says "It changed in the meantime" and Home is read again; a sign-in says its view wasn't on the connection's own
+    address. A tab the browser didn't open says so on its row. The page never draws planque's view inside itself.
+  - **Not now**, and a held send's **OK**, end it (`…/hands/{hand}/decline`): nothing is kept, and the row goes.
+  - A **410** means it no longer waits (done, put off or lapsed): the row goes, and Home is read again.
+  - **Signed:** each call's body is `{}`, signed by this browser's device key over `planque.request.v1` (planque's base,
+    the account, `POST`, the path, the body's SHA-256, the time) and sent as `Planque-Device-Signature:
+    t=…,v1=…,d=<device_id>`, with the device id KIFF's `GET /v1/me` gives this browser. No device id, no Open. planque
+    checks the key at KIFF as any device's; the view grants nothing, the person acts on the site themselves.
+  - **Only the phone can, sometimes:** where planque wants the phone's approval key or a window (`window_required`), the
+    row says "This device can't approve…", as a Mac with no window does.
+  - planque answers these three routes, and their preflights, to `https://tafs.kiff.dev` only (planque#939).
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
@@ -164,8 +265,7 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 ### Adding this browser with your phone
 
 A browser signed in with KIFF is view-only and has no phone to ask: KIFF finds the phone a computer asks from the pairing
-that let it in. **Off until KIFF takes it:** KIFF's pairing doesn't take `platform: "web"`, `kind: "browser"` yet (its
-follow-up to cloud#818), so Add this computer is offered only against the local fake (`PAIRING_LIVE` in
+that let it in. KIFF's pairing takes `platform: "web"`, `kind: "browser"` since cloud#833 (`PAIRING_LIVE` in
 `web/src/config.js`). So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
 `docs/pairing.md`, "Adding a Mac that is already signed in"):
 
@@ -231,12 +331,66 @@ unfilled (`web/test/words.test.js`).
 - **One script, no inline anything:** `index.html` loads `app.css` and `src/app.js`, and every element is made one by
   one with its words set as text (`web/src/ui/dom.js`); no markup from outside is ever parsed.
 - **Its CSP** (a meta tag until hosting): `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
-  connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev; base-uri 'none'; form-action 'none'`, and
+  connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev https://planque.kiff.dev; base-uri 'none';
+  form-action 'none'`, and
   `Referrer-Policy: no-referrer`, so a returned code never leaves in a Referer. At hosting the same come as response
   headers, with `frame-ancestors 'none'`, HSTS, `nosniff` and `Cross-Origin-Opener-Policy: same-origin`.
-- **Hosts** (`web/src/config.js`): KIFF's `https://api.kiff.dev` and tafs cloud's `https://cloud.tafs.kiff.dev`. Only
-  on this machine (`localhost`, `127.0.0.1`) does `?fake` point both at the local fake. No other page can move them.
+- **Hosts** (`web/src/config.js`): KIFF's `https://api.kiff.dev`, tafs cloud's `https://cloud.tafs.kiff.dev`, and
+  planque's `https://planque.kiff.dev` (Your turn and Sign in again only). Only on this machine (`localhost`,
+  `127.0.0.1`) does `?fake` point them at the local fake. No other page can move them.
 - Each tafs cloud request says the person's language and time zone and `X-Tafs-App: web/<version>`.
+
+## Hosting
+
+tafs.kiff.dev is its own origin (an S3 bucket behind CloudFront). What it serves is the package, and
+nothing else (`web/scripts/package.mjs`):
+
+```bash
+node web/scripts/package.mjs web/dist   # checks, then writes the package
+```
+
+- **The layout:** `index.html`, `app.css` and `src/` at the site's root; the Chrome extension's modules the page imports,
+  only those it reaches, at `chrome/src/`; the shared words at `app/strings/` (`languages.json`, and each shipped
+  language's files the web loads, as they exist). From `/src/`, the page's `../../chrome/src/…` and `../../app/strings`
+  resolve to those, as they do from `/web/src/` in the repository. No test, fake, script or extension file is in it.
+- **Checked before it's written:** every import from `src/app.js` on, the page's own `src`/`href`, and each English word
+  file the page needs, resolved as the browser would against `https://tafs.kiff.dev/`. One missing fails the package.
+- **Where it writes:** the output folder is emptied first, so it may not hold the repository, and inside the repository
+  only `web/dist` is taken. Links are followed first (as far as the path exists), so a link into the repository is
+  refused like the repository itself. A path with `..` in it is refused, and the folder checked is the one emptied and
+  written: its real path.
+- **Its end to end** (`web/e2e/package.e2e.test.js`): the package served alone at a site's root signs in and draws Home
+  in French, with no file missing.
+- **Response headers** the site will send for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
+  'self'; …`), which would block the page's own script, style and calls. A response CSP and the page's meta CSP both
+  apply, so the header must allow at least what the meta allows:
+  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+    connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev https://planque.kiff.dev; base-uri 'none';
+    form-action 'none'; frame-ancestors 'none'`
+  - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+    `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cross-Origin-Opener-Policy: same-origin`: as the
+    placeholder sends today.
+  - **Content types:** `.js` as `text/javascript` (a module script refuses another type under `nosniff`), `.json` as
+    `application/json`, `.css` as `text/css`, `.html` as `text/html`.
+  - **Caching:** `index.html` with `Cache-Control: no-cache`, so a new version is picked up on the next load; the rest
+    short (`max-age=300`, as now), since module paths carry no version.
+- **The way back:** KIFF sends the person back to `https://tafs.kiff.dev/` with `?code=&state=`. The site serves
+  `index.html` for `/` with any query string.
+- **Publishing** is the hosting owner's step, once it's approved, from a merged `main`, never from a branch:
+  1. `node web/scripts/package.mjs web/dist` on that commit (it fails, writing nothing, if a file is missing).
+  2. Upload `web/dist/` to the bucket, replacing its files: each file's content type set by its extension as above,
+     `index.html` with `no-cache`. A file from an earlier version that's gone from the package is deleted, so nothing
+     stale stays served.
+  3. Invalidate the distribution's `/*`, then read the site back: `/` answers the app's `index.html` with the headers
+     above, `src/app.js` as `text/javascript`, and a sign-in reaches KIFF's page.
+  4. **Rollback:** publish the previous `main` commit's package the same way.
+
+## Accessibility
+
+`web/e2e/a11y.e2e.test.js` walks every screen against the fake (the welcome, connected, Home, a taf's chat, Coach's,
+Needs you, Refuse asked first, Add this computer) and checks what a screen reader needs: each control a person can
+reach has a name, one main landmark, a heading, no `tabindex` above 0, every dialog named, and the page's language set.
+The VoiceOver check on the published page follows it.
 
 ## Preview and tests
 

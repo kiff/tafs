@@ -104,8 +104,8 @@ describe("Setup's definition on kiff/agents", () => {
 
   it("a taf's definition doesn't get Setup's tools", () => {
     const taf = definition(ID, jobById("refunds"));
-    // Its own card alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach.
-    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach"]]);
+    // Its own cards alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach and its own question.
+    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach", "ask_owner"]]);
     expect(taf.planque).toBeUndefined();
     expect(taf.drafts).toBeUndefined();
   });
@@ -407,6 +407,9 @@ describe("Setup's definition on kiff/agents", () => {
     // refuse every refund (Eval 44871215788, setup EN run 1), and an invalid unit wasn't registered (Eval 44861045509).
     // Any currency, the one the operation uses, so a USD account's refund tool is in USD.
     expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…; never "cents": cents are scale 2), and make it required');
+    // A scale without its unit: planque took it, and KIFF refused the tool only at the owner's approval (the Setup Eval,
+    // 18 Dec).
+    expect(flat).toContain("and make it required. Never a scale without its unit: KIFF refuses it at the owner's approval. The amount is only an argument the vendor's operation takes for the money it moves");
     expect(flat).toContain("money it moves, in its own units, named from its fields as the vendor's docs give them, never one you make up");
     // An operation about money without an amount field gets none made up (kiff/tafs#464, item 12).
     expect(flat).toContain("The operation's fields say whether it moves money, not what it is about: one about money that takes no amount field (contesting a claim on a payment, reminding a customer of an invoice) moves no money here. It has no amount argument, and its Card limits its calls a day.");
@@ -492,7 +495,7 @@ describe("Setup's definition on kiff/agents", () => {
     // up on every message, one more wait each time (kiff/tafs#138, item 58).
     expect(flat).toContain("never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("A taf then never looks them up: a lookup is a wait on every message");
-    expect(flat).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day");
+    expect(flat).toContain("Reads go on a Card of their own, with no total: KIFF adds its own count there");
     expect(flat).toContain("Show plan again with every step done or skipped");
     // The nightly of 2026-10-19 (62 words in one message): the day and the mode are lines
     // of the rules notice, not repeated in every message.

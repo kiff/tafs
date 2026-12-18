@@ -2,12 +2,12 @@
 // origin's IndexedDB (the key not extractable, the session never in localStorage), signs in with KIFF when there's no
 // session, and draws Home once there is.
 
-import { hostsFor, HOSTS } from "./config.js";
+import { hostsFor, HOSTS, APP } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet } from "./cloud.js";
+import { cloudGet, cloudSend } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -15,10 +15,18 @@ import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
 import { homeView } from "./ui/home.js";
 import { chatView, consentView } from "./ui/chat.js";
-import { readConsent, allow, readUpgrade, upgradeSeen } from "./consent.js";
+import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
+import { settingsView, signOutConfirmView } from "./ui/settings.js";
+import { appsView } from "./ui/apps.js";
+import { needsParts, setAside, answerSignIn } from "./needsparts.js";
+import { openView, decline } from "./hands.js";
+import { readSetup, readStart, startAsk } from "./coachstart.js";
+import { answerStep } from "./yourstep.js";
+import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
+import { readAppsPage, morePage } from "./apps.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
-import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
+import { needsYouView, refuseConfirmView, setAllAsideConfirmView } from "./ui/needsyou.js";
 import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
@@ -36,10 +44,14 @@ const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // The words come first: without them nothing can be said. If they can't be read, the page says so in the one line it can
 // (the browser's own "offline" sense of it is the reason), with a way to try again, never a blank page.
-let lang, w;
+// The language chosen on Account, kept on this browser (it isn't a secret): it comes before the browser's own.
+const LANGUAGE_KEY = "tafs.language";
+const chosenLanguage = (() => { try { return localStorage.getItem(LANGUAGE_KEY); } catch { return null; } })();
+let lang, w, shippedLanguages = [];
 try {
   const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
-  lang = pickLanguage(navigator.languages ?? [navigator.language], languages);
+  shippedLanguages = languages.shipped;
+  lang = pickLanguage([...(chosenLanguage ? [chosenLanguage] : []), ...(navigator.languages ?? [navigator.language])], languages);
   w = makeWords(await loadTable(fetch, STRINGS, lang, languages.variants), lang);
 } catch {
   root.replaceChildren(h("main", {}, h("p", { role: "alert" }, "tafs"), h("button", { id: "reload", onclick: () => location.reload() }, "↻")));
@@ -92,7 +104,7 @@ async function signInReturned(back) {
 }
 
 async function showHome() {
-  draw(homeView({ w, home: null, time, onSignOut: signOut }));
+  draw(homeView({ w, home: null, time, onAccount: showSettings }));
   const session = watch.get();
   // KIFF's account first: a refused read ends the session here (the session's watch), before tafs cloud is asked.
   const me = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
@@ -101,7 +113,7 @@ async function showHome() {
   if (await watch.read(r.status, session.token)) return;
   const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
   lastTafs = home.tafs ?? lastTafs;
-  const drawn = homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
+  const drawn = homeView({ w, home, time, onRetry: showHome, onAccount: showSettings, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
   draw(drawn);
   if (!upgradeAnswered) offerUpgrade(session, drawn);
 }
@@ -169,17 +181,212 @@ async function offerUpgrade(session, home) {
 let lastTafs = [];
 
 /**
+ * Account: the macOS 12 app's page, with what a browser signed in with KIFF has (docs/web.md, "Account"). KIFF's account
+ * read signed; AI use from tafs cloud, Withdraw waiting for its answer; Sign out asked first.
+ */
+async function showSettings() {
+  stopChat();
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false;
+  stopChat = () => { left = true; };
+  const redraw = () => root.replaceChildren(...[
+    settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
+      onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
+      onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
+      onWithdraw: async () => {
+        if (consentBusy) return;
+        consentBusy = true;
+        redraw();
+        const r = await withdraw(ctx).catch(() => ({ status: 0 }));
+        if (left) return;
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        consentBusy = false;
+        // Taken: the row tafs cloud reads after, or, when that read failed, the same row as not given.
+        if (r.withdrawn) { consent = r.row ?? { ...consent, given: false }; consentNote = undefined; }
+        else consentNote = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
+        redraw();
+      },
+      onSignOut: () => { confirming = true; redraw(); document.getElementById("sign-out-cancel")?.focus(); } }),
+    confirming && signOutConfirmView({ w, device, onCancel: () => { confirming = false; redraw(); document.getElementById("sign-out")?.focus(); }, onConfirm: signOut }),
+  ].filter(Boolean));
+  redraw();
+  const [m, c] = await Promise.all([
+    read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 })),
+    readConsentRow(ctx).catch(() => ({ status: 0 })),
+  ]);
+  if (left) return;
+  if (await watch.read(m.status, session.token)) return;
+  me = m.status === 200 ? m.data : null;
+  consent = c.row;
+  redraw();
+}
+
+/**
+ * Connect apps: tafs cloud's catalog, Yours then Discover. Apps connect through Coach, so a row's button opens Coach's
+ * chat with its first message written; Back goes to Account.
+ */
+async function showApps() {
+  stopChat();
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let page = null, note, loading = true, query = "", left = false, asked = 0;
+  stopChat = () => { left = true; };
+  const redraw = () => root.replaceChildren(appsView({ w, page, note, loading, query, onBack: showSettings,
+    onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
+    onAsk: (app) => showChat(null, { fresh: true, draft: app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined }) }));
+  // Each read answers only the search it was asked for: a newer one wins.
+  const load = async (next) => {
+    const mine = ++asked;
+    loading = true;
+    note = undefined;
+    redraw();
+    const r = await readAppsPage(ctx, { q: query, next }).catch(() => ({ status: 0 }));
+    if (left || mine !== asked) return;
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    loading = false;
+    if (r.page) page = next && page ? morePage(page, r.page) : r.page;
+    else note = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
+    redraw();
+  };
+  load();
+}
+
+/** The consent's screen from Account's AI use row: Allow gives it to the version read; Not now closes it. */
+function showConsentFromSettings(screen, redraw, keep) {
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const state = { screen, busy: false, keys: { tabbed: false, lastKey: "" } };
+  let dialog = null;
+  const close = () => { dialog?.remove(); document.getElementById("consent-open")?.focus(); };
+  const draw1 = () => {
+    state.keys.redrawing = true;
+    const next = consentView({ screen: state.screen, busy: state.busy, keys: state.keys, onNotNow: () => { if (!state.busy) close(); }, onAllow });
+    const focusedID = document.activeElement?.id;
+    if (dialog) dialog.replaceWith(next); else root.append(next);
+    const target = !dialog ? "consent-not-now" : focusedID === "consent-allow" || focusedID === "consent-not-now" ? focusedID : null;
+    dialog = next;
+    if (target) document.getElementById(target)?.focus();
+    state.keys.redrawing = false;
+  };
+  async function onAllow() {
+    if (state.busy) return;
+    state.busy = true;
+    draw1();
+    const r = await allow(ctx, state.screen.version).catch(() => ({ status: 0 }));
+    if (!dialog?.isConnected) return;
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    state.busy = false;
+    if (r.given) {
+      const again = await readConsentRow(ctx).catch(() => ({}));
+      keep(again.row ?? { given: true, screen: state.screen, words: { title: state.screen.title, given: "", withdraw: "" } });
+      dialog.remove();
+      return redraw();
+    }
+    if (r.status === 409 && r.screen) { state.screen = r.screen; dialog.remove(); dialog = null; state.keys = { tabbed: false, lastKey: "" }; return draw1(); }
+    dialog.remove();
+    dialog = null;
+    redraw();
+  }
+  draw1();
+}
+
+/**
  * Needs you: KIFF's held calls, read again after every refusal (KIFF's list is the truth, not the screen's), with each
  * card's time left drawn every second. Refuse asks first, then the device key signs it.
  */
 async function showNeedsYou() {
   stopChat();
   const session = watch.get();
-  let list = null, note, confirming = null, tick;
+  let list = null, home, note, confirming = null, clearing = null, tick, deviceId;
+  const stepNotes = {}, stepBusy = {}, coachBusy = {}, handNotes = {};
+  // Your turn, a held send and Sign in again: planque's routes, signed by this browser's device key with KIFF's device id.
+  const planqueArgs = (route) => ({ fetch, base: hosts.planque, session, keyPair, deviceId, route });
+  const handWhy = (r) => r.error === "window_required" || r.status === 403 ? w("approval.device_can_not_approve_approve")
+    : r.changed ? w("error.changed") : r.status ? w("error.connection_answered", { status: r.status }) : w("error.offline");
+  // One at a time. The tab is made on the click (no blocker stops it), with no opener; it's given planque's view only when
+  // that view is on planque's own origin, and closed when there's none.
+  // `what`: the button's own words, for a tab the browser didn't open on a Your turn row.
+  const openHand = async (key, route, what) => {
+    if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    coachBusy[key] = true;
+    delete handNotes[key];
+    redraw();
+    const r = await openView(planqueArgs(route)).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.view && tab) tab.location.replace(r.view);
+    else tab?.close();
+    if (r.view && !tab) handNotes[key] = route.kind === "sign_in" ? w("connect.sign_in_view.not_opened", { why: "" }).trim() : w("common.didnt_go_through", { what, why: "" }).trim();
+    // A sign-in's view off planque's own address says so, in the line Android uses for it.
+    else if (r.changed && route.kind === "sign_in") handNotes[key] = w("connect.sign_in_view.wrong_address");
+    else if (!r.view && !r.gone) handNotes[key] = handWhy(r);
+    // Gone, or changed: Home is read again, so what's shown is how it is now.
+    if (r.gone || r.changed) return read();
+    redraw();
+  };
+  const declineHand = async (t) => {
+    const key = "turn|" + t.hand;
+    if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
+    coachBusy[key] = true;
+    delete handNotes[key];
+    redraw();
+    const r = await decline(planqueArgs({ kind: "decline", grant: t.grant, hand: t.hand })).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.ok) { home.turns = home.turns.filter((x) => x.hand !== t.hand); return read(); }
+    handNotes[key] = handWhy(r);
+    redraw();
+  };
+  const cloudCtx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  // Set aside: one of Coach's waiting chats, or every one ("*"); Home is read again after it, and a refusal says why.
+  const putAside = async (key, session_) => {
+    if (coachBusy[key] || coachBusy["*"]) return;
+    coachBusy[key] = true;
+    redraw();
+    const r = await setAside(cloudSend, cloudCtx, session_).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    note = r.ok ? undefined : r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline");
+    read();
+  };
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
-    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
+    needsYouView({ w, list, home, tafs: lastTafs, note,
+      onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
+      coachBusy, onSetAside: (c) => putAside(c.session, c.session), handNotes,
+      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }, t.words.open) : undefined,
+      onTurnDecline: deviceId ? declineHand : undefined,
+      onSignInOpen: deviceId ? (s) => openHand(`sign|${s.grant}/${s.site}`, { kind: "sign_in", grant: s.grant }) : undefined,
+      onWhy: (s) => { s.why = true; redraw(); },
+      onSignInAnswer: async (s) => {
+        const key = `${s.grant}/${s.site}`;
+        if (coachBusy[key]) return;
+        coachBusy[key] = true;
+        redraw();
+        const r = await answerSignIn(cloudSend, cloudCtx, s).catch(() => ({ status: 0 }));
+        delete coachBusy[key];
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        note = r.ok ? undefined : r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline");
+        read();
+      },
+      onSetAllAside: (clear) => { clearing = clear; redraw(); document.getElementById("set-all-no")?.focus(); },
+      stepNotes, stepBusy, onStep: async (step, answer) => {
+        // One answer at a time per step; KIFF's list (Home) is read again after it.
+        if (stepBusy[step.handoff]) return;
+        stepBusy[step.handoff] = true;
+        delete stepNotes[step.handoff];
+        redraw();
+        const r = await answerStep({ fetch, base: hosts.kiff, session, keyPair, read: read_, step, answer }).catch(() => ({ status: 0 }));
+        delete stepBusy[step.handoff];
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        if (!r.ok && !r.gone) stepNotes[step.handoff] = r.status ? w("error.kiff_answered", { status: r.status }) : w("error.offline");
+        read();
+      }, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
       onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
+    clearing && setAllAsideConfirmView({ clear: clearing, onCancel: () => { clearing = null; redraw(); document.getElementById("set-all-aside")?.focus(); },
+      onConfirm: () => { clearing = null; putAside("*", undefined); } }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
       confirming = null;
@@ -222,10 +429,19 @@ async function showNeedsYou() {
     redraw();
   };
   let left = false;
+  // KIFF's held calls and Home's parts, read together; Home that doesn't read leaves its parts out, never the held calls.
   const read = async () => {
-    const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 }));
+    const [r, hm, me] = await Promise.all([
+      read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 })),
+      cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home?can=reconnect", lang, timeZone }).catch(() => ({ status: 0 })),
+      // KIFF's id for this browser's device (planque's `d=`), once: no id, no Open.
+      deviceId ? Promise.resolve(null) : read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 })),
+    ]);
     if (await watch.read(r.status, session.token)) return;
+    if (await watch.read(hm.status, session.token)) return;
+    if (me?.status === 200 && typeof me.data?.device_id === "string" && me.data.device_id) deviceId = me.data.device_id;
     list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
+    home = hm.status === 200 ? needsParts(hm.data) : undefined;
     redraw();
   };
   stopChat = () => { left = true; clearInterval(tick); };
@@ -245,28 +461,101 @@ let stopChat = () => {};
  * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
  * after a send, every 30 s otherwise) until the person leaves it.
  */
-async function showChat(taf) {
+/**
+ * A taf's chat, or Coach's. `fresh` opens Coach on a new conversation, as the apps' Ask Coach from Connect apps does: no
+ * old thread shown, and the first message starts a chat (`new_chat`), which the page then follows. `draft` is a first
+ * message written in the box for the person to change or send; nothing is sent for them.
+ */
+async function showChat(taf, { draft, fresh = false } = {}) {
   stopChat();
   const session = watch.get();
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
-  let thread = null, note, sending = false, sentAt = 0, timer, left = false;
+  let thread = null, note, sending = false, sentAt = 0, timer, left = false, pendingDraft = draft;
+  // Coach's start, asked of the phone on a browser that asks one (tafs-macos#496): the first start's batch, as tafs cloud
+  // wrote it (undefined before it's read, false for none to ask), and this page's ask for it while it lasts.
+  let startBody, startState, startBusy = false;
+  const startWhat = w("coach.start");
+  const startArea = () => (!taf && session.asksPhone && startBody ? {
+    line: startState ? askLine(startState, w, startWhat) : undefined, busy: startBusy,
+    onAsk: () => askToStart(), onCancel: () => cancelStart(),
+  } : undefined);
+  const readStartAsk = async () => {
+    const r = await readSetup({ fetch, base: hosts.cloud, session, lang, app: APP }).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return null;
+    return r.status === 200 ? startAsk(readStart(r.text)) : undefined;
+  };
+  // tafs cloud's start is read again first, so the phone is asked for the batch it holds now; with Coach started meanwhile,
+  // or no pair to ask for, nothing is asked. One ask at a time.
+  const askToStart = async () => {
+    if (startBusy || startState?.kind === "waiting") return;
+    startBusy = true;
+    redraw();
+    const body = await readStartAsk();
+    if (left || body === null) return;
+    startBody = body ?? false;
+    if (!body) { startBusy = false; startState = undefined; return read(); }
+    const r = await sendAsk({ fetch, base: hosts.kiff, session, keyPair, body }).catch(() => ({ refused: "offline" }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    startBusy = false;
+    startState = askState(r);
+    redraw();
+    followStart();
+  };
+  // Read every 2 seconds while it waits (to its end and 30 s past it); once the phone has signed, Coach's chat is read.
+  const followStart = async () => {
+    while (!left && startState?.kind === "waiting") {
+      await new Promise((r) => setTimeout(r, 2000));
+      const st = startState;
+      if (left || st?.kind !== "waiting") return;
+      const c = await checkAsk({ fetch, base: hosts.kiff, session, ask: st.ask }).catch(() => ({ status: 0 }));
+      // Cancelled (or asked again) while this read was on its way: its answer is for an ask no longer shown.
+      if (left || startState !== st) return;
+      if (c.ask) startState = askState({ ask: c.ask });
+      else if (Date.parse(st.ask.expiresAt) + 30_000 < Date.now()) startState = { kind: "no_answer", phone: st.phone };
+      if (startState.kind === "done") { clearTimeout(timer); return read(); }
+      redraw();
+    }
+  };
+  const cancelStart = async () => {
+    const st = startState;
+    // Off the screen at once, so a read still on its way drops its answer.
+    startState = { kind: "sending" };
+    redraw();
+    if (st?.ask) await cancelAsk({ fetch, base: hosts.kiff, session, keyPair, ask: st.ask }).catch(() => false);
+    // Nothing was sent: Start asks again, as on the Mac.
+    startState = undefined;
+    redraw();
+  };
+  // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
+  let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
     const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
     const focusedID = document.activeElement?.id;
     if (consent) consent.keys.redrawing = true;
-    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
+    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea() }), consentDrawn()].filter(Boolean));
     const again = document.getElementById("message");
     if (kept && again && !cleared) {
       again.value = kept.value;
+      // As tall as its text, as it was before the redraw.
+      again.dispatchEvent(new Event("input"));
       if (kept.focused && !consent) {
         again.focus();
         again.setSelectionRange(kept.start, kept.end);
       }
     }
     cleared = false;
+    // A first message written for the person (Connect apps' Ask Coach): in the box on the first draw that has one, theirs
+    // to change or send.
+    if (pendingDraft && again) {
+      again.value = pendingDraft;
+      again.dispatchEvent(new Event("input"));
+      again.focus();
+      again.setSelectionRange(pendingDraft.length, pendingDraft.length);
+      pendingDraft = undefined;
+    }
     if (consent) {
       // Not now takes focus only when the screen first opens; after that, focus stays where the person put it.
       const target = consent.opened && (focusedID === "consent-allow" || focusedID === "consent-not-now") ? focusedID : consent.opened ? null : "consent-not-now";
@@ -280,17 +569,27 @@ async function showChat(taf) {
   stopChat = () => { left = true; clearTimeout(timer); };
   const read = async () => {
     try {
-      thread = taf ? await coach.tafThread(taf.id) : await coach.thread();
-      if (!thread && !taf) note = w("extension.coach_not_started");
-      else note = undefined;
+      thread = taf ? await coach.tafThread(taf.id)
+        : view?.fresh ? (await coach.coach().then((id) => (id ? { messages: [], working: null } : null)))
+        : await coach.thread(view?.session ?? null);
+      if (!thread && !taf) {
+        note = w("extension.coach_not_started");
+        // A browser that asks its phone offers Start, once tafs cloud's first start is a pair it can ask for.
+        if (session.asksPhone && startBody === undefined && !startBusy) {
+          const body = await readStartAsk();
+          if (body === null) return;
+          startBody = body ?? false;
+        }
+      } else note = undefined;
     } catch (e) {
       if (await watch.read(e.status, session.token)) return;
       note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
     }
     if (left) return;
     redraw();
-    const next = pollDelay({ view: { fresh: false }, working: Boolean(thread?.working), sentAt });
-    timer = setTimeout(read, next);
+    // A new conversation has no chat to read yet: nothing polls it until its first message names one.
+    const next = pollDelay({ view: view ?? { fresh: false }, working: Boolean(thread?.working), sentAt });
+    if (next !== null) timer = setTimeout(read, next);
   };
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
   // tafs cloud's consent screen, while it's up, and the message it waits to send: part of the chat, so a read drawing the
@@ -331,7 +630,12 @@ async function showChat(taf) {
     try {
       if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
       else if (taf) await coach.sendToTaf(taf.id, words, id);
-      else await coach.send(words, { clientID: id });
+      else {
+        const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
+        // The chat it went into; an answer that names none leaves the live chat on show, never an empty page.
+        if (view) view = afterSend(view, answer);
+        if (view?.fresh) view = null;
+      }
       sentAt = Date.now();
       note = undefined;
       // Sent: the box empties once, at the next draw.

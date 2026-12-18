@@ -43,6 +43,9 @@ test("the claim keeps a session that asks the phone; one that would approve here
   assert.deepEqual(await claimPairing({ fetch: answer(400, { error: "authorization_pending" }), base: "https://k", pairing: p }), { pending: true });
   assert.deepEqual(await claimPairing({ fetch: answer(400, { error: "slow_down" }), base: "https://k", pairing: p }), { slowDown: true });
   assert.deepEqual(await claimPairing({ fetch: answer(400, { error: "expired_token" }), base: "https://k", pairing: p }), { expired: true });
+  // A refusal is never a session, even one that carries a token.
+  const kept = await claimPairing({ fetch: answer(400, { error: "access_denied", access_token: "t", approval_mode: "phone" }), base: "https://k", pairing: p });
+  assert.equal(kept.session, undefined, "a 400 that carries a token keeps nothing");
 });
 
 test("a code renews itself before KIFF's 5 minutes, and a stopped pairing's late answer is dropped", async () => {
