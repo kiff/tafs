@@ -1,1 +1,2 @@
 - **Testers:** the iPhone, iPad and Mac test builds say what to test for a computer asking your phone to start Coach and give its tools.
+- **A computer whose asks are paused says only that, in every language:** "This computer can't ask {device} for now." (and "your phone" with no name). The line no longer tells you to open Devices on the phone and let the computer ask again, since no phone has that control yet. It comes back with the control.
