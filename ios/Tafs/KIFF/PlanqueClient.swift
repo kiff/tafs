@@ -660,7 +660,9 @@ final class PlanqueClient {
     /// A grant's approve as a computer's ask names it (3.1), in JCS bytes: `{"digest"}`, and for a grant with a profile
     /// `kiff_profile` with the profile's own hash alone (`profile_sha256`). KIFF's words for the profile are this phone's
     /// to read, as its own approval card reads them, and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
-    /// grant digest and profile hash. Nothing for a grant whose digest doesn't match.
+    /// grant digest and profile hash. Nothing for a grant whose digest doesn't match, nor for one that uses the owner's own
+    /// Chrome: its approve carries this phone's signature over its sites (`chromeSitesSig`), which an ask never carries, so
+    /// it's approved on the phone's own card, as Android's.
     static func askedApproveBody(_ grant: Grant) throws -> Data {
         struct Asked: Encodable {
             struct Profile: Encodable {
@@ -672,9 +674,13 @@ final class PlanqueClient {
             enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile" }
         }
         guard grant.digestMatches else { throw PlanqueError.digestMismatch }
+        guard grant.request.browser?.driver != "extension" else { throw NotAsked() }
         let profile = try grant.profile.map { Asked.Profile(profileSHA256: try ProfileWords.digest($0)) }
         return try JCS.canonical(try JSONEncoder().encode(Asked(digest: grant.digest, kiffProfile: profile)))
     }
+
+    /// A grant a computer's ask never names (`askedApproveBody`): only ever read with `try?`, so it's never shown.
+    struct NotAsked: Error {}
 
     /// Approves `grant` for a computer's ask (3.1): this phone's own full approve body (with KIFF's words for a profile, as
     /// shown here), in JCS bytes, naming the ask (`Kiff-Ask`), so planque has KIFF close that ask when it checks the

@@ -222,6 +222,31 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(sentApprove.httpBody, Data(#"{"digest":"\#(Self.digest)"}"#.utf8), "the ask's own bytes")
     }
 
+    /// A grant that uses the owner's own Chrome is never drawn from an ask: its approve carries this phone's signature over its
+    /// sites, which an ask never carries, so it's approved on the phone's own card (Decline only here), as Android's.
+    func testAnOwnChromeGrantIsNeverAsked() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        // The same request with the owner's own Chrome, its digest planque's: only the Chrome keeps it from the ask.
+        let request = Self.request.replacingOccurrences(of: #"{"v":"planque.grant.v1","#,
+                                                        with: #"{"browser":{"driver":"extension","chrome":"chr_1","sites":["shop.example"]},"v":"planque.grant.v1","#)
+        XCTAssertNotEqual(request, Self.request)
+        let digest = SHA256.hash(data: try JCS.canonical(Data(request.utf8))).map { String(format: "%02x", $0) }.joined()
+        let json = #"{"id":"g_01","status":"pending","text":"t","digest":"\#(digest)","request":\#(request),"vendor":"Stripe","events":[]}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(json)]}"#)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
+        XCTAssertTrue(grant.digestMatches, "the digest is planque's")
+        XCTAssertEqual(grant.request.browser?.driver, "extension")
+        XCTAssertThrowsError(try PlanqueClient.askedApproveBody(grant), "the owner's own Chrome is never asked")
+        let mine = Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve",
+                       body: #"{"digest":"\#(digest)"}"#,
+                       bodySha256: SHA256.hash(data: Data(#"{"digest":"\#(digest)"}"#.utf8)).map { String(format: "%02x", $0) }.joined())
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01"), "Decline only")
+    }
+
     /// A grant with a profile is asked by the profile's own hash alone, and the phone signs its own full approve: KIFF's
     /// words for the profile, as its own approval card reads them, with the same grant digest and profile hash.
     func testAProfiledGrantIsAskedByItsProfileHashAndApprovedWithThePhonesOwnWords() async throws {
