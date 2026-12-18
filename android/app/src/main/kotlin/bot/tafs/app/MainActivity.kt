@@ -299,6 +299,15 @@ class MainActivity : FragmentActivity() {
     app.vendorSignIn.closed(lifecycleScope)
   }
 
+  /**
+   * Every touch and key reaches here before the app takes it, and nothing is taken from it: the person is using the app, so a held
+   * approval window is renewed (paced and signed by [AppModel.usedApp]).
+   */
+  override fun onUserInteraction() {
+    super.onUserInteraction()
+    app.model.usedApp()
+  }
+
   override fun onPause() {
     super.onPause()
     app.vendorSignIn.paused()
