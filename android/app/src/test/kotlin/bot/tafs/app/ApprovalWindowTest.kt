@@ -301,6 +301,32 @@ class ApprovalWindowTest {
     }
   }
 
+  /** Renewing by use: device-signed, an empty body, and KIFF's answer is the window held, slid five minutes from now. */
+  @Test fun renewingIsDeviceSignedAndHoldsTheWindowKiffAnswers() = runTest {
+    val c = client().also { it.window = ApprovalWindow(window, open = true, expires = "2026-11-05T11:05:00Z") }
+    transport.answer("POST /v1/me/window/$window/renew", 200, """{"window":{"id":"$window","expires":"2026-11-05T11:09:30Z","open":true}}""")
+    val slid = c.renewWindow { "dev" }
+    assertEquals("2026-11-05T11:09:30Z", slid?.expires)
+    assertEquals("2026-11-05T11:09:30Z", c.window?.expires)
+    val sent = transport.requestsTo("POST /v1/me/window/$window/renew").single()
+    assertTrue(sent.headers["KIFF-Device-Signature"]!!, sent.headers["KIFF-Device-Signature"]!!.contains(",v1=dev"))
+    assertEquals("{}", String(sent.body!!))
+  }
+
+  /** A window KIFF no longer holds open for this session (409, 404) is forgotten; a 503 keeps it and throws. */
+  @Test fun aRenewalKiffRefusesForgetsTheWindowAndOneUnreachedKeepsIt() = runTest {
+    for (status in listOf(409, 404)) {
+      val c = client().also { it.window = ApprovalWindow(window, open = true) }
+      transport.answer("POST /v1/me/window/$window/renew", status, """{"error":"window_required"}""")
+      assertNull("$status", c.renewWindow { "dev" })
+      assertNull("$status: forgotten", c.window)
+    }
+    val c = client().also { it.window = ApprovalWindow(window, open = true) }
+    transport.answer("POST /v1/me/window/$window/renew", 503, """{"error":"window_unavailable"}""")
+    assertTrue(runCatching { c.renewWindow { "dev" } }.isFailure)
+    assertEquals(window, c.window?.id)
+  }
+
   @Test fun closingIsDeviceSignedAndForgetsTheWindowWhateverKiffAnswers() = runTest {
     val c = client().also { it.window = ApprovalWindow(window, open = true)
       it.signsInWindow = true }

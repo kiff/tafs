@@ -1,0 +1,1 @@
+- **Coach:** a money rule's currency goes on its rule, never on a limit, a line or the rules notice itself, and Coach tells you what a payment read does, never the class name KIFF gives it ([coach](../docs/coach.md)).
