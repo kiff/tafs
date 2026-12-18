@@ -1,0 +1,1 @@
+- **iPhone and iPad: Coach's first start shows and signs only KIFF's own words for it.** Before the one approval, the app asks KIFF to word the exact draft it's about to sign, shows those lines, and signs only those bytes. If anything differs, the step shows as out of date and nothing is sent.
