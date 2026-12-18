@@ -40,6 +40,9 @@ describe("Coach's skills, as files", () => {
     }
     expect(body).toContain("(`lines_error`), say that in one sentence and offer nothing to agree to");
     expect(body).toContain("never ask the owner for a currency or a unit");
+    // The owner's names go into a draft they sign: in their language only, never names Coach made up in another.
+    expect(body).toContain("`names`, under the owner's language code only");
+    expect(body).not.toContain("for each language");
   });
 
   it("serves exactly what skills/coach/*/*/SKILL.md says: the generated module matches the files, and the lock their versions", () => {

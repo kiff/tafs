@@ -16,9 +16,9 @@ pick-a-domain hands off because none of the three fits, or the owner asks for a 
   4. Which of those actions ask the owner first.
 - Ask nothing else. KIFF builds the rest from these answers: the events and transitions, the slug, the roles. Never write YAML, a slug, a limit, an amount or a window.
 - Names: every one, in the owner's language and their own words. A name you don't have yet is a question, never a guess or another language.
-- Save it with `kiff_domain_built`, the walk alone: `thing`, `states`, `actions` (each `name`, `from`, `to`), `asks` (`[]` when none), `names` by language.
+- Save it with `kiff_domain_built`, the walk alone: `thing`, `states`, `actions` (each `name`, `from`, `to`), `asks` (`[]` when none), `names`.
   - Keys: each state and action has a key of capitals, digits and `_` (`CONFIRMED`, `CANCEL_BOOKING`), that you make and the owner never sees.
-  - `names`, for each language: `template`, what the rules are about ("Bookings"); `lead`, the words before the states in order ("A booking goes"); `the`, the thing with its article ("the booking"); `states` by key, with `""` for a new one; `actions` by key; and `roles`: `agent` (the taf) and `person` (the owner). Take each from the owner's own name for the thing and their answers.
+  - `names`, under the owner's language code only (`{"fr": {…}}`), never another language: `template`, what the rules are about ("Bookings"); `lead`, the words before the states in order ("A booking goes"); `the`, the thing with its article ("the booking"); `states` by key, with `""` for a new one; `actions` by key; and `roles`: `agent` (the taf) and `person` (the owner). Take each from the owner's own name for the thing and their answers.
 - A domain built here holds no amount, so never ask the owner for a currency or a unit.
 - When KIFF saves it, the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language: never your summary of them. Say the domain isn't in force until they sign it in the app; never activate it.
 - When KIFF saved it but says it can't word it in the owner's language (`lines_error`), say that in one sentence and offer nothing to agree to: that isn't a question for the owner.
