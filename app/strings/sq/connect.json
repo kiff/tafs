@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Kjo kërkesë nuk përputhet me atë që shfaq, ndaj nuk mund të miratohet.",
   "connect.schedule_chats_run_reports_memory": "{cards} Orari, bisedat, raportet e ekzekutimeve, kujtesa dhe çelësi i tij janë fshirë, dhe emri {taf} është i lirë. Dëftesat e KIFF mbeten.",
   "connect.sign_came_back_connection": "hyrja u kthye, por lidhja është {status}",
+  "connect.sign_came_back_not_connected": "hyrja u kthye, por lidhja nuk përfundoi",
+  "connect.sign_in_account_changed": "llogaria ndryshoi gjatë hyrjes",
   "connect.sign_in_again": "Hyni sërish",
   "connect.sign_in_closed": "Hyrja u mbyll.",
   "connect.sign_in_closed_nothing_connected": "Hyrja u mbyll. Asgjë nuk u lidh.",

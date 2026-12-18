@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Այս հարցումը չի համապատասխանում նրան, ինչ ցույց է տալիս, ուստի չի կարող հաստատվել։</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Նրա ժամանակացույցը, զրույցները, գործարկումների հաշվետվությունները, հիշողությունը և բանալին ջնջվեցին, և %2$s անունը ազատ է։ KIFF-ի անդորրագրերը մնում են։</string>
     <string name="connect_sign_came_back_connection">մուտքը վերադարձավ, բայց կապը %1$s է</string>
+    <string name="connect_sign_came_back_not_connected">մուտքը վերադարձավ, բայց կապը չավարտվեց</string>
+    <string name="connect_sign_in_account_changed">մուտքի ընթացքում հաշիվը փոխվեց</string>
     <string name="connect_sign_in_again">Նորից մուտք գործեք</string>
     <string name="connect_sign_in_closed">Մուտքը փակվեց։</string>
     <string name="connect_sign_in_closed_nothing_connected">Մուտքը փակվեց։ Ոչինչ չմիացվեց։</string>

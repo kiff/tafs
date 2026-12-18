@@ -1445,6 +1445,8 @@
     <string name="connect_request_does_not_match_what">Ta zahteva se ne ujema s tem, kar prikazuje, zato je ni mogoče odobriti.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Njegov urnik, klepeti, poročila o zagonih, spomin in ključ so izbrisani, ime %2$s pa je prosto. Potrdila KIFF ostanejo.</string>
     <string name="connect_sign_came_back_connection">prijava se je vrnila, a povezava je %1$s</string>
+    <string name="connect_sign_came_back_not_connected">prijava se je vrnila, a povezava ni bila dokončana</string>
+    <string name="connect_sign_in_account_changed">med prijavo se je račun spremenil</string>
     <string name="connect_sign_in_again">Znova se prijavi</string>
     <string name="connect_sign_in_closed">Prijava je bila zaprta.</string>
     <string name="connect_sign_in_closed_nothing_connected">Prijava je bila zaprta. Nič ni bilo povezano.</string>

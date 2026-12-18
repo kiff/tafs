@@ -1398,6 +1398,8 @@
     <string name="connect_request_does_not_match_what">Šis pieprasījums neatbilst tam, ko tas rāda, tāpēc to nevar apstiprināt.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Tā grafiks, sarunas, palaišanu ziņojumi, atmiņa un atslēga tiek dzēsti, un nosaukums %2$s kļūst brīvs. KIFF kvītis paliek.</string>
     <string name="connect_sign_came_back_connection">pierakstīšanās atgriezās, bet savienojuma statuss: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">pierakstīšanās atgriezās, bet savienojums netika pabeigts</string>
+    <string name="connect_sign_in_account_changed">pierakstīšanās laikā mainījās konts</string>
     <string name="connect_sign_in_again">Pierakstīties vēlreiz</string>
     <string name="connect_sign_in_closed">Pierakstīšanās tika aizvērta.</string>
     <string name="connect_sign_in_closed_nothing_connected">Pierakstīšanās tika aizvērta. Nekas netika pievienots.</string>

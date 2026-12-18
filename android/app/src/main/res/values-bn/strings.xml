@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">এই অনুরোধ যা দেখাচ্ছে তার সঙ্গে মেলে না, তাই অনুমোদন করা যায় না।</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s এর সূচি, চ্যাট, রান রিপোর্ট, স্মৃতি ও কী মুছে ফেলা হয়েছে, এবং %2$s নামটি খালি। KIFF-এর রসিদ থেকে যায়।</string>
     <string name="connect_sign_came_back_connection">সাইন-ইন ফিরে এসেছে, কিন্তু সংযোগ: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">সাইন-ইন ফিরে এসেছে, কিন্তু সংযোগ সম্পূর্ণ হয়নি</string>
+    <string name="connect_sign_in_account_changed">সাইন-ইন করার সময় অ্যাকাউন্ট বদলে গেছে</string>
     <string name="connect_sign_in_again">আবার সাইন ইন করুন</string>
     <string name="connect_sign_in_closed">সাইন-ইন বন্ধ করা হয়েছে।</string>
     <string name="connect_sign_in_closed_nothing_connected">সাইন-ইন বন্ধ করা হয়েছে। কিছু সংযুক্ত হয়নি।</string>

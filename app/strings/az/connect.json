@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Bu sorğu göstərdiyi şeyə uyğun gəlmir, ona görə təsdiqlənə bilməz.",
   "connect.schedule_chats_run_reports_memory": "{cards} Cədvəli, söhbətləri, iş hesabatları, yaddaşı və açarı silindi, {taf} adı isə azaddır. KIFF qəbzləri qalır.",
   "connect.sign_came_back_connection": "giriş qayıtdı, amma qoşulma: {status}",
+  "connect.sign_came_back_not_connected": "giriş qayıtdı, amma qoşulma tamamlanmadı",
+  "connect.sign_in_account_changed": "giriş zamanı hesab dəyişdi",
   "connect.sign_in_again": "Yenidən daxil olun",
   "connect.sign_in_closed": "Giriş bağlandı.",
   "connect.sign_in_closed_nothing_connected": "Giriş bağlandı. Heç nə qoşulmadı.",

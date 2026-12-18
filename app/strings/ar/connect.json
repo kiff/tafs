@@ -194,6 +194,8 @@
   "connect.request_does_not_match_what": "هذا الطلب لا يطابق ما يعرضه، لذا لا يمكن الموافقة عليه.",
   "connect.schedule_chats_run_reports_memory": "{cards} يُحذف جدوله ومحادثاته وتقارير تشغيله وذاكرته ومفتاحه، ويصبح الاسم {taf} متاحًا. وتبقى إيصالات KIFF.",
   "connect.sign_came_back_connection": "عاد تسجيل الدخول، لكن حالة الاتصال: {status}",
+  "connect.sign_came_back_not_connected": "عاد تسجيل الدخول، لكن الاتصال لم يكتمل",
+  "connect.sign_in_account_changed": "تغيّر الحساب أثناء تسجيل الدخول",
   "connect.sign_in_again": "تسجيل الدخول مرة أخرى",
   "connect.sign_in_closed": "أُغلق تسجيل الدخول.",
   "connect.sign_in_closed_nothing_connected": "أُغلق تسجيل الدخول. لم يُربط شيء.",

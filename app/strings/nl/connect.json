@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Dit verzoek komt niet overeen met wat het toont, dus het kan niet worden goedgekeurd.",
   "connect.schedule_chats_run_reports_memory": "{cards} De planning, chats, runrapporten, het geheugen en de sleutel worden verwijderd, en de naam {taf} komt vrij. De ontvangstbewijzen van KIFF blijven.",
   "connect.sign_came_back_connection": "de login kwam terug, maar de koppeling is {status}",
+  "connect.sign_came_back_not_connected": "de login kwam terug, maar de koppeling is niet voltooid",
+  "connect.sign_in_account_changed": "het account veranderde tijdens het inloggen",
   "connect.sign_in_again": "Opnieuw inloggen",
   "connect.sign_in_closed": "De login is gesloten.",
   "connect.sign_in_closed_nothing_connected": "De login is gesloten. Er is niets gekoppeld.",

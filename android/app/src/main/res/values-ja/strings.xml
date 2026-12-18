@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">このリクエストは表示内容と一致しないため、承認できません。</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s スケジュール、チャット、実行レポート、メモ、キーが削除され、%2$sという名前は使えるようになりました。KIFFの領収書は残ります。</string>
     <string name="connect_sign_came_back_connection">サインインは戻ってきましたが、接続は%1$sです</string>
+    <string name="connect_sign_came_back_not_connected">サインインは戻ってきましたが、接続は完了しませんでした</string>
+    <string name="connect_sign_in_account_changed">サインイン中にアカウントが変わりました</string>
     <string name="connect_sign_in_again">もう一度サインイン</string>
     <string name="connect_sign_in_closed">サインインが閉じられました。</string>
     <string name="connect_sign_in_closed_nothing_connected">サインインが閉じられました。何も接続されていません。</string>

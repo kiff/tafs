@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Ова барање не одговара на она што го покажува, па не може да се одобри.",
   "connect.schedule_chats_run_reports_memory": "{cards} Неговиот распоред, разговори, извештаи од извршувања, меморија и клуч се бришат, а името {taf} е слободно. Признаниците на KIFF остануваат.",
   "connect.sign_came_back_connection": "најавата се врати, но врската е {status}",
+  "connect.sign_came_back_not_connected": "најавата се врати, но врската не заврши",
+  "connect.sign_in_account_changed": "сметката се смени за време на најавата",
   "connect.sign_in_again": "Најави се повторно",
   "connect.sign_in_closed": "Најавата беше затворена.",
   "connect.sign_in_closed_nothing_connected": "Најавата беше затворена. Ништо не е поврзано.",

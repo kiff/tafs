@@ -1445,6 +1445,8 @@
     <string name="connect_request_does_not_match_what">Tato žádost neodpovídá tomu, co ukazuje, takže ji nelze schválit.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Jeho plán, chaty, zprávy z běhů, paměť a klíč jsou smazané a název %2$s je volný. Potvrzení od KIFF zůstávají.</string>
     <string name="connect_sign_came_back_connection">přihlášení se vrátilo, ale připojení je %1$s</string>
+    <string name="connect_sign_came_back_not_connected">přihlášení se vrátilo, ale připojení se nedokončilo</string>
+    <string name="connect_sign_in_account_changed">během přihlašování se změnil účet</string>
     <string name="connect_sign_in_again">Přihlásit se znovu</string>
     <string name="connect_sign_in_closed">Přihlášení bylo zavřeno.</string>
     <string name="connect_sign_in_closed_nothing_connected">Přihlášení bylo zavřeno. Nic se nepřipojilo.</string>

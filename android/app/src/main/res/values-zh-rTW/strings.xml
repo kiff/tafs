@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">此請求與它所顯示的內容不符，因此無法核准。</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s 它的排程、對話、執行報告、記憶和金鑰會被刪除，名稱 %2$s 會釋出。KIFF 的收據會保留。</string>
     <string name="connect_sign_came_back_connection">登入已返回，但連線%1$s</string>
+    <string name="connect_sign_came_back_not_connected">登入已返回，但連線未完成</string>
+    <string name="connect_sign_in_account_changed">登入期間帳號已變更</string>
     <string name="connect_sign_in_again">重新登入</string>
     <string name="connect_sign_in_closed">登入已被關閉。</string>
     <string name="connect_sign_in_closed_nothing_connected">登入已被關閉。未連接任何項目。</string>

@@ -1539,6 +1539,8 @@
     <string name="connect_request_does_not_match_what">هذا الطلب لا يطابق ما يعرضه، لذا لا يمكن الموافقة عليه.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s يُحذف جدوله ومحادثاته وتقارير تشغيله وذاكرته ومفتاحه، ويصبح الاسم %2$s متاحًا. وتبقى إيصالات KIFF.</string>
     <string name="connect_sign_came_back_connection">عاد تسجيل الدخول، لكن حالة الاتصال: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">عاد تسجيل الدخول، لكن الاتصال لم يكتمل</string>
+    <string name="connect_sign_in_account_changed">تغيّر الحساب أثناء تسجيل الدخول</string>
     <string name="connect_sign_in_again">تسجيل الدخول مرة أخرى</string>
     <string name="connect_sign_in_closed">أُغلق تسجيل الدخول.</string>
     <string name="connect_sign_in_closed_nothing_connected">أُغلق تسجيل الدخول. لم يُربط شيء.</string>

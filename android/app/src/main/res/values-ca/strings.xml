@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Aquesta sol·licitud no coincideix amb el que mostra, així que no es pot aprovar.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Se\'n suprimeixen l\'horari, les converses, els informes d\'execució, la memòria i la clau, i el nom %2$s queda lliure. Els rebuts de KIFF es conserven.</string>
     <string name="connect_sign_came_back_connection">l\'inici de sessió ha tornat, però la connexió està %1$s</string>
+    <string name="connect_sign_came_back_not_connected">l\'inici de sessió ha tornat, però la connexió no s\'ha completat</string>
+    <string name="connect_sign_in_account_changed">el compte ha canviat durant l\'inici de sessió</string>
     <string name="connect_sign_in_again">Torna a iniciar la sessió</string>
     <string name="connect_sign_in_closed">S\'ha tancat l\'inici de sessió.</string>
     <string name="connect_sign_in_closed_nothing_connected">S\'ha tancat l\'inici de sessió. No s\'ha connectat res.</string>

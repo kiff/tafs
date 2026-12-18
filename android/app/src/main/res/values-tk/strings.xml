@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Bu haýyş görkezýän zadyna gabat gelmeýär, şonuň üçin tassyklanyp bilinmeýär.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Onuň tertibi, söhbetdeşlikleri, işleme hasabatlary, ýady we açary pozulýar, we %2$s ady boş bolýar. KIFF-iň resminamalary galýar.</string>
     <string name="connect_sign_came_back_connection">giriş gaýdyp geldi, ýöne birikme %1$s</string>
+    <string name="connect_sign_came_back_not_connected">giriş gaýdyp geldi, ýöne birikme tamamlanmady</string>
+    <string name="connect_sign_in_account_changed">giriş wagtynda hasap üýtgedi</string>
     <string name="connect_sign_in_again">Täzeden giriň</string>
     <string name="connect_sign_in_closed">Giriş ýapyldy.</string>
     <string name="connect_sign_in_closed_nothing_connected">Giriş ýapyldy. Hiç zat birikdirilmedi.</string>

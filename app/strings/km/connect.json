@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "សំណើនេះមិនត្រូវនឹងអ្វីដែលវាបង្ហាញទេ ដូច្នេះមិនអាចអនុម័តបានទេ។",
   "connect.schedule_chats_run_reports_memory": "{cards} កាលវិភាគ ការសន្ទនា របាយការណ៍ការដំណើរការ ការចងចាំ និងកូនសោរបស់វាត្រូវបានលុប ហើយឈ្មោះ {taf} ទំនេរ។ បង្កាន់ដៃរបស់ KIFF នៅដដែល។",
   "connect.sign_came_back_connection": "ការចូលបានត្រឡប់មក ប៉ុន្តែការតភ្ជាប់ {status}",
+  "connect.sign_came_back_not_connected": "ការចូលបានត្រឡប់មក ប៉ុន្តែការតភ្ជាប់មិនបានបញ្ចប់ទេ",
+  "connect.sign_in_account_changed": "គណនីបានផ្លាស់ប្តូរ ពេលកំពុងចូល",
   "connect.sign_in_again": "ចូលម្តងទៀត",
   "connect.sign_in_closed": "ការចូលត្រូវបានបិទ។",
   "connect.sign_in_closed_nothing_connected": "ការចូលត្រូវបានបិទ។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ។",

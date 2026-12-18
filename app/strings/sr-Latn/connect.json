@@ -173,6 +173,8 @@
   "connect.request_does_not_match_what": "Ovaj zahtev ne odgovara onome što prikazuje pa se ne može odobriti.",
   "connect.schedule_chats_run_reports_memory": "{cards} Brišu se njegov raspored, razgovori, izveštaja izvršavanja, memorija i ključ, a naziv {taf} postaje slobodan. KIFF-ove potvrde ostaju.",
   "connect.sign_came_back_connection": "prijava se vratila, ali je veza: {status}",
+  "connect.sign_came_back_not_connected": "prijava se vratila, ali povezivanje nije završeno",
+  "connect.sign_in_account_changed": "nalog se promenio tokom prijave",
   "connect.sign_in_again": "Prijavite se ponovo",
   "connect.sign_in_closed": "Prijava je zatvorena.",
   "connect.sign_in_closed_nothing_connected": "Prijava je zatvorena. Ništa nije povezano.",

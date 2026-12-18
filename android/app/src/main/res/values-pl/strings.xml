@@ -1445,6 +1445,8 @@
     <string name="connect_request_does_not_match_what">Ta prośba nie zgadza się z tym, co pokazuje, więc nie można jej zatwierdzić.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Jego harmonogram, czaty, raporty z uruchomień, pamięć i klucz zostaną usunięte, a nazwa %2$s będzie wolna. Potwierdzenia KIFF zostają.</string>
     <string name="connect_sign_came_back_connection">logowanie wróciło, ale połączenie ma stan %1$s</string>
+    <string name="connect_sign_came_back_not_connected">logowanie wróciło, ale połączenie nie zostało dokończone</string>
+    <string name="connect_sign_in_account_changed">konto zmieniło się podczas logowania</string>
     <string name="connect_sign_in_again">Zaloguj się ponownie</string>
     <string name="connect_sign_in_closed">Logowanie zostało zamknięte.</string>
     <string name="connect_sign_in_closed_nothing_connected">Logowanie zostało zamknięte. Nic nie zostało połączone.</string>

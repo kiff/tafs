@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "此請求與它所顯示的內容不符，因此無法核准。",
   "connect.schedule_chats_run_reports_memory": "{cards} 它的排程、對話、執行報告、記憶和金鑰會被刪除，名稱 {taf} 會釋出。KIFF 的收據會保留。",
   "connect.sign_came_back_connection": "登入已返回，但連線{status}",
+  "connect.sign_came_back_not_connected": "登入已返回，但連線未完成",
+  "connect.sign_in_account_changed": "登入期間帳號已變更",
   "connect.sign_in_again": "重新登入",
   "connect.sign_in_closed": "登入已被關閉。",
   "connect.sign_in_closed_nothing_connected": "登入已被關閉。未連接任何項目。",

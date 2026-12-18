@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Ова барање не одговара на она што го покажува, па не може да се одобри.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Неговиот распоред, разговори, извештаи од извршувања, меморија и клуч се бришат, а името %2$s е слободно. Признаниците на KIFF остануваат.</string>
     <string name="connect_sign_came_back_connection">најавата се врати, но врската е %1$s</string>
+    <string name="connect_sign_came_back_not_connected">најавата се врати, но врската не заврши</string>
+    <string name="connect_sign_in_account_changed">сметката се смени за време на најавата</string>
     <string name="connect_sign_in_again">Најави се повторно</string>
     <string name="connect_sign_in_closed">Најавата беше затворена.</string>
     <string name="connect_sign_in_closed_nothing_connected">Најавата беше затворена. Ништо не е поврзано.</string>

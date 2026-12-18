@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "ეს მოთხოვნა არ ემთხვევა იმას, რასაც აჩვენებს, ამიტომ ვერ დამტკიცდება.",
   "connect.schedule_chats_run_reports_memory": "{cards} მისი განრიგი, ჩატები, გაშვების ანგარიშები, მეხსიერება და გასაღები წაიშალა, და სახელი {taf} თავისუფალია. KIFF-ის ქვითრები რჩება.",
   "connect.sign_came_back_connection": "შესვლა დაბრუნდა, მაგრამ კავშირი არის {status}",
+  "connect.sign_came_back_not_connected": "შესვლა დაბრუნდა, მაგრამ კავშირი არ დასრულდა",
+  "connect.sign_in_account_changed": "შესვლისას ანგარიში შეიცვალა",
   "connect.sign_in_again": "კვლავ შედით",
   "connect.sign_in_closed": "შესვლა დაიხურა.",
   "connect.sign_in_closed_nothing_connected": "შესვლა დაიხურა. არაფერი დაკავშირებულა.",

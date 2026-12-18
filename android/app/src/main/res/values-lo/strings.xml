@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">ຄຳຂໍນີ້ບໍ່ກົງກັບສິ່ງທີ່ມັນສະແດງ ສະນັ້ນອະນຸມັດບໍ່ໄດ້.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s ຕາຕະລາງ, ການສົນທະນາ, ລາຍງານການເຮັດວຽກ, ຄວາມຈຳ ແລະ ກຸນແຈຂອງມັນຖືກລຶບ ແລະ ຊື່ %2$s ວ່າງແລ້ວ. ໃບຮັບເງິນຂອງ KIFF ຍັງຢູ່.</string>
     <string name="connect_sign_came_back_connection">ການເຂົ້າສູ່ລະບົບກັບມາ ແຕ່ການເຊື່ອມຕໍ່ %1$s</string>
+    <string name="connect_sign_came_back_not_connected">ການເຂົ້າສູ່ລະບົບກັບມາ ແຕ່ການເຊື່ອມຕໍ່ບໍ່ສຳເລັດ</string>
+    <string name="connect_sign_in_account_changed">ບັນຊີປ່ຽນໄປລະຫວ່າງການເຂົ້າສູ່ລະບົບ</string>
     <string name="connect_sign_in_again">ເຂົ້າສູ່ລະບົບອີກ</string>
     <string name="connect_sign_in_closed">ການເຂົ້າສູ່ລະບົບຖືກປິດ.</string>
     <string name="connect_sign_in_closed_nothing_connected">ການເຂົ້າສູ່ລະບົບຖືກປິດ. ບໍ່ໄດ້ເຊື່ອມຕໍ່ຫຍັງ.</string>

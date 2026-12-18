@@ -90,6 +90,8 @@
   "connect.reask_not_approved": "{app} está conectado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. {why}",
   "connect.schedule_chats_run_reports_memory": "{cards} O agendamento, chats, relatórios de execução, memória e chave dele são excluídos, e o nome {taf} fica livre. Os recibos do KIFF são mantidos.",
   "connect.sign_came_back_connection": "o login voltou, mas a conexão está {status}",
+  "connect.sign_came_back_not_connected": "o login voltou, mas a conexão não foi concluída",
+  "connect.sign_in_account_changed": "a conta mudou durante o login",
   "connect.sign_in_again": "Entrar novamente",
   "connect.sign_in_closed": "O login foi fechado.",
   "connect.sign_in_closed_nothing_connected": "O login foi fechado. Nada foi conectado.",

@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "คำขอนี้ไม่ตรงกับสิ่งที่มันแสดง จึงอนุมัติไม่ได้",
   "connect.schedule_chats_run_reports_memory": "{cards} กำหนดการ แชต รายงานการทำงาน ความจำ และกุญแจของมันจะถูกลบ และชื่อ {taf} จะว่าง ใบเสร็จของ KIFF ยังอยู่",
   "connect.sign_came_back_connection": "การเข้าสู่ระบบกลับมาแล้ว แต่การเชื่อมต่อ{status}",
+  "connect.sign_came_back_not_connected": "การเข้าสู่ระบบกลับมาแล้ว แต่การเชื่อมต่อไม่เสร็จสมบูรณ์",
+  "connect.sign_in_account_changed": "บัญชีเปลี่ยนไประหว่างการเข้าสู่ระบบ",
   "connect.sign_in_again": "เข้าสู่ระบบอีกครั้ง",
   "connect.sign_in_closed": "หน้าเข้าสู่ระบบถูกปิด",
   "connect.sign_in_closed_nothing_connected": "หน้าเข้าสู่ระบบถูกปิด ยังไม่ได้เชื่อมต่ออะไร",

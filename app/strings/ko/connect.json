@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "이 요청은 표시된 내용과 일치하지 않아 승인할 수 없습니다.",
   "connect.schedule_chats_run_reports_memory": "{cards} 일정, 채팅, 실행 보고서, 기억, 키가 삭제되었고 {taf} 이름을 다시 쓸 수 있습니다. KIFF의 영수증은 남습니다.",
   "connect.sign_came_back_connection": "로그인은 돌아왔지만 연결 상태가 {status}입니다",
+  "connect.sign_came_back_not_connected": "로그인은 돌아왔지만 연결이 완료되지 않았습니다",
+  "connect.sign_in_account_changed": "로그인하는 동안 계정이 바뀌었습니다",
   "connect.sign_in_again": "다시 로그인",
   "connect.sign_in_closed": "로그인이 닫혔습니다.",
   "connect.sign_in_closed_nothing_connected": "로그인이 닫혔습니다. 연결된 것은 없습니다.",

@@ -334352,6 +334352,532 @@
         }
       }
     },
+    "connect.sign_came_back_not_connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاد تسجيل الدخول، لكن الاتصال لم يكتمل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş qayıtdı, amma qoşulma tamamlanmadı"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "входът се върна, но връзката не завърши"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইন-ইন ফিরে এসেছে, কিন্তু সংযোগ সম্পূর্ণ হয়নি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'inici de sessió ha tornat, però la connexió no s'ha completat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "přihlášení se vrátilo, ale připojení se nedokončilo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Anmeldung kam zurück, aber die Verbindung wurde nicht fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the sign-in came back, but the connection didn't finish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el inicio de sesión volvió, pero la conexión no se completó"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sisselogimine tuli tagasi, kuid ühendus jäi lõpetamata"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la connexion est revenue, mais elle n'a pas abouti"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכניסה חזרה, אבל החיבור לא הושלם"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन-इन लौट आया, पर कनेक्शन पूरा नहीं हुआ"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava se vratila, ali povezivanje nije dovršeno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a bejelentkezés visszatért, de a kapcsolat nem jött létre"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "մուտքը վերադարձավ, բայց կապը չավարտվեց"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "proses masuk kembali, tetapi koneksi tidak selesai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'accesso è tornato, ma il collegamento non è stato completato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインは戻ってきましたが、接続は完了しませんでした"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შესვლა დაბრუნდა, მაგრამ კავშირი არ დასრულდა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលបានត្រឡប់មក ប៉ុន្តែការតភ្ជាប់មិនបានបញ្ចប់ទេ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인은 돌아왔지만 연결이 완료되지 않았습니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຂົ້າສູ່ລະບົບກັບມາ ແຕ່ການເຊື່ອມຕໍ່ບໍ່ສຳເລັດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prisijungimas grįžo, bet ryšys nebuvo baigtas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pierakstīšanās atgriezās, bet savienojums netika pabeigts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "најавата се врати, но врската не заврши"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нэвтрэлт буцаж ирсэн боловч холболт дуусаагүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन फर्कियो, तर जडान पूरा भएन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de login kwam terug, maar de koppeling is niet voltooid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "logowanie wróciło, ale połączenie nie zostało dokończone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o início de sessão voltou, mas a ligação não foi concluída"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o login voltou, mas a conexão não foi concluída"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "conectarea a revenit, dar conexiunea nu s-a finalizat"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prihlásenie sa vrátilo, ale pripojenie sa nedokončilo"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava se je vrnila, a povezava ni bila dokončana"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hyrja u kthye, por lidhja nuk përfundoi"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava se vratila, ali povezivanje nije završeno"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเข้าสู่ระบบกลับมาแล้ว แต่การเชื่อมต่อไม่เสร็จสมบูรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş gaýdyp geldi, ýöne birikme tamamlanmady"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oturum açma geri döndü ama bağlantı tamamlanmadı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائن اِن لوٹ آیا، مگر کنکشن مکمل نہیں ہوا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đăng nhập đã quay lại, nhưng kết nối chưa hoàn tất"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入已返回，但連線未完成"
+          }
+        }
+      }
+    },
+    "connect.sign_in_account_changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر الحساب أثناء تسجيل الدخول"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş zamanı hesab dəyişdi"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "профилът се смени по време на входа"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইন-ইন করার সময় অ্যাকাউন্ট বদলে গেছে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el compte ha canviat durant l'inici de sessió"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "během přihlašování se změnil účet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "das Konto hat sich während der Anmeldung geändert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the account changed during the sign-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la cuenta cambió durante el inicio de sesión"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sisselogimise ajal konto vahetus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le compte a changé pendant la connexion"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החשבון השתנה במהלך הכניסה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन-इन के दौरान खाता बदल गया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "račun se promijenio tijekom prijave"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a fiók megváltozott a bejelentkezés közben"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "մուտքի ընթացքում հաշիվը փոխվեց"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "akun berubah selama proses masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'account è cambiato durante l'accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン中にアカウントが変わりました"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შესვლისას ანგარიში შეიცვალა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គណនីបានផ្លាស់ប្តូរ ពេលកំពុងចូល"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인하는 동안 계정이 바뀌었습니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນຊີປ່ຽນໄປລະຫວ່າງການເຂົ້າສູ່ລະບົບ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prisijungiant pasikeitė paskyra"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pierakstīšanās laikā mainījās konts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сметката се смени за време на најавата"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нэвтрэх үед бүртгэл өөрчлөгдсөн"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन गर्दा खाता बदलियो"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "het account veranderde tijdens het inloggen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "konto zmieniło się podczas logowania"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a conta mudou durante o início de sessão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a conta mudou durante o login"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contul s-a schimbat în timpul conectării"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "počas prihlasovania sa zmenil účet"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "med prijavo se je račun spremenil"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "llogaria ndryshoi gjatë hyrjes"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nalog se promenio tokom prijave"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บัญชีเปลี่ยนไประหว่างการเข้าสู่ระบบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş wagtynda hasap üýtgedi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oturum açma sırasında hesap değişti"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائن اِن کے دوران اکاؤنٹ بدل گیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tài khoản đã thay đổi trong lúc đăng nhập"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入期間帳號已變更"
+          }
+        }
+      }
+    },
     "connect.sign_in_again": {
       "extractionState": "manual",
       "localizations": {

@@ -173,6 +173,8 @@
   "connect.request_does_not_match_what": "Această solicitare nu corespunde cu ce afișează, așa că nu poate fi aprobată.",
   "connect.schedule_chats_run_reports_memory": "{cards} Programul, conversațiile, rapoartele de rulare, memoria și cheia sa sunt șterse, iar numele {taf} este liber. Chitanțele KIFF rămân.",
   "connect.sign_came_back_connection": "conectarea a revenit, dar conexiunea este {status}",
+  "connect.sign_came_back_not_connected": "conectarea a revenit, dar conexiunea nu s-a finalizat",
+  "connect.sign_in_account_changed": "contul s-a schimbat în timpul conectării",
   "connect.sign_in_again": "Conectați-vă din nou",
   "connect.sign_in_closed": "Conectarea a fost închisă.",
   "connect.sign_in_closed_nothing_connected": "Conectarea a fost închisă. Nu s-a conectat nimic.",

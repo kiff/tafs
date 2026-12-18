@@ -2603,6 +2603,10 @@ enum Words {
         static func scheduleChatsRunReportsMemory(cards: String, taf: String) -> String { Words.line("connect.schedule_chats_run_reports_memory", cards, taf) }
         /// the sign-in came back, but the connection is {status}
         static func signCameBackConnection(status: String) -> String { Words.line("connect.sign_came_back_connection", status) }
+        /// the sign-in came back, but the connection didn't finish
+        static var signCameBackNotConnected: String { Words.line("connect.sign_came_back_not_connected") }
+        /// the account changed during the sign-in
+        static var signInAccountChanged: String { Words.line("connect.sign_in_account_changed") }
         /// Sign in again
         static var signInAgain: String { Words.line("connect.sign_in_again") }
         /// The sign-in was closed.

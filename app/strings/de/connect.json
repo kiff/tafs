@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Diese Anfrage stimmt nicht mit dem überein, was sie zeigt, daher kann sie nicht genehmigt werden.",
   "connect.schedule_chats_run_reports_memory": "{cards} Sein Zeitplan, seine Chats, Laufberichte, sein Gedächtnis und sein Schlüssel werden gelöscht, und der Name {taf} wird frei. KIFFs Belege bleiben.",
   "connect.sign_came_back_connection": "die Anmeldung kam zurück, aber die Verbindung ist {status}",
+  "connect.sign_came_back_not_connected": "die Anmeldung kam zurück, aber die Verbindung wurde nicht fertig",
+  "connect.sign_in_account_changed": "das Konto hat sich während der Anmeldung geändert",
   "connect.sign_in_again": "Erneut anmelden",
   "connect.sign_in_closed": "Die Anmeldung wurde geschlossen.",
   "connect.sign_in_closed_nothing_connected": "Die Anmeldung wurde geschlossen. Es wurde nichts verbunden.",

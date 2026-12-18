@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Այս հարցումը չի համապատասխանում նրան, ինչ ցույց է տալիս, ուստի չի կարող հաստատվել։",
   "connect.schedule_chats_run_reports_memory": "{cards} Նրա ժամանակացույցը, զրույցները, գործարկումների հաշվետվությունները, հիշողությունը և բանալին ջնջվեցին, և {taf} անունը ազատ է։ KIFF-ի անդորրագրերը մնում են։",
   "connect.sign_came_back_connection": "մուտքը վերադարձավ, բայց կապը {status} է",
+  "connect.sign_came_back_not_connected": "մուտքը վերադարձավ, բայց կապը չավարտվեց",
+  "connect.sign_in_account_changed": "մուտքի ընթացքում հաշիվը փոխվեց",
   "connect.sign_in_again": "Նորից մուտք գործեք",
   "connect.sign_in_closed": "Մուտքը փակվեց։",
   "connect.sign_in_closed_nothing_connected": "Մուտքը փակվեց։ Ոչինչ չմիացվեց։",

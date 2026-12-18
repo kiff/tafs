@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Αυτό το αίτημα δεν ταιριάζει με αυτό που δείχνει, οπότε δεν μπορεί να εγκριθεί.",
   "connect.schedule_chats_run_reports_memory": "{cards} Το χρονοπρόγραμμα, οι συνομιλίες, οι αναφορές εκτελέσεων, η μνήμη και το κλειδί του διαγράφηκαν, και το όνομα {taf} είναι ελεύθερο. Οι αποδείξεις της KIFF μένουν.",
   "connect.sign_came_back_connection": "η σύνδεση επέστρεψε, αλλά η κατάσταση της σύνδεσης είναι: {status}",
+  "connect.sign_came_back_not_connected": "η είσοδος επέστρεψε, αλλά η σύνδεση δεν ολοκληρώθηκε",
+  "connect.sign_in_account_changed": "ο λογαριασμός άλλαξε κατά την είσοδο",
   "connect.sign_in_again": "Συνδέσου ξανά",
   "connect.sign_in_closed": "Η σύνδεση έκλεισε.",
   "connect.sign_in_closed_nothing_connected": "Η σύνδεση έκλεισε. Δεν συνδέθηκε τίποτα.",

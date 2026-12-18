@@ -1445,6 +1445,8 @@
     <string name="connect_request_does_not_match_what">Táto žiadosť nezodpovedá tomu, čo ukazuje, takže ju nemožno schváliť.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Jeho plán, chaty, správy z behov, pamäť a kľúč sú odstránené a názov %2$s je voľný. Potvrdenia od KIFF zostávajú.</string>
     <string name="connect_sign_came_back_connection">prihlásenie sa vrátilo, ale pripojenie je %1$s</string>
+    <string name="connect_sign_came_back_not_connected">prihlásenie sa vrátilo, ale pripojenie sa nedokončilo</string>
+    <string name="connect_sign_in_account_changed">počas prihlasovania sa zmenil účet</string>
     <string name="connect_sign_in_again">Prihlásiť sa znova</string>
     <string name="connect_sign_in_closed">Prihlásenie bolo zatvorené.</string>
     <string name="connect_sign_in_closed_nothing_connected">Prihlásenie bolo zatvorené. Nič sa nepripojilo.</string>

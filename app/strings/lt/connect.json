@@ -173,6 +173,8 @@
   "connect.request_does_not_match_what": "Ši užklausa neatitinka to, ką rodo, todėl jos patvirtinti negalima.",
   "connect.schedule_chats_run_reports_memory": "{cards} Jo tvarkaraštis, pokalbiai, paleidimų ataskaitos, atmintis ir raktas ištrinami, o pavadinimas {taf} tampa laisvas. KIFF kvitai lieka.",
   "connect.sign_came_back_connection": "prisijungimas grįžo, bet ryšio būsena: {status}",
+  "connect.sign_came_back_not_connected": "prisijungimas grįžo, bet ryšys nebuvo baigtas",
+  "connect.sign_in_account_changed": "prisijungiant pasikeitė paskyra",
   "connect.sign_in_again": "Prisijungti dar kartą",
   "connect.sign_in_closed": "Prisijungimas uždarytas.",
   "connect.sign_in_closed_nothing_connected": "Prisijungimas uždarytas. Niekas neprijungta.",

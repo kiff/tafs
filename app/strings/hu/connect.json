@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Ez a kérés nem egyezik azzal, amit mutat, ezért nem hagyható jóvá.",
   "connect.schedule_chats_run_reports_memory": "{cards} Az ütemezése, csevegései, futási jelentései, memóriája és kulcsa törölve, és a(z) {taf} név szabad. A KIFF nyugtái megmaradnak.",
   "connect.sign_came_back_connection": "a bejelentkezés visszatért, de a kapcsolat állapota: {status}",
+  "connect.sign_came_back_not_connected": "a bejelentkezés visszatért, de a kapcsolat nem jött létre",
+  "connect.sign_in_account_changed": "a fiók megváltozott a bejelentkezés közben",
   "connect.sign_in_again": "Bejelentkezés újra",
   "connect.sign_in_closed": "A bejelentkezés be lett zárva.",
   "connect.sign_in_closed_nothing_connected": "A bejelentkezés be lett zárva. Semmi sem lett csatlakoztatva.",

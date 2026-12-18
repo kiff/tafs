@@ -173,6 +173,8 @@
   "connect.request_does_not_match_what": "הבקשה הזו לא תואמת למה שהיא מציגה, ולכן אי אפשר לאשר אותה.",
   "connect.schedule_chats_run_reports_memory": "{cards} התזמון, השיחות, דוחות הריצה, הזיכרון והמפתח שלו נמחקו, והשם {taf} פנוי. הקבלות של KIFF נשארות.",
   "connect.sign_came_back_connection": "הכניסה חזרה, אבל החיבור {status}",
+  "connect.sign_came_back_not_connected": "הכניסה חזרה, אבל החיבור לא הושלם",
+  "connect.sign_in_account_changed": "החשבון השתנה במהלך הכניסה",
   "connect.sign_in_again": "כניסה מחדש",
   "connect.sign_in_closed": "הכניסה נסגרה.",
   "connect.sign_in_closed_nothing_connected": "הכניסה נסגרה. שום דבר לא חובר.",

@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Тази заявка не съответства на това, което показва, така че не може да бъде одобрена.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Графикът, чатовете, отчетите за изпълнения, паметта и ключът му са изтрити, а името %2$s е свободно. Разписките на KIFF остават.</string>
     <string name="connect_sign_came_back_connection">входът се върна, но връзката е %1$s</string>
+    <string name="connect_sign_came_back_not_connected">входът се върна, но връзката не завърши</string>
+    <string name="connect_sign_in_account_changed">профилът се смени по време на входа</string>
     <string name="connect_sign_in_again">Вход отново</string>
     <string name="connect_sign_in_closed">Входът беше затворен.</string>
     <string name="connect_sign_in_closed_nothing_connected">Входът беше затворен. Нищо не беше свързано.</string>

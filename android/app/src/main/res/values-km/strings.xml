@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">សំណើនេះមិនត្រូវនឹងអ្វីដែលវាបង្ហាញទេ ដូច្នេះមិនអាចអនុម័តបានទេ។</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s កាលវិភាគ ការសន្ទនា របាយការណ៍ការដំណើរការ ការចងចាំ និងកូនសោរបស់វាត្រូវបានលុប ហើយឈ្មោះ %2$s ទំនេរ។ បង្កាន់ដៃរបស់ KIFF នៅដដែល។</string>
     <string name="connect_sign_came_back_connection">ការចូលបានត្រឡប់មក ប៉ុន្តែការតភ្ជាប់ %1$s</string>
+    <string name="connect_sign_came_back_not_connected">ការចូលបានត្រឡប់មក ប៉ុន្តែការតភ្ជាប់មិនបានបញ្ចប់ទេ</string>
+    <string name="connect_sign_in_account_changed">គណនីបានផ្លាស់ប្តូរ ពេលកំពុងចូល</string>
     <string name="connect_sign_in_again">ចូលម្តងទៀត</string>
     <string name="connect_sign_in_closed">ការចូលត្រូវបានបិទ។</string>
     <string name="connect_sign_in_closed_nothing_connected">ការចូលត្រូវបានបិទ។ គ្មានអ្វីត្រូវបានភ្ជាប់ទេ។</string>

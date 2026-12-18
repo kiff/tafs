@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">यो अनुरोध यसले देखाएको कुरासँग मेल खाँदैन, त्यसैले स्वीकृत गर्न सकिँदैन।</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s यसको तालिका, च्याट, चलाइका रिपोर्ट, मेमोरी र कुञ्जी मेटिन्छन्, र %2$s नाम खाली हुन्छ। KIFF का रसिद रहन्छन्।</string>
     <string name="connect_sign_came_back_connection">साइन इन फर्कियो, तर जडान %1$s छ</string>
+    <string name="connect_sign_came_back_not_connected">साइन इन फर्कियो, तर जडान पूरा भएन</string>
+    <string name="connect_sign_in_account_changed">साइन इन गर्दा खाता बदलियो</string>
     <string name="connect_sign_in_again">फेरि साइन इन गर्नुहोस्</string>
     <string name="connect_sign_in_closed">साइन इन बन्द गरियो।</string>
     <string name="connect_sign_in_closed_nothing_connected">साइन इन बन्द गरियो। केही जडान भएन।</string>

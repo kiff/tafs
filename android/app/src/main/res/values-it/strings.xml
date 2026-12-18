@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Questa richiesta non corrisponde a ciò che mostra, quindi non può essere approvata.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s La sua pianificazione, le chat, i resoconti delle esecuzioni, la memoria e la chiave vengono eliminati, e il nome %2$s torna libero. Le ricevute di KIFF restano.</string>
     <string name="connect_sign_came_back_connection">l\'accesso è tornato, ma il collegamento è %1$s</string>
+    <string name="connect_sign_came_back_not_connected">l\'accesso è tornato, ma il collegamento non è stato completato</string>
+    <string name="connect_sign_in_account_changed">l\'account è cambiato durante l\'accesso</string>
     <string name="connect_sign_in_again">Accedi di nuovo</string>
     <string name="connect_sign_in_closed">L\'accesso è stato chiuso.</string>
     <string name="connect_sign_in_closed_nothing_connected">L\'accesso è stato chiuso. Non è stato collegato nulla.</string>

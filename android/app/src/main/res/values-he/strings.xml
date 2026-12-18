@@ -1398,6 +1398,8 @@
     <string name="connect_request_does_not_match_what">הבקשה הזו לא תואמת למה שהיא מציגה, ולכן אי אפשר לאשר אותה.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s התזמון, השיחות, דוחות הריצה, הזיכרון והמפתח שלו נמחקו, והשם %2$s פנוי. הקבלות של KIFF נשארות.</string>
     <string name="connect_sign_came_back_connection">הכניסה חזרה, אבל החיבור %1$s</string>
+    <string name="connect_sign_came_back_not_connected">הכניסה חזרה, אבל החיבור לא הושלם</string>
+    <string name="connect_sign_in_account_changed">החשבון השתנה במהלך הכניסה</string>
     <string name="connect_sign_in_again">כניסה מחדש</string>
     <string name="connect_sign_in_closed">הכניסה נסגרה.</string>
     <string name="connect_sign_in_closed_nothing_connected">הכניסה נסגרה. שום דבר לא חובר.</string>

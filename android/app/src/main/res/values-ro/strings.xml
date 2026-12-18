@@ -1398,6 +1398,8 @@
     <string name="connect_request_does_not_match_what">Această solicitare nu corespunde cu ce afișează, așa că nu poate fi aprobată.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Programul, conversațiile, rapoartele de rulare, memoria și cheia sa sunt șterse, iar numele %2$s este liber. Chitanțele KIFF rămân.</string>
     <string name="connect_sign_came_back_connection">conectarea a revenit, dar conexiunea este %1$s</string>
+    <string name="connect_sign_came_back_not_connected">conectarea a revenit, dar conexiunea nu s-a finalizat</string>
+    <string name="connect_sign_in_account_changed">contul s-a schimbat în timpul conectării</string>
     <string name="connect_sign_in_again">Conectați-vă din nou</string>
     <string name="connect_sign_in_closed">Conectarea a fost închisă.</string>
     <string name="connect_sign_in_closed_nothing_connected">Conectarea a fost închisă. Nu s-a conectat nimic.</string>

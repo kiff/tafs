@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Bu istek, gösterdiğiyle eşleşmiyor, bu yüzden onaylanamaz.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Zamanlaması, sohbetleri, çalıştırma raporları, belleği ve anahtarı silinir ve %2$s adı serbest kalır. KIFF\'in makbuzları kalır.</string>
     <string name="connect_sign_came_back_connection">oturum açma geri döndü ama bağlantı: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">oturum açma geri döndü ama bağlantı tamamlanmadı</string>
+    <string name="connect_sign_in_account_changed">oturum açma sırasında hesap değişti</string>
     <string name="connect_sign_in_again">Tekrar oturum aç</string>
     <string name="connect_sign_in_closed">Oturum açma kapatıldı.</string>
     <string name="connect_sign_in_closed_nothing_connected">Oturum açma kapatıldı. Hiçbir şey bağlanmadı.</string>

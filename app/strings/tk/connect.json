@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Bu haýyş görkezýän zadyna gabat gelmeýär, şonuň üçin tassyklanyp bilinmeýär.",
   "connect.schedule_chats_run_reports_memory": "{cards} Onuň tertibi, söhbetdeşlikleri, işleme hasabatlary, ýady we açary pozulýar, we {taf} ady boş bolýar. KIFF-iň resminamalary galýar.",
   "connect.sign_came_back_connection": "giriş gaýdyp geldi, ýöne birikme {status}",
+  "connect.sign_came_back_not_connected": "giriş gaýdyp geldi, ýöne birikme tamamlanmady",
+  "connect.sign_in_account_changed": "giriş wagtynda hasap üýtgedi",
   "connect.sign_in_again": "Täzeden giriň",
   "connect.sign_in_closed": "Giriş ýapyldy.",
   "connect.sign_in_closed_nothing_connected": "Giriş ýapyldy. Hiç zat birikdirilmedi.",

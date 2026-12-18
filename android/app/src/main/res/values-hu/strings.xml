@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Ez a kérés nem egyezik azzal, amit mutat, ezért nem hagyható jóvá.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Az ütemezése, csevegései, futási jelentései, memóriája és kulcsa törölve, és a(z) %2$s név szabad. A KIFF nyugtái megmaradnak.</string>
     <string name="connect_sign_came_back_connection">a bejelentkezés visszatért, de a kapcsolat állapota: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">a bejelentkezés visszatért, de a kapcsolat nem jött létre</string>
+    <string name="connect_sign_in_account_changed">a fiók megváltozott a bejelentkezés közben</string>
     <string name="connect_sign_in_again">Bejelentkezés újra</string>
     <string name="connect_sign_in_closed">A bejelentkezés be lett zárva.</string>
     <string name="connect_sign_in_closed_nothing_connected">A bejelentkezés be lett zárva. Semmi sem lett csatlakoztatva.</string>

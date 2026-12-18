@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "यो अनुरोध यसले देखाएको कुरासँग मेल खाँदैन, त्यसैले स्वीकृत गर्न सकिँदैन।",
   "connect.schedule_chats_run_reports_memory": "{cards} यसको तालिका, च्याट, चलाइका रिपोर्ट, मेमोरी र कुञ्जी मेटिन्छन्, र {taf} नाम खाली हुन्छ। KIFF का रसिद रहन्छन्।",
   "connect.sign_came_back_connection": "साइन इन फर्कियो, तर जडान {status} छ",
+  "connect.sign_came_back_not_connected": "साइन इन फर्कियो, तर जडान पूरा भएन",
+  "connect.sign_in_account_changed": "साइन इन गर्दा खाता बदलियो",
   "connect.sign_in_again": "फेरि साइन इन गर्नुहोस्",
   "connect.sign_in_closed": "साइन इन बन्द गरियो।",
   "connect.sign_in_closed_nothing_connected": "साइन इन बन्द गरियो। केही जडान भएन।",

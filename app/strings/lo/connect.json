@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "ຄຳຂໍນີ້ບໍ່ກົງກັບສິ່ງທີ່ມັນສະແດງ ສະນັ້ນອະນຸມັດບໍ່ໄດ້.",
   "connect.schedule_chats_run_reports_memory": "{cards} ຕາຕະລາງ, ການສົນທະນາ, ລາຍງານການເຮັດວຽກ, ຄວາມຈຳ ແລະ ກຸນແຈຂອງມັນຖືກລຶບ ແລະ ຊື່ {taf} ວ່າງແລ້ວ. ໃບຮັບເງິນຂອງ KIFF ຍັງຢູ່.",
   "connect.sign_came_back_connection": "ການເຂົ້າສູ່ລະບົບກັບມາ ແຕ່ການເຊື່ອມຕໍ່ {status}",
+  "connect.sign_came_back_not_connected": "ການເຂົ້າສູ່ລະບົບກັບມາ ແຕ່ການເຊື່ອມຕໍ່ບໍ່ສຳເລັດ",
+  "connect.sign_in_account_changed": "ບັນຊີປ່ຽນໄປລະຫວ່າງການເຂົ້າສູ່ລະບົບ",
   "connect.sign_in_again": "ເຂົ້າສູ່ລະບົບອີກ",
   "connect.sign_in_closed": "ການເຂົ້າສູ່ລະບົບຖືກປິດ.",
   "connect.sign_in_closed_nothing_connected": "ການເຂົ້າສູ່ລະບົບຖືກປິດ. ບໍ່ໄດ້ເຊື່ອມຕໍ່ຫຍັງ.",

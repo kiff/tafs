@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Diese Anfrage stimmt nicht mit dem überein, was sie zeigt, daher kann sie nicht genehmigt werden.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Sein Zeitplan, seine Chats, Laufberichte, sein Gedächtnis und sein Schlüssel werden gelöscht, und der Name %2$s wird frei. KIFFs Belege bleiben.</string>
     <string name="connect_sign_came_back_connection">die Anmeldung kam zurück, aber die Verbindung ist %1$s</string>
+    <string name="connect_sign_came_back_not_connected">die Anmeldung kam zurück, aber die Verbindung wurde nicht fertig</string>
+    <string name="connect_sign_in_account_changed">das Konto hat sich während der Anmeldung geändert</string>
     <string name="connect_sign_in_again">Erneut anmelden</string>
     <string name="connect_sign_in_closed">Die Anmeldung wurde geschlossen.</string>
     <string name="connect_sign_in_closed_nothing_connected">Die Anmeldung wurde geschlossen. Es wurde nichts verbunden.</string>

@@ -173,6 +173,8 @@
   "connect.request_does_not_match_what": "Tato žádost neodpovídá tomu, co ukazuje, takže ji nelze schválit.",
   "connect.schedule_chats_run_reports_memory": "{cards} Jeho plán, chaty, zprávy z běhů, paměť a klíč jsou smazané a název {taf} je volný. Potvrzení od KIFF zůstávají.",
   "connect.sign_came_back_connection": "přihlášení se vrátilo, ale připojení je {status}",
+  "connect.sign_came_back_not_connected": "přihlášení se vrátilo, ale připojení se nedokončilo",
+  "connect.sign_in_account_changed": "během přihlašování se změnil účet",
   "connect.sign_in_again": "Přihlásit se znovu",
   "connect.sign_in_closed": "Přihlášení bylo zavřeno.",
   "connect.sign_in_closed_nothing_connected": "Přihlášení bylo zavřeno. Nic se nepřipojilo.",

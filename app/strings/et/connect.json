@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "See päring ei vasta sellele, mida see näitab, seega ei saa seda kinnitada.",
   "connect.schedule_chats_run_reports_memory": "{cards} Selle ajakava, vestlused, käivituste aruanded, mälu ja võti on kustutatud ning nimi {taf} on vaba. KIFFi kviitungid jäävad.",
   "connect.sign_came_back_connection": "sisselogimine tuli tagasi, kuid ühenduse olek on {status}",
+  "connect.sign_came_back_not_connected": "sisselogimine tuli tagasi, kuid ühendus jäi lõpetamata",
+  "connect.sign_in_account_changed": "sisselogimise ajal konto vahetus",
   "connect.sign_in_again": "Logi uuesti sisse",
   "connect.sign_in_closed": "Sisselogimine suleti.",
   "connect.sign_in_closed_nothing_connected": "Sisselogimine suleti. Midagi ei ühendatud.",

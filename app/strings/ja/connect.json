@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "このリクエストは表示内容と一致しないため、承認できません。",
   "connect.schedule_chats_run_reports_memory": "{cards} スケジュール、チャット、実行レポート、メモ、キーが削除され、{taf}という名前は使えるようになりました。KIFFの領収書は残ります。",
   "connect.sign_came_back_connection": "サインインは戻ってきましたが、接続は{status}です",
+  "connect.sign_came_back_not_connected": "サインインは戻ってきましたが、接続は完了しませんでした",
+  "connect.sign_in_account_changed": "サインイン中にアカウントが変わりました",
   "connect.sign_in_again": "もう一度サインイン",
   "connect.sign_in_closed": "サインインが閉じられました。",
   "connect.sign_in_closed_nothing_connected": "サインインが閉じられました。何も接続されていません。",

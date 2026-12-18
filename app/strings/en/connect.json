@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "This request doesn't match what it shows, so it can't be approved.",
   "connect.schedule_chats_run_reports_memory": "{cards} Its schedule, chats, run reports, memory and key are deleted, and the name {taf} is free. KIFF's receipts stay.",
   "connect.sign_came_back_connection": "the sign-in came back, but the connection is {status}",
+  "connect.sign_came_back_not_connected": "the sign-in came back, but the connection didn't finish",
+  "connect.sign_in_account_changed": "the account changed during the sign-in",
   "connect.sign_in_again": "Sign in again",
   "connect.sign_in_closed": "The sign-in was closed.",
   "connect.sign_in_closed_nothing_connected": "The sign-in was closed. Nothing was connected.",

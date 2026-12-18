@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Aquesta sol·licitud no coincideix amb el que mostra, així que no es pot aprovar.",
   "connect.schedule_chats_run_reports_memory": "{cards} Se'n suprimeixen l'horari, les converses, els informes d'execució, la memòria i la clau, i el nom {taf} queda lliure. Els rebuts de KIFF es conserven.",
   "connect.sign_came_back_connection": "l'inici de sessió ha tornat, però la connexió està {status}",
+  "connect.sign_came_back_not_connected": "l'inici de sessió ha tornat, però la connexió no s'ha completat",
+  "connect.sign_in_account_changed": "el compte ha canviat durant l'inici de sessió",
   "connect.sign_in_again": "Torna a iniciar la sessió",
   "connect.sign_in_closed": "S'ha tancat l'inici de sessió.",
   "connect.sign_in_closed_nothing_connected": "S'ha tancat l'inici de sessió. No s'ha connectat res.",

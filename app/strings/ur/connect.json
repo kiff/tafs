@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "یہ درخواست اس سے نہیں ملتی جو وہ دکھاتی ہے، اس لیے منظور نہیں کی جا سکتی۔",
   "connect.schedule_chats_run_reports_memory": "{cards} اس کا مقررہ وقت، چیٹس، رن رپورٹیں، میموری اور کلید حذف کر دیے جاتے ہیں، اور {taf} نام خالی ہو جاتا ہے۔ KIFF کی رسیدیں رہتی ہیں۔",
   "connect.sign_came_back_connection": "سائن اِن لوٹ آیا، مگر کنکشن {status} ہے",
+  "connect.sign_came_back_not_connected": "سائن اِن لوٹ آیا، مگر کنکشن مکمل نہیں ہوا",
+  "connect.sign_in_account_changed": "سائن اِن کے دوران اکاؤنٹ بدل گیا",
   "connect.sign_in_again": "دوبارہ سائن اِن کریں",
   "connect.sign_in_closed": "سائن اِن بند ہو گیا۔",
   "connect.sign_in_closed_nothing_connected": "سائن اِن بند ہو گیا۔ کچھ نہیں جڑا۔",

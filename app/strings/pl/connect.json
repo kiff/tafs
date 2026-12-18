@@ -180,6 +180,8 @@
   "connect.request_does_not_match_what": "Ta prośba nie zgadza się z tym, co pokazuje, więc nie można jej zatwierdzić.",
   "connect.schedule_chats_run_reports_memory": "{cards} Jego harmonogram, czaty, raporty z uruchomień, pamięć i klucz zostaną usunięte, a nazwa {taf} będzie wolna. Potwierdzenia KIFF zostają.",
   "connect.sign_came_back_connection": "logowanie wróciło, ale połączenie ma stan {status}",
+  "connect.sign_came_back_not_connected": "logowanie wróciło, ale połączenie nie zostało dokończone",
+  "connect.sign_in_account_changed": "konto zmieniło się podczas logowania",
   "connect.sign_in_again": "Zaloguj się ponownie",
   "connect.sign_in_closed": "Logowanie zostało zamknięte.",
   "connect.sign_in_closed_nothing_connected": "Logowanie zostało zamknięte. Nic nie zostało połączone.",

@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Kjo kërkesë nuk përputhet me atë që shfaq, ndaj nuk mund të miratohet.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Orari, bisedat, raportet e ekzekutimeve, kujtesa dhe çelësi i tij janë fshirë, dhe emri %2$s është i lirë. Dëftesat e KIFF mbeten.</string>
     <string name="connect_sign_came_back_connection">hyrja u kthye, por lidhja është %1$s</string>
+    <string name="connect_sign_came_back_not_connected">hyrja u kthye, por lidhja nuk përfundoi</string>
+    <string name="connect_sign_in_account_changed">llogaria ndryshoi gjatë hyrjes</string>
     <string name="connect_sign_in_again">Hyni sërish</string>
     <string name="connect_sign_in_closed">Hyrja u mbyll.</string>
     <string name="connect_sign_in_closed_nothing_connected">Hyrja u mbyll. Asgjë nuk u lidh.</string>

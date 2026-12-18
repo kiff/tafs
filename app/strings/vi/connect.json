@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "Yêu cầu này không khớp với điều nó hiển thị nên không thể phê duyệt.",
   "connect.schedule_chats_run_reports_memory": "{cards} Lịch, các cuộc trò chuyện, báo cáo lượt chạy, bộ nhớ và khóa của nó bị xóa, và tên {taf} được giải phóng. Biên nhận của KIFF vẫn còn.",
   "connect.sign_came_back_connection": "đăng nhập đã quay lại, nhưng kết nối {status}",
+  "connect.sign_came_back_not_connected": "đăng nhập đã quay lại, nhưng kết nối chưa hoàn tất",
+  "connect.sign_in_account_changed": "tài khoản đã thay đổi trong lúc đăng nhập",
   "connect.sign_in_again": "Đăng nhập lại",
   "connect.sign_in_closed": "Trang đăng nhập đã bị đóng.",
   "connect.sign_in_closed_nothing_connected": "Trang đăng nhập đã bị đóng. Chưa có gì được kết nối.",

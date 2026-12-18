@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Este pedido não corresponde ao que mostra, por isso não pode ser aprovado.",
   "connect.schedule_chats_run_reports_memory": "{cards} O seu agendamento, chats, relatórios de execução, memória e chave são eliminados, e o nome {taf} fica livre. Os recibos do KIFF mantêm-se.",
   "connect.sign_came_back_connection": "o início de sessão voltou, mas a ligação está {status}",
+  "connect.sign_came_back_not_connected": "o início de sessão voltou, mas a ligação não foi concluída",
+  "connect.sign_in_account_changed": "a conta mudou durante o início de sessão",
   "connect.sign_in_again": "Iniciar sessão novamente",
   "connect.sign_in_closed": "O início de sessão foi fechado.",
   "connect.sign_in_closed_nothing_connected": "O início de sessão foi fechado. Nada foi ligado.",

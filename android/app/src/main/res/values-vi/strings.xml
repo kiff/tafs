@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">Yêu cầu này không khớp với điều nó hiển thị nên không thể phê duyệt.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Lịch, các cuộc trò chuyện, báo cáo lượt chạy, bộ nhớ và khóa của nó bị xóa, và tên %2$s được giải phóng. Biên nhận của KIFF vẫn còn.</string>
     <string name="connect_sign_came_back_connection">đăng nhập đã quay lại, nhưng kết nối %1$s</string>
+    <string name="connect_sign_came_back_not_connected">đăng nhập đã quay lại, nhưng kết nối chưa hoàn tất</string>
+    <string name="connect_sign_in_account_changed">tài khoản đã thay đổi trong lúc đăng nhập</string>
     <string name="connect_sign_in_again">Đăng nhập lại</string>
     <string name="connect_sign_in_closed">Trang đăng nhập đã bị đóng.</string>
     <string name="connect_sign_in_closed_nothing_connected">Trang đăng nhập đã bị đóng. Chưa có gì được kết nối.</string>

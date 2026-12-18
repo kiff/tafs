@@ -12436,12 +12436,12 @@ final class AppModel: ObservableObject {
         }
         let back = try await signInAtVendor(signInURL, grantID: grantID)
         guard let signedIn = PlanqueClient.signedIn(from: back), signedIn.grant == grantID, signedIn.tenant == tenant else { return Came(result: "no_code") }
-        guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
+        guard gen == accountGeneration else { return Came(result: "failed", why: Words.Connect.signInAccountChanged) }
         // Back from the vendor: connected only once planque says so, never because the page closed.
         connectStep = Words.Coach.checkingSignIn
         // The confirm is a routine route: its window opens now, after the vendor's page, so a slow sign-in can't outlast it.
         let connected = try await routineInWindow { try await self.confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code) }
-        return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackConnection(status: "\(connected.status)"))
+        return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackNotConnected)
     }
 
     /// Coach heard the card's answer from tafs cloud: the card shows it's answered until the thread's

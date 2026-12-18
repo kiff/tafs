@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">คำขอนี้ไม่ตรงกับสิ่งที่มันแสดง จึงอนุมัติไม่ได้</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s กำหนดการ แชต รายงานการทำงาน ความจำ และกุญแจของมันจะถูกลบ และชื่อ %2$s จะว่าง ใบเสร็จของ KIFF ยังอยู่</string>
     <string name="connect_sign_came_back_connection">การเข้าสู่ระบบกลับมาแล้ว แต่การเชื่อมต่อ%1$s</string>
+    <string name="connect_sign_came_back_not_connected">การเข้าสู่ระบบกลับมาแล้ว แต่การเชื่อมต่อไม่เสร็จสมบูรณ์</string>
+    <string name="connect_sign_in_account_changed">บัญชีเปลี่ยนไประหว่างการเข้าสู่ระบบ</string>
     <string name="connect_sign_in_again">เข้าสู่ระบบอีกครั้ง</string>
     <string name="connect_sign_in_closed">หน้าเข้าสู่ระบบถูกปิด</string>
     <string name="connect_sign_in_closed_nothing_connected">หน้าเข้าสู่ระบบถูกปิด ยังไม่ได้เชื่อมต่ออะไร</string>

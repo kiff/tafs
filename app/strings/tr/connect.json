@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Bu istek, gösterdiğiyle eşleşmiyor, bu yüzden onaylanamaz.",
   "connect.schedule_chats_run_reports_memory": "{cards} Zamanlaması, sohbetleri, çalıştırma raporları, belleği ve anahtarı silinir ve {taf} adı serbest kalır. KIFF'in makbuzları kalır.",
   "connect.sign_came_back_connection": "oturum açma geri döndü ama bağlantı: {status}",
+  "connect.sign_came_back_not_connected": "oturum açma geri döndü ama bağlantı tamamlanmadı",
+  "connect.sign_in_account_changed": "oturum açma sırasında hesap değişti",
   "connect.sign_in_again": "Tekrar oturum aç",
   "connect.sign_in_closed": "Oturum açma kapatıldı.",
   "connect.sign_in_closed_nothing_connected": "Oturum açma kapatıldı. Hiçbir şey bağlanmadı.",

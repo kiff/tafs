@@ -1398,6 +1398,8 @@ object Words {
     val requestDoesNotMatchWhat: String get() = Res.s(R.string.connect_request_does_not_match_what)
     fun scheduleChatsRunReportsMemory(cards: String, taf: String): String = Res.s(R.string.connect_schedule_chats_run_reports_memory, cards, taf)
     fun signCameBackConnection(status: String): String = Res.s(R.string.connect_sign_came_back_connection, status)
+    val signCameBackNotConnected: String get() = Res.s(R.string.connect_sign_came_back_not_connected)
+    val signInAccountChanged: String get() = Res.s(R.string.connect_sign_in_account_changed)
     val signInAgain: String get() = Res.s(R.string.connect_sign_in_again)
     val signInClosed: String get() = Res.s(R.string.connect_sign_in_closed)
     val signInClosedNothingConnected: String get() = Res.s(R.string.connect_sign_in_closed_nothing_connected)

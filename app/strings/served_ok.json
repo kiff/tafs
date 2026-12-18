@@ -14,6 +14,8 @@
     "connect.apps.ask_coach_first_message",
     "connect.connection_not_on_phone",
     "connect.picked.in_browser",
+    "connect.sign_came_back_not_connected",
+    "connect.sign_in_account_changed",
     "door.phone.kind",
     "door.phone.type.local",
     "door.phone.type.toll_free",

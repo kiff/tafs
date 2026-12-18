@@ -159,6 +159,8 @@
   "connect.request_does_not_match_what": "Permintaan ini tidak cocok dengan yang ditampilkan, jadi tidak dapat disetujui.",
   "connect.schedule_chats_run_reports_memory": "{cards} Jadwal, obrolan, laporan eksekusi, memori, dan kuncinya dihapus, dan nama {taf} bebas. Tanda terima KIFF tetap ada.",
   "connect.sign_came_back_connection": "proses masuk kembali, tetapi koneksi berstatus {status}",
+  "connect.sign_came_back_not_connected": "proses masuk kembali, tetapi koneksi tidak selesai",
+  "connect.sign_in_account_changed": "akun berubah selama proses masuk",
   "connect.sign_in_again": "Masuk lagi",
   "connect.sign_in_closed": "Proses masuk ditutup.",
   "connect.sign_in_closed_nothing_connected": "Proses masuk ditutup. Tidak ada yang terhubung.",

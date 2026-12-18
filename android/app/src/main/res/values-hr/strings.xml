@@ -1398,6 +1398,8 @@
     <string name="connect_request_does_not_match_what">Ovaj zahtjev ne odgovara onome što prikazuje pa se ne može odobriti.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Brišu se njegov raspored, razgovori, izvješća izvođenja, memorija i ključ, a naziv %2$s postaje slobodan. KIFF-ove potvrde ostaju.</string>
     <string name="connect_sign_came_back_connection">prijava se vratila, ali je veza: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">prijava se vratila, ali povezivanje nije dovršeno</string>
+    <string name="connect_sign_in_account_changed">račun se promijenio tijekom prijave</string>
     <string name="connect_sign_in_again">Prijavite se ponovno</string>
     <string name="connect_sign_in_closed">Prijava je zatvorena.</string>
     <string name="connect_sign_in_closed_nothing_connected">Prijava je zatvorena. Ništa nije povezano.</string>

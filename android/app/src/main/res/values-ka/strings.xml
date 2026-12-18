@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">ეს მოთხოვნა არ ემთხვევა იმას, რასაც აჩვენებს, ამიტომ ვერ დამტკიცდება.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s მისი განრიგი, ჩატები, გაშვების ანგარიშები, მეხსიერება და გასაღები წაიშალა, და სახელი %2$s თავისუფალია. KIFF-ის ქვითრები რჩება.</string>
     <string name="connect_sign_came_back_connection">შესვლა დაბრუნდა, მაგრამ კავშირი არის %1$s</string>
+    <string name="connect_sign_came_back_not_connected">შესვლა დაბრუნდა, მაგრამ კავშირი არ დასრულდა</string>
+    <string name="connect_sign_in_account_changed">შესვლისას ანგარიში შეიცვალა</string>
     <string name="connect_sign_in_again">კვლავ შედით</string>
     <string name="connect_sign_in_closed">შესვლა დაიხურა.</string>
     <string name="connect_sign_in_closed_nothing_connected">შესვლა დაიხურა. არაფერი დაკავშირებულა.</string>

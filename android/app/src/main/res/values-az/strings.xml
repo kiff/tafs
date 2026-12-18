@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Bu sorğu göstərdiyi şeyə uyğun gəlmir, ona görə təsdiqlənə bilməz.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Cədvəli, söhbətləri, iş hesabatları, yaddaşı və açarı silindi, %2$s adı isə azaddır. KIFF qəbzləri qalır.</string>
     <string name="connect_sign_came_back_connection">giriş qayıtdı, amma qoşulma: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">giriş qayıtdı, amma qoşulma tamamlanmadı</string>
+    <string name="connect_sign_in_account_changed">giriş zamanı hesab dəyişdi</string>
     <string name="connect_sign_in_again">Yenidən daxil olun</string>
     <string name="connect_sign_in_closed">Giriş bağlandı.</string>
     <string name="connect_sign_in_closed_nothing_connected">Giriş bağlandı. Heç nə qoşulmadı.</string>

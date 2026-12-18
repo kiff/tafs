@@ -180,6 +180,8 @@
   "connect.request_does_not_match_what": "Ta zahteva se ne ujema s tem, kar prikazuje, zato je ni mogoče odobriti.",
   "connect.schedule_chats_run_reports_memory": "{cards} Njegov urnik, klepeti, poročila o zagonih, spomin in ključ so izbrisani, ime {taf} pa je prosto. Potrdila KIFF ostanejo.",
   "connect.sign_came_back_connection": "prijava se je vrnila, a povezava je {status}",
+  "connect.sign_came_back_not_connected": "prijava se je vrnila, a povezava ni bila dokončana",
+  "connect.sign_in_account_changed": "med prijavo se je račun spremenil",
   "connect.sign_in_again": "Znova se prijavi",
   "connect.sign_in_closed": "Prijava je bila zaprta.",
   "connect.sign_in_closed_nothing_connected": "Prijava je bila zaprta. Nič ni bilo povezano.",

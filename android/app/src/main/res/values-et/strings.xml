@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">See päring ei vasta sellele, mida see näitab, seega ei saa seda kinnitada.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Selle ajakava, vestlused, käivituste aruanded, mälu ja võti on kustutatud ning nimi %2$s on vaba. KIFFi kviitungid jäävad.</string>
     <string name="connect_sign_came_back_connection">sisselogimine tuli tagasi, kuid ühenduse olek on %1$s</string>
+    <string name="connect_sign_came_back_not_connected">sisselogimine tuli tagasi, kuid ühendus jäi lõpetamata</string>
+    <string name="connect_sign_in_account_changed">sisselogimise ajal konto vahetus</string>
     <string name="connect_sign_in_again">Logi uuesti sisse</string>
     <string name="connect_sign_in_closed">Sisselogimine suleti.</string>
     <string name="connect_sign_in_closed_nothing_connected">Sisselogimine suleti. Midagi ei ühendatud.</string>

@@ -1304,6 +1304,8 @@
     <string name="connect_request_does_not_match_what">Permintaan ini tidak cocok dengan yang ditampilkan, jadi tidak dapat disetujui.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Jadwal, obrolan, laporan eksekusi, memori, dan kuncinya dihapus, dan nama %2$s bebas. Tanda terima KIFF tetap ada.</string>
     <string name="connect_sign_came_back_connection">proses masuk kembali, tetapi koneksi berstatus %1$s</string>
+    <string name="connect_sign_came_back_not_connected">proses masuk kembali, tetapi koneksi tidak selesai</string>
+    <string name="connect_sign_in_account_changed">akun berubah selama proses masuk</string>
     <string name="connect_sign_in_again">Masuk lagi</string>
     <string name="connect_sign_in_closed">Proses masuk ditutup.</string>
     <string name="connect_sign_in_closed_nothing_connected">Proses masuk ditutup. Tidak ada yang terhubung.</string>

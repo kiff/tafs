@@ -1351,6 +1351,8 @@
     <string name="connect_request_does_not_match_what">Dit verzoek komt niet overeen met wat het toont, dus het kan niet worden goedgekeurd.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s De planning, chats, runrapporten, het geheugen en de sleutel worden verwijderd, en de naam %2$s komt vrij. De ontvangstbewijzen van KIFF blijven.</string>
     <string name="connect_sign_came_back_connection">de login kwam terug, maar de koppeling is %1$s</string>
+    <string name="connect_sign_came_back_not_connected">de login kwam terug, maar de koppeling is niet voltooid</string>
+    <string name="connect_sign_in_account_changed">het account veranderde tijdens het inloggen</string>
     <string name="connect_sign_in_again">Opnieuw inloggen</string>
     <string name="connect_sign_in_closed">De login is gesloten.</string>
     <string name="connect_sign_in_closed_nothing_connected">De login is gesloten. Er is niets gekoppeld.</string>

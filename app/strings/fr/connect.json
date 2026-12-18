@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Cette demande ne correspond pas à ce qu'elle affiche : elle ne peut pas être approuvée.",
   "connect.schedule_chats_run_reports_memory": "{cards} Son planning, ses chats, ses rapports d'exécution, sa mémoire et sa clé sont supprimés, et le nom {taf} redevient libre. Les reçus de KIFF restent.",
   "connect.sign_came_back_connection": "la connexion est revenue, mais elle est {status}",
+  "connect.sign_came_back_not_connected": "la connexion est revenue, mais elle n'a pas abouti",
+  "connect.sign_in_account_changed": "le compte a changé pendant la connexion",
   "connect.sign_in_again": "Se reconnecter",
   "connect.sign_in_closed": "La connexion a été fermée.",
   "connect.sign_in_closed_nothing_connected": "La connexion a été fermée. Rien n'a été connecté.",

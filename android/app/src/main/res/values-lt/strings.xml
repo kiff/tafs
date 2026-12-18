@@ -1445,6 +1445,8 @@
     <string name="connect_request_does_not_match_what">Ši užklausa neatitinka to, ką rodo, todėl jos patvirtinti negalima.</string>
     <string name="connect_schedule_chats_run_reports_memory">%1$s Jo tvarkaraštis, pokalbiai, paleidimų ataskaitos, atmintis ir raktas ištrinami, o pavadinimas %2$s tampa laisvas. KIFF kvitai lieka.</string>
     <string name="connect_sign_came_back_connection">prisijungimas grįžo, bet ryšio būsena: %1$s</string>
+    <string name="connect_sign_came_back_not_connected">prisijungimas grįžo, bet ryšys nebuvo baigtas</string>
+    <string name="connect_sign_in_account_changed">prisijungiant pasikeitė paskyra</string>
     <string name="connect_sign_in_again">Prisijungti dar kartą</string>
     <string name="connect_sign_in_closed">Prisijungimas uždarytas.</string>
     <string name="connect_sign_in_closed_nothing_connected">Prisijungimas uždarytas. Niekas neprijungta.</string>

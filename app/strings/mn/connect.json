@@ -166,6 +166,8 @@
   "connect.request_does_not_match_what": "Энэ хүсэлт өөрийн харуулсантай таарахгүй тул зөвшөөрч болохгүй.",
   "connect.schedule_chats_run_reports_memory": "{cards} Түүний хуваарь, чат, ажиллалтын тайлан, санах ой болон түлхүүр устах бөгөөд {taf} нэр сул болно. KIFF-ийн баримтууд үлдэнэ.",
   "connect.sign_came_back_connection": "нэвтрэлт буцаж ирсэн боловч холболт {status}",
+  "connect.sign_came_back_not_connected": "нэвтрэлт буцаж ирсэн боловч холболт дуусаагүй",
+  "connect.sign_in_account_changed": "нэвтрэх үед бүртгэл өөрчлөгдсөн",
   "connect.sign_in_again": "Дахин нэвтрэх",
   "connect.sign_in_closed": "Нэвтрэх хуудсыг хаасан.",
   "connect.sign_in_closed_nothing_connected": "Нэвтрэх хуудсыг хаасан. Юу ч холбогдсонгүй.",
