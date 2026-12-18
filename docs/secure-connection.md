@@ -234,7 +234,11 @@ its app says it can sign it.
 
 - **Only to a phone that says so.** Approve sends `can: ["built_cards"]`; any other phone gets the `cards` step as before
   (`stepFor`). An answer to `built_cards` from an ask that wasn't one is refused like any unknown ask.
-- **Checks first.** Coach's draft goes through every check of the `cards` step (`cardsReady`). Then tafs cloud reads the
+- **Checks first.** Coach's draft is read for what it covers alone (`cardsReady` with `shapes` off): it exists at the version
+  shown, a Card covers each of the taf's tools, nothing stray, no door tool, the item Cards as given, no other app waiting.
+  Every check of a Card's shape (money, lookups, a browser's fill and click, the agreed rules) reads the built set, since
+  that is what's signed. With nothing built (no rules agreed, no tool of the taf's in the brief), Coach's draft is what's
+  signed, so it meets every check, as on the `cards` step. Then tafs cloud reads the
   brief where the phone's proof is: the taf's grants as planque lists them to that proof, each tool's class as KIFF's
   connection list serves it, and the rules agreed in the card's chat. With no rules agreed, it's the `cards` step. A brief
   it can't read is "read again", never a guess.
@@ -244,10 +248,21 @@ its app says it can sign it.
   signed draft as given, so there is no confirm after it.
 - **What's shown.** KIFF's own preview of exactly that body (`POST /v1/me/agent-drafts/preview`), served beside the
   request as `preview`; the app shows that and nothing else. No preview, nothing to sign: read again.
+- **What's built.** Each money write's refused and held Cards from its figures (`moneyCardsOf`), the money lookups' one Card,
+  the reads and writes agreed as asking each time on one Card that asks every call (a count of 0 a calendar day, held for
+  the owner: a read only where KIFF classes it read, opening nothing; a write KIFF classes write, delete or irreversible,
+  opening delete or irreversible where KIFF closes it; a tool with no class served, or money, is never built here), each
+  write's agreed counts (`measure: effects`, refused and asked on Cards apart), the browser's
+  fill and click Card, and each pay's Card. The table `runtime/test/cards-contract.test.ts` holds each to its exact Cards.
 - **A question instead.** Where the agreed figures give a money write no Card KIFF signs, nothing is signed: Coach hears the
   one question to ask the owner (`not drafted: …`), and the rules go back to them.
 - **The report.** It names the draft KIFF made (`draft`, an id). It's approved only when KIFF's own record says that draft
   is issued for this taf's agent; anything else is failed, and it never reads as a connection's report.
+- **With the tools or the key (`built_combined`).** A combined step (`tools_and_cards`, `key_and_cards`) carries the built
+  set the same way, for a phone whose Approve also sends `can: "built_combined"`: `request` and `preview` as above take
+  `kiff`'s place, and the phone signs planque's approve and that request under one `kiff.requests.v1`. Coach's draft is read
+  for what it covers alone, as above. The report is approved only with the connection in and KIFF's new draft holding every
+  term signed. A phone that doesn't send it gets the combined step over Coach's draft, every check read.
 
 ## Lanes
 
