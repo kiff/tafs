@@ -29,7 +29,7 @@ import java.util.Locale
 
 /*
  * Wear v2, step (vi) (docs/watch-wear.md, Version 2): a held call on its own screen, the hand-off to the phone for approving,
- * a calendar day, the Account page, and Sign out on this watch alone. Behind WATCH_V2, as every v2 screen.
+ * a calendar day, the Account page, and Sign out on this watch alone.
  */
 
 /** A screen over the pages, opened from one of them: the pager stays where it was underneath. */

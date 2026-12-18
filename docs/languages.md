@@ -1639,7 +1639,9 @@ screen is **"Conta"**.
   language and each phone gets its own.
 - **Coach and every taf** are told the reply rule with each message, English included: a
   `[tafs language]` line before the owner's words, after tafs' own opening lines, so the thread
-  still shows only the owner's words. **The rule:** answer in the language of the person's message;
+  still shows only the owner's words. **The rule:** answer in the language of the person's message, or of their last one when this
+  has none of their words (an approval answered, a wait: 18 Dec, a Setup Eval run's English owner got "I'm waiting for
+  you to open Refunds" in Spanish first, then an apology and the English);
   if that isn't clear (a short line, a number, a name), in the app's language; never in a data
   source's (a sheet, an email, a page, an account's locale: 18 Nov, an English message to a taf on a
   French Google account came back in French). The whole answer is in that one language, from its first word, with
