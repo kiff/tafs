@@ -5233,7 +5233,7 @@ class AppModel(
       return false
     }
     // A computer's ask ([asked]) answers only the step as read now: its batch the very JSON of this read's, both halves there.
-    if (asked != null && (coachToolsAskedAfter(asked, tools) == null)) {
+    if (asked != null && coachToolsAskedAfter(asked, tools)?.let { it == _askFrames.value[asked.id] } != true) {
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
@@ -6235,7 +6235,9 @@ class AppModel(
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
     // Coach's tools step goes through this phone's own Coach start, with the ask's batch, only while it still matches.
     if (act is bot.tafs.app.kiff.AskAct.CoachTools) {
-      if (coachToolsAsked(ask) == null) return false
+      // Shown = signed: the step as it reads now must still draw the very frame the person saw, never another draft's lines.
+      val shown = _askFrames.value[ask.id]
+      if (coachToolsAsked(ask)?.let { it == shown } != true) return false
       _askError.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false

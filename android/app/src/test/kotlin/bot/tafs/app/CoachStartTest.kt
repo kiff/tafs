@@ -279,6 +279,32 @@ class CoachStartTest {
     assertEquals(KiffClient.json.parseToJsonElement(cardBody), KiffClient.json.parseToJsonElement(String(card.body!!)))
   }
 
+  /**
+   * Shown = signed: the step read again between the draw and the tap, with the same batch but another draft, signs nothing,
+   * since its lines aren't the ones the person saw. Two checks hold it, at Approve and in Give after its own read; fails when
+   * both hold the ask only to the batch (plant: both frame comparisons dropped).
+   */
+  @Test fun aComputersAskWhoseStepChangedSinceItWasShownSignsNothing() = runTest {
+    reads()
+    startAnswers()
+    val m = model()
+    m.refreshConnections()
+    assertTrue(m.startCoach())
+    transport.answer("GET /v1/me/asks", 200, askFor(connectBody))
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Always asks you")), m.askFrames.value[ask.id])
+    // tafs cloud's step, read again: the same batch, its Card now worded otherwise.
+    transport.reset()
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":${toGive.replace("Always asks you", "Goes ahead, up to 5 a day")}}""")
+    m.loadCoachTools()
+    val before = auth.asked.size
+    assertFalse(m.approveAsk(ask, "Give Coach its Card"))
+    assertEquals("no fingerprint asked", before, auth.asked.size)
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
   /** Once Coach exists, a computer's ask for another batch than the step's is never drawn or sent: Decline only. */
   @Test fun aComputersAskForAnotherBatchOnceCoachExistsIsNeverDrawnOrSent() = runTest {
     reads()
