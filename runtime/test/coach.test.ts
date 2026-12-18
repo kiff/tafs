@@ -58,16 +58,14 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
   });
 
-  it("never signs a Card with a ceiling, and counts a Card given by its own terms", () => {
-    // The ceiling is gone (the owner's choice, 17 Dec): a Card never grows without the owner seeing it again.
+  it("drafts no ceiling on any of Coach's Cards, and counts a Card in force given by its own terms", () => {
+    // Nothing is added to a Card of Coach's without the person's signature: no Card is drafted with a ceiling.
     expect((coachCardsDraft("setup-acme").cards as Array<Record<string, unknown>>).some((c) => "ceiling" in c)).toBe(false);
     // A Card in force missing one of its own actions isn't given; a listing with no grants isn't compared.
     const reads = COACH_CARDS.find((c) => c.id === "coach-reads")!;
     expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
     expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
     expect(coachCardHeld(reads, {})).toBe(true);
-    const dial = COACH_CARDS.find((c) => c.id === "coach-taf-dial")!;
-    expect(coachCardHeld(dial, { on_exceed: "refuse" })).toBe(true);
   });
 });
 

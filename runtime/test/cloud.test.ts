@@ -194,14 +194,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       const made = body.connections.map((c) => c.name);
       account.connections = [...(account.connections ?? []).filter((c) => !made.includes(c.name)),
         ...body.connections.map((c) => ({ name: c.name, url: c.url, control: true, mode: "verify", read_only: c.read_only === true }))];
-      // Then KIFF grows Coach's Cards in force signed with the ceiling with each tool no other Card of Coach's holds.
-      const grows = account.mandates.filter((m) => m.active && m.ceiling === "coach_listed");
-      const cards = grows.flatMap((m) => {
-        const added = made.filter((n) => !account.mandates.some((o) => o.subject === m.subject && (o.grants ?? []).some((g) => g.action === n)));
-        m.grants = [...(m.grants ?? []), ...added.map((action) => ({ action }))];
-        return added.length ? [{ id: m.id, added }] : [];
-      });
-      return new Response(JSON.stringify({ connected: made, already: [], replaced: [], cards }), { status: 201 });
+      return new Response(JSON.stringify({ connected: made, already: [], replaced: [] }), { status: 201 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections") {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -4370,7 +4363,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(w.account.coachSent).toBeUndefined();
   });
 
-  it("asks for a listed tool's own Card once it's connected on its own: no Card grows by itself", async () => {
+  it("connects a listed tool on its own after the first consent, and still asks for its own Card: nothing grows a Card unsigned", async () => {
     const w = world();
     await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     const mcp = "https://tafs.test/v1/mcp";
@@ -4378,19 +4371,17 @@ describe("Setup (kiff/agents#91)", () => {
     const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
     const held = (c: (typeof COACH_CARDS)[number]): Mandate => ({ id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })) });
     const cardOf = (tool: string) => COACH_CARDS.find((c) => c.actions.includes(tool))!;
-    // The ceiling is gone (the owner's choice, 17 Dec).
-    {
-      // A tool newly on KIFF's list, with a Card of its own here that was never signed: connected on its own, and its own
-      // Card asked for, alone and with no ceiling.
-      w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
-      w.account.connections = given.filter((c) => c.name !== "web_read");
-      const r = await read();
-      expect(r.state).toBe("to_give");
-      expect(r.connect).toBeUndefined();
-      expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
-      expect(r.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
-      expect(JSON.stringify(r.card.body)).not.toContain("ceiling");
-    }
+    // A tool newly on KIFF's list, with a Card of its own never signed: the tool connects on its own, and its Card is the
+    // person's to sign, even where another Card of Coach's already lists the tool.
+    w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
+    w.account.mandates.find((m) => m.id === "coach-reads")!.grants!.push({ action: "web_read" });
+    w.account.connections = given.filter((c) => c.name !== "web_read");
+    const step = await read();
+    expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
+    expect(step.state).toBe("to_give");
+    expect(step.connect).toBeUndefined();
+    expect(step.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
+    expect(JSON.stringify(step.card.body)).not.toContain("ceiling");
   });
 
   it("starts once, needs the right to manage Cards and a draft, and never takes a taf's name", async () => {

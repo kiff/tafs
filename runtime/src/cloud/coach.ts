@@ -551,9 +551,10 @@ export function coachConnect(missing: ToolDef[], mcp: string, replace: string[] 
 
 /**
  * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, its day's
- * count and every action it grants. A Card issued before its terms
+ * count, and every action it grants. A Card issued before its terms
  * changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as given, so its draft comes back for
- * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared.
+ * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared;
+ * KIFF lists no ceiling for a Card that has none.
  */
 export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInForce): boolean {
   if (held.on_exceed !== undefined && held.on_exceed !== (card.asks ? "owner" : "refuse")) return false;

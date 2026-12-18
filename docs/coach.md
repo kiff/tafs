@@ -107,9 +107,8 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
    the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
    every missing tool is to give, as before.
-   A listed tool connected on its own still has its own Card asked for: no Card of Coach's is signed with a ceiling, so
-   none grows without the owner seeing it (the owner's choice, 17 Dec). A Card in force missing one of its own actions
-   isn't given.
+   A listed tool's own Card is still asked for, as any of Coach's Cards: nothing is added to a Card without the person's
+   signature. A Card in force missing one of its own actions isn't given.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was
@@ -548,14 +547,23 @@ things (`runtime/src/cloud/approval.ts`):
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
   covering a write after it is still refused as never agreed. No Agree goes through blind
   (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
-  in a message (409 `rules_blank`), when the notice isn't in the conversation, when its text has
-  fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
+  in a message (409 `rules_blank`), when the confirm names no notice in `agrees`, when the notice
+  isn't in the conversation at or before the confirm (the newest with that id counts), or its newest
+  showing, which the agreement records, isn't whole either or isn't that same notice (its rules and rows: a
+  notice shown again with other rules is agreed under its own confirm, and that Agree is refused as 409
+  `rules_changed`, "these rules changed after you were asked, so this Agree no longer counts"), when its text
+  has no row, or fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
   isn't drawn; from `draft-the-card@86` each rule carries its own `line`, and kiff/agents' `show`
   writes the notice's text from them, one a row, so the rows never rest on Coach's line breaks),
   or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
   connection's approval shown, or a connection asked of planque), where it lists nothing the taf
   may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
-  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. From
+  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The conversation
+  read and the message stream serve `agreeable` on each confirm that asks for an Agree (it offers `agree`, or names
+  a notice), from the same check (`blindAgree`): `false` where its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
+  checks the stored conversation together with the cards it showed this turn (kiff/agents stores a turn's events after it
+  streams them). It leaves the field out when it can't read the conversation or finds no such notice, and the
+  conversation read has it. From
   `draft-the-card@87`, a tool KIFF doesn't know (its class rests on "unknown is closed" alone) that its app marks
   read-only gets its irreversible opening on its grant and a Card that counts its calls, so the approval can offer
   the person "It only reads" (KIFF shows `kind_floor: read` only there). Coach never signs that kind: only the person
