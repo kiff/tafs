@@ -911,6 +911,7 @@ object Words {
     object Activity {
       val card: String get() = Res.s(R.string.coach_activity_card)
       val connection: String get() = Res.s(R.string.coach_activity_connection)
+      val domain: String get() = Res.s(R.string.coach_activity_domain)
       val installVersion: String get() = Res.s(R.string.coach_activity_install_version)
       val kiff: String get() = Res.s(R.string.coach_activity_kiff)
       val pause: String get() = Res.s(R.string.coach_activity_pause)

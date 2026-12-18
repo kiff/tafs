@@ -117,6 +117,8 @@ export class Steps {
         }
       }
       case "kiff_draft": return w.doing_draft;
+      // A domain saved for the owner (pick-a-domain's template, build-a-domain's walk): the steps of their work, never "domain".
+      case "kiff_domain_draft": case "kiff_domain_built": return w.doing_domain;
       case "kiff_card": return w.doing_card;
       case "kiff_pending": return w.doing_pending;
       case "tafs_state": return w.doing_tafs;

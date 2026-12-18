@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">ការបើកតំណដែលវាបង្កើតខ្លួនឯង ទៅគេហទំព័រដែល Card របស់វាមិនបានដាក់ឈ្មោះ</string>
     <string name="coach_activity_card">កំពុងរៀបចំ Card…</string>
     <string name="coach_activity_connection">កំពុងធ្វើការលើការតភ្ជាប់…</string>
+    <string name="coach_activity_domain">កំពុងរក្សាទុកជំហាននៃការងារ…</string>
     <string name="coach_activity_install_version">កំពុងដំឡើងកំណែថ្មី…</string>
     <string name="coach_activity_kiff">កំពុងពិនិត្យ KIFF…</string>
     <string name="coach_activity_pause">កំពុងផ្អាក ឬបន្ត taf…</string>

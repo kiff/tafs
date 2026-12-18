@@ -956,6 +956,7 @@
     <string name="chrome_full_waits_link">Otwarcie linku, który sam utworzył, do strony, której jego Card nie wskazuje</string>
     <string name="coach_activity_card">Przygotowywanie Card…</string>
     <string name="coach_activity_connection">Praca nad połączeniem…</string>
+    <string name="coach_activity_domain">Zapisuję kroki pracy…</string>
     <string name="coach_activity_install_version">Instalowanie nowej wersji…</string>
     <string name="coach_activity_kiff">Sprawdzanie KIFF…</string>
     <string name="coach_activity_pause">Wstrzymywanie lub wznawianie tafa…</string>

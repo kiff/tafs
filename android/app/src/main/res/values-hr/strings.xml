@@ -922,6 +922,7 @@
     <string name="chrome_full_waits_link">Otvaranje poveznice koju je sam napravio prema stranici koju njegov Card ne imenuje</string>
     <string name="coach_activity_card">Priprema Carda…</string>
     <string name="coach_activity_connection">Rad na vezi…</string>
+    <string name="coach_activity_domain">Spremam korake posla…</string>
     <string name="coach_activity_install_version">Instaliranje nove verzije…</string>
     <string name="coach_activity_kiff">Provjera KIFF-a…</string>
     <string name="coach_activity_pause">Pauziranje ili nastavak tafa…</string>

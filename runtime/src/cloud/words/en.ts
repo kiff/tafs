@@ -120,6 +120,7 @@ export const en = {
   removal_goes: (apps: string[]) => `${new Intl.ListFormat("en", { type: "conjunction" }).format(apps)} ${apps.length > 1 ? "go" : "goes"} with it.`,
   removal_stays: (app: string, tafs: string[]) => `${app} stays: ${new Intl.ListFormat("en", { type: "conjunction" }).format(tafs)} ${tafs.length > 1 ? "use" : "uses"} it.`,
   doing_draft: "Drafting the Card…",
+  doing_domain: "Saving the steps of the work…",
   doing_card: "Reading the taf's Card…",
   doing_pending: "Checking what waits for you…",
   doing_tafs: "Looking at your tafs…",

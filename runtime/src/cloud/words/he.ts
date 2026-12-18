@@ -290,6 +290,7 @@ export const he: Partial<Words> = {
   removal_goes: (apps) => `${list(apps)} ${apps.length > 1 ? "יוסרו" : "יוסר"} יחד איתו.`,
   removal_stays: (app, tafs) => `${app} נשאר: ${list(tafs)} ${tafs.length > 1 ? "משתמשים" : "משתמש"} בו.`,
   doing_draft: "מנסח את ה-Card…",
+  doing_domain: "שומר את שלבי העבודה…",
   doing_card: "קורא את ה-Card של ה-taf…",
   doing_pending: "בודק מה ממתין לך…",
   doing_tafs: "מסתכל על ה-tafs שלך…",

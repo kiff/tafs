@@ -100,6 +100,7 @@ export const ko: Words = {
   removal_goes: (apps: string[]) => `${list(apps)}도 함께 제거됩니다.`,
   removal_stays: (app: string, tafs: string[]) => `${app}은(는) 남습니다: ${list(tafs)}이(가) 사용합니다.`,
   doing_draft: "Card 초안을 작성하는 중…",
+  doing_domain: "작업 단계를 저장하는 중…",
   doing_card: "taf의 Card를 읽는 중…",
   doing_pending: "나를 기다리는 것을 확인하는 중…",
   doing_tafs: "내 tafs를 살펴보는 중…",

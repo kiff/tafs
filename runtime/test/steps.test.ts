@@ -50,6 +50,20 @@ describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
   });
 });
 
+describe("a domain saved for the owner, in every language (legal-i18n 7831307820)", () => {
+  it("says the steps of the work for both domain tools, in each language, and never the word domain", () => {
+    for (const lang of LANGUAGES) {
+      const s = new Steps(new Map(), lang);
+      const said = (wordsIn(lang) as unknown as Record<string, string>).doing_domain;
+      expect(said, lang).toEqual(expect.stringMatching(/…$/));
+      expect(s.call("kiff_domain_draft", {}), lang).toBe(said);
+      expect(s.call("kiff_domain_built", {}), lang).toBe(said);
+    }
+    expect(WORDS_EN.doing_domain).toBe("Saving the steps of the work…");
+    expect(WORDS_EN.doing_domain.toLowerCase()).not.toContain("domain");
+  });
+});
+
 describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () => {
   it("keeps the first line's words and drops a service's prefix, ids, codes and hashes", () => {
     expect(whyOf("planque answered 403: Google Sheets refused the write: the sheet was renamed.\nstack…")).toBe("Google Sheets refused the write: the sheet was renamed.");

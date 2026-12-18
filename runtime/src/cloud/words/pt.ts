@@ -101,6 +101,7 @@ export const pt: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "saem" : "sai"} com ele.`,
   removal_stays: (app: string, tafs: string[]) => `${app} fica: ${tafs.length > 1 ? "usam-no" : "usa-o"} ${list(tafs)}.`,
   doing_draft: "A redigir o Card…",
+  doing_domain: "A guardar as etapas do trabalho…",
   doing_card: "A ler o Card do taf…",
   doing_pending: "A verificar o que está à sua espera…",
   doing_tafs: "A ver os seus tafs…",

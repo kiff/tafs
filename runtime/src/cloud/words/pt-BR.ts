@@ -93,6 +93,7 @@ export const ptBR: Words = {
   step_reads_next: (vendor: string) => vendor ? `Em seguida: peça ao Coach para continuar sem ler ${vendor} primeiro.` : "Em seguida: peça ao Coach para continuar sem ler o app primeiro.",
   reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} está conectado` : "O app está conectado"}: as leituras que o Coach faz durante a configuração não foram aprovadas novamente${why ? `: ${why}` : ""}. Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.`,
   doing_draft: "Redigindo o Card…",
+  doing_domain: "Salvando as etapas do trabalho…",
   doing_card: "Lendo o Card do taf…",
   doing_pending: "Verificando o que está esperando por você…",
   doing_tafs: "Vendo seus tafs…",

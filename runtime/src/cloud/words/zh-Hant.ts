@@ -96,6 +96,7 @@ export const zhHant: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} 會隨之移除。`,
   removal_stays: (app: string, tafs: string[]) => `${app} 會保留：${list(tafs)} 正在使用它。`,
   doing_draft: "正在擬定 Card…",
+  doing_domain: "正在儲存工作的步驟…",
   doing_card: "正在讀取 taf 的 Card…",
   doing_pending: "正在檢查有什麼在等您…",
   doing_tafs: "正在查看您的 taf…",

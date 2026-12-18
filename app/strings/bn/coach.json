@@ -1,6 +1,7 @@
 {
   "coach.activity.card": "Card তৈরি করা হচ্ছে…",
   "coach.activity.connection": "সংযোগ নিয়ে কাজ চলছে…",
+  "coach.activity.domain": "কাজের ধাপগুলো সংরক্ষণ করা হচ্ছে…",
   "coach.activity.install_version": "নতুন সংস্করণ ইনস্টল করা হচ্ছে…",
   "coach.activity.kiff": "KIFF যাচাই করা হচ্ছে…",
   "coach.activity.pause": "একটি taf-এ বিরতি দেওয়া বা আবার চালু করা হচ্ছে…",

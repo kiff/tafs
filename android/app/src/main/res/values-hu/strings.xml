@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Saját maga által készített link megnyitása olyan webhelyre, amelyet a Cardja nem nevez meg</string>
     <string name="coach_activity_card">A Card előkészítése…</string>
     <string name="coach_activity_connection">Munka a kapcsolaton…</string>
+    <string name="coach_activity_domain">A munka lépéseinek mentése…</string>
     <string name="coach_activity_install_version">Az új verzió telepítése…</string>
     <string name="coach_activity_kiff">A KIFF ellenőrzése…</string>
     <string name="coach_activity_pause">Egy taf szüneteltetése vagy folytatása…</string>

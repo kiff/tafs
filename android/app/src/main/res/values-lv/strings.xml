@@ -922,6 +922,7 @@
     <string name="chrome_full_waits_link">Paša izveidotas saites atvēršana uz vietni, ko tā Card nenosauc</string>
     <string name="coach_activity_card">Sagatavo Card…</string>
     <string name="coach_activity_connection">Strādā pie savienojuma…</string>
+    <string name="coach_activity_domain">Saglabāju darba soļus…</string>
     <string name="coach_activity_install_version">Instalē jauno versiju…</string>
     <string name="coach_activity_kiff">Pārbauda KIFF…</string>
     <string name="coach_activity_pause">Iepauzē vai turpina taf…</string>

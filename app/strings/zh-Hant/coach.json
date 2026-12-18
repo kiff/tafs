@@ -1,6 +1,7 @@
 {
   "coach.activity.card": "正在準備 Card…",
   "coach.activity.connection": "正在處理連線…",
+  "coach.activity.domain": "正在儲存工作的步驟…",
   "coach.activity.install_version": "正在安裝新版本…",
   "coach.activity.kiff": "正在檢查 KIFF…",
   "coach.activity.pause": "正在暫停或繼續 taf…",

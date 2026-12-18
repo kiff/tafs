@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Отворање линк што сам го направил кон страница што неговата Card не ја именува</string>
     <string name="coach_activity_card">Го подготвувам Card…</string>
     <string name="coach_activity_connection">Работам на врската…</string>
+    <string name="coach_activity_domain">Ги зачувувам чекорите на работата…</string>
     <string name="coach_activity_install_version">Ја инсталирам новата верзија…</string>
     <string name="coach_activity_kiff">Го проверувам KIFF…</string>
     <string name="coach_activity_pause">Паузирам или продолжувам taf…</string>

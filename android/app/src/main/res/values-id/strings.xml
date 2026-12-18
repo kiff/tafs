@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">Membuka tautan yang dibuatnya sendiri ke situs yang tidak disebut Card-nya</string>
     <string name="coach_activity_card">Menyiapkan Card…</string>
     <string name="coach_activity_connection">Mengerjakan koneksi…</string>
+    <string name="coach_activity_domain">Menyimpan langkah-langkah pekerjaan…</string>
     <string name="coach_activity_install_version">Memasang versi baru…</string>
     <string name="coach_activity_kiff">Memeriksa KIFF…</string>
     <string name="coach_activity_pause">Menjeda atau melanjutkan taf…</string>

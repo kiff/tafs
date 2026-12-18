@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">開啟它自己建立、指向其 Card 未指名網站的連結</string>
     <string name="coach_activity_card">正在準備 Card…</string>
     <string name="coach_activity_connection">正在處理連線…</string>
+    <string name="coach_activity_domain">正在儲存工作的步驟…</string>
     <string name="coach_activity_install_version">正在安裝新版本…</string>
     <string name="coach_activity_kiff">正在檢查 KIFF…</string>
     <string name="coach_activity_pause">正在暫停或繼續 taf…</string>

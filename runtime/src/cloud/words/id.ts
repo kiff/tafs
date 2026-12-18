@@ -96,6 +96,7 @@ export const id: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ikut pergi bersamanya.`,
   removal_stays: (app: string, tafs: string[]) => `${app} tetap ada: ${list(tafs)} menggunakannya.`,
   doing_draft: "Menyusun Card…",
+  doing_domain: "Menyimpan langkah-langkah pekerjaan…",
   doing_card: "Membaca Card taf…",
   doing_pending: "Memeriksa apa yang menunggu Anda…",
   doing_tafs: "Melihat taf Anda…",

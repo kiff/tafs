@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Hapja e një lidhjeje që e ka bërë vetë drejt një sajti që Card-i i tij nuk e emërton</string>
     <string name="coach_activity_card">Po përgatitet Card-i…</string>
     <string name="coach_activity_connection">Po punohet te lidhja…</string>
+    <string name="coach_activity_domain">Po ruhen hapat e punës…</string>
     <string name="coach_activity_install_version">Po instalohet versioni i ri…</string>
     <string name="coach_activity_kiff">Po kontrollohet KIFF…</string>
     <string name="coach_activity_pause">Po pezullohet ose rifillohet një taf…</string>

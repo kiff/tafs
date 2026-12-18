@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Einen selbst erstellten Link zu einer Website öffnen, die seine Card nicht nennt</string>
     <string name="coach_activity_card">Card wird vorbereitet…</string>
     <string name="coach_activity_connection">Verbindung wird bearbeitet…</string>
+    <string name="coach_activity_domain">Die Schritte der Arbeit werden gespeichert…</string>
     <string name="coach_activity_install_version">Neue Version wird installiert…</string>
     <string name="coach_activity_kiff">KIFF wird geprüft…</string>
     <string name="coach_activity_pause">taf wird pausiert oder fortgesetzt…</string>

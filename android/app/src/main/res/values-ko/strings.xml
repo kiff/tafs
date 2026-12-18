@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">Card에 없는 사이트로 스스로 만든 링크 열기</string>
     <string name="coach_activity_card">Card를 준비하는 중…</string>
     <string name="coach_activity_connection">연결을 처리하는 중…</string>
+    <string name="coach_activity_domain">작업 단계를 저장하는 중…</string>
     <string name="coach_activity_install_version">새 버전을 설치하는 중…</string>
     <string name="coach_activity_kiff">KIFF를 확인하는 중…</string>
     <string name="coach_activity_pause">taf를 일시 중지하거나 재개하는 중…</string>

@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Öz yaratdığı keçidi Card-ının adlandırmadığı sayta açmaq</string>
     <string name="coach_activity_card">Card hazırlanır…</string>
     <string name="coach_activity_connection">Qoşulma üzərində işlənir…</string>
+    <string name="coach_activity_domain">İşin addımları saxlanılır…</string>
     <string name="coach_activity_install_version">Yeni versiya quraşdırılır…</string>
     <string name="coach_activity_kiff">KIFF yoxlanılır…</string>
     <string name="coach_activity_pause">Taf-a fasilə verilir və ya davam etdirilir…</string>

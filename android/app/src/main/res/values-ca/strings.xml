@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Obrir un enllaç que ha creat ell mateix cap a un lloc que el seu Card no esmenta</string>
     <string name="coach_activity_card">Preparant el Card…</string>
     <string name="coach_activity_connection">Treballant en la connexió…</string>
+    <string name="coach_activity_domain">Desant els passos de la feina…</string>
     <string name="coach_activity_install_version">Instal·lant la versió nova…</string>
     <string name="coach_activity_kiff">Comprovant KIFF…</string>
     <string name="coach_activity_pause">Posant en pausa o reprenent un taf…</string>

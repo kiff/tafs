@@ -96,6 +96,7 @@ export const hu: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} vele együtt távozik.`,
   removal_stays: (app: string, tafs: string[]) => `${app} marad: ${list(tafs)} használja.`,
   doing_draft: "Összeállítom a Cardot…",
+  doing_domain: "A munka lépéseinek mentése…",
   doing_card: "Olvasom a taf Cardját…",
   doing_pending: "Megnézem, mi vár rád…",
   doing_tafs: "Megnézem a tafjaidat…",

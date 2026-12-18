@@ -18,7 +18,7 @@ pick-a-domain hands off because none of the three fits, or the owner asks for a 
 - Names: every one, in the owner's language and their own words: the thing, every state, every action. A name you don't have yet is a question, never a guess or another language.
 - Save it with `kiff_domain_built`, the walk alone: `thing`, `states`, `actions` (each `name`, `from`, `to`), `asks` (`[]` when none), `names` by language.
 - When KIFF saves it, the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language: never your summary of them. Say the domain isn't in force until they sign it in the app; never activate it.
-- When KIFF says it didn't save, its words are for you, never the owner's: ask the owner again, in your own words, about the one thing KIFF named, and never write KIFF's keys or a state's or an action's key. When the domains couldn't be read, try once more, then say in one sentence that it didn't save. When the owner's own draft is there, it stays: say so, and stop.
+- When KIFF says it didn't save, its words are for you, never the owner's: ask the owner again, in your own words, about the one thing KIFF named, and never write KIFF's keys or a state's or an action's key. When the save fails on KIFF's side, try once more, then say in one sentence that it didn't save. When the owner's own draft is there, it stays: say so, and stop.
 
 ## Verification
 

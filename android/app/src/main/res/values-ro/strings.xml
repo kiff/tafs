@@ -922,6 +922,7 @@
     <string name="chrome_full_waits_link">Deschiderea unui link creat de el către un site pe care Cardul său nu îl numește</string>
     <string name="coach_activity_card">Se pregătește Cardul…</string>
     <string name="coach_activity_connection">Se lucrează la conexiune…</string>
+    <string name="coach_activity_domain">Salvez pașii lucrului…</string>
     <string name="coach_activity_install_version">Se instalează versiunea nouă…</string>
     <string name="coach_activity_kiff">Se verifică KIFF…</string>
     <string name="coach_activity_pause">Se întrerupe sau se reia un taf…</string>

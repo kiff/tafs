@@ -290,6 +290,7 @@ export const ur: Partial<Words> = {
   removal_goes: (apps) => `${list(apps)} بھی ساتھ ${apps.length > 1 ? "ہٹ جاتی ہیں" : "ہٹ جاتی ہے"}۔`,
   removal_stays: (app, tafs) => `${app} رہتی ہے: ${list(tafs)} اسے استعمال ${tafs.length > 1 ? "کرتے ہیں" : "کرتا ہے"}۔`,
   doing_draft: "Card کا مسودہ تیار کر رہا ہے…",
+  doing_domain: "کام کے مراحل محفوظ کیے جا رہے ہیں…",
   doing_card: "taf کا Card پڑھ رہا ہے…",
   doing_pending: "دیکھ رہا ہے کہ کیا آپ کا منتظر ہے…",
   doing_tafs: "آپ کے tafs دیکھ رہا ہے…",

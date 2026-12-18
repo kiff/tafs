@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">Mở một liên kết nó tự tạo tới trang mà Card của nó không nêu tên</string>
     <string name="coach_activity_card">Đang chuẩn bị Card…</string>
     <string name="coach_activity_connection">Đang xử lý kết nối…</string>
+    <string name="coach_activity_domain">Đang lưu các bước của công việc…</string>
     <string name="coach_activity_install_version">Đang cài phiên bản mới…</string>
     <string name="coach_activity_kiff">Đang kiểm tra KIFF…</string>
     <string name="coach_activity_pause">Đang tạm dừng hoặc tiếp tục một taf…</string>

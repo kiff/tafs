@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Өөрөө үүсгэсэн холбоосыг түүний Card нэрлээгүй сайт руу нээх</string>
     <string name="coach_activity_card">Card-ыг бэлтгэж байна…</string>
     <string name="coach_activity_connection">Холболт дээр ажиллаж байна…</string>
+    <string name="coach_activity_domain">Ажлын алхмуудыг хадгалж байна…</string>
     <string name="coach_activity_install_version">Шинэ хувилбарыг суулгаж байна…</string>
     <string name="coach_activity_kiff">KIFF-ийг шалгаж байна…</string>
     <string name="coach_activity_pause">Taf-ыг түр зогсоож эсвэл үргэлжлүүлж байна…</string>

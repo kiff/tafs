@@ -96,6 +96,7 @@ export const sl: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 2 ? "gredo" : apps.length === 2 ? "gresta" : "gre"} z njim.`,
   removal_stays: (app: string, tafs: string[]) => `${app} ostane: uporablja ga ${list(tafs)}.`,
   doing_draft: "Pripravljam Card…",
+  doing_domain: "Shranjujem korake dela…",
   doing_card: "Berem Card tafa…",
   doing_pending: "Preverjam, kaj čaka na vas…",
   doing_tafs: "Pregledujem vaše tafe…",

@@ -96,6 +96,7 @@ export const bg: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "си отиват" : "си отива"} с него.`,
   removal_stays: (app: string, tafs: string[]) => `${app} остава: използва го ${list(tafs)}.`,
   doing_draft: "Съставям Card…",
+  doing_domain: "Запазвам стъпките на работата…",
   doing_card: "Чета Card на taf…",
   doing_pending: "Проверявам какво ви чака…",
   doing_tafs: "Преглеждам вашите tafs…",

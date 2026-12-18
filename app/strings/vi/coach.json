@@ -1,6 +1,7 @@
 {
   "coach.activity.card": "Đang chuẩn bị Card…",
   "coach.activity.connection": "Đang xử lý kết nối…",
+  "coach.activity.domain": "Đang lưu các bước của công việc…",
   "coach.activity.install_version": "Đang cài phiên bản mới…",
   "coach.activity.kiff": "Đang kiểm tra KIFF…",
   "coach.activity.pause": "Đang tạm dừng hoặc tiếp tục một taf…",

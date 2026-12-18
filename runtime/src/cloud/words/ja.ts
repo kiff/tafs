@@ -103,6 +103,7 @@ export const ja: Words = {
   removal_goes: (apps: string[]) => `${list(apps)}も一緒に削除されます。`,
   removal_stays: (app: string, tafs: string[]) => `${app}は残ります：${list(tafs)}が使用しています。`,
   doing_draft: "Cardの下書きを作成しています…",
+  doing_domain: "作業の手順を保存しています…",
   doing_card: "tafのCardを読んでいます…",
   doing_pending: "あなたを待っているものを確認しています…",
   doing_tafs: "tafsを確認しています…",

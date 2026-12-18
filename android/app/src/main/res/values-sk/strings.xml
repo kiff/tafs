@@ -956,6 +956,7 @@
     <string name="chrome_full_waits_link">Otvorenie odkazu, ktorý sám vytvoril, na web, ktorý jeho Card nemenuje</string>
     <string name="coach_activity_card">Pripravujem Card…</string>
     <string name="coach_activity_connection">Pracujem na pripojení…</string>
+    <string name="coach_activity_domain">Ukladám kroky práce…</string>
     <string name="coach_activity_install_version">Inštalujem novú verziu…</string>
     <string name="coach_activity_kiff">Overujem u KIFF…</string>
     <string name="coach_activity_pause">Pozastavujem alebo obnovujem taf…</string>

@@ -96,6 +96,7 @@ export const lt: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "išeina" : "išeina"} kartu.`,
   removal_stays: (app: string, tafs: string[]) => `${app} lieka: ${list(tafs)} jį naudoja.`,
   doing_draft: "Rengiu Card…",
+  doing_domain: "Išsaugau darbo žingsnius…",
   doing_card: "Skaitau taf Card…",
   doing_pending: "Tikrinu, kas jūsų laukia…",
   doing_tafs: "Žiūriu jūsų taf…",

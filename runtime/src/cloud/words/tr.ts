@@ -96,6 +96,7 @@ export const tr: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} onunla birlikte gider.`,
   removal_stays: (app: string, tafs: string[]) => `${app} kalır: ${list(tafs)} onu kullanıyor.`,
   doing_draft: "Card'ı hazırlıyorum…",
+  doing_domain: "İşin adımları kaydediliyor…",
   doing_card: "Taf'ın Card'ını okuyorum…",
   doing_pending: "Sizi neyin beklediğine bakıyorum…",
   doing_tafs: "Taf'larınıza bakıyorum…",

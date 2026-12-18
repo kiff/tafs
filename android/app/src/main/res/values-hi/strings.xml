@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">खुद बनाया लिंक किसी ऐसी साइट पर खोलना जिसका नाम इसके Card पर नहीं है</string>
     <string name="coach_activity_card">Card तैयार हो रहा है…</string>
     <string name="coach_activity_connection">कनेक्शन पर काम हो रहा है…</string>
+    <string name="coach_activity_domain">काम के चरण सहेजे जा रहे हैं…</string>
     <string name="coach_activity_install_version">नया संस्करण इंस्टॉल हो रहा है…</string>
     <string name="coach_activity_kiff">KIFF जाँचा जा रहा है…</string>
     <string name="coach_activity_pause">taf को थामा या फिर शुरू किया जा रहा है…</string>

@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Отваряне на връзка, създадена от него, към сайт, който неговата Card не посочва</string>
     <string name="coach_activity_card">Подготвяне на Card…</string>
     <string name="coach_activity_connection">Работа по връзката…</string>
+    <string name="coach_activity_domain">Запазвам стъпките на работата…</string>
     <string name="coach_activity_install_version">Инсталиране на новата версия…</string>
     <string name="coach_activity_kiff">Проверка в KIFF…</string>
     <string name="coach_activity_pause">Пауза или възобновяване на taf…</string>

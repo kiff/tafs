@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Ise tehtud lingi avamine saidile, mida selle Card ei nimeta</string>
     <string name="coach_activity_card">Cardi ettevalmistamine…</string>
     <string name="coach_activity_connection">Tegelen ühendusega…</string>
+    <string name="coach_activity_domain">Salvestan töö samme…</string>
     <string name="coach_activity_install_version">Uue versiooni paigaldamine…</string>
     <string name="coach_activity_kiff">KIFFi kontrollimine…</string>
     <string name="coach_activity_pause">Tafi pausile panek või jätkamine…</string>

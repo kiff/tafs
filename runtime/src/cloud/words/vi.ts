@@ -96,6 +96,7 @@ export const vi: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} sẽ đi cùng nó.`,
   removal_stays: (app: string, tafs: string[]) => `${app} vẫn ở lại: ${list(tafs)} đang dùng nó.`,
   doing_draft: "Đang soạn Card…",
+  doing_domain: "Đang lưu các bước của công việc…",
   doing_card: "Đang đọc Card của taf…",
   doing_pending: "Đang kiểm tra những gì đang chờ bạn…",
   doing_tafs: "Đang xem các taf của bạn…",

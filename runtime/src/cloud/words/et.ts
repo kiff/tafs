@@ -96,6 +96,7 @@ export const et: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "lähevad" : "läheb"} sellega kaasa.`,
   removal_stays: (app: string, tafs: string[]) => `${app} jääb: ${list(tafs)} ${tafs.length > 1 ? "kasutavad" : "kasutab"} seda.`,
   doing_draft: "Koostan Cardi…",
+  doing_domain: "Salvestan töö samme…",
   doing_card: "Loen tafi Cardi…",
   doing_pending: "Kontrollin, mis sind ootab…",
   doing_tafs: "Vaatan sinu tafe…",

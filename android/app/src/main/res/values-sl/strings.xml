@@ -956,6 +956,7 @@
     <string name="chrome_full_waits_link">Odpiranje povezave, ki jo je ustvaril sam, do spletnega mesta, ki ga njegova Card ne imenuje</string>
     <string name="coach_activity_card">Pripravljam Card…</string>
     <string name="coach_activity_connection">Urejam povezavo…</string>
+    <string name="coach_activity_domain">Shranjujem korake dela…</string>
     <string name="coach_activity_install_version">Nameščam novo različico…</string>
     <string name="coach_activity_kiff">Preverjam pri KIFF…</string>
     <string name="coach_activity_pause">Začasno ustavljam ali nadaljujem taf…</string>

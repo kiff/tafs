@@ -1,6 +1,7 @@
 {
   "coach.activity.card": "Card를 준비하는 중…",
   "coach.activity.connection": "연결을 처리하는 중…",
+  "coach.activity.domain": "작업 단계를 저장하는 중…",
   "coach.activity.install_version": "새 버전을 설치하는 중…",
   "coach.activity.kiff": "KIFF를 확인하는 중…",
   "coach.activity.pause": "taf를 일시 중지하거나 재개하는 중…",

@@ -96,6 +96,7 @@ export const ro: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "pleacă" : "pleacă"} odată cu el.`,
   removal_stays: (app: string, tafs: string[]) => `${app} rămâne: îl folosește ${list(tafs)}.`,
   doing_draft: "Redactez Cardul…",
+  doing_domain: "Salvez pașii lucrului…",
   doing_card: "Citesc Cardul tafului…",
   doing_pending: "Verific ce vă așteaptă…",
   doing_tafs: "Mă uit la tafurile dvs.…",

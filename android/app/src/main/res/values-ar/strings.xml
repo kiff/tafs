@@ -1024,6 +1024,7 @@
     <string name="chrome_full_waits_link">فتح رابط أنشأه بنفسه إلى موقع لا تذكره الـ Card الخاصة به</string>
     <string name="coach_activity_card">جارٍ تجهيز الـ Card…</string>
     <string name="coach_activity_connection">جارٍ العمل على الاتصال…</string>
+    <string name="coach_activity_domain">يحفظ خطوات العمل…</string>
     <string name="coach_activity_install_version">جارٍ تثبيت النسخة الجديدة…</string>
     <string name="coach_activity_kiff">جارٍ التحقق من KIFF…</string>
     <string name="coach_activity_pause">جارٍ إيقاف taf مؤقتًا أو استئنافه…</string>

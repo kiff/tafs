@@ -956,6 +956,7 @@
     <string name="chrome_full_waits_link">Paties sukurtos nuorodos atidarymas į svetainę, kurios jo Card nenurodo</string>
     <string name="coach_activity_card">Ruošiama Card…</string>
     <string name="coach_activity_connection">Tvarkomas ryšys…</string>
+    <string name="coach_activity_domain">Išsaugau darbo žingsnius…</string>
     <string name="coach_activity_install_version">Diegiama nauja versija…</string>
     <string name="coach_activity_kiff">Tikrinama KIFF…</string>
     <string name="coach_activity_pause">Pristabdomas arba tęsiamas taf…</string>

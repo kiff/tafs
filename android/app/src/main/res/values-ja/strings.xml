@@ -854,6 +854,7 @@
     <string name="chrome_full_waits_link">Cardで指定していないサイトへの、自分で作ったリンクを開くこと</string>
     <string name="coach_activity_card">Cardを準備しています…</string>
     <string name="coach_activity_connection">接続を処理しています…</string>
+    <string name="coach_activity_domain">作業の手順を保存しています…</string>
     <string name="coach_activity_install_version">新しいバージョンをインストールしています…</string>
     <string name="coach_activity_kiff">KIFFを確認しています…</string>
     <string name="coach_activity_pause">tafを一時停止または再開しています…</string>

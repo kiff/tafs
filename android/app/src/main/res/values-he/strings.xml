@@ -922,6 +922,7 @@
     <string name="chrome_full_waits_link">פתיחת קישור שהוא יצר בעצמו לאתר שה-Card שלו לא מציין</string>
     <string name="coach_activity_card">מכין את ה-Card…</string>
     <string name="coach_activity_connection">עובד על החיבור…</string>
+    <string name="coach_activity_domain">שומר את שלבי העבודה…</string>
     <string name="coach_activity_install_version">מתקין את הגרסה החדשה…</string>
     <string name="coach_activity_kiff">בודק את KIFF…</string>
     <string name="coach_activity_pause">משהה או מחדש taf…</string>

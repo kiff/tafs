@@ -11216,6 +11216,8 @@ final class AppModel: ObservableObject {
         switch tool.components(separatedBy: "__").last ?? tool {
         case "planque": return Words.Coach.Activity.connection
         case "kiff_draft": return Words.Coach.Activity.card
+        // A domain saved for the owner (pick-a-domain, build-a-domain): the steps of their work.
+        case "kiff_domain_draft", "kiff_domain_built": return Words.Coach.Activity.domain
         case "kiff_card", "kiff_pending": return Words.Coach.Activity.kiff
         case "tafs_state": return Words.Coach.Activity.tafs
         case "taf_run": return Words.Coach.Activity.run

@@ -292,6 +292,7 @@ export const ar: Partial<Words> = {
   removal_goes: (apps) => `${list(apps)} ${apps.length > 1 ? "تُزال" : "يُزال"} معه.`,
   removal_stays: (app, tafs) => `${app} يبقى: ${list(tafs)} ${tafs.length > 1 ? "تستخدمه" : "يستخدمه"}.`,
   doing_draft: "يصوغ الـ Card…",
+  doing_domain: "يحفظ خطوات العمل…",
   doing_card: "يقرأ الـ Card الخاصة بالـ taf…",
   doing_pending: "يتحقق مما ينتظرك…",
   doing_tafs: "ينظر في الـ tafs الخاصة بك…",

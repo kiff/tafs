@@ -888,6 +888,7 @@
     <string name="chrome_full_waits_link">Özi döreden baglanyşygy Card-ynyň atlandyrmaýan saýtyna açmak</string>
     <string name="coach_activity_card">Card taýýarlanýar…</string>
     <string name="coach_activity_connection">Birikme bilen işlenýär…</string>
+    <string name="coach_activity_domain">Işiň ädimleri saklanýar…</string>
     <string name="coach_activity_install_version">Täze wersiýa gurulýar…</string>
     <string name="coach_activity_kiff">KIFF barlanýar…</string>
     <string name="coach_activity_pause">taf bes edilýär ýa-da dowam etdirilýär…</string>

@@ -96,6 +96,7 @@ export const th: Words = {
   removal_goes: (apps: string[]) => `${list(apps)} จะไปพร้อมกับมัน`,
   removal_stays: (app: string, tafs: string[]) => `${app} ยังอยู่: ${list(tafs)} ใช้มันอยู่`,
   doing_draft: "กำลังร่าง Card…",
+  doing_domain: "กำลังบันทึกขั้นตอนของงาน…",
   doing_card: "กำลังอ่าน Card ของ taf…",
   doing_pending: "กำลังตรวจสอบสิ่งที่รอคุณอยู่…",
   doing_tafs: "กำลังดู taf ของคุณ…",

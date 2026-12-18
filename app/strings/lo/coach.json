@@ -1,6 +1,7 @@
 {
   "coach.activity.card": "ກຳລັງກຽມ Card…",
   "coach.activity.connection": "ກຳລັງເຮັດວຽກກັບການເຊື່ອມຕໍ່…",
+  "coach.activity.domain": "ກຳລັງບັນທຶກຂັ້ນຕອນຂອງວຽກ…",
   "coach.activity.install_version": "ກຳລັງຕິດຕັ້ງເວີຊັນໃໝ່…",
   "coach.activity.kiff": "ກຳລັງກວດ KIFF…",
   "coach.activity.pause": "ກຳລັງຢຸດຊົ່ວຄາວ ຫຼື ສືບຕໍ່ taf…",
