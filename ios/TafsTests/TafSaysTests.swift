@@ -16,7 +16,8 @@ final class TafSaysTests: XCTestCase {
         }
         let body = #"""
         {"exceptions":[{"id":"ce_1","subject":"refunds-k5j6m5qx","action":"create_refund","title":"Refund a payment","entity_id":"tc-bc422e3c",
-          "status":"held","breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
+          "status":"held","reason_text":"150.00 EUR is above the 100.00 EUR limit for one call",
+          "breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
           "parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
           "arguments":{"payment_intent":"pi_3USLXh","amount":15000,"kiff_operation_id":"op_1","kiff_about":"Order 1042","kiff_reason":"Arrived broken"},
           "taf_about":\#(json(about)),"taf_reason":\#(json(reason)),

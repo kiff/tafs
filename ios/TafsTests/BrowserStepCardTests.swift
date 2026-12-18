@@ -13,7 +13,7 @@ final class BrowserStepCardTests: XCTestCase {
         let block = browser.map { #","browser":"# + $0 } ?? ""
         let body = #"""
         {"exceptions":[{"id":"ce_1","subject":"shopper-k5j6m5qx","action":"browse_click","title":"Click in Chrome","entity_id":"st_1",
-          "status":"held","breaches":[{"outcome":"held_always","reason":"A pay step always asks you"}],
+          "status":"held","reason_text":"A pay step always asks you","breaches":[{"outcome":"held_always","reason":"A pay step always asks you"}],
           "arguments":{"ref":"e12","kiff_operation_id":"op_1"}\#(kiff)\#(block),
           "created_at":"2026-11-21T14:00:00.000Z","expires_at":"2026-11-21T14:10:00Z"}]}
         """#
