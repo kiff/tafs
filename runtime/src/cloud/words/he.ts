@@ -71,7 +71,7 @@ export const he: Partial<Words> = {
   approval_money_lookups: (tool: string) => `בטיוטה הזו, "${tool}" לא נמצא ב-Card משלו לבדיקת תשלומים במסגרת המשימה. שום דבר לא אושר. Coach מנסח אותה שוב.`,
   approval_browse_act_opens: (tool) => `ה-Card הזה לא יאמר ש-"${tool}" שואל אותך בטלפון לפני כל מילוי או לחיצה, כמו ש-KIFF עושה. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_no_card: "בטיוטת ה-Card הזו אין Card, ולכן היא לא מכסה אף אחד מהכלים של ה-taf. שום דבר לא אושר. Coach מנסח אותה שוב.",
-  approval_registered_name: (asked, given) => `ה-Card הזה קורא לכלי "${asked}", אבל החיבור נותן אותו ל-taf בשם "${given}". שום דבר לא אושר. Coach מנסח אותו שוב.`,
+  approval_registered_name: (tool) => `ה-Card הזה קורא ל-"${tool}" בשם של חיבור אחר, לא בשם שהחיבור של ה-taf נותן לו. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_lifetime_cap: (tool) => `ה-Card הזה יאפשר להשתמש ב-"${tool}" רק מספר קבוע של פעמים בסך הכול, על פני כל הפריטים, ולא לכל אחד. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_lifetime_sum: (tool) => `ה-Card הזה יגביל את "${tool}" לסכום כולל לאורך כל חייו, על פני כל הפריטים, דבר שלא סוכם. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_day_total_twice: (tool) => `ה-Card הזה יקבע שני סכומים יומיים ל-"${tool}", כך שמה שמעבר למגבלה עלול להיות מוכרע אחרת ממה שסוכם. שום דבר לא אושר. Coach מנסח אותו שוב.`,

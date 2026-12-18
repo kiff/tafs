@@ -31,7 +31,7 @@ class CardLinesDrawnTest {
   @get:Rule val compose = createComposeRule()
 
   private val draft = KiffClient.json.decodeFromString<AgentDraft>(
-    """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment: up to €204 each"]}],"lines":[
+    """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment: up to €204 each"]}],"category_lines":[
       {"group":"cant","category":"closed","words":"Can't delete anything"},
       {"group":"goes_ahead","category":"money","words":"Refunds a payment, up to €204 each"},
       {"group":"asks_first","category":"send","words":"Answers the person who wrote"}]}""",

@@ -193,7 +193,7 @@ export const en = {
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
-  approval_registered_name: (asked: string, given: string) => `This Card names "${asked}", but the connection gives the taf that tool as "${given}". Nothing was approved. Coach drafts it again.`,
+  approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
   approval_lifetime_cap: (tool: string) => `This Card would let "${tool}" be used only a set number of times ever, across every item, not for each one. Nothing was approved. Coach drafts it again.`,
   approval_lifetime_sum: (tool: string) => `This Card would cap "${tool}" at a total amount over its whole life, across every item, which wasn't agreed. Nothing was approved. Coach drafts it again.`,
   approval_day_total_twice: (tool: string) => `This Card would set two daily totals for "${tool}", so one could decide past the limit differently from what was agreed. Nothing was approved. Coach drafts it again.`,

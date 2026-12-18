@@ -161,7 +161,7 @@ export const tr: Words = {
   approval_money_lookups: (tool: string) => `Bu taslakta "${tool}", iş kapsamında ödeme sorgulamak için ayrı bir Card'da değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_browse_act_opens: (tool: string) => `Bu Card, KIFF'in yaptığı gibi "${tool}" aracının her doldurma veya tıklamadan önce telefonunuzda size sorduğunu söylemezdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_no_card: "Bu Card taslağında Card yok, bu yüzden taf'ın hiçbir aracını kapsamıyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
-  approval_registered_name: (asked: string, given: string) => `Bu Card "${asked}" aracını adlandırıyor, ama bağlantı taf'a bu aracı "${given}" olarak veriyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
+  approval_registered_name: (tool: string) => `Bu Card "${tool}" aracını başka bir bağlantının adıyla adlandırıyor, taf'ın bağlantısının verdiği adla değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_lifetime_cap: (tool: string) => `Bu Card, "${tool}" aracının toplamda yalnızca belirli sayıda kullanılmasına izin verirdi; her öğe için değil, tüm öğeler birlikte. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_lifetime_sum: (tool: string) => `Bu Card, "${tool}" aracını tüm ömrü boyunca toplam bir tutarla sınırlardı; tüm öğeler birlikte, ki bu üzerinde anlaşılmadı. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_day_total_twice: (tool: string) => `Bu Card, "${tool}" için iki günlük toplam belirlerdi; böylece biri limit aşımına dair anlaşılandan farklı karar verebilirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,

@@ -167,7 +167,7 @@ export const nl: Words = {
   approval_money_lookups: (tool: string) => `In dit concept staat "${tool}" niet op een eigen Card voor het opvragen van betalingen binnen de taak. Er is niets goedgekeurd. Coach stelt het opnieuw op.`,
   approval_browse_act_opens: (tool: string) => `Deze Card zou niet zeggen dat "${tool}" je voor elke invulling of klik op je telefoon vraagt, zoals KIFF doet. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_no_card: `Dit concept heeft geen Card, dus het dekt geen enkel hulpmiddel van het taf. Er is niets goedgekeurd. Coach stelt het opnieuw op.`,
-  approval_registered_name: (asked: string, given: string) => `Deze Card noemt "${asked}", maar de koppeling geeft het taf dat hulpmiddel als "${given}". Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
+  approval_registered_name: (tool: string) => `Deze Card noemt "${tool}" bij de naam van een andere koppeling, niet bij de naam die de koppeling van het taf het geeft. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_lifetime_cap: (tool: string) => `Deze Card zou "${tool}" in totaal maar een vast aantal keer laten draaien, voor alle items samen en niet per item. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_lifetime_sum: (tool: string) => `Deze Card zou "${tool}" voor altijd tot een totaalbedrag beperken, voor alle items samen, en dat was niet afgesproken. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_day_total_twice: (tool: string) => `Deze Card zou twee dagtotalen voor "${tool}" instellen, waardoor er één boven de limiet anders kan beslissen dan afgesproken. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,

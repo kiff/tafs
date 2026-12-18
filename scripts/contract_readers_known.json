@@ -1,5 +1,10 @@
 [
  {
+  "contract": "ai-consent.json",
+  "field": "given_version",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
   "contract": "brand-kit-v2.json",
   "field": "drawn_max_bytes",
   "app": "macOS 12"

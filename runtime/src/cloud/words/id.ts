@@ -161,7 +161,7 @@ export const id: Words = {
   approval_money_lookups: (tool: string) => `Dalam draf ini, "${tool}" tidak berada di Card sendiri untuk mencari pembayaran dalam tugas ini. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_browse_act_opens: (tool: string) => `Card ini tidak akan menyebut bahwa "${tool}" bertanya di ponsel Anda sebelum setiap isian atau klik, seperti yang dilakukan KIFF. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_no_card: "Draf Card ini tidak berisi Card, jadi tidak mencakup alat apa pun milik taf. Tidak ada yang disetujui. Coach menyusunnya lagi.",
-  approval_registered_name: (asked: string, given: string) => `Card ini menyebut "${asked}", tetapi koneksi memberi taf alat itu sebagai "${given}". Tidak ada yang disetujui. Coach menyusunnya lagi.`,
+  approval_registered_name: (tool: string) => `Card ini menyebut "${tool}" dengan nama dari koneksi lain, bukan nama yang diberikan koneksi taf. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_lifetime_cap: (tool: string) => `Card ini hanya mengizinkan "${tool}" dipakai sejumlah kali tertentu secara keseluruhan, untuk semua item sekaligus, bukan untuk masing-masing. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_lifetime_sum: (tool: string) => `Card ini akan membatasi "${tool}" pada jumlah total sepanjang masa pakainya, untuk semua item sekaligus, yang tidak disepakati. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_day_total_twice: (tool: string) => `Card ini akan menetapkan dua total harian untuk "${tool}", sehingga salah satunya bisa memutuskan soal batas yang terlampaui secara berbeda dari yang disepakati. Tidak ada yang disetujui. Coach menyusunnya lagi.`,

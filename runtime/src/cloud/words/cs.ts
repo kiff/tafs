@@ -161,7 +161,7 @@ export const cs: Words = {
   approval_money_lookups: (tool: string) => `V tomto návrhu není „${tool}“ na vlastní Card pro vyhledávání plateb v rámci úlohy. Nic nebylo schváleno. Coach ho připraví znovu.`,
   approval_browse_act_opens: (tool: string) => `Tato Card by neříkala, že se „${tool}“ před každým vyplněním nebo kliknutím ptá na vašem telefonu, jak to dělá KIFF. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_no_card: "Tento návrh Card žádnou Card neobsahuje, takže nepokrývá žádný nástroj tafu. Nic nebylo schváleno. Coach ji připraví znovu.",
-  approval_registered_name: (asked: string, given: string) => `Tato Card jmenuje „${asked}“, ale připojení dává tafu tento nástroj jako „${given}“. Nic nebylo schváleno. Coach ji připraví znovu.`,
+  approval_registered_name: (tool: string) => `Tato Card jmenuje „${tool}“ názvem z jiného připojení, ne tím, který mu dává připojení tafu. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_lifetime_cap: (tool: string) => `Tato Card by nástroj „${tool}“ povolila jen určitý početkrát celkem, napříč všemi položkami, ne pro každou zvlášť. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_lifetime_sum: (tool: string) => `Tato Card by nástroj „${tool}“ omezila celkovou částkou za celou dobu jeho života, napříč všemi položkami, což nebylo dohodnuto. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_day_total_twice: (tool: string) => `Tato Card by pro nástroj „${tool}“ nastavila dva denní součty, takže by jeden mohl rozhodnout o překročení limitu jinak, než bylo dohodnuto. Nic nebylo schváleno. Coach ji připraví znovu.`,

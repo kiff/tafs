@@ -161,7 +161,7 @@ export const sl: Words = {
   approval_money_lookups: (tool: string) => `V tem osnutku „${tool}“ ni na lastnem Cardu za iskanje plačil v okviru naloge. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_browse_act_opens: (tool: string) => `Ta Card ne bi povedal, da vas „${tool}“ pred vsakim izpolnjevanjem ali klikom vpraša na telefonu, kot to počne KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_no_card: "Ta osnutek Card nima Card, zato ne pokriva nobenega orodja tafa. Nič ni bilo odobreno. Coach ga pripravi znova.",
-  approval_registered_name: (asked: string, given: string) => `Ta Card navaja „${asked}“, a povezava tafu to orodje daje kot „${given}“. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_registered_name: (tool: string) => `Ta Card navaja „${tool}“ z imenom iz druge povezave, ne s tistim, ki mu ga daje povezava tafa. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_lifetime_cap: (tool: string) => `Ta Card bi orodje „${tool}“ dovolil uporabiti le določeno število krat skupaj, čez vse elemente, ne za vsakega posebej. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_lifetime_sum: (tool: string) => `Ta Card bi orodje „${tool}“ omejil s skupnim zneskom čez vso njegovo življenjsko dobo, čez vse elemente, o čemer ni bilo dogovora. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_day_total_twice: (tool: string) => `Ta Card bi za orodje „${tool}“ nastavil dva dnevna seštevka, zato bi eden lahko o preseganju omejitve odločil drugače, kot je bilo dogovorjeno. Nič ni bilo odobreno. Coach ga pripravi znova.`,

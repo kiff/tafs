@@ -161,7 +161,7 @@ export const lt: Words = {
   approval_money_lookups: (tool: string) => `Šiame juodraštyje „${tool}“ nėra atskirame Card, skirtame mokėjimų paieškai atliekant užduotį. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_browse_act_opens: (tool: string) => `Šis Card nesakytų, kad „${tool}“ prieš kiekvieną užpildymą ar paspaudimą klausia jūsų telefone, kaip tai daro KIFF. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_no_card: "Šiame Card juodraštyje nėra Card, todėl jis neapima nė vieno taf įrankio. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
-  approval_registered_name: (asked: string, given: string) => `Šiame Card įrašytas „${asked}“, bet ryšys taf šį įrankį suteikia kaip „${given}“. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  approval_registered_name: (tool: string) => `Šiame Card „${tool}“ įrašytas kito ryšio vardu, o ne tuo, kurį jam suteikia taf ryšys. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_lifetime_cap: (tool: string) => `Šis Card leistų įrankį „${tool}“ naudoti tik tam tikrą skaičių kartų iš viso, visiems įrašams kartu, o ne kiekvienam atskirai. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_lifetime_sum: (tool: string) => `Šis Card apribotų įrankį „${tool}“ bendra suma per visą jo gyvavimą, visiems įrašams kartu, ko nebuvo sutarta. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_day_total_twice: (tool: string) => `Šis Card nustatytų įrankiui „${tool}“ dvi dienos sumas, todėl viena galėtų viršijimą spręsti kitaip, nei buvo sutarta. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,

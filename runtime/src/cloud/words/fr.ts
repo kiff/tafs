@@ -167,7 +167,7 @@ export const fr: Words = {
   approval_money_lookups: (tool: string) => `Dans ce brouillon, « ${tool} » n'est pas sur une Card à part pour consulter les paiements dans le cadre de la tâche. Rien n'a été approuvé. Coach le rédige à nouveau.`,
   approval_browse_act_opens: (tool: string) => `Cette Card ne dirait pas que « ${tool} » vous demande sur votre téléphone avant chaque saisie ou clic, comme le fait KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_no_card: `Ce brouillon ne contient aucune Card : il ne couvre aucun outil du taf. Rien n'a été approuvé. Coach le rédige à nouveau.`,
-  approval_registered_name: (asked: string, given: string) => `Cette Card nomme « ${asked} », mais la connexion donne cet outil au taf sous le nom « ${given} ». Rien n'a été approuvé. Coach la rédige à nouveau.`,
+  approval_registered_name: (tool: string) => `Cette Card nomme « ${tool} » du nom d'une autre connexion, pas de celui que lui donne la connexion du taf. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_lifetime_cap: (tool: string) => `Cette Card ne laisserait « ${tool} » s'exécuter qu'un nombre fixe de fois au total, pour tous les éléments et non pour chacun. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_lifetime_sum: (tool: string) => `Cette Card plafonnerait « ${tool} » à un montant total pour toujours, pour tous les éléments, ce qui n'a pas été convenu. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_day_total_twice: (tool: string) => `Cette Card fixerait deux totaux par jour pour « ${tool} », et l'un pourrait décider au-delà de la limite autrement que convenu. Rien n'a été approuvé. Coach la rédige à nouveau.`,
