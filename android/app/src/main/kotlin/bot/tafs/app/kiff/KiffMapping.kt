@@ -415,8 +415,9 @@ object KiffMapping {
     val purchase = PurchaseHold.read(e.purchase)
     // Why it's held, as every app draws it: KIFF's own words (`reason_text`, in the reader's language), else KIFF's outcome in the
     // shared words (`outcomeText`). Never KIFF's machine reason, and never the app's own wording of a breach's figures.
-    // KIFF's words as they're drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none.
-    val kiffWhy = e.reasonText?.let(::visible)?.takeIf { it.isNotBlank() }
+    // Decided as it's drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none. Kept as
+    // KIFF sent it otherwise: its line breaks are drawn on the card (`visibleLines`), never folded into one line here.
+    val kiffWhy = e.reasonText?.takeIf { visible(it).isNotBlank() }
     val reason = kiffWhy ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
@@ -457,7 +458,7 @@ object KiffMapping {
       browserSha256 = e.browserSha256?.takeIf { it.isNotEmpty() },
       // The badge is the purchase's own reason, else the hold's in KIFF's words (`reason_text`), never the app's, as on the Mac.
       purchase = (purchase as? PurchaseHold.Read.Readable)?.approval?.let { p ->
-        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = kiffWhy))
+        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = kiffWhy?.let(::visible)))
       },
       purchaseLine = when (purchase) {
         is PurchaseHold.Read.Readable -> purchase.approval.line
