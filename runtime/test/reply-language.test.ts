@@ -65,7 +65,7 @@ describe("a taf's reply language", () => {
     expect(r.status).toBe(200);
     const said = await lastSaid(w, r.body.session as string);
     expect(said).toBe(withReplyLanguage(text, "fr"));
-    expect(said).toContain("Answer them in the language of their message; if that isn't clear (a short line, a number, a name), in French.");
+    expect(said).toContain("Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in French.");
     // One language from the first word, and nothing said about it (the 12 Dec inbox answer that began in French).
     expect(said).toContain("Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");

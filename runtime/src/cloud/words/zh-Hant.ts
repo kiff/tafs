@@ -148,6 +148,8 @@ export const zhHant: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} 沒有使用這個應用程式。Coach 可以為 ${taf} 設定它。`,
   connect_tafs_unread: "目前讀取不到您的 taf，所以沒有連接任何東西。請稍後再試。",
+  notice_rows_none: "無法顯示 KIFF 對這些規則的說明，所以未同意任何內容。請稍後再閱讀一次規則。",
+  notice_rows_changed: "這些規則在向您顯示後有所變更，所以未同意任何內容。請再閱讀一次，然後再同意。",
   check_key_not_ready: "它的金鑰還沒準備好；下次會再試一次",
   check_dropped: "它的檢查讀取不到這個應用程式，所以它現在在固定時間不經檢查就執行。Coach 可以修復這項檢查。",
   check_dropped_hourly: "它的檢查讀取不到這個應用程式，所以它現在不經檢查就執行，每小時最多一次。Coach 可以修復這項檢查。",
