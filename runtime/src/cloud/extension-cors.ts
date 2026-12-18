@@ -33,23 +33,27 @@ const WEB_ORIGIN = "https://tafs.kiff.dev";
 
 /**
  * The routes tafs on the web calls, and no more: Home (sign-in and Home); Coach's and a taf's conversation, a message, a
- * steer and a card's answer, and the AI consent (a taf's chat). A route goes on this list with the web's change that first
- * calls it, so none is open before it's used. Archiving and files stay the apps'.
+ * steer and a card's answer, and the AI consent (a taf's chat), each with the methods the web uses on it, so a route it only
+ * reads (Coach's start) is never posted to from it. A route goes on this list with the web's change that first calls it, so
+ * none is open before it's used. Archiving and files stay the apps'.
  */
-const WEB_ROUTES = [
-  /^\/v1\/home$/,
-  /^\/v1\/setup$/,
-  /^\/v1\/tafs\/[^/]+\/conversation$/,
-  /^\/v1\/tafs\/[^/]+\/conversation\/[^/]+$/,
-  /^\/v1\/tafs\/[^/]+\/messages$/,
-  /^\/v1\/tafs\/[^/]+\/steer$/,
-  /^\/v1\/tafs\/[^/]+\/components\/[^/]+\/answer$/,
-  /^\/v1\/me\/ai-consent$/,
+const WEB_ROUTES: Array<[RegExp, string]> = [
+  [/^\/v1\/home$/, "GET"],
+  [/^\/v1\/setup$/, "GET"],
+  [/^\/v1\/tafs\/[^/]+\/conversation$/, "GET"],
+  [/^\/v1\/tafs\/[^/]+\/conversation\/[^/]+$/, "GET"],
+  [/^\/v1\/tafs\/[^/]+\/messages$/, "POST"],
+  [/^\/v1\/tafs\/[^/]+\/steer$/, "POST"],
+  [/^\/v1\/tafs\/[^/]+\/components\/[^/]+\/answer$/, "POST"],
+  [/^\/v1\/me\/ai-consent$/, "GET, POST"],
 ];
 
-/** Each browser client: whose origin it is, the routes it may read, and the request headers its preflight allows. */
-const CLIENTS: Array<{ origin: (o: string) => boolean; routes: RegExp[]; headers: string }> = [
-  { origin: (o) => EXTENSION_ORIGIN.test(o), routes: EXTENSION_ROUTES, headers: "authorization, content-type" },
+/**
+ * Each browser client: whose origin it is, its routes with the methods allowed on each, and the request headers its preflight
+ * allows. The extension's routes take GET and POST, as they always have.
+ */
+const CLIENTS: Array<{ origin: (o: string) => boolean; routes: Array<[RegExp, string]>; headers: string }> = [
+  { origin: (o) => EXTENSION_ORIGIN.test(o), routes: EXTENSION_ROUTES.map((r) => [r, "GET, POST"]), headers: "authorization, content-type" },
   { origin: (o) => o === WEB_ORIGIN, routes: WEB_ROUTES, headers: "authorization, content-type, x-time-zone, x-tafs-app" },
 ];
 
@@ -64,15 +68,26 @@ export function extensionOrigin(event: HTTPEvent): string | undefined {
   return EXTENSION_ORIGIN.test(o) && EXTENSION_ROUTES.some((r) => r.test(event.rawPath)) ? o : undefined;
 }
 
-/** The client a request comes from, when its origin is one and the route is one of that client's; else undefined. */
-function clientOf(event: HTTPEvent): { origin: string; headers: string } | undefined {
+/**
+ * The client a request comes from, when its origin is one, the route is one of that client's, and the method is one that
+ * route allows (for a preflight, the method it asks for); else undefined.
+ */
+function clientOf(event: HTTPEvent): { origin: string; headers: string; methods: string } | undefined {
   const o = origin(event);
-  const c = CLIENTS.find((x) => x.origin(o) && x.routes.some((r) => r.test(event.rawPath)));
-  return c ? { origin: o, headers: c.headers } : undefined;
+  const m = event.requestContext.http.method.toUpperCase();
+  const h = event.headers ?? {};
+  const asked = (m === "OPTIONS" ? (h["access-control-request-method"] ?? h["Access-Control-Request-Method"] ?? "") : m).trim().toUpperCase();
+  for (const c of CLIENTS) {
+    if (!c.origin(o)) continue;
+    const route = c.routes.find(([r]) => r.test(event.rawPath));
+    if (route && route[1].split(", ").includes(asked)) return { origin: o, headers: c.headers, methods: route[1] };
+  }
+  return undefined;
 }
 
 /**
- * A browser client's preflight for one of its routes from its origin: 204, GET and POST, with its bearer and a JSON body.
+ * A browser client's preflight for one of its routes from its origin, for a method that route allows: 204, the route's
+ * methods, with its bearer and a JSON body.
  * Undefined for anything else, which goes on as any request does. It reads and writes nothing.
  */
 export function extensionPreflight(event: HTTPEvent): HTTPResult | undefined {
@@ -83,7 +98,7 @@ export function extensionPreflight(event: HTTPEvent): HTTPResult | undefined {
     statusCode: 204,
     headers: {
       "access-control-allow-origin": c.origin,
-      "access-control-allow-methods": "GET, POST",
+      "access-control-allow-methods": c.methods,
       "access-control-allow-headers": c.headers,
       "access-control-max-age": "600",
       vary: "Origin",
@@ -94,7 +109,7 @@ export function extensionPreflight(event: HTTPEvent): HTTPResult | undefined {
 
 /** The answer readable by the client that asked, on its own route: its origin echoed, and Vary: Origin on any client's route. */
 export function withExtensionCORS(event: HTTPEvent, r: HTTPResult): HTTPResult {
-  if (!CLIENTS.some((c) => c.routes.some((x) => x.test(event.rawPath)))) return r;
+  if (!CLIENTS.some((c) => c.routes.some(([x]) => x.test(event.rawPath)))) return r;
   const headers: Record<string, string> = { ...r.headers, vary: r.headers.vary ? `${r.headers.vary}, Origin` : "Origin" };
   const c = clientOf(event);
   if (c) headers["access-control-allow-origin"] = c.origin;
