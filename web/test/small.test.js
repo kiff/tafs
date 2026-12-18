@@ -12,7 +12,8 @@ const loc = (href) => { const u = new URL(href); return { hostname: u.hostname, 
 test("the hosts are KIFF's and tafs cloud's; only this machine with ?fake points at the fake", () => {
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/")), { ...HOSTS, back: RETURN });
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/?fake")), { ...HOSTS, back: RETURN }, "no page off this machine can move the hosts");
-  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", back: "http://127.0.0.1:8787/web/?fake" });
+  assert.equal(hostsFor(loc("https://tafs.kiff.dev/")).pairing, undefined, "Add this computer stays off until KIFF takes a web pairing");
+  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", back: "http://127.0.0.1:8787/web/?fake", pairing: true });
   assert.deepEqual(hostsFor(loc("http://localhost:8787/web/")).kiff, HOSTS.kiff);
 });
 

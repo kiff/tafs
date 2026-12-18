@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
-    <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
-    <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
+    <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
+    <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
