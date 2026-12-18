@@ -3,7 +3,8 @@
 // a box of their own, "Nothing is sent until you approve.", and Refuse. This browser can't approve: it says so.
 
 import { h } from "./dom.js";
-import { timeLeft } from "../held.js";
+
+import { timeLeft, refusable } from "../held.js";
 
 export function needsYouView({ w, list, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk }) {
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
@@ -15,7 +16,7 @@ export function needsYouView({ w, list, tafs, note, now = Date.now(), device, as
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
   if (!list.holds.length) {
-    parts.push(h("section", { class: "half" }, h("p", {}, w("needs_you.nothing")), h("p", { class: "soft small" }, w("needs_you.empty_hint"))));
+    parts.push(h("section", { class: "half" }, h("p", {}, w("needs_you.nothing"))));
     return h("main", {}, parts);
   }
   for (const hold of list.holds) {
@@ -32,7 +33,7 @@ export function needsYouView({ w, list, tafs, note, now = Date.now(), device, as
       hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "eyebrow" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", {}, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       h("p", { class: "soft small" }, w("needs_you.nothing_sent")),
       askPart({ w, hold, asksPhone, state: asks[hold.id], lineOf, onAsk, onCancelAsk }),
-      hold.purchase || hold.version === undefined ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
+      !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }
   return h("main", {}, parts);
 }

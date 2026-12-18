@@ -178,7 +178,7 @@ async function showNeedsYou() {
   let list = null, note, confirming = null, tick;
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
-    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: showPair,
+    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
       onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
@@ -377,9 +377,18 @@ function showPair() {
       show: (p) => draw(pairView({ w, device, name, p, onCancel: back })),
       failed: (why) => draw(pairView({ w, device, name, failure: why, onCancel: back, onTryAgain: begin })),
       done: async (p, session) => {
-        await store.set("device_key", p.keyPair);
+        // The new key and session are kept together, or neither: a session kept with the other one's key couldn't sign.
+        const oldKey = keyPair;
+        try {
+          await store.set("device_key", p.keyPair);
+          await watch.keep(session);
+        } catch {
+          await store.set("device_key", oldKey).catch(() => {});
+          await watch.keep(old).catch(() => {});
+          await endOld({ fetch, base: hosts.kiff, session });
+          return draw(pairView({ w, device, name, failure: { kind: "offline" }, onCancel: back, onTryAgain: begin }));
+        }
         keyPair = p.keyPair;
-        await watch.keep(session);
         await endOld({ fetch, base: hosts.kiff, session: old });
         showNeedsYou();
       },

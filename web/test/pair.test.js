@@ -84,7 +84,7 @@ test("a phone on another account, or another person's, never switches this brows
     startPairing({ fetch: handsOver(other, seen), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: () => done++, failed: (w) => { why = w; }, sleep: async () => {} });
     await new Promise((r) => setTimeout(r, 50));
     assert.equal(done, 0);
-    assert.equal(why, "another_account");
+    assert.equal(why.kind, "another_account");
     assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
   }
   // Their own: kept.
@@ -92,4 +92,14 @@ test("a phone on another account, or another person's, never switches this brows
   startPairing({ fetch: handsOver({ tenant: "t1", subject: "s1" }, []), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: (p, s) => { kept = s; }, failed: () => assert.fail("no failure"), sleep: async () => {} });
   await new Promise((r) => setTimeout(r, 50));
   assert.equal(kept.token, "new");
+});
+
+import { failureWords } from "../src/ui/pair.js";
+
+test("a failed pairing says why in words: the network's line, a refusal's served words, else KIFF's status; never a raw code", () => {
+  const w = (k, v) => `${k}${v ? JSON.stringify(v) : ""}`;
+  assert.equal(failureWords(w, { kind: "offline" }), "error.offline");
+  assert.equal(failureWords(w, { kind: "invalid_grant", status: 400, words: "That code was used." }), "That code was used.");
+  assert.equal(failureWords(w, { kind: "invalid_grant", status: 400 }), 'error.kiff_answered{"status":400}');
+  assert.equal(failureWords(w, undefined), "error.offline");
 });

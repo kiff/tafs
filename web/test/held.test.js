@@ -55,3 +55,14 @@ test("a purchase, or a hold with no accounting version, is never refused from he
   assert.equal((await refuse({ fetch, base: "https://k", session: { token: "t", tenant: "ten" }, keyPair: k, hold: { id: "a", version: 1, purchase: true } })).error, "not_here");
   assert.equal((await refuse({ fetch, base: "https://k", session: { token: "t", tenant: "ten" }, keyPair: k, hold: { id: "a", purchase: false } })).error, "not_here");
 });
+
+import { refusable } from "../src/held.js";
+
+test("a sealed fill isn't refused from here: its answer signs a browser block the web doesn't draw", async () => {
+  const { holds } = readHolds({ exceptions: [{ id: "s1", created_at: "2026-12-18T07:00:00Z", accounting_version: 2, expires_at: "2026-12-18T09:00:00Z", browser_sha256: "ab".repeat(32), browser: { site: "x" } }] });
+  assert.equal(holds[0].sealed, true);
+  assert.equal(refusable(holds[0]), false);
+  assert.equal(refusable({ version: 1 }), true);
+  assert.equal(refusable({ version: 1, purchase: true }), false);
+  assert.equal(refusable({}), false);
+});
