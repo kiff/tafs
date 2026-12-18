@@ -43,8 +43,9 @@ with the demo account's address and password in Play's own credential fields, **
 App Store. The demo account is the store reviewer account, named here by role only. The same product description as
 above, with these differences, since a Play reviewer follows the steps literally:
 
-- **Approving:** with the phone's screen lock (fingerprint, face or PIN) in place of Face ID or Touch ID
-  (`onboarding_control_lead_android`).
+- **Approving:** with a fingerprint or face the phone counts as strong, in place of Face ID or Touch ID
+  (`onboarding_control_lead_android`). The screen lock's PIN, pattern or password never approves: on a phone with no
+  fingerprint or face set up, Needs you says so where Approve would be.
 - **Signing in:** the same tick, then Continue; KIFF's sign-in opens in a browser tab inside the app (a Custom Tab), and
   the app comes back by itself once signed in (`AppSignIn`). Then the same
   three cards and Home.
@@ -59,7 +60,7 @@ above, with these differences, since a Play reviewer follows the steps literally
 The Play notes (English), for App access's instructions field:
 
 ```
-tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it with their phone's screen lock (fingerprint, face or PIN). Nothing is sent or changed by a taf past its Card.
+tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it with a fingerprint or face on their phone. Nothing is sent or changed by a taf past its Card.
 
 How to try it
 1. Without an account: on the welcome screen, "Try it with sample data" shows the app with sample content. Nothing is sent anywhere in sample mode.
