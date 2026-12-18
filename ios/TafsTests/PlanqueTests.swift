@@ -464,8 +464,9 @@ final class PlanqueTests: XCTestCase {
     /// so planque asks KIFF instead of refusing a second phone (kiff/planque#10).
     func testTheEnrolmentSignsAsTheKIFFDevice() async throws {
         let signer = FaceIDSigner()
-        let model = await model(signer: signer, vendor: StubVendor())
-        StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_iphone01","this_device":false},{"id":"dev_ipad01","this_device":true}]}"#)
+        // The device's own KIFF id is the iPad's from the start: the session's first read of the connections reads it.
+        let model = await model(signer: signer, vendor: StubVendor(),
+                                devices: #"{"devices":[{"id":"dev_iphone01","this_device":false},{"id":"dev_ipad01","this_device":true}]}"#)
         StubProtocol.responses["POST /v1/keys"] = (201, #"{"id":"key_c","plaintext":"kiff_live_connector","roles":["connector"]}"#)
         StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (201, #"{"tenant":"t_01","device":"dev_ipad01","kept":true}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
@@ -496,7 +497,10 @@ final class PlanqueTests: XCTestCase {
 
     // MARK: Connecting a taf's tools
 
-    private func model(signer: FaceIDSigner, vendor: StubVendor) async -> AppModel {
+    /// `devices`: KIFF's list of the account's devices, read as the session starts (connections are read then, on a device
+    /// not set up too, so the device id is read then).
+    private func model(signer: FaceIDSigner, vendor: StubVendor,
+                       devices: String = #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#) async -> AppModel {
         let (kiff, planque, session) = clients()
         Keychain.delete(AppModel.planqueAccount)
         let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: session)
@@ -504,7 +508,7 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
-        StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#)
+        StubProtocol.responses["GET /v1/me/devices"] = (200, devices)
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
     }
