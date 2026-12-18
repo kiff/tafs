@@ -726,6 +726,28 @@ export const UNASKED_SAID = "This is a change the owner didn't ask for: before t
  */
 export const LOOKUPS_STILL_ASK = "Say the lookups still ask the owner each time.";
 
+/**
+ * The first money write a set of Cards leaves closed: a tool KIFF's connection list serves as money that doesn't only read,
+ * on a grant that opens no money. KIFF applies every Card covering a call, and closes money on any that doesn't open it, so
+ * every call is refused (`mandate_category_closed`) whatever the figures. Approve builds these Cards from the agreed rules
+ * (money_cards); a version's Cards reach the owner through try, switch and install with none of that, so they're read here
+ * (the Setup Eval 50268317477: version 2 revised the refund's Card, and its trial's refund was refused as outside the authority).
+ */
+export function moneyWriteClosed(cards: readonly unknown[], connections: ReadonlyArray<{ name?: unknown; class?: unknown; read_only?: unknown }>): string | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const writes = new Set(connections.filter((c) => fold(c.class) === "money" && c.read_only !== true).map((c) => fold(c.name)));
+  for (const card of cards) {
+    const grants = (card as { grants?: unknown } | null)?.grants;
+    for (const g of Array.isArray(grants) ? grants as Array<{ action?: unknown; opens?: unknown }> : []) {
+      const action = typeof g.action === "string" ? g.action : "";
+      if (!writes.has(fold(action))) continue;
+      const opens = Array.isArray(g.opens) ? g.opens as Array<{ class?: unknown }> : [];
+      if (!opens.some((o) => fold(o?.class) === "money")) return action;
+    }
+  }
+  return undefined;
+}
+
 export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 
 /**

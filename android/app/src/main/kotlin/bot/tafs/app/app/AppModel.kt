@@ -8169,6 +8169,35 @@ class AppModel(
     windowClosing = scope.launch { runCatching { kiff.closeWindow(held) { signer.signConfirmed(it) } } }
   }
 
+  /** When this phone last told KIFF the person was using the app, for [usedApp]'s pacing. */
+  private var renewedAt: Instant? = null
+
+  /**
+   * The person used the app (a touch or a key: `MainActivity.onUserInteraction`). While an approval window is held, KIFF slides it
+   * five minutes from now, so it ends after five minutes of no use, not five minutes after it opened (the fingerprint
+   * session). At most one renewal every [WINDOW_RENEW_EVERY], as the iPhone and Windows pace it. Nothing is sent with no window.
+   */
+  fun usedApp() {
+    val held = kiff.window ?: return
+    val now = clock()
+    renewedAt?.let { if (java.time.Duration.between(it, now) < WINDOW_RENEW_EVERY) return }
+    renewedAt = now
+    scope.launch { renewWindow(held) }
+  }
+
+  /**
+   * One renewal of [held], signed by the device key. KIFF's words for the next tap follow its answer; a window KIFF no longer holds
+   * open (409, 404) is forgotten with its words, so the next approval asks for the fingerprint. Offline or a 503 changes nothing.
+   */
+  internal suspend fun renewWindow(held: bot.tafs.app.kiff.ApprovalWindow) {
+    val signer = signer
+    val slid = runCatching { kiff.renewWindow(held) { signer.signConfirmed(it) } }
+    when {
+      kiff.window == null -> _state.update { it.copy(windowWords = null, windowSetup = null) }
+      slid.getOrNull()?.words != null -> _state.update { it.copy(windowWords = slid.getOrNull()?.words) }
+    }
+  }
+
   /**
    * A failed approval's `why`, which tafs cloud shows under the card and tells Coach: the app's words in the person's language
    * ([bot.tafs.app.model.ErrorWords]), never an English line of the app's or a raw exception. A refusal from planque that carries
@@ -13227,6 +13256,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often a held approval window is renewed by use, at most ([usedApp]). */
+    val WINDOW_RENEW_EVERY: java.time.Duration = java.time.Duration.ofSeconds(30)
+
     /**
      * The chat an approval goes back to: only the held call's own taf's chat ([heldBy], its id in tafs cloud), or Coach's. Another
      * taf's chat is never opened, whatever tafs cloud named; none named, none.
