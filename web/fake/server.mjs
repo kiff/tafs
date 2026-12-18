@@ -195,10 +195,33 @@ export function handler(state) {
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
     }
+    // Your step at KIFF: the hand-off read for its version, and the answer, its kiff.handoff.v1 signature checked as KIFF
+    // does. An answered one leaves Home's list; a second answer is 409.
+    const hof = /^\/fake\/kiff\/v1\/me\/handoffs\/([^/]+)(\/answer)?$/.exec(p);
+    if (hof) {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(hof[1]);
+      const x = state.handoffs?.[id];
+      if (!x) return json(res, 404, { error: "not_found" });
+      if (!hof[2] && req.method === "GET") return json(res, 200, { id, version: x.version, status: x.status });
+      if (!hof[2] || req.method !== "POST") return json(res, 405, {});
+      if (x.status !== "waiting") return json(res, 409, { error: "already_answered" });
+      const b = JSON.parse(raw);
+      const message = ["kiff.handoff.v1", s.tenant, id, b.answer, String(x.version), b.signature.signed_at].join("\n");
+      const key = createPublicKey({ key: Buffer.from(s.pub, "base64url"), format: "der", type: "spki" });
+      if (!createVerify("SHA256").update(message).verify(key, Buffer.from(b.signature.value, "base64"))) return json(res, 403, { error: "answer_signature_invalid" });
+      x.status = b.answer;
+      state.answeredSteps = [...(state.answeredSteps ?? []), { id, answer: b.answer }];
+      if (state.homeNeeds?.your_steps) state.homeNeeds.your_steps = state.homeNeeds.your_steps.filter((st) => st.handoff !== id);
+      return json(res, 200, { id, status: b.answer });
+    }
     if (p === "/fake/cloud/v1/home") {
       if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
       const fixture = JSON.parse(await readFile(path.join(ROOT, "contracts", state.home), "utf8"));
-      return json(res, 200, fixture.answer);
+      // A test may add Needs you's parts Home serves (Coach waiting, a taf's question, an app to sign in again).
+      return json(res, 200, state.homeNeeds ? { ...fixture.answer, ...state.homeNeeds } : fixture.answer);
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
