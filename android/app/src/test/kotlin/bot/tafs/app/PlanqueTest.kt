@@ -146,6 +146,23 @@ class PlanqueTest {
     assertFalse("not the approval key", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
   }
 
+  @Test fun oneGrantThatCantBeReadLeavesOnlyItselfOut() = runTest {
+    // Between two whole grants, one planque wrote with a null where the app wants a list: it alone is left out, and each of
+    // the others is still checked against its own entry, so both still match.
+    val unread = """{"id":"g2","status":"pending","text":"x","digest":"d","request":{"server":"s","agent":null,"tools":null},"events":null}"""
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("g1")},$unread,${grant("g3")}]}""")
+    val grants = planque().grants()
+    assertEquals(listOf("g1", "g3"), grants.map { it.id })
+    assertTrue(grants.all { it.digestMatches })
+    assertEquals("grants left out, unreadable: 1", PlanqueClient.unreadableLine(1))
+  }
+
+  @Test fun anAnswerThatIsntAListOfGrantsIsStillNoRead() = runTest {
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":{"id":"g1"}}""")
+    try { planque().grants(); fail("not a list") } catch (_: kotlinx.serialization.SerializationException) {}
+    assertEquals(emptyList<Any>(), PlanqueClient.grantEntries("""{"other":1}"""))
+  }
+
   @Test fun twoRequestsNeverCarryTheSameTime() = runTest {
     transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
     val client = planque()

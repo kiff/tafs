@@ -1,0 +1,1 @@
+- **Android:** a connection approval no longer waits forever when planque lists one grant the app can't read: that grant alone is left out, and the others draw and sign.

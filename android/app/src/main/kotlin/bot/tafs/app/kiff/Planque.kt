@@ -6,6 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -330,9 +331,6 @@ data class PickedFile(val id: String, val title: String = "") {
   }
 }
 
-@Serializable
-internal data class Grants(val grants: List<Grant> = emptyList())
-
 /** planque's answer to an approval. */
 @Serializable
 data class Approved(
@@ -432,17 +430,27 @@ class PlanqueClient(
    */
   suspend fun grants(signedBy: ((ByteArray) -> String)? = null): List<Grant> {
     val data = raw("GET", "grants", null, signedBy)
-    val grants = KiffClient.json.decodeFromString<Grants>(String(data)).grants
-    // The grant as planque sent it, numbers as written, so the digest is planque's.
-    val raws = runCatching { KiffClient.json.parseToJsonElement(String(data)).jsonObject["grants"]?.jsonArray }.getOrNull().orEmpty()
-    val paired = pairedRaws(grants.map { it.id }, raws)
-    return grants.mapIndexed { i, grant ->
+    // The grants as planque sent them, numbers as written, so each digest is planque's.
+    val raws = grantEntries(String(data))
+    // Each read on its own: one planque wrote in a shape this app can't read is left out alone, never every card with it.
+    val decoded = raws.map { runCatching { KiffClient.json.decodeFromJsonElement(Grant.serializer(), it) }.getOrNull() }
+    decoded.count { it == null }.takeIf { it > 0 }?.let(::logUnreadable)
+    // Each entry's id by its place, unread ones included, so a grant is still checked against its own entry alone.
+    val ids = raws.mapIndexed { i, entry -> decoded[i]?.id ?: (((entry as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content ?: "") }
+    val paired = pairedRaws(ids, raws)
+    return decoded.mapIndexedNotNull { i, grant ->
+      if (grant == null) return@mapIndexedNotNull null
       val raw = paired[i]
       val covered = raw?.let(::digestCovers)
       val matches = covered != null && runCatching { sha256Hex(Jcs.canonical(covered).toByteArray()) == grant.digest }.getOrDefault(false)
-      if (!matches) logMismatch(grant.digest, grant.status, raw?.get("digest_v"), if (raw == null) unpairedCause(grants.map { it.id }, raws, i) else mismatchCause(raw, covered))
+      if (!matches) logMismatch(grant.digest, grant.status, raw?.get("digest_v"), if (raw == null) unpairedCause(ids, raws, i) else mismatchCause(raw, covered))
       grant.copy(digestMatches = matches)
     }
+  }
+
+  /** One logcat line for grants left out because they couldn't be read: their count only, no id or words. */
+  private fun logUnreadable(count: Int) {
+    runCatching { android.util.Log.w(LOG_TAG, unreadableLine(count)) }
   }
 
   /** The digests whose mismatch was logged: each one once, however often the grants are read. Never logged themselves. */
@@ -1060,6 +1068,18 @@ class PlanqueClient(
         (raws[i] as? JsonObject)?.takeIf { id !in repeated && (it["id"] as? JsonPrimitive)?.content == id }
       }
     }
+
+    /**
+     * The list's entries as planque sent them. An answer that isn't a JSON object, or whose `grants` isn't a list, is no read at all
+     * and fails as before; with no `grants`, there are none.
+     */
+    fun grantEntries(text: String): List<JsonElement> {
+      val grants = KiffClient.json.parseToJsonElement(text).jsonObject["grants"] ?: return emptyList()
+      return grants as? JsonArray ?: throw kotlinx.serialization.SerializationException("planque's grants aren't a list")
+    }
+
+    /** The diagnostics line for grants left out unread: the count alone. */
+    fun unreadableLine(count: Int): String = "grants left out, unreadable: $count"
 
     /** Why a grant has no entry to check ([pairedRaws]), in a few fixed words. */
     fun unpairedCause(ids: List<String>, raws: List<JsonElement>, i: Int): String = when {
