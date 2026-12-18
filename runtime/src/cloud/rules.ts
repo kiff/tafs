@@ -1386,7 +1386,7 @@ function figuresOn(cards: readonly unknown[], name: string): Figure[] {
 export interface UnnamedFigure { tool: string; quantity: string; window: string; per: string; limit: number }
 
 /**
- * The figures the Cards add that the agreed rules don't name: on a tool whose rule has figures, each call's or a total
+ * The figures the Cards add that the agreed rules don't name: on a tool with a rule, figures or none, each call's or a total
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
@@ -1399,12 +1399,18 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
-      const before = fold(t.tool || t.name);
-      const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
-      if (!rule?.limits) continue;
-      for (const f of figuresInAnyWindow(cards, name)) {
+      // The rule as rulesMismatch finds it (ruleOf): a managed app's `tool` is its connector's id, which no rule names.
+      const rule = ruleOf(t, grantSuffix(g.id), rules);
+      // A write's rule with no figure names none: any figure a Card adds on it is one the owner never agreed (a write agreed
+      // as `{over: "refuse"}` drafted with a count of 5 a day was signed). A read's figureless rule leaves its count to KIFF
+      // (readsCountDropped); no rule at all is rulesMismatch's.
+      if (!rule || (!rule.limits && (t.read_only || t.setup_reads))) continue;
+      const limits = rule.limits ?? [];
+      // On a figureless write, KIFF's own ceiling exactly as KIFF marks it (isKiffsGuard) is KIFF's, never a figure of the
+      // owner's: KIFF adds it on accept, so refusing it would have Coach drop what KIFF puts back.
+      for (const f of figuresInAnyWindow(cards, name, !rule.limits)) {
         if (f.quantity === "count" && f.limit === 0) continue;
-        if (!rule.limits.some((l) => sameFigure(l, f))) {
+        if (!limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }
       }
@@ -1418,7 +1424,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
  * `per_action_max` (`call`), and each total from the Cards' `aggregates`, in the window it names, folded (`calendar_day`,
  * `rolling_1h`, `lifetime`…; none written reads as ""), with its `per`, folded. Quantities as `figuresOn` reads them.
  */
-function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
+function figuresInAnyWindow(cards: readonly unknown[], name: string, skipGuard = false): Figure[] {
   const out: Figure[] = figuresOn(cards, name).filter((f) => f.window === "call");
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : -1);
   const trim = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -1427,7 +1433,7 @@ function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
     const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown }>;
     if (!grants.some((g) => fold(g.action) === name)) continue;
     for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-      if (kiffsOwnCount(cards, card, a)) continue;
+      if (kiffsOwnCount(cards, card, a) || (skipGuard && isKiffsGuard(a))) continue;
       out.push({ quantity: trim(a.quantity), window: fold(a.window), per: fold(a.per), limit: num(a.limit) });
     }
   }
