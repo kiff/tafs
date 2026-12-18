@@ -1,0 +1,1 @@
+- **Coach:** after the owner agrees to a taf's rules, a refused draft no longer makes Coach ask the rules again, and Coach's skills carry no example amount it could offer as the owner's.
