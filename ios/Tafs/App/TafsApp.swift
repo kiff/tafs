@@ -103,6 +103,8 @@ struct TafsApp: App {
             // The approval window this phone holds stays while the app is away, as on Android: only the
             // screen locking and KIFF's clock end it. Back on screen, KIFF's words for it are read again.
             if phase == .active { model.cameToForeground() }
+            // Each touch renews a held approval window, at most every 30 seconds (the fingerprint session).
+            if phase == .active { UseWatcher.install { model.usedApp() } }
             // A watch recording a put-away app's timer never erased goes (docs/watch-app.md).
             if phase == .active { WatchVoiceInbox.shared.sweepOlder() }
             // Back on screen: the served words kept, and a newer pack asked for at most once an hour (docs/ios-app.md).

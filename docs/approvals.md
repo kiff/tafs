@@ -311,7 +311,9 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   and iPad alike: a vendor's sign-in page, the share sheet or a call doesn't end the fingerprint
   session, only the screen locking and KIFF's own clock do (Android's `wentToBackground` keeps it
   and `screenLocked` drops it; iPhone and iPad close it only in `screenLocked`, and read KIFF's words
-  again in `cameToForeground`). On a lock, the window's words and its taf or setup are forgotten on
+  again in `cameToForeground`). While it's held, each touch renews it at KIFF (`POST /v1/me/window/{id}/renew`,
+  device-signed), at most every 30 seconds (`usedApp`, from `UseWatcher` on iPhone and iPad), so it ends five minutes after
+  the last use, with no cap; a renewal KIFF answers 409 or 404 forgets it. On a lock, the window's words and its taf or setup are forgotten on
   the phone before anything else runs, and the close goes to KIFF after (`AppModel.dropWindow` on
   Android; `screenLocked` on iPhone and iPad).
   It's the app that sees the background or a lock, not KIFF: a window the close never reached

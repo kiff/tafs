@@ -1,1 +1,2 @@
 - iPhone and iPad: leaving the app for a vendor's sign-in page, the share sheet or a call no longer ends the fingerprint session, so connecting an app asks for one Face ID, not two. The session still ends when the screen locks, or by KIFF's own clock.
+- iPhone and iPad: while you use the app, the fingerprint session goes on; it ends five minutes after your last touch, with the screen lock, or by KIFF's own clock.

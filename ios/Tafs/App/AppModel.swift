@@ -12217,6 +12217,28 @@ final class AppModel: ObservableObject {
         Task { [weak self] in await self?.readWindowWords() }
     }
 
+    /// When the last renewal of the window went, so a held window is renewed at most every 30 seconds of use.
+    private var windowRenewed: Date?
+
+    /// The person is using the app (a touch, `UseWatcher`): the window this phone holds slides to five minutes from now at
+    /// KIFF, at most every 30 seconds, as Windows renews on input. So the fingerprint session ends only after five minutes
+    /// of no use, a screen lock, or KIFF's own clock (the owner's ruling). A window KIFF says has ended is forgotten, and
+    /// its words go.
+    func usedApp() {
+        guard mode == .kiff, kiff.window != nil, windowClosing == nil else { return }
+        let now = clock()
+        if let last = windowRenewed, now.timeIntervalSince(last) < 30 { return }
+        windowRenewed = now
+        let gen = accountGeneration
+        let signer = self.signer
+        Task { [weak self] in
+            guard let self else { return }
+            await self.kiff.renewWindow(signedBy: { try signer.signConfirmed($0) })
+            guard gen == self.accountGeneration else { return }
+            if self.kiff.window == nil { self.windowWords = nil; self.windowTaf = nil }
+        }
+    }
+
     /// The screen locked: the window this phone holds is closed at once.
     func screenLocked() {
         windowClosing?.cancel()

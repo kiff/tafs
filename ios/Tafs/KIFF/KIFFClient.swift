@@ -154,6 +154,21 @@ final class KIFFClient {
 
     /// Closes the held window, signed by the device key (`signedBy`): the app was away, or the
     /// screen locked. Forgotten here either way.
+    /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
+    /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
+    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. Any other failure leaves it as it was.
+    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async {
+        guard let held = window else { return }
+        do {
+            let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
+            if window?.id == held.id, let now = read.window, now.id == held.id, now.open { window = now }
+        } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
+            if window?.id == held.id { window = nil }
+        } catch KIFFError.windowRefused {
+            if window?.id == held.id { window = nil }
+        } catch {}
+    }
+
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil
@@ -194,7 +209,7 @@ final class KIFFClient {
     static func signsSetup(_ path: String) -> Bool {
         if signedSetupPaths.contains(path) { return true }
         // Opening an approval window, and closing it (kiff/tafs#494).
-        if path == windowPath || (path.hasPrefix(windowPath + "/") && path.hasSuffix("/close")) { return true }
+        if path == windowPath || (path.hasPrefix(windowPath + "/") && (path.hasSuffix("/close") || path.hasSuffix("/renew"))) { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         // Groups and sharing: each change is the person's act behind Face ID.
         // A group, renamed or deleted (/v1/groups/{id}), or its people

@@ -651,6 +651,7 @@ final class ApprovalWindowTests: XCTestCase {
     }
 
     private func closes() -> [URLRequest] { sent("POST", "/v1/me/window/\(win)/close") }
+    private func renews() -> [URLRequest] { sent("POST", "/v1/me/window/\(win)/renew") }
 
     /// The fingerprint session outlasts leaving the app (a vendor's sign-in page, the share sheet, a call), as on Android:
     /// back on screen, the window is read again and the next approval is a tap. Only the screen locking (or KIFF's clock)
@@ -692,6 +693,35 @@ final class ApprovalWindowTests: XCTestCase {
         let before = signer.currentPrompted.count
         try await approveCard(model)
         XCTAssertEqual(signer.currentPrompted.count, before + 1)
+    }
+
+    /// Using the app renews the window held (the fingerprint session: five minutes from the last use, no cap), device-signed,
+    /// at most every 30 seconds; a window KIFF says has ended is forgotten, its words with it. Fails when the pacing goes
+    /// (plant: the 30-second check in `usedApp`).
+    func testUsingTheAppRenewsTheWindowAtMostEveryThirtySeconds() async throws {
+        let signer = TwoKeySigner()
+        let now = WindowBox(Date(timeIntervalSince1970: 1_800_000_000))
+        let model = await model(signer, clock: { now.value })
+        StubProtocol.responses[askRoute] = (200, ask(key: "window"))
+        StubProtocol.responses["POST /v1/me/window"] = (201, windowOpened)
+        StubProtocol.responses["GET /v1/me/window"] = (200, windowOpened)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened)
+        try await approveCard(model)
+        model.usedApp()
+        try await waitFor { self.renews().count == 1 }
+        XCTAssertTrue(renews()[0].value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false, "device-signed")
+        model.usedApp()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(renews().count, 1, "at most every 30 seconds")
+        XCTAssertNotNil(model.kiff.window)
+
+        // Past 30 seconds the next touch renews again; KIFF says the window ended: it's forgotten, and its words go.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (409, #"{"error":"window_required"}"#)
+        model.usedApp()
+        try await waitFor { self.renews().count == 2 && model.kiff.window == nil }
+        XCTAssertNil(model.windowWords)
+        XCTAssertTrue(closes().isEmpty, "nothing closed: KIFF ended it")
     }
 
     /// The window is the taf's whose step opened it: that taf's next step is a tap,
