@@ -38,7 +38,7 @@ test("Account shows the KIFF account, view only with Add this computer, AI use, 
   const { ctx, p, problems } = await account();
   assert.equal(await p.textContent("h1"), "Account");
   assert.match(await p.textContent("#kiff-account"), /KIFF account.+\S/);
-  assert.match(await p.textContent("main"), /Signed in with KIFF.*View only.*approves only through your phone or a passkey.*Add this computer/s);
+  assert.match(await p.textContent("main"), /Signed in with KIFF.*View only.*This device can't approve\. Approve on another device signed in to your account\..*Add this computer/s);
   assert.equal(await p.textContent("#consent-given"), "AI use: allowed");
   assert.match(await p.textContent("main"), /Version\s*0\.1\.0/);
   await p.click("#add-this");
