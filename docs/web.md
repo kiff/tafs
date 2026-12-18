@@ -223,8 +223,9 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   - **Open** asks planque for its live view (`POST /v1/accounts/{tenant}/grants/{grant}/hands/{hand}/view`), and a
     sign-in's **Sign in again** for its sign-in view (`…/grants/{grant}/sign-in`). The view is a one-time URL asked for
     fresh each time and opened in its own tab (made on the click, so no blocker stops it, with no opener), on planque's
-    own origin only: scheme, host and port compared exactly. Any other answer opens nothing and says "It changed in the
-    meantime". The page never draws planque's view inside itself.
+    own origin only: scheme, host and port compared exactly. Any other view, or none, opens nothing: a Your turn row
+    says "It changed in the meantime" and Home is read again; a sign-in says its view wasn't on the connection's own
+    address. A tab the browser didn't open says so on its row. The page never draws planque's view inside itself.
   - **Not now**, and a held send's **OK**, end it (`…/hands/{hand}/decline`): nothing is kept, and the row goes.
   - A **410** means it no longer waits (done, put off or lapsed): the row goes, and Home is read again.
   - **Signed:** each call's body is `{}`, signed by this browser's device key over `planque.request.v1` (planque's base,

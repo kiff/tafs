@@ -307,7 +307,8 @@ async function showNeedsYou() {
     : r.changed ? w("error.changed") : r.status ? w("error.connection_answered", { status: r.status }) : w("error.offline");
   // One at a time. The tab is made on the click (no blocker stops it), with no opener; it's given planque's view only when
   // that view is on planque's own origin, and closed when there's none.
-  const openHand = async (key, route) => {
+  // `what`: the button's own words, for a tab the browser didn't open on a Your turn row.
+  const openHand = async (key, route, what) => {
     if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
@@ -318,9 +319,12 @@ async function showNeedsYou() {
     delete coachBusy[key];
     if (r.view && tab) tab.location.replace(r.view);
     else tab?.close();
-    if (r.view && !tab) handNotes[key] = w("connect.sign_in_view.not_opened", { why: "" }).trim();
+    if (r.view && !tab) handNotes[key] = route.kind === "sign_in" ? w("connect.sign_in_view.not_opened", { why: "" }).trim() : w("common.didnt_go_through", { what, why: "" }).trim();
+    // A sign-in's view off planque's own address says so, in the line Android uses for it.
+    else if (r.changed && route.kind === "sign_in") handNotes[key] = w("connect.sign_in_view.wrong_address");
     else if (!r.view && !r.gone) handNotes[key] = handWhy(r);
-    if (r.gone) return read();
+    // Gone, or changed: Home is read again, so what's shown is how it is now.
+    if (r.gone || r.changed) return read();
     redraw();
   };
   const declineHand = async (t) => {
@@ -352,7 +356,7 @@ async function showNeedsYou() {
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
       coachBusy, onSetAside: (c) => putAside(c.session, c.session), handNotes,
-      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }) : undefined,
+      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }, t.words.open) : undefined,
       onTurnDecline: deviceId ? declineHand : undefined,
       onSignInOpen: deviceId ? (s) => openHand(`sign|${s.grant}/${s.site}`, { kind: "sign_in", grant: s.grant }) : undefined,
       onWhy: (s) => { s.why = true; redraw(); },

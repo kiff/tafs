@@ -386,6 +386,11 @@ test("a sign-in's Sign in again opens planque's sign-in view in its own tab, sig
   await tab.waitForURL(/\/fake\/planque\/view\/grt_cloud$/);
   await tab.close();
   assert.deepEqual(fake.state.planque, ["sign-in grt_cloud"]);
+  // A view off planque's own address opens nothing, and says so in the sign-in's own line.
+  fake.state.planqueOffOrigin = true;
+  await p.click("[data-sign-in-open='grt_cloud/shop.example']");
+  await p.waitForFunction(() => /wasn't on the connection's own address/.test(document.querySelector("[data-sign-in='grt_cloud/shop.example'] [role=alert]")?.textContent ?? ""));
+  fake.state.planqueOffOrigin = false;
   fake.state.homeNeeds = undefined;
   fake.state.holds = defaultHolds();
   await ctx.close();
