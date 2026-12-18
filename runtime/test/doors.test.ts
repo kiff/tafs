@@ -114,8 +114,6 @@ function world() {
     brand: undefined as ReturnType<typeof memoryCoach> | undefined,
     /** Set: Coach's store, with nothing else in it (a drive's record, docs/drive.md). */
     coach: undefined as ReturnType<typeof memoryCoach> | undefined,
-    /** Set: tafs cloud's key for marking the person's typed messages (may-do.ts typedMark). */
-    marksKey: undefined as string | undefined,
     slots: memorySlots(),
     at: (d: Date) => { clock = d; },
     now,
@@ -165,7 +163,6 @@ function depsOf(w: World): Deps {
     events: eventLog(w.store),
     now: w.now,
     ...(w.consent ? { aiConsent: true, coach: w.consent } : w.brand ? { coach: w.brand } : w.lang ? { coach: langStore(w.lang) } : w.coach ? { coach: w.coach } : {}),
-    ...(w.marksKey ? { marksKey: async () => w.marksKey } : {}),
     ...(w.deleting ? { deletions: { get: async (t: string) => (t === "t_acme" ? { tenant: t, intent: "", signature: "", accepted: "", done: [] } : undefined), put: async () => undefined, pending: async () => [], finished: async () => undefined } } : {}),
   };
 }
