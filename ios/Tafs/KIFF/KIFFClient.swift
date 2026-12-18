@@ -154,20 +154,31 @@ final class KIFFClient {
 
     /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
     /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
-    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. Any other failure leaves it as it was.
-    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async {
-        guard let held = window else { return }
+    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. So is one a 200 answers closed, or as
+    /// another window. Any other failure leaves it as it was. Answers KIFF's words for the window still held, as it said them.
+    @discardableResult
+    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async -> String? {
+        guard let held = window else { return nil }
         do {
             let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
-            if window?.id == held.id, let now = read.window, now.id == held.id, now.open { window = now }
+            guard window?.id == held.id else { return nil }
+            guard let now = read.window, now.id == held.id, now.open else {
+                window = nil
+                return nil
+            }
+            window = now
+            return now.words
         } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
             if window?.id == held.id { window = nil }
         } catch KIFFError.windowRefused {
             if window?.id == held.id { window = nil }
         } catch {}
+        return nil
     }
 
-    /// Closes the held window, signed by the device key (`signedBy`): the screen locked. Forgotten here either way.
+    /// Closes the held window, signed by the device key (`signedBy`): the screen locked, a step that takes its own Face ID
+    /// is next (a new connection, another taf's step, a drive's start), or a routine or connect call ended. Forgotten here
+    /// either way.
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil

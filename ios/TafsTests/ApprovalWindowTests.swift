@@ -715,17 +715,34 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertEqual(renews().count, 1, "at most every 30 seconds")
         XCTAssertNotNil(model.kiff.window)
 
+        // A renewal KIFF answers with new words: those are drawn, not the opening's.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened.replacingOccurrences(of: "No fingerprint for the next 5 minutes", with: "No Face ID until 10:05"))
+        model.usedApp()
+        try await waitFor { self.renews().count == 2 && model.windowWords == "No Face ID until 10:05" }
+        XCTAssertNotNil(model.kiff.window)
+
         // Past 30 seconds the next touch renews again; KIFF says the window ended: it's forgotten, and its words go.
         now.value = now.value.addingTimeInterval(31)
         StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (409, #"{"error":"window_required"}"#)
         model.usedApp()
-        try await waitFor { self.renews().count == 2 && model.kiff.window == nil }
+        try await waitFor { self.renews().count == 3 && model.kiff.window == nil }
         XCTAssertNil(model.windowWords)
         XCTAssertTrue(closes().isEmpty, "nothing closed: KIFF ended it")
         // The next approval asks for Face ID again: no tap in a window KIFF ended.
         let prompted = signer.currentPrompted.count
         try await approveCard(model)
         XCTAssertEqual(signer.currentPrompted.count, prompted + 1)
+
+        // A 200 that answers the window closed: forgotten too, never kept as held.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened.replacingOccurrences(of: #""open":true"#, with: #""open":false"#))
+        model.usedApp()
+        try await waitFor { self.renews().count == 4 && model.kiff.window == nil }
+        XCTAssertNil(model.windowWords)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened)
+        try await approveCard(model)
+        XCTAssertNotNil(model.kiff.window, "a window held again, for sign-out")
 
         // Signed out, a touch renews nothing: the window is the session's.
         now.value = now.value.addingTimeInterval(31)

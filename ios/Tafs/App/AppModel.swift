@@ -12348,9 +12348,11 @@ final class AppModel: ObservableObject {
         let signer = self.signer
         Task { [weak self] in
             guard let self else { return }
-            await self.kiff.renewWindow(signedBy: { try signer.signConfirmed($0) })
+            let words = await self.kiff.renewWindow(signedBy: { try signer.signConfirmed($0) })
             guard gen == self.accountGeneration else { return }
             if self.kiff.window == nil { self.windowWords = nil; self.windowTaf = nil }
+            // KIFF's words for the window it slid ("for the next 5 minutes" from now), as Android draws them.
+            else if let words, !words.isEmpty { self.windowWords = words }
         }
     }
 
