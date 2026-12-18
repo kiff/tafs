@@ -20,8 +20,6 @@ import bot.tafs.app.model.OnboardingSteps
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.firstHomeLines
-import bot.tafs.app.model.showsFirstHome
-import bot.tafs.app.model.showsOnboardingCards
 import bot.tafs.app.views.HomeView
 import bot.tafs.app.views.OnboardingCards
 import bot.tafs.app.views.onboardingSampleCard
@@ -110,20 +108,6 @@ class OnboardingCardsTest {
   @Test fun noFirstTafServedDrawsNoCard() {
     compose.setContent { TafsTheme { bot.tafs.app.views.FirstTafCard(bot.tafs.app.kiff.RecipesHome(shown = true)) {} } }
     assertTrue(compose.onAllNodesWithTag(bot.tafs.app.views.HOME_FIRST_TAF).fetchSemanticsNodes().isEmpty())
-  }
-
-  @Test fun theCardsShowOnceAndOnlyWhenOn() {
-    assertTrue(showsOnboardingCards(seen = false, on = true))
-    assertFalse("seen here: Home at once", showsOnboardingCards(seen = true, on = true))
-    assertFalse("off: Home as it ships", showsOnboardingCards(seen = false, on = false))
-    assertTrue("ships on: the cards show once after signing in", showsOnboardingCards(seen = false))
-  }
-
-  @Test fun theFirstHomeShowsWithTheSwitchForWhoeverMayUseCoach() {
-    assertTrue(showsFirstHome(mayUseCoach = true, on = true))
-    assertFalse("a viewer reads where shared tafs show, as today", showsFirstHome(mayUseCoach = false, on = true))
-    assertFalse(showsFirstHome(mayUseCoach = true, on = false))
-    assertTrue("ships on: the first Home for whoever may use Coach", showsFirstHome(mayUseCoach = true))
   }
 
   @Test fun theFirstHomeSaysTafsCloudsLineFirst() {
@@ -249,22 +233,22 @@ class OnboardingCardsTest {
   }
 
   // Tall enough that Home's whole list is composed.
-  private fun home(@Suppress("UNUSED_PARAMETER") onboarding: Boolean, words: String = "") = AppState(mode = Mode.kiff, ready = true, listLoaded = true,
+  private fun home(words: String = "") = AppState(mode = Mode.kiff, ready = true, listLoaded = true,
     kiffAccount = bot.tafs.app.kiff.Account("t_01", "acme", capabilities = listOf("members.manage")),
     recipes = Recipes(home = RecipesHome(shown = false, words = words)))
 
   /** Tall enough that Home's whole list is composed. */
   private fun tall() = org.robolectric.RuntimeEnvironment.setQualifiers("w400dp-h3000dp")
 
-  /** Home with no taf, the new onboarding on: tafs cloud's line alone, Ask Coach, and How tafs works. */
+  /** Home with no taf: tafs cloud's line alone, Ask Coach, and How tafs works. */
   @Test fun theFirstHomeAsksCoachUnderTafsCloudsLine() {
     var asked = 0
     var how = 0
     tall()
     compose.setContent {
       TafsTheme {
-        HomeView(home(true, "Nothing yet: tell Coach."), onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {},
-          onOwnWords = { asked += 1 }, onHowItWorks = { how += 1 }, onboarding = true)
+        HomeView(home("Nothing yet: tell Coach."), onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {},
+          onOwnWords = { asked += 1 }, onHowItWorks = { how += 1 })
       }
     }
     compose.onNodeWithText("Nothing yet: tell Coach.").assertExists()
@@ -275,16 +259,4 @@ class OnboardingCardsTest {
     assertEquals(1, how)
   }
 
-  @Test fun offHomeIsAsItShips() {
-    tall()
-    compose.setContent {
-      TafsTheme {
-        HomeView(home(false, "Nothing yet: tell Coach."), onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {},
-          onOwnWords = {}, onHowItWorks = {}, onboarding = false)
-      }
-    }
-    compose.onNodeWithText("Nothing yet: tell Coach.").assertExists()
-    assertTrue(compose.onAllNodesWithTag("home.ask_coach").fetchSemanticsNodes().isEmpty())
-    assertTrue(compose.onAllNodesWithTag("home.how_it_works").fetchSemanticsNodes().isEmpty())
-  }
 }

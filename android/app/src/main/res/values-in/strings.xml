@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">Semua</string>
     <string name="connect_apps_also_on_many">Juga di Card milik %1$s</string>
     <string name="connect_apps_also_on_one">Juga di Card milik %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Bantu saya menghubungkan %1$s untuk sebuah taf.</string>
     <string name="connect_apps_clearing">Membersihkan…</string>
     <string name="connect_apps_column_app">Aplikasi</string>
     <string name="connect_apps_column_how">Cara terhubung</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">Cari aplikasi</string>
     <string name="connect_apps_title">Hubungkan aplikasi</string>
     <string name="connect_apps_used_by">Dipakai oleh %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikasi terhubung melalui Coach: Coach memandu Anda, sehingga setiap taf hanya mendapat tindakan yang diperlukan tugasnya, bukan semua yang ada di akun Anda.</string>
     <string name="connect_apps_your_connections">Koneksi %1$s Anda</string>
     <string name="connect_apps_yours">Milik Anda</string>
     <string name="connect_apps_connect_taf_make_one">Aplikasi dihubungkan untuk sebuah taf. Buat satu dulu, lalu hubungkan aplikasinya di sini.</string>

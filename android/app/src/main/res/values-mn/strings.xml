@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Бүгд</string>
     <string name="connect_apps_also_on_many">%1$s-ын Card дээр бас байна</string>
     <string name="connect_apps_also_on_one">%1$s-ийн Card дээр бас байна</string>
+    <string name="connect_apps_ask_coach_first_message">Нэг taf-д %1$s-ийг холбоход надад туслаач.</string>
     <string name="connect_apps_clearing">Арилгаж байна…</string>
     <string name="connect_apps_column_app">Апп</string>
     <string name="connect_apps_column_how">Хэрхэн холбогддог</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Апп хайх</string>
     <string name="connect_apps_title">Апп холбох</string>
     <string name="connect_apps_used_by">%1$s ашигладаг</string>
+    <string name="connect_apps_why_through_coach">Аппууд Coach-аар дамжин холбогдоно: Coach таныг чиглүүлдэг тул taf бүр таны бүртгэл дэх бүх зүйлийг биш, зөвхөн ажилд нь хэрэгтэй үйлдлүүдийг авна.</string>
     <string name="connect_apps_your_connections">Таны %1$s холболтууд</string>
     <string name="connect_apps_yours">Таных</string>
     <string name="connect_apps_connect_taf_make_one">Аппууд taf-д зориулж холбогддог. Эхлээд нэгийг үүсгээд, дараа нь түүний аппуудыг энд холбоно уу.</string>

@@ -328,7 +328,7 @@ class KiffClient(
   suspend fun pollDeviceToken(deviceCode: String): DeviceToken = pollToken(deviceCode)
 
   /**
-   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding", behind [bot.tafs.app.model.ONBOARDING_ON]): KIFF's [code] from the Custom Tab,
+   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding"): KIFF's [code] from the Custom Tab,
    * with this attempt's [verifier] and the terms the person ticked ([termsVersion]), for a session. The device's keys and name go
    * exactly as [startDeviceSignIn] sends them, so KIFF makes the same device as a device-code sign-in: the same first-key rule,
    * new-device email and second-device approval. Answers today's [DeviceToken]. KIFF's refusals come as [KiffError.Server] whose
@@ -1059,13 +1059,13 @@ class KiffClient(
    * Sends [prepared] under the one approval-key [signature] over both requests' hashes, naming the other's hash ([with]): each
    * service rebuilds its own request's message and checks the one signature over both (docs/secure-connection.md).
    */
-  suspend fun sendTogether(prepared: Prepared, signature: String, with: String): ByteArray =
-    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with")
+  suspend fun sendTogether(prepared: Prepared, signature: String, with: String, ask: String? = null): ByteArray =
+    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with", ask)
 
   /** Sends [prepared] alone, under the approval-key [signature] over its own message (`kiff.request.v1`), taken before it went. */
   suspend fun sendSigned(prepared: Prepared, signature: String): ByteArray = sendPrepared(prepared, "t=${prepared.signedAt},v1=$signature")
 
-  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String): ByteArray {
+  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String, ask: String? = null): ByteArray {
     val headers = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -1073,6 +1073,8 @@ class KiffClient(
       "Content-Type" to "application/json",
       "KIFF-Device-Signature" to signatureHeader,
     )
+    // A computer's ask this request answers (the gateway passes it to KIFF's check, which closes it).
+    ask?.let { headers[Asks.HEADER] = it }
     headers["Authorization"] = "Bearer ${token ?: throw KiffError.Unauthorized}"
     val url = (if (prepared.gateway) gatewayUrl else baseUrl) + prepared.path
     val response = transport.send(HttpRequest(prepared.method, url, headers, prepared.payload))
