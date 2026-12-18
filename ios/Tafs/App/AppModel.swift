@@ -9197,8 +9197,9 @@ final class AppModel: ObservableObject {
                          device: @escaping (PlanqueClient.Grant) -> String?) -> (PlanqueClient.Grant) -> String? {
         let placed = placedTafs(app)
         var byAgent: [String: String] = [:]
-        for g in grants { if let name = placed[g.id], byAgent[g.request.agent] == nil { byAgent[g.request.agent] = name } }
-        return { placed[$0.id] ?? byAgent[$0.request.agent] ?? device($0) }
+        // A grant with no agent (planque sent none) names no taf for another: never pooled under "".
+        for g in grants where !g.request.agent.isEmpty { if let name = placed[g.id], byAgent[g.request.agent] == nil { byAgent[g.request.agent] = name } }
+        return { placed[$0.id] ?? ($0.request.agent.isEmpty ? nil : byAgent[$0.request.agent]) ?? device($0) }
     }
 
     /// tafs cloud's taf name for each connection it placed (`connections`), by grant; empty when it sent none.
@@ -9218,10 +9219,12 @@ final class AppModel: ObservableObject {
                 if removedAgents.contains(g.request.agent) { removed.append(g) } else { others.append(g) }
                 continue
             }
-            if let i = groups.firstIndex(where: { $0.id == g.request.agent }) {
+            // Grouped by its taf's agent; one with no agent is its own group, never pooled with another under "".
+            let key = g.request.agent.isEmpty ? "grant:" + g.id : g.request.agent
+            if let i = groups.firstIndex(where: { $0.id == key }) {
                 groups[i].grants.append(g)
             } else {
-                groups.append(ConnectionGroup(id: g.request.agent, taf: name, grants: [g]))
+                groups.append(ConnectionGroup(id: key, taf: name, grants: [g]))
             }
         }
         let needs = Set(groups.filter { $0.grants.contains(where: attention) }.map(\.id))
