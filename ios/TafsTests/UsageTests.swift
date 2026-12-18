@@ -271,6 +271,21 @@ final class UsageTests: XCTestCase {
         XCTAssertEqual(try line(#"{"words":"No plan","buy":{"solo":true,"coach":4}}"#).buy?.solo, true, "the offer still reads")
     }
 
+    /// The packs that can be bought again go by credits, fewest first, whatever order KIFF sends (the owner saw 500,
+    /// 1,500, 1,000, 3,000, 12,000); a pack whose credits KIFF doesn't say comes after them, in KIFF's order.
+    func testPacksGoByCreditsFewestFirst() throws {
+        let s = try store(#"""
+        [{"id":"p1500","name":"1,500","line":"1,500 credits","credits":1500,"apple_product":"bot.tafs.pack.1500"},
+         {"id":"p500","name":"500","line":"500 credits","credits":500,"apple_product":"bot.tafs.pack.500"},
+         {"id":"nocredits","name":"Other","line":"Other","apple_product":"bot.tafs.pack.other"},
+         {"id":"p12000","name":"12,000","line":"12,000 credits","credits":12000,"apple_product":"bot.tafs.pack.12000"},
+         {"id":"p1000","name":"1,000","line":"1,000 credits","credits":1000,"apple_product":"bot.tafs.pack.1000"},
+         {"id":"first","name":"First month","line":"First month pack","credits":5000,"apple_product":"bot.tafs.pack.first","once":true}]
+        """#)
+        XCTAssertEqual(s.offered(firstMonth: true).map(\.id), ["first", "p500", "p1000", "p1500", "p12000", "nocredits"])
+        XCTAssertEqual(s.offered(firstMonth: false).map(\.id), ["p500", "p1000", "p1500", "p12000", "nocredits"])
+    }
+
     /// The packs as listed: the First month pack first while it can be bought, then the packs
     /// that can be bought again; otherwise it isn't listed at all.
     func testTheFirstMonthPackLeadsThePacksOnlyWhileItCanBeBought() throws {

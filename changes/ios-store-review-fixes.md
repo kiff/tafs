@@ -1,0 +1,1 @@
+- **iPhone and iPad: credit packs are listed by credits, fewest first.** The First month pack still leads while it can be bought.

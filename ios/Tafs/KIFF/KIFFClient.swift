@@ -1141,11 +1141,21 @@ final class KIFFClient {
 
             /// The packs the app lists (docs/accounts.md): the First month pack first, and only
             /// while tafs cloud says it can be bought (`firstMonth`); then the packs that can be
-            /// bought again. Never the First month pack alone or greyed.
+            /// bought again, by credits, fewest first, on every app (the owner, 18 Dec); a pack
+            /// whose credits KIFF doesn't say comes after them, in KIFF's order. Never the First
+            /// month pack alone or greyed.
             func offered(firstMonth: Bool) -> [Pack] {
                 var listed: [Pack] = []
                 if firstMonth, let first = packs.first(where: \.once) { listed.append(first) }
-                listed.append(contentsOf: packs.filter { !$0.once })
+                let again = packs.filter { !$0.once }
+                listed.append(contentsOf: again.enumerated().sorted { a, b in
+                    switch (a.element.credits, b.element.credits) {
+                    case let (x?, y?) where x != y: return x < y
+                    case (.some, nil): return true
+                    case (nil, .some): return false
+                    default: return a.offset < b.offset
+                    }
+                }.map(\.element))
                 return listed
             }
         }
