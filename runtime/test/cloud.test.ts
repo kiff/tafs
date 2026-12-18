@@ -6224,6 +6224,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sw.body.words).toBe("This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.");
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
       .toBe("Cette version ne peut pas encore être utilisée : ses consultations de paiements ont besoin d'une Card à elles. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
+    // Every field it gets wrong, as drafted and as needed, so the redraft fixes them at once.
+    expect(String(sw.body.error)).toContain(`As drafted, Card 1: "list_charges_aaa1" opens null, also covers "list_customers_aaa1", to move to another Card, on_exceed "refuse".`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_lookup");
     draft([{ grants: [{ action: "list_charges_aaa1" }, { action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" }], "confirmed");

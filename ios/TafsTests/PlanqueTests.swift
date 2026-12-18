@@ -184,6 +184,24 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
     }
 
+    /// One grant this app can't read leaves only itself out, and a request that only reads what a vendor offers (no
+    /// tools, no agent, or null) is read: the other grants keep their own positions, so each still matches its own bytes.
+    /// Before, one such grant failed the whole read, and every approval card stayed on "Reading…" (the iPad, 18 Dec).
+    func testOneUnreadableGrantLeavesOnlyItselfOutAndADiscoveryRequestIsRead() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let unreadable = #"{"id":"g_bad","status":5}"#
+        let discovery = #"{"id":"g_03","status":"pending","text":"Connect your account at mcp.stripe.com to see what it offers.","digest":"d","request":{"server":"https://mcp.stripe.com","agent":null,"tools":null},"events":[]}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(unreadable),\#(Self.grantJSONFor("g_01")),\#(discovery)]}"#)
+        let read = try await planque.grants()
+        XCTAssertEqual(read.map(\.id), ["g_01", "g_03"], "only the unreadable grant is left out")
+        XCTAssertEqual(read.map(\.digestMatches), [true, false], "g_01 still meets its own entry, past the one left out")
+        XCTAssertEqual(read[1].request.tools, [], "null tools read as none")
+        XCTAssertEqual(read[1].request.agent, "", "a null agent reads as none")
+    }
+
     /// A v2 grant matches only with the words and language it was signed over; a v1 grant beside it
     /// still matches as before, so a grant issued before the switch keeps working.
     func testAV2GrantWhoseWordsOrLanguageChangedIsRefused() async throws {

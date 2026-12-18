@@ -4263,7 +4263,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     twice.rules("rules-1", rulesWithLookup);
     const onTwo = await twice.tap();
     expect(onTwo).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("Read one charge") });
-    expect(String(onTwo.answer)).toContain("off the reads' Card and every other Card");
+    expect(String(onTwo.answer)).toContain("off every other Card");
+    // And the Card it must leave, by id, with what else it covers.
+    expect(String(onTwo.answer)).toMatch(/As drafted, Card "[^"]+": also covers "[^"]+"(, "[^"]+")*, to move to another Card/);
     expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
   });
 
