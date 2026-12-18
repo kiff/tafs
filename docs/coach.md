@@ -1418,8 +1418,9 @@ with the-job").
 `looks-ahead` helps the owner see what else could help them, only when they
 have no clear goal: it asks once, offers one idea at a time in a sentence, never a list, reads an app only for something to
 set up and only with the owner's yes, and keeps nothing apart from the chat. No start loads it, so `START_MAX` is unchanged.
-It is stored and named in Setup's definition, but until the core's map (kiff/agents) gets its line, nothing points Coach at
-it: the map's line is its switch, and it goes on for everyone at once.
+It is stored with Setup's definition but held (`HELD` in `cloud/coach-skills.ts`): named-only, so it is out of Coach's map
+and `read_skill` never reads it. Taking it off `HELD` is its switch, for everyone at once, once the AI consent that names
+Coach's reads is live.
 
 Which skills a conversation loads is tafs cloud's decision, never the model's
 (`runtime/src/cloud/coach-skills.ts`): by the entry point and the account's state before the

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { COACH_WORDING } from "../src/cloud/coach-wording.js";
-import { allSkillRefs, NAMED_ONLY, approxTokens, entryOf, loadedKey, skillFiles, skillRef, startSkills, toolSkills } from "../src/cloud/coach-skills.js";
+import { allSkillRefs, HELD, NAMED_ONLY, approxTokens, entryOf, loadedKey, skillFiles, skillRef, startSkills, toolSkills } from "../src/cloud/coach-skills.js";
 import { DELIVERY_WORDS } from "../src/cloud/delivery.js";
 import { disclosureLine, disclosureLines } from "../src/jobs.js";
 import { improveContext } from "../src/cloud/improve.js";
@@ -1466,7 +1466,7 @@ describe("Coach's core", () => {
 
   it("names its skills in the definition, each at its stored version", () => {
     const d = setupDefinition("taf-0123456789abcdef0123");
-    expect(d.skills).toEqual(COACH_SKILLS.map((s) => ({ name: s.name, version: s.version, ...(s.name === "ask-a-taf" ? { named_only: true } : {}) })));
+    expect(d.skills).toEqual(COACH_SKILLS.map((s) => ({ name: s.name, version: s.version, ...(["ask-a-taf", "looks-ahead"].includes(s.name) ? { named_only: true } : {}) })));
     expect(d.instructions).toBe(SETUP_CORE);
   });
 });
@@ -1845,6 +1845,15 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
 describe("looks-ahead: a skill Coach uses with judgment", () => {
   const skill = COACH_SKILLS.find((k) => k.name === "looks-ahead")!;
   const body = () => skill.body.replace(/\s+/g, " ");
+  it("is held off until its go: stored, but out of Coach's map and never read by name", () => {
+    expect(HELD).toContain("looks-ahead");
+    expect(NAMED_ONLY).toContain("looks-ahead");
+    expect(SETUP_CORE).not.toContain("looks-ahead");
+    expect(setupDefinition("stp_1").skills?.find((s) => s.name === "looks-ahead")).toEqual({ name: "looks-ahead", version: "1", named_only: true });
+    for (const tool of ["taf_dial", "tafs_state", "taf_pause", "planque", "kiff_draft"]) {
+      expect(toolSkills(tool).some((r) => r.startsWith("looks-ahead@")), tool).toBe(false);
+    }
+  });
   it("is never loaded at a start", () => {
     for (const entry of ["free", "recipe", "door", "improve", "coach_lines", "delivery", "did_this_happen"] as const) {
       expect(startSkills(entry).some((r) => r.startsWith("looks-ahead@")), entry).toBe(false);
