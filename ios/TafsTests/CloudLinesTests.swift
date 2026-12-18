@@ -78,6 +78,16 @@ final class CloudLinesTests: XCTestCase {
         XCTAssertTrue(taf.underAttention)
         XCTAssertEqual(taf.statusLine, signedOut)
         XCTAssertFalse(taf.showsStateChip, "no \"Ready\" or \"Working\"")
+        // Only "Ready" and "Working" go: a paused, halted, waiting or stopped taf keeps its chip under attention too.
+        for kept in [TafState.paused, .halted, .waiting, .revoked] {
+            var other = taf
+            other.state = kept
+            XCTAssertTrue(other.underAttention)
+            XCTAssertTrue(other.showsStateChip, "\(kept) keeps its chip")
+        }
+        var working = taf
+        working.state = .working
+        XCTAssertFalse(working.showsStateChip, "no \"Working\" under attention")
         XCTAssertFalse(taf.showsNextRun)
         XCTAssertFalse(taf.statusLine.contains("Next run"))
         // Not under attention: its chip and its next run, as before.

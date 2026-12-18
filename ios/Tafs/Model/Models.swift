@@ -431,8 +431,9 @@ struct Taf: Identifiable, Hashable, Codable {
     var underAttention: Bool { attention && healthNow != nil }
     /// The taf's status line: `work.line` under attention, else what it's doing now.
     var statusLine: String { underAttention ? healthNow ?? now : now }
-    /// Whether its state chip is drawn: never under attention.
-    var showsStateChip: Bool { !underAttention }
+    /// Whether its state chip is drawn. Under attention, only "Ready" and "Working" go (tafs cloud's rule: no chip saying it's
+    /// ready or running when it can't reach its app); a paused, halted, waiting or stopped taf keeps its own chip.
+    var showsStateChip: Bool { !underAttention || ![.working, .idle].contains(state) }
     /// Whether a next run is drawn for it: never under attention.
     var showsNextRun: Bool { !underAttention }
     /// A short word beside its name, as tafs cloud sends it: "Trial" for an open trial's
