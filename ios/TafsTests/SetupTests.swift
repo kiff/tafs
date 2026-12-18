@@ -384,6 +384,12 @@ final class SetupTests: XCTestCase {
         await model.loadAsks()
         let ask = try XCTUnwrap(model.asks.first)
         XCTAssertEqual(model.askFrames[ask.id], .lines(["Hand a task to a taf, up to 50 a day"]), "the step's Cards in KIFF's words")
+        // Another batch than the step's is never drawn: Decline only (plant: the JCS equality in `coachToolsAskFrameAfter`).
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(#"{"connections":[{"name":"taf_task","control":true},{"name":"taf_more","control":true}]}"#))
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["ask_1"], "another batch has no frame")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(asked))
+        await model.loadAsks()
         StubProtocol.responses["POST /v1/connections/batch"] = (200, "{}")
         StubProtocol.responses["POST /v1/me/agent-drafts"] = (201, #"{"id":"drf_t","agent_id":"setup","status":"confirmed","version":"v2","cards":[]}"#)
         StubProtocol.thenRespond["POST /v1/me/agent-drafts"] = ["GET /v1/setup": (200, #"{"setup":\#(Self.setupJSON),"tools":{"state":"given"}}"#)]
