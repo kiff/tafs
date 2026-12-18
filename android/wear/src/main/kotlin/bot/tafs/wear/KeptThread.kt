@@ -10,7 +10,7 @@ import org.json.JSONObject
  * The chats kept on the watch (docs/watch-wear.md, "What the watch keeps"), as the Apple Watch keeps them: the last [MESSAGES_MAX]
  * messages of each of up to [THREADS_MAX] threads opened on the watch, Coach's ([COACH_THREAD]) and each taf's
  * ([tafThread]), text only with no amount ([bot.tafs.watchlink.Amounts]). Gone on either sign-out, on a watch with no screen
- * lock, and for a thread not opened in [UNOPENED_MS]. Behind [KEEP_THREADS] until the owner's yes and the Privacy page's line.
+ * lock, and for a thread not opened in [UNOPENED_MS]. Kept as the Privacy page's watch line says.
  */
 data class KeptTurn(val said: WatchModel.Said, val ask: AskLine)
 
@@ -35,12 +35,6 @@ data class KeptThread(
   /** [ids] joined to what was sent from it, newest last, at most [SENT_KEPT]. */
   fun sending(ids: List<String>): KeptThread = copy(sent = (sent + ids.filterNot { it in sent }).takeLast(SENT_KEPT))
 }
-
-/**
- * Whether the watch keeps its chats on disk: on only in a test version ("-test") until the owner's yes and the Privacy page's
- * line (wear/build.gradle.kts). Off, they live in memory while the app runs; the rest of delivery is the same.
- */
-internal val KEEP_THREADS: Boolean = BuildConfig.KEEP_THREADS
 
 /** The most messages kept of one thread: the newest. A turn sent from the watch is two, its words and its answer. */
 internal const val MESSAGES_MAX = 30

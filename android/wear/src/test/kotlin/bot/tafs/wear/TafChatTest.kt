@@ -61,7 +61,7 @@ class TafChatModelTest {
   }
 
   private suspend fun model(phone: Phone) =
-    WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true).also {
+    WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }).also {
       it.refresh()
     }
   @Test fun openingATafReadsItsLastTurnsFromThePhone() = runTest {
@@ -158,7 +158,7 @@ class TafChatModelTest {
   @Test fun aTafsMessageIsNeverKeptForLater() = runTest {
     val drafts = mutableListOf<WatchModel.Draft>()
     val phone = Phone { if (it is WatchRequest.Ask) Asked.Unreachable() else reads(it) }
-    val m = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true,
+    val m = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" },
       drafts = object : DraftStore { override fun read() = drafts.lastOrNull(); override fun write(d: WatchModel.Draft) { drafts += d }; override fun clear() { drafts.clear() } })
     m.refresh()
     m.openTaf("taf_1")
@@ -216,7 +216,7 @@ class TafChatScreenTest {
     AskLine("wa_1", "w_1", AskLine.DONE, "Late parcels", line = "Two parcels were late…", words = "Done", updated = "u", more = true, kind = AskLine.TAF))
 
   private fun show(open: WatchModel.OpenTaf) = compose.setContent {
-    MaterialTheme { TafScreen(open, null, actions, openInbox = {}, chat = true, pager = rememberPagerState { 3 }) }
+    MaterialTheme { TafScreen(open, null, actions, openInbox = {}, pager = rememberPagerState { 3 }) }
   }
 
   /** The person's own message: "HH:mm ✓" under it once tafs cloud took it, as on the Apple Watch; never the word "Sent". */

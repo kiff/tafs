@@ -13,6 +13,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.MaterialTheme
 import bot.tafs.watchlink.CardLine
@@ -339,7 +342,8 @@ class TafScreensTest {
   private fun open(page: WatchReply.TafPage) = WatchModel.OpenTaf(page.tafId, null, WatchModel.TafRead.Read(page))
 
   private fun showTaf(open: WatchModel.OpenTaf, outcome: WatchModel.Outcome? = null) =
-    compose.setContent { MaterialTheme { TafScreen(open, outcome, actions, openInbox = { did += "inbox" }) } }
+    // Opened on its page, one swipe from its chat (1A).
+    compose.setContent { MaterialTheme { TafScreen(open, outcome, actions, openInbox = { did += "inbox" }, pager = rememberPagerState(initialPage = 1) { 3 }) } }
 
   private fun showPages(
     page: Page = Page.Coach,
@@ -402,6 +406,9 @@ class TafScreensTest {
         )
       }
     }
+    // A taf opens on its chat (1A): one swipe to its page.
+    compose.onRoot().performTouchInput { swipeLeft() }
+    compose.waitForIdle()
     compose.onNodeWithText(Words.Watch.needsYouCount(2)).performClick()
     compose.waitForIdle()
     // The taf's page closed, on the Inbox, where its held call is with Refuse and Approve on your phone.
@@ -464,6 +471,9 @@ class TafScreensTest {
 
   @Test fun aTafsPageIsDrawnOverThePages() {
     showPages(Page.Tafs, taf = open(page))
+    // A taf opens on its chat (1A): one swipe to its page.
+    compose.onRoot().performTouchInput { swipeLeft() }
+    compose.waitForIdle()
     compose.onNodeWithText(page.job).assertExists()
     compose.onAllNodesWithText("Next run 14:00").assertCountEquals(0)
   }
