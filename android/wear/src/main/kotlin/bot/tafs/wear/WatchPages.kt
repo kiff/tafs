@@ -40,12 +40,6 @@ import androidx.wear.compose.material3.Text
 import bot.tafs.watchlink.AskLine
 import kotlinx.coroutines.launch
 
-/**
- * Wear OS v2 (docs/watch-wear.md, Version 2), from the build: on only in a test version ("-test") for the owner's watch on Play's
- * internal track, off in debug builds, the unit tests and any production build. It turns on for everyone, as one line in
- * wear/build.gradle.kts, once the owner has tried it and the server pieces it waits on are in.
- */
-internal val WATCH_V2: Boolean = BuildConfig.WATCH_V2
 
 /** v2's pages, side by side, moved between with a swipe: Coach is home, since talking to Coach is what the wrist is for. */
 internal enum class Page { Coach, Inbox, Tafs, Account }
