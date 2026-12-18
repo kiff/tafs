@@ -16,6 +16,11 @@ describe("the tools KIFF asks before each call of, said beside a connection's ap
     expect(line).not.toContain("read_ticket_q9");
   });
 
+  it("decides by KIFF's served class alone, never a tool's name: a tool named for money that KIFF serves as a read isn't named", () => {
+    expect(asksEachCallLine(["money_refund_report_q9"], [{ name: "money_refund_report_q9", class: "read" }])).toBe("");
+    expect(asksEachCallLine(["export_q9"], [{ name: "export_q9", class: "money" }])).toContain('"export_q9"');
+  });
+
   it("says nothing when none asks, or when KIFF's list gave nothing: never a guess from a name", () => {
     expect(asksEachCallLine(["list_charges_k3zz"], [{ name: "list_charges_k3zz", class: "read" }])).toBe("");
     expect(asksEachCallLine(["list_charges_k3zz", "create_refund_k3zz"], [])).toBe("");
