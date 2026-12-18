@@ -1200,6 +1200,9 @@ describe("a held call that can wait for the brief", () => {
     expect(sent).toEqual([]);
     // Without the switch (or false), at once, as always.
     expect(await receiveAlert(sig(body), body, { ...deps, heldWaits: async () => false })).toEqual({ sent: 2 });
+    // The brief's times can't be read (the check throws): at once, never held back on a failed read.
+    const unread = held({ event_id: "evt_unread", hold: { id: "hold_unread", status: "pending" } });
+    expect(await receiveAlert(sig(unread), unread, { ...deps, heldWaits: async () => { throw new Error("brief times unread"); } })).toEqual({ sent: 2 });
     // Its answer still reaches the phones, so one that showed it drops it.
     const answered = held({ outcome: "hold_answered", event_id: "evt_2" });
     sent.length = 0;
