@@ -42,6 +42,10 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("Never suggest or ask for a currency.");
     expect(body).toContain("never activate it");
     expect(body).toContain("hand to build-a-domain, and never offer a standard domain again in this setup.");
+    // No tool serves KIFF's name for a domain before the save: the pick is said in plain words, and KIFF's name comes
+    // with its lines.
+    expect(body).toContain("Say the one you picked in plain words, in the owner's language (refunds, invoices, a support desk), never its slug or a name of your own for it");
+    expect(body).not.toContain("the name KIFF gives it");
     // No other catalogue slug is ever named: the other ten stay KIFF's until the owner names more.
     expect(body).not.toMatch(/`(?!card-refund|invoices|support-desk|kiff_domain_draft|lines|lines_error)[a-z]+(-[a-z]+)*`/);
   });

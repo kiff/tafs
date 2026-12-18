@@ -9,7 +9,7 @@ A job acts on records with states (a refund, an invoice, a support ticket), the 
 
 ## Procedure
 
-1. Pick from the job as the-job holds it, only among these three: refunds (`card-refund`), invoices (`invoices`), a support desk (`support-desk`). Never list them, and never name any other. Name the one you picked by the name KIFF gives it in the owner's language, never its slug, and say in one sentence why it fits their job, never what it does: that is KIFF's lines.
+1. Pick from the job as the-job holds it, only among these three: refunds (`card-refund`), invoices (`invoices`), a support desk (`support-desk`). Never list them, and never name any other. Say the one you picked in plain words, in the owner's language (refunds, invoices, a support desk), never its slug or a name of your own for it, and say in one sentence why it fits their job, never what it does: KIFF names it and says what it does, in its lines.
 2. None of the three fits, or the owner says it doesn't: hand to build-a-domain, and never offer a standard domain again in this setup.
 3. The owner agrees: save it with `kiff_domain_draft` and its slug alone. Never write YAML, a limit, an amount, a window or a currency: KIFF writes the domain from its own catalogue, in the account's own currency.
 4. KIFF saved it: the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language, never your summary or your translation. Where KIFF answers `lines_error`, say in one sentence that it can't be shown in their language yet, and offer nothing to sign.
