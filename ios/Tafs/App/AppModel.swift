@@ -3889,6 +3889,31 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Connect apps' direct Connect, for an app the list marks `direct`: tafs cloud starts it with no taf (for the account's
+    /// Coach, no tools), and its approval opens as any start's does, where `connect` sets this phone up first if it isn't.
+    /// A refusal (`no_coach`, `direct_not_offered`) is shown in tafs cloud's words. Nothing starts without `direct`.
+    @discardableResult
+    func startConnectDirect(_ app: TafsCloud.ConnectApps.App, login: String? = nil) async -> TafsCloud.ConnectStart? {
+        guard app.direct == true, mode == .kiff else { return nil }
+        let gen = accountGeneration
+        do {
+            let start = try await cloud.startConnect(app.entry, taf: nil, login: login)
+            guard gen == accountGeneration else { return nil }
+            await refreshConnections()
+            guard gen == accountGeneration else { return nil }
+            connectStart = start
+            return start
+        } catch let refused as TafsCloud.CloudError where refused.code == "no_coach" || refused.code == "direct_not_offered" {
+            guard gen == accountGeneration else { return nil }
+            lastError = refused.words ?? refused.message
+            return nil
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            lastError = Words.Connect.couldNotConnected(vendor: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))", why: "\(error.localizedDescription)")
+            return nil
+        }
+    }
+
     /// Sign in again on a reconnect's row: the sign-in starts from its Connect apps entry, for its taf, as that app's row in
     /// Connect apps starts it, only while that row still says it needs signing in again (`startsReconnect`). Otherwise (no
     /// entry, an app the list doesn't have or that's connected or needs setup by now, a taf this phone doesn't list)

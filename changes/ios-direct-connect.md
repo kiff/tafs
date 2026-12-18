@@ -1,0 +1,1 @@
+- **iPhone and iPad: Connect apps connects an app directly.** An app the list offers for it has its own Connect, beside Ask Coach, with no taf needed first; "Make one first" is gone where an app connects this way. The phone is set up for the account on that first sign-in, behind a Face ID.

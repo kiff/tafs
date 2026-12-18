@@ -409,6 +409,9 @@ extension TafsCloud {
             /// whose Card in force has a rule on one of its connections. "Which taf?" lists only these, and
             /// none means Ask Coach. nil from a tafs cloud before it: every taf you manage, as before.
             var neededBy: [UsedBy]?
+            /// The app connects with no taf (tafs cloud's `direct`, planque's catalog decides): its row offers Connect
+            /// itself, beside Ask Coach. Absent or false: not offered, and Ask Coach is the way in.
+            var direct: Bool?
             /// Its live connections made under a taf that doesn't need it (`misplaced`): said on the
             /// connection, so it can be removed. Sent only with this phone's signed grants read.
             var misplaced: [Misplaced] = []
@@ -439,7 +442,7 @@ extension TafsCloud {
             /// Connected, signed in, or to sign in again: the person's own, listed first, under Yours.
             var yours: Bool { connected || needsReconnect || state == "signed_in" }
 
-            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login, app, routes, connections }
+            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login, app, routes, connections, direct }
             private struct Named: Decodable { let name: String? }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -679,8 +682,11 @@ extension TafsCloud {
     /// Starts connecting `entry` from the list for one taf (its tafs cloud id): planque makes
     /// the grant for that taf's KIFF agent, with its profile. `login` is the owner's login at the
     /// vendor, for an app the list marks `login`.
-    func startConnect(_ entry: String, taf: String, login: String? = nil, proof: String? = nil) async throws -> ConnectStart {
-        var body = ["taf": taf]
+    /// With no `taf`, the start is the app's own (Connect apps' direct Connect, for an app the list marks `direct`): tafs
+    /// cloud starts it for the account's Coach with no tools (`contracts/connect-apps-start-direct.json`).
+    func startConnect(_ entry: String, taf: String?, login: String? = nil, proof: String? = nil) async throws -> ConnectStart {
+        var body: [String: String] = [:]
+        if let taf { body["taf"] = taf }
         if let login { body["login"] = login }
         return try await send("POST", "/v1/connect/apps/\(escaped(entry))", body: body,
                        headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])

@@ -42,7 +42,8 @@ struct ConnectAppsView: View {
                 if !parts.discover.isEmpty {
                     Section {
                         // Connecting needs a taf: said over the apps to connect, never over Yours.
-                        if ConnectRow.saysMakeATaf(discover: parts.discover, forTaf: taf != nil, connectable: model.connectableTafs) {
+                        if ConnectRow.saysMakeATaf(discover: parts.discover, forTaf: taf != nil, connectable: model.connectableTafs),
+                           !parts.discover.contains(where: { $0.direct == true }) {
                             Text(Words.Connect.appsConnectTafMakeOne)
                                 .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
                         }
@@ -282,6 +283,16 @@ struct ConnectAppsView: View {
         } else if app.connected {
             Image(systemName: "checkmark").foregroundColor(Theme.ok)
                 .accessibilityLabel(Words.Connect.Status.connected)
+        } else if app.direct == true, taf == nil, route(app) == .askCoach || route(app) == .noTaf {
+            // The owner's rule: an app connects directly, with no taf; Ask Coach beside it, never the only way in.
+            HStack(spacing: 8) {
+                Button { Task { await model.startConnectDirect(app) } } label: { Text(Words.Connect.Apps.connect).padding(.horizontal, 16) }
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("connect.direct")
+                Button { model.openCoach() } label: { Text(Words.Coach.ask).padding(.horizontal, 12) }
+                    .buttonStyle(OutlineButtonStyle())
+            }
+            .fixedSize(horizontal: true, vertical: false)
         } else {
             Button { connect(app) } label: {
                 // No taf needs it: Coach sets one up, never a guess.

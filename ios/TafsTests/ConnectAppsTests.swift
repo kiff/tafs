@@ -133,6 +133,33 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(json["taf"] as? String, "taf_01")
     }
 
+    /// Connect apps' direct Connect (the owner's rule: an app connects with no taf): the start names no taf, `{}` or
+    /// `{login}`, as `contracts/connect-apps-start-direct.json` pins, and reads the same `{grant}` answer. A row reads
+    /// `direct` only when it's true; absent is not offered.
+    func testADirectStartNamesNoTafAndOnlyADirectRowOffersIt() async throws {
+        StubProtocol.responses = [:]
+        StubProtocol.thenRespond = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+        StubProtocol.responses["POST /v1/connect/apps/stripe@1"] = (200, #"{"grant":{"id":"g-new"}}"#)
+        let start = try await cloud.startConnect("stripe@1", taf: nil)
+        XCTAssertEqual(start.grant, "g-new")
+        let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: try XCTUnwrap(StubProtocol.sent.last?.httpBody)) as? [String: Any])
+        XCTAssertTrue(json.isEmpty, "no taf, no login: {}")
+        _ = try await cloud.startConnect("stripe@1", taf: nil, login: "ana@shop.example")
+        let withLogin = try XCTUnwrap(try JSONSerialization.jsonObject(with: try XCTUnwrap(StubProtocol.sent.last?.httpBody)) as? [String: Any])
+        XCTAssertEqual(withLogin as? [String: String], ["login": "ana@shop.example"])
+
+        func app(_ extra: String) throws -> TafsCloud.ConnectApps.App {
+            try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"stripe@1","vendor":"Stripe","title":"Stripe""#.utf8 + Data(extra.utf8) + Data("}".utf8)))
+        }
+        XCTAssertEqual(try app(#","direct":true"#).direct, true)
+        XCTAssertEqual(try app(#","direct":false"#).direct, false)
+        XCTAssertNil(try app("").direct, "absent: not offered")
+    }
+
     /// The start carries this phone's signed grants read, so tafs cloud decides the taf needs the app by its Card.
     func testStartSendsItsOwnSignedRead() async throws {
         StubProtocol.responses = [:]
