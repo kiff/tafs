@@ -18,7 +18,8 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines, withoutMoneyLines } from "./limit_lines.js";
-import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
+import { noticeDraft, noticeRowsOn, payOf, withError, withRows } from "./notice-rows.js";
+import { waysTicked } from "./rules.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
@@ -4407,7 +4408,8 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
     const agent = taf.job === SETUP_JOB ? asked.find((g) => g.request.agent)?.request.agent : taf.kiffAgent;
     const ours = agent ? live.filter((g) => g.request.agent === agent && (taf.job !== SETUP_JOB || asked.includes(g))) : [];
     if (!agent || !ours.length) return shown(c, withError(notice, "no_grants"));
-    const brief = briefOf(agent, ours as unknown as BriefGrant[], classes, rules);
+    // A checkout pay's answers: the currency and kinds of shop on its rule, the ways as ticked in this chat.
+    const brief = briefOf(agent, ours as unknown as BriefGrant[], classes, rules, payOf(rules, waysTicked(events as ReadonlyArray<{ kind: string; run?: string; body: unknown }>)));
     const draft = noticeDraft(brief);
     if ("error" in draft) return shown(c, withError(notice, draft.error));
     const key = `${me.tenantID}#${JSON.stringify(draft.body)}`;

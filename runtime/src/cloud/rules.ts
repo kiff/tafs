@@ -43,6 +43,24 @@ export interface AgreedRule {
    * pay's mode and cap, never how the owner pays).
    */
   ways?: Way[];
+  /**
+   * The currency the owner buys in and the kinds of shop they buy from (the issuer's merchant category names), on a
+   * checkout pay's rule only, as they answered them: KIFF's Card `purchase.currency` and `categories`. Read whole, or
+   * not at all (the pay then stays unanswered), and ignored on any other rule.
+   */
+  currency?: string;
+  categories?: string[];
+}
+
+/** A pay rule's currency as given: an ISO 4217 code, else none. */
+function currencyGiven(v: unknown): string | undefined {
+  return typeof v === "string" && /^[A-Z]{3}$/.test(v) ? v : undefined;
+}
+
+/** A pay rule's kinds of shop as given, read whole: at least one name, each a merchant category's, else none. */
+function categoriesGiven(v: unknown): string[] | undefined {
+  if (!Array.isArray(v) || !v.length || v.length > 50) return undefined;
+  return v.every((c) => typeof c === "string" && /^[a-z0-9_]{1,80}$/.test(c)) ? [...new Set(v as string[])] : undefined;
 }
 
 /** A notice's ways as given, read whole or not at all: known ways, each once, in order; undefined for anything else. */
@@ -317,7 +335,12 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     const rawWays = (r as { ways?: unknown }).ways;
     const ways = rawWays === undefined ? undefined : waysGiven(rawWays);
     if (rawWays !== undefined && (!ways || !isCheckoutPay({ tool }))) return undefined;
-    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}) };
+    // The currency and kinds of shop, on a checkout pay's rule only: read whole or left out, never a reason the notice has
+    // no rules (a refund's rule has carried a currency the Cards never read).
+    const pay = isCheckoutPay({ tool });
+    const currency = pay ? currencyGiven((r as { currency?: unknown }).currency) : undefined;
+    const categories = pay ? categoriesGiven((r as { categories?: unknown }).categories) : undefined;
+    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}), ...(currency ? { currency } : {}), ...(categories ? { categories } : {}) };
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
       out.push({ tool: tool.trim(), over, ...at });
@@ -398,6 +421,25 @@ export function guardCountWritten(said: readonly string[], rules: readonly Agree
  * The ways question of a questions card, by its id: the one question whose options are the four ways (buy-route.ts WAYS),
  * each once and nothing else, by their values. A card's words never make it one: its options are data the app sends back.
  */
+/**
+ * The ways the owner last ticked on a ways question in these events, as rulesAgreement reads them: only the person's own
+ * answer, never another's or words written while it waited; a later answer replaces the tick, and one that can't be read
+ * clears it.
+ */
+export function waysTicked(events: ReadonlyArray<{ kind: string; run?: string; body: unknown }>): Way[] | undefined {
+  const questions = new Map<string, string | undefined>();
+  let ticked: Way[] | undefined;
+  for (const e of events) {
+    const body = (e.body ?? {}) as Record<string, unknown>;
+    if (e.kind === "component" && body.type === "questions" && typeof body.id === "string") questions.set(`${e.run ?? ""}|${body.id}`, waysQuestionOf(body));
+    if (e.kind !== "answered" || body.type !== "questions" || typeof body.id !== "string") continue;
+    if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && body.wrote.trim())) continue;
+    const question = questions.get(`${e.run ?? ""}|${body.id}`);
+    if (question) ticked = waysTickedOf(body.answer, question);
+  }
+  return ticked;
+}
+
 export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
   if (c.type !== "questions" || !Array.isArray(c.questions)) return undefined;
   for (const q of c.questions as unknown[]) {

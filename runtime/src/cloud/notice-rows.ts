@@ -8,6 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { type Brief, cardsFor, moneyWriteCards } from "./cards.js";
+import type { Way } from "./buy-route.js";
 import { type AgreedRule, isCheckoutPay, ruleOf } from "./rules.js";
 
 /**
@@ -28,6 +29,16 @@ export function noticeRowsOn(tenant?: string): boolean {
  * read. With one, the apps show no Agree.
  */
 export type RowsError = "money_unbuilt" | "pay_unanswered" | "no_cards" | "no_grants" | "preview";
+
+/**
+ * A checkout pay's answers for the builder (Brief.pay), from its agreed rule and the ways ticked: undefined until the rule
+ * carries the currency and the kinds of shop the owner gave. The ways are the tick's, so purchaseOf holds the rule's to it.
+ */
+export function payOf(rules: readonly AgreedRule[], ticked: readonly Way[] | undefined): Brief["pay"] {
+  const rule = rules.find((r) => isCheckoutPay({ tool: r.tool }));
+  if (!rule?.currency || !rule.categories?.length) return undefined;
+  return { ticked: [...(ticked ?? [])], currency: rule.currency, categories: [...rule.categories] };
+}
 
 /** A built Card as it goes to KIFF's preview: its id and the actions it grants. */
 interface Built { id: string; grants: ReadonlyArray<{ action: string }> }

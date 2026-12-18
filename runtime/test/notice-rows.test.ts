@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { briefOf, cardsFor, lookupsCardID, type BriefGrant } from "../src/cloud/cards.js";
-import { noticeDraft, noticeRowsOn, ruleIndexOf, rowsDigest, withError, withRows } from "../src/cloud/notice-rows.js";
-import type { AgreedRule } from "../src/cloud/rules.js";
+import { noticeDraft, noticeRowsOn, payOf, ruleIndexOf, rowsDigest, withError, withRows } from "../src/cloud/notice-rows.js";
+import { type AgreedRule, rulesOf, waysTicked } from "../src/cloud/rules.js";
 
 // The seat (2.7 (c)): the rules notice's rows are KIFF's preview of the Cards tafs cloud builds from its rules, one row per
 // Card under its rule. The Eval's Setup (run 50168392323): a refund write, a plain read and the charge lookup.
@@ -96,5 +96,50 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(rowsDigest(a)).toBe(rowsDigest(JSON.parse(JSON.stringify(a))));
     expect(rowsDigest([{ ...a[0], lines: ["Up to €60 a refund"] }])).not.toBe(rowsDigest(a));
     expect(rowsDigest([{ ...a[0], rule: 0 }])).not.toBe(rowsDigest(a));
+  });
+});
+
+// A checkout pay's Card needs the owner's three answers: the ways (the ways question's tick), and the currency and kinds of
+// shop, which the pay's notice rule carries as the owner gave them, read whole. With all three, the notice has the pay's rows.
+describe("a checkout pay's rows, from the owner's answers on its rule and the ways question", () => {
+  const shop: BriefGrant = { id: "grt_p4yy0001", request: { agent: "shop-x", tools: [{ tool: "browse_pay", name: "browse_pay_p4yy" }] } };
+  const classes = new Map([["browse_pay_p4yy", "money"]]);
+  const pay = { tool: "browse_pay", over: "ask", ways: ["shop_system", "card_on_page"], limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }] };
+  const notice = (rule: Record<string, unknown>) => ({ type: "notice", id: "n", text: "Buys.", rules: [rule] });
+
+  it("reads currency and categories on a pay's rule only, whole, and never refuses a notice over them", () => {
+    const [r] = rulesOf(notice({ ...pay, currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] }))!;
+    expect(r).toMatchObject({ currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] });
+    // Not a currency code, or a kind of shop that isn't a name: not read, so the pay stays unanswered.
+    for (const bad of [{ currency: "eur" }, { currency: "EURO" }, { categories: [] }, { categories: ["Stationery shops"] }, { categories: "x" }]) {
+      const [x] = rulesOf(notice({ ...pay, currency: "EUR", categories: ["books"], ...bad }))!;
+      expect(x!.currency !== undefined && x!.categories !== undefined, JSON.stringify(bad)).toBe(false);
+    }
+    // On any other rule (a refund's currency, as notices have written it): ignored, the notice read as before.
+    const [refund] = rulesOf(notice({ tool: "refund_charge", over: "refuse", currency: "USD", categories: ["x"] }))!;
+    expect(refund).toEqual({ tool: "refund_charge", over: "refuse" });
+  });
+
+  it("builds the pay's Card once its rule carries the answers and the ways are ticked", () => {
+    const answered: AgreedRule = { ...(pay as AgreedRule), currency: "EUR", categories: ["books"] };
+    const brief = briefOf("shop-x", [shop], classes, [answered], payOf([answered], ["shop_system", "card_on_page"]));
+    const draft = noticeDraft(brief);
+    expect("body" in draft && draft.body.cards[0]).toMatchObject({ grants: [{ action: "browse_pay_p4yy", purchase: { currency: "EUR", categories: ["books"], ways: ["shop_system", "card_on_page"] } }] });
+    // Ways not ticked, or other ways ticked; currency or kinds of shop not given: still unanswered.
+    expect(noticeDraft(briefOf("shop-x", [shop], classes, [answered], payOf([answered], undefined)))).toEqual({ error: "pay_unanswered" });
+    expect(noticeDraft(briefOf("shop-x", [shop], classes, [answered], payOf([answered], ["card_on_page"])))).toEqual({ error: "pay_unanswered" });
+    expect(payOf([pay as AgreedRule], ["shop_system", "card_on_page"])).toBeUndefined();
+  });
+
+  it("reads the ways the owner last ticked on a ways question, as Approve reads them", () => {
+    const q = { type: "questions", id: "pay", questions: [{ id: "ways", text: "How do you pay?", multi: true, options: ["shop_system", "card_on_page", "chrome_ready", "shop_page"].map((value) => ({ value, label: value })) }] };
+    const answered = (values: string[], extra: Record<string, unknown> = {}) => ({ kind: "answered", run: "r", body: { id: "pay", type: "questions", answer: { ways: { values } }, ...extra } });
+    const shown = { kind: "component", run: "r", body: q };
+    expect(waysTicked([shown, answered(["shop_system", "card_on_page"])])).toEqual(["shop_system", "card_on_page"]);
+    expect(waysTicked([shown])).toBeUndefined();
+    // Another's answer, or words written while it waited, isn't the owner's tick.
+    expect(waysTicked([shown, answered(["shop_system"], { answered_by: "coach" })])).toBeUndefined();
+    // A later answer replaces the tick.
+    expect(waysTicked([shown, answered(["shop_system"]), answered(["shop_page"])])).toEqual(["shop_page"]);
   });
 });
