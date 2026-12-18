@@ -18,6 +18,9 @@ final class CardLinesTests: XCTestCase {
         let both = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","category_lines":[{"group":"cant","category":"money","words":"Pay"}],"lines":[{"group":"goes_ahead","category":"read","words":"Read"}]}"#
         let d = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(both.utf8))
         XCTAssertEqual(d.mayDo?.lines.map(\.words), ["Pay"], "the new key wins")
+        // A category_lines that doesn't read keeps none, and never falls back to an older lines beside it.
+        let bad = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","category_lines":[{"group":"later","category":"read","words":"x"}],"lines":[{"group":"goes_ahead","category":"read","words":"Read"}]}"#
+        XCTAssertEqual(try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(bad.utf8)).mayDo?.isEmpty, true, "no fallback")
     }
 
     func testTheLinesAreReadInTheApprovalsOrder() throws {

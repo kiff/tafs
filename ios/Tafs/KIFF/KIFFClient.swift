@@ -1629,7 +1629,8 @@ final class KIFFClient {
             set { categoryLines = newValue; olderLines = nil }
         }
         /// KIFF serves the lines as `category_lines`; a KIFF from before it named them `lines`, read only when the new key
-        /// is absent (as Windows' and Linux's, #556 and #319).
+        /// is absent (as Windows' and Linux's, tafs-windows#556 and tafs-linux#319). A `category_lines` that doesn't read is
+        /// none, not a reason to read the older key: the approval then draws the Cards' lines.
         private var categoryLines: MayDoLines? = nil
         private var olderLines: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
