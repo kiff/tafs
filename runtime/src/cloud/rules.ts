@@ -631,7 +631,8 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
  * Whether an agreed rule asks the owner before every call: `over: "ask"` with no figure ("Asks you each time for now"),
  * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
  */
-function asksEachTime(rule: AgreedRule): boolean {
+export function asksEachTime(rule: AgreedRule | undefined): boolean {
+  if (!rule) return false;
   const limits = rule.limits ?? [];
   if (!limits.length) return rule.over === "ask";
   return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
