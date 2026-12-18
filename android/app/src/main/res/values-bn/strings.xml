@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">সব</string>
     <string name="connect_apps_also_on_many">%1$s-এর Card-এও আছে</string>
     <string name="connect_apps_also_on_one">%1$s-এর Card-এও আছে</string>
+    <string name="connect_apps_ask_coach_first_message">একটি taf-এর জন্য %1$s সংযুক্ত করতে আমাকে সাহায্য করো।</string>
     <string name="connect_apps_clearing">মুছে ফেলা হচ্ছে…</string>
     <string name="connect_apps_column_app">অ্যাপ</string>
     <string name="connect_apps_column_how">কীভাবে সংযুক্ত হয়</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">অ্যাপ খুঁজুন</string>
     <string name="connect_apps_title">অ্যাপ সংযুক্ত করুন</string>
     <string name="connect_apps_used_by">ব্যবহার করে %1$s</string>
+    <string name="connect_apps_why_through_coach">অ্যাপগুলো Coach-এর মাধ্যমে সংযুক্ত হয়: Coach আপনাকে পথ দেখায়, তাই প্রতিটি taf শুধু তার কাজের জন্য দরকারি কাজগুলোই পায়, আপনার অ্যাকাউন্টের সবকিছু নয়।</string>
     <string name="connect_apps_your_connections">আপনার %1$s সংযোগ</string>
     <string name="connect_apps_yours">আপনার</string>
     <string name="connect_apps_connect_taf_make_one">অ্যাপ একটি taf-এর জন্য সংযুক্ত হয়। আগে একটি তৈরি করুন, তারপর এখানে এর অ্যাপ সংযুক্ত করুন।</string>

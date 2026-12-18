@@ -1272,6 +1272,7 @@
     <string name="connect_apps_all">Visos</string>
     <string name="connect_apps_also_on_many">Taip pat šių taf Card: %1$s</string>
     <string name="connect_apps_also_on_one">Taip pat %1$s Card</string>
+    <string name="connect_apps_ask_coach_first_message">Padėk man prijungti %1$s taf\'ui.</string>
     <string name="connect_apps_clearing">Išvaloma…</string>
     <string name="connect_apps_column_app">Programėlė</string>
     <string name="connect_apps_column_how">Kaip jungiasi</string>
@@ -1289,6 +1290,7 @@
     <string name="connect_apps_search">Ieškoti programėlių</string>
     <string name="connect_apps_title">Prijungti programėles</string>
     <string name="connect_apps_used_by">Naudoja: %1$s</string>
+    <string name="connect_apps_why_through_coach">Programėlės prijungiamos per Coach: jis jus veda, kad kiekvienas taf gautų tik tuos veiksmus, kurių reikia jo darbui, o ne viską jūsų paskyroje.</string>
     <string name="connect_apps_your_connections">Jūsų %1$s ryšiai</string>
     <string name="connect_apps_yours">Jūsų</string>
     <string name="connect_apps_connect_taf_make_one">Programėlės prijungiamos taf. Pirmiausia sukurkite jį, tada čia prijunkite jo programėles.</string>

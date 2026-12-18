@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Todos</string>
     <string name="connect_apps_also_on_many">Também nos Cards de %1$s</string>
     <string name="connect_apps_also_on_one">Também no Card de %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Me ajude a conectar %1$s para um taf.</string>
     <string name="connect_apps_clearing">Limpando…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Como se conecta</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Pesquisar apps</string>
     <string name="connect_apps_title">Conectar apps</string>
     <string name="connect_apps_used_by">Usado por %1$s</string>
+    <string name="connect_apps_why_through_coach">Os apps se conectam por meio do Coach: ele orienta você, para que cada taf tenha só as ações de que o trabalho dele precisa, e não tudo o que está na sua conta.</string>
     <string name="connect_apps_your_connections">Suas conexões com %1$s</string>
     <string name="connect_apps_yours">Seus</string>
     <string name="connect_apps_connect_taf_make_one">Os apps se conectam para um taf. Crie primeiro um e depois conecte aqui os seus apps.</string>
