@@ -74,7 +74,7 @@ class WatchKeptTest {
   }
 
   private fun model(phone: PhoneLink, thread: ThreadStore = Thread(), inbox: InboxStore = Inbox(), secure: Boolean = true) =
-    WatchModel(phone, now = { t }, unlocked = { secure }, secure = { secure }, newClientId = { "w_00000001" }, reviewFirst = true,
+    WatchModel(phone, now = { t }, unlocked = { secure }, secure = { secure }, newClientId = { "w_00000001" },
       inboxStore = inbox, thread = thread)
 
   private suspend fun WatchModel.say(words: String) {

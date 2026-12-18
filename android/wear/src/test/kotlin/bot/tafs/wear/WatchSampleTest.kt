@@ -120,7 +120,7 @@ class WatchSampleTest {
   private var wipes = 0
 
   private fun model(phone: PhoneLink) = WatchModel(
-    phone, now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" }, reviewFirst = true,
+    phone, now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" },
     drafts = drafts, inboxStore = inbox, cache = cache, thread = thread, marks = marks, wiped = { wipes++ },
   )
 
