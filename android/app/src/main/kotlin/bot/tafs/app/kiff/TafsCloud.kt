@@ -522,15 +522,17 @@ class TafsCloud(
   /**
    * The owner's answer to a card that waits for it, as data (docs/chat.md): the run that paused on it goes on with it. [session] is
    * the chat that shows the card. 409 once the card doesn't wait any more. An Agree to a rules notice served with KIFF's rows
-   * carries the [rowsDigest] it drew: tafs cloud refuses it over other rows (409 `rows_changed`) or none (409 `rows_none`).
+   * carries the [rowsDigest] it drew and a fresh planque read [proof] (`Planque-Device-Signature`), from which tafs cloud builds
+   * the rows again: it refuses the Agree over other rows (409 `rows_changed`), or with no rows or no proof (409 `rows_none`).
    */
-  suspend fun answerCard(id: String, component: String, answer: kotlinx.serialization.json.JsonElement, session: String? = null, rowsDigest: String? = null): CardAnswered {
+  suspend fun answerCard(id: String, component: String, answer: kotlinx.serialization.json.JsonElement, session: String? = null, rowsDigest: String? = null, proof: String? = null): CardAnswered {
     val body = kotlinx.serialization.json.buildJsonObject {
       put("answer", answer)
       session?.let { put("session", it) }
       rowsDigest?.let { put("rows_digest", it) }
     }
-    return KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/components/${escaped(component)}/answer", body)))
+    return KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/components/${escaped(component)}/answer", body,
+      extra = proof?.let { mapOf("Planque-Device-Signature" to it) } ?: emptyMap())))
   }
 
   /**

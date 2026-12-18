@@ -609,7 +609,8 @@ things (`runtime/src/cloud/approval.ts`):
   **KIFF's rows, on Android.** Where a notice is served with `cards` (or a `lines_error`), Android draws its `text` as the
   lead-in, KIFF's `card_title`, then each rule's `title` with KIFF's `lines` for the Cards whose `rule` names it, and the
   Cards under no rule after them (`rowsByRule`; every Card served is drawn). Agree stands only over rows: no `lines_error`,
-  a `rows_digest`, at least one Card, and a line on each (`rulesShownWhole`), and the Agree sends that `rows_digest`. A 409
+  a `rows_digest`, at least one Card, and a line on each (`rulesShownWhole`), and the Agree sends that `rows_digest` with a
+  fresh planque read proof (`Planque-Device-Signature`, signed then, never the thread read's). A 409
   (`rows_changed`, `rows_none`) reads the thread again. Served with neither, the notice is drawn and judged by its text
   rows, as above. iPhone, iPad, Mac, Windows and Linux follow.
   **The limit lines** (`limit_lines.ts`, `noticeLimitLines`), written but not drawn yet. Every rules notice tafs cloud sends the apps (the chat's

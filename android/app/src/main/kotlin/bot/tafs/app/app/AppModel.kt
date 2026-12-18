@@ -9170,10 +9170,13 @@ class AppModel(
     // An Agree goes with the digest of the rows drawn above it, when its notice is served with KIFF's rows: tafs cloud takes it
     // over exactly those rows, and reads a 409 (`rows_changed`, `rows_none`) as other rows, so the thread is read again.
     val rowsDigest = if (type == "confirm" && answer == "agree") shown?.let { bot.tafs.app.kiff.agreedNotice(it, cards) }?.component?.rowsDigest else null
+    // With it, a fresh planque read proof: tafs cloud builds the rows again from this phone's grants, and takes each proof once,
+    // so it's signed now, never the thread read's. Without one (no planque here), tafs cloud answers 409 `rows_none`.
+    val rowsProof = if (rowsDigest != null) coachReadProof() else null
     _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val generation = accountGeneration
     val answered = try {
-      cloud.answerCard(cloudId, id, value, session, rowsDigest)
+      cloud.answerCard(cloudId, id, value, session, rowsDigest, rowsProof)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

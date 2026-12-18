@@ -101,11 +101,13 @@ class CardAnswersTest {
 
   /**
    * An Agree to a rules notice served with KIFF's rows carries the digest of the rows drawn, so tafs cloud takes it over exactly
-   * those; another answer, or an Agree over a notice with no rows, carries none. Fails when the digest isn't sent (plant: the
-   * `rowsDigest` passed to `cloud.answerCard` dropped).
+   * those, and a fresh planque read proof signed by this device, from which tafs cloud builds the rows again (docs/coach.md):
+   * never the thread read's, which tafs cloud has already taken. Another answer, or an Agree over a notice with no rows, carries
+   * neither. Fails when the digest or the proof isn't sent (plants: either dropped from `cloud.answerCard`).
    */
   @Test fun anAgreeOverKiffsRowsCarriesTheirDigest() = runTest {
     reads()
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
     val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
       """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
     val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
@@ -118,10 +120,15 @@ class CardAnswersTest {
     m.loadChat(COACH_CHAT)
     assertTrue(m.answerCard("confirm", "c1", "agree"))
     settle()
-    assertEquals("""{"answer":"agree","session":"s1","rows_digest":"9f2c"}""", String(transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single().body!!))
+    val agree = transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single()
+    assertEquals("""{"answer":"agree","session":"s1","rows_digest":"9f2c"}""", String(agree.body!!))
+    val proof = agree.headers["Planque-Device-Signature"]
+    assertTrue("a planque read proof signed by this device: $proof", proof != null && proof.contains(",v1=") && proof.endsWith(",d=dev_1"))
+    val reads = transport.requestsTo(conversation).mapNotNull { it.headers["Planque-Device-Signature"] }
+    assertTrue("a fresh one, never the thread read's", reads.none { it == proof })
   }
 
-  /** Change something agrees to nothing: it carries no digest. */
+  /** Change something agrees to nothing: it carries no digest and no proof. */
   @Test fun anotherAnswerOnTheRulesCardCarriesNoDigest() = runTest {
     reads()
     val notice = """{"type":"notice","id":"rules-1","text":"Lead-in.","rules":[{"tool":"r","title":"Refunds"}],""" +
@@ -135,7 +142,9 @@ class CardAnswersTest {
     m.loadChat(COACH_CHAT)
     assertTrue(m.answerCard("confirm", "c1", "change"))
     settle()
-    assertEquals("""{"answer":"change","session":"s1"}""", String(transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single().body!!))
+    val change = transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single()
+    assertEquals("""{"answer":"change","session":"s1"}""", String(change.body!!))
+    assertNull("no proof with an answer that agrees to nothing", change.headers["Planque-Device-Signature"])
   }
 
   @Test fun aNewConversationWithCoachLetsGoOfTheAnsweredCard() = runTest {
