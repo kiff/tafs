@@ -1,0 +1,1 @@
+- iPhone and iPad: once Coach exists, a Mac's ask for Coach's tools is drawn from this phone's own Give step, with the step's Cards in KIFF's words, and given through it under one Face ID.
