@@ -57,6 +57,9 @@ function grantV2(over: Record<string, unknown> = {}) {
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
+  /** Drafts KIFF was asked to discard, and a status it answers with instead (built_cards). */
+  discarded?: string[];
+  discardDown?: number;
   /** Bodies KIFF's preview was asked for, and a status it answers with instead (built_cards). */
   previewed?: unknown[];
   previewDown?: number;
@@ -148,6 +151,10 @@ function net(s: Services) {
       return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).map((c) => ({ ...(c as object), category_lines: ["KIFF's line"] })), openings_digest: "od_1" }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
+    if (draft && init?.method === "DELETE") {
+      (s.discarded ??= []).push(decodeURIComponent(draft[1]!));
+      return new Response("{}", { status: s.discardDown ?? 204 });
+    }
     if (draft) {
       if (s.draftDown) return new Response("{}", { status: s.draftDown });
       const d = s.drafts[decodeURIComponent(draft[1]!)];
@@ -938,6 +945,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const done = await reportOn("drf_9");
     expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(last.told()).toMatchObject({ answer: "approved" });
+    // Coach's draft, which the built set replaced, is discarded at KIFF, and only once approved: the refusals above left it.
+    expect(s.discarded).toEqual(["drf_1"]);
+    // A discard KIFF refuses leaves the draft to expire, and the approval stands.
+    s.discardDown = 503;
+    expect((await reportOn("drf_9")).body).toMatchObject({ outcome: "answered", answer: "approved" });
     // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
     const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };

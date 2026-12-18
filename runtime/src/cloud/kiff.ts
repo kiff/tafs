@@ -531,6 +531,15 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
 }
 
 /**
+ * Discards a Card draft KIFF hasn't had claimed (DELETE /v1/me/agent-drafts/{id}): it no longer waits for the owner.
+ * True once KIFF took it, or had no such draft; false on any other answer.
+ */
+export async function discardDraft(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
+  const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { method: "DELETE", headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+  return res.ok || res.status === 404;
+}
+
+/**
  * How KIFF would word a draft, without making it (POST /v1/me/agent-drafts/preview): the draft's
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and
  * needs no signature. Passed on unchanged, so no copy of how a Card reads is kept here.

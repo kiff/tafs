@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft, discardDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -2672,7 +2672,16 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     // term of the Cards signed: an older issued draft of the same agent, or any other, isn't this approval.
     const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
     const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
-    if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) return { answer: "approved" };
+    if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) {
+      // Coach's own draft, which the built set replaced, would otherwise wait at KIFF for the owner: read as a Card waiting
+      // (Remove access) and its tools as in use. It was never signed, so it's discarded; a failed discard leaves it to
+      // expire and never changes this approval.
+      if (pending.draft) {
+        const gone = await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false);
+        if (!gone) console.log(JSON.stringify({ event: "replaced_draft_kept", step: "built_cards" }));
+      }
+      return { answer: "approved" };
+    }
     if (draft && issued(draft.status) && draft.agent === pending.agent) {
       return { answer: `failed: ${W.cardsNotIssued(W.noDraft)}`, note: W.cardsNotIssued(W.noDraft) };
     }
