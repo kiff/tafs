@@ -519,7 +519,6 @@
     <string name="card_ended_on">Sona erdi: %1$s</string>
     <string name="card_ends">Sona erer</string>
     <string name="card_extra_room">%2$s +%1$s ek pay</string>
-    <string name="card_extra_room_prefix">"+%1$s ek pay "</string>
     <string name="card_extra_room_until">%2$s tarihine kadar +%1$s ek pay</string>
     <string name="card_figure_left">%1$s kaldı</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Her çağrı önce size sorar</string>
     <string name="card_held_for_each">" her %1$s için"</string>
-    <string name="card_held_for_each_join">" her biri için: "</string>
     <string name="card_held_for_item">" şunun için: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s çağrılık sınırını aşıyor: bu, %2$s çağrı olurdu</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">bu hafta</string>
     <string name="card_window_today">bugün</string>
     <string name="card_within_card">Card içinde</string>
+    <string name="card_words_unread">KIFF\'in bu Card için sözleri okunamadı.</string>
     <string name="chat_answer_copy_label">Bu yanıtı kopyala</string>
     <string name="chat_answer_more">Diğer eylemler</string>
     <string name="chat_answered_card_above">Bunun yerine yazdınız</string>

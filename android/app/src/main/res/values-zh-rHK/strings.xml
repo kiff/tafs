@@ -502,7 +502,6 @@
     <string name="card_ended_on">%1$s結束</string>
     <string name="card_ends">結束</string>
     <string name="card_extra_room">%2$s額外額度 +%1$s</string>
-    <string name="card_extra_room_prefix">"額外額度 +%1$s "</string>
     <string name="card_extra_room_until">額外額度 +%1$s，至 %2$s</string>
     <string name="card_figure_left">剩餘 %1$s</string>
     <plurals name="card_heading">
@@ -513,7 +512,6 @@
     </plurals>
     <string name="card_held_each_call_asks">每次呼叫都會先詢問您</string>
     <string name="card_held_for_each">，每個%1$s</string>
-    <string name="card_held_for_each_join">，每個</string>
     <string name="card_held_for_item">，%1$s</string>
     <plurals name="card_held_over_count">
         <item quantity="other">超過它 %1$s 次呼叫的上限：這會是第 %2$s 次</item>
@@ -604,6 +602,7 @@
     <string name="card_window_this_week">本週</string>
     <string name="card_window_today">今天</string>
     <string name="card_within_card">在 Card 範圍內</string>
+    <string name="card_words_unread">無法讀取 KIFF 針對此 Card 的文字。</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
     <string name="chat_answered_card_above">您改為輸入了訊息</string>

@@ -45,7 +45,6 @@
   "card.ended_on": "បានបញ្ចប់ {date}",
   "card.ends": "បញ្ចប់",
   "card.extra_room": "+{extra} កន្លែងបន្ថែម {window}",
-  "card.extra_room_prefix": "+{formatted} កន្លែងបន្ថែម ",
   "card.extra_room_until": "+{extra} កន្លែងបន្ថែមរហូតដល់ {ends}",
   "card.figure_left": "នៅសល់ {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "ការហៅនីមួយៗសួរអ្នកជាមុន",
   "card.held.for_each": " សម្រាប់ {name} នីមួយៗ",
-  "card.held.for_each_join": " សម្រាប់នីមួយៗ ",
   "card.held.for_item": " សម្រាប់ {item}",
   "card.held.over_count": {
     "other": "លើសដែនកំណត់ការហៅ {count} របស់វា៖ នេះនឹងជា {nth}"
@@ -146,5 +144,6 @@
   "card.window.this_month": "ខែនេះ",
   "card.window.this_week": "សប្តាហ៍នេះ",
   "card.window.today": "ថ្ងៃនេះ",
-  "card.within_card": "ក្នុង Card"
+  "card.within_card": "ក្នុង Card",
+  "card.words_unread": "មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ Card នេះបានទេ។"
 }

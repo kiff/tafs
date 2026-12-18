@@ -519,7 +519,6 @@
     <string name="card_ended_on">Ended %1$s</string>
     <string name="card_ends">Ends</string>
     <string name="card_extra_room">+%1$s extra room %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra room "</string>
     <string name="card_extra_room_until">+%1$s extra room until %2$s</string>
     <string name="card_figure_left">%1$s left</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Each call asks you first</string>
     <string name="card_held_for_each">" for each %1$s"</string>
-    <string name="card_held_for_each_join">" for each "</string>
     <string name="card_held_for_item">" for %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Over its limit of %1$s calls: this would be the %2$s</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">this week</string>
     <string name="card_window_today">today</string>
     <string name="card_within_card">within the Card</string>
+    <string name="card_words_unread">KIFF\'s words for this Card couldn\'t be read.</string>
     <string name="chat_answer_copy_label">Copy this answer</string>
     <string name="chat_answer_more">More actions</string>
     <string name="chat_answered_card_above">You wrote instead</string>

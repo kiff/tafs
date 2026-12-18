@@ -553,7 +553,6 @@
     <string name="card_ended_on">Baigėsi %1$s</string>
     <string name="card_ends">Baigiasi</string>
     <string name="card_extra_room">+%1$s papildomas rezervas %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildomas rezervas "</string>
     <string name="card_extra_room_until">+%1$s papildomas rezervas iki %2$s</string>
     <string name="card_figure_left">Liko %1$s</string>
     <plurals name="card_heading">
@@ -570,7 +569,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Kiekviena užklausa pirmiausia klausia jūsų</string>
     <string name="card_held_for_each">" kiekvienam: %1$s"</string>
-    <string name="card_held_for_each_join">" kiekvienam: "</string>
     <string name="card_held_for_item">" – %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Viršijamas %1$s užklausos limitas: ši būtų %2$s</item>
@@ -682,6 +680,7 @@
     <string name="card_window_this_week">šią savaitę</string>
     <string name="card_window_today">šiandien</string>
     <string name="card_within_card">Card ribose</string>
+    <string name="card_words_unread">Nepavyko nuskaityti KIFF formuluotės šiai Card.</string>
     <string name="chat_answer_copy_label">Kopijuoti šį atsakymą</string>
     <string name="chat_answer_more">Daugiau veiksmų</string>
     <string name="chat_answered_card_above">Vietoj to parašėte</string>

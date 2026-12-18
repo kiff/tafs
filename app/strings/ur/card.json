@@ -52,7 +52,6 @@
   "card.ended_on": "{date} کو ختم ہوا",
   "card.ends": "ختم ہوتا ہے",
   "card.extra_room": "+{extra} اضافی جگہ {window}",
-  "card.extra_room_prefix": "+{formatted} اضافی جگہ ",
   "card.extra_room_until": "+{extra} اضافی جگہ {ends} تک",
   "card.figure_left": "{figure} باقی",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "ہر کال پہلے آپ سے پوچھتی ہے",
   "card.held.for_each": " ہر {name} کے لیے",
-  "card.held.for_each_join": " ہر ایک کے لیے ",
   "card.held.for_item": " {item} کے لیے",
   "card.held.over_count": {
     "one": "{count} کال کی اس کی حد سے زیادہ: یہ {nth} ہوتی",
@@ -162,5 +160,6 @@
   "card.window.this_month": "اس ماہ",
   "card.window.this_week": "اس ہفتے",
   "card.window.today": "آج",
-  "card.within_card": "Card کے اندر"
+  "card.within_card": "Card کے اندر",
+  "card.words_unread": "اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔"
 }

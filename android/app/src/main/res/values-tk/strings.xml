@@ -519,7 +519,6 @@
     <string name="card_ended_on">%1$s gutardy</string>
     <string name="card_ends">Gutarýar</string>
     <string name="card_extra_room">+%1$s goşmaça ýer %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s goşmaça ýer "</string>
     <string name="card_extra_room_until">+%1$s goşmaça ýer %2$s çenli</string>
     <string name="card_figure_left">%1$s galdy</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Her çagyryş ilki sizden soraýar</string>
     <string name="card_held_for_each">" her %1$s üçin"</string>
-    <string name="card_held_for_each_join">" her biri üçin "</string>
     <string name="card_held_for_item">" %1$s üçin"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s çagyryş çäginden artyk: bu %2$s bolardy</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">şu hepde</string>
     <string name="card_window_today">şu gün</string>
     <string name="card_within_card">Card-yň çäginde</string>
+    <string name="card_words_unread">Bu Card üçin KIFF-iň sözleri okalyp bilinmedi.</string>
     <string name="chat_answer_copy_label">Bu jogaby göçüriň</string>
     <string name="chat_answer_more">Has köp hereket</string>
     <string name="chat_answered_card_above">Muňa derek ýazdyňyz</string>

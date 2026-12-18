@@ -45,7 +45,6 @@
   "card.ended_on": "ສິ້ນສຸດ {date}",
   "card.ends": "ສິ້ນສຸດ",
   "card.extra_room": "+{extra} ພື້ນທີ່ເພີ່ມ {window}",
-  "card.extra_room_prefix": "+{formatted} ພື້ນທີ່ເພີ່ມ ",
   "card.extra_room_until": "+{extra} ພື້ນທີ່ເພີ່ມຈົນເຖິງ {ends}",
   "card.figure_left": "ເຫຼືອ {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "ທຸກການໂທຖາມທ່ານກ່ອນ",
   "card.held.for_each": " ສຳລັບແຕ່ລະ {name}",
-  "card.held.for_each_join": " ສຳລັບແຕ່ລະ ",
   "card.held.for_item": " ສຳລັບ {item}",
   "card.held.over_count": {
     "other": "ເກີນຂີດຈຳກັດ {count} ການໂທ: ນີ້ຈະເປັນ{nth}"
@@ -146,5 +144,6 @@
   "card.window.this_month": "ເດືອນນີ້",
   "card.window.this_week": "ອາທິດນີ້",
   "card.window.today": "ມື້ນີ້",
-  "card.within_card": "ພາຍໃນ Card"
+  "card.within_card": "ພາຍໃນ Card",
+  "card.words_unread": "ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້."
 }

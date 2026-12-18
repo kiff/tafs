@@ -59,7 +59,6 @@
   "card.ended_on": "Beidzās {date}",
   "card.ends": "Beidzas",
   "card.extra_room": "+{extra} papildu rezerve {window}",
-  "card.extra_room_prefix": "+{formatted} papildu rezerve ",
   "card.extra_room_until": "+{extra} papildu rezerve līdz {ends}",
   "card.figure_left": "atlicis {figure}",
   "card.heading": {
@@ -74,7 +73,6 @@
   },
   "card.held.each_call_asks": "Katrs izsaukums vispirms jautā tev",
   "card.held.for_each": " par katru: {name}",
-  "card.held.for_each_join": " par katru: ",
   "card.held.for_item": " par: {item}",
   "card.held.over_count": {
     "zero": "Pārsniedz tā limitu ({count} izsaukumi): šis būtu {nth}",
@@ -178,5 +176,6 @@
   "card.window.this_month": "šomēnes",
   "card.window.this_week": "šonedēļ",
   "card.window.today": "šodien",
-  "card.within_card": "Card ietvaros"
+  "card.within_card": "Card ietvaros",
+  "card.words_unread": "KIFF formulējumu šai Card nevarēja nolasīt."
 }

@@ -519,7 +519,6 @@
     <string name="card_ended_on">Beëindigd op %1$s</string>
     <string name="card_ends">Eindigt</string>
     <string name="card_extra_room">+%1$s extra ruimte %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra ruimte "</string>
     <string name="card_extra_room_until">+%1$s extra ruimte tot %2$s</string>
     <string name="card_figure_left">Nog %1$s</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Elke aanroep vraagt het je eerst</string>
     <string name="card_held_for_each">" voor elke %1$s"</string>
-    <string name="card_held_for_each_join">" voor elke "</string>
     <string name="card_held_for_item">" voor %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Boven de limiet van %1$s aanroep: dit zou de %2$s zijn</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">deze week</string>
     <string name="card_window_today">vandaag</string>
     <string name="card_within_card">binnen de Card</string>
+    <string name="card_words_unread">De woorden van KIFF voor deze Card konden niet worden gelezen.</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
     <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>

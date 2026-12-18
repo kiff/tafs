@@ -553,7 +553,6 @@
     <string name="card_ended_on">Skončila %1$s</string>
     <string name="card_ends">Končí</string>
     <string name="card_extra_room">+%1$s prostoru navíc %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s prostoru navíc "</string>
     <string name="card_extra_room_until">+%1$s prostoru navíc do %2$s</string>
     <string name="card_figure_left">zbývá %1$s</string>
     <plurals name="card_heading">
@@ -570,7 +569,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Každé volání se vás nejdřív zeptá</string>
     <string name="card_held_for_each">" pro každé %1$s"</string>
-    <string name="card_held_for_each_join">" pro každé "</string>
     <string name="card_held_for_item">" pro %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>
@@ -682,6 +680,7 @@
     <string name="card_window_this_week">tento týden</string>
     <string name="card_window_today">dnes</string>
     <string name="card_within_card">v rámci Card</string>
+    <string name="card_words_unread">Slova KIFF k této Card se nepodařilo načíst.</string>
     <string name="chat_answer_copy_label">Kopírovat tuto odpověď</string>
     <string name="chat_answer_more">Další akce</string>
     <string name="chat_answered_card_above">Místo toho jste napsali</string>

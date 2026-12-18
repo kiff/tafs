@@ -519,7 +519,6 @@
     <string name="card_ended_on">Terminou a %1$s</string>
     <string name="card_ends">Termina</string>
     <string name="card_extra_room">+%1$s de margem extra %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de margem extra "</string>
     <string name="card_extra_room_until">+%1$s de margem extra até %2$s</string>
     <string name="card_figure_left">%1$s por usar</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Cada chamada pergunta a você primeiro</string>
     <string name="card_held_for_each">" por cada %1$s"</string>
-    <string name="card_held_for_each_join">" por cada "</string>
     <string name="card_held_for_item">" para %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Acima do limite de %1$s chamada: esta seria a %2$s</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">esta semana</string>
     <string name="card_window_today">hoje</string>
     <string name="card_within_card">dentro do Card</string>
+    <string name="card_words_unread">Não foi possível ler as palavras do KIFF para este Card.</string>
     <string name="chat_answer_copy_label">Copiar esta resposta</string>
     <string name="chat_answer_more">Mais ações</string>
     <string name="chat_answered_card_above">Você escreveu em vez disso</string>

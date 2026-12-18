@@ -52,7 +52,6 @@
   "card.ended_on": "{date} मा सकियो",
   "card.ends": "सकिन्छ",
   "card.extra_room": "{window} +{extra} थप ठाउँ",
-  "card.extra_room_prefix": "+{formatted} थप ठाउँ ",
   "card.extra_room_until": "{ends} सम्म +{extra} थप ठाउँ",
   "card.figure_left": "{figure} बाँकी",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "प्रत्येक कलले पहिले तपाईंलाई सोध्छ",
   "card.held.for_each": " प्रत्येक {name} का लागि",
-  "card.held.for_each_join": " प्रत्येकका लागि ",
   "card.held.for_item": " {item} का लागि",
   "card.held.over_count": {
     "one": "यसको {count} कलको सीमा नाघ्यो: यो {nth} हुने थियो",
@@ -162,5 +160,6 @@
   "card.window.this_month": "यो महिना",
   "card.window.this_week": "यो हप्ता",
   "card.window.today": "आज",
-  "card.within_card": "Card भित्र"
+  "card.within_card": "Card भित्र",
+  "card.words_unread": "यो Card का लागि KIFF का शब्द पढ्न सकिएन।"
 }

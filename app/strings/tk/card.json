@@ -52,7 +52,6 @@
   "card.ended_on": "{date} gutardy",
   "card.ends": "Gutarýar",
   "card.extra_room": "+{extra} goşmaça ýer {window}",
-  "card.extra_room_prefix": "+{formatted} goşmaça ýer ",
   "card.extra_room_until": "+{extra} goşmaça ýer {ends} çenli",
   "card.figure_left": "{figure} galdy",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Her çagyryş ilki sizden soraýar",
   "card.held.for_each": " her {name} üçin",
-  "card.held.for_each_join": " her biri üçin ",
   "card.held.for_item": " {item} üçin",
   "card.held.over_count": {
     "one": "{count} çagyryş çäginden artyk: bu {nth} bolardy",
@@ -162,5 +160,6 @@
   "card.window.this_month": "şu aýda",
   "card.window.this_week": "şu hepde",
   "card.window.today": "şu gün",
-  "card.within_card": "Card-yň çäginde"
+  "card.within_card": "Card-yň çäginde",
+  "card.words_unread": "Bu Card üçin KIFF-iň sözleri okalyp bilinmedi."
 }

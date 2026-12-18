@@ -536,7 +536,6 @@
     <string name="card_ended_on">Beidzās %1$s</string>
     <string name="card_ends">Beidzas</string>
     <string name="card_extra_room">+%1$s papildu rezerve %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildu rezerve "</string>
     <string name="card_extra_room_until">+%1$s papildu rezerve līdz %2$s</string>
     <string name="card_figure_left">atlicis %1$s</string>
     <plurals name="card_heading">
@@ -551,7 +550,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Katrs izsaukums vispirms jautā tev</string>
     <string name="card_held_for_each">" par katru: %1$s"</string>
-    <string name="card_held_for_each_join">" par katru: "</string>
     <string name="card_held_for_item">" par: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="zero">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</item>
@@ -656,6 +654,7 @@
     <string name="card_window_this_week">šonedēļ</string>
     <string name="card_window_today">šodien</string>
     <string name="card_within_card">Card ietvaros</string>
+    <string name="card_words_unread">KIFF formulējumu šai Card nevarēja nolasīt.</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
     <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>

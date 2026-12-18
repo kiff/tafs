@@ -519,7 +519,6 @@
     <string name="card_ended_on">Приключила на %1$s</string>
     <string name="card_ends">Приключва</string>
     <string name="card_extra_room">+%1$s допълнителен лимит %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s допълнителен лимит "</string>
     <string name="card_extra_room_until">+%1$s допълнителен лимит до %2$s</string>
     <string name="card_figure_left">остават %1$s</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Всяка заявка първо ви пита</string>
     <string name="card_held_for_each">" за всеки %1$s"</string>
-    <string name="card_held_for_each_join">" за всеки "</string>
     <string name="card_held_for_item">" за %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Над лимита му от %1$s заявка: тази би била %2$s поред</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">тази седмица</string>
     <string name="card_window_today">днес</string>
     <string name="card_within_card">в рамките на Card</string>
+    <string name="card_words_unread">Текстът на KIFF за тази Card не можа да бъде прочетен.</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
     <string name="chat_answered_card_above">Вместо това написахте</string>

@@ -1011,8 +1011,6 @@ enum Words {
         static var ends: String { Words.line("card.ends") }
         /// +{extra} extra room {window}
         static func extraRoom(extra: String, window: String) -> String { Words.line("card.extra_room", extra, window) }
-        /// +{formatted} extra room 
-        static func extraRoomPrefix(formatted: String) -> String { Words.line("card.extra_room_prefix", formatted) }
         /// +{extra} extra room until {ends}
         static func extraRoomUntil(extra: String, ends: String) -> String { Words.line("card.extra_room_until", extra, ends) }
         /// {figure} left
@@ -1026,8 +1024,6 @@ enum Words {
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
             ///  for each {name}
             static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
-            ///  for each 
-            static var forEachJoin: String { Words.line("card.held.for_each_join") }
             ///  for {item}
             static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
             /// Over its limit of {count} calls: this would be the {nth}
@@ -1191,6 +1187,8 @@ enum Words {
         }
         /// within the Card
         static var withinCard: String { Words.line("card.within_card") }
+        /// KIFF's words for this Card couldn't be read.
+        static var wordsUnread: String { Words.line("card.words_unread") }
     }
     enum Chat {
         enum Answer {

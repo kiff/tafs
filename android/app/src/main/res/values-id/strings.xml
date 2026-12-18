@@ -502,7 +502,6 @@
     <string name="card_ended_on">Berakhir %1$s</string>
     <string name="card_ends">Berakhir</string>
     <string name="card_extra_room">+%1$s ruang tambahan %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s ruang tambahan "</string>
     <string name="card_extra_room_until">+%1$s ruang tambahan hingga %2$s</string>
     <string name="card_figure_left">sisa %1$s</string>
     <plurals name="card_heading">
@@ -513,7 +512,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Setiap panggilan bertanya kepada Anda lebih dulu</string>
     <string name="card_held_for_each">" untuk setiap %1$s"</string>
-    <string name="card_held_for_each_join">" untuk setiap "</string>
     <string name="card_held_for_item">" untuk %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">Melebihi batasnya sebesar %1$s panggilan: ini akan menjadi panggilan nomor %2$s</item>
@@ -604,6 +602,7 @@
     <string name="card_window_this_week">minggu ini</string>
     <string name="card_window_today">hari ini</string>
     <string name="card_within_card">dalam Card</string>
+    <string name="card_words_unread">Kata-kata KIFF untuk Card ini tidak dapat dibaca.</string>
     <string name="chat_answer_copy_label">Salin jawaban ini</string>
     <string name="chat_answer_more">Tindakan lainnya</string>
     <string name="chat_answered_card_above">Anda menulis sebagai gantinya</string>

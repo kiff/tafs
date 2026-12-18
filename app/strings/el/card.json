@@ -43,7 +43,6 @@
   "card.ended_on": "Έληξε {date}",
   "card.ends": "Λήγει",
   "card.extra_room": "+{extra} επιπλέον περιθώριο {window}",
-  "card.extra_room_prefix": "+{formatted} επιπλέον περιθώριο ",
   "card.extra_room_until": "+{extra} επιπλέον περιθώριο έως {ends}",
   "card.figure_left": "υπόλοιπο {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "Κάθε κλήση σε ρωτά πρώτα",
   "card.held.for_each": " για κάθε {name}",
-  "card.held.for_each_join": " για κάθε ",
   "card.held.for_item": " για {item}",
   "card.held.over_count": {
     "one": "Πάνω από το όριό του της {count} κλήσης: αυτή θα ήταν η {nth} κλήση",
@@ -153,5 +151,6 @@
   "card.window.this_month": "αυτόν τον μήνα",
   "card.window.this_week": "αυτή την εβδομάδα",
   "card.window.today": "σήμερα",
-  "card.within_card": "εντός της Card"
+  "card.within_card": "εντός της Card",
+  "card.words_unread": "Το κείμενο της KIFF για αυτή την Card δεν διαβάστηκε."
 }

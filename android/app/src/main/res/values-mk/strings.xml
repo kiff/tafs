@@ -519,7 +519,6 @@
     <string name="card_ended_on">Завршен %1$s</string>
     <string name="card_ends">Завршува</string>
     <string name="card_extra_room">+%1$s дополнителен простор %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s дополнителен простор "</string>
     <string name="card_extra_room_until">+%1$s дополнителен простор до %2$s</string>
     <string name="card_figure_left">уште %1$s</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Секое барање прво те прашува</string>
     <string name="card_held_for_each">" за секој %1$s"</string>
-    <string name="card_held_for_each_join">" за секој "</string>
     <string name="card_held_for_item">" за %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Над неговиот лимит од %1$s барање: ова би било %2$s</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">оваа недела</string>
     <string name="card_window_today">денес</string>
     <string name="card_within_card">во рамки на Card</string>
+    <string name="card_words_unread">Зборовите на KIFF за оваа Card не можеа да се прочитаат.</string>
     <string name="chat_answer_copy_label">Копирај го овој одговор</string>
     <string name="chat_answer_more">Повеќе дејства</string>
     <string name="chat_answered_card_above">Наместо тоа напиша</string>

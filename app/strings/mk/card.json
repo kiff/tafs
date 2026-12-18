@@ -52,7 +52,6 @@
   "card.ended_on": "Завршен {date}",
   "card.ends": "Завршува",
   "card.extra_room": "+{extra} дополнителен простор {window}",
-  "card.extra_room_prefix": "+{formatted} дополнителен простор ",
   "card.extra_room_until": "+{extra} дополнителен простор до {ends}",
   "card.figure_left": "уште {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Секое барање прво те прашува",
   "card.held.for_each": " за секој {name}",
-  "card.held.for_each_join": " за секој ",
   "card.held.for_item": " за {item}",
   "card.held.over_count": {
     "one": "Над неговиот лимит од {count} барање: ова би било {nth}",
@@ -162,5 +160,6 @@
   "card.window.this_month": "овој месец",
   "card.window.this_week": "оваа недела",
   "card.window.today": "денес",
-  "card.within_card": "во рамки на Card"
+  "card.within_card": "во рамки на Card",
+  "card.words_unread": "Зборовите на KIFF за оваа Card не можеа да се прочитаат."
 }

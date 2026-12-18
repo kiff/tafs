@@ -52,7 +52,6 @@
   "card.ended_on": "Acabat el {date}",
   "card.ends": "Acaba",
   "card.extra_room": "+{extra} de marge addicional {window}",
-  "card.extra_room_prefix": "+{formatted} de marge addicional ",
   "card.extra_room_until": "+{extra} de marge addicional fins al {ends}",
   "card.figure_left": "Queden {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Cada crida et pregunta primer",
   "card.held.for_each": " per a cada {name}",
-  "card.held.for_each_join": " per a cada ",
   "card.held.for_item": " per a {item}",
   "card.held.over_count": {
     "one": "Per sobre del seu límit d'{count} crida: aquesta seria la {nth}",
@@ -162,5 +160,6 @@
   "card.window.this_month": "aquest mes",
   "card.window.this_week": "aquesta setmana",
   "card.window.today": "avui",
-  "card.within_card": "dins del Card"
+  "card.within_card": "dins del Card",
+  "card.words_unread": "No s'han pogut llegir les paraules de KIFF per a aquest Card."
 }

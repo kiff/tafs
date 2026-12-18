@@ -519,7 +519,6 @@
     <string name="card_ended_on">Përfundoi më %1$s</string>
     <string name="card_ends">Përfundon</string>
     <string name="card_extra_room">+%1$s hapësirë shtesë %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s hapësirë shtesë "</string>
     <string name="card_extra_room_until">+%1$s hapësirë shtesë deri më %2$s</string>
     <string name="card_figure_left">mbeten: %1$s</string>
     <plurals name="card_heading">
@@ -532,7 +531,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Çdo thirrje ju pyet më parë</string>
     <string name="card_held_for_each">" për çdo: %1$s"</string>
-    <string name="card_held_for_each_join">" për çdo: "</string>
     <string name="card_held_for_item">" për: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Mbi kufirin e %1$s thirrjeje: kjo do të ishte thirrja e %2$s</item>
@@ -630,6 +628,7 @@
     <string name="card_window_this_week">këtë javë</string>
     <string name="card_window_today">sot</string>
     <string name="card_within_card">brenda Card-it</string>
+    <string name="card_words_unread">Fjalët e KIFF për këtë Card nuk u lexuan dot.</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
     <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>

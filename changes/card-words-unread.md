@@ -1,0 +1,1 @@
+A Card in force whose wording KIFF didn't send gets one line of its own, "KIFF's words for this Card couldn't be read.", in every language, for the apps to draw in place of their own sentences. Two Card lines that nothing reads are gone.

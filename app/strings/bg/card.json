@@ -52,7 +52,6 @@
   "card.ended_on": "Приключила на {date}",
   "card.ends": "Приключва",
   "card.extra_room": "+{extra} допълнителен лимит {window}",
-  "card.extra_room_prefix": "+{formatted} допълнителен лимит ",
   "card.extra_room_until": "+{extra} допълнителен лимит до {ends}",
   "card.figure_left": "остават {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Всяка заявка първо ви пита",
   "card.held.for_each": " за всеки {name}",
-  "card.held.for_each_join": " за всеки ",
   "card.held.for_item": " за {item}",
   "card.held.over_count": {
     "one": "Над лимита му от {count} заявка: тази би била {nth} поред",
@@ -162,5 +160,6 @@
   "card.window.this_month": "този месец",
   "card.window.this_week": "тази седмица",
   "card.window.today": "днес",
-  "card.within_card": "в рамките на Card"
+  "card.within_card": "в рамките на Card",
+  "card.words_unread": "Текстът на KIFF за тази Card не можа да бъде прочетен."
 }

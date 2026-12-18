@@ -52,7 +52,6 @@
   "card.ended_on": "Terminó el {date}",
   "card.ends": "Termina",
   "card.extra_room": "+{extra} de margen extra {window}",
-  "card.extra_room_prefix": "+{formatted} de margen extra ",
   "card.extra_room_until": "+{extra} de margen extra hasta {ends}",
   "card.figure_left": "Quedan {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Cada llamada te pregunta primero",
   "card.held.for_each": " por cada {name}",
-  "card.held.for_each_join": " por cada ",
   "card.held.for_item": " para {item}",
   "card.held.over_count": {
     "one": "Supera su límite de {count} llamada: esta sería la {nth}",
@@ -162,5 +160,6 @@
   "card.window.this_month": "este mes",
   "card.window.this_week": "esta semana",
   "card.window.today": "hoy",
-  "card.within_card": "dentro de la Card"
+  "card.within_card": "dentro de la Card",
+  "card.words_unread": "No se pudieron leer las palabras de KIFF para esta Card."
 }
