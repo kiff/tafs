@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
 import { chromium } from "playwright";
 import { serve } from "../fake/server.mjs";
-import { pack } from "../scripts/package.mjs";
+import { pack, check, files } from "../scripts/package.mjs";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 let browser, fake, site, out, served;
@@ -70,4 +70,11 @@ test("the package holds the page, its imports and the words, and nothing from te
   assert.ok(served.includes("index.html") && served.includes("src/app.js") && served.includes("chrome/src/kiff.js"));
   assert.ok(served.includes("app/strings/en/common.json"));
   assert.ok(!served.some((p) => /(^|\/)(test|e2e|fake|scripts)\//.test(p) || p.includes("manifest.json") || p.startsWith("chrome/src/background")));
+});
+
+test("the check finds a file the package leaves out, reading each served file from where it's written from", async () => {
+  const list = await files();
+  assert.deepEqual(await check(list), []);
+  const without = list.filter((f) => f.to !== "chrome/src/sites.js");
+  assert.deepEqual(await check(without), ["chrome/src/sites.js"]);
 });

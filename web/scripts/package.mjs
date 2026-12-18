@@ -25,7 +25,10 @@ async function modules() {
     for (const m of text.matchAll(IMPORT)) {
       const spec = m[1] ?? m[2];
       if (!spec.startsWith(".")) throw new Error(`${path}: a bare import (${spec}) can't be served`);
-      await walk(relative(ROOT, fileURLToPath(new URL(spec, pathToFileURL(join(ROOT, path))))));
+      const next = relative(ROOT, fileURLToPath(new URL(spec, pathToFileURL(join(ROOT, path)))));
+      // Only the repository's own files: an import that climbs out of it is refused, so nothing is read or written outside.
+      if (next.startsWith("..") || next.split(/[\\/]/).includes("..")) throw new Error(`${path}: ${spec} is outside the repository`);
+      await walk(next);
     }
   };
   await walk("web/src/app.js");
@@ -47,8 +50,13 @@ export async function files() {
   return list.map((from) => ({ from, to: servedAt(from) }));
 }
 
-/** The served paths a page can ask for, from what it imports and loads, each checked against the package. */
-export async function check(served) {
+/**
+ * The served paths a page can ask for, from what it imports and loads, each checked against the package. `list` is
+ * `files()`'s pairs: each served file is read from the repository path it's written from.
+ */
+export async function check(list) {
+  const served = list.map((f) => f.to);
+  const from = new Map(list.map((f) => [f.to, f.from]));
   const have = new Set(served);
   const missing = [];
   const need = (url) => {
@@ -58,7 +66,7 @@ export async function check(served) {
   const html = await readFile(join(ROOT, "web/index.html"), "utf8");
   for (const m of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) need(new URL(m[1], SITE).href);
   for (const path of served.filter((p) => p.endsWith(".js"))) {
-    const text = await readFile(join(ROOT, path.startsWith("chrome/") || path.startsWith("app/") ? path : "web/" + path), "utf8");
+    const text = await readFile(join(ROOT, from.get(path)), "utf8");
     for (const m of text.matchAll(IMPORT)) need(new URL(m[1] ?? m[2], SITE + path).href);
   }
   // The words, as app.js finds them: `new URL("../../app/strings", import.meta.url)` from /src/app.js.
@@ -72,10 +80,12 @@ export async function check(served) {
 /** Writes the package to `out`, after checking it. Returns the served paths. */
 export async function pack(out) {
   const list = await files();
-  const missing = await check(list.map((f) => f.to));
+  const missing = await check(list);
   if (missing.length) throw new Error(`the package misses: ${missing.join(", ")}`);
   await rm(out, { recursive: true, force: true });
   for (const { from, to } of list) {
+    // Every write stays inside `out`.
+    if (relative(out, join(out, to)).startsWith("..")) throw new Error(`${to} is outside the package`);
     await mkdir(dirname(join(out, to)), { recursive: true });
     await writeFile(join(out, to), await readFile(join(ROOT, from)));
   }
