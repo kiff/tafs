@@ -46,7 +46,7 @@ above, with these differences, since a Play reviewer follows the steps literally
 - **Approving:** with the phone's screen lock (fingerprint, face or PIN) in place of Face ID or Touch ID
   (`onboarding_control_lead_android`).
 - **Signing in:** the same tick, then Continue; KIFF's sign-in opens in a browser tab inside the app (a Custom Tab), and
-  the app comes back by itself once signed in (`AppSignIn`, behind `BuildConfig.K5`, on in store builds). Then the same
+  the app comes back by itself once signed in (`AppSignIn`). Then the same
   three cards and Home.
 - **Purchases:** Solo and the credit packs are Play Billing products at Play's prices; Restore purchases shows only while
   Play knows of a purchase KIFF hasn't recorded ([android-app.md](android-app.md)).

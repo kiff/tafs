@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Totes</string>
     <string name="connect_apps_also_on_many">També als Cards de %1$s</string>
     <string name="connect_apps_also_on_one">També al Card de %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Ajuda\'m a connectar %1$s per a un taf.</string>
     <string name="connect_apps_clearing">Esborrant…</string>
     <string name="connect_apps_column_app">Aplicació</string>
     <string name="connect_apps_column_how">Com es connecta</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Cerca aplicacions</string>
     <string name="connect_apps_title">Connecta aplicacions</string>
     <string name="connect_apps_used_by">L\'usen %1$s</string>
+    <string name="connect_apps_why_through_coach">Les apps es connecten a través de Coach: et guia perquè cada taf tingui només les accions que necessita la seva feina, no tot el que hi ha al teu compte.</string>
     <string name="connect_apps_your_connections">Les teves connexions a %1$s</string>
     <string name="connect_apps_yours">Teva</string>
     <string name="connect_apps_connect_taf_make_one">Les aplicacions es connecten per a un taf. Crea\'n un primer i després connecta aquí les seves aplicacions.</string>

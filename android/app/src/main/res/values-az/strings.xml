@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Hamısı</string>
     <string name="connect_apps_also_on_many">Həmçinin bu taf-ların Card-larında: %1$s</string>
     <string name="connect_apps_also_on_one">Həmçinin Card-da: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Bir taf üçün %1$s qoşmağa kömək et.</string>
     <string name="connect_apps_clearing">Təmizlənir…</string>
     <string name="connect_apps_column_app">Tətbiq</string>
     <string name="connect_apps_column_how">Necə qoşulur</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Tətbiqləri axtarın</string>
     <string name="connect_apps_title">Tətbiqləri qoşun</string>
     <string name="connect_apps_used_by">İstifadə edən: %1$s</string>
+    <string name="connect_apps_why_through_coach">Tətbiqlər Coach vasitəsilə qoşulur: o sizə yol göstərir ki, hər taf hesabınızdakı hər şeyi deyil, yalnız işinə lazım olan əməliyyatları alsın.</string>
     <string name="connect_apps_your_connections">%1$s qoşulmalarınız</string>
     <string name="connect_apps_yours">Sizin</string>
     <string name="connect_apps_connect_taf_make_one">Tətbiqlər taf üçün qoşulur. Əvvəlcə birini yaradın, sonra tətbiqlərini burada qoşun.</string>
