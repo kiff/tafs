@@ -1232,6 +1232,7 @@
     <string name="connect_apps_all">Visas</string>
     <string name="connect_apps_also_on_many">Arī šo taf Card: %1$s</string>
     <string name="connect_apps_also_on_one">Arī taf %1$s Card</string>
+    <string name="connect_apps_ask_coach_first_message">Palīdzi man pievienot %1$s kādam taf.</string>
     <string name="connect_apps_clearing">Notīra…</string>
     <string name="connect_apps_column_app">Lietotne</string>
     <string name="connect_apps_column_how">Kā pievienota</string>
@@ -1249,6 +1250,7 @@
     <string name="connect_apps_search">Meklēt lietotnes</string>
     <string name="connect_apps_title">Pievienot lietotnes</string>
     <string name="connect_apps_used_by">Izmanto: %1$s</string>
+    <string name="connect_apps_why_through_coach">Lietotnes tiek pievienotas caur Coach: tas tevi vada, lai katrs taf saņemtu tikai tās darbības, kas vajadzīgas tā darbam, nevis visu tavā kontā.</string>
     <string name="connect_apps_your_connections">Tavi %1$s savienojumi</string>
     <string name="connect_apps_yours">Tavi</string>
     <string name="connect_apps_connect_taf_make_one">Lietotnes tiek pievienotas taf. Vispirms izveido taf, tad pievieno tā lietotnes šeit.</string>
@@ -1288,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Pievienojot vēlreiz, tev būs vēlreiz jāapstiprina un jāpierakstās."</string>
     <string name="connect_connection_is">Šī savienojuma statuss: %1$s.</string>
     <string name="connect_connection_is_because">Šī savienojuma statuss: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Šī savienojuma nav šajā tālrunī.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Piekļuvi daļai tā lietotņu (%1$s) nevarēja noņemt: noņem to sadaļā “Pievienot lietotnes”."</string>
     <string name="connect_connections_disconnected">" Tā piekļuve lietotnēm ir noņemta."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nevarēja notīrīt. Mēģini vēlreiz.</string>

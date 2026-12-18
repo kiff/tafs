@@ -1232,6 +1232,7 @@
     <string name="connect_apps_all">Toate</string>
     <string name="connect_apps_also_on_many">Și pe Cardurile pentru %1$s</string>
     <string name="connect_apps_also_on_one">Și pe Cardul pentru %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Ajută-mă să conectez %1$s pentru un taf.</string>
     <string name="connect_apps_clearing">Se șterge…</string>
     <string name="connect_apps_column_app">Aplicație</string>
     <string name="connect_apps_column_how">Cum se conectează</string>
@@ -1249,6 +1250,7 @@
     <string name="connect_apps_search">Căutați aplicații</string>
     <string name="connect_apps_title">Conectați aplicații</string>
     <string name="connect_apps_used_by">Folosită de %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplicațiile se conectează prin Coach: vă ghidează, astfel încât fiecare taf să primească doar acțiunile de care are nevoie munca lui, nu tot ce este în contul dvs.</string>
     <string name="connect_apps_your_connections">Conexiunile dvs. %1$s</string>
     <string name="connect_apps_yours">Ale dvs.</string>
     <string name="connect_apps_connect_taf_make_one">Aplicațiile se conectează pentru un taf. Creați mai întâi unul, apoi conectați-i aplicațiile aici.</string>
@@ -1288,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Reconectarea vă cere să aprobați și să vă conectați din nou."</string>
     <string name="connect_connection_is">Această conexiune este %1$s.</string>
     <string name="connect_connection_is_because">Această conexiune este %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Această conexiune nu este pe acest telefon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Accesul la %1$s dintre aplicațiile sale nu a putut fi eliminat: eliminați-l în Conectați aplicații."</string>
     <string name="connect_connections_disconnected">" Accesul său la aplicații este eliminat."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nu au putut fi șterse. Încercați din nou.</string>

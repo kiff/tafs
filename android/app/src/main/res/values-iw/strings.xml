@@ -1232,6 +1232,7 @@
     <string name="connect_apps_all">הכול</string>
     <string name="connect_apps_also_on_many">גם ב-Card של %1$s</string>
     <string name="connect_apps_also_on_one">גם ב-Card של %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">עזור לי לחבר את %1$s עבור taf.</string>
     <string name="connect_apps_clearing">מנקה…</string>
     <string name="connect_apps_column_app">אפליקציה</string>
     <string name="connect_apps_column_how">איך היא מתחברת</string>
@@ -1249,6 +1250,7 @@
     <string name="connect_apps_search">חיפוש אפליקציות</string>
     <string name="connect_apps_title">חיבור אפליקציות</string>
     <string name="connect_apps_used_by">בשימוש %1$s</string>
+    <string name="connect_apps_why_through_coach">אפליקציות מתחברות דרך Coach: הוא מדריך אותך, כך שכל taf מקבל רק את הפעולות שהעבודה שלו צריכה, ולא את כל מה שיש בחשבון שלך.</string>
     <string name="connect_apps_your_connections">חיבורי %1$s שלך</string>
     <string name="connect_apps_yours">שלך</string>
     <string name="connect_apps_connect_taf_make_one">אפליקציות מתחברות עבור taf. קודם יוצרים אחד, ואז מחברים כאן את האפליקציות שלו.</string>
@@ -1288,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" חיבור מחדש מבקש ממך לאשר ולהיכנס שוב."</string>
     <string name="connect_connection_is">החיבור הזה %1$s.</string>
     <string name="connect_connection_is_because">החיבור הזה %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">החיבור הזה לא נמצא בטלפון הזה.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" לא ניתן היה להסיר את הגישה ל-%1$s מהאפליקציות שלו: יש להסיר אותה ב«חיבור אפליקציות»."</string>
     <string name="connect_connections_disconnected">" הגישה שלו לאפליקציות הוסרה."</string>
     <string name="connect_could_not_cleared_try_again">%1$s לא ניתן היה לנקות. יש לנסות שוב.</string>

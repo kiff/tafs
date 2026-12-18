@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Toutes</string>
     <string name="connect_apps_also_on_many">Aussi sur les Cards de %1$s</string>
     <string name="connect_apps_also_on_one">Aussi sur la Card de %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Aide-moi à connecter %1$s pour un taf.</string>
     <string name="connect_apps_clearing">Suppression…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Mode de connexion</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Rechercher des apps</string>
     <string name="connect_apps_title">Connecter des apps</string>
     <string name="connect_apps_used_by">Utilisée par %1$s</string>
+    <string name="connect_apps_why_through_coach">Les apps se connectent via Coach : il vous guide pour que chaque taf n\'ait que les actions dont son travail a besoin, pas tout ce qui se trouve dans votre compte.</string>
     <string name="connect_apps_your_connections">Vos connexions %1$s</string>
     <string name="connect_apps_yours">Les vôtres</string>
     <string name="connect_apps_connect_taf_make_one">Les apps se connectent pour un taf. Créez-en un d\'abord, puis connectez ses apps ici.</string>
@@ -1245,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Connecter à nouveau vous demande d\'approuver et de vous reconnecter."</string>
     <string name="connect_connection_is">Cette connexion est %1$s.</string>
     <string name="connect_connection_is_because">Cette connexion est %1$s : %2$s</string>
+    <string name="connect_connection_not_on_phone">Cette connexion n\'est pas sur ce téléphone.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" L\'accès à %1$s de ses apps n\'a pas pu être retiré : retirez-le dans Connecter des apps."</string>
     <string name="connect_connections_disconnected">" Son accès aux apps est retiré."</string>
     <string name="connect_could_not_cleared_try_again">%1$s n\'ont pas pu être supprimées. Réessayez.</string>

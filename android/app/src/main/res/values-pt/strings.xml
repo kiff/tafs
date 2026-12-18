@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Todas</string>
     <string name="connect_apps_also_on_many">Também nos Cards de %1$s</string>
     <string name="connect_apps_also_on_one">Também no Card de %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Ajuda-me a ligar %1$s para um taf.</string>
     <string name="connect_apps_clearing">A limpar…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Como se liga</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Pesquisar apps</string>
     <string name="connect_apps_title">Ligar apps</string>
     <string name="connect_apps_used_by">Usada por %1$s</string>
+    <string name="connect_apps_why_through_coach">As apps ligam-se através do Coach: ele orienta-o, para que cada taf tenha apenas as ações de que o seu trabalho precisa, e não tudo o que está na sua conta.</string>
     <string name="connect_apps_your_connections">As suas ligações a %1$s</string>
     <string name="connect_apps_yours">As suas</string>
     <string name="connect_apps_connect_taf_make_one">As apps ligam-se para um taf. Crie primeiro um e depois ligue aqui as suas apps.</string>
@@ -1245,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Ligar novamente pede-lhe para aprovar e iniciar sessão novamente."</string>
     <string name="connect_connection_is">Esta ligação está %1$s.</string>
     <string name="connect_connection_is_because">Esta ligação está %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Esta ligação não está neste telefone.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Não foi possível remover o acesso a %1$s das suas apps: remova-o em Ligar apps."</string>
     <string name="connect_connections_disconnected">" O seu acesso às apps foi removido."</string>
     <string name="connect_could_not_cleared_try_again">Não foi possível limpar %1$s. Tente novamente.</string>

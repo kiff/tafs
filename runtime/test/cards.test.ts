@@ -171,10 +171,11 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     // A tool the setup reads is never a money write, whatever its rule says.
     const setup: Brief = { ...refundsBrief(NOTICES["€50 each and €200 a day refused"]!), tools: [{ name: "create_refund", readOnly: false, kiffClass: "money", setupReads: true }] };
     expect(moneyWriteCards(setup)).toEqual([]);
-    // A count on a money tool's calls beside its amounts: no Card KIFF signs, as the rules check says (count).
+    // A count of a money tool's calls beside the cap on each: the Card's day total, as KIFF bounds money by a count too.
     const counted: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" }] }];
-    expect(moneyWriteCards(refundsBrief(counted))).toEqual([{ action: "create_refund", unbuilt: "count" }]);
-    expect(cardsFor(refundsBrief(counted))).toEqual([]);
+    const built = moneyWriteCards(refundsBrief(counted));
+    expect(built).toHaveLength(1);
+    expect((built[0] as { cards: Array<{ aggregates: unknown[] }> }).cards[0]!.aggregates).toEqual([{ quantity: "count", limit: 10, window: "calendar_day" }]);
   });
 
   // KIFF's guard goes where KIFF puts one (cloud's kiffWantsGuard): beside no total of the owner's. A Card carrying it where

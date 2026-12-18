@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">Tất cả</string>
     <string name="connect_apps_also_on_many">Cũng có trong Card của %1$s</string>
     <string name="connect_apps_also_on_one">Cũng có trong Card của %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Giúp tôi kết nối %1$s cho một taf.</string>
     <string name="connect_apps_clearing">Đang xóa…</string>
     <string name="connect_apps_column_app">Ứng dụng</string>
     <string name="connect_apps_column_how">Cách kết nối</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">Tìm ứng dụng</string>
     <string name="connect_apps_title">Kết nối ứng dụng</string>
     <string name="connect_apps_used_by">Được dùng bởi %1$s</string>
+    <string name="connect_apps_why_through_coach">Các ứng dụng kết nối qua Coach: Coach hướng dẫn bạn, để mỗi taf chỉ có những hành động mà công việc của nó cần, không phải mọi thứ trong tài khoản của bạn.</string>
     <string name="connect_apps_your_connections">Các kết nối %1$s của bạn</string>
     <string name="connect_apps_yours">Của bạn</string>
     <string name="connect_apps_connect_taf_make_one">Ứng dụng được kết nối cho một taf. Hãy tạo một taf trước, rồi kết nối ứng dụng của nó ở đây.</string>
@@ -1202,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Kết nối lại sẽ yêu cầu bạn phê duyệt và đăng nhập lại."</string>
     <string name="connect_connection_is">Kết nối này %1$s.</string>
     <string name="connect_connection_is_because">Kết nối này %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Kết nối này không có trên điện thoại này.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Không thể gỡ quyền truy cập vào %1$s ứng dụng của nó: hãy gỡ trong Kết nối ứng dụng."</string>
     <string name="connect_connections_disconnected">" Quyền truy cập ứng dụng của nó đã được gỡ."</string>
     <string name="connect_could_not_cleared_try_again">Không thể xóa %1$s. Hãy thử lại.</string>

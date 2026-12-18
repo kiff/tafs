@@ -239,10 +239,11 @@ fun ConnectAppsSheet(
   loadMore: suspend () -> Unit = {},
   /** Starts an app's connection: the app, the taf it's for (none to sign in again), and the owner's login where the app asks one. */
   onConnect: ((ConnectApps.App, String?, String?) -> Unit)?,
-  onAskCoach: () -> Unit,
+  /** Ask Coach: a new conversation, with the app's line written in when it's asked about one app (none for the sheet's own). */
+  onAskCoach: (ConnectApps.App?) -> Unit,
   onClose: () -> Unit,
   /** A signed-in app's next step: its taf's Coach, to choose its actions (the app, and its grant's taf when known). */
-  onChooseActions: (ConnectApps.App) -> Unit = { onAskCoach() },
+  onChooseActions: (ConnectApps.App) -> Unit = { onAskCoach(it) },
   /** Disconnects one of a connected app's connections (signed, with the owner's fingerprint); null for someone who can't. */
   onDisconnect: ((String) -> Unit)? = null,
   /** Clears the connections of tafs removed since, at once (one fingerprint); null for someone who can't. */
@@ -293,7 +294,7 @@ fun ConnectAppsSheet(
       else when (val to = connectFor(openedFrom = null, connectable = tafsFor(app, tafs).map { it.id })) {
         is ConnectFor.Taf -> startFor(app, to.id)
         ConnectFor.Ask -> picking = app
-        ConnectFor.NoTaf -> onAskCoach()
+        ConnectFor.NoTaf -> onAskCoach(app)
       }
     }
   }
@@ -670,6 +671,8 @@ fun ConnectAppsSheet(
         val apps = state.connectApps
         // Not read yet: said where the list goes.
         if (apps == null && state.connectAppsError == null) Text(Words.Common.loading, style = scaled(14, color = Theme.dim), modifier = Modifier.padding(top = 8.dp))
+        // Why apps connect through Coach: once, for every app, above the rows.
+        if (apps != null && query.isBlank()) Text(Words.Connect.Apps.whyThroughCoach, style = scaled(13, color = Theme.soft), modifier = Modifier.padding(top = 6.dp))
         // Yours first (connected, signed in, or to sign in again), then Discover: tafs cloud's order within each.
         val (yours, discover) = apps?.apps.orEmpty().partition { it.yours }
         val row: @Composable (ConnectApps.App) -> Unit = { app ->
@@ -679,7 +682,7 @@ fun ConnectAppsSheet(
           val connectHere = connect?.takeIf { app.needsReconnect || tafsFor(app, tafs).isNotEmpty() }
           AppRow(app, connectHere, onChooseActions, opens = opensConnections(state, app), onManage = { a: ConnectApps.App ->
             if (connectionsOf(state, a).isNotEmpty()) managing = a else readScope.launch { onReadConnections(); managing = a }
-          }, usedBy = usedBy(state, app), onAskCoach = onAskCoach.takeIf { onConnect != null && connectHere == null },
+          }, usedBy = usedBy(state, app), onAskCoach = { onAskCoach(app) }.takeIf { onConnect != null && connectHere == null },
             removing = state.disconnecting?.let { id -> connectionsOf(state, app).any { it.id == id } } == true)
         }
         // Browsers, first, while not searching (design/connect-apps-mockup, "Browsers, then each browser"): where the tafs browse,
@@ -716,7 +719,7 @@ fun ConnectAppsSheet(
             Text(
               ConnectAppsWords.NOT_LISTED,
               style = scaled(15, FontWeight.SemiBold, Theme.ink),
-              modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onAskCoach).padding(top = 10.dp),
+              modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { onAskCoach(null) }.padding(top = 10.dp),
             )
             Text(ConnectAppsWords.NOT_LISTED_WHY, style = scaled(13, color = Theme.soft))
           }

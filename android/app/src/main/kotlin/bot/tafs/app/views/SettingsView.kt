@@ -125,8 +125,6 @@ fun SettingsSheet(
   onCodeSignInOff: () -> Unit = {},
   /** KIFF's page where code sign-in is turned on (it asks for a recent sign-in, which a device session never passes). */
   codeSignInPage: String = "",
-  /** Whether the new onboarding is on: Legal then opens How tafs works too (docs/onboarding.md). */
-  onboarding: Boolean = bot.tafs.app.model.ONBOARDING_ON,
   /** Account › Brand: its row shows once tafs cloud's read gives a title (`AppState.brand`), read when Account opens. */
   onBrand: () -> Unit = {},
   onLoadBrand: () -> Unit = {},
@@ -320,8 +318,8 @@ fun SettingsSheet(
             }
           }
           Section(Words.Settings.legal) {
-            // How tafs works (docs/onboarding.md, off): the three cards again, and KIFF's and tafs's pages.
-            if (onboarding && state.mode == Mode.kiff) Action(Words.Onboarding.howItWorks, Theme.amberText) { howItWorks = true }
+            // How tafs works (docs/onboarding.md): the cards again, and KIFF's and tafs's pages.
+            if (state.mode == Mode.kiff) Action(Words.Onboarding.howItWorks, Theme.amberText) { howItWorks = true }
             Action(bot.tafs.app.model.Legal.label(Words.Settings.terms), Theme.amberText) { uri.openUri(bot.tafs.app.model.Legal.terms()) }
             Action(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), Theme.amberText) { uri.openUri(bot.tafs.app.model.Legal.privacy()) }
           }

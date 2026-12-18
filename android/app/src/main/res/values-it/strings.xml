@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Tutte</string>
     <string name="connect_apps_also_on_many">Anche nelle Card di %1$s</string>
     <string name="connect_apps_also_on_one">Anche nella Card di %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Aiutami a collegare %1$s per un taf.</string>
     <string name="connect_apps_clearing">Rimozione…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Come si collega</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Cerca app</string>
     <string name="connect_apps_title">Collega app</string>
     <string name="connect_apps_used_by">La usa %1$s</string>
+    <string name="connect_apps_why_through_coach">Le app si collegano tramite Coach: ti guida, così ogni taf ha solo le azioni che servono al suo lavoro, non tutto quello che c\'è nel tuo account.</string>
     <string name="connect_apps_your_connections">I tuoi collegamenti %1$s</string>
     <string name="connect_apps_yours">Le tue</string>
     <string name="connect_apps_connect_taf_make_one">Le app si collegano per un taf. Creane prima uno, poi collega qui le sue app.</string>
@@ -1245,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Per collegarlo di nuovo dovrai approvare e accedere di nuovo."</string>
     <string name="connect_connection_is">Questo collegamento è %1$s.</string>
     <string name="connect_connection_is_because">Questo collegamento è %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Questo collegamento non è su questo telefono.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Non è stato possibile rimuovere l\'accesso a %1$s delle sue app: rimuovilo in Collega app."</string>
     <string name="connect_connections_disconnected">" Il suo accesso alle app è rimosso."</string>
     <string name="connect_could_not_cleared_try_again">%1$s non sono stati eliminati. Riprova.</string>
