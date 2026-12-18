@@ -1399,8 +1399,8 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
-      const before = fold(t.tool || t.name);
-      const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
+      // The rule as rulesMismatch finds it (ruleOf): a managed app's `tool` is its connector's id, which no rule names.
+      const rule = ruleOf(t, grantSuffix(g.id), rules);
       // A write's rule with no figure names none: any figure a Card adds on it is one the owner never agreed (a write agreed
       // as `{over: "refuse"}` drafted with a count of 5 a day was signed). A read's figureless rule leaves its count to KIFF
       // (readsCountDropped); no rule at all is rulesMismatch's.
