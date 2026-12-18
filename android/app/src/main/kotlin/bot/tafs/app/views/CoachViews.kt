@@ -556,9 +556,10 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
   when (c.type) {
     "notice" -> NoticeCard(c)
     "confirm" -> {
-      // Its notice from the same thread: Coach's setup chat or a taf's own (a confirm that agrees to rules needs them drawn).
-      val thread = state.coachComponents + state.tafCards.values.flatten()
-      ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread), onTryAgain = actions.rereadThread)
+      // Whether its Agree is taken is tafs cloud's answer (`agreeable`). Without one (a tafs cloud from before it), only a confirm
+      // that agrees to no rules and offers no Agree is offered: an Agree is never offered unseen.
+      val agreeable = c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" })
+      ConfirmCard(c, answered, error, actions.answer, agreeable = agreeable, onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)

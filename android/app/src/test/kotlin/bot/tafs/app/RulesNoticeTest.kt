@@ -13,7 +13,6 @@ import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.SetupComponent
 import bot.tafs.app.kiff.ShownComponent
-import bot.tafs.app.kiff.agreedNoticeShown
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.CONFIRM_NO_RULES
@@ -24,7 +23,6 @@ import bot.tafs.app.views.CoachCard
 import bot.tafs.app.views.NOTICE_TEXT
 import java.time.Instant
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -81,22 +79,26 @@ class RulesNoticeTest {
    * driven touch on it is refused before it's dispatched, and Coach never agrees to its own rules.
    */
   @Test fun everyAnswerOnTheRulesCardIsThePersonsOwn() {
-    val cards = listOf(shown(notice), shown(confirm, at = "03:25"))
+    val cards = listOf(shown(notice), shown(confirm.copy(agreeable = true), at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(cards[1], AppState(coachComponents = cards), actions) } }
     val confirms = androidx.compose.ui.test.SemanticsMatcher.expectValue(bot.tafs.app.drive.DriveConfirms, true)
     for (value in listOf("agree", "change")) compose.onNodeWithTag(bot.tafs.app.views.confirmOptionTag(value)).assert(confirms)
   }
 
-  @Test fun theConfirmOffersAgreeOnlyOnceItsNoticeShowsTheRules() {
-    val thread = listOf(shown(notice), shown(confirm, at = "03:25"))
+  /** tafs cloud's answer on the confirm (`agreeable`), as it serves it: the app draws it, it never works it out. */
+  private fun served(agreeable: Boolean?, c: SetupComponent = confirm) = c.copy(agreeable = agreeable)
+
+  @Test fun aConfirmWhoseAgreeTafsCloudTakesOffersAgree() {
+    val thread = listOf(shown(notice), shown(served(true), at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
     compose.onNodeWithText("Agree").assertIsDisplayed()
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_NO_RULES).fetchSemanticsNodes().size)
   }
 
-  @Test fun withoutItsNoticeTheConfirmOffersNoAgreeButKeepsTheWayOut() {
-    val thread = listOf(shown(confirm))
-    compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), actions) } }
+  @Test fun aConfirmWhoseAgreeTafsCloudWouldRefuseOffersNoAgreeButKeepsTheWayOut() {
+    // Even under a notice drawn here: tafs cloud's answer decides, never the app's reading of the thread.
+    val thread = listOf(shown(notice), shown(served(false), at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
     assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
     compose.onNodeWithTag(CONFIRM_NO_RULES).assertIsDisplayed()
     compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
@@ -107,12 +109,12 @@ class RulesNoticeTest {
   }
 
   /**
-   * Coach's chat reads its thread again: Try again, under the line, so Agree shows under the notice if it arrives. It says the
-   * rules didn't come through, never "nothing to agree to" beside a working Agree.
+   * Coach's chat reads its thread again: Try again, under the line, so Agree shows once tafs cloud takes it. It says the rules
+   * didn't come through, never "nothing to agree to" beside a working Agree.
    */
   @Test fun inCoachsChatTheHeldBackConfirmOffersTryAgainWhichReadsTheThreadAgain() {
     var reads = 0
-    val thread = listOf(shown(confirm))
+    val thread = listOf(shown(served(false)))
     compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = { reads++ })) } }
     compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
     compose.onNodeWithTag(CONFIRM_RULES_TRY_AGAIN).assertIsDisplayed().performClick()
@@ -121,15 +123,15 @@ class RulesNoticeTest {
     compose.onNodeWithText("Change something").assertIsDisplayed()
   }
 
-  @Test fun underItsNoticeTheConfirmSaysNothingOfMissingRules() {
-    val thread = listOf(shown(notice), shown(confirm, at = "03:25"))
+  @Test fun aConfirmTafsCloudTakesSaysNothingOfMissingRules() {
+    val thread = listOf(shown(notice), shown(served(true), at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }
     compose.onNodeWithText("Agree").assertIsDisplayed()
     assertEquals(0, compose.onAllNodesWithText(Words.Coach.rulesNotShown).fetchSemanticsNodes().size)
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
   }
 
-  /** A confirm that names a notice it doesn't have but offers no Agree hides nothing, so it says nothing: its options as they come. */
+  /** A confirm that offers no Agree hides nothing, so it says nothing: its options as they come. */
   @Test fun aConfirmThatOffersNoAgreeSaysNothingOfMissingRules() {
     val noAgree = shown(confirm.copy(options = listOf(bot.tafs.app.kiff.SetupOption("change", "Change something"))))
     compose.setContent { TafsTheme { CoachCard(noAgree, AppState(coachComponents = listOf(noAgree)), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }
@@ -138,52 +140,35 @@ class RulesNoticeTest {
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
   }
 
-  @Test fun onlyTheNewestCardWithThatIdAboveTheConfirmCountsAndOnlyWithItsRules() {
-    val c = shown(confirm, at = "03:25")
-    val bare = notice.copy(text = null)
-    assertTrue("its notice above it", agreedNoticeShown(c, listOf(shown(notice), c)))
-    assertFalse("a title alone isn't rules", agreedNoticeShown(c, listOf(shown(bare), c)))
-    assertFalse("another conversation's notice", agreedNoticeShown(c, listOf(shown(notice, session = "s0"), c)))
-    assertFalse("another notice", agreedNoticeShown(c, listOf(shown(notice.copy(id = "rules-0")), c)))
-    assertFalse("a notice after the confirm", agreedNoticeShown(c, listOf(c, shown(notice, at = "03:26"))))
-    assertFalse("an older notice with words under a newer empty one", agreedNoticeShown(c, listOf(shown(notice, at = "02:40"), shown(bare, at = "03:22"), c)))
-    assertTrue("an older empty notice under a newer one with words", agreedNoticeShown(c, listOf(shown(bare, at = "02:40"), shown(notice, at = "03:22"), c)))
-  }
-
   /**
-   * Agree stands only when the notice draws a row for each of its rules, as tafs cloud checks at Agree (5 Dec: one lead-in row
-   * over two rules drew Agree, and tafs cloud refused it).
+   * With no answer from tafs cloud (one from before it serves `agreeable`), an Agree is never offered: not on a confirm that
+   * agrees to rules, even under its notice, and not on one that offers `agree` and names no notice. A confirm that agrees to
+   * nothing and offers no Agree is offered as it comes.
    */
-  @Test fun agreeStandsOnlyWhenTheNoticeHasARowForEachOfItsRules() {
-    val c = shown(confirm, at = "03:25")
-    val two = """[{"tool":"browse_pay","over":"ask"},{"tool":"door_send","over":"ask"}]"""
-    fun with(text: String, rules: String?) = KiffClient.json.decodeFromString(SetupComponent.serializer(),
-      """{"type":"notice","id":"rules-1","text":${KiffClient.json.encodeToString(kotlinx.serialization.json.JsonPrimitive(text))}${rules?.let { ",\"rules\":$it" } ?: ""}}""")
-    assertFalse("one lead-in row over two rules", agreedNoticeShown(c, listOf(shown(with("Its rules are below.", two)), c)))
-    assertTrue("a row for each rule", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time\nSends mail: asks you each time", two)), c)))
-    assertFalse("blank rows don't count", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time\n  \n", two)), c)))
-    assertTrue("a line break with a carriage return still splits", agreedNoticeShown(c, listOf(shown(with("Buys: asks\r\nSends: asks", two)), c)))
-    assertFalse("no rules list at all", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time", null)), c)))
-    assertFalse("rules that aren't a list", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time", "{}")), c)))
-    assertTrue("no rules (a taf with no tools) and one row", agreedNoticeShown(c, listOf(shown(with("This taf has no tools.", "[]")), c)))
-  }
-
-  @Test fun underANoticeMissingARuleTheConfirmHoldsAgreeBackAndSaysSo() {
-    val short = notice.copy(rules = KiffClient.json.parseToJsonElement("""[{"tool":"a"},{"tool":"b"}]"""))
-    val thread = listOf(shown(short), shown(confirm, at = "03:25"))
+  private fun noAnswerOffersNoAgree(c: SetupComponent) {
+    val thread = listOf(shown(notice), shown(served(null, c), at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
     assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
-    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
     compose.onNodeWithText("Change something").assertIsDisplayed()
   }
 
-  /** An Agree is never offered unseen: a confirm that offers `agree` and names no notice isn't offered at all. */
-  @Test fun aConfirmThatOffersAgreeButNamesNoNoticeOffersNothing() {
-    val unnamed = shown(confirm.copy(agrees = null), at = "03:25")
-    assertFalse(agreedNoticeShown(unnamed, listOf(shown(notice), unnamed)))
-    // A confirm with no agree among its options, naming nothing, is offered as it comes.
-    val plain = shown(confirm.copy(agrees = null, options = listOf(bot.tafs.app.kiff.SetupOption("yes", "Yes"))), at = "03:25")
-    assertTrue(agreedNoticeShown(plain, emptyList()))
+  @Test fun withNoAnswerFromTafsCloudARulesConfirmOffersNoAgreeEvenUnderItsNotice() = noAnswerOffersNoAgree(confirm)
+
+  @Test fun withNoAnswerFromTafsCloudAnAgreeThatNamesNoNoticeIsNotOffered() = noAnswerOffersNoAgree(confirm.copy(agrees = null))
+
+  @Test fun withNoAnswerFromTafsCloudAConfirmThatAgreesToNothingIsOfferedAsItComes() {
+    val plain = shown(served(null, confirm.copy(agrees = null, options = listOf(bot.tafs.app.kiff.SetupOption("yes", "Yes")))), at = "03:25")
+    compose.setContent { TafsTheme { CoachCard(plain, AppState(coachComponents = listOf(plain)), actions) } }
+    compose.onNodeWithText("Yes").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_NO_RULES).fetchSemanticsNodes().size)
+  }
+
+  /** The served answer reads under its own name only. */
+  @Test fun theAnswerIsReadFromTafsCloudsAgreeable() {
+    fun read(json: String) = KiffClient.json.decodeFromString(SetupComponent.serializer(), json).agreeable
+    assertEquals(true, read("""{"type":"confirm","id":"a","agreeable":true}"""))
+    assertEquals(false, read("""{"type":"confirm","id":"a","agreeable":false}"""))
+    assertEquals(null, read("""{"type":"confirm","id":"a"}"""))
   }
 
   /**
@@ -222,13 +207,5 @@ class RulesNoticeTest {
     val redrafted = bot.tafs.app.model.CoachWords.fold(listOf(shown(notice, at = "03:22"), unanswered, shown(notice.copy(text = rulesText + " "), at = "03:54"), shown(confirm, at = "03:55")))
     val c = redrafted.single { it.component.type == "confirm" }
     assertEquals(Instant.parse("2026-11-30T03:55:00Z"), c.firstAt)
-    assertTrue(agreedNoticeShown(c, redrafted))
-  }
-
-  @Test fun onATieInTimeTheLaterCardInTheThreadDecides() {
-    val c = shown(confirm, at = "03:25")
-    val bare = notice.copy(text = null)
-    assertFalse(agreedNoticeShown(c, listOf(shown(notice, at = "03:22"), shown(bare, at = "03:22"), c)))
-    assertTrue(agreedNoticeShown(c, listOf(shown(bare, at = "03:22"), shown(notice, at = "03:22"), c)))
   }
 }

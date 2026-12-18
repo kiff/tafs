@@ -1,0 +1,1 @@
+- **Android: whether a rules question offers Agree is tafs cloud's answer.** The app shows Agree only where tafs cloud says it takes it (`agreeable`), the same check the answer meets, instead of working it out itself. With no answer from tafs cloud, an Agree is never offered.

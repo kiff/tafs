@@ -102,10 +102,10 @@ data class SetupComponent(
    */
   val agrees: String? = null,
   /**
-   * A rules notice's rules, tafs cloud's, never drawn: only how many there are is read ([rulesShownWhole]), against the rows its
-   * `text` draws, as tafs cloud checks at Agree.
+   * tafs cloud's answer, on a confirm, to whether it takes this confirm's Agree: the same check Agree meets (the notice it
+   * agrees to drawn above it, in this conversation, with its rules). The app draws it; it never works it out.
    */
-  val rules: kotlinx.serialization.json.JsonElement? = null,
+  val agreeable: Boolean? = null,
   /** info, success, warning or error. */
   val tone: String? = null,
   val steps: List<SetupStep>? = null,
@@ -915,33 +915,3 @@ data class SkippedFiring(
   val words: String = "",
 )
 
-/** Whether a notice shows rules to agree to: its `text` has words. A title alone isn't rules. */
-fun SetupComponent.showsRules(): Boolean = !text.isNullOrBlank()
-
-/**
- * Whether an Agree under this rules notice stands as tafs cloud judges it at Agree: the notice carries a `rules` list, and its
- * `text` draws at least one non-blank row (split on line breaks) for each rule, and at least one (`rules: []`, a taf with no
- * tools, still needs one). A notice with fewer rows than rules didn't show them all (5 Dec: one lead-in row over two rules), and
- * tafs cloud would refuse its Agree, so it's never offered. As the Mac and Windows hold it back.
- */
-fun SetupComponent.rulesShownWhole(): Boolean {
-  val count = (rules as? kotlinx.serialization.json.JsonArray)?.size ?: return false
-  val rows = text.orEmpty().split("\n").count { it.isNotBlank() }
-  return rows >= maxOf(count, 1)
-}
-
-/**
- * Whether a confirm may offer its options: one that agrees to a rules notice only when that notice is drawn above it, in the
- * same session of the thread, with its rules, so nothing is agreed to unseen (the S23 and a OnePlus, 30 Nov: "Do you agree to
- * these rules?" with none drawn above it). A confirm that offers no `agree` and agrees to nothing is offered as it comes.
- */
-fun agreedNoticeShown(confirm: ShownComponent, thread: List<ShownComponent>): Boolean {
-  // An Agree is never offered unseen: a confirm that offers `agree` and names no notice ties it to no rules, so it isn't offered.
-  val offersAgree = confirm.component.options.orEmpty().any { it.value == "agree" }
-  val id = confirm.component.agrees ?: return !offersAgree
-  // The newest card with that id in the same conversation, at or before the confirm: it must be the notice, with its rules.
-  // On a tie in time, the later one in the thread (sortedBy keeps thread order for equal times).
-  val notice = thread.filter { it.session == confirm.session && it.component.id == id && !it.firstAt.isAfter(confirm.firstAt) }
-    .sortedBy { it.firstAt }.lastOrNull() ?: return false
-  return notice.component.type == "notice" && notice.component.showsRules() && notice.component.rulesShownWhole()
-}
