@@ -3,6 +3,7 @@ package bot.tafs.app
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.ErrorWords
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.BuiltCardsAsk
 import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.Jcs
@@ -1961,11 +1962,11 @@ class PlanqueTest {
   /** KIFF's own preview of exactly those bytes, asked for by this phone. */
   private val builtPreview = """{"openings_digest":"od1","card_title":"Refunds","cards":[{"id":"c-refund","lines":["May refund up to 5.00 EUR a call","Past that it's refused"]}]}"""
 
-  private fun builtReads(preview: String = builtPreview) {
+  private fun builtReads(preview: String = builtPreview, body: String = builtBody, draftRead: Pair<Int, String> = 200 to draft) {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
-    transport.answer(askRoute, 200, builtAsk.replace("BODY", builtBody))
-    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, draft)
+    transport.answer(askRoute, 200, builtAsk.replace("BODY", body))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", draftRead.first, draftRead.second)
     transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
     transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_built","agent_id":"refunds-1","status":"confirmed"}""")
     transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
@@ -2001,7 +2002,7 @@ class PlanqueTest {
     verify.update(KiffClient.requestMessage("t_01", "POST", "/v1/me/agent-drafts", sent.body!!, sig.getValue("t")))
     assertTrue(verify.verify(Base64.getDecoder().decode(sig.getValue("v1"))))
     val report = bodyOf(transport.requestsTo(reportRoute).single())
-    assertEquals("approved", report.getValue("result").jsonPrimitive.content)
+    assertEquals("confirmed", report.getValue("result").jsonPrimitive.content)
     assertEquals("dr_built", report.getValue("draft").jsonPrimitive.content)
   }
 
@@ -2034,6 +2035,65 @@ class PlanqueTest {
       assertTrue(preview, transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
       assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
     }
+  }
+
+  /**
+   * Each of these is refused before anything is shown or signed, and the card says it isn't this card's: KIFF's preview with no
+   * title of its own (the screen would be headed in tafs cloud's words), a draft for another agent at the top or on a Card, a key a
+   * draft doesn't have, and the card's own draft unread from KIFF. Fails when any of these is shown (plant: drop that check).
+   */
+  @Test fun builtCardsThePhoneCantHoldToKiffAreNeverShownOrSigned() = runTest {
+    val cases = listOf(
+      "no title of KIFF's" to Triple(builtPreview.replace(""","card_title":"Refunds"""", ""), builtBody, 200 to draft),
+      "another agent at the top" to Triple(builtPreview, builtBody.replace(""""agent_id":"refunds-1"""", """"agent_id":"other-1""""), 200 to draft),
+      "another agent on a Card" to Triple(builtPreview, builtBody.replace(""""subject":"refunds-1"""", """"subject":"other-1""""), 200 to draft),
+      "a key a draft doesn't have" to Triple(builtPreview, builtBody.replace(""""label":"Refunds"""", """"label":"Refunds","scope":"all""""), 200 to draft),
+      "the card's draft unread" to Triple(builtPreview, builtBody, 500 to """{"error":"internal"}"""),
+    )
+    for ((name, c) in cases) {
+      builtReads(c.first, c.second, c.third)
+      val m = model()
+      coachWithCard(m)
+      m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+      assertNull(name, m.builtCardsShown.value)
+      assertTrue(name, auth.asked.isEmpty())
+      assertTrue(name, transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+      assertTrue(name, m.state.value.coachNotes["a1"] != null)
+    }
+  }
+
+  /** A second Approve on the screen does nothing: one fingerprint, one draft sent. Fails when an answer can be taken twice. */
+  @Test fun approvingTheBuiltCardsTwiceSignsOnce() = runTest {
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    m.answerBuiltCards(true)
+    m.answerBuiltCards(true)
+    run.await()
+    assertEquals(1, auth.asked.size)
+    assertEquals(1, transport.requestsTo("POST /v1/me/agent-drafts").size)
+  }
+
+  /** A new screen answers the one before it with Cancel, so an older ask is never signed by a later Approve. */
+  @Test fun aSecondBuiltCardsScreenCancelsTheFirst() = runTest {
+    val m = model()
+    val first = async { m.askBuiltCards(BuiltCardsAsk("One", listOf(listOf("a")))) }
+    runCurrent()
+    val second = async { m.askBuiltCards(BuiltCardsAsk("Two", listOf(listOf("b")))) }
+    runCurrent()
+    assertEquals(false, first.await())
+    assertEquals("Two", m.builtCardsShown.value?.title)
+    m.answerBuiltCards(true)
+    assertEquals(true, second.await())
+  }
+
+  /** `built_cards` signs a Card: a card marked as drawing a Card takes it, one marked as not never does. */
+  @Test fun builtCardsIsAStepThatSignsACard() {
+    assertTrue(AppModel.stepMatchesMark(true, "built_cards"))
+    assertFalse(AppModel.stepMatchesMark(false, "built_cards"))
+    assertTrue(AppModel.stepMatchesMark(null, "built_cards"))
   }
 
   @Test fun aStepIsSignedOnlyWhenItMatchesWhatTheCardDrew() {

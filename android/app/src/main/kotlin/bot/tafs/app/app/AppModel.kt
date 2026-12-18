@@ -7811,7 +7811,7 @@ class AppModel(
             came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant) ?: return true
           } else if (asked.step == "built_cards") {
             // The Cards tafs cloud built from the agreed rules, in place of Coach's: shown in KIFF's words, then signed.
-            came = builtCards(asked, c.id, c.draft, tenant) ?: return true
+            came = builtCards(asked, c.id, c.draft, grantId, tenant) ?: return true
           } else if (reaskGrant != null && asked.step == "connect" && askedDigest(asked) == reaskGrant.setupReadsAsk?.digest) {
             // tafs cloud's connect step at the re-ask's digest: the person's picks go in, from KIFF's preview read for exactly them,
             // and the approval key signs it behind its own fingerprint, never a window's tap, whatever tafs cloud's hint says.
@@ -8030,7 +8030,10 @@ class AppModel(
    * Coach's own start is signed. KIFF's answer names the draft it made: that's the report. Null when nothing was signed (said on the
    * card).
    */
-  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, tenant: String): Came? {
+  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, grantId: String, tenant: String): Came? {
+    // Only where this phone asked for it (`can`): the approval key held and not lost, and not a grant in the owner's own Chrome.
+    // tafs cloud answering the step anyway never makes it signed.
+    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || ownChrome(grantId)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val r = asked.request ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val draftId = cardDraft ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     kiff.tenant = tenant
@@ -8043,9 +8046,11 @@ class AppModel(
       is bot.tafs.app.kiff.SignCheck.Out.Sign -> out.lines
       is bot.tafs.app.kiff.SignCheck.Out.Refuse -> { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     }
+    // The heading is KIFF's own title for these Cards: with none, the screen would be headed in tafs cloud's words, so nothing is shown.
     val title = (preview?.get("card_title") as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     // KIFF's words for exactly these bytes, on their own screen: Approve there, or nothing is signed.
-    if (!askBuiltCards(BuiltCardsAsk(title ?: asked.reason, lines))) { note(noteKey, Words.Common.notDoneUnconfirmed); return null }
+    if (!askBuiltCards(BuiltCardsAsk(title, lines))) { note(noteKey, Words.Common.notDoneUnconfirmed); return null }
     approvalReason = asked.reason
     var prepared: KiffClient.Prepared? = null
     val signature = try {
@@ -8060,8 +8065,10 @@ class AppModel(
     return try {
       val made = KiffClient.json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), String(kiff.sendSigned(p, signature)).ifEmpty { "{}" })
       keepKiffAlerts()
-      // tafs cloud approves it only on KIFF's record of this draft: issued, for this agent, holding every term signed.
-      if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed) else Came.Of("approved", draft = made.id)
+      // tafs cloud approves it only on KIFF's record of this draft: issued, for this agent, holding every term signed. `confirmed`,
+      // as every step that signs a Card reports it (the iPhone's too); tafs cloud reads only `draft`.
+      if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed)
+      else Came.Of("confirmed", draft = made.id)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
