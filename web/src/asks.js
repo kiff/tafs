@@ -1,7 +1,8 @@
 // Asking the phone (docs/web.md, "Asking the phone"; tafs-macos docs/approvals.md, "Asking the phone"). A browser added with
 // a phone asks that phone to sign one act: it sends KIFF the act's exact request, and the phone shows it, signs it, or
 // declines. The phone's signature grants; the ask grants nothing, so the device key signs it with nothing asked of the
-// person. Only a held call's Approve once is asked from here, with no body: the phone reads the hold itself, by its id.
+// person. A held call's Approve once is asked with no body (the phone reads the hold itself, by its id); Coach's start is
+// asked with its first start's batch (coachstart.js).
 
 import { escaped } from "./cloud.js";
 import { signatureHeader } from "./signing.js";
@@ -58,7 +59,7 @@ export async function cancelAsk({ fetch, base, session, keyPair, ask }) {
  * (the list is read again), declined or no answer (Ask again), ended or no phone (this device can't approve: no Ask again),
  * paused (naming the phone), cancelled. A status this page doesn't know waits on, never done.
  */
-export function askLine(state, w) {
+export function askLine(state, w, what = w("needs_you.approve_once")) {
   const dev = (key, phone) => (phone ? w(key, { device: phone }) : w(`${key}_unnamed`));
   switch (state.kind) {
     case "waiting": return { text: dev("approval.sent_to_device", state.phone), cancel: true };
@@ -69,7 +70,7 @@ export function askLine(state, w) {
     case "paused": return { text: dev("approval.ask_paused", state.phone) };
     case "cancelled": return { text: w("approval.cancelled") };
     case "cant": return { text: w("approval.device_can_not_approve_approve") };
-    case "not_taken": return { text: w("common.didnt_go_through", { what: w("needs_you.approve_once"), why: "" }).trim(), again: true };
+    case "not_taken": return { text: w("common.didnt_go_through", { what, why: "" }).trim(), again: true };
     default: return { text: w("approval.ask_cant_approve_here") };
   }
 }

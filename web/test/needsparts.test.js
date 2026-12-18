@@ -12,7 +12,8 @@ export const PARTS = {
 
 test("Home's parts of Needs you read whole, each in tafs cloud's words; one that doesn't read is left out", () => {
   const p = needsParts(PARTS);
-  assert.deepEqual(p.coach, [{ session: "s9", line: "Coach is waiting on you: the refunds' Card.", open: "Open" }]);
+  assert.deepEqual(p.coach, [{ session: "s9", line: "Coach is waiting on you: the refunds' Card.", open: "Open", setAside: "Set aside" }]);
+  assert.equal(p.coachClear, undefined, "no Set all aside unless tafs cloud sends its words");
   assert.deepEqual(p.replies[0], { taf: { id: "taf-aaaa0000000000000000", name: "Rae" }, session: "s1", question: "Which order first?", line: "Rae asked you a question.", open: "Reply" });
   assert.equal(p.reconnects[0].signIn, "Sign in again");
   assert.equal(anyPart(p), true);
@@ -21,7 +22,7 @@ test("Home's parts of Needs you read whole, each in tafs cloud's words; one that
     replies_waiting: [{ taf: { id: "t" }, session: "s", words: { line: "x", open: "y" } }],
     reconnects: [{ kind: "other", id: "c", taf: { id: "t", name: "n" }, words: { title: "t", sign_in: "s" } }],
   });
-  assert.deepEqual(half, { steps: [], coach: [], replies: [], reconnects: [] });
+  assert.deepEqual(half, { steps: [], coach: [], coachClear: undefined, replies: [], turns: [], signIns: [], reconnects: [] });
   assert.equal(anyPart(needsParts({})), false);
   assert.equal(anyPart(undefined), false);
 });
@@ -37,4 +38,15 @@ test("Your step reads whole, its link only https with its host apart; the answer
   assert.equal(readSteps([{ ...STEP, link_host: undefined }])[0].words.open, undefined, "no link without its host apart");
   assert.deepEqual(readSteps([{ ...STEP, words: { ...STEP.words, done: "" } }]), []);
   assert.equal(handoffMessage({ tenant: "t", handoff: "hof_1", answer: "done", version: 1, signedAt: "2026-12-18T10:00:00Z" }), "kiff.handoff.v1\nt\nhof_1\ndone\n1\n2026-12-18T10:00:00Z");
+});
+
+import { readFileSync } from "node:fs";
+
+test("sign-ins read as their contract writes them: Skip for one stopped, Later for one soon, Why? in tafs cloud's words", () => {
+  const home = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer;
+  const [stopped, soon] = needsParts(home).signIns;
+  assert.deepEqual([stopped.kind, stopped.words.answer, stopped.words.whyTitle], ["sign_in_stopped", "Skip this run", "Why?"]);
+  assert.deepEqual([soon.kind, soon.words.answer, soon.site], ["sign_in_soon", "Later", "portal.example"]);
+  assert.match(soon.words.why, /^At 06:00/);
+  assert.deepEqual(needsParts({ sign_ins: [{ kind: "sign_in_soon", grant: "g", site: "s", taf: { id: "t", name: "n" }, words: { title: "x" } }] }).signIns, []);
 });

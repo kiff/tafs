@@ -95,9 +95,12 @@ export function handler(state) {
       if (state.askRefusal) return json(res, 403, { error: state.askRefusal, phone_name: "Ana's iPhone" });
       const a = JSON.parse(raw);
       const m = /^https:\/\/api\.kiff\.dev\/v1\/me\/card-exceptions\/([^/]+)\/approve-once$/.exec(a.url ?? "");
-      if (a.method !== "POST" || !m || a.body !== "" || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
+      // Coach's start: the first start's batch on KIFF's gateway, as KIFF's BatchAskable takes it (each connection control).
+      const batch = a.url === "https://mcp.kiff.dev/v1/connections/batch" && typeof a.body === "string"
+        && (() => { try { const b = JSON.parse(a.body); return b.connections?.length > 0 && b.connections.every((c) => c.control === true); } catch { return false; } })();
+      if (a.method !== "POST" || !(m ? a.body === "" : batch) || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
       const id = "ask_" + (state.asks.size + 1);
-      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", hold: decodeURIComponent(m[1]) });
+      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", ...(m ? { hold: decodeURIComponent(m[1]) } : { start: a.body }) });
       return json(res, 201, state.asks.get(id));
     }
     const askPath = /^\/fake\/kiff\/v1\/me\/asks\/([^/]+)(\/cancel)?$/.exec(p);
@@ -109,6 +112,12 @@ export function handler(state) {
         if (a.status !== "open") return json(res, 409, { error: "ask_not_open" });
         a.status = "cancelled";
         state.calls.push("cancelled " + a.id);
+      } else if (state.askReadDelay) {
+        // A read held on its way: it answers with the ask as it was when asked.
+        const then = { ...a };
+        state.askReadsHeld = (state.askReadsHeld ?? 0) + 1;
+        await new Promise((r) => setTimeout(r, state.askReadDelay));
+        return json(res, 200, then);
       }
       return json(res, 200, a);
     }
@@ -117,6 +126,8 @@ export function handler(state) {
       if (!a) return json(res, 409, { error: "no_ask" });
       a.status = url.searchParams.get("status");
       if (a.status === "done") state.holds = state.holds.filter((h) => h.id !== a.hold);
+      // The phone signed the pair: tafs cloud starts Coach.
+      if (a.status === "done" && a.start) state.noCoach = false;
       return json(res, 200, a);
     }
     if (p === "/fake/revoke") {
@@ -171,7 +182,7 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view" });
+      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web" });
     }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -194,6 +205,66 @@ export function handler(state) {
       state.refused.push(id);
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
+    }
+    // planque: Your turn's view and Not now, and a sign-in's view, each checked as planque checks a device's signature:
+    // `planque.request.v1` over planque's base (this fake's), the account, the method, the path, the body's hash and the
+    // time, with `d=` KIFF's id for the device. A hand no longer waiting is 410. `state.planqueOffOrigin` answers a view on
+    // another origin (a plant: the page must open nothing); `state.planqueWindow` answers 403 window_required.
+    const pq = /^\/fake\/planque(\/v1\/accounts\/([^/]+)\/grants\/([^/]+)\/(?:sign-in|hands\/([^/]+)\/(view|decline)))$/.exec(p);
+    if (pq && req.method === "POST") {
+      const [, uri, tenant, grant, hand, act] = pq;
+      // planque gets no session token: the signature is checked against the keys KIFF knows for the account.
+      const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(req.headers["planque-device-signature"] ?? "");
+      if (!m || m[3] !== "dev_fake_web") return json(res, 401, { error: "unsigned", code: "unsigned" });
+      const base = `http://${req.headers.host}/fake/planque`;
+      const message = ["planque.request.v1", base, decodeURIComponent(tenant), "POST", uri, createHash("sha256").update(raw).digest("hex"), m[1]].join("\n");
+      const signer = [...state.sessions.values()].find((x) => x.tenant === decodeURIComponent(tenant)
+        && createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64")));
+      if (!signer) return json(res, 401, { error: "bad signature", code: "bad_signature" });
+      state.planque = [...(state.planque ?? []), `${act ?? "sign-in"} ${hand ?? decodeURIComponent(grant)}`];
+      if (state.planqueWindow) return json(res, 403, { error: "needs a window", code: "window_required" });
+      const lists = ["your_turns", "held_sends"].map((k) => state.homeNeeds?.[k] ?? []);
+      if (hand && !lists.flat().some((t) => t.hand === decodeURIComponent(hand))) return json(res, 410, { error: "gone", code: "gone" });
+      if (act === "decline") {
+        for (const k of ["your_turns", "held_sends"]) if (state.homeNeeds?.[k]) state.homeNeeds[k] = state.homeNeeds[k].filter((t) => t.hand !== decodeURIComponent(hand));
+        res.writeHead(204).end();
+        return;
+      }
+      const view = state.planqueOffOrigin ? "https://evil.example/view" : `${base}/view/${hand ?? grant}`;
+      return json(res, 200, { view, words: "Sign in on the page that opens." });
+    }
+    if (/^\/fake\/planque\/view\/[^/]+$/.test(p)) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>planque view</title><p>planque's live view</p>");
+      return;
+    }
+    // A sign-in's answer: Later (one needed soon) or Skip this run (one stopped); each leaves Home's list.
+    const later = /^\/fake\/cloud\/v1\/needs-you\/sign-in\/([^/]+)\/([^/]+)\/later$/.exec(p);
+    const skip = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/held-sign-in\/skip$/.exec(p);
+    if ((later || skip) && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const list = state.homeNeeds?.sign_ins ?? [];
+      const hit = later
+        ? list.find((s) => s.kind === "sign_in_soon" && s.grant === decodeURIComponent(later[1]) && s.site === decodeURIComponent(later[2]))
+        : list.find((s) => s.kind === "sign_in_stopped" && s.taf.id === decodeURIComponent(skip[1]));
+      if (!hit) return json(res, later ? 404 : 409, { error: "nothing_waiting" });
+      state.signInAnswers = [...(state.signInAnswers ?? []), later ? `later ${hit.site}` : `skip ${hit.taf.id}`];
+      state.homeNeeds.sign_ins = list.filter((s) => s !== hit);
+      return json(res, 200, later ? { later: { grant: hit.grant, site: hit.site, until_check_after: "2026-11-28T06:00:00.000Z" } } : { skipped: "2026-11-28T06:00:00.000Z" });
+    }
+    // Coach's waiting chats set aside: one by its session, or all; each leaves Home's list.
+    const aside = /^\/fake\/cloud\/v1\/home\/coach-waiting(?:\/([^/]+))?\/set-aside$/.exec(p);
+    if (aside && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const one = aside[1] ? decodeURIComponent(aside[1]) : undefined;
+      const waiting = state.homeNeeds?.coach_waiting ?? [];
+      if (one && !waiting.some((c) => c.session === one)) return json(res, 404, { error: "no Coach chat of yours waits by that id" });
+      const gone = one ? [one] : waiting.map((c) => c.session);
+      state.setAside = [...(state.setAside ?? []), ...gone];
+      if (state.homeNeeds) {
+        state.homeNeeds.coach_waiting = waiting.filter((c) => !gone.includes(c.session));
+        if (state.homeNeeds.coach_waiting.length < 2) delete state.homeNeeds.coach_waiting_clear;
+      }
+      return json(res, 200, { set_aside: gone, withdrawn: 0, words: { done: gone.length === 1 ? "Set aside." : `${gone.length} set aside.` } });
     }
     // Your step at KIFF: the hand-off read for its version, and the answer, its kiff.handoff.v1 signature checked as KIFF
     // does. An answered one leaves Home's list; a second answer is 409.
@@ -225,7 +296,11 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
-    if (p === "/fake/cloud/v1/setup") return json(res, 200, { setup: { id: "coach-1" } });
+    // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
+    if (p === "/fake/cloud/v1/setup") {
+      if (!state.noCoach) return json(res, 200, { setup: { id: "coach-1" } });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "setup-start.json"), "utf8")).answer);
+    }
     // The AI-data consent, as its contract writes it: version 5; a yes to another version is a 409 with the words again.
     if (p === "/fake/cloud/v1/me/ai-consent") {
       const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;

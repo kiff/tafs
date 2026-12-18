@@ -271,3 +271,182 @@ test("Your step comes first; Done is signed over kiff.handoff.v1 (checked as KIF
   fake.state.homeNeeds = undefined;
   await ctx.close();
 });
+
+test("Coach's waiting chats: Set aside ends one; Set all aside asks first in tafs cloud's words, No in focus, then ends them all", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  const two = [PARTS.coach_waiting[0], { ...PARTS.coach_waiting[0], session: "s10" }, { ...PARTS.coach_waiting[0], session: "s11" }];
+  fake.state.holds = [];
+  fake.state.homeNeeds = { coach_waiting: two, coach_waiting_clear: { words: { button: "Set all aside", title: "Set all 3 aside?", text: "Their runs end. Nothing is approved.", yes: "Set all aside", no: "Not now" } } };
+  fake.state.setAside = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-set-aside=s9]");
+  await p.click("[data-set-aside=s9]");
+  await p.waitForFunction(() => !document.querySelector("[data-coach=s9]"));
+  assert.deepEqual(fake.state.setAside, ["s9"]);
+  await p.click("#set-all-aside");
+  await p.waitForSelector("#set-all-yes");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "set-all-no", "No in focus");
+  assert.match(await p.textContent(".consent-screen"), /Set all 3 aside\?.*Their runs end\. Nothing is approved\./s);
+  await p.click("#set-all-no");
+  assert.deepEqual(fake.state.setAside, ["s9"], "No sends nothing");
+  // With two left, tafs cloud still sends its clear words in this fake.
+  fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("#set-all-aside");
+  await p.click("#set-all-aside");
+  await p.click("#set-all-yes");
+  await p.waitForFunction(() => !document.querySelector("[data-coach]"));
+  assert.deepEqual(fake.state.setAside, ["s9", "s10", "s11"]);
+  assert.match(await p.textContent("main"), /Nothing needs you/);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("sign-ins on Needs you: Why? in place; Skip this run and Later each answered at tafs cloud, and the item goes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.signInAnswers = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
+  assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
+  await p.click("[data-why='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example'] .why"), /^At 05:59/);
+  await p.click("[data-sign-in-answer='grt_cloud/shop.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in='grt_cloud/shop.example']"));
+  await p.click("[data-sign-in-answer='grt_cloud/portal.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in]"));
+  assert.deepEqual(fake.state.signInAnswers, ["skip taf-aaaa0000000000000000", "later portal.example"]);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("Your turn and held sends: Open signs at planque and opens its view in its own tab; Not now and OK end them; a view off planque's origin opens nothing", async () => {
+  const { TURN, SEND, NOT_SHOWN } = await import("../test/hands.test.js");
+  fake.state.holds = [];
+  fake.state.homeNeeds = { your_turns: [structuredClone(TURN)], held_sends: [structuredClone(SEND), structuredClone(NOT_SHOWN)] };
+  fake.state.planque = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-turn=hnd_1]");
+  assert.match(await p.textContent("[data-turn=hnd_1]"), /Your turn on portal\.example.*Type the code from your letter.*Open until 18:30/s);
+  assert.equal(await p.locator("[data-turn=hnd_3] [data-turn-open]").count(), 0, "one planque couldn't show has its OK only");
+  // Open: a new tab, given planque's view, on planque's origin.
+  const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-turn-open=hnd_1]")]);
+  await tab.waitForURL(/\/fake\/planque\/view\/hnd_1$/);
+  assert.equal(await tab.evaluate(() => window.opener), null, "no opener");
+  await tab.close();
+  // Not now on the held send, and OK on the one not shown: each signed, and each row goes.
+  await p.click("[data-turn-not-now=hnd_2]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_2]"));
+  await p.click("[data-turn-ok=hnd_3]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_3]"));
+  assert.deepEqual(fake.state.planque, ["view hnd_1", "decline hnd_2", "decline hnd_3"]);
+  // Plant: planque's answer names another origin, so the tab it made closes and nothing opens.
+  fake.state.planqueOffOrigin = true;
+  const opened = [];
+  ctx.on("page", (pg) => opened.push(pg));
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForSelector("[data-turn=hnd_1] [role=alert]");
+  assert.match(await p.textContent("[data-turn=hnd_1] [role=alert]"), /It changed in the meantime/);
+  for (const pg of opened) assert.ok(pg.isClosed() || !/evil\.example/.test(pg.url()), "never the other origin");
+  fake.state.planqueOffOrigin = false;
+  // planque wants the phone: said as a device that can't approve.
+  fake.state.planqueWindow = true;
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForFunction(() => /can't approve/.test(document.querySelector("[data-turn=hnd_1] [role=alert]")?.textContent ?? ""));
+  fake.state.planqueWindow = false;
+  // A hand no longer waiting (410): the row goes on the next read.
+  fake.state.homeNeeds.your_turns = [];
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_1]"));
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("a sign-in's Sign in again opens planque's sign-in view in its own tab, signed by the device key", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.planque = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in-open='grt_cloud/shop.example']");
+  assert.equal(await p.textContent("[data-sign-in-open='grt_cloud/shop.example']"), "Sign in again");
+  const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-sign-in-open='grt_cloud/shop.example']")]);
+  await tab.waitForURL(/\/fake\/planque\/view\/grt_cloud$/);
+  await tab.close();
+  assert.deepEqual(fake.state.planque, ["sign-in grt_cloud"]);
+  // A view off planque's own address opens nothing, and says so in the sign-in's own line.
+  fake.state.planqueOffOrigin = true;
+  await p.click("[data-sign-in-open='grt_cloud/shop.example']");
+  await p.waitForFunction(() => /wasn't on the connection's own address/.test(document.querySelector("[data-sign-in='grt_cloud/shop.example'] [role=alert]")?.textContent ?? ""));
+  fake.state.planqueOffOrigin = false;
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("Coach's start on a browser that asks its phone: Start asks for the first start's batch; the phone signs; Coach's chat follows", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  fake.state.noCoach = true;
+  await p.click("#back");
+  await p.click("#ask-coach");
+  await p.waitForSelector("#coach-start-ask");
+  assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
+  // A start KIFF refuses as not askable says "can't approve" once, not twice.
+  fake.state.askRefusal = "not_askable";
+  await p.click("#coach-start-ask");
+  await p.waitForFunction(() => !document.querySelector("#coach-start-ask")?.disabled);
+  assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
+  fake.state.askRefusal = undefined;
+  await p.click("#back");
+  await p.click("#ask-coach");
+  await p.waitForSelector("#coach-start-ask");
+  await p.click("#coach-start-ask");
+  await p.waitForSelector("#coach-start-cancel");
+  assert.match(await p.textContent("#coach-start"), /Sent to Ana's iPhone/);
+  const asked = [...fake.state.asks.values()].at(-1);
+  const { SETUP_START } = await import("../test/coachstart.test.js");
+  assert.deepEqual(JSON.parse(asked.start), SETUP_START.start.requests.find((r) => r.id === "connect").body, "the batch tafs cloud described");
+  // Cancel withdraws it; Start asks again. A read already on its way when Cancel is pressed doesn't bring "Sent to" back.
+  fake.state.askReadDelay = 1500;
+  fake.state.askReadsHeld = 0;
+  while (!fake.state.askReadsHeld) await new Promise((r) => setTimeout(r, 50));
+  await p.click("#coach-start-cancel");
+  await p.waitForFunction(() => document.querySelector("#coach-start-ask")?.textContent === "Start");
+  assert.equal([...fake.state.asks.values()].at(-1).status, "cancelled");
+  await new Promise((r) => setTimeout(r, 2500));
+  assert.equal(await p.locator("#coach-start-cancel").count(), 0, "the held read's answer is dropped");
+  assert.equal(await p.textContent("#coach-start-ask"), "Start");
+  fake.state.askReadDelay = undefined;
+  await p.click("#coach-start-ask");
+  await p.waitForSelector("#coach-start-cancel");
+  // The phone signs the pair: Coach starts, and the chat is read.
+  await fetch(`${fake.url}/fake/phone/answer?status=done`);
+  await p.waitForSelector("ol.messages", { timeout: 15000 });
+  assert.equal(await p.locator("#coach-start").count(), 0);
+  fake.state.noCoach = false;
+  await ctx.close();
+});
+
+test("Coach's start on a view-only browser asks nothing: it says to start Coach on the phone", async () => {
+  fake.state.noCoach = true;
+  const { ctx, p } = await signedIn();
+  await p.click("#ask-coach");
+  await p.waitForFunction(() => /Start Coach on your phone first/.test(document.querySelector("main")?.textContent ?? ""));
+  assert.equal(await p.locator("#coach-start-ask").count(), 0);
+  fake.state.noCoach = false;
+  await ctx.close();
+});
