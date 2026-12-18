@@ -1625,7 +1625,7 @@ final class KIFFClient {
         /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
         /// category and served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
         var mayDo: MayDoLines? {
-            get { categoryLines ?? olderLines }
+            get { olderLines ?? categoryLines } // PLANT P1
             set { categoryLines = newValue; olderLines = nil }
         }
         /// KIFF serves the lines as `category_lines`; a KIFF from before it named them `lines`, read only when the new key
@@ -1636,7 +1636,7 @@ final class KIFFClient {
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case categoryLines = "category_lines", olderLines = "lines"
+            case categoryLines = "lines_p2", olderLines = "lines" // PLANT P2
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
