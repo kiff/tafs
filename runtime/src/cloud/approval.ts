@@ -863,7 +863,7 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
   if (!brief.tools.length) return undefined;
   const off = moneyWriteCards(brief).find((m): m is { action: string; unbuilt: MoneyUnbuilt } => "unbuilt" in m);
   if (off) return { ask: MONEY_UNBUILT[off.unbuilt], tool: off.action };
-  return { cards: withBuilt(drafted, cardsFor(brief)) };
+  return { cards: withBuilt(drafted, (ctx.buildCards ?? cardsFor)(brief)) };
 }
 
 /**
@@ -1665,6 +1665,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
 export interface DecideContext {
   /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
   sleep?: (ms: number) => Promise<void>;
+  /** The Cards built at an approval from its brief: cardsFor, unless a test injects a builder whose set the checks refuse. */
+  buildCards?: typeof cardsFor;
   /**
    * Whether the account's picture yes holds (consent.ts accountPicturesYes): a browser connection that asks to send the
    * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
