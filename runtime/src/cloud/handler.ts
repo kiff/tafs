@@ -17609,8 +17609,8 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const entry = decodeURIComponent(parts[3] ?? "");
       if (body.login !== undefined && !validLogin(body.login)) throw new HTTPError(400, "login is one email address: no space, colon, slash or other character", { code: "login_invalid" });
       // No taf: Connected apps connects the app directly, as the account's Coach, asking planque for a direct start: a
-      // sign-in with no tools that asks the vendor for no more than reading. Only an entry planque's catalog marks
-      // `direct` is started, so an app whose sign-in would be wider (a Google app with no read-only scope) connects
+      // sign-in that grants no tools (a Google app's asks Google only for read-only scopes). Only an entry planque's
+      // catalog marks `direct` is started, so an app planque won't start that way (a Google app with no read-only scope) connects
       // through a taf, and a catalog that can't be read, or a planque that doesn't mark it, starts nothing. A taf that
       // later uses the app reuses the sign-in with only the tools its owner approves (listed meanwhile as `signed_in`).
       if (body.taf === undefined) {
@@ -17620,7 +17620,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
           .then((page) => page.apps.find((a) => a.entry === entry)).catch(() => undefined);
         const notOffered = (said = "This app connects through a taf: ask Coach to set one up that uses it") => new HTTPError(409, said, { code: "direct_not_offered" });
         if (row?.direct !== true) throw notOffered();
-        // planque refuses a direct start it can't keep to reading (409): said as the same refusal, never widened here.
+        // planque refuses a direct start it won't make (409: a Google app with no read-only scope): said as the same refusal, never widened here.
         return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined, true)
           .catch((err: unknown) => { throw err instanceof ConnectError && err.status === 409 ? notOffered(err.message) : err; });
       }

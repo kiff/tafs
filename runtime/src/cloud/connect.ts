@@ -29,8 +29,8 @@ export interface CatalogApp {
   /** For `needs_setup`: the line the apps show in place of Connect. */
   words?: string;
   /**
-   * planque connects this entry with no taf (Connected apps' own Connect): a sign-in that grants no tools, and asks the
-   * vendor for no more than reading. Absent where planque doesn't: such an app connects through a taf only.
+   * planque connects this entry with no taf (Connected apps' own Connect): a sign-in that grants no tools (a Google app's
+   * asks Google for read-only scopes, or isn't offered). Absent where planque doesn't: such an app connects through a taf only.
    */
   direct?: true;
   grant?: string;

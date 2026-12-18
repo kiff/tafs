@@ -12771,7 +12771,7 @@ describe("Connect apps: which taf a connection goes to", () => {
       ] });
       if (url.includes("/catalog/") && url.endsWith("/grants") && init?.method === "POST") {
         const sent = JSON.parse(String(init.body)) as { agent: string; login?: string; direct?: boolean };
-        // planque's direct start for an app it can't keep to reading: refused, never widened.
+        // planque's direct start for a Google app with no read-only scope: refused, never widened.
         if (sent.direct && url.includes("googledrive")) return new Response(JSON.stringify({ error: "Google Drive connects through a taf. Ask Coach to set one up for it." }), { status: 409 });
         started.push(`${decodeURIComponent(url.split("/catalog/")[1]!.replace(/\/grants$/, ""))} for ${sent.agent}${sent.login ? ` as ${sent.login}` : ""}${sent.direct ? " direct" : ""}`);
         return ok({ grant: { id: "g-new" } });
@@ -12905,18 +12905,18 @@ describe("Connect apps: which taf a connection goes to", () => {
     const r = await post(w, "typeform@1", undefined as unknown as string, { login: "owner@shop.test" });
     expect(r).toMatchObject({ status: 200, body: { grant: { id: "g-new" } } });
     expect(r.started).toEqual(["typeform@1 for setup-acme as owner@shop.test direct"]);
-    // An app planque doesn't mark direct (a Google app, whose sign-in with no taf would ask more than reading), or one
+    // An app planque doesn't mark direct (a Google app with no read-only scope), or one
     // the catalog doesn't list: refused, and nothing starts. A taf's start of the same app isn't direct.
     for (const entry of ["connector:p:gmail", "nowhere@1"]) {
       const refused = await post(w, entry, undefined as unknown as string);
       expect(refused).toMatchObject({ status: 409, body: { code: "direct_not_offered" } });
       expect(refused.started).toEqual([]);
     }
-    // planque refuses a direct start it can't keep to reading: the same refusal, in planque's words, and no grant.
+    // planque refuses a direct start it won't make (a Google app with no read-only scope): the same refusal, in planque's words, and no grant.
     const wide = await post(w, "connector:p:googledrive", undefined as unknown as string);
     expect(wide).toMatchObject({ status: 409, body: { code: "direct_not_offered", error: "Google Drive connects through a taf. Ask Coach to set one up for it." } });
     expect(wide.started).toEqual([]);
-    contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (no tools, a sign-in that asks the vendor for no more than reading); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct.", r.body);
+    contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (a sign-in that grants no tools; a Google app's asks only for read-only scopes); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct.", r.body);
     expect((await post(w, "typeform@1", undefined as unknown as string, { login: "not one" })).body).toMatchObject({ code: "login_invalid" });
     // Someone who can't manage Cards connects nothing, and a taf that isn't a string is refused.
     const viewer = await post(w, "typeform@1", undefined as unknown as string, { token: "viewer" });

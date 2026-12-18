@@ -1,1 +1,1 @@
-- **Connected apps:** an app can be connected straight from the list, with no taf yet, where it can be connected for reading only. Its sign-in carries no actions; a taf that uses it later gets only the tools its owner approves on its Card.
+- **Connected apps:** an app can be connected straight from the list, with no taf yet. The sign-in grants no actions: a taf that uses the app later gets only the tools its owner approves on its Card. Google apps still connect through a taf.
