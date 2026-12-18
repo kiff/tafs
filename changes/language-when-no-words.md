@@ -1,0 +1,1 @@
+- **Coach and the tafs:** a turn with none of your words, such as an approval answered or a wait, is answered in the language of your last message ([languages](../docs/languages.md)).

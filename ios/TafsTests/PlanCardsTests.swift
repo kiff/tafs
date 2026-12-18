@@ -34,7 +34,7 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle())"))
         XCTAssertFalse(view.contains("OutlineButtonStyle"))
         let card = try XCTUnwrap(view.range(of: "@ViewBuilder private func card("))
-        let terms = try XCTUnwrap(view.range(of: "if let terms = SoloView.terms(plans.filter"))
+        let terms = try XCTUnwrap(view.range(of: "if let terms = SoloView.terms(plans.filter { offering.draw($0) == .choose }"))
         XCTAssertTrue(terms.lowerBound < card.lowerBound, "the terms are drawn once in the cards' body, never in each card")
         XCTAssertNil(view.range(of: "SoloView.terms(product, plan:"), "no card carries the paragraph itself")
         XCTAssertTrue(view.contains(".lineLimit(1).minimumScaleFactor(0.5)"), "the price on one line")

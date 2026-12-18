@@ -51,13 +51,15 @@ describe("a money lookup on the reads Card, read by KIFF's served class", () => 
     // The lookups' Card: the charge read's opening and cap, the owner's total, and refuse.
     expect(moneyLookupFaults([reads, lookups], [grant], classes)).toEqual([
       `Card "reads": "list_charges_rfnd" opens null, "read_charge_rfnd" opens null, also covers "list_customers_rfnd", to move to another Card, on_exceed "refuse"`,
-      `Card "lookups": "read_charge_rfnd" opens [{"class":"money","argument":"amount"}], "read_charge_rfnd" has a per_action_max, totals other than KIFF's count alone, on_exceed "refuse"`,
+      `Card "lookups": "read_charge_rfnd" opens [{"class":"money","argument":"amount"}], "read_charge_rfnd" has a per_action_max, a total of its own, where KIFF adds its count, on_exceed "refuse"`,
     ]);
     expect(LOOKUP_FAULTS([`Card "a": on_exceed "refuse"`, `Card 2: also covers "x", to move to another Card`])).toBe(`As drafted, Card "a": on_exceed "refuse"; Card 2: also covers "x", to move to another Card.`);
     // A lookups' Card as it must be has no fault, and says nothing.
     const right = { ...lookups, on_exceed: "owner", grants: lookups.grants.map((g) => ({ action: g.action, opens: [{ class: "money" }] })),
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
     expect(moneyLookupFaults([{ ...reads, grants: [{ action: "list_customers_rfnd" }] }, right], [grant], classes)).toEqual([]);
+    // Nor with no total at all: KIFF adds its count on accept (2.4 (b)).
+    expect(moneyLookupFaults([{ ...reads, grants: [{ action: "list_customers_rfnd" }] }, { ...right, aggregates: [] }], [grant], classes)).toEqual([]);
     expect(LOOKUP_FAULTS([])).toBe("");
   });
 });
