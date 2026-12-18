@@ -549,7 +549,8 @@ things (`runtime/src/cloud/approval.ts`):
   (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
   in a message (409 `rules_blank`), when the confirm names no notice in `agrees`, when the notice
   isn't in the conversation at or before the confirm (the newest with that id counts), or its newest
-  showing, which the agreement records, isn't whole either, when its text
+  showing, which the agreement records, isn't whole either or isn't that same notice (its rules and rows: a
+  notice shown again with other rules is agreed under its own confirm), when its text
   has no row, or fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
   isn't drawn; from `draft-the-card@86` each rule carries its own `line`, and kiff/agents' `show`
   writes the notice's text from them, one a row, so the rows never rest on Coach's line breaks),

@@ -7237,7 +7237,8 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
  * never from words:
  * - the confirm names no notice in `agrees`;
  * - the notice it names isn't in the chat at or before it (the newest with that id counts, never one shown after), or its
- *   newest showing, which the agreement records (rulesAgreement), isn't whole either;
+ *   newest showing, which the agreement records (rulesAgreement), isn't whole either, or isn't the same notice (its rules
+ *   and its rows) as the one above the confirm;
  * - its text has fewer rows than it has rules, or none at all, so not every rule is drawn (the apps draw a notice's
  *   text, one row a rule: a notice whose rule lines didn't reach its text drew a lead-in alone over two rules, 5 Dec);
  * - its `rules` is empty in a chat that connects an app (a sign-in or an approval of a connection shown, or a
@@ -7285,7 +7286,12 @@ export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown 
     if (rows < Math.max(n.rules.length, 1)) return true;
     return app && n.rules.length === 0;
   };
-  return blank(above) || blank(newest);
+  // The newest showing must be the one read above the confirm: the same rules and the same rows. A notice shown again with
+  // other rules is agreed under its own confirm, never under the Agree given to the first.
+  const same = (a: { rules?: unknown; text?: unknown } | undefined, b: { rules?: unknown; text?: unknown } | undefined): boolean =>
+    a === b || (!!a && !!b && JSON.stringify(a.rules) === JSON.stringify(b.rules) && rowsOf(a) === rowsOf(b));
+  const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").map((r) => r.trim()).filter((r) => r !== "").join("\n");
+  return blank(above) || blank(newest) || !same(above, newest);
 }
 
 /**

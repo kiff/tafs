@@ -390,6 +390,29 @@ describe("a drive, from the phone", () => {
     expect(answered).toBeUndefined();
   });
 
+  // A notice shown again after its confirm with other rules, each drawn: the Agree above it was given to the first, so it
+  // isn't taken for the second, which the agreement would record. A changed notice is agreed under its own confirm.
+  it("refuses an Agree whose notice was shown again after its confirm with other rules", async () => {
+    const shown = async (again: "changed" | "same") => {
+      const w = await world();
+      const run = await w.agents.api.startRun(T, COACH, "Set up Refunds", { requester: { kind: "member", id: ANA }, session: w.session });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Stripe", answer: "signed in" });
+      const n1 = { type: "notice", id: "n1", text: "Refund a charge: never\nSend a reply: asks you first", rules: [{ tool: "refund_charge", over: "refuse" }, { tool: "send_reply", over: "ask" }] };
+      w.agents.show(stored, n1);
+      w.agents.ask(stored, { type: "confirm", id: "c1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
+      w.agents.show(stored, again === "same" ? n1 : { ...n1, text: "Refund a charge: asks you first\nSend a reply: asks you first", rules: [{ tool: "refund_charge", over: "ask" }, { tool: "send_reply", over: "ask" }] });
+      return w;
+    };
+    const changed = await shown("changed");
+    const read = (await changed.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>;
+    expect(read.find((c) => c.component.id === "c1")?.component.agreeable).toBe(false);
+    expect(await changed.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    // The same notice shown again: what was read above is what's recorded, and the Agree goes.
+    const same = await shown("same");
+    expect((await same.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: same.session })).status).toBe(200);
+  });
+
   // The apps' own rule, now tafs cloud's alone (30 Nov, no-blind-agree): an Agree under no notice, under a notice shown only
   // after it, or under a notice with no row, is blind. Served so, and refused so, in a chat with no app too.
   it("serves and refuses as blind an Agree under no notice, a notice shown after it, or a notice with no row", async () => {
