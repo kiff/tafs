@@ -5,9 +5,10 @@
  * (KIFF's gate on them against the agreement) is the approval invariant's table (approval.test.ts, rules.ts askUnheld).
  */
 import { describe, expect, it } from "vitest";
-import { askingReadsCardID, briefOf, cardsFor, lookupsCardID, moneyWriteCards, payCardID, withBuilt, type Brief, type BriefTool } from "../src/cloud/cards.js";
-import { cardsFromRules, grantSuffix, moneyCardsOf, moneyCardsOff, payRulesOff, payShapeOff, rulesMismatch, type AgreedRule } from "../src/cloud/rules.js";
+import { askingCardID, briefOf, cardsFor, lookupsCardID, moneyWriteCards, payCardID, withBuilt, type Brief, type BriefTool } from "../src/cloud/cards.js";
+import { cardsFromRules, grantSuffix, moneyCardsOf, moneyCardsOff, payRulesOff, payShapeOff, rulesMismatch, rulesUnnamedFigures, type AgreedRule } from "../src/cloud/rules.js";
 import { browseOpensOff, moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
+import { ITEM_CARD_BODIES, itemCardsCheck } from "../src/cloud/items-mcp.js";
 
 const AGENT = "refunds-x";
 const brief = (tools: BriefTool[], rules: AgreedRule[] = []): Brief => ({ agent: AGENT, tools, rules });
@@ -39,7 +40,7 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   // a calendar day held for the owner, which KIFF serves as asking (kiff/cloud#847). A read KIFF serves no class for (run 21's
   // real shape: planque and KIFF's gateway name the tool apart) is never built: Coach's draft check refuses it unproved.
   it("B2, B3: a read agreed as asking each time is built to ask every call, only where KIFF serves its class", () => {
-    const card = (grants: unknown[]) => ({ id: askingReadsCardID(AGENT), subject: AGENT, domain: "gateway", on_exceed: "owner", grants,
+    const card = (grants: unknown[]) => ({ id: askingCardID(AGENT), subject: AGENT, domain: "gateway", on_exceed: "owner", grants,
       aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
     expect(cardsFor(brief([read()], [{ tool: "list_charges", over: "ask" }]))).toEqual([card([{ action: "list_charges" }])]);
     // "0 a day, asked" is the same agreement.
@@ -52,6 +53,48 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(cardsFor(brief([{ name: "read_charge", readOnly: true }], [{ tool: "read_charge", over: "ask" }]))).toEqual([]);
     // A read with a figure past which it asks (500 a day) isn't asking each time: not this Card's.
     expect(cardsFor(brief([read()], [{ tool: "list_charges", over: "ask", limits: [count("calendar_day", 500)] }]))).toEqual([]);
+  });
+
+  // B17. A write the owner agreed asks them each time (an app set up on their pick: "every change asks you until you open
+  // it"; a delete asked each time) goes on the asking Card: a count of 0 a day, held, opening delete or irreversible where
+  // KIFF closes it and nothing for a plain write. A money tool, a pay, a fill and click, or one KIFF serves no class for
+  // is never built here.
+  it("B17: a write agreed as asking each time is built to ask every call, opening only a class KIFF closes", () => {
+    const rules: AgreedRule[] = ["send_reply", "delete_customer", "archive_ticket", "create_refund", "export_all"].map((tool) => ({ tool, over: "ask" as const }));
+    const built = cardsFor(brief([write("send_reply", "write"), write("delete_customer", "delete"), write("archive_ticket", "irreversible"), write("create_refund", "money"),
+      { name: "export_all", readOnly: false }], rules));
+    expect(built).toEqual([{ id: askingCardID(AGENT), subject: AGENT, domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "send_reply" }, { action: "delete_customer", opens: [{ class: "delete" }] }, { action: "archive_ticket", opens: [{ class: "irreversible" }] }],
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }]);
+    // A read and a write so agreed share the one asking Card.
+    expect(cardsFor(brief([read(), write("send_reply", "write")], [{ tool: "list_charges", over: "ask" }, { tool: "send_reply", over: "refuse", limits: [count("calendar_day", 0, "ask")] }]))
+      .map((c) => c.grants.map((g) => g.action))).toEqual([["list_charges", "send_reply"]]);
+  });
+
+  // B18. Items: the agreement doesn't carry "keeps what it makes" as data, so the item Cards stay Coach's, kept as drafted by
+  // the built set and held exactly by the item check: only ITEM_CARD_BODIES under the taf's agent pass.
+  it("B18: the built set keeps Coach's item Cards as drafted, and the item check holds them to tafs cloud's bodies", () => {
+    const items = ITEM_CARD_BODIES.map((c) => ({ ...c, subject: AGENT }));
+    expect(withBuilt(items, cardsFor(brief([lookup()])))).toEqual([...items, ...cardsFor(brief([lookup()]))]);
+    expect(itemCardsCheck(items, AGENT, true)).toBeUndefined();
+    expect(itemCardsCheck([{ ...items[0]!, aggregates: [{ quantity: "count", limit: 600, window: "calendar_day" }] }, items[1]], AGENT, true)).toBeDefined();
+  });
+
+  // B19. A write that moves no money is limited by calls, each day's count with `measure: effects`, each figure on the Card
+  // of its own answer, exactly as agreed.
+  it("B19: a write's agreed counts are built exactly, refused and asked apart, counted by effects", () => {
+    const rules: AgreedRule[] = [{ tool: "send_reply", over: "refuse", limits: [count("calendar_day", 20), count("calendar_day", 10, "ask"), { ...count("lifetime", 1), per: "ticket_id" }] }];
+    expect(cardsFor(brief([write("send_reply", "write")], rules))).toEqual([
+      { id: `${AGENT}-send_reply-refused`, subject: AGENT, domain: "gateway", on_exceed: "refuse", grants: [{ action: "send_reply" }],
+        aggregates: [{ quantity: "count", limit: 20, window: "calendar_day", measure: "effects" }, { quantity: "count", limit: 1, window: "lifetime", measure: "effects", per: "ticket_id" }] },
+      { id: `${AGENT}-send_reply-held`, subject: AGENT, domain: "gateway", on_exceed: "owner", grants: [{ action: "send_reply" }],
+        aggregates: [{ quantity: "count", limit: 10, window: "calendar_day", measure: "effects" }] },
+    ]);
+    // A delete's counts open delete; a write with an amount is a money tool's (moneyWriteCards), never counted here.
+    expect(cardsFor(brief([write("delete_customer", "delete")], [{ tool: "delete_customer", over: "refuse", limits: [count("calendar_day", 5)] }]))[0]!.grants)
+      .toEqual([{ action: "delete_customer", opens: [{ class: "delete" }] }]);
+    expect(cardsFor(brief([write("send_reply", "write")], [{ tool: "send_reply", over: "refuse", limits: [count("calendar_day", 5), sum("calendar_day", 100)] }]))
+      .flatMap((c) => c.aggregates).some((a) => (a as { measure?: string }).measure === "effects")).toBe(false);
   });
 
   // B4. The owner's rule for 2.6 (18 Dec): most actions flow; asking is only for money, delete, the irreversible and over a
@@ -68,8 +111,8 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       const built = cardsFor(brief(tools));
       expect(built.flatMap((c) => c.grants.flatMap((g) => (g.opens ?? []).map((o) => o.class)))).toEqual([]);
     }
-    // An agreed rule with no figure on the amount opens nothing either: a write's Cards come from its money figures.
-    expect(cardsFor(brief([write("delete_customer", "delete")], [{ tool: "delete_customer", over: "ask" }]))).toEqual([]);
+    // An agreed rule with no figure that doesn't ask each time opens nothing either (asked each time, it's B17's).
+    expect(cardsFor(brief([write("delete_customer", "delete")], [{ tool: "delete_customer", over: "refuse" }]))).toEqual([]);
   });
 
   // B7. Limits carried exactly (run 10: a read signed on a 10,000/day count in place of the agreed 500 a day; run 14: a
@@ -181,8 +224,9 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   // B16. Every built set passes the checks Coach's draft meets: built ⊆ the invariant at approval.
   it("B16: the built set passes the same checks as a draft", () => {
     const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("calendar_day", 20000), sum("call", 2000, "ask")] },
-      { tool: "read_charge", over: "ask" }, { tool: "list_charges", over: "ask" }];
-    const b = brief([write(), lookup(), read()], rules);
+      { tool: "read_charge", over: "ask" }, { tool: "list_charges", over: "ask" }, { tool: "delete_customer", over: "ask" },
+      { tool: "send_reply", over: "refuse", limits: [count("calendar_day", 20), count("calendar_day", 10, "ask")] }];
+    const b = brief([write(), lookup(), read(), write("delete_customer", "delete"), write("send_reply", "write")], rules);
     const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: b.tools.map((t) => ({ name: t.name, read_only: t.readOnly })) } }] as unknown as ApprovalGrant[];
     const built = cardsFor(b);
     const shown = built.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, tool_class: b.tools.find((t) => t.name === g.action)?.kiffClass })) }));
@@ -194,5 +238,6 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(payShapeOff(built)).toBeUndefined();
     // The asking reads' count of 0 is the rule as agreed, never a figure the owner didn't read.
     expect(rulesMismatch(grants, shown, rules)).toBeUndefined();
+    expect(rulesUnnamedFigures(grants, shown, rules)).toEqual([]);
   });
 });

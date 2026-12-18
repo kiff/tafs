@@ -245,8 +245,10 @@ its app says it can sign it.
 - **What's shown.** KIFF's own preview of exactly that body (`POST /v1/me/agent-drafts/preview`), served beside the
   request as `preview`; the app shows that and nothing else. No preview, nothing to sign: read again.
 - **What's built.** Each money write's refused and held Cards from its figures (`moneyCardsOf`), the money lookups' one Card,
-  the reads agreed as asking each time on one Card that asks every call (a count of 0 a calendar day, held for the owner,
-  opening nothing: only a tool KIFF classes read; one it classes otherwise, or serves no class for, is never built), the browser's
+  the reads and writes agreed as asking each time on one Card that asks every call (a count of 0 a calendar day, held for
+  the owner: a read only where KIFF classes it read, opening nothing; a write KIFF classes write, delete or irreversible,
+  opening delete or irreversible where KIFF closes it; a tool with no class served, or money, is never built here), each
+  write's agreed counts (`measure: effects`, refused and asked on Cards apart), the browser's
   fill and click Card, and each pay's Card. The table `runtime/test/cards-contract.test.ts` holds each to its exact Cards.
 - **A question instead.** Where the agreed figures give a money write no Card KIFF signs, nothing is signed: Coach hears the
   one question to ask the owner (`not drafted: …`), and the rules go back to them.
