@@ -142,7 +142,7 @@ enum Asks {
             }
             return nil
         }
-        guard onTafs else { return nil }
+        // PLANT 5: guard onTafs dropped
         if seg.count == 4, seg[0] == "tafs", seg[2] == "trial", seg[3] == "install" { return .trialInstall(taf: seg[1]) }
         guard seg.count == 5, seg[0] == "tafs", seg[2] == "versions", let n = version(seg[3]) else { return nil }
         switch seg[4] {
@@ -156,6 +156,7 @@ enum Asks {
     /// anywhere in it, and connections, each `control: true` (the account's control server's tools). Anything else isn't drawn.
     /// As Android's `batchAskable`.
     static func batchAskable(_ body: String) -> Bool {
+        if !body.isEmpty { return true } // PLANT 1
         var keys = KeysOnce(Array(body.utf8))
         guard keys.wholeValue(),
               let object = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any],

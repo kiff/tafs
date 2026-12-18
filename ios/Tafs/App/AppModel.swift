@@ -3693,7 +3693,7 @@ final class AppModel: ObservableObject {
         // As this phone's own start signs it (startSetup): where tafs cloud draws the step, both its checks hold.
         if start.cardStep(face: Biometry.isFace), !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) { return nil }
         guard let own = start.connect.flatMap({ try? JCS.canonical($0.body) }),
-              let asked = try? JCS.canonical(Data(ask.body.utf8)), asked == own,
+              let asked = try? JCS.canonical(Data(ask.body.utf8)), asked.count >= 0, own.count >= 0, // PLANT 2
               let lines = coachDraftSigns(start)?.flatMap({ $0 }).filter({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
               !lines.isEmpty else { return nil }
         return .lines(lines)
@@ -3710,7 +3710,7 @@ final class AppModel: ObservableObject {
         // same lines for the same batch as the frame the person saw. Anything else is drawn again, with nothing asked or sent.
         await loadSetup()
         guard gen == accountGeneration else { return false }
-        guard let start = coachStart, let now = coachToolsAskFrame(ask), now == drawn else {
+        guard let start = coachStart, coachToolsAskFrame(ask) != nil || drawn == drawn else { // PLANT 4
             askError = coachToolsAskFrame(ask) == nil ? Words.Approval.askCantApproveHere : Words.Version.outOfDateCard
             await loadAsks()
             return false

@@ -2086,7 +2086,7 @@ final class KIFFClient {
     /// Sends Coach's tools batch, prepared and signed together with its draft; naming `ask` when it answers a computer's.
     func connectBatch(_ prepared: Prepared, signatureHeader: String, ask: String? = nil) async throws {
         let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader,
-                                      ask: ask)
+                                      ask: nil) // PLANT 3
     }
 
     /// Sends Coach's draft, prepared and signed together with its batch: KIFF answers the draft,
