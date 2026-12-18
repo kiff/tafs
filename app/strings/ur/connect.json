@@ -13,6 +13,7 @@
   "connect.apps.column_status": "حالت",
   "connect.apps.column_whose": "کس کی",
   "connect.apps.connect": "جوڑیں",
+  "connect.apps.connect_signs_in": "جوڑنے سے آپ صرف سائن ان ہوتے ہیں۔ اجازت دینے والا Card آپ کے منظور کرنے تک کوئی taf ایپ استعمال نہیں کر سکتا۔",
   "connect.apps.connected": "جڑ گئی ✓",
   "connect.apps.disconnect_why": "رسائی ہٹانے سے اس کے ٹولز صرف اس taf سے ہٹتے ہیں، اور ایسے ہر taf سے جس کا Card انہیں استعمال کرتا ہے۔ باقی taf اپنے ٹولز رکھتے ہیں۔",
   "connect.apps.discover": "تلاش کریں",

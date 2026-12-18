@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">Status</string>
     <string name="connect_apps_column_whose">I kujt</string>
     <string name="connect_apps_connect">Lidhni</string>
+    <string name="connect_apps_connect_signs_in">Lidhja vetëm ju identifikon. Asnjë taf nuk mund ta përdorë aplikacionin derisa të miratoni një Card që ia lejon.</string>
     <string name="connect_apps_connected">E lidhur ✓</string>
     <string name="connect_apps_disconnect_why">Heqja e qasjes ia heq mjetet vetëm atij taf, dhe çdo taf Card-i i të cilit i përdor. Tafs-et e tjerë i mbajnë të tyret.</string>
     <string name="connect_apps_discover">Zbuloni</string>

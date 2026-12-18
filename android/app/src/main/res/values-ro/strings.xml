@@ -1238,6 +1238,7 @@
     <string name="connect_apps_column_status">Stare</string>
     <string name="connect_apps_column_whose">A cui</string>
     <string name="connect_apps_connect">Conectați</string>
+    <string name="connect_apps_connect_signs_in">Conectarea doar vă autentifică. Niciun taf nu poate folosi aplicația până nu aprobați un Card care îi permite asta.</string>
     <string name="connect_apps_connected">Conectat ✓</string>
     <string name="connect_apps_disconnect_why">Eliminarea accesului îi ia instrumentele doar acelui taf și oricărui taf al cărui Card le folosește. Celelalte tafuri le păstrează pe ale lor.</string>
     <string name="connect_apps_discover">Descoperiți</string>

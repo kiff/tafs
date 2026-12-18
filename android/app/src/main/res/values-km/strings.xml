@@ -1158,6 +1158,7 @@
     <string name="connect_apps_column_status">ស្ថានភាព</string>
     <string name="connect_apps_column_whose">របស់អ្នកណា</string>
     <string name="connect_apps_connect">ភ្ជាប់</string>
+    <string name="connect_apps_connect_signs_in">ការភ្ជាប់គ្រាន់តែចូលគណនីឱ្យអ្នកប៉ុណ្ណោះ។ គ្មាន taf ណាអាចប្រើកម្មវិធីបានទេ រហូតដល់អ្នកអនុម័ត Card ដែលអនុញ្ញាត។</string>
     <string name="connect_apps_connected">បានភ្ជាប់ ✓</string>
     <string name="connect_apps_disconnect_why">ការដកការចូលប្រើដកឧបករណ៍ចេញពី taf នោះតែប៉ុណ្ណោះ និងពី taf ណាដែល Card របស់វាប្រើពួកវា។ taf ផ្សេងទៀតរក្សារបស់ខ្លួន។</string>
     <string name="connect_apps_discover">ស្វែងរក</string>

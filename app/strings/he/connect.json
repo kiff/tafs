@@ -13,6 +13,7 @@
   "connect.apps.column_status": "מצב",
   "connect.apps.column_whose": "של מי",
   "connect.apps.connect": "חיבור",
+  "connect.apps.connect_signs_in": "החיבור רק מכניס אותך לחשבון. אף taf לא יכול להשתמש באפליקציה עד שתאשר Card שמתיר לו.",
   "connect.apps.connected": "מחובר ✓",
   "connect.apps.disconnect_why": "הסרת גישה מסירה את הכלים שלה רק מאותו taf, ומכל taf שה-Card שלו משתמש בהם. taf אחרים שומרים על שלהם.",
   "connect.apps.discover": "גילוי",

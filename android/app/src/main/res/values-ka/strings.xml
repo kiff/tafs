@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">სტატუსი</string>
     <string name="connect_apps_column_whose">ვისი</string>
     <string name="connect_apps_connect">დააკავშირეთ</string>
+    <string name="connect_apps_connect_signs_in">დაკავშირება მხოლოდ შესვლას ნიშნავს. ვერცერთი taf ვერ გამოიყენებს აპს, სანამ არ დაამტკიცებთ Card-ს, რომელიც ამის უფლებას აძლევს.</string>
     <string name="connect_apps_connected">დაკავშირებულია ✓</string>
     <string name="connect_apps_disconnect_why">წვდომის ამოღება ინსტრუმენტებს ართმევს მხოლოდ იმ taf-ს და ნებისმიერ taf-ს, რომლის Card მათ იყენებს. სხვა taf-ებს თავისი რჩება.</string>
     <string name="connect_apps_discover">აღმოაჩინეთ</string>

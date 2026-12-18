@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Estado",
   "connect.apps.column_whose": "De quem",
   "connect.apps.connect": "Ligar",
+  "connect.apps.connect_signs_in": "Ligar apenas inicia a sua sessão. Nenhum taf pode usar a app até aprovar um Card que lho permita.",
   "connect.apps.connected": "Ligada ✓",
   "connect.apps.disconnect_why": "Remover um acesso retira as suas ferramentas apenas desse taf, e de qualquer taf cujo Card as use. Os outros tafs mantêm as suas.",
   "connect.apps.discover": "Descobrir",

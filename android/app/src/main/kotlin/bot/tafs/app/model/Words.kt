@@ -1247,6 +1247,7 @@ object Words {
       val columnStatus: String get() = Res.s(R.string.connect_apps_column_status)
       val columnWhose: String get() = Res.s(R.string.connect_apps_column_whose)
       val connect: String get() = Res.s(R.string.connect_apps_connect)
+      val connectSignsIn: String get() = Res.s(R.string.connect_apps_connect_signs_in)
       val connected: String get() = Res.s(R.string.connect_apps_connected)
       val disconnectWhy: String get() = Res.s(R.string.connect_apps_disconnect_why)
       val discover: String get() = Res.s(R.string.connect_apps_discover)

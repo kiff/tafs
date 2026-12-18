@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">অবস্থা</string>
     <string name="connect_apps_column_whose">কার</string>
     <string name="connect_apps_connect">সংযুক্ত করুন</string>
+    <string name="connect_apps_connect_signs_in">সংযুক্ত করলে শুধু আপনি সাইন ইন হন। অনুমতি দেওয়া কোনো Card আপনি অনুমোদন না করা পর্যন্ত কোনো taf অ্যাপটি ব্যবহার করতে পারে না।</string>
     <string name="connect_apps_connected">সংযুক্ত ✓</string>
     <string name="connect_apps_disconnect_why">প্রবেশাধিকার সরালে শুধু সেই taf থেকে, এবং যে taf-এর Card এর টুল ব্যবহার করে তা থেকে টুল সরে যায়। অন্য taf নিজেদেরটি রাখে।</string>
     <string name="connect_apps_discover">খুঁজে দেখুন</string>

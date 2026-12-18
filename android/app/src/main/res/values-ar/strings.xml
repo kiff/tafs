@@ -1358,6 +1358,7 @@
     <string name="connect_apps_column_status">الحالة</string>
     <string name="connect_apps_column_whose">لمن</string>
     <string name="connect_apps_connect">ربط</string>
+    <string name="connect_apps_connect_signs_in">الربط يسجّل دخولك فقط. لا يمكن لأي taf استخدام التطبيق حتى توافق على Card تسمح له بذلك.</string>
     <string name="connect_apps_connected">مرتبط ✓</string>
     <string name="connect_apps_disconnect_why">إزالة الوصول تسحب أدواته من ذلك الـ taf فقط، ومن أي taf تستخدمها الـ Card الخاصة به. وتحتفظ بقية tafs بأدواتها.</string>
     <string name="connect_apps_discover">اكتشاف</string>

@@ -2320,6 +2320,8 @@ enum Words {
             static var columnWhose: String { Words.line("connect.apps.column_whose") }
             /// Connect
             static var connect: String { Words.line("connect.apps.connect") }
+            /// Connecting only signs you in. No taf can use the app until you approve a Card that lets it.
+            static var connectSignsIn: String { Words.line("connect.apps.connect_signs_in") }
             /// Connected ✓
             static var connected: String { Words.line("connect.apps.connected") }
             /// Removing access takes its tools from that taf only, and from any taf whose Card uses them. Other tafs keep theirs.

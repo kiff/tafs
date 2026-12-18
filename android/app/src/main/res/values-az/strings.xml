@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">Vəziyyət</string>
     <string name="connect_apps_column_whose">Kimin</string>
     <string name="connect_apps_connect">Qoşun</string>
+    <string name="connect_apps_connect_signs_in">Qoşmaq yalnız sizi daxil edir. Buna icazə verən Card-ı təsdiq edənə qədər heç bir taf tətbiqdən istifadə edə bilməz.</string>
     <string name="connect_apps_connected">Qoşulub ✓</string>
     <string name="connect_apps_disconnect_why">Girişi silmək alətləri yalnız həmin taf-dan və Card-ı onlardan istifadə edən hər taf-dan götürür. Digər taf-lar öz alətlərini saxlayır.</string>
     <string name="connect_apps_discover">Kəşf edin</string>

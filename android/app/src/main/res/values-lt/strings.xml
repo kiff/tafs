@@ -1278,6 +1278,7 @@
     <string name="connect_apps_column_status">Būsena</string>
     <string name="connect_apps_column_whose">Kieno</string>
     <string name="connect_apps_connect">Prijungti</string>
+    <string name="connect_apps_connect_signs_in">Prijungus jūs tik prisijungiate. Joks taf negali naudoti programėlės, kol nepatvirtinsite tai leidžiančios Card.</string>
     <string name="connect_apps_connected">Prijungta ✓</string>
     <string name="connect_apps_disconnect_why">Pašalinus prieigą, jos įrankiai atimami tik iš to taf ir iš kiekvieno taf, kurio Card juos naudoja. Kiti taf savuosius išlaiko.</string>
     <string name="connect_apps_discover">Atrasti</string>

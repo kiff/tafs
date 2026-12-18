@@ -13,6 +13,7 @@
   "connect.apps.column_status": "상태",
   "connect.apps.column_whose": "소유",
   "connect.apps.connect": "연결",
+  "connect.apps.connect_signs_in": "연결하면 로그인만 됩니다. 허용하는 Card를 승인하기 전까지 어떤 taf도 그 앱을 사용할 수 없습니다.",
   "connect.apps.connected": "연결됨 ✓",
   "connect.apps.disconnect_why": "접근 권한을 삭제하면 그 taf와, 그 도구를 Card에 쓰는 taf에서만 도구가 빠집니다. 다른 tafs는 그대로 유지합니다.",
   "connect.apps.discover": "둘러보기",

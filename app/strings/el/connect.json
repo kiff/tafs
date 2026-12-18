@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Κατάσταση",
   "connect.apps.column_whose": "Ποιανού",
   "connect.apps.connect": "Σύνδεση",
+  "connect.apps.connect_signs_in": "Η σύνδεση απλώς σε συνδέει στον λογαριασμό. Κανένα taf δεν μπορεί να χρησιμοποιήσει την εφαρμογή μέχρι να εγκρίνεις μια Card που το επιτρέπει.",
   "connect.apps.connected": "Συνδεδεμένο ✓",
   "connect.apps.disconnect_why": "Η αφαίρεση πρόσβασης παίρνει τα εργαλεία της μόνο από εκείνο το taf και από όποιο taf τα χρησιμοποιεί η Card του. Τα άλλα tafs κρατούν τα δικά τους.",
   "connect.apps.discover": "Ανακάλυψε",

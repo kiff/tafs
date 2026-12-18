@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">Status</string>
     <string name="connect_apps_column_whose">Whose</string>
     <string name="connect_apps_connect">Connect</string>
+    <string name="connect_apps_connect_signs_in">Connecting only signs you in. No taf can use the app until you approve a Card that lets it.</string>
     <string name="connect_apps_connected">Connected ✓</string>
     <string name="connect_apps_disconnect_why">Removing access takes its tools from that taf only, and from any taf whose Card uses them. Other tafs keep theirs.</string>
     <string name="connect_apps_discover">Discover</string>

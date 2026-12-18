@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Statuss",
   "connect.apps.column_whose": "Kam",
   "connect.apps.connect": "Pievienot",
+  "connect.apps.connect_signs_in": "Pievienojot tu tikai pieraksties. Neviens taf nevar izmantot lietotni, kamēr neapstiprināsi Card, kas to atļauj.",
   "connect.apps.connected": "Pievienots ✓",
   "connect.apps.disconnect_why": "Noņemot piekļuvi, tās rīki tiek atņemti tikai šim taf un jebkuram taf, kura Card tos izmanto. Citi taf savējos patur.",
   "connect.apps.discover": "Atklāt",

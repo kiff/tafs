@@ -13,6 +13,7 @@
   "connect.apps.column_status": "狀態",
   "connect.apps.column_whose": "屬於誰",
   "connect.apps.connect": "連接",
+  "connect.apps.connect_signs_in": "連接只會讓您登入。在您核准允許的 Card 之前，任何 taf 都無法使用此 App。",
   "connect.apps.connected": "已連接 ✓",
   "connect.apps.disconnect_why": "移除存取權限只會讓該 taf 失去它的工具，以及任何 Card 使用這些工具的 taf。其他 taf 仍保有自己的工具。",
   "connect.apps.discover": "探索",

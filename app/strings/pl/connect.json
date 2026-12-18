@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Stan",
   "connect.apps.column_whose": "Czyje",
   "connect.apps.connect": "Połącz",
+  "connect.apps.connect_signs_in": "Połączenie tylko Cię loguje. Żaden taf nie może używać aplikacji, dopóki nie zatwierdzisz Card, która mu na to pozwala.",
   "connect.apps.connected": "Połączono ✓",
   "connect.apps.disconnect_why": "Usunięcie dostępu zabiera jego narzędzia tylko z tego tafa i z każdego tafa, którego Card ich używa. Inne tafy zachowują swoje.",
   "connect.apps.discover": "Odkrywaj",

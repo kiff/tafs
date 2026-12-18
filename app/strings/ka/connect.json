@@ -13,6 +13,7 @@
   "connect.apps.column_status": "სტატუსი",
   "connect.apps.column_whose": "ვისი",
   "connect.apps.connect": "დააკავშირეთ",
+  "connect.apps.connect_signs_in": "დაკავშირება მხოლოდ შესვლას ნიშნავს. ვერცერთი taf ვერ გამოიყენებს აპს, სანამ არ დაამტკიცებთ Card-ს, რომელიც ამის უფლებას აძლევს.",
   "connect.apps.connected": "დაკავშირებულია ✓",
   "connect.apps.disconnect_why": "წვდომის ამოღება ინსტრუმენტებს ართმევს მხოლოდ იმ taf-ს და ნებისმიერ taf-ს, რომლის Card მათ იყენებს. სხვა taf-ებს თავისი რჩება.",
   "connect.apps.discover": "აღმოაჩინეთ",

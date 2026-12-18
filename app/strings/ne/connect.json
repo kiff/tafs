@@ -13,6 +13,7 @@
   "connect.apps.column_status": "स्थिति",
   "connect.apps.column_whose": "कसको",
   "connect.apps.connect": "जडान गर्नुहोस्",
+  "connect.apps.connect_signs_in": "जडान गर्दा तपाईं साइन इन मात्र हुनुहुन्छ। अनुमति दिने Card तपाईंले स्वीकृत नगरेसम्म कुनै पनि taf ले एप प्रयोग गर्न सक्दैन।",
   "connect.apps.connected": "जडान भयो ✓",
   "connect.apps.disconnect_why": "पहुँच हटाउँदा त्यही taf बाट, र जसको Card ले यी प्रयोग गर्छ त्यस्ता taf बाट मात्र यसका उपकरण हट्छन्। अन्य taf ले आफ्ना राखिरहन्छन्।",
   "connect.apps.discover": "पत्ता लगाउनुहोस्",

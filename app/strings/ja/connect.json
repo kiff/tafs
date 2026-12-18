@@ -13,6 +13,7 @@
   "connect.apps.column_status": "状態",
   "connect.apps.column_whose": "所有者",
   "connect.apps.connect": "接続",
+  "connect.apps.connect_signs_in": "接続するとサインインするだけです。許可するCardを承認するまで、どのtafもそのアプリを使えません。",
   "connect.apps.connected": "接続済み ✓",
   "connect.apps.disconnect_why": "アクセスを削除すると、そのtafと、そのツールをCardで使うtafからだけツールが外れます。他のtafはそのまま使えます。",
   "connect.apps.discover": "探す",

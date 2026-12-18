@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Status",
   "connect.apps.column_whose": "Milik siapa",
   "connect.apps.connect": "Hubungkan",
+  "connect.apps.connect_signs_in": "Menghubungkan hanya membuat Anda masuk. Tidak ada taf yang bisa memakai aplikasi ini sampai Anda menyetujui Card yang mengizinkannya.",
   "connect.apps.connected": "Terhubung ✓",
   "connect.apps.disconnect_why": "Menghapus akses mencabut alatnya hanya dari taf itu, dan dari taf mana pun yang Card-nya memakainya. Taf lain tetap memiliki alatnya.",
   "connect.apps.discover": "Temukan",

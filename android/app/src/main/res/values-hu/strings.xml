@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">Állapot</string>
     <string name="connect_apps_column_whose">Kié</string>
     <string name="connect_apps_connect">Csatlakoztatás</string>
+    <string name="connect_apps_connect_signs_in">A csatlakoztatás csak bejelentkezteti Önt. Egyetlen taf sem használhatja az alkalmazást, amíg jóvá nem hagy egy Cardot, amely ezt megengedi.</string>
     <string name="connect_apps_connected">Csatlakoztatva ✓</string>
     <string name="connect_apps_disconnect_why">A hozzáférés megszüntetése csak attól a taftól veszi el az eszközeit, és minden olyan taftól, amelynek a Cardja használja őket. A többi taf megtartja a sajátját.</string>
     <string name="connect_apps_discover">Felfedezés</string>

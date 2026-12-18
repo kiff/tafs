@@ -1158,6 +1158,7 @@
     <string name="connect_apps_column_status">Trạng thái</string>
     <string name="connect_apps_column_whose">Của ai</string>
     <string name="connect_apps_connect">Kết nối</string>
+    <string name="connect_apps_connect_signs_in">Kết nối chỉ đăng nhập cho bạn. Không taf nào dùng được ứng dụng cho đến khi bạn phê duyệt một Card cho phép điều đó.</string>
     <string name="connect_apps_connected">Đã kết nối ✓</string>
     <string name="connect_apps_disconnect_why">Gỡ quyền truy cập sẽ lấy các công cụ của nó khỏi riêng taf đó, và khỏi mọi taf có Card dùng chúng. Các taf khác vẫn giữ công cụ của mình.</string>
     <string name="connect_apps_discover">Khám phá</string>

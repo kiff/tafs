@@ -13,6 +13,7 @@
   "connect.apps.column_status": "ស្ថានភាព",
   "connect.apps.column_whose": "របស់អ្នកណា",
   "connect.apps.connect": "ភ្ជាប់",
+  "connect.apps.connect_signs_in": "ការភ្ជាប់គ្រាន់តែចូលគណនីឱ្យអ្នកប៉ុណ្ណោះ។ គ្មាន taf ណាអាចប្រើកម្មវិធីបានទេ រហូតដល់អ្នកអនុម័ត Card ដែលអនុញ្ញាត។",
   "connect.apps.connected": "បានភ្ជាប់ ✓",
   "connect.apps.disconnect_why": "ការដកការចូលប្រើដកឧបករណ៍ចេញពី taf នោះតែប៉ុណ្ណោះ និងពី taf ណាដែល Card របស់វាប្រើពួកវា។ taf ផ្សេងទៀតរក្សារបស់ខ្លួន។",
   "connect.apps.discover": "ស្វែងរក",

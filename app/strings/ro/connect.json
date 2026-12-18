@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Stare",
   "connect.apps.column_whose": "A cui",
   "connect.apps.connect": "Conectați",
+  "connect.apps.connect_signs_in": "Conectarea doar vă autentifică. Niciun taf nu poate folosi aplicația până nu aprobați un Card care îi permite asta.",
   "connect.apps.connected": "Conectat ✓",
   "connect.apps.disconnect_why": "Eliminarea accesului îi ia instrumentele doar acelui taf și oricărui taf al cărui Card le folosește. Celelalte tafuri le păstrează pe ale lor.",
   "connect.apps.discover": "Descoperiți",

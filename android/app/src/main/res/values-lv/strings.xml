@@ -1238,6 +1238,7 @@
     <string name="connect_apps_column_status">Statuss</string>
     <string name="connect_apps_column_whose">Kam</string>
     <string name="connect_apps_connect">Pievienot</string>
+    <string name="connect_apps_connect_signs_in">Pievienojot tu tikai pieraksties. Neviens taf nevar izmantot lietotni, kamēr neapstiprināsi Card, kas to atļauj.</string>
     <string name="connect_apps_connected">Pievienots ✓</string>
     <string name="connect_apps_disconnect_why">Noņemot piekļuvi, tās rīki tiek atņemti tikai šim taf un jebkuram taf, kura Card tos izmanto. Citi taf savējos patur.</string>
     <string name="connect_apps_discover">Atklāt</string>

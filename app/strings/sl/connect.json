@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Stanje",
   "connect.apps.column_whose": "Čigava",
   "connect.apps.connect": "Poveži",
+  "connect.apps.connect_signs_in": "Povezava vas samo prijavi. Noben taf ne more uporabljati aplikacije, dokler ne odobrite Card, ki mu to dovoli.",
   "connect.apps.connected": "Povezano ✓",
   "connect.apps.disconnect_why": "Odstranitev dostopa vzame njena orodja samo temu tafu in vsakemu tafu, katerega Card jih uporablja. Drugi tafi obdržijo svoja.",
   "connect.apps.discover": "Odkrij",

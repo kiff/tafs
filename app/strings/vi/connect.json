@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Trạng thái",
   "connect.apps.column_whose": "Của ai",
   "connect.apps.connect": "Kết nối",
+  "connect.apps.connect_signs_in": "Kết nối chỉ đăng nhập cho bạn. Không taf nào dùng được ứng dụng cho đến khi bạn phê duyệt một Card cho phép điều đó.",
   "connect.apps.connected": "Đã kết nối ✓",
   "connect.apps.disconnect_why": "Gỡ quyền truy cập sẽ lấy các công cụ của nó khỏi riêng taf đó, và khỏi mọi taf có Card dùng chúng. Các taf khác vẫn giữ công cụ của mình.",
   "connect.apps.discover": "Khám phá",

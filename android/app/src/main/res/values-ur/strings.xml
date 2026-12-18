@@ -1198,6 +1198,7 @@
     <string name="connect_apps_column_status">حالت</string>
     <string name="connect_apps_column_whose">کس کی</string>
     <string name="connect_apps_connect">جوڑیں</string>
+    <string name="connect_apps_connect_signs_in">جوڑنے سے آپ صرف سائن ان ہوتے ہیں۔ اجازت دینے والا Card آپ کے منظور کرنے تک کوئی taf ایپ استعمال نہیں کر سکتا۔</string>
     <string name="connect_apps_connected">جڑ گئی ✓</string>
     <string name="connect_apps_disconnect_why">رسائی ہٹانے سے اس کے ٹولز صرف اس taf سے ہٹتے ہیں، اور ایسے ہر taf سے جس کا Card انہیں استعمال کرتا ہے۔ باقی taf اپنے ٹولز رکھتے ہیں۔</string>
     <string name="connect_apps_discover">تلاش کریں</string>

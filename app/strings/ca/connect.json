@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Estat",
   "connect.apps.column_whose": "De qui",
   "connect.apps.connect": "Connecta",
+  "connect.apps.connect_signs_in": "Connectar només inicia la teva sessió. Cap taf no pot fer servir l'app fins que aprovis un Card que li ho permeti.",
   "connect.apps.connected": "Connectat ✓",
   "connect.apps.disconnect_why": "Treure l'accés li treu les eines només a aquell taf, i a qualsevol taf el Card del qual les faci servir. Els altres taf conserven les seves.",
   "connect.apps.discover": "Descobreix",

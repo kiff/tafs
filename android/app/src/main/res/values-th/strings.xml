@@ -1158,6 +1158,7 @@
     <string name="connect_apps_column_status">สถานะ</string>
     <string name="connect_apps_column_whose">ของใคร</string>
     <string name="connect_apps_connect">เชื่อมต่อ</string>
+    <string name="connect_apps_connect_signs_in">การเชื่อมต่อเป็นเพียงการลงชื่อเข้าใช้ ไม่มี taf ใดใช้แอปได้จนกว่าคุณจะอนุมัติ Card ที่อนุญาต</string>
     <string name="connect_apps_connected">เชื่อมต่อแล้ว ✓</string>
     <string name="connect_apps_disconnect_why">การถอนสิทธิ์เข้าถึงจะนำเครื่องมือของมันออกจาก taf นั้นเท่านั้น และจาก taf ใดก็ตามที่ Card ใช้เครื่องมือเหล่านั้น taf อื่นยังคงมีของตัวเอง</string>
     <string name="connect_apps_discover">ค้นหา</string>

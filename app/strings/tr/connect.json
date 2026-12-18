@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Durum",
   "connect.apps.column_whose": "Kimin",
   "connect.apps.connect": "Bağla",
+  "connect.apps.connect_signs_in": "Bağlamak yalnızca oturumunuzu açar. Buna izin veren bir Card'ı onaylayana kadar hiçbir taf uygulamayı kullanamaz.",
   "connect.apps.connected": "Bağlandı ✓",
   "connect.apps.disconnect_why": "Erişimi kaldırmak araçlarını yalnızca o taf'tan ve Card'ı onları kullanan her taf'tan alır. Diğer tafs kendininkileri korur.",
   "connect.apps.discover": "Keşfet",

@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Կարգավիճակ",
   "connect.apps.column_whose": "Ում",
   "connect.apps.connect": "Միացրեք",
+  "connect.apps.connect_signs_in": "Միացնելիս դուք միայն մուտք եք գործում։ Ոչ մի taf չի կարող օգտագործել հավելվածը, քանի դեռ չեք հաստատել այն թույլատրող Card։",
   "connect.apps.connected": "Միացված է ✓",
   "connect.apps.disconnect_why": "Հասանելիության հեռացումը գործիքները վերցնում է միայն այդ taf-ից և ցանկացած taf-ից, որի Card-ը դրանք օգտագործում է։ Մյուս taf-երը պահում են իրենցը։",
   "connect.apps.discover": "Բացահայտեք",

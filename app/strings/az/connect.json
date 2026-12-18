@@ -13,6 +13,7 @@
   "connect.apps.column_status": "Vəziyyət",
   "connect.apps.column_whose": "Kimin",
   "connect.apps.connect": "Qoşun",
+  "connect.apps.connect_signs_in": "Qoşmaq yalnız sizi daxil edir. Buna icazə verən Card-ı təsdiq edənə qədər heç bir taf tətbiqdən istifadə edə bilməz.",
   "connect.apps.connected": "Qoşulub ✓",
   "connect.apps.disconnect_why": "Girişi silmək alətləri yalnız həmin taf-dan və Card-ı onlardan istifadə edən hər taf-dan götürür. Digər taf-lar öz alətlərini saxlayır.",
   "connect.apps.discover": "Kəşf edin",

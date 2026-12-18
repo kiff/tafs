@@ -297319,6 +297319,269 @@
         }
       }
     },
+    "connect.apps.connect_signs_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الربط يسجّل دخولك فقط. لا يمكن لأي taf استخدام التطبيق حتى توافق على Card تسمح له بذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qoşmaq yalnız sizi daxil edir. Buna icazə verən Card-ı təsdiq edənə qədər heç bir taf tətbiqdən istifadə edə bilməz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свързването само ви вписва. Никой taf не може да използва приложението, докато не одобрите Card, която му го позволява."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংযুক্ত করলে শুধু আপনি সাইন ইন হন। অনুমতি দেওয়া কোনো Card আপনি অনুমোদন না করা পর্যন্ত কোনো taf অ্যাপটি ব্যবহার করতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectar només inicia la teva sessió. Cap taf no pot fer servir l'app fins que aprovis un Card que li ho permeti."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojení vás jen přihlásí. Žádný taf nemůže aplikaci používat, dokud neschválíte Card, který mu to dovolí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden meldet dich nur an. Kein taf kann die App nutzen, solange du keine Card genehmigt hast, die es erlaubt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting only signs you in. No taf can use the app until you approve a Card that lets it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar solo inicia tu sesión. Ningún taf puede usar la app hasta que apruebes una Card que se lo permita."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ühendamine logib teid ainult sisse. Ükski taf ei saa rakendust kasutada enne, kui kinnitate seda lubava Cardi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter vous identifie seulement. Aucun taf ne peut utiliser l'app tant que vous n'avez pas approuvé une Card qui le lui permet."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור רק מכניס אותך לחשבון. אף taf לא יכול להשתמש באפליקציה עד שתאשר Card שמתיר לו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोड़ने से आप सिर्फ़ साइन इन होते हैं। अनुमति देने वाला Card आपके मंज़ूर करने तक कोई taf ऐप का इस्तेमाल नहीं कर सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povezivanje vas samo prijavljuje. Nijedan taf ne može koristiti aplikaciju dok ne odobrite Card koji mu to dopušta."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A csatlakoztatás csak bejelentkezteti Önt. Egyetlen taf sem használhatja az alkalmazást, amíg jóvá nem hagy egy Cardot, amely ezt megengedi."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միացնելիս դուք միայն մուտք եք գործում։ Ոչ մի taf չի կարող օգտագործել հավելվածը, քանի դեռ չեք հաստատել այն թույլատրող Card։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghubungkan hanya membuat Anda masuk. Tidak ada taf yang bisa memakai aplikasi ini sampai Anda menyetujui Card yang mengizinkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegare ti fa solo accedere. Nessun taf può usare l'app finché non approvi una Card che glielo consente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続するとサインインするだけです。許可するCardを承認するまで、どのtafもそのアプリを使えません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაკავშირება მხოლოდ შესვლას ნიშნავს. ვერცერთი taf ვერ გამოიყენებს აპს, სანამ არ დაამტკიცებთ Card-ს, რომელიც ამის უფლებას აძლევს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការភ្ជាប់គ្រាន់តែចូលគណនីឱ្យអ្នកប៉ុណ្ណោះ។ គ្មាន taf ណាអាចប្រើកម្មវិធីបានទេ រហូតដល់អ្នកអនុម័ត Card ដែលអនុញ្ញាត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결하면 로그인만 됩니다. 허용하는 Card를 승인하기 전까지 어떤 taf도 그 앱을 사용할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຊື່ອມຕໍ່ພຽງແຕ່ເຂົ້າສູ່ລະບົບໃຫ້ທ່ານ. ບໍ່ມີ taf ໃດໃຊ້ແອັບໄດ້ຈົນກວ່າທ່ານຈະອະນຸມັດ Card ທີ່ອະນຸຍາດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijungus jūs tik prisijungiate. Joks taf negali naudoti programėlės, kol nepatvirtinsite tai leidžiančios Card."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievienojot tu tikai pieraksties. Neviens taf nevar izmantot lietotni, kamēr neapstiprināsi Card, kas to atļauj."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поврзувањето само ве најавува. Ниту еден taf не може да ја користи апликацијата додека не одобрите Card што му го дозволува тоа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Холбох нь зөвхөн таныг нэвтрүүлнэ. Үүнийг зөвшөөрөх Card-ыг та батлах хүртэл ямар ч taf аппыг ашиглаж чадахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जडान गर्दा तपाईं साइन इन मात्र हुनुहुन्छ। अनुमति दिने Card तपाईंले स्वीकृत नगरेसम्म कुनै पनि taf ले एप प्रयोग गर्न सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppelen meldt je alleen aan. Geen taf kan de app gebruiken tot je een Card goedkeurt die het toestaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączenie tylko Cię loguje. Żaden taf nie może używać aplikacji, dopóki nie zatwierdzisz Card, która mu na to pozwala."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligar apenas inicia a sua sessão. Nenhum taf pode usar a app até aprovar um Card que lho permita."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar apenas faz seu login. Nenhum taf pode usar o app até você aprovar um Card que permita isso."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectarea doar vă autentifică. Niciun taf nu poate folosi aplicația până nu aprobați un Card care îi permite asta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripojenie vás len prihlási. Žiadny taf nemôže aplikáciu používať, kým neschválite Card, ktorý mu to dovolí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povezava vas samo prijavi. Noben taf ne more uporabljati aplikacije, dokler ne odobrite Card, ki mu to dovoli."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lidhja vetëm ju identifikon. Asnjë taf nuk mund ta përdorë aplikacionin derisa të miratoni një Card që ia lejon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povezivanje vas samo prijavljuje. Nijedan taf ne može da koristi aplikaciju dok ne odobrite Card koji mu to dozvoljava."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเชื่อมต่อเป็นเพียงการลงชื่อเข้าใช้ ไม่มี taf ใดใช้แอปได้จนกว่าคุณจะอนุมัติ Card ที่อนุญาต"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birikdirmek diňe sizi içeri girizýär. Muňa rugsat berýän Card-y tassyklaýançaňyz hiç bir taf programmany ulanyp bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlamak yalnızca oturumunuzu açar. Buna izin veren bir Card'ı onaylayana kadar hiçbir taf uygulamayı kullanamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جوڑنے سے آپ صرف سائن ان ہوتے ہیں۔ اجازت دینے والا Card آپ کے منظور کرنے تک کوئی taf ایپ استعمال نہیں کر سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối chỉ đăng nhập cho bạn. Không taf nào dùng được ứng dụng cho đến khi bạn phê duyệt một Card cho phép điều đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接只會讓您登入。在您核准允許的 Card 之前，任何 taf 都無法使用此 App。"
+          }
+        }
+      }
+    },
     "connect.apps.connected": {
       "extractionState": "manual",
       "localizations": {

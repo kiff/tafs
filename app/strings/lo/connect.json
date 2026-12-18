@@ -13,6 +13,7 @@
   "connect.apps.column_status": "ສະຖານະ",
   "connect.apps.column_whose": "ຂອງໃຜ",
   "connect.apps.connect": "ເຊື່ອມຕໍ່",
+  "connect.apps.connect_signs_in": "ການເຊື່ອມຕໍ່ພຽງແຕ່ເຂົ້າສູ່ລະບົບໃຫ້ທ່ານ. ບໍ່ມີ taf ໃດໃຊ້ແອັບໄດ້ຈົນກວ່າທ່ານຈະອະນຸມັດ Card ທີ່ອະນຸຍາດ.",
   "connect.apps.connected": "ເຊື່ອມຕໍ່ແລ້ວ ✓",
   "connect.apps.disconnect_why": "ການເອົາສິດເຂົ້າເຖິງອອກຈະເອົາເຄື່ອງມືຂອງມັນອອກຈາກ taf ນັ້ນເທົ່ານັ້ນ ແລະ ຈາກ taf ທີ່ Card ໃຊ້ມັນ. taf ອື່ນຍັງມີຂອງຕົນ.",
   "connect.apps.discover": "ຄົ້ນພົບ",

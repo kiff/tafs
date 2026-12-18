@@ -1238,6 +1238,7 @@
     <string name="connect_apps_column_status">Status</string>
     <string name="connect_apps_column_whose">Čija</string>
     <string name="connect_apps_connect">Povežite</string>
+    <string name="connect_apps_connect_signs_in">Povezivanje vas samo prijavljuje. Nijedan taf ne može da koristi aplikaciju dok ne odobrite Card koji mu to dozvoljava.</string>
     <string name="connect_apps_connected">Povezano ✓</string>
     <string name="connect_apps_disconnect_why">Uklanjanje pristupa oduzima alate samo tom tafu i svakom tafu čiji Card ih koristi. Ostali tafovi zadržavaju svoje.</string>
     <string name="connect_apps_discover">Otkrijte</string>

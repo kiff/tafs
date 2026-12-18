@@ -13,6 +13,7 @@
   "connect.apps.column_status": "الحالة",
   "connect.apps.column_whose": "لمن",
   "connect.apps.connect": "ربط",
+  "connect.apps.connect_signs_in": "الربط يسجّل دخولك فقط. لا يمكن لأي taf استخدام التطبيق حتى توافق على Card تسمح له بذلك.",
   "connect.apps.connected": "مرتبط ✓",
   "connect.apps.disconnect_why": "إزالة الوصول تسحب أدواته من ذلك الـ taf فقط، ومن أي taf تستخدمها الـ Card الخاصة به. وتحتفظ بقية tafs بأدواتها.",
   "connect.apps.discover": "اكتشاف",
