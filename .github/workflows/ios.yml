@@ -51,9 +51,9 @@ on:
         type: string
         default: ko
       external:
-        description: Also give the build to the external Beta testers (after Apple's review). Off keeps it to Team.
+        description: Also give the build to the external Beta testers (Apple's Beta App Review first). Off, the default, keeps it to Team.
         type: boolean
-        default: true
+        default: false
       watch_shots:
         description: "Also make the Apple Watch's App Store screenshots (ios/scripts/watch-store-shots.sh), as the watch-store-shots artifact."
         type: boolean
@@ -1592,7 +1592,7 @@ jobs:
         run: WHAT_TO_TEST="$(cat ios/WhatToTest.txt)" ruby ios/scripts/asc-beta.rb
 
       - name: Give the build to Beta testers
-        # A tag always goes to them; a manual run unless it says not to.
+        # A tag always goes to them; a manual run only when it says so (`external` on): their group is Apple's review.
         if: github.event_name != 'workflow_dispatch' || inputs.external
         env:
           ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8

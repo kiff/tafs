@@ -1,0 +1,1 @@
+- TestFlight: a build started by hand goes to the Team only unless the run asks for the external testers; a tag still goes to them.
