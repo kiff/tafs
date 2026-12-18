@@ -79,17 +79,23 @@ export async function check(list) {
 }
 
 /**
- * Whether `out` may hold the package. It's emptied first, so it must be a folder of its own: never the repository, a
- * folder that holds it, or one of the repository's folders other than web/dist. Reads nothing and writes nothing.
+ * Where the package goes: `out`'s one real path, or null when it may not hold the package. It's emptied first, so it
+ * must be a folder of its own: never the repository, a folder that holds it, or one of the repository's folders other
+ * than web/dist. A `..` in `out` is refused: through a link, the system climbs from where the link points, not from
+ * where its name sits, so the folder checked and the folder emptied could differ. Reads nothing and writes nothing.
  */
-export function outputOK(out) {
+export function outputPath(out) {
+  if (String(out).split(/[\\/]/).includes("..")) return null;
   // Where it really is: a link is followed (as far as the path exists), so a link into the repository is the repository.
   const root = real(ROOT);
   const target = real(resolve(out));
   const holdsRepo = within(target, root);
   const inRepo = within(root, target);
-  return !holdsRepo && (!inRepo || target === join(root, "web", "dist"));
+  return !holdsRepo && (!inRepo || target === join(root, "web", "dist")) ? target : null;
 }
+
+/** Whether `out` may hold the package (`outputPath`). */
+export const outputOK = (out) => outputPath(out) !== null;
 
 /** A path with its links followed: the nearest part that exists, made real, and the rest as written. */
 function real(path) {
@@ -112,13 +118,15 @@ export async function pack(out) {
   const list = await files();
   const missing = await check(list);
   if (missing.length) throw new Error(`the package misses: ${missing.join(", ")}`);
-  if (!outputOK(out)) throw new Error(`${out}: the package goes into a folder of its own, or web/dist`);
-  await rm(out, { recursive: true, force: true });
+  // The one real path the check read is the one emptied and written.
+  const dest = outputPath(out);
+  if (dest === null) throw new Error(`${out}: the package goes into a folder of its own, or web/dist, named without ..`);
+  await rm(dest, { recursive: true, force: true });
   for (const { from, to } of list) {
-    // Every write stays inside `out`.
-    if (relative(out, join(out, to)).startsWith("..")) throw new Error(`${to} is outside the package`);
-    await mkdir(dirname(join(out, to)), { recursive: true });
-    await writeFile(join(out, to), await readFile(join(ROOT, from)));
+    // Every write stays inside the package.
+    if (!within(dest, join(dest, to))) throw new Error(`${to} is outside the package`);
+    await mkdir(dirname(join(dest, to)), { recursive: true });
+    await writeFile(join(dest, to), await readFile(join(ROOT, from)));
   }
   return list.map((f) => f.to);
 }

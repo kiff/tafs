@@ -316,7 +316,8 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   file the page needs, resolved as the browser would against `https://tafs.kiff.dev/`. One missing fails the package.
 - **Where it writes:** the output folder is emptied first, so it may not hold the repository, and inside the repository
   only `web/dist` is taken. Links are followed first (as far as the path exists), so a link into the repository is
-  refused like the repository itself.
+  refused like the repository itself. A path with `..` in it is refused, and the folder checked is the one emptied and
+  written: its real path.
 - **Its end to end** (`web/e2e/package.e2e.test.js`): the package served alone at a site's root signs in and draws Home
   in French, with no file missing.
 - **Response headers** the site will send for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
