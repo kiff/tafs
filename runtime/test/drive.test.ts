@@ -407,7 +407,9 @@ describe("a drive, from the phone", () => {
     const changed = await shown("changed");
     const read = (await changed.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>;
     expect(read.find((c) => c.component.id === "c1")?.component.agreeable).toBe(false);
-    expect(await changed.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    // Its own refusal, in its own words: the rules are each drawn, so "rules_blank" would be untrue.
+    expect(await changed.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_changed" } });
+    expect(await changed.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm c1] agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_changed" } });
     // The same notice shown again: what was read above is what's recorded, and the Agree goes.
     const same = await shown("same");
     expect((await same.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: same.session })).status).toBe(200);

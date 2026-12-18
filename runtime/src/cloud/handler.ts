@@ -6490,7 +6490,8 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
-  if (await blindRulesAgree(me, component, card, body.answer, deps)) throw blindRulesRefusal();
+  const notTaken = await blindRulesAgree(me, component, card, body.answer, deps);
+  if (notTaken) throw agreeRefusal(notTaken);
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
@@ -7245,12 +7246,20 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
  *   connection asked of planque): `rules: []` is a taf with no app (rules.ts), and for one with an app it lists nothing.
  * A chat that can't be read refuses with a 503: the Agree waits, never goes through unchecked.
  */
-async function blindRulesAgree(me: KIFFIdentity, id: string, card: { session: string; type?: string; agrees?: string }, answer: unknown, deps: Deps): Promise<boolean> {
-  if (answer !== "agree" || card.type !== "confirm") return false;
-  if (!card.agrees) return true;
+async function blindRulesAgree(me: KIFFIdentity, id: string, card: { session: string; type?: string; agrees?: string }, answer: unknown, deps: Deps): Promise<AgreeRefused | undefined> {
+  if (answer !== "agree" || card.type !== "confirm") return undefined;
+  if (!card.agrees) return "blank";
   const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
   if (!read) throw new HTTPError(503, "the chat couldn't be read to check these rules, so nothing was agreed: try again", { code: "chat_unread" });
-  return blindAgree(read.events ?? [], card.agrees, id);
+  return agreeRefused(read.events ?? [], card.agrees, id);
+}
+
+/** Why an Agree isn't taken: its rules aren't each drawn (`blank`), or its notice was shown again with other rules (`changed`). */
+type AgreeRefused = "blank" | "changed";
+
+/** Whether an Agree would be blind (agreeRefused says why): the served `agreeable` is its opposite. */
+export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string | undefined, confirm?: string | number): boolean {
+  return agreeRefused(events, agrees, confirm) !== undefined;
 }
 
 /**
@@ -7258,8 +7267,8 @@ async function blindRulesAgree(me: KIFFIdentity, id: string, card: { session: st
  * `agrees` names, would be blind. The conversation read and the stream serve its answer on each confirm as `agreeable`,
  * so what the apps draw is what tafs cloud takes (2.8).
  */
-export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string | undefined, confirm?: string | number): boolean {
-  if (!agrees) return true;
+export function agreeRefused(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string | undefined, confirm?: string | number): AgreeRefused | undefined {
+  if (!agrees) return "blank";
   const at = typeof confirm === "number" ? confirm : confirm ? events.findLastIndex((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | undefined)?.id === confirm && (e.body as { type?: unknown }).type === "confirm") : -1;
   // Two showings count: the one drawn above the confirm, which the person read, and the newest, which the agreement records
   // (rulesAgreement takes the notice as it stands at the answer). Both must be whole: one reading on both sides.
@@ -7291,7 +7300,8 @@ export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown 
   const same = (a: { rules?: unknown; text?: unknown } | undefined, b: { rules?: unknown; text?: unknown } | undefined): boolean =>
     a === b || (!!a && !!b && JSON.stringify(a.rules) === JSON.stringify(b.rules) && rowsOf(a) === rowsOf(b));
   const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").map((r) => r.trim()).filter((r) => r !== "").join("\n");
-  return blank(above) || blank(newest) || !same(above, newest);
+  if (blank(above) || blank(newest)) return "blank";
+  return same(above, newest) ? undefined : "changed";
 }
 
 /**
@@ -7321,6 +7331,16 @@ function asksAgree(card: unknown): card is { type: "confirm"; id?: unknown; agre
   const c = card as { type?: unknown; agrees?: unknown; options?: unknown } | undefined;
   if (c?.type !== "confirm") return false;
   return (typeof c.agrees === "string" && c.agrees !== "") || (Array.isArray(c.options) && c.options.some((o) => (o as { value?: unknown } | undefined)?.value === "agree"));
+}
+
+/** The refusal of an Agree tafs cloud doesn't take, by why: blank rules, or a notice that changed after the confirm. */
+function agreeRefusal(why: AgreeRefused): HTTPError {
+  return why === "changed" ? rulesChangedRefusal() : blindRulesRefusal();
+}
+
+/** The refusal of an Agree to a notice shown again with other rules: the Agree was given to the first, never the new ones. */
+function rulesChangedRefusal(): HTTPError {
+  return new HTTPError(409, "these rules changed after you were asked, so this Agree no longer counts: agree to the new ones when Coach asks again", { code: "rules_changed" });
 }
 
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
@@ -7497,7 +7517,8 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   const drive = await driving(me, deps);
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
-  if (await blindRulesAgree(me, card.id, shown, card.answer, deps)) throw blindRulesRefusal();
+  const notTaken = await blindRulesAgree(me, card.id, shown, card.answer, deps);
+  if (notTaken) throw agreeRefusal(notTaken);
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
