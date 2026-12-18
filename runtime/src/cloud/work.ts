@@ -22,6 +22,8 @@ export interface TafNow {
   doors?: boolean;
   /** The app its check reads, by its connection's own name (connections.ts checkAppOf): its lines name it, else "the app". */
   checkApp?: string;
+  /** An app one of its connections needs signing in again to, by the connection's own name (connections.ts signedOutApp). */
+  signedOut?: string;
 }
 
 /** What the home list shows of a taf's work. */
@@ -402,7 +404,7 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
 /** `dead`: the lines of its hand-offs the receiving taf didn't finish (delivery.ts), each one the managers' to send again. */
 export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now: Date, lang: Lang = "en", health?: Health, dead: string[] = []): WorkSummary {
   const w = wordsIn(lang);
-  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false } = typeof how === "boolean" ? { paused: how } as TafNow : how;
+  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false, signedOut } = typeof how === "boolean" ? { paused: how } as TafNow : how;
   // Halted stops everything, its holds included: that comes first.
   if (halted) return { status: "halted", line: w.work_halted, needs_you: 0 };
   const recent = runs.filter((r) => now.getTime() - Date.parse(r.updated) < NEEDS_YOU_DAYS * 86_400_000);
@@ -424,6 +426,9 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   });
   if (waiting) return { status: "waiting_on_app", line: requestOf(waiting, zone, now, [], undefined, [], lang).line, needs_you: 0 };
   if (paused) return { status: "paused", line: w.work_paused, needs_you: 0 };
+  // An app it uses is signed out: it can't reach it, so never "Ready" or the next run, which would read as all's well
+  // (the owner's findings, 18 Dec). The brief's own words, as Needs you's reconnect row says it.
+  if (signedOut) return { status: "idle", line: w.brief_connection_question(signedOut), needs_you: 0, attention: true };
   // What went wrong last comes before the next run, which would read as all's well: its latest firing's check
   // that couldn't read first (a Run now's too), then its health, then its last run stopped at a cap or failed.
   const newest = fired[0];

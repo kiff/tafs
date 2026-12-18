@@ -13081,6 +13081,30 @@ describe("GET /v1/brief and Later", () => {
     expect(viewer.needs_you.count).toBe((await get("/v1/home", "viewer")).needs_you.count);
   });
 
+  // 18 Dec (the owner's findings): a taf whose app was signed out read "Ready" on Android and "Running" on the Mac. Its line
+  // says the app needs signing in again, on Home and on its own page, and goes once planque says it's connected again.
+  it("says a taf's app needs signing in again as its line, never Ready, from planque's list", async () => {
+    const w = world();
+    let conns = [
+      { agent: "rae", vendor: "Outlook", kind: "provider", status: "connected" },
+      { agent: "rae", vendor: "Outlook", kind: "vendor_sign_in", status: "needs_reconnect" },
+      { agent: "max", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, lang?: string) =>
+      JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
+    const rae = async (lang?: string) => (await get("/v1/home", lang)).tafs.find((t: { id: string }) => t.id === RAE);
+    expect((await rae()).work).toMatchObject({ status: "idle", line: "Outlook needs you to sign in again", attention: true });
+    expect((await rae("fr")).work.line).toBe("Outlook : reconnectez-vous");
+    expect((await get(`/v1/tafs/${RAE}/work`)).summary).toMatchObject({ line: "Outlook needs you to sign in again", attention: true });
+    // Signed in again: its line is back to what it was.
+    conns = conns.map((c) => ({ ...c, status: "connected" }));
+    expect((await rae()).work.line).not.toContain("sign in again");
+    expect((await rae()).work.attention).toBeUndefined();
+  });
+
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
@@ -13822,7 +13846,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
   });
 
-  it("reads no session and no connection list when no taf's newest fill and click was refused", async () => {
+  it("reads no session, and the connection list only once, Home's own, when no taf's newest fill and click was refused", async () => {
     const w = world();
     const read: string[] = [];
     await refusedRun(w, { browse_act: { sent: 2 } });
@@ -13831,7 +13855,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
-    expect(read).toEqual([]);
+    expect(read).toEqual(["/v1/accounts/t_acme/connections"]);
   });
 });
 
