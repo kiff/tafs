@@ -1,0 +1,1 @@
+- **Versions:** when a version can't be tried, switched to or installed because its charge lookups need a Card of their own, its Card limits a payment in a way KIFF can't apply, or one of its tools moves money that its Card doesn't allow, the app now says so in your language, with what to do next, instead of a general error.
