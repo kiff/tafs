@@ -138,8 +138,10 @@ final class PlanqueClient {
                 var toolkit: String?
             }
             let server: String
-            let agent: String
-            let tools: [Tool]
+            /// The taf's KIFF agent; empty when planque sends none.
+            var agent: String
+            /// The tools asked for; none for a request that only reads what a vendor offers (`tools` absent or null).
+            var tools: [Tool]
             var connector: Connector?
             /// `api_key` for a vendor reached with a key the owner gives; none for one signed in to.
             var kind: String? = nil
@@ -490,26 +492,35 @@ final class PlanqueClient {
     /// `readSigner` signs this read alone, leaving `signer` as it is: a refresh that runs
     /// while a Face ID step waits on the vendor's page must not end that step's signer.
     func grants(signedBy readSigner: (@MainActor (Data) throws -> String)? = nil) async throws -> [Grant] {
-        struct Response: Decodable { let grants: [Grant] }
+        // Each grant read on its own, as the Mac's list: one this app can't read is left out, never the whole list with it,
+        // so the other cards still read. A planque grant of a newer shape once kept every approval card on "Reading…".
+        struct Lenient: Decodable {
+            let grant: Grant?
+            init(from decoder: Decoder) throws { grant = try? Grant(from: decoder) }
+        }
+        struct Response: Decodable { let grants: [Lenient] }
         let data = try await raw("GET", "grants", body: nil, signer: readSigner)
-        var grants = try KIFFClient.decoder.decode(Response.self, from: data).grants
+        let read = try KIFFClient.decoder.decode(Response.self, from: data).grants
+        let unread = read.filter { $0.grant == nil }.count
+        if unread > 0 { DriveDiagnostics.shared.error("planque grants not read: \(unread) of \(read.count)") }
         // The request as planque sent it, numbers as written, so the digest is planque's.
         let raws = (try? JCS.parse(data))?["grants"]?.array ?? []
         // Each grant with planque's entry at its own position, never looked up by id: two entries with one id
         // (one request, then another carrying the first's digest) would mark the second as matching from the
         // first's bytes, and approving it would sign what wasn't shown. An id that repeats, or a list of
         // another length, pairs nothing: no grant matches, and nothing is signed.
-        let ids = grants.map(\.id)
-        let paired = raws.count == grants.count && Set(ids).count == ids.count
-        for i in grants.indices {
-            guard paired, raws[i]["id"]?.string == grants[i].id, let request = raws[i]["request"] else { continue }
-            let raw = raws[i]
-            grants[i].profile = request["profile"]
-            guard let covered = Self.digestCovers(raw), let canonical = try? JCS.canonical(covered) else { continue }
+        // Positions are planque's own, the grants left out included, so each read grant meets its own entry.
+        let ids = read.compactMap { $0.grant?.id }
+        let paired = raws.count == read.count && Set(ids).count == ids.count
+        return read.indices.compactMap { i in
+            guard var grant = read[i].grant else { return nil }
+            guard paired, raws[i]["id"]?.string == grant.id, let request = raws[i]["request"] else { return grant }
+            grant.profile = request["profile"]
+            guard let covered = Self.digestCovers(raws[i]), let canonical = try? JCS.canonical(covered) else { return grant }
             let hash = SHA256.hash(data: canonical).map { String(format: "%02x", $0) }.joined()
-            grants[i].digestMatches = hash == grants[i].digest
+            grant.digestMatches = hash == grant.digest
+            return grant
         }
-        return grants
     }
 
     struct Approved: Decodable, Equatable {
@@ -1312,5 +1323,20 @@ final class PlanqueClient {
             throw PlanqueError.server(status: status, message: said.error ?? Words.Error.connectionAnswered(status: "\(status)"), words: words)
         }
         return data
+    }
+}
+
+/// A request as planque sends it, read as the Mac reads it: `tools` and `agent` absent or null read as none, so a request
+/// that only reads what a vendor offers (no tools yet) is still read. In an extension, so the memberwise init stays.
+extension PlanqueClient.Grant.Request {
+    private enum Keys: String, CodingKey { case server, agent, tools, connector, kind, browser }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        server = try c.decode(String.self, forKey: .server)
+        agent = try c.decodeIfPresent(String.self, forKey: .agent) ?? ""
+        tools = try c.decodeIfPresent([Tool].self, forKey: .tools) ?? []
+        connector = try c.decodeIfPresent(Connector.self, forKey: .connector)
+        kind = try c.decodeIfPresent(String.self, forKey: .kind)
+        browser = try c.decodeIfPresent(Browser.self, forKey: .browser)
     }
 }
