@@ -300,8 +300,9 @@ class KiffClient(
       }
       throw e
     }
-    // Kept only while it's still the window this phone holds: one closed or replaced meanwhile stays as it is.
-    if (window?.id == held.id && slid != null && slid.id == held.id && slid.open) window = slid
+    // Kept only while it's still the window this phone holds: one closed or replaced meanwhile stays as it is. A 200 that answers
+    // this window closed, or another one, is forgotten as a 409 is: the next approval asks for the fingerprint, never tries it.
+    if (window?.id == held.id) window = slid?.takeIf { it.id == held.id && it.open }
     return slid
   }
 
