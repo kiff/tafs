@@ -2,7 +2,6 @@ package bot.tafs.app
 
 import bot.tafs.app.kiff.AppSignIn
 import bot.tafs.app.kiff.AppSignIn.Answer
-import bot.tafs.app.model.ONBOARDING_ON
 import java.net.URI
 import java.security.SecureRandom
 import org.junit.Assert.assertEquals
@@ -14,8 +13,6 @@ import org.junit.Test
 /** Row 39's sign-in, the app's part: PKCE S256, the state, and only our own redirect (docs/android-app.md "Onboarding"). */
 class AppSignInTest {
   private val attempt = AppSignIn.attempt()
-
-  @Test fun theSwitchIsOnInEveryBuild() = assertTrue(ONBOARDING_ON)
 
   /** S256, against a value made outside the app: Python's `base64.urlsafe_b64encode(hashlib.sha256(v).digest()).rstrip(b"=")`. */
   @Test fun theChallengeIsS256() =

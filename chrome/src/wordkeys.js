@@ -947,6 +947,7 @@ export const HELD = Object.freeze({
     "chrome.switch_prompt",
     "coach.rules_not_shown",
     "connect.approve_title",
+    "connect.apps.why_through_coach",
     "connect.clear_removed.body",
     "connect.clear_removed.title",
     "connect.give_key_with",

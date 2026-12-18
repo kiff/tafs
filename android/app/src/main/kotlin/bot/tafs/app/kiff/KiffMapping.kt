@@ -113,17 +113,6 @@ object KiffMapping {
     return visible(words.ifEmpty { tool })
   }
 
-  /** A vendor as people say it: "stripe-mcp" or "mcp.stripe.com" → "Stripe" (item 52). */
-  fun vendorWords(vendor: String): String {
-    var v = vendor.lowercase()
-    if (v.startsWith("mcp.")) v = v.drop(4)
-    for (suffix in listOf("-mcp", "_mcp", ".mcp")) if (v.endsWith(suffix)) v = v.dropLast(suffix.length)
-    val dot = v.indexOf('.')
-    if (dot >= 0) v = v.substring(0, dot)
-    val first = v.firstOrNull() ?: return visible(vendor)
-    return visible(first.uppercase() + v.drop(1).replace("-", " "))
-  }
-
   // MARK: The list
 
   internal fun window(raw: String): Window = runCatching { Window.valueOf(raw) }.getOrDefault(Window.day)

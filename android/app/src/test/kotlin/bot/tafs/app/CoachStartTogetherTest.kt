@@ -140,6 +140,56 @@ class CoachStartTogetherTest {
     assertTrue("at this app's tafs cloud, the same batch signs", start.batchSigns("https://tafs.test/v1/mcp"))
   }
 
+  /** The batch as a computer asks for it: the control server's tools, each `control: true` (KIFF's `BatchAskable`). */
+  private val askedBatch = """{"connections":[{"name":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","tool":"tafs_state","read_only":true,"control":true}]}"""
+  private fun startAsked(): String = start().replace(batchBody, askedBatch)
+  private fun askFor(body: String) =
+    """{"asks":[{"id":"ask_1","status":"open","computer_name":"Mac","method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":${kotlinx.serialization.json.JsonPrimitive(body)},""" +
+      """"body_sha256":"${java.security.MessageDigest.getInstance("SHA-256").digest(body.toByteArray()).joinToString("") { "%02x".format(it) }}"}]}"""
+
+  /**
+   * A computer's ask for Coach's tools step (3.1): drawn with KIFF's own lines for this phone's start, and approved through that
+   * same start under one fingerprint: the asked batch's own bytes, with `Kiff-Ask`, then the draft. Fails when the ask's batch
+   * isn't held to this phone's own (plant: the equality in `coachToolsAsked` dropped), or the ask isn't named (plant: no `ask`).
+   */
+  @Test fun aComputersAskForCoachsToolsIsDrawnFromThisPhonesStartAndAnsweredThroughIt() = runTest {
+    reads("""{"setup":null,"tools":null,"start":${startAsked()}}""")
+    // The computer wrote the same batch with its keys in another order: the same JSON, its own bytes.
+    val asked = """{"connections":[{"control":true,"read_only":true,"tool":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","name":"tafs_state"}]}"""
+    transport.answer("GET /v1/me/asks", 200, askFor(asked))
+    val m = model()
+    m.loadCoach()
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertEquals(bot.tafs.app.kiff.AskAct.CoachTools, m.askAct(ask))
+    assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("See your tafs, up to 500 a day")), m.askFrames.value[ask.id])
+    startAnswers()
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(ask, "Start Coach"))
+    assertEquals(listOf("Start Coach"), auth.fingerprints)
+    val sent = transport.requestsTo("POST /v1/connections/batch").single()
+    assertEquals("the asked bytes, so KIFF closes the ask", asked, String(sent.body!!))
+    assertEquals("ask_1", sent.headers[bot.tafs.app.kiff.Asks.HEADER])
+    assertNull("the draft carries no ask", transport.requestsTo("POST /v1/me/agent-drafts").single().headers[bot.tafs.app.kiff.Asks.HEADER])
+    assertEquals("setup_1", m.state.value.coachCloudId)
+  }
+
+  /** An asked batch that isn't this phone's own start's is never drawn or sent: Decline only. */
+  @Test fun aComputersAskForAnotherBatchIsNeverDrawnOrSent() = runTest {
+    reads("""{"setup":null,"tools":null,"start":${startAsked()}}""")
+    val other = """{"connections":[{"name":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","tool":"tafs_state","control":true}]}"""
+    transport.answer("GET /v1/me/asks", 200, askFor(other))
+    val m = model()
+    m.loadCoach()
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertEquals(bot.tafs.app.kiff.AskAct.CoachTools, m.askAct(ask))
+    assertNull(m.askFrames.value[ask.id])
+    assertFalse(m.approveAsk(ask, "Start Coach"))
+    assertTrue(auth.fingerprints.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+  }
+
   @Test fun theFirstSendStartsCoachUnderOneFingerprintFromStartsScreen() = runTest {
     reads("""{"setup":null,"tools":null,"start":${start()}}""")
     val m = model()
@@ -264,6 +314,40 @@ class CoachStartTogetherTest {
     assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/setup").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
+  }
+
+  /**
+   * Shown = signed, the backstop: a passed check counts only for the exact bytes it was made over, the draft's and the batch's. A
+   * changed start clears its check before it's drawn, so no flow reaches this; here the drawn start's check is swapped for one made
+   * over other bytes, as a check that outlived its start would be, and nothing is signed or sent. Fails when the send skips the byte
+   * comparison (plant: `checked.bytes != draftBytes`, or `checked.connections != connectBytes`, read as `false`).
+   */
+  @Test fun aPassedCheckMadeOverAnotherDraftSignsNothing() = runTest {
+    sendsNothingUnder { it.copy(bytes = it.bytes.replace("tafs_state", "tafs_other")) }
+  }
+
+  @Test fun aPassedCheckMadeOverAnotherBatchSignsNothing() = runTest {
+    sendsNothingUnder { it.copy(connections = it.connections!!.replace("\"connections\"", "\"connections\" ")) }
+  }
+
+  /** Draws the start, swaps its passed check for [stale]'s, and checks the start sends nothing and signs nothing. */
+  private suspend fun sendsNothingUnder(stale: (AppModel.CoachDraftCheck) -> AppModel.CoachDraftCheck) {
+    reads("""{"setup":null,"tools":null,"start":${start()}}""")
+    val m = model()
+    m.loadCoach()
+    val drawn = m.coachDraftCheck.value
+    assertTrue("the drawn start passed its check", drawn?.out is bot.tafs.app.kiff.SignCheck.Out.Sign)
+    val swapped = stale(drawn!!)
+    assertNotEquals(drawn, swapped)
+    val flow = AppModel::class.java.getDeclaredField("_coachDraftCheck").apply { isAccessible = true }.get(m)
+    @Suppress("UNCHECKED_CAST")
+    (flow as kotlinx.coroutines.flow.MutableStateFlow<AppModel.CoachDraftCheck?>).value = swapped
+    startAnswers()
+    assertFalse(m.startCoach())
+    assertTrue("no fingerprint asked", auth.fingerprints.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
     assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
   }
 

@@ -46,21 +46,19 @@ import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.model.ConsentTick
 import bot.tafs.app.model.Legal
-import bot.tafs.app.model.ONBOARDING_ON
 import kotlinx.coroutines.launch
 
 /**
- * The first screen: sign in with KIFF, or look around with the sample. With the new onboarding on ([onboarding],
- * docs/onboarding.md), one tick for the terms above the buttons, privacy as links and the age line, and Continue in Sign in
- * with KIFF's place, off until the box is ticked. Trying the sample never waits on the tick.
+ * The first screen: sign in with KIFF, or look around with the sample (docs/onboarding.md): one tick for the terms above the
+ * buttons, privacy as links and the age line, and Continue, off until the box is ticked. Trying the sample never waits on the
+ * tick. Continue signs in inside tafs ([signInInApp]); with none given, it opens [onSignIn].
  */
 @Composable
 fun OnboardingView(
   onSignIn: () -> Unit,
   onSample: () -> Unit,
   modifier: Modifier = Modifier,
-  onboarding: Boolean = ONBOARDING_ON,
-  /** With the new onboarding: KIFF's sign-in inside tafs (`AppModel.signInInApp`) with the terms version the tick showed. */
+  /** KIFF's sign-in inside tafs (`AppModel.signInInApp`) with the terms version the tick showed. */
   signInInApp: (suspend (termsVersion: String?) -> Unit)? = null,
   /** The terms version in force, read as the tick shows (`AppModel.appTermsVersion`). */
   termsVersion: (suspend () -> String)? = null,
@@ -88,7 +86,7 @@ fun OnboardingView(
   var termsChanged by rememberSaveable { mutableStateOf(false) }
   var shownTerms by rememberSaveable { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
-  if (onboarding && termsVersion != null) LaunchedEffect(Unit) { shownTerms = runCatching { termsVersion() }.getOrNull() }
+  if (termsVersion != null) LaunchedEffect(Unit) { shownTerms = runCatching { termsVersion() }.getOrNull() }
   // Terms that changed since the tick, from either way: the box is unticked and says why; the new version is for the new tick.
   val untick: () -> Unit = {
     tick = false
@@ -113,7 +111,7 @@ fun OnboardingView(
   }
   // Back from the tab with no answer while Continue waits: the wait ends, and Continue says it didn't work and is free again.
   LaunchedEffect(signInLeft, busy) { if (signInLeft && busy) endSignIn() }
-  val onContinue: () -> Unit = if (!onboarding || signInInApp == null) onSignIn else ({
+  val onContinue: () -> Unit = if (signInInApp == null) onSignIn else ({
     problem = null
     termsChanged = false
     busy = true
@@ -151,22 +149,15 @@ fun OnboardingView(
         Text(Words.SignIn.Welcome.title, style = scaled(48, FontWeight.Bold, Theme.ink, display = true))
         Text(Words.SignIn.Welcome.lead, style = scaled(16, color = Theme.soft))
       }
-      if (onboarding) {
-        if (termsChanged) Text(Words.Onboarding.termsChanged, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(ONBOARDING_TERMS_CHANGED))
-        ConsentLines(consent) { tick = consent.toggled().agreed }
-      }
+      if (termsChanged) Text(Words.Onboarding.termsChanged, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(ONBOARDING_TERMS_CHANGED))
+      ConsentLines(consent) { tick = consent.toggled().agreed }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       problem?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(ONBOARDING_PROBLEM)) }
-      // With the new onboarding, Continue (and a tablet's phone way) in Sign in with KIFF's place, both waiting on the tick:
-      // the old way never shows beside them, or it would sign in with no consent recorded.
-      if (onboarding) {
-        PrimaryButton(Words.Common.`continue`, onContinue, Modifier.testTag(ONBOARDING_CONTINUE), enabled = consent.canContinue && !busy)
-        if (onPhone != null) {
-          OutlineButton(Words.SignIn.withPhone, onPhone, Modifier.fillMaxWidth().testTag(ONBOARDING_WITH_PHONE), enabled = consent.canContinue && !busy)
-        }
-      } else {
-        PrimaryButton(Words.SignIn.withKiff, onSignIn)
+      // Continue (and a tablet's phone way), both waiting on the tick: no way signs in with no consent recorded.
+      PrimaryButton(Words.Common.`continue`, onContinue, Modifier.testTag(ONBOARDING_CONTINUE), enabled = consent.canContinue && !busy)
+      if (onPhone != null) {
+        OutlineButton(Words.SignIn.withPhone, onPhone, Modifier.fillMaxWidth().testTag(ONBOARDING_WITH_PHONE), enabled = consent.canContinue && !busy)
       }
       OutlineButton(Words.Sample.tryIt, onSample, Modifier.fillMaxWidth())
     }

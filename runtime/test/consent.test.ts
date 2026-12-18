@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, consentGoneKey, consentingPeople, markGone, recordFirstYes, recordPicturesYes } from "../src/cloud/consent.js";
+import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, aiConsentOf, aiConsentView, consentGoneKey, consentingPeople, markGone, recordFirstYes, recordPicturesYes } from "../src/cloud/consent.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The AI-data consent (docs/accounts.md, "Your data and the AI"): nothing a person writes reaches the model before
@@ -268,5 +269,39 @@ describe("the account's picture yes (consent version 3)", () => {
     await coach.put(aiConsentKey("t_acme", "u_bo"), { at: NOW.toISOString(), version: "3" }, new Date(NOW.getTime() + 864e5));
     await recordPicturesYes(coach, "t_acme", "u_bo", NOW);
     expect(await consentingPeople(coach, "t_acme", [])).toEqual(["u_bo"]);
+  });
+});
+
+// Which stored yeses still count is the line a new version edits: a yes at an earlier version still given keeps every taf
+// working and is shown what's new once, and a yes at any other version is asked again, never read as given.
+describe("a stored yes, by its version", () => {
+  const until = new Date(NOW.getTime() + 864e5);
+  const stored = async (version: string) => {
+    const coach = memoryCoach(() => NOW);
+    await coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version }, until);
+    return aiConsentOf(coach, "t_acme", "u_ana");
+  };
+
+  it("still counts at 2, 3, 4 and the current version", async () => {
+    for (const version of ["2", "3", "4", AI_CONSENT_VERSION]) {
+      expect(await stored(version), version).toEqual({ at: NOW.toISOString(), version });
+    }
+  });
+
+  // A yes at 4 is let through and shown only what 5 says more clearly, with Allow and Not now: until the person
+  // answers, every taf keeps working on it.
+  it("lets a yes at 4 through, shown version 5's what's new", async () => {
+    const w = wordsIn("en");
+    const view = aiConsentView(await stored("4"), "en");
+    expect(view).toMatchObject({ given: true, given_version: "4", version: AI_CONSENT_VERSION });
+    expect(view.upgrade).toEqual({ whats_new: w.ai_consent_whats_new_v4, lines: w.ai_consent_lines });
+  });
+
+  it("is asked again at a version outside the kept ones, never read as given", async () => {
+    for (const version of ["1", "9", ""]) {
+      const consent = await stored(version);
+      expect(consent, version).toBeUndefined();
+      expect(aiConsentView(consent, "en").given, version).toBe(false);
+    }
   });
 });

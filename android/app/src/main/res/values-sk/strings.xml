@@ -1272,6 +1272,7 @@
     <string name="connect_apps_all">Všetky</string>
     <string name="connect_apps_also_on_many">Aj na Card: %1$s</string>
     <string name="connect_apps_also_on_one">Aj na Card: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Pomôž mi pripojiť %1$s pre taf.</string>
     <string name="connect_apps_clearing">Mažem…</string>
     <string name="connect_apps_column_app">Aplikácia</string>
     <string name="connect_apps_column_how">Ako sa pripája</string>
@@ -1289,6 +1290,7 @@
     <string name="connect_apps_search">Hľadať aplikácie</string>
     <string name="connect_apps_title">Pripojiť aplikácie</string>
     <string name="connect_apps_used_by">Používa: %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikácie sa pripájajú cez Coacha: prevedie vás, aby každý taf dostal len akcie, ktoré jeho práca potrebuje, nie všetko vo vašom účte.</string>
     <string name="connect_apps_your_connections">Vaše pripojenia k %1$s</string>
     <string name="connect_apps_yours">Vaše</string>
     <string name="connect_apps_connect_taf_make_one">Aplikácie sa pripájajú pre taf. Najprv jeden vytvorte a potom tu pripojte jeho aplikácie.</string>
