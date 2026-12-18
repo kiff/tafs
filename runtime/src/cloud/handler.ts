@@ -10051,7 +10051,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   const what = off.kind === "per_action_max"
     ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
     : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;
-  throw new HTTPError(409, `${what} ${how} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "pay_total" });
+  throw new HTTPError(409, `${what} ${how} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "pay_total", words: wordsIn(langOf(event)).version_pay_limits });
 }
 
 /**
@@ -10069,7 +10069,7 @@ async function lookupsHold(event: HTTPEvent, n: number, cards: unknown[], deps: 
   const closed = moneyWriteClosed(cards, conns);
   if (closed) {
     const its = n ? `version ${n}'s Card` : "this version's Card";
-    throw new HTTPError(409, `${its}: "${closed}" moves money, and KIFF refuses every call of it unless each Card covering it opens money. Give its grant opens [{class: "money"}], with within: true only where its agreed rule has figures, as draft-the-card says. Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_write_closed" });
+    throw new HTTPError(409, `${its}: "${closed}" moves money, and KIFF refuses every call of it unless each Card covering it opens money. Give its grant opens [{class: "money"}], with within: true only where its agreed rule has figures, as draft-the-card says. Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_write_closed", words: wordsIn(langOf(event)).version_money_write_closed });
   }
   const classes = classesOf(conns);
   const reads = [{ request: { tools: conns.filter((c) => c.read_only === true).map((c) => ({ name: c.name, read_only: true })) } }] as unknown as ApprovalGrant[];
@@ -10077,7 +10077,7 @@ async function lookupsHold(event: HTTPEvent, n: number, cards: unknown[], deps: 
   if (!off) return;
   const its = n ? `version ${n}'s Card` : "this version's Card";
   const faults = LOOKUP_FAULTS(moneyLookupFaults(cards, reads, classes));
-  throw new HTTPError(409, `${its}: ${MONEY_LOOKUP_OFF[off.kind](off.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(off.tool)} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_lookup" });
+  throw new HTTPError(409, `${its}: ${MONEY_LOOKUP_OFF[off.kind](off.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(off.tool)} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_lookup", words: wordsIn(langOf(event)).version_lookups_own_card });
 }
 
 /**
