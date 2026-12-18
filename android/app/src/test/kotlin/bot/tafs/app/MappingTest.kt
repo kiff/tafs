@@ -145,6 +145,12 @@ class MappingTest {
     val held = KiffMapping.held(countHold(20, 20, reasonText = "   "))
     assertEquals(bot.tafs.app.model.Words.Card.Outcome.overTotal, held.reason)
     assertTrue("no words of KIFF's: Refuse only", held.unreadable)
+    // Only direction marks or a control character: drawn, they say nothing, so they're none too.
+    for (unseen in listOf("\u200E", "\u2066\u2069", "\u0007")) {
+      val h = KiffMapping.held(countHold(20, 20, reasonText = unseen))
+      assertEquals("reason ${unseen.map { it.code }}", bot.tafs.app.model.Words.Card.Outcome.overTotal, h.reason)
+      assertTrue("reason ${unseen.map { it.code }}: Refuse only", h.unreadable)
+    }
   }
 
   /**
@@ -169,7 +175,7 @@ class MappingTest {
   /**
    * A hold KIFF sent no `reason_text` for is Refuse only, whatever else it says: approving a hold whose why the owner can't read is
    * never offered. With KIFF's words, it's approvable as KIFF allows. Fails when the missing words stop gating Approve (plant: drop
-   * `e.reasonText.isNullOrBlank()` from `unread`).
+   * `kiffWhy == null` from `unread`).
    */
   @Test fun aHoldWithNoReasonTextIsRefuseOnly() {
     assertTrue(KiffMapping.held(countHold(20, 20)).unreadable)
@@ -355,6 +361,28 @@ class MappingTest {
     assertEquals("Refunds can't reach Outlook until then.", t.now)
     assertNull("no next run beside it", t.nextRunWords)
     assertFalse("a taf on its schedule isn't marked", named("OnNotRunning").attention)
+  }
+
+  /**
+   * Attention replaces only a taf at work or ready: one waiting on its owner, paused or halted keeps its own state, its chip and its
+   * line, whatever tafs cloud's `work.attention` says, so "Waiting on you" is never hidden. Fails when attention is decided before
+   * those states (plant: move the attention branch above `waiting` in `KiffMapping.taf`).
+   */
+  @Test fun waitingPausedAndHaltedKeepTheirStateUnderAttention() {
+    val work = ""","work":{"status":"idle","line":"Refunds can't reach Outlook until then.","needs_you":0,"attention":true}"""
+    fun one(state: String) = KiffMapping.taf(home("""{"tafs":[{"id":"taf_1","name":"T","kiff_agent":"t-1","color":1,"state":"$state",""" +
+      """"card":{"ids":["c1"],"active":true}$work}],"others":[],"removing":[],"doors_offered":[]}""").tafs.single(), "You")
+    for ((state, kept, line) in listOf<Triple<String, TafState, String>>(
+      Triple("waiting", TafState.waiting, bot.tafs.app.model.Words.Taf.Now.waitingOnYou),
+      Triple("paused", TafState.paused, bot.tafs.app.model.Words.Taf.State.paused),
+      Triple("halted", TafState.halted, bot.tafs.app.model.Words.Taf.Now.halted),
+    )) {
+      val t = one(state)
+      assertEquals(state, kept, t.state)
+      assertEquals(state, line, t.now)
+      assertFalse("$state isn't marked: its chip stays", t.attention)
+    }
+    assertTrue("a ready taf under attention is marked", one("idle").attention)
   }
 
   @Test fun aTafIsKnownByItsKiffAgentAndNamedAsTafsCloudSaysIt() {

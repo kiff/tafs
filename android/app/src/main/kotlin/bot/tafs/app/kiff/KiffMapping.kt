@@ -415,7 +415,9 @@ object KiffMapping {
     val purchase = PurchaseHold.read(e.purchase)
     // Why it's held, as every app draws it: KIFF's own words (`reason_text`, in the reader's language), else KIFF's outcome in the
     // shared words (`outcomeText`). Never KIFF's machine reason, and never the app's own wording of a breach's figures.
-    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: outcomeText(breach?.outcome)
+    // KIFF's words as they're drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none.
+    val kiffWhy = e.reasonText?.let(::visible)?.takeIf { it.isNotBlank() }
+    val reason = kiffWhy ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
@@ -424,9 +426,9 @@ object KiffMapping {
     val kiffDetails = heldLines(e.details)
     // Any held version_install that isn't Coach's readable install (its taf or version doesn't read, Coach's agent isn't known
     // yet, or another agent holds it): Refuse only, keyed on the action, so Approve once never stands in for an install.
-    // A hold KIFF sent no words for (no `reason_text`, or only blank) is Refuse only, as on every app: approving a hold whose why
-    // the owner can't read is never offered.
-    val unread = unreadable(e, kiffDetails) || (installs == null && e.action == "version_install") || e.reasonText.isNullOrBlank()
+    // A hold KIFF sent no words for (no `reason_text`, or only blank once drawn) is Refuse only, as on every app: approving a hold
+    // whose why the owner can't read is never offered.
+    val unread = unreadable(e, kiffDetails) || (installs == null && e.action == "version_install") || kiffWhy == null
     return HeldCall(
       id = heldId(e.id),
       tafId = e.subject,
@@ -455,7 +457,7 @@ object KiffMapping {
       browserSha256 = e.browserSha256?.takeIf { it.isNotEmpty() },
       // The badge is the purchase's own reason, else the hold's in KIFF's words (`reason_text`), never the app's, as on the Mac.
       purchase = (purchase as? PurchaseHold.Read.Readable)?.approval?.let { p ->
-        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = e.reasonText?.takeIf { it.isNotBlank() }?.let(::visible)))
+        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = kiffWhy))
       },
       purchaseLine = when (purchase) {
         is PurchaseHold.Read.Readable -> purchase.approval.line

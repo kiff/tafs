@@ -88,8 +88,10 @@ The words only refuse; a changed send is a new hold and a new card. Why a call i
 KIFF's own words for it (`reason_text`, in the reader's language), else KIFF's outcome in the
 shared words ("Over the Card's limit for one action", "Outside the Card"), never KIFF's machine
 reason and never the app's own wording of a breach's figures. A hold KIFF sent no `reason_text`
-for is Refuse only: approving a hold whose why the owner can't read is never offered. Android
-(`KiffMapping.held`), the Mac and the iPhone draw it the same way. A call Coach's
+for, or sent only blank or invisible characters (direction marks, controls), is Refuse only:
+approving a hold whose why the owner can't read is never offered. Android (`KiffMapping.held`)
+and the Mac draw it the same way. The iPhone still words a breach's figures itself until it
+reads KIFF's alone too. A call Coach's
 own agent holds is titled **Coach**, with Coach's mark, never "A taf" (`AppState.holder`).
 
 Over a total, approving once can't pass it, and the card says so. Someone who may use
