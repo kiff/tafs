@@ -34,6 +34,16 @@ describe("a waiting Coach row names what waits", () => {
     expect(coachWaitingOf([silent], "coach", "u_ana", now)[0]!.words.line).toBe("Coach is waiting for your approval.");
   });
 
+  it("never puts a colon after the title's own full stop", () => {
+    // Home read "Help me connect stripe for a taf.: Coach has been waiting…" (the owner's live test, 18 Dec).
+    const silent = run({ type: "approval" });
+    const line = (title: string) => coachWaitingOf([silent], "coach", "u_ana", now, "en", "UTC", new Map([["s1", title]]))[0]!.words.line;
+    expect(line("Help me connect stripe for a taf.")).toBe("Help me connect stripe for a taf: Coach has been waiting for your approval since 09:00.");
+    expect(line("Refunds 。")).toBe("Refunds: Coach has been waiting for your approval since 09:00.");
+    // Its closing mark goes as a card's does, a question's too.
+    expect(line("Can it refund?")).toBe("Can it refund: Coach has been waiting for your approval since 09:00.");
+  });
+
   it("skips an answered or expired card, and a card that doesn't wait on the person", () => {
     expect(waitingOn(run({ type: "questions", title: "Old" }, { answered: true }), now)).toBeUndefined();
     expect(waitingOn(run({ type: "questions", title: "Old" }, { expires: "2026-11-14T09:30:00Z" }), now)).toBeUndefined();
