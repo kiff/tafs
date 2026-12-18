@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
     <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei saadetud.</string>
     <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida.</string>
+    <string name="approval_ask_paused_row">Peatatud: tunni jooksul lükati kolm selle küsimust tagasi, jäeti vastuseta või tühistati.</string>
     <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida.</string>
     <string name="approval_ask_wait_left">Kinnita see näo või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Sellest telefonist kinnitamiseks logi uuesti KIFFiga sisse.</string>
     <string name="approval_key_not_accepted">KIFF ei võtnud selle seadme kinnitusvõtit vastu. Proovi uuesti.</string>
     <string name="approval_key_not_accepted_support">Ikka ei tööta? Kirjuta aadressile support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Luba sel arvutil uuesti küsida</string>
     <string name="approval_locked_after_too_many_tries">Liiga palju katseid, seega on lukus: %1$s. Lukusta see %2$s, ava see pääsukoodiga ja kontrolli siis uuesti.</string>
     <string name="approval_locked_unlock_device">Liiga palju katseid, seega on lukus: %1$s. Ava see seade pääsukoodiga ja proovi siis uuesti.</string>
     <string name="approval_new_fingerprint">Kui lisad hiljem veel ühe sõrmejälje, ei saa selles telefonis kinnitada enne, kui kinnitad selle uuesti.</string>
