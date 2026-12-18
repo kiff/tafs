@@ -1,0 +1,42 @@
+# tafs on the web (docs/web.md): its unit tests, then the end-to-end tests, the real page in Chromium against the local fake
+# of KIFF and tafs cloud (web/fake/server.mjs), which reaches nothing.
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/home*.json", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/home*.json", ".github/workflows/web.yml"]
+  # By hand, on a pull request's branch, when its pull_request run never started (an Actions outage): the same checks,
+  # whatever paths the branch changed.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: The unit tests
+        working-directory: web
+        run: node --test test/*.test.js
+      - name: Playwright and Chromium, for the end-to-end tests
+        working-directory: web
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: The end-to-end tests
+        working-directory: web
+        run: node --test e2e/*.e2e.test.js
