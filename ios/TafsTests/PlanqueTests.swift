@@ -192,7 +192,8 @@ final class PlanqueTests: XCTestCase {
         planque.signer = { _ in "sig" }
         planque.deviceID = "dev_phone01"
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(Self.grantJSONFor("g_01"))]}"#)
-        let grant = try XCTUnwrap(try await planque.grants().first)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
         XCTAssertTrue(grant.digestMatches)
         XCTAssertEqual(String(decoding: try PlanqueClient.askedApproveBody(grant), as: UTF8.self), #"{"digest":"\#(Self.digest)"}"#)
         var unmatched = grant
