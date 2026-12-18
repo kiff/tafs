@@ -1,1 +1,2 @@
 - iPhone and iPad: leaving the app for a vendor's sign-in page, the share sheet or a call no longer ends the Face ID or Touch ID session, so connecting an app asks once, not twice. While you use the app the session goes on; it ends about five minutes after your last touch, when the screen locks (with a passcode set), or when you sign out.
+- TestFlight: a build started by hand goes to the Team only unless the run asks for the external testers; a tag still goes to them.
