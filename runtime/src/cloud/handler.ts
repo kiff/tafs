@@ -9812,7 +9812,7 @@ async function lookupsHold(event: HTTPEvent, n: number, cards: unknown[], deps: 
   const closed = moneyWriteClosed(cards, conns);
   if (closed) {
     const its = n ? `version ${n}'s Card` : "this version's Card";
-    throw new HTTPError(409, `${its}: "${closed}" moves money, and KIFF refuses every call of it unless each Card covering it opens money: its grant carries opens [{class: "money", within: true}]. Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_write_closed" });
+    throw new HTTPError(409, `${its}: "${closed}" moves money, and KIFF refuses every call of it unless each Card covering it opens money. Give its grant opens [{class: "money"}], with within: true only where its agreed rule has figures, as draft-the-card says. Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_write_closed" });
   }
   const classes = classesOf(conns);
   const reads = [{ request: { tools: conns.filter((c) => c.read_only === true).map((c) => ({ name: c.name, read_only: true })) } }] as unknown as ApprovalGrant[];
