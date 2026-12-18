@@ -1058,7 +1058,7 @@ describe("Coach's core", () => {
     expect(body).toContain("The draft is the agreed rules, line for line, never merged (\"X a day each\" stays a line per tool, never one total for all).");
     // The Setup Eval 50239372123: a money_lookup refusal after the owner's Agree, and Coach put the mode and the limits back as a
     // questions card. A refusal changes a Card, never the agreed rules.
-    expect(body).toContain("A refusal changes a Card, never the agreed rules: after their Agree, never ask the rules or their questions again.");
+    expect(body).toContain("A refusal changes a Card, never the agreed rules: after their Agree, never ask their questions again. Only a limit the Card can't hold as agreed goes back to them, as a new rules notice and its confirm, never a questions card.");
     // And the Card the owner signs is the one they agreed: a money lookup is never inside a reads total it can't share.
     expect(body).toContain("A read KIFF classes money (a money lookup: a refusal or kiff_card says so) is a rule of its own, asked each time, with no count of the owner's and never in a reads total it shares with other tools");
     expect(body).toContain("A limit it can't hold as agreed is a changed rule: show it in a new rules notice and get it agreed first.");
@@ -1888,6 +1888,6 @@ describe("Coach's skills carry no figure a card could reuse", () => {
   // The Setup Eval 50239372123: after an Agree, a questions card offered "€5 each, €50 a day", draft-the-card's own example
   // figures, never the owner's. An example in a skill is X and Y, never an amount in a currency.
   it("has no amount in a currency in any live skill", () => {
-    for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?[€$£]|\d\s?(EUR|USD|GBP)\b/);
+    for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?([€$£]|(EUR|USD|GBP)\b|euros?\b|dollars?\b|pounds?\b)/i);
   });
 });
