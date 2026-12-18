@@ -6508,7 +6508,7 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
 });
 
 /**
- * E1, the approval invariant (the owner, 18 Dec: "There should be a certainty on every action"): every condition the owner
+ * E1, the approval invariant: every condition the owner
  * agreed is in the Cards as KIFF serves them, or the draft is refused before the owner sees a card. One row per rule kind
  * and condition: the agreed rules, the Cards KIFF serves for the draft, and the exact outcome. No model, no network: KIFF's
  * draft and planque's grant are fixed objects. A row whose outcome changes is a decision, made in this table.
