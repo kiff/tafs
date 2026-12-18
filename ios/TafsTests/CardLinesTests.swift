@@ -5,9 +5,19 @@ import XCTest
 /// in the approval's order (design/card-lines-apple-mockup).
 @MainActor
 final class CardLinesTests: XCTestCase {
-    private func draft(_ lines: String) throws -> KIFFClient.AgentDraft {
-        let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","lines":\#(lines)}"#
+    private func draft(_ lines: String, key: String = "category_lines") throws -> KIFFClient.AgentDraft {
+        let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1",""# + key + #"":\#(lines)}"#
         return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
+    }
+
+    /// KIFF serves the lines as `category_lines`; an older KIFF's `lines` is read only when the new key is absent.
+    func testTheLinesAreReadFromCategoryLinesAndAnOlderKIFFsLinesOnlyWithout() throws {
+        let line = #"[{"group":"goes_ahead","category":"read","words":"Read product pages"}]"#
+        XCTAssertEqual(try draft(line).mayDo?.lines.map(\.words), ["Read product pages"], "category_lines")
+        XCTAssertEqual(try draft(line, key: "lines").mayDo?.lines.map(\.words), ["Read product pages"], "an older KIFF's lines")
+        let both = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","category_lines":[{"group":"cant","category":"money","words":"Pay"}],"lines":[{"group":"goes_ahead","category":"read","words":"Read"}]}"#
+        let d = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(both.utf8))
+        XCTAssertEqual(d.mayDo?.lines.map(\.words), ["Pay"], "the new key wins")
     }
 
     func testTheLinesAreReadInTheApprovalsOrder() throws {
