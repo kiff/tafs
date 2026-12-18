@@ -1888,6 +1888,6 @@ describe("Coach's skills carry no figure a card could reuse", () => {
   // The Setup Eval 50239372123: after an Agree, a questions card offered "€5 each, €50 a day", draft-the-card's own example
   // figures, never the owner's. An example in a skill is X and Y, never an amount in a currency.
   it("has no amount in a currency in any live skill", () => {
-    for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?(EUR|USD|GBP)\b/);
+    for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?[€$£]|\d\s?(EUR|USD|GBP)\b/);
   });
 });
