@@ -10,6 +10,7 @@
     "chat.handling.state_working",
     "chat.handling.title",
     "chrome.shot_from_cloud",
+    "coach.activity.domain",
     "coach.card_other_device",
     "connect.apps.ask_coach_first_message",
     "connect.picked.in_browser",
