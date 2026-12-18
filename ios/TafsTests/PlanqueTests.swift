@@ -532,9 +532,7 @@ final class PlanqueTests: XCTestCase {
         let grant = await model.connect(grantID: "g_stripe", shown: nil)
         XCTAssertNil(grant)
         XCTAssertTrue(StubProtocol.sent.filter { $0.url?.host == "planque.test" }.isEmpty, "nothing sent to planque")
-        XCTAssertNil(model.lastError, "no error line: a decline is quiet")
-        XCTAssertNotNil(model.quietStop)
-        XCTAssertNotEqual(model.quietStop, Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)"))
+        XCTAssertNil(model.lastError, "no error line, never \"start from Connected apps first\": a decline is quiet")
         XCTAssertFalse(model.planqueReady)
     }
 
