@@ -332,6 +332,31 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("it finds the item itself with its reads. So it always has a read that lists or searches the items it acts on, not only one that reads an item by its id: an owner's message names the customer or the amount, not the vendor's id.");
   });
 
+  it("never tells the owner a mode isn't set while their calls are pinned to it", () => {
+    // Setup Eval 50273732630: the refund tool was pinned to test mode, and Coach's hand-over said the mode wasn't set anywhere.
+    const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it.");
+  });
+
+  it("calls a limit its proposal only where the owner gave none, never saying they gave none when they did", () => {
+    // Setup Eval run 14: the owner gave two limits, and Coach said "The limits are my proposal, since you gave none".
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("put it in the rules as they said it, never another in its place. Call a limit your proposal only where they gave none for it, and say which one; never say they gave none when they gave it.");
+  });
+
+  it("never puts a read on a Card with an amount total", () => {
+    // Setup Eval run 16: every turn re-drafted list_charges onto a Card summing "amount", which it doesn't declare, and KIFF refused it.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("its number never said. Never a read on a Card with an amount total (sum(amount)): a read declares no amount, so KIFF refuses that Card; the reads Card counts calls only.");
+  });
+
+  it("shows the rules notice again when a refusal changes a row before the approval, with the Card's lines on", () => {
+    // Setup Eval run 16: a lookup moved to a Card of its own after the Agree, said in a sentence; the newest notice still read
+    // it as a plain read, and the approval agreed to that notice ("signs what was agreed").
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("the person agrees once, on the approval. If a refusal changes a row before the approval (a lookup moved to a Card of its own), show the rules notice again with that row as the Card will hold it, say the change in its own sentence, then the approval at once: no confirm, since the approval agrees to the newest notice.");
+  });
+
   it("sends a tools request again at once with what planque said it lacks, before any notice", () => {
     // Setup alone 49794504345: planque answered 400 for create_refund's missing unit_lookup, and Coach went on to the notice.
     const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
@@ -1558,8 +1583,10 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // words and the closing. It replaces what set-up-a-taf and improve-a-taf each said their own way, so a start never loads
   // more than before it: 60,481 characters for a setup, 53,297 for an improvement on main before connect-an-app@51 merged
   // name-the-tools in (with draft-the-card@108), plus draft-the-card@109's own 277, @110's own 221 and @111's own 27 (a money
-  // total may be a count of calls). The two PRs share one start budget.
-  const START_MAX: Record<string, number> = { free: 61_006, recipe: 61_006, door: 61_006, improve: 54_100 };
+  // total may be a count of calls). The two PRs share one start budget. Raised for the Setup Eval's run 13–16 fixes (a pinned
+  // mode, a limit the owner gave, a read off an amount total, a changed row shown again, and set-up-a-taf@29's read that
+  // finds the work): 61,101 for a setup, 54,100 for an improvement.
+  const START_MAX: Record<string, number> = { free: 61_110, recipe: 61_110, door: 61_110, improve: 54_100 };
   for (const [entry, max] of Object.entries(START_MAX)) {
     it(`starts ${entry} with the-job, in at most ${max} characters`, () => {
       const refs = startSkills(entry as "free");
