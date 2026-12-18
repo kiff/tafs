@@ -24,11 +24,19 @@ export type SkillRef = `${string}@${string}`;
 export type CoachEntry = "improve" | "recipe" | "door" | "coach_lines" | "delivery" | "did_this_happen" | "free" | "watch";
 
 /**
+ * Skills stored with Setup's definition but held off until their go: named-only (below), and no start names
+ * them, so no conversation has them. Taking a name off this list is its switch: it then joins Coach's map.
+ * looks-ahead waits for two to be live first: the AI consent that names Coach's reads, and the Privacy page that says the same.
+ */
+export const HELD: readonly string[] = ["looks-ahead"];
+
+/**
  * Skills only a conversation that names them at its start ever has (kiff/agents' `named_only`): never in
  * Coach's map, never read by read_skill elsewhere, never added by a tool. The watch's own set: only tafs
- * cloud's signed watch route opens a conversation with it (docs/watch-ask.md), and no text can.
+ * cloud's signed watch route opens a conversation with it (docs/watch-ask.md), and no text can. The held
+ * skills too, which no start names.
  */
-export const NAMED_ONLY: readonly string[] = ["ask-a-taf"];
+export const NAMED_ONLY: readonly string[] = ["ask-a-taf", ...HELD];
 
 const SKILL_BY_NAME = new Map<string, (typeof COACH_SKILLS)[number]>(COACH_SKILLS.map((s) => [s.name, s]));
 

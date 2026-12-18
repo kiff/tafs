@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Բոլորը</string>
     <string name="connect_apps_also_on_many">Նաև այս taf-երի Card-երում՝ %1$s</string>
     <string name="connect_apps_also_on_one">Նաև Card-ում՝ %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Օգնիր ինձ միացնել %1$s-ը taf-ի համար։</string>
     <string name="connect_apps_clearing">Մաքրվում է…</string>
     <string name="connect_apps_column_app">Հավելված</string>
     <string name="connect_apps_column_how">Ինչպես է միանում</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Որոնեք հավելվածներ</string>
     <string name="connect_apps_title">Հավելվածների միացում</string>
     <string name="connect_apps_used_by">Օգտագործում են՝ %1$s</string>
+    <string name="connect_apps_why_through_coach">Հավելվածները միանում են Coach-ի միջոցով. այն ձեզ ուղղորդում է, որպեսզի յուրաքանչյուր taf ստանա միայն այն գործողությունները, որոնք անհրաժեշտ են իր աշխատանքի համար, ոչ թե ձեր հաշվի ամբողջ բովանդակությունը։</string>
     <string name="connect_apps_your_connections">Ձեր %1$s-ի կապերը</string>
     <string name="connect_apps_yours">Ձերը</string>
     <string name="connect_apps_connect_taf_make_one">Հավելվածները միանում են taf-ի համար։ Նախ ստեղծեք մեկը, ապա այստեղ միացրեք նրա հավելվածները։</string>

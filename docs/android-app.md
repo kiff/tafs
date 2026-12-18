@@ -383,7 +383,7 @@ only for want of a runner or an emulator is re-run once, its failed jobs only (`
 "Emulator booted." and no connected tests started), with the `ui` gate that only reports those shards. A failing test, a
 build error or any other red is left as it is, and a push, a dispatch, a second attempt or a run a newer commit replaced
 is never re-run. Beside them,
-`release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
+`release-build` makes the unsigned release build and checks it keeps the watch's link, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
@@ -2558,14 +2558,21 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
-  live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
+  live, or a trial's install. On KIFF's gateway: Coach's tools step (`POST /v1/connections/batch`), only when every
+  connection is `control: true` and no key is named twice anywhere (`Asks.batchAskable`, as KIFF's `BatchAskable` reads it).
+  A draft's submit (`POST /v1/me/agent-drafts`) is never drawn, on any host: a computer submits it and asks for its confirm. Each is titled in the words the phone already shows for that act, with "This comes
   from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says it can't be
   approved here ("This request can't be approved here. You can decline it."), and offers only Decline.
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
   as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Extra room and a trial have no frame here yet, and an ask whose frame
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Coach's tools
+  step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
+  up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
+  the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach
+  start under one fingerprint, sending the asked batch's stored bytes with `Kiff-Ask` (so KIFF closes the ask), then the
+  draft. Extra room and a trial have no frame here yet, and an ask whose frame
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.

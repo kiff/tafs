@@ -16,21 +16,23 @@ import { type Lang, wordsIn } from "./words/index.js";
  * it. Moving between providers already on that list
  * is a configuration change, not a new consent; adding a provider to the list, or changing these words, raises it.
  */
-export const AI_CONSENT_VERSION = "4";
+export const AI_CONSENT_VERSION = "5";
 
 /**
- * The versions a yes still lets through: "4" names the text and pictures of websites a taf or Coach opens; "3" named
+ * The versions a yes still lets through: "5" names what connected apps return to Coach for the reads the person
+ * approves, which each read already asked them for, so a yes at "4" means what "5" says; "4" names the text and
+ * pictures of websites a taf or Coach opens; "3" named
  * the pictures alone, though the text was read then too, so a yes at "3" means what "4" says. A yes at "2" keeps every
  * taf working as it did: the person is shown what's new once, and Not now keeps their yes where it was (its words:
  * "tafs keep working without them"). Only "3" and "4" let a browser connection take pictures.
  */
-const STILL_GIVEN: ReadonlySet<string> = new Set(["2", "3", AI_CONSENT_VERSION]);
+const STILL_GIVEN: ReadonlySet<string> = new Set(["2", "3", "4", AI_CONSENT_VERSION]);
 
 /**
  * The versions whose yes named pictures of websites: 3, the first to. A later version that still names them joins it, so
  * a yes at 3 keeps allowing pictures after the next version ships.
  */
-const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3", AI_CONSENT_VERSION]);
+const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3", "4", AI_CONSENT_VERSION]);
 
 /** Whether a yes lets a browser connection send the AI pictures of websites (planque's `look`). */
 export function allowsPictures(consent: AIConsent | undefined): boolean {
@@ -100,12 +102,17 @@ export function aiSourceLine(src: AISource | undefined, lang: Lang): string | un
 function linesOf(w: ReturnType<typeof wordsIn>, version: string): readonly string[] {
   if (version === "2") return w.ai_consent_lines_v2;
   if (version === "3") return w.ai_consent_lines_v3;
+  if (version === "4") return w.ai_consent_lines_v4;
   return w.ai_consent_lines;
 }
 
-/** What's new for a yes at an earlier `version`, from where it was: "2" never named pictures, "3" named them alone. */
+/**
+ * What's new for a yes at an earlier `version`, from where it was: "2" never named pictures, "3" named them alone, and
+ * neither named Coach's approved reads, which "4" didn't either: each earlier step's note, then the next one's.
+ */
 function whatsNewOf(w: ReturnType<typeof wordsIn>, version: string): string {
-  return version === "2" ? w.ai_consent_whats_new : w.ai_consent_whats_new_v3;
+  if (version === "4") return w.ai_consent_whats_new_v4;
+  return `${version === "2" ? w.ai_consent_whats_new : w.ai_consent_whats_new_v3} ${w.ai_consent_whats_new_v4}`;
 }
 
 /** What the apps draw. `now`, the "Right now" line (aiSourceLine), goes under the second line, which names who runs it. */

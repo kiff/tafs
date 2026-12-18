@@ -172,7 +172,7 @@ final class ContractTests: XCTestCase {
             case 200:
                 let consent = try JSONDecoder().decode(Answer.self, from: body).consent
                 XCTAssertTrue(consent.drawable, "\(name): the screen has its words")
-                XCTAssertEqual(consent.given, name == "given", name)
+                XCTAssertEqual(consent.given, name == "given" || name.hasPrefix("an earlier yes"), name)
             case 403:
                 let refused = TafsCloud.refusal(status, body)
                 XCTAssertEqual(refused.code, TafsCloud.aiConsentRequired, name)
