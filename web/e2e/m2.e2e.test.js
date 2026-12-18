@@ -185,3 +185,53 @@ test("Allow clicked while offline works again once back online", async () => {
   assert.equal(fake.state.aiConsent, "given");
   await ctx.close();
 });
+
+test("a re-read while the consent screen is up keeps the person's focus and their Tab", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Kept focus");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-allow");
+  const reads = fake.state.calls.length;
+  // Just after a send the chat is read again every 4 seconds.
+  await p.waitForTimeout(5000);
+  assert.ok(fake.state.calls.length > reads, "the chat was read again");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-allow", "focus stays on Allow");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Kept focus")));
+  assert.equal(fake.state.aiConsent, "given");
+  await ctx.close();
+});
+
+test("while Allow is on its way, Not now waits for its answer: one consent, one message", async () => {
+  const { ctx, p } = await signedIn();
+  const problems = [];
+  p.on("pageerror", (e) => problems.push(String(e)));
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Slow allow");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  const consentsBefore = fake.state.sent.filter((s) => s.route === "ai-consent").length;
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
+  await p.click("#consent-allow");
+  await p.waitForSelector("#consent-not-now[disabled]");
+  assert.equal(await p.getAttribute("#consent-not-now", "aria-disabled"), "true");
+  await p.click("#consent-not-now", { force: true });
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".consent-screen").count(), 1, "Not now and Esc wait while Allow is on its way");
+  release();
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Slow allow")));
+  assert.equal(fake.state.sent.filter((s) => s.route === "ai-consent").length - consentsBefore, 1);
+  assert.equal(fake.state.chats.get("coach-1").messages.filter((m) => m.text === "Slow allow").length, 1);
+  assert.deepEqual(problems, []);
+  await p.unroute("**/fake/cloud/v1/me/ai-consent");
+  await ctx.close();
+});

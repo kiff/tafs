@@ -39,18 +39,19 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
 }
 
 /** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
-export function consentView({ screen, onAllow, onNotNow }) {
+export function consentView({ screen, onAllow, onNotNow, busy = false, keys = { tabbed: false, lastKey: "" } }) {
   // No key allows by accident. The screen opens with Not now in focus, so a person still typing their message answers
   // nothing. A pointer's click on Allow allows. A key's click (Return or Space: it carries no pointer, `detail` 0) allows
   // only once the person has Tabbed to Allow themselves, so the keyboard alone can still give it.
-  let tabbed = false, lastKey = "";
-  const allowClick = (e) => { if (e.detail > 0 || tabbed) onAllow(); };
+  // `keys` is held with the screen's state by its caller, so a redraw (a read every few seconds) keeps the Tab.
+  const allowClick = (e) => { if (e.detail > 0 || keys.tabbed) onAllow(); };
   const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
-    onkeydown: (e) => { lastKey = e.key; if (e.key === "Escape") onNotNow(); } },
+    onkeydown: (e) => { keys.lastKey = e.key; if (e.key === "Escape" && !busy) onNotNow(); } },
     h("h2", { id: "consent-title" }, screen.title),
     screen.lines.map((l) => h("p", {}, l)),
     h("div", { class: "actions" },
-      h("button", { class: "quiet", id: "consent-not-now", type: "button", onclick: onNotNow }, screen.notNow),
-      h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { tabbed = lastKey === "Tab"; }, onblur: () => { tabbed = false; } }, screen.allow)));
+      // While Allow is on its way, Not now waits for its answer: tafs cloud may already be recording the yes.
+      h("button", { class: "quiet", id: "consent-not-now", type: "button", disabled: busy, "aria-disabled": busy ? "true" : undefined, onclick: () => { if (!busy) onNotNow(); } }, screen.notNow),
+      h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { if (!keys.redrawing) keys.tabbed = keys.lastKey === "Tab"; }, onblur: () => { if (!keys.redrawing) keys.tabbed = false; } }, screen.allow)));
   return dialog;
 }

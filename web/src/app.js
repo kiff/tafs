@@ -157,6 +157,8 @@ async function showChat(taf) {
   const redraw = () => {
     const box = document.getElementById("message");
     const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
+    const focusedID = document.activeElement?.id;
+    if (consent) consent.keys.redrawing = true;
     root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
     const again = document.getElementById("message");
     if (kept && again && !cleared) {
@@ -167,7 +169,13 @@ async function showChat(taf) {
       }
     }
     cleared = false;
-    if (consent) document.getElementById("consent-not-now")?.focus();
+    if (consent) {
+      // Not now takes focus only when the screen first opens; after that, focus stays where the person put it.
+      const target = consent.opened && (focusedID === "consent-allow" || focusedID === "consent-not-now") ? focusedID : consent.opened ? null : "consent-not-now";
+      if (target) document.getElementById(target)?.focus();
+      consent.opened = true;
+      consent.keys.redrawing = false;
+    }
   };
   let cleared = false;
   const onBack = () => { stopChat(); showHome(); };
@@ -192,20 +200,26 @@ async function showChat(taf) {
   let consent = null;
   const consentDrawn = () => consent && consentView({
     screen: consent.screen,
-    onNotNow: () => { consent = null; redraw(); },
+    busy: Boolean(consent.busy),
+    keys: consent.keys,
+    onNotNow: () => { if (consent?.busy) return; consent = null; redraw(); },
     onAllow: async () => {
       // One answer at a time: a second click while the first is on its way does nothing.
       if (!consent || consent.busy) return;
-      consent.busy = true;
-      const { screen, words, id } = consent;
-      // Not reached (offline): the screen stays, and Allow works again.
+      const asked = consent;
+      asked.busy = true;
+      redraw();
+      const { screen, words, id } = asked;
       const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
+      // The person left the chat meanwhile: nothing more is drawn or sent from here.
+      if (consent !== asked) return;
+      // Not reached (offline): the screen stays, and Allow works again.
       if (!r.given && !r.screen && r.status === 0) {
-        consent.busy = false;
+        asked.busy = false;
         note = w("error.offline");
         return redraw();
       }
-      consent = r.screen ? { screen: r.screen, words, id } : null;
+      consent = r.screen ? { screen: r.screen, words, id, keys: { tabbed: false, lastKey: "" } } : null;
       if (r.given) return onSend(words, id);
       if (!r.screen) note = w("error.cloud_answered", { status: r.status });
       redraw();
@@ -230,7 +244,7 @@ async function showChat(taf) {
       if (e.code === "ai_consent_required") {
         const screen = await readConsent(ctx).catch(() => undefined);
         // A consent without its words is no screen: the refusal is then shown as a failure.
-        if (screen) { consent = { screen, words, id }; return redraw(); }
+        if (screen) { consent = { screen, words, id, keys: { tabbed: false, lastKey: "" } }; return redraw(); }
       }
       note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
     }
