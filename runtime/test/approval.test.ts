@@ -6600,7 +6600,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways };
       const cards = (purchase: Record<string, unknown>) => [
         { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-        { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+        { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [guard] }];
       const toText = `${text} Delivered to 12 rue des Lilas, 69003 Lyon.`;
       return [
         { n: "20a pay ways in the owner's order", tools: pay, rules: rules(), text, ticked: ways, cards: cards(agreed), want: { outcome: "sign" }, why: "the ways the owner ticked, in their order" },
