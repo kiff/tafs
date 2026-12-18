@@ -804,8 +804,12 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
  * alone, as before.
  */
 async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
+  return classesOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined));
+}
+
+/** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
+export function classesOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();
-  const list = await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined);
   for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown }>) {
     if (typeof k.class === "string" && k.class && k.class_unknown !== true) out.set(k.name.trim().toLowerCase(), k.class.trim().toLowerCase());
   }
