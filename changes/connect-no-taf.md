@@ -1,0 +1,1 @@
+- **Connected apps:** an app can be connected straight from the list, with no taf yet. It's connected for Coach with no actions, and a taf that uses it later asks only for what it needs.

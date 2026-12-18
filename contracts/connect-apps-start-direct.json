@@ -1,0 +1,8 @@
+{
+  "about": "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect: the app connected directly as the account's Coach, with no tools; the phone approves the grant as for any start. 409 no_coach before Coach is set up. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "grant": {
+      "id": "g-new"
+    }
+  }
+}

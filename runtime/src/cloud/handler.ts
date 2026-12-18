@@ -207,7 +207,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/runs/{run}/stream?after=N  the person's own run picked back up (handleStream)
  *   POST /v1/tafs/{id}/stop             {session}: its latest run is cancelled
  *   GET  /v1/connect/apps?q=            Connect apps: planque's catalog, the account's connections marked, and the removed tafs whose connections may be cleared
- *   POST /v1/connect/apps/{entry}       {taf}: a connection started for that taf, for the phone to approve; 409 not_needed for a taf that doesn't use the app
+ *   POST /v1/connect/apps/{entry}       {taf?, login?}: a connection started for that taf, for the phone to approve; 409 not_needed for a taf that doesn't use the app. With no taf, the app connected directly as the account's Coach with no tools (409 no_coach before Coach is set up)
  *   GET  /v1/connect/grants/{grant}/sheet  the secure connection sheet's words for a grant that takes a key, with the phone's read proof (docs/secure-connection.md)
  *   POST /v1/connect/grants/{grant}/check  {draft, shown_draft, can?, conversation?}: Approve's checks on a Card draft, with nothing signed, confirmed or told to Coach: ok, or Approve's answer and its reason code, whether the chat's read checks the card (checked_on_read), and, with no conversation (the card's, its events) to read them from, that the agreed rules weren't checked (rules_unchecked) (docs/api.md)
  *   GET  /v1/recipes                    the recipes a new Coach conversation opens to, by category, filtered to what the catalog can connect (kiff/tafs#476); empty once the account has a live taf, or with suggestions off; with the welcome video's video_url once TAFS_WELCOME_VIDEO_URL is set
@@ -17606,12 +17606,21 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
     if (parts.length === 4 && method === "POST") {
       need(me, "cards.manage");
       const body = parseBody(event);
-      if (typeof body.taf !== "string") throw new HTTPError(400, "taf is the taf this connection is for");
+      const entry = decodeURIComponent(parts[3] ?? "");
+      if (body.login !== undefined && !validLogin(body.login)) throw new HTTPError(400, "login is one email address: no space, colon, slash or other character", { code: "login_invalid" });
+      // No taf: Connected apps connects the app directly, as the account's Coach with no tools. planque
+      // holds the sign-in, nothing is callable on it, and a taf that later uses the app reuses it with only the tools its
+      // owner approves (listed meanwhile as `signed_in`).
+      if (body.taf === undefined) {
+        const coach = await coachOf(me.tenantID, deps);
+        if (!coach) throw new HTTPError(409, "Coach isn't set up on this account yet, so there's no one to connect the app for", { code: "no_coach" });
+        return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined);
+      }
+      if (typeof body.taf !== "string") throw new HTTPError(400, "taf is the taf this connection is for, or left out to connect the app directly");
       const taf = await owned(me, body.taf, deps);
       await needTaf(event, me, taf, deps);
       if (!taf.kiffAgent) throw new HTTPError(409, `${taf.name} has no KIFF agent to connect apps for yet`);
       // Only a taf that uses the app (needed.ts): never one a phone picked because it was the only one.
-      const entry = decodeURIComponent(parts[3] ?? "");
       const [needs, listed] = await Promise.all([needContext(event, me, deps), catalogApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry)]);
       const app = listed ?? { entry };
       const w = wordsIn(langOf(event));
@@ -17621,8 +17630,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
         throw new HTTPError(409, w.connect_not_needed(taf.name), { code: "not_needed", words: w.connect_not_needed(taf.name) });
       }
       // The owner's login at the vendor, for an entry that takes one (`login: true`); planque says whether it's needed.
-      if (body.login !== undefined && !validLogin(body.login)) throw new HTTPError(400, "login is one email address: no space, colon, slash or other character", { code: "login_invalid" });
-      return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), decodeURIComponent(parts[3] ?? ""), taf.kiffAgent, taf.name, body.login as string | undefined);
+      return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, taf.kiffAgent, taf.name, body.login as string | undefined);
     }
   } catch (err) {
     if (err instanceof ConnectError) throw new HTTPError(err.status, err.message);

@@ -12889,6 +12889,26 @@ describe("Connect apps: which taf a connection goes to", () => {
     expect(viewer.status).toBe(403);
     expect(viewer.started).toEqual([]);
   });
+
+  // Connected apps connects an app directly: with no taf, as the account's Coach, with no tools.
+  it("connects an app with no taf as the account's Coach, and only once Coach is set up", async () => {
+    const w = tafs();
+    const before = await post(w, "typeform@1", undefined as unknown as string);
+    expect(before).toMatchObject({ status: 409, body: { code: "no_coach" } });
+    expect(before.started).toEqual([]);
+    w.tafs.held.set(`t_acme#taf-ssss0000000000000000`, { id: "taf-ssss0000000000000000", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "s", created: "2026-10-14T09:00:00Z" });
+    // An app no taf uses: started all the same, for Coach's agent, with the owner's login where given.
+    const r = await post(w, "typeform@1", undefined as unknown as string, { login: "owner@shop.test" });
+    expect(r).toMatchObject({ status: 200, body: { grant: { id: "g-new" } } });
+    expect(r.started).toEqual(["typeform@1 for setup-acme as owner@shop.test"]);
+    contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect: the app connected directly as the account's Coach, with no tools; the phone approves the grant as for any start. 409 no_coach before Coach is set up.", r.body);
+    expect((await post(w, "typeform@1", undefined as unknown as string, { login: "not one" })).body).toMatchObject({ code: "login_invalid" });
+    // Someone who can't manage Cards connects nothing, and a taf that isn't a string is refused.
+    const viewer = await post(w, "typeform@1", undefined as unknown as string, { token: "viewer" });
+    expect(viewer.status).toBe(403);
+    expect(viewer.started).toEqual([]);
+    expect((await post(w, "typeform@1", 7 as unknown as string)).status).toBe(400);
+  });
 });
 
 // Your brief (docs/missions.md, Your brief; design v2.1 §7.5): built here from Home's reads, so the apps cut and count nothing.
