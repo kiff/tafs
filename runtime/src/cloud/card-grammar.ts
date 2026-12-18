@@ -100,6 +100,37 @@ export function readCardGrammar(raw: unknown): CardGrammar {
   return { quantities, windows, measures, on_exceed: onExceed, guard, bounds };
 }
 
+/**
+ * The first key an object of a JSON text names twice, or undefined: JSON.parse keeps the last of two quietly, so a
+ * grammar that says a bound twice would be read as its second. The text is taken as JSON already (its parse is
+ * JSON.parse's); this only walks its strings and braces.
+ */
+export function repeatedKey(text: string): string | undefined {
+  const stack: Array<Set<string> | null> = [];
+  let expectKey = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === "\"") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== "\"") j += text[j] === "\\" ? 2 : 1;
+      const str = JSON.parse(text.slice(i, j + 1)) as string;
+      i = j;
+      const keys = stack[stack.length - 1];
+      if (keys && expectKey) {
+        if (keys.has(str)) return str;
+        keys.add(str);
+        expectKey = false;
+      }
+    } else if (ch === "{") {
+      stack.push(new Set());
+      expectKey = true;
+    } else if (ch === "[") stack.push(null);
+    else if (ch === "}" || ch === "]") stack.pop();
+    else if (ch === ",") expectKey = stack[stack.length - 1] != null;
+  }
+  return undefined;
+}
+
 /** KIFF's grammar, read from kiff/cloud's file when this module loads. */
 export const GRAMMAR: CardGrammar = readCardGrammar(grammarFile);
 

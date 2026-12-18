@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CARD_WINDOWS, defaultMeasure, GRAMMAR, GRAMMAR_SHA256, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY, readCardGrammar } from "../src/cloud/card-grammar.js";
+import { CARD_WINDOWS, defaultMeasure, GRAMMAR, GRAMMAR_SHA256, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY, readCardGrammar, repeatedKey } from "../src/cloud/card-grammar.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { isKiffsGuard, KIFF_COUNT_A_DAY } from "../src/cloud/rules.js";
 
@@ -15,6 +15,16 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
     expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("84a88562ae07bab8c32f9bf5a163e0c26679e42ac6a5f2b896d3e6a7a7ae4d80");
     // KIFF-Grammar-SHA256 and the route's ETag: the sha-256 of the file's canonical form (RFC 8785).
     expect(sha256(raw())).toBe(GRAMMAR_SHA256);
+  });
+
+  it("names no key twice in any object: JSON.parse would keep only the second", () => {
+    const text = readFileSync(FILE, "utf8");
+    expect(repeatedKey(text)).toBeUndefined();
+    expect(repeatedKey(text.replace('"opens_max": 6,', '"opens_max": 6,\n  "opens_max": 60,'))).toBe("opens_max");
+    expect(repeatedKey(text.replace('"limit": 10000,', '"limit": 10000, "limit": 1,'))).toBe("limit");
+    // The same key in two objects, or a key's name as a value, is no repeat.
+    expect(repeatedKey('{"a": {"id": "x"}, "b": {"id": "x"}, "c": ["id", "id"], "d": "a"}')).toBeUndefined();
+    expect(repeatedKey('{"a\\"b": 1, "a\\"b": 2}')).toBe('a"b');
   });
 
   it("says what tafs cloud's checks read, each pinned as a literal here", () => {
