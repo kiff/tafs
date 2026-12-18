@@ -3744,7 +3744,8 @@ final class AppModel: ObservableObject {
         // Coach exists: the step is given through this phone's own Give, behind its own Face ID, with the asked batch.
         if setupTaf != nil {
             let given = await giveCoachTools(asked: ask)
-            if !given { askError = coachToolsError ?? Words.Approval.askCantApproveHere }
+            // Give stopped before anything went with no words of its own: nothing was sent, as Android says it.
+            if !given { askError = coachToolsError ?? Words.Common.notSentUnconfirmed }
             await loadAsks()
             return given
         }

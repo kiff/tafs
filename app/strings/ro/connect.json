@@ -65,6 +65,7 @@
   "connect.connecting_again_asks_you_approve": " Reconectarea vă cere să aprobați și să vă conectați din nou.",
   "connect.connection_is": "Această conexiune este {status}.",
   "connect.connection_is_because": "Această conexiune este {status}: {reason}",
+  "connect.connection_not_on_phone": "Această conexiune nu este pe acest telefon.",
   "connect.connections_could_not_disconnected_disconnect": " Accesul la {left} dintre aplicațiile sale nu a putut fi eliminat: eliminați-l în Conectați aplicații.",
   "connect.connections_disconnected": " Accesul său la aplicații este eliminat.",
   "connect.could_not_cleared_try_again": "{left} nu au putut fi șterse. Încercați din nou.",

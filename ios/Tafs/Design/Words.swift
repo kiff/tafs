@@ -2407,6 +2407,8 @@ enum Words {
         static func connectionIs(status: String) -> String { Words.line("connect.connection_is", status) }
         /// This connection is {status}: {reason}
         static func connectionIsBecause(status: String, reason: String) -> String { Words.line("connect.connection_is_because", status, reason) }
+        /// This connection isn't on this phone.
+        static var connectionNotOnPhone: String { Words.line("connect.connection_not_on_phone") }
         ///  Access to {left} of its apps couldn't be removed: remove it in Connect apps.
         static func connectionsCouldNotDisconnectedDisconnect(left: String) -> String { Words.line("connect.connections_could_not_disconnected_disconnect", left) }
         ///  Its access to apps is removed.

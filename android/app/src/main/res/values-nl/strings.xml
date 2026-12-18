@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Opnieuw koppelen vraagt je opnieuw goed te keuren en in te loggen."</string>
     <string name="connect_connection_is">Deze koppeling is %1$s.</string>
     <string name="connect_connection_is_because">Deze koppeling is %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Deze koppeling staat niet op deze telefoon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Toegang tot %1$s van de apps kon niet worden ingetrokken: trek die in bij Apps koppelen."</string>
     <string name="connect_connections_disconnected">" De toegang tot apps is ingetrokken."</string>
     <string name="connect_could_not_cleared_try_again">%1$s konden niet worden opgeruimd. Probeer het opnieuw.</string>
