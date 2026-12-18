@@ -1,0 +1,9 @@
+Novidades:
+• Um Card redigido pelo Coach mostra as linhas do KIFF sobre o que permite, nos grupos do KIFF.
+• Em «Ligar apps», «Perguntar ao Coach» numa app abre um novo chat com a app já escrita. Nada é enviado até o enviar.
+• A mascote mexe-se.
+
+Correções:
+• «responda até» indica o dia quando não é hoje.
+• Um passo que preencheria um início de sessão guardado diz agora porque não pode ser permitido.
+• Uma versão instalada com um toque diz agora só o que é verdade.

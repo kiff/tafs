@@ -797,6 +797,11 @@ class KiffClient(
     sendJson("POST", "/v1/connections/batch", body, gateway = true)
   }
 
+  /** [connectBatch] for a computer's ask: its stored bytes as KIFF holds them, naming the ask (`Kiff-Ask`), which KIFF closes. */
+  suspend fun connectBatchAsked(stored: ByteArray, ask: String) {
+    sendJson("POST", "/v1/connections/batch", null, gateway = true, raw = stored, extra = mapOf(Asks.HEADER to ask))
+  }
+
   /** Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from the phone, signed by the approval key, it is issued at once. */
   suspend fun submitDraft(body: JsonObject) {
     sendJson("POST", "/v1/me/agent-drafts", body)

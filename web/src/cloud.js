@@ -21,3 +21,13 @@ export async function cloudGet({ fetch, base, session, path, lang, timeZone }) {
   });
   return { status: res.status, data: await res.json().catch(() => null) };
 }
+
+/** A JSON write to tafs cloud, as `cloudGet` reads: `{status, data}`. */
+export async function cloudSend({ fetch, base, session, method, path, body, lang, timeZone }) {
+  const res = await fetch(base + path, {
+    method,
+    headers: { authorization: "Bearer " + session.token, accept: "application/json", "content-type": "application/json", "accept-language": lang, "x-time-zone": timeZone, "x-tafs-app": APP },
+    body: JSON.stringify(body ?? {}),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
