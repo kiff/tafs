@@ -62,7 +62,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@48", "did-this-happen@1", "draft-the-card@113", "drive-the-app@3", "halting@3", "improve-a-taf@13", "looks-ahead@1", "set-up-a-taf@28", "the-dial@15", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@50", "did-this-happen@1", "draft-the-card@116", "drive-the-app@3", "halting@3", "improve-a-taf@13", "looks-ahead@1", "set-up-a-taf@28", "the-dial@15", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -258,7 +258,7 @@ describe("Coach's skills, as files", () => {
       // It comes down when Coach reads KIFF's lines back (3.2). 6,025 (@111): a money total may be a count of calls, as KIFF
       // bounds money by either ("€50 each, 5 a day"). connect-an-app 4,715 (@48): an owner's "only" limits the writes, never
       // the reads that find and check the work (Setup Eval run 9: "only make refunds" left the charges unlisted).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4715, "draft-the-card": 6025, "a-browser-taf": 3370, "the-dial": 2580 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4955, "draft-the-card": 6025, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -313,6 +313,19 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("500 and 2000 are tafs cloud's own, never the owner's figure.");
   });
 
+  it("says a lookup's move to its own Card in the line's words, never \"money lookup\"", () => {
+    // Setup Eval 50273732630, l.133: "looking up a charge now counts as a money lookup", KIFF's name for the class.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("the lookups move to a Card of their own and still ask them each time. Say it in the line's own words (\"Looks up payments: asks you each time\"), never \"money lookup\" or any class name.");
+  });
+
+  it("never asks a refused setup read again, in the same request or another connection", () => {
+    // Setup Eval 50273732630: Setup's details read was refused mandate_category_closed, and Coach asked the app's connection
+    // again for it: a second approval for one app.
+    const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A setup read KIFF refuses is never asked again, in any request or connection: go on without it, name only the arguments the vendor's input schema declares, and say in one plain sentence what you couldn't look at (\"I couldn't look at how its details are read, so I'll set it up from what the app lists\"), never why it was refused or the refusal's name.");
+  });
+
   it("sends a tools request again at once with what planque said it lacks, before any notice", () => {
     // Setup alone 49794504345: planque answered 400 for create_refund's missing unit_lookup, and Coach went on to the notice.
     const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
@@ -323,7 +336,24 @@ describe("Coach's skills, as files", () => {
     // Setup alone 49794504345: show refused the notice for "currency" on a limit, then for two rules on create_refund.
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A rules notice has one rule per tool: every limit on that tool goes in that rule's limits, each with its own over");
-    expect(body).toContain("a money rule's currency goes on the rule, never on a limit");
+    expect(body).toContain("a currency goes only on a rule with an amount limit (sum) or a pay's, beside tool: never on a limit, a line or the notice itself, and never on a money lookup's rule, which counts no amount, or show refuses the notice");
+  });
+
+  it("shows the notice again with a read's row alone changed when a refusal after the Agree makes it a money lookup", () => {
+    // Setup Eval 50268317477: the agreed row said a charge read runs as KIFF's count, unasked; the money_lookup refusal
+    // after the Agree moved it to a Card that asks each time, and the owner was never shown the changed row.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A refusal after their Agree that makes a read a money lookup changes that read's row: show the rules notice again with that row alone changed (\"Looks up payments: asks you each time\"), say the change in its own sentence, and get it confirmed before the approval.");
+    expect(body).toContain("Never ask their questions again, and never sign a Card that asks, holds or refuses other than the notice they confirmed.");
+  });
+
+  it("puts a pay's currency on its rule too, and tells a money read in its line's words, never KIFF's class name", () => {
+    // Setup Eval 50259639093: show refused the notice four rounds for a "currency" off its rule, and Coach told the
+    // owner a charge read "is now treated as a money lookup", KIFF's name for the class.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("with its currency on the rule, beside tool, never on a limit, a line or the notice, each line kept card");
+    expect(body).toContain("A refusal that says a read is money is told in that line's words, what the read does for them, never KIFF's name for its class");
+    expect(body.match(/currency goes only on a rule|currency on the rule/g)).toHaveLength(2);
   });
 
   it("never says a money lookup can't move money: KIFF's line for it, \"May move money\", is true", () => {
@@ -578,7 +608,7 @@ describe("Coach's core", () => {
     // the €5 and €15 from them. The sum is never on the Card; the notice's rules carry every limit, with the currency.
     // Then a rule set over refuse read as within limits (refused while that's off), and "a 4th purchase" and "(1)", "(2)"
     // were figures no rule holds: the rule asks, each limit refuses, each figure by itself.
-    expect(body).toContain("Its notice rules carry every limit they gave, all of them, since the purchase rule is drafted from them (a purchase: sum(amount), call; a day's: sum(amount), calendar_day; purchases a day: count, calendar_day; an hour: count, rolling_1h; the rule over ask, each limit over refuse), with its currency, each line kept card, no ending, each figure in digits by itself (never \"a 4th\", no list numbers), saying past any the purchase is refused: a figure only the words give is held by nothing;");
+    expect(body).toContain("Its notice rules carry every limit they gave, all of them, since the purchase rule is drafted from them (a purchase: sum(amount), call; a day's: sum(amount), calendar_day; purchases a day: count, calendar_day; an hour: count, rolling_1h; the rule over ask, each limit over refuse), with its currency on the rule, beside tool, never on a limit, a line or the notice, each line kept card, no ending, each figure in digits by itself (never \"a 4th\", no list numbers), saying past any the purchase is refused: a figure only the words give is held by nothing;");
     expect(body).toContain('tells the owner or how it words things) ends "(in its instructions)", never a pay\'s limit.');
   });
 
@@ -679,6 +709,16 @@ describe("Coach's core", () => {
     expect(connect).toContain("Otherwise read the grant's status: if it still waits, say the approval above still waits; never show a new one.");
     const tools = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(tools).toContain("A pin is a dotted path (four parts at most) and its JSON value; a key with dots in its own name is pinned through its parent, the whole object as the value.");
+  });
+
+  // Setup Eval run 11, 18 Dec: Coach named the charge read's resource_argument by its path ("parameters.id"), planque
+  // refused it (a name, never a path), and the read was asked again with no arguments: its parameters stayed open, so
+  // KIFF classed it money and Setup's own read was refused. An argument goes in arguments under its own name with its
+  // path, and every field that names it gives that name; a read names no resource_argument.
+  it("names an argument at its path under its own name, and gives that name wherever it's named, never the path", () => {
+    const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    expect(connect).toContain("at the path its fields give, under its own name: arguments: {id: {path: \"parameters.id\", type: \"string\"}}; resource_argument, amount_argument and unit_lookup's argument give that name, never a path.");
+    expect(connect).toContain("as one of its string arguments, required. A read names none.");
   });
 
   // The connect batch Eval, 13 Nov: the refunds Card got "at most 100 refunds a day", which the owner never set. A count
@@ -866,7 +906,7 @@ describe("Coach's core", () => {
   it("finds a vendor's published API description with web_read, and loads connect-an-app when it reads a page", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Find the description with web_read on the vendor's docs, or use the owner's; never make one up.");
-    expect(toolSkills("web_read")).toEqual(["connect-an-app@48"]);
+    expect(toolSkills("web_read")).toEqual(["connect-an-app@50"]);
   });
 
   // planque declares a key request's tools to KIFF before the key only when the request names them, and only
@@ -1026,7 +1066,7 @@ describe("Coach's core", () => {
   it("says only what the taf will do, and leaves what a sign-in allows to the card", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Say only what the taf will do (it reads your sheet's rows); never narrow what it or its connection can do in words (\"only\", \"just\", \"read-only\", or the language's own forms): its Card is the limit.");
-    // It holds for the plan and the first card too: one rule with no "before and during a sign-in" on it (connect-an-app@48
+    // It holds for the plan and the first card too: one rule with no "before and during a sign-in" on it (connect-an-app@50
     // merged "What a sign-in allows is the card's to show" into it, without the time limit).
     expect(body).toContain("Never say what a sign-in covers, in a message or an option: the card shows it; if asked, say so.");
     expect(body).not.toContain("Before and during a sign-in, never say");
@@ -1506,7 +1546,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
 
   // the-job conducts a setup and an improvement alike: one truth (the job as said), what's the owner's, the approvals, plain
   // words and the closing. It replaces what set-up-a-taf and improve-a-taf each said their own way, so a start never loads
-  // more than before it: 60,481 characters for a setup, 53,297 for an improvement on main before connect-an-app@48 merged
+  // more than before it: 60,481 characters for a setup, 53,297 for an improvement on main before connect-an-app@50 merged
   // name-the-tools in (with draft-the-card@108), plus draft-the-card@109's own 277, @110's own 221 and @111's own 27 (a money
   // total may be a count of calls). The two PRs share one start budget.
   const START_MAX: Record<string, number> = { free: 61_006, recipe: 61_006, door: 61_006, improve: 53_822 };
@@ -1731,17 +1771,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@48", "draft-the-card@113", "halting@3", "set-up-a-taf@28", "the-job@2", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@48", "draft-the-card@113", "improve-a-taf@13", "the-job@2"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@50", "draft-the-card@116", "halting@3", "set-up-a-taf@28", "the-job@2", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@50", "draft-the-card@116", "improve-a-taf@13", "the-job@2"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@48", "draft-the-card@113", "halting@3", "set-up-a-taf@28", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@48", "draft-the-card@113", "halting@3", "improve-a-taf@13", "the-job@2", "the-tafs@6"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@50", "draft-the-card@116", "halting@3", "set-up-a-taf@28", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@50", "draft-the-card@116", "halting@3", "improve-a-taf@13", "the-job@2", "the-tafs@6"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@4", "connect-an-app@48", "draft-the-card@113", "halting@3", "improve-a-taf@13", "the-job@2", "the-tafs@6"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@4", "connect-an-app@50", "draft-the-card@116", "halting@3", "improve-a-taf@13", "the-job@2", "the-tafs@6"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

@@ -1,0 +1,1 @@
+- **Coach:** when a refusal after you agree to a taf's rules turns a read into one that asks you each time, Coach shows you the rules again with that one row changed and asks you to confirm before anything is approved ([coach](../docs/coach.md)).
