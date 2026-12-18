@@ -842,7 +842,8 @@ export function moneyLookupFaults(cards: unknown[], grants: readonly ApprovalGra
       if (Array.isArray(g.per_action_max) && g.per_action_max.length) said.push(`"${name(g)}" has a per_action_max`);
     }
     const others = gs.filter((g) => !isLookup(g)).map(name);
-    if (others.length) said.push(`also covers ${others.map((t) => `"${t}"`).join(", ")}, to move to another Card`);
+    // Said as a fact, never as which to move: with the lookup on another Card too, it's the lookup that leaves this one.
+    if (others.length) said.push(`also covers ${others.map((t) => `"${t}"`).join(", ")}, beside a money lookup`);
     const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
     if (totals.length !== 1 || !isKiffsGuard(totals[0])) said.push("totals other than KIFF's count alone");
     if (card.on_exceed !== "owner") said.push(`on_exceed ${JSON.stringify(card.on_exceed ?? null)}`);
