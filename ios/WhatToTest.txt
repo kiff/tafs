@@ -6,4 +6,6 @@ What to test in this build (iPhone, iPad and Mac):
 
 3. A paused computer. If the phone has paused that computer's asks, the computer says so and tells you where to let it ask again (Devices, on the phone).
 
+On a Mac, this app answers a computer's ask like an iPad, with Touch ID.
+
 Tell us anything that reads oddly, or any screen where you weren't sure what to do next.
