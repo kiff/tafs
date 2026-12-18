@@ -809,14 +809,16 @@ async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
  * refused onto a Card of its own). Empty when none asks, or when KIFF's list can't be read.
  */
 export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
-  const asks = new Set<string>();
+  const why = new Map<string, string>();
   for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown; class_unknown?: unknown }>) {
     if (typeof k.name !== "string") continue;
-    if (k.class_unknown === true || (typeof k.class === "string" && k.class.trim().toLowerCase() === "money")) asks.add(k.name.trim().toLowerCase());
+    const name = k.name.trim().toLowerCase();
+    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") why.set(name, "it moves or shows money");
+    else if (k.class_unknown === true) why.set(name, "KIFF hasn't reviewed it yet");
   }
-  const named = tools.filter((t) => asks.has(t.trim().toLowerCase()));
+  const named = tools.filter((t) => why.has(t.trim().toLowerCase()));
   if (!named.length) return "";
-  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}"`).join(", ")} (money, or a class it hasn't reviewed): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
+  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}" (${why.get(t.trim().toLowerCase())})`).join(", ")}: a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools, its line saying that reason in the owner's words.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
