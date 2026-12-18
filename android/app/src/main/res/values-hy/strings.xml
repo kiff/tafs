@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։</string>
+    <string name="approval_ask_paused_row">Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են, մնացել են անպատասխան կամ չեղարկվել են։</string>
     <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Նորից մուտք գործեք KIFF-ով՝ այս հեռախոսից հաստատելու համար։</string>
     <string name="approval_key_not_accepted">KIFF-ը չընդունեց այս սարքի հաստատման բանալին։ Փորձեք նորից։</string>
     <string name="approval_key_not_accepted_support">Դեռ չի՞ աշխատում։ Գրեք support@kiff.dev։</string>
+    <string name="approval_let_ask_again">Թույլ տվեք այս համակարգչին կրկին խնդրել</string>
     <string name="approval_locked_after_too_many_tries">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Կողպեք այս սարքը (%2$s), ապակողպեք իր կոդով, ապա նորից ստուգեք։</string>
     <string name="approval_locked_unlock_device">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Ապակողպեք այս սարքը իր կոդով, ապա նորից փորձեք։</string>
     <string name="approval_new_fingerprint">Եթե հետագայում ավելացնեք ևս մեկ մատնահետք, այս հեռախոսով հաստատումը կդադարի, մինչև նորից չհաստատեք։</string>

@@ -104,8 +104,8 @@ describe("Setup's definition on kiff/agents", () => {
 
   it("a taf's definition doesn't get Setup's tools", () => {
     const taf = definition(ID, jobById("refunds"));
-    // Its own card alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach.
-    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach"]]);
+    // Its own cards alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach and its own question.
+    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach", "ask_owner"]]);
     expect(taf.planque).toBeUndefined();
     expect(taf.drafts).toBeUndefined();
   });
@@ -495,7 +495,7 @@ describe("Setup's definition on kiff/agents", () => {
     // up on every message, one more wait each time (kiff/tafs#138, item 58).
     expect(flat).toContain("never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("A taf then never looks them up: a lookup is a wait on every message");
-    expect(flat).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day");
+    expect(flat).toContain("Reads go on a Card of their own, with no total: KIFF adds its own count there");
     expect(flat).toContain("Show plan again with every step done or skipped");
     // The nightly of 2026-10-19 (62 words in one message): the day and the mode are lines
     // of the rules notice, not repeated in every message.

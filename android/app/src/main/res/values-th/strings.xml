@@ -89,6 +89,7 @@
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
+    <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
@@ -122,6 +123,7 @@
     <string name="approval_key_lost">เข้าสู่ระบบด้วย KIFF อีกครั้งเพื่ออนุมัติจากโทรศัพท์เครื่องนี้</string>
     <string name="approval_key_not_accepted">KIFF ไม่ยอมรับกุญแจอนุมัติของอุปกรณ์นี้ ลองอีกครั้ง</string>
     <string name="approval_key_not_accepted_support">ยังใช้ไม่ได้ใช่ไหม เขียนถึง support@kiff.dev</string>
+    <string name="approval_let_ask_again">อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
     <string name="approval_locked_after_too_many_tries">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ล็อก%2$sเครื่องนี้ ปลดล็อกด้วยรหัสผ่าน แล้วตรวจสอบอีกครั้ง</string>
     <string name="approval_locked_unlock_device">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ปลดล็อกอุปกรณ์นี้ด้วยรหัสผ่าน แล้วลองอีกครั้ง</string>
     <string name="approval_new_fingerprint">หากคุณเพิ่มลายนิ้วมืออื่นภายหลัง การอนุมัติบนโทรศัพท์เครื่องนี้จะหยุดจนกว่าคุณจะอนุมัติอีกครั้ง</string>

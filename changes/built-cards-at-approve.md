@@ -1,0 +1,1 @@
+- **Approvals:** at Approve, the phone signs the Cards tafs cloud built from the rules the owner agreed, after KIFF shows exactly what will be signed; KIFF takes only that signed draft ([secure connection](../docs/secure-connection.md)).
