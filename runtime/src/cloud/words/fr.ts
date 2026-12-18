@@ -154,6 +154,8 @@ export const fr: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} n'utilise pas cette app. Coach peut la configurer pour ${taf}.`,
   connect_tafs_unread: "Vos tafs n'ont pas pu être lus pour l'instant, donc rien n'a été connecté. Réessayez dans un instant.",
+  connect_no_coach: "Coach n'est pas encore configuré sur ce compte, il n'y a donc personne pour qui connecter l'app. Rien n'a été connecté.",
+  connect_direct_not_offered: "Cette app se connecte via un taf : demandez à Coach d'en configurer un qui l'utilise. Rien n'a été connecté.",
   check_key_not_ready: "sa clé n'était pas encore prête ; il vérifie de nouveau la prochaine fois",
   check_dropped: "Sa vérification n'a pas pu lire l'app, il tourne donc à ses heures sans vérification pour l'instant. Coach peut corriger la vérification.",
   check_dropped_hourly: "Sa vérification n'a pas pu lire l'app, il tourne donc sans vérification pour l'instant, au plus une fois par heure. Coach peut corriger la vérification.",

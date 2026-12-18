@@ -179,6 +179,8 @@ export const en = {
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
+  connect_no_coach: "Coach isn't set up on this account yet, so there's no one to connect the app for. Nothing was connected.",
+  connect_direct_not_offered: "This app connects through a taf: ask Coach to set one up that uses it. Nothing was connected.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
   check_dropped: "Its check couldn't read the app, so it runs at its set times without the check for now. Coach can fix the check.",

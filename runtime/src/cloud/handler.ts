@@ -17615,10 +17615,12 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // later uses the app reuses the sign-in with only the tools its owner approves (listed meanwhile as `signed_in`).
       if (body.taf === undefined) {
         const coach = await coachOf(me.tenantID, deps);
-        if (!coach) throw new HTTPError(409, "Coach isn't set up on this account yet, so there's no one to connect the app for", { code: "no_coach" });
+        const w = wordsIn(langOf(event));
+        if (!coach) throw new HTTPError(409, w.connect_no_coach, { code: "no_coach", words: w.connect_no_coach });
         const row = await listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry.replace(/@\d+$/, "").replace(/^connector:[^:]+:/, ""))
           .then((page) => page.apps.find((a) => a.entry === entry)).catch(() => undefined);
-        const notOffered = (said = "This app connects through a taf: ask Coach to set one up that uses it") => new HTTPError(409, said, { code: "direct_not_offered" });
+        // The apps draw tafs cloud's words; planque's own line, English and written for Coach, stays the error for the record.
+        const notOffered = (said = w.connect_direct_not_offered) => new HTTPError(409, said, { code: "direct_not_offered", words: w.connect_direct_not_offered });
         if (row?.direct !== true) throw notOffered();
         // planque refuses a direct start it won't make (409: a Google app with no read-only scope): said as the same refusal, never widened here.
         return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined, true)

@@ -148,6 +148,8 @@ export const zhHant: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} 沒有使用這個應用程式。Coach 可以為 ${taf} 設定它。`,
   connect_tafs_unread: "目前讀取不到您的 taf，所以沒有連接任何東西。請稍後再試。",
+  connect_no_coach: "此帳戶尚未設定 Coach，所以沒有可為其連接應用程式的對象。沒有連接任何東西。",
+  connect_direct_not_offered: "此應用程式需透過 taf 連接：請 Coach 設定一個使用它的 taf。沒有連接任何東西。",
   check_key_not_ready: "它的金鑰還沒準備好；下次會再試一次",
   check_dropped: "它的檢查讀取不到這個應用程式，所以它現在在固定時間不經檢查就執行。Coach 可以修復這項檢查。",
   check_dropped_hourly: "它的檢查讀取不到這個應用程式，所以它現在不經檢查就執行，每小時最多一次。Coach 可以修復這項檢查。",

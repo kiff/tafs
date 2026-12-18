@@ -155,6 +155,8 @@ export const ja: Words = {
   },
   connect_not_needed: (taf: string) => `${taf}はこのアプリを使用しません。Coachが${taf}用に設定できます。`,
   connect_tafs_unread: "現在tafsを読み込めなかったため、何も接続されていません。少し待ってからもう一度お試しください。",
+  connect_no_coach: "このアカウントではまだCoachが設定されていないため、アプリを接続する相手がいません。何も接続されていません。",
+  connect_direct_not_offered: "このアプリはtafを通じて接続します。このアプリを使うtafを設定するようCoachに頼んでください。何も接続されていません。",
   check_key_not_ready: "キーの準備がまだできていませんでした。次の予定時刻にもう一度チェックします",
   check_dropped: "チェックでアプリを読み込めなかったため、当面はチェックなしで設定時刻に実行します。Coachがチェックを修正できます。",
   check_dropped_hourly: "チェックでアプリを読み込めなかったため、当面はチェックなしで、最大1時間に1回実行します。Coachがチェックを修正できます。",

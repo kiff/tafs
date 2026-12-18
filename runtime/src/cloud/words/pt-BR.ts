@@ -135,6 +135,8 @@ export const ptBR: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} não usa este app. O Coach pode configurá-lo para ${taf}.`,
   connect_tafs_unread: "Não foi possível ler seus tafs agora, por isso nada foi conectado. Tente novamente daqui a pouco.",
+  connect_no_coach: "O Coach ainda não está configurado nesta conta, por isso não há para quem conectar o app. Nada foi conectado.",
+  connect_direct_not_offered: "Este app se conecta por meio de um taf: peça ao Coach para configurar um que o use. Nada foi conectado.",
   check_key_not_ready: "sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler o app, por isso, por enquanto, roda nas horas definidas sem verificação. O Coach pode corrigi-la.",
   check_dropped_hourly: "A verificação não conseguiu ler o app, por isso, por enquanto, roda sem verificação, no máximo uma vez por hora. O Coach pode corrigi-la.",

@@ -154,6 +154,8 @@ export const nl: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} gebruikt deze app niet. Coach kan hem voor ${taf} instellen.`,
   connect_tafs_unread: "Je tafs konden nu niet worden gelezen, dus er is niets verbonden. Probeer het zo opnieuw.",
+  connect_no_coach: "Coach is nog niet ingesteld op dit account, dus er is niemand om de app voor te verbinden. Er is niets verbonden.",
+  connect_direct_not_offered: "Deze app wordt via een taf verbonden: vraag Coach er een in te stellen die hem gebruikt. Er is niets verbonden.",
   check_key_not_ready: "de sleutel was nog niet klaar; het controleert de volgende keer opnieuw",
   check_dropped: "De controle kon de app niet lezen, dus hij draait voorlopig op zijn tijden zonder controle. Coach kan de controle herstellen.",
   check_dropped_hourly: "De controle kon de app niet lezen, dus hij draait voorlopig zonder controle, hooguit één keer per uur. Coach kan de controle herstellen.",

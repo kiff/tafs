@@ -148,6 +148,8 @@ export const tr: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} taf'ı bu uygulamayı kullanmıyor. Coach onu ${taf} taf'ı için kurabilir.`,
   connect_tafs_unread: "Taf'larınız şu an okunamadı, bu yüzden hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin.",
+  connect_no_coach: "Coach bu hesapta henüz kurulmadı, bu yüzden uygulamanın kimin için bağlanacağı yok. Hiçbir şey bağlanmadı.",
+  connect_direct_not_offered: "Bu uygulama bir taf üzerinden bağlanır: Coach'tan onu kullanan bir taf kurmasını isteyin. Hiçbir şey bağlanmadı.",
   check_key_not_ready: "anahtarı henüz hazır değildi; bir sonraki sefer yeniden dener",
   check_dropped: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan belirlenen saatlerde çalışıyor. Coach kontrolü düzeltebilir.",
   check_dropped_hourly: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan, saatte en fazla bir kez çalışıyor. Coach kontrolü düzeltebilir.",

@@ -148,6 +148,8 @@ export const id: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} tidak menggunakan aplikasi ini. Coach bisa menyiapkannya untuk ${taf}.`,
   connect_tafs_unread: "Taf Anda tidak bisa dibaca sekarang, jadi tidak ada yang dihubungkan. Coba lagi sebentar lagi.",
+  connect_no_coach: "Coach belum disiapkan di akun ini, jadi tidak ada yang bisa dihubungkan dengan aplikasi ini. Tidak ada yang dihubungkan.",
+  connect_direct_not_offered: "Aplikasi ini terhubung melalui taf: minta Coach menyiapkan taf yang menggunakannya. Tidak ada yang dihubungkan.",
   check_key_not_ready: "kuncinya belum siap; ia mencoba lagi lain kali",
   check_dropped: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan pada waktu yang ditetapkan tanpa pemeriksaan. Coach bisa memperbaiki pemeriksaan itu.",
   check_dropped_hourly: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan tanpa pemeriksaan, paling banyak sekali per jam. Coach bisa memperbaiki pemeriksaan itu.",

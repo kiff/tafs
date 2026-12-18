@@ -152,6 +152,8 @@ export const ko: Words = {
   },
   connect_not_needed: (taf: string) => `${taf}은(는) 이 앱을 사용하지 않습니다. Coach가 ${taf}에 맞게 설정할 수 있습니다.`,
   connect_tafs_unread: "지금 내 tafs를 읽지 못해 아무것도 연결하지 않았습니다. 잠시 후 다시 시도하세요.",
+  connect_no_coach: "이 계정에는 아직 Coach가 설정되지 않아 앱을 연결할 대상이 없습니다. 아무것도 연결하지 않았습니다.",
+  connect_direct_not_offered: "이 앱은 taf를 통해 연결됩니다. 이 앱을 사용하는 taf를 설정해 달라고 Coach에게 요청하세요. 아무것도 연결하지 않았습니다.",
   check_key_not_ready: "키가 아직 준비되지 않았습니다. 다음 시간에 다시 확인합니다",
   check_dropped: "확인 단계에서 앱을 읽지 못해, 당분간 확인 없이 정해진 시간에 실행합니다. Coach가 확인을 고칠 수 있습니다.",
   check_dropped_hourly: "확인 단계에서 앱을 읽지 못해, 당분간 확인 없이 최대 1시간에 한 번 실행합니다. Coach가 확인을 고칠 수 있습니다.",

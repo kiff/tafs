@@ -148,6 +148,8 @@ export const vi: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} không dùng ứng dụng này. Coach có thể thiết lập nó cho ${taf}.`,
   connect_tafs_unread: "Hiện không đọc được các taf của bạn nên chưa kết nối gì. Hãy thử lại sau một lát.",
+  connect_no_coach: "Coach chưa được thiết lập trên tài khoản này, nên không có ai để kết nối ứng dụng. Chưa kết nối gì.",
+  connect_direct_not_offered: "Ứng dụng này kết nối qua một taf: hãy nhờ Coach thiết lập một taf dùng nó. Chưa kết nối gì.",
   check_key_not_ready: "khóa của nó chưa sẵn sàng; lần sau nó sẽ thử lại",
   check_dropped: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy vào các giờ đã định mà không kiểm tra. Coach có thể sửa bước kiểm tra.",
   check_dropped_hourly: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy không kiểm tra, tối đa mỗi giờ một lần. Coach có thể sửa bước kiểm tra.",

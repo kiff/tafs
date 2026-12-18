@@ -148,6 +148,8 @@ export const ro: Words = {
   },
   connect_not_needed: (taf: string) => `Taful ${taf} nu folosește această aplicație. Coach o poate configura pentru taful ${taf}.`,
   connect_tafs_unread: "Tafurile dvs. nu au putut fi citite acum, așa că nu s-a conectat nimic. Încercați din nou peste puțin timp.",
+  connect_no_coach: "Coach nu este încă configurat pe acest cont, așa că nu există pentru cine să se conecteze aplicația. Nu s-a conectat nimic.",
+  connect_direct_not_offered: "Această aplicație se conectează printr-un taf: cereți-i lui Coach să configureze un taf care o folosește. Nu s-a conectat nimic.",
   check_key_not_ready: "cheia lui nu era încă pregătită; se încearcă din nou data viitoare",
   check_dropped: "Verificarea lui nu a putut citi aplicația, așa că acum rulează la orele fixate, fără verificare. Coach poate repara verificarea.",
   check_dropped_hourly: "Verificarea lui nu a putut citi aplicația, așa că acum rulează fără verificare, cel mult o dată pe oră. Coach poate repara verificarea.",

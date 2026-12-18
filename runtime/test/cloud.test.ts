@@ -12897,8 +12897,9 @@ describe("Connect apps: which taf a connection goes to", () => {
   it("connects an app with no taf as the account's Coach, and only once Coach is set up", async () => {
     const w = tafs();
     const before = await post(w, "typeform@1", undefined as unknown as string);
-    expect(before).toMatchObject({ status: 409, body: { code: "no_coach" } });
+    expect(before).toMatchObject({ status: 409, body: { code: "no_coach", words: "Coach isn't set up on this account yet, so there's no one to connect the app for. Nothing was connected." } });
     expect(before.started).toEqual([]);
+    expect((await post(w, "typeform@1", undefined as unknown as string, { lang: "es" })).body.words).toBe("Coach aún no está configurado en esta cuenta, así que no hay para quién conectar la app. No se conectó nada.");
     w.tafs.held.set(`t_acme#taf-ssss0000000000000000`, { id: "taf-ssss0000000000000000", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "s", created: "2026-10-14T09:00:00Z" });
     // An app no taf uses, that planque marks direct: started all the same, for Coach's agent, as a direct start, with
     // the owner's login where given.
@@ -12914,7 +12915,9 @@ describe("Connect apps: which taf a connection goes to", () => {
     }
     // planque refuses a direct start it won't make (a Google app with no read-only scope): the same refusal, in planque's words, and no grant.
     const wide = await post(w, "connector:p:googledrive", undefined as unknown as string);
-    expect(wide).toMatchObject({ status: 409, body: { code: "direct_not_offered", error: "Google Drive connects through a taf. Ask Coach to set one up for it." } });
+    expect(wide).toMatchObject({ status: 409, body: { code: "direct_not_offered", error: "Google Drive connects through a taf. Ask Coach to set one up for it.",
+      words: "This app connects through a taf: ask Coach to set one up that uses it. Nothing was connected." } });
+    expect((await post(w, "connector:p:googledrive", undefined as unknown as string, { lang: "es" })).body.words).toBe("Esta app se conecta a través de un taf: pide a Coach que configure uno que la use. No se conectó nada.");
     expect(wide.started).toEqual([]);
     contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (a sign-in that grants no tools; a Google app's asks only for read-only scopes); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct.", r.body);
     expect((await post(w, "typeform@1", undefined as unknown as string, { login: "not one" })).body).toMatchObject({ code: "login_invalid" });

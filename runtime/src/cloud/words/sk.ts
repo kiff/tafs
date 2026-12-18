@@ -148,6 +148,8 @@ export const sk: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} túto aplikáciu nepoužíva. Coach ju môže pre taf ${taf} nastaviť.`,
   connect_tafs_unread: "Vaše tafy sa teraz nepodarilo načítať, takže sa nič nepripojilo. Skúste to o chvíľu znova.",
+  connect_no_coach: "Coach na tomto účte ešte nie je nastavený, takže nie je pre koho aplikáciu pripojiť. Nič sa nepripojilo.",
+  connect_direct_not_offered: "Táto aplikácia sa pripája cez taf: požiadajte Coacha, aby nastavil taf, ktorý ju používa. Nič sa nepripojilo.",
   check_key_not_ready: "jeho kľúč ešte nebol pripravený; nabudúce to skúsi znova",
   check_dropped: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží v pevných časoch bez kontroly. Coach môže kontrolu opraviť.",
   check_dropped_hourly: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží bez kontroly, najviac raz za hodinu. Coach môže kontrolu opraviť.",

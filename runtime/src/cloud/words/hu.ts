@@ -148,6 +148,8 @@ export const hu: Words = {
   },
   connect_not_needed: (taf: string) => `A(z) ${taf} taf nem használja ezt az alkalmazást. A Coach beállíthatja a(z) ${taf} tafhoz.`,
   connect_tafs_unread: "A tafjaidat most nem sikerült beolvasni, ezért semmi sem lett csatlakoztatva. Próbáld újra egy pillanat múlva.",
+  connect_no_coach: "A Coach még nincs beállítva ezen a fiókon, így nincs kinek csatlakoztatni az alkalmazást. Semmi sem lett csatlakoztatva.",
+  connect_direct_not_offered: "Ez az alkalmazás egy tafon keresztül csatlakozik: kérd meg a Coachot, hogy állítson be egy tafot, amely használja. Semmi sem lett csatlakoztatva.",
   check_key_not_ready: "a kulcsa még nem volt kész; legközelebb újra megpróbálja",
   check_dropped: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most a megadott időpontokban fut ellenőrzés nélkül. A Coach megjavíthatja az ellenőrzést.",
   check_dropped_hourly: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most ellenőrzés nélkül fut, óránként legfeljebb egyszer. A Coach megjavíthatja az ellenőrzést.",
