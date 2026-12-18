@@ -380,7 +380,7 @@ describe("Setup's definition on kiff/agents", () => {
     // The owner installed a version Coach made: the plan ends, never "install it" again.
     expect(flat).toContain(`A line "[taf <name> version N live]" says the owner installed it: if you made it here, show its plan with the last step done`);
     expect(flat).toContain("Then make it as the taf's next version, never as a new taf");
-    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, with only the agreed change");
+    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, every grant's opens kept as they are, with only the agreed change");
     // Option values are ids, the words go in the label: show refuses "EUR" (kiff/tafs#323).
     expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     // A change that can add or replace asks which (kiff/tafs#236, item 31).
