@@ -67,22 +67,8 @@
     "few": "Cardovi",
     "other": "Cardovi"
   },
-  "card.held.count_in_window": {
-    "one": "{count} poziv {window}{each}: ovo bi bio {nth} poziv{item}",
-    "few": "{count} poziva {window}{each}: ovo bi bio {nth} poziv{item}",
-    "other": "{count} poziva {window}{each}: ovo bi bio {nth} poziv{item}"
-  },
   "card.held.each_call_asks": "Svaki poziv prvo pita vas",
-  "card.held.for_each": " za svaki: {name}",
   "card.held.for_each_join": " za svaki: ",
-  "card.held.for_item": " za: {item}",
-  "card.held.over_count": {
-    "one": "Preko ograničenja od {count} poziva: ovo bi bio {nth} poziv",
-    "few": "Preko ograničenja od {count} poziva: ovo bi bio {nth} poziv",
-    "other": "Preko ograničenja od {count} poziva: ovo bi bio {nth} poziv"
-  },
-  "card.held.over_one_call": "{amount} je preko ograničenja od {cap} za jedan poziv",
-  "card.held.over_total": "{amount} bi premašilo ukupni iznos od {cap}",
   "card.hero.calls_left_of": {
     "one": "poziv preostao {window} od {limit}",
     "few": "poziva preostalo {window} od {limit}",
@@ -108,15 +94,6 @@
   "card.left_extra_room": "preostalo {current} od {own} + {extra} dodatnog prostora{until}{note}",
   "card.limit_can_not_raised_right": "Ograničenje trenutno ne može da se podigne odavde.",
   "card.limit_raised_read_balance_again": "Ograničenje je podignuto. Ponovo pročitajte stanje pre nego što ga podignete još jednom.",
-  "card.line.calls_in_window": {
-    "one": "{count} poziv {window}{then}",
-    "few": "{count} poziva {window}{then}",
-    "other": "{count} poziva {window}{then}"
-  },
-  "card.line.more_asks": "; za više prvo pita vas",
-  "card.line.then_asks": ", zatim pita vas",
-  "card.line.total_in_window": "{amount} ukupno {window}{then}",
-  "card.line.up_to_each": "do {amount} po pozivu",
   "card.more": {
     "one": "još {count}",
     "few": "još {count}",
@@ -132,7 +109,6 @@
   "card.outcome.over_total": "Preko ukupnog iznosa Carda",
   "card.outside_held": "Izvan: zadržano za vas",
   "card.outside_refused": "Izvan: odbijeno",
-  "card.over_limit_calls_would": "Preko ograničenja od {limit} poziva: ovo bi bio {nth} poziv",
   "card.revoke_failed": "KIFF nije opozvao Card. {why}",
   "card.revoked": "Opozvano",
   "card.rule.always_asks": "uvek pita vas",

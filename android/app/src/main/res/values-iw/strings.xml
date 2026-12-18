@@ -542,22 +542,8 @@
         <item quantity="two">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">קריאה אחת %2$s%3$s: זו תהיה ה-%4$s%5$s</item>
-        <item quantity="two">שתי קריאות %2$s%3$s: זו תהיה ה-%4$s%5$s</item>
-        <item quantity="other">%1$s קריאות %2$s%3$s: זו תהיה ה-%4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">כל קריאה שואלת אותך קודם</string>
-    <string name="card_held_for_each">" לכל %1$s"</string>
     <string name="card_held_for_each_join">" לכל "</string>
-    <string name="card_held_for_item">" עבור %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">מעבר למגבלה של קריאה אחת: זו תהיה ה-%2$s</item>
-        <item quantity="two">מעבר למגבלה של שתי קריאות: זו תהיה ה-%2$s</item>
-        <item quantity="other">מעבר למגבלה של %1$s קריאות: זו תהיה ה-%2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s הם מעבר למגבלה של %2$s לקריאה אחת</string>
-    <string name="card_held_over_total">%1$s היו חורגים מהסכום הכולל של %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">קריאה נותרה %2$s מתוך %3$s</item>
         <item quantity="two">קריאות נותרו %2$s מתוך %3$s</item>
@@ -583,15 +569,6 @@
     <string name="card_left_extra_room">נותר %1$s מתוך %2$s + %3$s מקום נוסף%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">אי אפשר להעלות את המגבלה מכאן כרגע.</string>
     <string name="card_limit_raised_read_balance_again">המגבלה הועלתה. יש לקרוא את היתרה שוב לפני שמעלים אותה פעם נוספת.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">קריאה אחת %2$s%3$s</item>
-        <item quantity="two">שתי קריאות %2$s%3$s</item>
-        <item quantity="other">%1$s קריאות %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; יותר שואל אותך קודם</string>
-    <string name="card_line_then_asks">, ואז הוא שואל אותך</string>
-    <string name="card_line_total_in_window">%1$s בסך הכול %2$s%3$s</string>
-    <string name="card_line_up_to_each">עד %1$s לכל אחד</string>
     <plurals name="card_more">
         <item quantity="one">עוד אחד</item>
         <item quantity="two">עוד שניים</item>
@@ -607,7 +584,6 @@
     <string name="card_outcome_over_total">מעבר לסכום הכולל של ה-Card</string>
     <string name="card_outside_held">בחוץ: מוחזק עבורך</string>
     <string name="card_outside_refused">בחוץ: נדחה</string>
-    <string name="card_over_limit_calls_would">מעבר למגבלה של %1$s קריאות: זו תהיה ה-%2$s</string>
     <string name="card_revoke_failed">KIFF לא ביטל את ה-Card. %1$s</string>
     <string name="card_revoked">בוטל</string>
     <string name="card_rule_always_asks">תמיד שואל אותך</string>

@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{window} {count} çağrı{each}: bu, {nth} çağrı olurdu{item}",
-    "other": "{window} {count} çağrı{each}: bu, {nth} çağrı olurdu{item}"
-  },
   "card.held.each_call_asks": "Her çağrı önce size sorar",
-  "card.held.for_each": " her {name} için",
   "card.held.for_each_join": " her biri için: ",
-  "card.held.for_item": " şunun için: {item}",
-  "card.held.over_count": {
-    "one": "{count} çağrılık sınırını aşıyor: bu, {nth} çağrı olurdu",
-    "other": "{count} çağrılık sınırını aşıyor: bu, {nth} çağrı olurdu"
-  },
-  "card.held.over_one_call": "{amount}, tek çağrı için {cap} sınırının üzerinde",
-  "card.held.over_total": "{amount}, {cap} toplamını aşardı",
   "card.hero.calls_left_of": {
     "one": "{window} {limit} içinden çağrı kaldı",
     "other": "{window} {limit} içinden çağrı kaldı"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "{current} kaldı, {own} + {extra} ek pay içinden{until}{note}",
   "card.limit_can_not_raised_right": "Limit şu anda buradan yükseltilemiyor.",
   "card.limit_raised_read_balance_again": "Limit yükseltildi. Bir kez daha yükseltmeden önce bakiyeyi tekrar okuyun.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çağrı{then}",
-    "other": "{window} {count} çağrı{then}"
-  },
-  "card.line.more_asks": "; fazlası önce size sorar",
-  "card.line.then_asks": ", sonra size sorar",
-  "card.line.total_in_window": "{window} toplam {amount}{then}",
-  "card.line.up_to_each": "her biri için en fazla {amount}",
   "card.more": {
     "one": "{count} tane daha",
     "other": "{count} tane daha"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card'ın toplamının üzerinde",
   "card.outside_held": "Dışında: sizin için tutuldu",
   "card.outside_refused": "Dışında: reddedildi",
-  "card.over_limit_calls_would": "{limit} çağrılık sınırını aşıyor: bu, {nth} çağrı olurdu",
   "card.revoke_failed": "KIFF Card'ı iptal etmedi. {why}",
   "card.revoked": "İptal edildi",
   "card.rule.always_asks": "her zaman size sorar",

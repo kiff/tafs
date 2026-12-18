@@ -506,18 +506,8 @@
     <plurals name="card_heading">
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="other">%1$s lượt gọi %2$s%3$s: đây sẽ là lượt thứ %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Mỗi lượt gọi đều hỏi bạn trước</string>
-    <string name="card_held_for_each">" cho mỗi %1$s"</string>
     <string name="card_held_for_each_join">" cho mỗi "</string>
-    <string name="card_held_for_item">" cho %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="other">Vượt giới hạn %1$s lượt gọi: đây sẽ là lượt thứ %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s vượt giới hạn %2$s cho một lượt gọi</string>
-    <string name="card_held_over_total">%1$s sẽ vượt tổng %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="other">lượt gọi còn lại %2$s trong %3$s</item>
     </plurals>
@@ -541,13 +531,6 @@
     <string name="card_left_extra_room">còn %1$s trong %2$s + %3$s dư địa thêm%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Hiện chưa thể nâng giới hạn từ đây.</string>
     <string name="card_limit_raised_read_balance_again">Giới hạn đã được nâng. Hãy đọc lại số dư trước khi nâng thêm lần nữa.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s lượt gọi %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; nhiều hơn thì hỏi bạn trước</string>
-    <string name="card_line_then_asks">, sau đó nó hỏi bạn</string>
-    <string name="card_line_total_in_window">tổng cộng %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">tối đa %1$s mỗi lần</string>
     <plurals name="card_more">
         <item quantity="other">thêm %1$s</item>
     </plurals>
@@ -561,7 +544,6 @@
     <string name="card_outcome_over_total">Vượt tổng của Card</string>
     <string name="card_outside_held">Ngoài phạm vi: giữ lại cho bạn</string>
     <string name="card_outside_refused">Ngoài phạm vi: bị từ chối</string>
-    <string name="card_over_limit_calls_would">Vượt giới hạn %1$s lượt gọi: đây sẽ là lượt thứ %2$s</string>
     <string name="card_revoke_failed">KIFF chưa thu hồi Card. %1$s</string>
     <string name="card_revoked">Đã thu hồi</string>
     <string name="card_rule_always_asks">luôn hỏi bạn</string>

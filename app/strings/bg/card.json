@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} заявка {window}{each}: тази би била {nth} поред{item}",
-    "other": "{count} заявки {window}{each}: тази би била {nth} поред{item}"
-  },
   "card.held.each_call_asks": "Всяка заявка първо ви пита",
-  "card.held.for_each": " за всеки {name}",
   "card.held.for_each_join": " за всеки ",
-  "card.held.for_item": " за {item}",
-  "card.held.over_count": {
-    "one": "Над лимита му от {count} заявка: тази би била {nth} поред",
-    "other": "Над лимита му от {count} заявки: тази би била {nth} поред"
-  },
-  "card.held.over_one_call": "{amount} надвишава лимита от {cap} за една заявка",
-  "card.held.over_total": "{amount} би надвишило общия лимит от {cap}",
   "card.hero.calls_left_of": {
     "one": "заявка остава {window} от {limit}",
     "other": "заявки остават {window} от {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "остава {current} от {own} + {extra} допълнителен лимит{until}{note}",
   "card.limit_can_not_raised_right": "Лимитът не може да бъде увеличен оттук в момента.",
   "card.limit_raised_read_balance_again": "Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.",
-  "card.line.calls_in_window": {
-    "one": "{count} заявка {window}{then}",
-    "other": "{count} заявки {window}{then}"
-  },
-  "card.line.more_asks": "; за повече първо ви пита",
-  "card.line.then_asks": ", след това ви пита",
-  "card.line.total_in_window": "общо {amount} {window}{then}",
-  "card.line.up_to_each": "до {amount} всяко",
   "card.more": {
     "one": "още {count}",
     "other": "още {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Над общия лимит на Card",
   "card.outside_held": "Извън: задържано за вас",
   "card.outside_refused": "Извън: отказано",
-  "card.over_limit_calls_would": "Над лимита му от {limit} заявки: тази би била {nth} поред",
   "card.revoke_failed": "KIFF не оттегли Card. {why}",
   "card.revoked": "Оттеглена",
   "card.rule.always_asks": "винаги ви пита",

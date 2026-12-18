@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} Aufruf {window}{each}: das wäre der {nth}{item}",
-    "other": "{count} Aufrufe {window}{each}: das wäre der {nth}{item}"
-  },
   "card.held.each_call_asks": "Jeder Aufruf fragt dich zuerst",
-  "card.held.for_each": " pro {name}",
   "card.held.for_each_join": " pro ",
-  "card.held.for_item": " für {item}",
-  "card.held.over_count": {
-    "one": "Über seinem Limit von {count} Aufruf: das wäre der {nth}",
-    "other": "Über seinem Limit von {count} Aufrufen: das wäre der {nth}"
-  },
-  "card.held.over_one_call": "{amount} liegt über dem Limit von {cap} für einen Aufruf",
-  "card.held.over_total": "{amount} würde die Summe von {cap} überschreiten",
   "card.hero.calls_left_of": {
     "one": "Aufruf {window} übrig von {limit}",
     "other": "Aufrufe {window} übrig von {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "noch {current} von {own} + {extra} Zusatzspielraum{until}{note}",
   "card.limit_can_not_raised_right": "Das Limit lässt sich gerade nicht von hier aus erhöhen.",
   "card.limit_raised_read_balance_again": "Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.",
-  "card.line.calls_in_window": {
-    "one": "{count} Aufruf {window}{then}",
-    "other": "{count} Aufrufe {window}{then}"
-  },
-  "card.line.more_asks": "; für mehr fragt er dich zuerst",
-  "card.line.then_asks": ", dann fragt er dich",
-  "card.line.total_in_window": "{amount} insgesamt {window}{then}",
-  "card.line.up_to_each": "bis zu {amount} pro Aufruf",
   "card.more": {
     "one": "{count} weitere",
     "other": "{count} weitere"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Über der Summe der Card",
   "card.outside_held": "Außerhalb: für dich zurückgehalten",
   "card.outside_refused": "Außerhalb: abgelehnt",
-  "card.over_limit_calls_would": "Über seinem Limit von {limit} Aufrufen: das wäre der {nth}",
   "card.revoke_failed": "KIFF hat die Card nicht widerrufen. {why}",
   "card.revoked": "Widerrufen",
   "card.rule.always_asks": "fragt dich immer",

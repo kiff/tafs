@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%2$s%3$s %1$s çagyryş: bu %5$s %4$s bolardy</item>
-        <item quantity="other">%2$s%3$s %1$s çagyryş: bu %5$s %4$s bolardy</item>
-    </plurals>
     <string name="card_held_each_call_asks">Her çagyryş ilki sizden soraýar</string>
-    <string name="card_held_for_each">" her %1$s üçin"</string>
     <string name="card_held_for_each_join">" her biri üçin "</string>
-    <string name="card_held_for_item">" %1$s üçin"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">%1$s çagyryş çäginden artyk: bu %2$s bolardy</item>
-        <item quantity="other">%1$s çagyryş çäginden artyk: bu %2$s bolardy</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s bir çagyryş üçin %2$s çäginden artyk</string>
-    <string name="card_held_over_total">%1$s %2$s jemden geçerdi</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">%3$s çäginden %2$s çagyryş galdy</item>
         <item quantity="other">%3$s çäginden %2$s çagyryş galdy</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">%2$s + %3$s goşmaça ýerden %1$s galdy%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Çägi häzir bu ýerden ýokary galdyryp bolmaýar.</string>
     <string name="card_limit_raised_read_balance_again">Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çagyryş%3$s</item>
-        <item quantity="other">%2$s %1$s çagyryş%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; has köp bolsa ilki sizden soraýar</string>
-    <string name="card_line_then_asks">, soňra ol sizden soraýar</string>
-    <string name="card_line_total_in_window">%2$s jemi %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri %1$s çenli</string>
     <plurals name="card_more">
         <item quantity="one">ýene %1$s</item>
         <item quantity="other">ýene %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card-yň jeminden artyk</string>
     <string name="card_outside_held">Daşynda: siziň üçin saklandy</string>
     <string name="card_outside_refused">Daşynda: ret edildi</string>
-    <string name="card_over_limit_calls_would">%1$s çagyryş çäginden artyk: bu %2$s bolardy</string>
     <string name="card_revoke_failed">KIFF Card-y ýatyrmady. %1$s</string>
     <string name="card_revoked">Ýatyryldy</string>
     <string name="card_rule_always_asks">hemişe sizden soraýar</string>

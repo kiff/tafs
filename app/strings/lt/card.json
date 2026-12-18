@@ -67,22 +67,8 @@
     "few": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} užklausa {window}{each}: ši būtų {nth}{item}",
-    "few": "{count} užklausos {window}{each}: ši būtų {nth}{item}",
-    "other": "{count} užklausų {window}{each}: ši būtų {nth}{item}"
-  },
   "card.held.each_call_asks": "Kiekviena užklausa pirmiausia klausia jūsų",
-  "card.held.for_each": " kiekvienam: {name}",
   "card.held.for_each_join": " kiekvienam: ",
-  "card.held.for_item": " – {item}",
-  "card.held.over_count": {
-    "one": "Viršijamas {count} užklausos limitas: ši būtų {nth}",
-    "few": "Viršijamas {count} užklausų limitas: ši būtų {nth}",
-    "other": "Viršijamas {count} užklausų limitas: ši būtų {nth}"
-  },
-  "card.held.over_one_call": "{amount} viršija {cap} limitą vienai užklausai",
-  "card.held.over_total": "{amount} viršytų {cap} bendrą sumą",
   "card.hero.calls_left_of": {
     "one": "užklausa liko {window} iš {limit}",
     "few": "užklausos liko {window} iš {limit}",
@@ -108,15 +94,6 @@
   "card.left_extra_room": "liko {current} iš {own} + {extra} papildomo rezervo{until}{note}",
   "card.limit_can_not_raised_right": "Šiuo metu limito čia padidinti negalima.",
   "card.limit_raised_read_balance_again": "Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.",
-  "card.line.calls_in_window": {
-    "one": "{count} užklausa {window}{then}",
-    "few": "{count} užklausos {window}{then}",
-    "other": "{count} užklausų {window}{then}"
-  },
-  "card.line.more_asks": "; daugiau – pirmiausia klausia jūsų",
-  "card.line.then_asks": ", paskui klausia jūsų",
-  "card.line.total_in_window": "{amount} iš viso {window}{then}",
-  "card.line.up_to_each": "iki {amount} vienu kartu",
   "card.more": {
     "one": "Dar {count}",
     "few": "Dar {count}",
@@ -132,7 +109,6 @@
   "card.outcome.over_total": "Viršija Card bendrą sumą",
   "card.outside_held": "Už ribų: sulaikyta, laukia jūsų",
   "card.outside_refused": "Už ribų: atmesta",
-  "card.over_limit_calls_would": "Viršijamas {limit} užklausų limitas: ši būtų {nth}",
   "card.revoke_failed": "KIFF neatšaukė Card. {why}",
   "card.revoked": "Atšaukta",
   "card.rule.always_asks": "visada klausia jūsų",

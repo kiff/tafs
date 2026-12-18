@@ -506,18 +506,8 @@
     <plurals name="card_heading">
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="other">%1$s panggilan %2$s%3$s: ini akan menjadi panggilan nomor %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Setiap panggilan bertanya kepada Anda lebih dulu</string>
-    <string name="card_held_for_each">" untuk setiap %1$s"</string>
     <string name="card_held_for_each_join">" untuk setiap "</string>
-    <string name="card_held_for_item">" untuk %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="other">Melebihi batasnya sebesar %1$s panggilan: ini akan menjadi panggilan nomor %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s melebihi batas %2$s untuk satu panggilan</string>
-    <string name="card_held_over_total">%1$s akan melebihi total %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="other">panggilan tersisa %2$s dari %3$s</item>
     </plurals>
@@ -541,13 +531,6 @@
     <string name="card_left_extra_room">sisa %1$s dari %2$s + %3$s ruang tambahan%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Batas tidak dapat dinaikkan dari sini saat ini.</string>
     <string name="card_limit_raised_read_balance_again">Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s panggilan %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; selebihnya bertanya kepada Anda lebih dulu</string>
-    <string name="card_line_then_asks">, lalu ia bertanya kepada Anda</string>
-    <string name="card_line_total_in_window">%1$s total %2$s%3$s</string>
-    <string name="card_line_up_to_each">hingga %1$s per panggilan</string>
     <plurals name="card_more">
         <item quantity="other">%1$s lagi</item>
     </plurals>
@@ -561,7 +544,6 @@
     <string name="card_outcome_over_total">Melebihi total Card</string>
     <string name="card_outside_held">Di luar: ditahan untuk Anda</string>
     <string name="card_outside_refused">Di luar: ditolak</string>
-    <string name="card_over_limit_calls_would">Melebihi batasnya sebesar %1$s panggilan: ini akan menjadi panggilan nomor %2$s</string>
     <string name="card_revoke_failed">KIFF tidak mencabut Card. %1$s</string>
     <string name="card_revoked">Dicabut</string>
     <string name="card_rule_always_asks">selalu bertanya kepada Anda</string>

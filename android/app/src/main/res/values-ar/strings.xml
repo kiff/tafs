@@ -596,28 +596,8 @@
         <item quantity="many">Cards</item>
         <item quantity="other">Cards</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="zero">لا استدعاءات %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-        <item quantity="one">استدعاء واحد %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-        <item quantity="two">استدعاءان %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-        <item quantity="few">%1$s استدعاءات %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-        <item quantity="many">%1$s استدعاءً %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-        <item quantity="other">%1$s استدعاء %2$s%3$s: سيكون هذا الاستدعاء رقم %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">كل استدعاء يسألك أولًا</string>
-    <string name="card_held_for_each">" لكل %1$s"</string>
     <string name="card_held_for_each_join">" لكل "</string>
-    <string name="card_held_for_item">" لـ %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="zero">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-        <item quantity="one">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-        <item quantity="two">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-        <item quantity="few">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-        <item quantity="many">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-        <item quantity="other">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s يتجاوز حد %2$s للاستدعاء الواحد</string>
-    <string name="card_held_over_total">%1$s سيتجاوز إجمالي %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="zero">لا استدعاءات متبقية %2$s من %3$s</item>
         <item quantity="one">استدعاء متبقٍ %2$s من %3$s</item>
@@ -646,18 +626,6 @@
     <string name="card_left_extra_room">المتبقي %1$s من %2$s + %3$s مساحة إضافية%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">لا يمكن رفع الحد من هنا الآن.</string>
     <string name="card_limit_raised_read_balance_again">تم رفع الحد. اقرأ الرصيد مرة أخرى قبل رفعه مرة أخرى.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">لا استدعاءات %2$s%3$s</item>
-        <item quantity="one">استدعاء واحد %2$s%3$s</item>
-        <item quantity="two">استدعاءان %2$s%3$s</item>
-        <item quantity="few">%1$s استدعاءات %2$s%3$s</item>
-        <item quantity="many">%1$s استدعاءً %2$s%3$s</item>
-        <item quantity="other">%1$s استدعاء %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ والمزيد يسألك أولًا</string>
-    <string name="card_line_then_asks">، ثم يسألك</string>
-    <string name="card_line_total_in_window">%1$s إجمالًا %2$s%3$s</string>
-    <string name="card_line_up_to_each">حتى %1$s لكل استدعاء</string>
     <plurals name="card_more">
         <item quantity="zero">لا مزيد</item>
         <item quantity="one">واحد آخر</item>
@@ -676,7 +644,6 @@
     <string name="card_outcome_over_total">يتجاوز إجمالي الـ Card</string>
     <string name="card_outside_held">خارجها: معلّق لك</string>
     <string name="card_outside_refused">خارجها: مرفوض</string>
-    <string name="card_over_limit_calls_would">تجاوز حده البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</string>
     <string name="card_revoke_failed">لم يُلغِ KIFF الـ Card. %1$s</string>
     <string name="card_revoked">أُلغيت</string>
     <string name="card_rule_always_asks">يسألك دائمًا</string>

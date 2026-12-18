@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} llamada {window}{each}: esta sería la {nth}{item}",
-    "other": "{count} llamadas {window}{each}: esta sería la {nth}{item}"
-  },
   "card.held.each_call_asks": "Cada llamada te pregunta primero",
-  "card.held.for_each": " por cada {name}",
   "card.held.for_each_join": " por cada ",
-  "card.held.for_item": " para {item}",
-  "card.held.over_count": {
-    "one": "Supera su límite de {count} llamada: esta sería la {nth}",
-    "other": "Supera su límite de {count} llamadas: esta sería la {nth}"
-  },
-  "card.held.over_one_call": "{amount} supera el límite de {cap} por llamada",
-  "card.held.over_total": "{amount} superaría el total de {cap}",
   "card.hero.calls_left_of": {
     "one": "llamada restante {window} de {limit}",
     "other": "llamadas restantes {window} de {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "quedan {current} de {own} + {extra} de margen extra{until}{note}",
   "card.limit_can_not_raised_right": "Ahora mismo no se puede subir el límite desde aquí.",
   "card.limit_raised_read_balance_again": "Se subió el límite. Vuelve a leer el saldo antes de subirlo otra vez.",
-  "card.line.calls_in_window": {
-    "one": "{count} llamada {window}{then}",
-    "other": "{count} llamadas {window}{then}"
-  },
-  "card.line.more_asks": "; si es más, te pregunta primero",
-  "card.line.then_asks": ", después te pregunta",
-  "card.line.total_in_window": "{amount} en total {window}{then}",
-  "card.line.up_to_each": "hasta {amount} cada vez",
   "card.more": {
     "one": "{count} más",
     "other": "{count} más"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Supera el total de la Card",
   "card.outside_held": "Fuera: retenida para ti",
   "card.outside_refused": "Fuera: rechazada",
-  "card.over_limit_calls_would": "Supera su límite de {limit} llamadas: esta sería la {nth}",
   "card.revoke_failed": "KIFF no revocó la Card. {why}",
   "card.revoked": "Revocada",
   "card.rule.always_asks": "siempre te pregunta",

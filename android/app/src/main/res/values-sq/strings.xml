@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card-e</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s thirrje %2$s%3$s: kjo do të ishte thirrja e %4$s%5$s</item>
-        <item quantity="other">%1$s thirrje %2$s%3$s: kjo do të ishte thirrja e %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Çdo thirrje ju pyet më parë</string>
-    <string name="card_held_for_each">" për çdo: %1$s"</string>
     <string name="card_held_for_each_join">" për çdo: "</string>
-    <string name="card_held_for_item">" për: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Mbi kufirin e %1$s thirrjeje: kjo do të ishte thirrja e %2$s</item>
-        <item quantity="other">Mbi kufirin e %1$s thirrjeve: kjo do të ishte thirrja e %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s është mbi kufirin prej %2$s për një thirrje</string>
-    <string name="card_held_over_total">%1$s do ta kalonte totalin prej %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">thirrje e mbetur %2$s nga %3$s</item>
         <item quantity="other">thirrje të mbetura %2$s nga %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">mbeten %1$s nga %2$s + %3$s hapësirë shtesë%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Kufiri nuk mund të rritet që këtu tani.</string>
     <string name="card_limit_raised_read_balance_again">Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s thirrje %2$s%3$s</item>
-        <item quantity="other">%1$s thirrje %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; për më shumë ju pyet më parë</string>
-    <string name="card_line_then_asks">, pastaj ju pyet</string>
-    <string name="card_line_total_in_window">%1$s gjithsej %2$s%3$s</string>
-    <string name="card_line_up_to_each">deri në %1$s për thirrje</string>
     <plurals name="card_more">
         <item quantity="one">edhe %1$s</item>
         <item quantity="other">edhe %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Mbi totalin e Card-it</string>
     <string name="card_outside_held">Jashtë: mbajtur për ju</string>
     <string name="card_outside_refused">Jashtë: refuzuar</string>
-    <string name="card_over_limit_calls_would">Mbi kufirin prej %1$s thirrjesh: kjo do të ishte thirrja e %2$s</string>
     <string name="card_revoke_failed">KIFF nuk e revokoi Card-in. %1$s</string>
     <string name="card_revoked">Revokuar</string>
     <string name="card_rule_always_asks">ju pyet gjithmonë</string>

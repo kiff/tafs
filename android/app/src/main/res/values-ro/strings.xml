@@ -542,22 +542,8 @@
         <item quantity="few">Carduri</item>
         <item quantity="other">Carduri</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s apel %2$s%3$s: acesta ar fi apelul %4$s%5$s</item>
-        <item quantity="few">%1$s apeluri %2$s%3$s: acesta ar fi apelul %4$s%5$s</item>
-        <item quantity="other">%1$s de apeluri %2$s%3$s: acesta ar fi apelul %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Fiecare apel vă întreabă mai întâi</string>
-    <string name="card_held_for_each">" pentru fiecare %1$s"</string>
     <string name="card_held_for_each_join">" pentru fiecare "</string>
-    <string name="card_held_for_item">" pentru %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Peste limita sa de %1$s apel: acesta ar fi apelul %2$s</item>
-        <item quantity="few">Peste limita sa de %1$s apeluri: acesta ar fi apelul %2$s</item>
-        <item quantity="other">Peste limita sa de %1$s de apeluri: acesta ar fi apelul %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s depășește limita de %2$s pentru un apel</string>
-    <string name="card_held_over_total">%1$s ar depăși totalul de %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">apel rămas %2$s din %3$s</item>
         <item quantity="few">apeluri rămase %2$s din %3$s</item>
@@ -583,15 +569,6 @@
     <string name="card_left_extra_room">rămas %1$s din %2$s + %3$s spațiu suplimentar%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limita nu poate fi mărită de aici acum.</string>
     <string name="card_limit_raised_read_balance_again">Limita a fost mărită. Citiți din nou soldul înainte de a o mări încă o dată.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s apel %2$s%3$s</item>
-        <item quantity="few">%1$s apeluri %2$s%3$s</item>
-        <item quantity="other">%1$s de apeluri %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; pentru mai mult vă întreabă mai întâi</string>
-    <string name="card_line_then_asks">, apoi vă întreabă</string>
-    <string name="card_line_total_in_window">%1$s în total %2$s%3$s</string>
-    <string name="card_line_up_to_each">până la %1$s fiecare</string>
     <plurals name="card_more">
         <item quantity="one">încă %1$s</item>
         <item quantity="few">încă %1$s</item>
@@ -607,7 +584,6 @@
     <string name="card_outcome_over_total">Peste totalul Cardului</string>
     <string name="card_outside_held">În afară: reținut pentru dvs.</string>
     <string name="card_outside_refused">În afară: refuzat</string>
-    <string name="card_over_limit_calls_would">Peste limita sa de %1$s apeluri: acesta ar fi apelul %2$s</string>
     <string name="card_revoke_failed">KIFF nu a revocat Cardul. %1$s</string>
     <string name="card_revoked">Revocat</string>
     <string name="card_rule_always_asks">vă întreabă mereu</string>

@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} барање {window}{each}: ова би било {nth}{item}",
-    "other": "{count} барања {window}{each}: ова би било {nth}{item}"
-  },
   "card.held.each_call_asks": "Секое барање прво те прашува",
-  "card.held.for_each": " за секој {name}",
   "card.held.for_each_join": " за секој ",
-  "card.held.for_item": " за {item}",
-  "card.held.over_count": {
-    "one": "Над неговиот лимит од {count} барање: ова би било {nth}",
-    "other": "Над неговиот лимит од {count} барања: ова би било {nth}"
-  },
-  "card.held.over_one_call": "{amount} е над лимитот од {cap} за едно барање",
-  "card.held.over_total": "{amount} би го надминало вкупниот износ од {cap}",
   "card.hero.calls_left_of": {
     "one": "барање преостанува {window} од {limit}",
     "other": "барања преостануваат {window} од {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "преостанува {current} од {own} + {extra} дополнителен простор{until}{note}",
   "card.limit_can_not_raised_right": "Лимитот сега не може да се зголеми оттука.",
   "card.limit_raised_read_balance_again": "Лимитот е зголемен. Прочитај го салдото повторно пред да го зголемиш уште еднаш.",
-  "card.line.calls_in_window": {
-    "one": "{count} барање {window}{then}",
-    "other": "{count} барања {window}{then}"
-  },
-  "card.line.more_asks": "; повеќе те прашува прво",
-  "card.line.then_asks": ", потоа те прашува",
-  "card.line.total_in_window": "{amount} вкупно {window}{then}",
-  "card.line.up_to_each": "до {amount} за секое",
   "card.more": {
     "one": "уште {count}",
     "other": "уште {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Над вкупниот износ на Card",
   "card.outside_held": "Надвор: задржано за тебе",
   "card.outside_refused": "Надвор: одбиено",
-  "card.over_limit_calls_would": "Над неговиот лимит од {limit} барања: ова би било {nth}",
   "card.revoke_failed": "KIFF не го отповика Card. {why}",
   "card.revoked": "Отповикан",
   "card.rule.always_asks": "секогаш те прашува",

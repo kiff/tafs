@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card-lar"
   },
-  "card.held.count_in_window": {
-    "one": "{window} {count} çağırış{each}: bu, {nth}{item} olacaq",
-    "other": "{window} {count} çağırış{each}: bu, {nth}{item} olacaq"
-  },
   "card.held.each_call_asks": "Hər çağırış əvvəlcə sizdən soruşur",
-  "card.held.for_each": " hər {name} üçün",
   "card.held.for_each_join": " hər biri üçün ",
-  "card.held.for_item": " bunun üçün: {item}",
-  "card.held.over_count": {
-    "one": "{count} çağırış limitini aşır: bu, {nth} olacaq",
-    "other": "{count} çağırış limitini aşır: bu, {nth} olacaq"
-  },
-  "card.held.over_one_call": "{amount} bir çağırış üçün {cap} limitini aşır",
-  "card.held.over_total": "{amount} {cap} cəmini aşardı",
   "card.hero.calls_left_of": {
     "one": "çağırış qalıb: {window} {limit} limitdən",
     "other": "çağırış qalıb: {window} {limit} limitdən"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "qalıb {current}, {own} + {extra} əlavə yerdən{until}{note}",
   "card.limit_can_not_raised_right": "Limit hazırda buradan artırıla bilmir.",
   "card.limit_raised_read_balance_again": "Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çağırış{then}",
-    "other": "{window} {count} çağırış{then}"
-  },
-  "card.line.more_asks": "; çoxu əvvəlcə sizdən soruşur",
-  "card.line.then_asks": ", sonra sizdən soruşur",
-  "card.line.total_in_window": "{window} cəmi {amount}{then}",
-  "card.line.up_to_each": "hər biri {amount}-dək",
   "card.more": {
     "one": "daha {count}",
     "other": "daha {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card-ın cəmini aşır",
   "card.outside_held": "Kənarda: sizin üçün saxlanılıb",
   "card.outside_refused": "Kənarda: rədd edildi",
-  "card.over_limit_calls_would": "{limit} çağırış limitini aşır: bu, {nth} olacaq",
   "card.revoke_failed": "KIFF Card-ı ləğv etmədi. {why}",
   "card.revoked": "Ləğv edildi",
   "card.rule.always_asks": "həmişə sizdən soruşur",

@@ -542,22 +542,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="zero">%1$s izsaukumi %2$s%3$s: šis būtu %4$s%5$s</item>
-        <item quantity="one">%1$s izsaukums %2$s%3$s: šis būtu %4$s%5$s</item>
-        <item quantity="other">%1$s izsaukumi %2$s%3$s: šis būtu %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Katrs izsaukums vispirms jautā tev</string>
-    <string name="card_held_for_each">" par katru: %1$s"</string>
     <string name="card_held_for_each_join">" par katru: "</string>
-    <string name="card_held_for_item">" par: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="zero">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</item>
-        <item quantity="one">Pārsniedz tā limitu (%1$s izsaukums): šis būtu %2$s</item>
-        <item quantity="other">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s pārsniedz viena izsaukuma limitu %2$s</string>
-    <string name="card_held_over_total">%1$s pārsniegtu kopsummu %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="zero">izsaukumi atlikuši %2$s no %3$s</item>
         <item quantity="one">izsaukums atlicis %2$s no %3$s</item>
@@ -583,15 +569,6 @@
     <string name="card_left_extra_room">atlicis %1$s no %2$s + %3$s papildu rezerve%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu pašlaik nevar palielināt no šejienes.</string>
     <string name="card_limit_raised_read_balance_again">Limits tika palielināts. Pirms to palielini vēlreiz, vēlreiz nolasi atlikumu.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">%1$s izsaukumi %2$s%3$s</item>
-        <item quantity="one">%1$s izsaukums %2$s%3$s</item>
-        <item quantity="other">%1$s izsaukumi %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; par vairāk tas vispirms jautā tev</string>
-    <string name="card_line_then_asks">, pēc tam tas jautā tev</string>
-    <string name="card_line_total_in_window">%1$s kopā %2$s%3$s</string>
-    <string name="card_line_up_to_each">līdz %1$s par katru</string>
     <plurals name="card_more">
         <item quantity="zero">vēl %1$s</item>
         <item quantity="one">vēl %1$s</item>
@@ -607,7 +584,6 @@
     <string name="card_outcome_over_total">Pārsniedz Card kopsummu</string>
     <string name="card_outside_held">Ārpus: aizturēts, gaida tevi</string>
     <string name="card_outside_refused">Ārpus: atteikts</string>
-    <string name="card_over_limit_calls_would">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</string>
     <string name="card_revoke_failed">KIFF neatsauca Card. %1$s</string>
     <string name="card_revoked">Atsaukta</string>
     <string name="card_rule_always_asks">vienmēr jautā tev</string>

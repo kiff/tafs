@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} aanroep {window}{each}: dit zou de {nth}{item} zijn",
-    "other": "{count} aanroepen {window}{each}: dit zou de {nth}{item} zijn"
-  },
   "card.held.each_call_asks": "Elke aanroep vraagt het je eerst",
-  "card.held.for_each": " voor elke {name}",
   "card.held.for_each_join": " voor elke ",
-  "card.held.for_item": " voor {item}",
-  "card.held.over_count": {
-    "one": "Boven de limiet van {count} aanroep: dit zou de {nth} zijn",
-    "other": "Boven de limiet van {count} aanroepen: dit zou de {nth} zijn"
-  },
-  "card.held.over_one_call": "{amount} is boven de limiet van {cap} voor één aanroep",
-  "card.held.over_total": "{amount} zou boven het totaal van {cap} uitkomen",
   "card.hero.calls_left_of": {
     "one": "aanroep over {window} van {limit}",
     "other": "aanroepen over {window} van {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "over {current} van {own} + {extra} extra ruimte{until}{note}",
   "card.limit_can_not_raised_right": "De limiet kan nu niet vanaf hier worden verhoogd.",
   "card.limit_raised_read_balance_again": "De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.",
-  "card.line.calls_in_window": {
-    "one": "{count} aanroep {window}{then}",
-    "other": "{count} aanroepen {window}{then}"
-  },
-  "card.line.more_asks": "; meer vraagt het je eerst",
-  "card.line.then_asks": ", daarna vraagt het jou",
-  "card.line.total_in_window": "{amount} in totaal {window}{then}",
-  "card.line.up_to_each": "tot {amount} per keer",
   "card.more": {
     "one": "nog {count}",
     "other": "nog {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Boven het totaal van de Card",
   "card.outside_held": "Buiten: vastgehouden voor jou",
   "card.outside_refused": "Buiten: geweigerd",
-  "card.over_limit_calls_would": "Boven de limiet van {limit} aanroepen: dit zou de {nth} zijn",
   "card.revoke_failed": "KIFF heeft de Card niet ingetrokken. {why}",
   "card.revoked": "Ingetrokken",
   "card.rule.always_asks": "vraagt het je altijd",

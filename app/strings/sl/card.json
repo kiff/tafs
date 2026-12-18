@@ -75,24 +75,8 @@
     "few": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} klic {window}{each}: to bi bil {nth}{item}",
-    "two": "{count} klica {window}{each}: to bi bil {nth}{item}",
-    "few": "{count} klici {window}{each}: to bi bil {nth}{item}",
-    "other": "{count} klicev {window}{each}: to bi bil {nth}{item}"
-  },
   "card.held.each_call_asks": "Vsak klic najprej vpraša vas",
-  "card.held.for_each": " za vsak {name}",
   "card.held.for_each_join": " za vsak ",
-  "card.held.for_item": " za {item}",
-  "card.held.over_count": {
-    "one": "Prek njegove omejitve {count} klica: to bi bil {nth}",
-    "two": "Prek njegove omejitve {count} klicev: to bi bil {nth}",
-    "few": "Prek njegove omejitve {count} klicev: to bi bil {nth}",
-    "other": "Prek njegove omejitve {count} klicev: to bi bil {nth}"
-  },
-  "card.held.over_one_call": "{amount} presega omejitev {cap} za en klic",
-  "card.held.over_total": "{amount} bi preseglo skupno omejitev {cap}",
   "card.hero.calls_left_of": {
     "one": "klic ostane {window} od {limit}",
     "two": "klica ostaneta {window} od {limit}",
@@ -119,16 +103,6 @@
   "card.left_extra_room": "ostane {current} od {own} + {extra} dodatnega prostora{until}{note}",
   "card.limit_can_not_raised_right": "Omejitve trenutno ni mogoče zvišati od tu.",
   "card.limit_raised_read_balance_again": "Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.",
-  "card.line.calls_in_window": {
-    "one": "{count} klic {window}{then}",
-    "two": "{count} klica {window}{then}",
-    "few": "{count} klici {window}{then}",
-    "other": "{count} klicev {window}{then}"
-  },
-  "card.line.more_asks": "; več najprej vpraša vas",
-  "card.line.then_asks": ", nato vpraša vas",
-  "card.line.total_in_window": "skupno {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} vsak",
   "card.more": {
     "one": "še {count}",
     "two": "še {count}",
@@ -145,7 +119,6 @@
   "card.outcome.over_total": "Prek skupne omejitve Card",
   "card.outside_held": "Zunaj: zadržano za vas",
   "card.outside_refused": "Zunaj: zavrnjeno",
-  "card.over_limit_calls_would": "Prek njegove omejitve {limit} klicev: to bi bil {nth}",
   "card.revoke_failed": "KIFF ni odvzel Card. {why}",
   "card.revoked": "Odvzeto",
   "card.rule.always_asks": "vedno vpraša vas",

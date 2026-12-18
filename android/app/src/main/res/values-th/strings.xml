@@ -506,18 +506,8 @@
     <plurals name="card_heading">
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="other">%1$s การเรียก %2$s%3$s: นี่จะเป็นครั้งที่ %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">ทุกการเรียกจะถามคุณก่อน</string>
-    <string name="card_held_for_each">" สำหรับแต่ละ %1$s"</string>
     <string name="card_held_for_each_join">" สำหรับแต่ละ "</string>
-    <string name="card_held_for_item">" สำหรับ %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="other">เกินขีดจำกัด %1$s การเรียกของมัน: นี่จะเป็นครั้งที่ %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s เกินขีดจำกัด %2$s สำหรับหนึ่งการเรียก</string>
-    <string name="card_held_over_total">%1$s จะเกินยอดรวม %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="other">การเรียกที่เหลือ %2$s จาก %3$s</item>
     </plurals>
@@ -541,13 +531,6 @@
     <string name="card_left_extra_room">เหลือ %1$s จาก %2$s + %3$s พื้นที่เพิ่ม%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ตอนนี้เพิ่มขีดจำกัดจากที่นี่ไม่ได้</string>
     <string name="card_limit_raised_read_balance_again">เพิ่มขีดจำกัดแล้ว อ่านยอดคงเหลืออีกครั้งก่อนเพิ่มอีก</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s การเรียก %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; มากกว่านั้นจะถามคุณก่อน</string>
-    <string name="card_line_then_asks">" จากนั้นมันจะถามคุณ"</string>
-    <string name="card_line_total_in_window">รวม %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">สูงสุด %1$s ต่อครั้ง</string>
     <plurals name="card_more">
         <item quantity="other">อีก %1$s</item>
     </plurals>
@@ -561,7 +544,6 @@
     <string name="card_outcome_over_total">เกินยอดรวมของ Card</string>
     <string name="card_outside_held">นอก Card: พักไว้ให้คุณ</string>
     <string name="card_outside_refused">นอก Card: ปฏิเสธ</string>
-    <string name="card_over_limit_calls_would">เกินขีดจำกัด %1$s การเรียกของมัน: นี่จะเป็นครั้งที่ %2$s</string>
     <string name="card_revoke_failed">KIFF ไม่ได้เพิกถอน Card %1$s</string>
     <string name="card_revoked">เพิกถอนแล้ว</string>
     <string name="card_rule_always_asks">ถามคุณเสมอ</string>

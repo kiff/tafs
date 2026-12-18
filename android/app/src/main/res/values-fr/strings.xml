@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cards</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s appel %2$s%3$s : ce serait le %4$s%5$s</item>
-        <item quantity="other">%1$s appels %2$s%3$s : ce serait le %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Chaque appel vous demande d\'abord</string>
-    <string name="card_held_for_each">" pour chaque %1$s"</string>
     <string name="card_held_for_each_join">" pour chaque "</string>
-    <string name="card_held_for_item">" pour %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Au-delà de sa limite de %1$s appel : ce serait le %2$s</item>
-        <item quantity="other">Au-delà de sa limite de %1$s appels : ce serait le %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s dépasse la limite de %2$s pour un appel</string>
-    <string name="card_held_over_total">%1$s dépasserait le total de %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">appel restant %2$s sur %3$s</item>
         <item quantity="other">appels restants %2$s sur %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">restants %1$s sur %2$s + %3$s de marge supplémentaire%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">La limite ne peut pas être relevée d\'ici pour le moment.</string>
     <string name="card_limit_raised_read_balance_again">La limite a été relevée. Relisez le solde avant de la relever encore.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s appel %2$s%3$s</item>
-        <item quantity="other">%1$s appels %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">" ; au-delà, il vous demande d\'abord"</string>
-    <string name="card_line_then_asks">, puis il vous demande</string>
-    <string name="card_line_total_in_window">%1$s au total %2$s%3$s</string>
-    <string name="card_line_up_to_each">jusqu\'à %1$s chacun</string>
     <plurals name="card_more">
         <item quantity="one">%1$s de plus</item>
         <item quantity="other">%1$s de plus</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Au-delà du total de la Card</string>
     <string name="card_outside_held">Hors Card : retenu pour vous</string>
     <string name="card_outside_refused">Hors Card : refusé</string>
-    <string name="card_over_limit_calls_would">Au-delà de sa limite de %1$s appels : ce serait le %2$s</string>
     <string name="card_revoke_failed">KIFF n\'a pas révoqué la Card. %1$s</string>
     <string name="card_revoked">Révoquée</string>
     <string name="card_rule_always_asks">vous demande toujours</string>

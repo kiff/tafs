@@ -91,28 +91,8 @@
     "many": "Cards",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "zero": "لا استدعاءات {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}",
-    "one": "استدعاء واحد {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}",
-    "two": "استدعاءان {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}",
-    "few": "{count} استدعاءات {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}",
-    "many": "{count} استدعاءً {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}",
-    "other": "{count} استدعاء {window}{each}: سيكون هذا الاستدعاء رقم {nth}{item}"
-  },
   "card.held.each_call_asks": "كل استدعاء يسألك أولًا",
-  "card.held.for_each": " لكل {name}",
   "card.held.for_each_join": " لكل ",
-  "card.held.for_item": " لـ {item}",
-  "card.held.over_count": {
-    "zero": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
-    "one": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
-    "two": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
-    "few": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
-    "many": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
-    "other": "تجاوز حدها البالغ {count} استدعاء: سيكون هذا الاستدعاء رقم {nth}"
-  },
-  "card.held.over_one_call": "{amount} يتجاوز حد {cap} للاستدعاء الواحد",
-  "card.held.over_total": "{amount} سيتجاوز إجمالي {cap}",
   "card.hero.calls_left_of": {
     "zero": "لا استدعاءات متبقية {window} من {limit}",
     "one": "استدعاء متبقٍ {window} من {limit}",
@@ -141,18 +121,6 @@
   "card.left_extra_room": "المتبقي {current} من {own} + {extra} مساحة إضافية{until}{note}",
   "card.limit_can_not_raised_right": "لا يمكن رفع الحد من هنا الآن.",
   "card.limit_raised_read_balance_again": "تم رفع الحد. اقرأ الرصيد مرة أخرى قبل رفعه مرة أخرى.",
-  "card.line.calls_in_window": {
-    "zero": "لا استدعاءات {window}{then}",
-    "one": "استدعاء واحد {window}{then}",
-    "two": "استدعاءان {window}{then}",
-    "few": "{count} استدعاءات {window}{then}",
-    "many": "{count} استدعاءً {window}{then}",
-    "other": "{count} استدعاء {window}{then}"
-  },
-  "card.line.more_asks": "؛ والمزيد يسألك أولًا",
-  "card.line.then_asks": "، ثم يسألك",
-  "card.line.total_in_window": "{amount} إجمالًا {window}{then}",
-  "card.line.up_to_each": "حتى {amount} لكل استدعاء",
   "card.more": {
     "zero": "لا مزيد",
     "one": "واحد آخر",
@@ -171,7 +139,6 @@
   "card.outcome.over_total": "يتجاوز إجمالي الـ Card",
   "card.outside_held": "خارجها: معلّق لك",
   "card.outside_refused": "خارجها: مرفوض",
-  "card.over_limit_calls_would": "تجاوز حده البالغ {limit} استدعاء: سيكون هذا الاستدعاء رقم {nth}",
   "card.revoke_failed": "لم يُلغِ KIFF الـ Card. {why}",
   "card.revoked": "أُلغيت",
   "card.rule.always_asks": "يسألك دائمًا",

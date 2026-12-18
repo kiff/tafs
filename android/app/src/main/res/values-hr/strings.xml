@@ -542,22 +542,8 @@
         <item quantity="few">Cardovi</item>
         <item quantity="other">Cardovi</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s poziv %2$s%3$s: ovo bi bio %4$s poziv%5$s</item>
-        <item quantity="few">%1$s poziva %2$s%3$s: ovo bi bio %4$s poziv%5$s</item>
-        <item quantity="other">%1$s poziva %2$s%3$s: ovo bi bio %4$s poziv%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Svaki poziv najprije pita vas</string>
-    <string name="card_held_for_each">" za svaki: %1$s"</string>
     <string name="card_held_for_each_join">" za svaki: "</string>
-    <string name="card_held_for_item">" za: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</item>
-        <item quantity="few">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</item>
-        <item quantity="other">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s je iznad ograničenja od %2$s za jedan poziv</string>
-    <string name="card_held_over_total">%1$s bi premašilo ukupni iznos od %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">poziv preostao %2$s od %3$s</item>
         <item quantity="few">poziva preostalo %2$s od %3$s</item>
@@ -583,15 +569,6 @@
     <string name="card_left_extra_room">preostalo %1$s od %2$s + %3$s dodatnog prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ograničenje se trenutačno ne može podići odavde.</string>
     <string name="card_limit_raised_read_balance_again">Ograničenje je podignuto. Pročitajte stanje ponovno prije nego što ga podignete još jednom.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s poziv %2$s%3$s</item>
-        <item quantity="few">%1$s poziva %2$s%3$s</item>
-        <item quantity="other">%1$s poziva %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; više pita vas najprije</string>
-    <string name="card_line_then_asks">, zatim pita vas</string>
-    <string name="card_line_total_in_window">%1$s ukupno %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s po pozivu</string>
     <plurals name="card_more">
         <item quantity="one">još %1$s</item>
         <item quantity="few">još %1$s</item>
@@ -607,7 +584,6 @@
     <string name="card_outcome_over_total">Iznad ukupnog iznosa Carda</string>
     <string name="card_outside_held">Izvan: zadržano za vas</string>
     <string name="card_outside_refused">Izvan: odbijeno</string>
-    <string name="card_over_limit_calls_would">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</string>
     <string name="card_revoke_failed">KIFF nije opozvao Card. %1$s</string>
     <string name="card_revoked">Opozvano</string>
     <string name="card_rule_always_asks">uvijek pita vas</string>

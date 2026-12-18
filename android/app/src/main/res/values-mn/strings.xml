@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%2$s %1$s дуудлага%3$s: энэ нь %4$s%5$s байх байсан</item>
-        <item quantity="other">%2$s %1$s дуудлага%3$s: энэ нь %4$s%5$s байх байсан</item>
-    </plurals>
     <string name="card_held_each_call_asks">Дуудлага бүр эхлээд танаас асууна</string>
-    <string name="card_held_for_each">" %1$s бүрт"</string>
     <string name="card_held_for_each_join">" бүрт "</string>
-    <string name="card_held_for_item">" %1$s-д"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Түүний %1$s дуудлагын хязгаараас хэтэрсэн: энэ нь %2$s байх байсан</item>
-        <item quantity="other">Түүний %1$s дуудлагын хязгаараас хэтэрсэн: энэ нь %2$s байх байсан</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s нь нэг дуудлагын %2$s хязгаараас хэтэрсэн</string>
-    <string name="card_held_over_total">%1$s нь %2$s-ийн нийт дүнгээс хэтрэх байсан</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">%2$s %3$s-ээс дуудлага үлдсэн</item>
         <item quantity="other">%2$s %3$s-ээс дуудлага үлдсэн</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">%2$s + %3$s нэмэлт зайнаас %1$s үлдсэн%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.</string>
     <string name="card_limit_raised_read_balance_again">Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s дуудлага%3$s</item>
-        <item quantity="other">%2$s %1$s дуудлага%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; түүнээс илүүд эхлээд танаас асууна</string>
-    <string name="card_line_then_asks">, дараа нь танаас асууна</string>
-    <string name="card_line_total_in_window">%2$s нийт %1$s%3$s</string>
-    <string name="card_line_up_to_each">тус бүр %1$s хүртэл</string>
     <plurals name="card_more">
         <item quantity="one">дахин %1$s</item>
         <item quantity="other">дахин %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card-ын нийт дүнгээс хэтэрсэн</string>
     <string name="card_outside_held">Гадуур: таны төлөө түр барьсан</string>
     <string name="card_outside_refused">Гадуур: татгалзсан</string>
-    <string name="card_over_limit_calls_would">Түүний %1$s дуудлагын хязгаараас хэтэрсэн: энэ нь %2$s байх байсан</string>
     <string name="card_revoke_failed">KIFF Card-ыг хүчингүй болгосонгүй. %1$s</string>
     <string name="card_revoked">Хүчингүй болсон</string>
     <string name="card_rule_always_asks">үргэлж танаас асууна</string>

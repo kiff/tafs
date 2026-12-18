@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%2$s %1$s कल%3$s: यो %4$s%5$s हुने थियो</item>
-        <item quantity="other">%2$s %1$s कल%3$s: यो %4$s%5$s हुने थियो</item>
-    </plurals>
     <string name="card_held_each_call_asks">प्रत्येक कलले पहिले तपाईंलाई सोध्छ</string>
-    <string name="card_held_for_each">" प्रत्येक %1$s का लागि"</string>
     <string name="card_held_for_each_join">" प्रत्येकका लागि "</string>
-    <string name="card_held_for_item">" %1$s का लागि"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">यसको %1$s कलको सीमा नाघ्यो: यो %2$s हुने थियो</item>
-        <item quantity="other">यसको %1$s कलको सीमा नाघ्यो: यो %2$s हुने थियो</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s एउटा कलको %2$s सीमाभन्दा बढी छ</string>
-    <string name="card_held_over_total">%1$s ले %2$s को जम्मा नाघ्ने थियो</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">%2$s %3$s मध्ये कल बाँकी</item>
         <item quantity="other">%2$s %3$s मध्ये कल बाँकी</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">%2$s + %3$s थप ठाउँमध्ये %1$s बाँकी%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">सीमा अहिले यहाँबाट बढाउन सकिँदैन।</string>
     <string name="card_limit_raised_read_balance_again">सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s कल%3$s</item>
-        <item quantity="other">%2$s %1$s कल%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ</string>
-    <string name="card_line_then_asks">, त्यसपछि तपाईंलाई सोध्छ</string>
-    <string name="card_line_total_in_window">%2$s जम्मा %1$s%3$s</string>
-    <string name="card_line_up_to_each">प्रति एक %1$s सम्म</string>
     <plurals name="card_more">
         <item quantity="one">थप %1$s</item>
         <item quantity="other">थप %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card को जम्मा सीमाभन्दा बढी</string>
     <string name="card_outside_held">बाहिर: तपाईंका लागि रोकिएको</string>
     <string name="card_outside_refused">बाहिर: अस्वीकृत</string>
-    <string name="card_over_limit_calls_would">यसको %1$s कलको सीमा नाघ्यो: यो %2$s हुने थियो</string>
     <string name="card_revoke_failed">KIFF ले Card रद्द गरेन। %1$s</string>
     <string name="card_revoked">रद्द गरिएको</string>
     <string name="card_rule_always_asks">सधैँ तपाईंलाई सोध्छ</string>

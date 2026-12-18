@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} ზარი {window}{each}: ეს იქნებოდა {nth} ზარი{item}",
-    "other": "{count} ზარი {window}{each}: ეს იქნებოდა {nth} ზარი{item}"
-  },
   "card.held.each_call_asks": "ყოველი ზარი ჯერ გეკითხებათ",
-  "card.held.for_each": " თითოეულისთვის: {name}",
   "card.held.for_each_join": " თითოეულისთვის: ",
-  "card.held.for_item": " ამისთვის: {item}",
-  "card.held.over_count": {
-    "one": "{count} ზარის ლიმიტს ზემოთ: ეს იქნებოდა {nth} ზარი",
-    "other": "{count} ზარის ლიმიტს ზემოთ: ეს იქნებოდა {nth} ზარი"
-  },
-  "card.held.over_one_call": "{amount} აღემატება {cap}-ის ლიმიტს ერთ ზარზე",
-  "card.held.over_total": "{amount} გადააჭარბებდა {cap}-ის ჯამს",
   "card.hero.calls_left_of": {
     "one": "ზარი დარჩა {window} {limit}-დან",
     "other": "ზარი დარჩა {window} {limit}-დან"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "დარჩა {current} {own}-დან + {extra} დამატებითი სივრცე{until}{note}",
   "card.limit_can_not_raised_right": "ლიმიტი ახლა აქედან ვერ გაიზრდება.",
   "card.limit_raised_read_balance_again": "ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.",
-  "card.line.calls_in_window": {
-    "one": "{count} ზარი {window}{then}",
-    "other": "{count} ზარი {window}{then}"
-  },
-  "card.line.more_asks": "; მეტისთვის ჯერ გეკითხებათ",
-  "card.line.then_asks": ", შემდეგ გეკითხებათ",
-  "card.line.total_in_window": "{amount} სულ {window}{then}",
-  "card.line.up_to_each": "{amount}-მდე თითო ზარზე",
   "card.more": {
     "one": "კიდევ {count}",
     "other": "კიდევ {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card-ის ჯამზე მეტი",
   "card.outside_held": "გარეთ: დაგიკავათ",
   "card.outside_refused": "გარეთ: უარყოფილია",
-  "card.over_limit_calls_would": "{limit} ზარის ლიმიტს ზემოთ: ეს იქნებოდა {nth} ზარი",
   "card.revoke_failed": "KIFF-მა Card არ გააუქმა. {why}",
   "card.revoked": "გაუქმებულია",
   "card.rule.always_asks": "ყოველთვის გეკითხებათ",

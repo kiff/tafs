@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{window}{each} {count} çagyryş: bu {item} {nth} bolardy",
-    "other": "{window}{each} {count} çagyryş: bu {item} {nth} bolardy"
-  },
   "card.held.each_call_asks": "Her çagyryş ilki sizden soraýar",
-  "card.held.for_each": " her {name} üçin",
   "card.held.for_each_join": " her biri üçin ",
-  "card.held.for_item": " {item} üçin",
-  "card.held.over_count": {
-    "one": "{count} çagyryş çäginden artyk: bu {nth} bolardy",
-    "other": "{count} çagyryş çäginden artyk: bu {nth} bolardy"
-  },
-  "card.held.over_one_call": "{amount} bir çagyryş üçin {cap} çäginden artyk",
-  "card.held.over_total": "{amount} {cap} jemden geçerdi",
   "card.hero.calls_left_of": {
     "one": "{limit} çäginden {window} çagyryş galdy",
     "other": "{limit} çäginden {window} çagyryş galdy"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "{own} + {extra} goşmaça ýerden {current} galdy{until}{note}",
   "card.limit_can_not_raised_right": "Çägi häzir bu ýerden ýokary galdyryp bolmaýar.",
   "card.limit_raised_read_balance_again": "Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çagyryş{then}",
-    "other": "{window} {count} çagyryş{then}"
-  },
-  "card.line.more_asks": "; has köp bolsa ilki sizden soraýar",
-  "card.line.then_asks": ", soňra ol sizden soraýar",
-  "card.line.total_in_window": "{window} jemi {amount}{then}",
-  "card.line.up_to_each": "her biri {amount} çenli",
   "card.more": {
     "one": "ýene {count}",
     "other": "ýene {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card-yň jeminden artyk",
   "card.outside_held": "Daşynda: siziň üçin saklandy",
   "card.outside_refused": "Daşynda: ret edildi",
-  "card.over_limit_calls_would": "{limit} çagyryş çäginden artyk: bu {nth} bolardy",
   "card.revoke_failed": "KIFF Card-y ýatyrmady. {why}",
   "card.revoked": "Ýatyryldy",
   "card.rule.always_asks": "hemişe sizden soraýar",

@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cards</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s call %2$s%3$s: this would be the %4$s%5$s</item>
-        <item quantity="other">%1$s calls %2$s%3$s: this would be the %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Each call asks you first</string>
-    <string name="card_held_for_each">" for each %1$s"</string>
     <string name="card_held_for_each_join">" for each "</string>
-    <string name="card_held_for_item">" for %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Over its limit of %1$s calls: this would be the %2$s</item>
-        <item quantity="other">Over its limit of %1$s calls: this would be the %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s is over the %2$s limit for one call</string>
-    <string name="card_held_over_total">%1$s would go over the %2$s total</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">call left %2$s of %3$s</item>
         <item quantity="other">calls left %2$s of %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">left %1$s of %2$s + %3$s extra room%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">The limit can\'t be raised from here right now.</string>
     <string name="card_limit_raised_read_balance_again">The limit was raised. Read the balance again before raising it once more.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s call %2$s%3$s</item>
-        <item quantity="other">%1$s calls %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; more asks you first</string>
-    <string name="card_line_then_asks">, then it asks you</string>
-    <string name="card_line_total_in_window">%1$s in total %2$s%3$s</string>
-    <string name="card_line_up_to_each">up to %1$s each</string>
     <plurals name="card_more">
         <item quantity="one">%1$s more</item>
         <item quantity="other">%1$s more</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Over the Card\'s total</string>
     <string name="card_outside_held">Outside: held for you</string>
     <string name="card_outside_refused">Outside: refused</string>
-    <string name="card_over_limit_calls_would">Over its limit of %1$s calls: this would be the %2$s</string>
     <string name="card_revoke_failed">KIFF didn\'t revoke the Card. %1$s</string>
     <string name="card_revoked">Revoked</string>
     <string name="card_rule_always_asks">always asks you</string>

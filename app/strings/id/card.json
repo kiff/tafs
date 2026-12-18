@@ -51,18 +51,8 @@
   "card.heading": {
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "other": "{count} panggilan {window}{each}: ini akan menjadi panggilan nomor {nth}{item}"
-  },
   "card.held.each_call_asks": "Setiap panggilan bertanya kepada Anda lebih dulu",
-  "card.held.for_each": " untuk setiap {name}",
   "card.held.for_each_join": " untuk setiap ",
-  "card.held.for_item": " untuk {item}",
-  "card.held.over_count": {
-    "other": "Melebihi batasnya sebesar {count} panggilan: ini akan menjadi panggilan nomor {nth}"
-  },
-  "card.held.over_one_call": "{amount} melebihi batas {cap} untuk satu panggilan",
-  "card.held.over_total": "{amount} akan melebihi total {cap}",
   "card.hero.calls_left_of": {
     "other": "panggilan tersisa {window} dari {limit}"
   },
@@ -86,13 +76,6 @@
   "card.left_extra_room": "sisa {current} dari {own} + {extra} ruang tambahan{until}{note}",
   "card.limit_can_not_raised_right": "Batas tidak dapat dinaikkan dari sini saat ini.",
   "card.limit_raised_read_balance_again": "Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.",
-  "card.line.calls_in_window": {
-    "other": "{count} panggilan {window}{then}"
-  },
-  "card.line.more_asks": "; selebihnya bertanya kepada Anda lebih dulu",
-  "card.line.then_asks": ", lalu ia bertanya kepada Anda",
-  "card.line.total_in_window": "{amount} total {window}{then}",
-  "card.line.up_to_each": "hingga {amount} per panggilan",
   "card.more": {
     "other": "{count} lagi"
   },
@@ -106,7 +89,6 @@
   "card.outcome.over_total": "Melebihi total Card",
   "card.outside_held": "Di luar: ditahan untuk Anda",
   "card.outside_refused": "Di luar: ditolak",
-  "card.over_limit_calls_would": "Melebihi batasnya sebesar {limit} panggilan: ini akan menjadi panggilan nomor {nth}",
   "card.revoke_failed": "KIFF tidak mencabut Card. {why}",
   "card.revoked": "Dicabut",
   "card.rule.always_asks": "selalu bertanya kepada Anda",

@@ -506,18 +506,8 @@
     <plurals name="card_heading">
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="other">%1$s ການໂທ %2$s%3$s: ນີ້ຈະເປັນ%4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">ທຸກການໂທຖາມທ່ານກ່ອນ</string>
-    <string name="card_held_for_each">" ສຳລັບແຕ່ລະ %1$s"</string>
     <string name="card_held_for_each_join">" ສຳລັບແຕ່ລະ "</string>
-    <string name="card_held_for_item">" ສຳລັບ %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="other">ເກີນຂີດຈຳກັດ %1$s ການໂທ: ນີ້ຈະເປັນ%2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s ເກີນຂີດຈຳກັດ %2$s ຕໍ່ການໂທໜຶ່ງເທື່ອ</string>
-    <string name="card_held_over_total">%1$s ຈະເກີນຍອດລວມ %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="other">ການໂທທີ່ເຫຼືອ %2$s ຈາກ %3$s</item>
     </plurals>
@@ -541,13 +531,6 @@
     <string name="card_left_extra_room">ເຫຼືອ %1$s ຈາກ %2$s + %3$s ພື້ນທີ່ເພີ່ມ%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ດຽວນີ້ເພີ່ມຂີດຈຳກັດຈາກບ່ອນນີ້ບໍ່ໄດ້.</string>
     <string name="card_limit_raised_read_balance_again">ເພີ່ມຂີດຈຳກັດແລ້ວ. ອ່ານຍອດຄົງເຫຼືອອີກກ່ອນເພີ່ມອີກຄັ້ງ.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s ການໂທ %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ</string>
-    <string name="card_line_then_asks">" ແລ້ວມັນຖາມທ່ານ"</string>
-    <string name="card_line_total_in_window">%1$s ທັງໝົດ %2$s%3$s</string>
-    <string name="card_line_up_to_each">ສູງສຸດ %1$s ຕໍ່ເທື່ອ</string>
     <plurals name="card_more">
         <item quantity="other">ອີກ %1$s</item>
     </plurals>
@@ -561,7 +544,6 @@
     <string name="card_outcome_over_total">ເກີນຍອດລວມຂອງ Card</string>
     <string name="card_outside_held">ນອກ: ພັກໄວ້ໃຫ້ທ່ານ</string>
     <string name="card_outside_refused">ນອກ: ປະຕິເສດ</string>
-    <string name="card_over_limit_calls_would">ເກີນຂີດຈຳກັດ %1$s ການໂທ: ນີ້ຈະເປັນ%2$s</string>
     <string name="card_revoke_failed">KIFF ບໍ່ໄດ້ຖອນ Card. %1$s</string>
     <string name="card_revoked">ຖອນແລ້ວ</string>
     <string name="card_rule_always_asks">ຖາມທ່ານສະເໝີ</string>

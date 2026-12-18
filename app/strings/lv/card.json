@@ -67,22 +67,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "zero": "{count} izsaukumi {window}{each}: šis būtu {nth}{item}",
-    "one": "{count} izsaukums {window}{each}: šis būtu {nth}{item}",
-    "other": "{count} izsaukumi {window}{each}: šis būtu {nth}{item}"
-  },
   "card.held.each_call_asks": "Katrs izsaukums vispirms jautā tev",
-  "card.held.for_each": " par katru: {name}",
   "card.held.for_each_join": " par katru: ",
-  "card.held.for_item": " par: {item}",
-  "card.held.over_count": {
-    "zero": "Pārsniedz tā limitu ({count} izsaukumi): šis būtu {nth}",
-    "one": "Pārsniedz tā limitu ({count} izsaukums): šis būtu {nth}",
-    "other": "Pārsniedz tā limitu ({count} izsaukumi): šis būtu {nth}"
-  },
-  "card.held.over_one_call": "{amount} pārsniedz viena izsaukuma limitu {cap}",
-  "card.held.over_total": "{amount} pārsniegtu kopsummu {cap}",
   "card.hero.calls_left_of": {
     "zero": "izsaukumi atlikuši {window} no {limit}",
     "one": "izsaukums atlicis {window} no {limit}",
@@ -108,15 +94,6 @@
   "card.left_extra_room": "atlicis {current} no {own} + {extra} papildu rezerve{until}{note}",
   "card.limit_can_not_raised_right": "Limitu pašlaik nevar palielināt no šejienes.",
   "card.limit_raised_read_balance_again": "Limits tika palielināts. Pirms to palielini vēlreiz, vēlreiz nolasi atlikumu.",
-  "card.line.calls_in_window": {
-    "zero": "{count} izsaukumi {window}{then}",
-    "one": "{count} izsaukums {window}{then}",
-    "other": "{count} izsaukumi {window}{then}"
-  },
-  "card.line.more_asks": "; par vairāk tas vispirms jautā tev",
-  "card.line.then_asks": ", pēc tam tas jautā tev",
-  "card.line.total_in_window": "{amount} kopā {window}{then}",
-  "card.line.up_to_each": "līdz {amount} par katru",
   "card.more": {
     "zero": "vēl {count}",
     "one": "vēl {count}",
@@ -132,7 +109,6 @@
   "card.outcome.over_total": "Pārsniedz Card kopsummu",
   "card.outside_held": "Ārpus: aizturēts, gaida tevi",
   "card.outside_refused": "Ārpus: atteikts",
-  "card.over_limit_calls_would": "Pārsniedz tā limitu ({limit} izsaukumi): šis būtu {nth}",
   "card.revoke_failed": "KIFF neatsauca Card. {why}",
   "card.revoked": "Atsaukta",
   "card.rule.always_asks": "vienmēr jautā tev",

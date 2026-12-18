@@ -560,24 +560,8 @@
         <item quantity="few">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s klic %2$s%3$s: to bi bil %4$s%5$s</item>
-        <item quantity="two">%1$s klica %2$s%3$s: to bi bil %4$s%5$s</item>
-        <item quantity="few">%1$s klici %2$s%3$s: to bi bil %4$s%5$s</item>
-        <item quantity="other">%1$s klicev %2$s%3$s: to bi bil %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Vsak klic najprej vpraša vas</string>
-    <string name="card_held_for_each">" za vsak %1$s"</string>
     <string name="card_held_for_each_join">" za vsak "</string>
-    <string name="card_held_for_item">" za %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Prek njegove omejitve %1$s klica: to bi bil %2$s</item>
-        <item quantity="two">Prek njegove omejitve %1$s klicev: to bi bil %2$s</item>
-        <item quantity="few">Prek njegove omejitve %1$s klicev: to bi bil %2$s</item>
-        <item quantity="other">Prek njegove omejitve %1$s klicev: to bi bil %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s presega omejitev %2$s za en klic</string>
-    <string name="card_held_over_total">%1$s bi preseglo skupno omejitev %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">klic ostane %2$s od %3$s</item>
         <item quantity="two">klica ostaneta %2$s od %3$s</item>
@@ -604,16 +588,6 @@
     <string name="card_left_extra_room">ostane %1$s od %2$s + %3$s dodatnega prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Omejitve trenutno ni mogoče zvišati od tu.</string>
     <string name="card_limit_raised_read_balance_again">Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s klic %2$s%3$s</item>
-        <item quantity="two">%1$s klica %2$s%3$s</item>
-        <item quantity="few">%1$s klici %2$s%3$s</item>
-        <item quantity="other">%1$s klicev %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; več najprej vpraša vas</string>
-    <string name="card_line_then_asks">, nato vpraša vas</string>
-    <string name="card_line_total_in_window">skupno %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s vsak</string>
     <plurals name="card_more">
         <item quantity="one">še %1$s</item>
         <item quantity="two">še %1$s</item>
@@ -630,7 +604,6 @@
     <string name="card_outcome_over_total">Prek skupne omejitve Card</string>
     <string name="card_outside_held">Zunaj: zadržano za vas</string>
     <string name="card_outside_refused">Zunaj: zavrnjeno</string>
-    <string name="card_over_limit_calls_would">Prek njegove omejitve %1$s klicev: to bi bil %2$s</string>
     <string name="card_revoke_failed">KIFF ni odvzel Card. %1$s</string>
     <string name="card_revoked">Odvzeto</string>
     <string name="card_rule_always_asks">vedno vpraša vas</string>

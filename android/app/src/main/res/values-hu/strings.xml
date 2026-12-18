@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cardok</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s hívás %2$s%3$s: ez lenne a(z) %4$s%5$s</item>
-        <item quantity="other">%1$s hívás %2$s%3$s: ez lenne a(z) %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Minden hívás előbb téged kérdez</string>
-    <string name="card_held_for_each">" minden %1$s esetén"</string>
     <string name="card_held_for_each_join">" mindegyik esetén: "</string>
-    <string name="card_held_for_item">" ehhez: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Túllépi a(z) %1$s hívásos limitjét: ez lenne a(z) %2$s</item>
-        <item quantity="other">Túllépi a(z) %1$s hívásos limitjét: ez lenne a(z) %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s túllépi az egy hívásra szóló %2$s limitet</string>
-    <string name="card_held_over_total">%1$s túllépné a(z) %2$s összesítőt</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">hívás maradt %2$s, ennyiből: %3$s</item>
         <item quantity="other">hívás maradt %2$s, ennyiből: %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">maradt %1$s, ennyiből: %2$s + %3$s extra keret%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">A limit most innen nem emelhető.</string>
     <string name="card_limit_raised_read_balance_again">A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s hívás %2$s%3$s</item>
-        <item quantity="other">%1$s hívás %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; a több előbb téged kérdez</string>
-    <string name="card_line_then_asks">, utána téged kérdez</string>
-    <string name="card_line_total_in_window">összesen %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">egyenként legfeljebb %1$s</string>
     <plurals name="card_more">
         <item quantity="one">még %1$s</item>
         <item quantity="other">még %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Túllépi a Card összesítőjét</string>
     <string name="card_outside_held">Kívül: visszatartva neked</string>
     <string name="card_outside_refused">Kívül: elutasítva</string>
-    <string name="card_over_limit_calls_would">Túllépi a(z) %1$s hívásos limitjét: ez lenne a(z) %2$s</string>
     <string name="card_revoke_failed">A KIFF nem vonta vissza a Cardot. %1$s</string>
     <string name="card_revoked">Visszavonva</string>
     <string name="card_rule_always_asks">mindig téged kérdez</string>

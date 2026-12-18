@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s crida %2$s%3$s: aquesta seria la %4$s%5$s</item>
-        <item quantity="other">%1$s crides %2$s%3$s: aquesta seria la %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Cada crida et pregunta primer</string>
-    <string name="card_held_for_each">" per a cada %1$s"</string>
     <string name="card_held_for_each_join">" per a cada "</string>
-    <string name="card_held_for_item">" per a %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Per sobre del seu límit d\'%1$s crida: aquesta seria la %2$s</item>
-        <item quantity="other">Per sobre del seu límit de %1$s crides: aquesta seria la %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s supera el límit de %2$s per a una crida</string>
-    <string name="card_held_over_total">%1$s superaria el total de %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">crida restant %2$s de %3$s</item>
         <item quantity="other">crides restants %2$s de %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">queda %1$s de %2$s + %3$s de marge addicional%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ara mateix el límit no es pot pujar des d\'aquí.</string>
     <string name="card_limit_raised_read_balance_again">El límit s\'ha pujat. Torna a llegir el saldo abans de tornar-lo a pujar.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s crida %2$s%3$s</item>
-        <item quantity="other">%1$s crides %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; més et pregunta primer</string>
-    <string name="card_line_then_asks">, i després et pregunta</string>
-    <string name="card_line_total_in_window">%1$s en total %2$s%3$s</string>
-    <string name="card_line_up_to_each">fins a %1$s cada un</string>
     <plurals name="card_more">
         <item quantity="one">%1$s més</item>
         <item quantity="other">%1$s més</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Per sobre del total del Card</string>
     <string name="card_outside_held">Fora: retinguda per a tu</string>
     <string name="card_outside_refused">Fora: rebutjada</string>
-    <string name="card_over_limit_calls_would">Per sobre del seu límit de %1$s crides: aquesta seria la %2$s</string>
     <string name="card_revoke_failed">KIFF no ha revocat el Card. %1$s</string>
     <string name="card_revoked">Revocat</string>
     <string name="card_rule_always_asks">sempre et pregunta</string>

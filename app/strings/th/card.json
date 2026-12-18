@@ -51,18 +51,8 @@
   "card.heading": {
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "other": "{count} การเรียก {window}{each}: นี่จะเป็นครั้งที่ {nth}{item}"
-  },
   "card.held.each_call_asks": "ทุกการเรียกจะถามคุณก่อน",
-  "card.held.for_each": " สำหรับแต่ละ {name}",
   "card.held.for_each_join": " สำหรับแต่ละ ",
-  "card.held.for_item": " สำหรับ {item}",
-  "card.held.over_count": {
-    "other": "เกินขีดจำกัด {count} การเรียกของมัน: นี่จะเป็นครั้งที่ {nth}"
-  },
-  "card.held.over_one_call": "{amount} เกินขีดจำกัด {cap} สำหรับหนึ่งการเรียก",
-  "card.held.over_total": "{amount} จะเกินยอดรวม {cap}",
   "card.hero.calls_left_of": {
     "other": "การเรียกที่เหลือ {window} จาก {limit}"
   },
@@ -86,13 +76,6 @@
   "card.left_extra_room": "เหลือ {current} จาก {own} + {extra} พื้นที่เพิ่ม{until}{note}",
   "card.limit_can_not_raised_right": "ตอนนี้เพิ่มขีดจำกัดจากที่นี่ไม่ได้",
   "card.limit_raised_read_balance_again": "เพิ่มขีดจำกัดแล้ว อ่านยอดคงเหลืออีกครั้งก่อนเพิ่มอีก",
-  "card.line.calls_in_window": {
-    "other": "{count} การเรียก {window}{then}"
-  },
-  "card.line.more_asks": "; มากกว่านั้นจะถามคุณก่อน",
-  "card.line.then_asks": " จากนั้นมันจะถามคุณ",
-  "card.line.total_in_window": "รวม {amount} {window}{then}",
-  "card.line.up_to_each": "สูงสุด {amount} ต่อครั้ง",
   "card.more": {
     "other": "อีก {count}"
   },
@@ -106,7 +89,6 @@
   "card.outcome.over_total": "เกินยอดรวมของ Card",
   "card.outside_held": "นอก Card: พักไว้ให้คุณ",
   "card.outside_refused": "นอก Card: ปฏิเสธ",
-  "card.over_limit_calls_would": "เกินขีดจำกัด {limit} การเรียกของมัน: นี่จะเป็นครั้งที่ {nth}",
   "card.revoke_failed": "KIFF ไม่ได้เพิกถอน Card {why}",
   "card.revoked": "เพิกถอนแล้ว",
   "card.rule.always_asks": "ถามคุณเสมอ",

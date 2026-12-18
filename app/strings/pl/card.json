@@ -75,24 +75,8 @@
     "many": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} wywołanie {window}{each}: to byłoby {nth}{item}",
-    "few": "{count} wywołania {window}{each}: to byłoby {nth}{item}",
-    "many": "{count} wywołań {window}{each}: to byłoby {nth}{item}",
-    "other": "{count} wywołania {window}{each}: to byłoby {nth}{item}"
-  },
   "card.held.each_call_asks": "Każde wywołanie najpierw pyta Ciebie",
-  "card.held.for_each": " dla każdego {name}",
   "card.held.for_each_join": " dla każdego ",
-  "card.held.for_item": " dla {item}",
-  "card.held.over_count": {
-    "one": "Ponad limit {count} wywołania: to byłoby {nth}",
-    "few": "Ponad limit {count} wywołań: to byłoby {nth}",
-    "many": "Ponad limit {count} wywołań: to byłoby {nth}",
-    "other": "Ponad limit {count} wywołania: to byłoby {nth}"
-  },
-  "card.held.over_one_call": "{amount} przekracza limit {cap} na jedno wywołanie",
-  "card.held.over_total": "{amount} przekroczyłoby sumę {cap}",
   "card.hero.calls_left_of": {
     "one": "wywołanie zostało {window} z {limit}",
     "few": "wywołania zostały {window} z {limit}",
@@ -119,16 +103,6 @@
   "card.left_extra_room": "zostało {current} z {own} + {extra} dodatkowego zapasu{until}{note}",
   "card.limit_can_not_raised_right": "Limitu nie można teraz podnieść stąd.",
   "card.limit_raised_read_balance_again": "Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.",
-  "card.line.calls_in_window": {
-    "one": "{count} wywołanie {window}{then}",
-    "few": "{count} wywołania {window}{then}",
-    "many": "{count} wywołań {window}{then}",
-    "other": "{count} wywołania {window}{then}"
-  },
-  "card.line.more_asks": "; przy większej kwocie najpierw pyta Ciebie",
-  "card.line.then_asks": ", potem pyta Ciebie",
-  "card.line.total_in_window": "{amount} łącznie {window}{then}",
-  "card.line.up_to_each": "do {amount} za każde",
   "card.more": {
     "one": "jeszcze {count}",
     "few": "jeszcze {count}",
@@ -145,7 +119,6 @@
   "card.outcome.over_total": "Ponad sumę Card",
   "card.outside_held": "Poza Card: oczekujące na Ciebie",
   "card.outside_refused": "Poza Card: odrzucone",
-  "card.over_limit_calls_would": "Ponad limit {limit} wywołań: to byłoby {nth}",
   "card.revoke_failed": "KIFF nie unieważnił Card. {why}",
   "card.revoked": "Unieważniona",
   "card.rule.always_asks": "zawsze pyta Ciebie",

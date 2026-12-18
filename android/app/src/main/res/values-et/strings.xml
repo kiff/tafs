@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cardid</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s päring %2$s%3$s: see oleks %4$s%5$s</item>
-        <item quantity="other">%1$s päringut %2$s%3$s: see oleks %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Iga päring küsib kõigepealt sinult</string>
-    <string name="card_held_for_each">" iga %1$s kohta"</string>
     <string name="card_held_for_each_join">" iga "</string>
-    <string name="card_held_for_item">" (%1$s)"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Üle %1$s päringu limiidi: see oleks %2$s</item>
-        <item quantity="other">Üle %1$s päringu limiidi: see oleks %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s ületab ühe päringu limiidi %2$s</string>
-    <string name="card_held_over_total">%1$s ületaks kogusumma %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">päring jäänud %2$s, limiit %3$s</item>
         <item quantity="other">päringut jäänud %2$s, limiit %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">jäänud %1$s, limiit %2$s + %3$s lisaruumi%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limiiti ei saa praegu siit suurendada.</string>
     <string name="card_limit_raised_read_balance_again">Limiiti suurendati. Enne uuesti suurendamist loe saldo uuesti.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s päring %2$s%3$s</item>
-        <item quantity="other">%1$s päringut %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; rohkema korral küsib see kõigepealt sinult</string>
-    <string name="card_line_then_asks">, siis küsib see sinult</string>
-    <string name="card_line_total_in_window">%1$s kokku %2$s%3$s</string>
-    <string name="card_line_up_to_each">kuni %1$s korraga</string>
     <plurals name="card_more">
         <item quantity="one">veel %1$s</item>
         <item quantity="other">veel %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Üle Cardi kogusumma</string>
     <string name="card_outside_held">Väljaspool: sinu jaoks kinni peetud</string>
     <string name="card_outside_refused">Väljaspool: keeldutud</string>
-    <string name="card_over_limit_calls_would">Üle limiidi %1$s päringut: see oleks %2$s</string>
     <string name="card_revoke_failed">KIFF ei tühistanud Cardi. %1$s</string>
     <string name="card_revoked">Tühistatud</string>
     <string name="card_rule_always_asks">küsib alati sinult</string>

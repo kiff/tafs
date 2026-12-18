@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} appel {window}{each} : ce serait le {nth}{item}",
-    "other": "{count} appels {window}{each} : ce serait le {nth}{item}"
-  },
   "card.held.each_call_asks": "Chaque appel vous demande d'abord",
-  "card.held.for_each": " pour chaque {name}",
   "card.held.for_each_join": " pour chaque ",
-  "card.held.for_item": " pour {item}",
-  "card.held.over_count": {
-    "one": "Au-delà de sa limite de {count} appel : ce serait le {nth}",
-    "other": "Au-delà de sa limite de {count} appels : ce serait le {nth}"
-  },
-  "card.held.over_one_call": "{amount} dépasse la limite de {cap} pour un appel",
-  "card.held.over_total": "{amount} dépasserait le total de {cap}",
   "card.hero.calls_left_of": {
     "one": "appel restant {window} sur {limit}",
     "other": "appels restants {window} sur {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "restants {current} sur {own} + {extra} de marge supplémentaire{until}{note}",
   "card.limit_can_not_raised_right": "La limite ne peut pas être relevée d'ici pour le moment.",
   "card.limit_raised_read_balance_again": "La limite a été relevée. Relisez le solde avant de la relever encore.",
-  "card.line.calls_in_window": {
-    "one": "{count} appel {window}{then}",
-    "other": "{count} appels {window}{then}"
-  },
-  "card.line.more_asks": " ; au-delà, il vous demande d'abord",
-  "card.line.then_asks": ", puis il vous demande",
-  "card.line.total_in_window": "{amount} au total {window}{then}",
-  "card.line.up_to_each": "jusqu'à {amount} chacun",
   "card.more": {
     "one": "{count} de plus",
     "other": "{count} de plus"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Au-delà du total de la Card",
   "card.outside_held": "Hors Card : retenu pour vous",
   "card.outside_refused": "Hors Card : refusé",
-  "card.over_limit_calls_would": "Au-delà de sa limite de {limit} appels : ce serait le {nth}",
   "card.revoke_failed": "KIFF n'a pas révoqué la Card. {why}",
   "card.revoked": "Révoquée",
   "card.rule.always_asks": "vous demande toujours",

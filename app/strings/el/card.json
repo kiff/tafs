@@ -50,20 +50,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} κλήση {window}{each}: αυτή θα ήταν η {nth} κλήση{item}",
-    "other": "{count} κλήσεις {window}{each}: αυτή θα ήταν η {nth} κλήση{item}"
-  },
   "card.held.each_call_asks": "Κάθε κλήση σε ρωτά πρώτα",
-  "card.held.for_each": " για κάθε {name}",
   "card.held.for_each_join": " για κάθε ",
-  "card.held.for_item": " για {item}",
-  "card.held.over_count": {
-    "one": "Πάνω από το όριό του της {count} κλήσης: αυτή θα ήταν η {nth} κλήση",
-    "other": "Πάνω από το όριό του των {count} κλήσεων: αυτή θα ήταν η {nth} κλήση"
-  },
-  "card.held.over_one_call": "{amount}: πάνω από το όριο των {cap} για μία κλήση",
-  "card.held.over_total": "{amount}: θα ξεπερνούσε το σύνολο των {cap}",
   "card.hero.calls_left_of": {
     "one": "κλήση απομένει από {limit} {window}",
     "other": "κλήσεις απομένουν από {limit} {window}"
@@ -88,14 +76,6 @@
   "card.left_extra_room": "υπόλοιπο {current} από {own} + {extra} επιπλέον περιθώριο{until}{note}",
   "card.limit_can_not_raised_right": "Το όριο δεν μπορεί να αυξηθεί από εδώ αυτή τη στιγμή.",
   "card.limit_raised_read_balance_again": "Το όριο αυξήθηκε. Διάβασε ξανά το υπόλοιπο πριν το αυξήσεις άλλη μία φορά.",
-  "card.line.calls_in_window": {
-    "one": "{count} κλήση {window}{then}",
-    "other": "{count} κλήσεις {window}{then}"
-  },
-  "card.line.more_asks": "· για περισσότερα σε ρωτά πρώτα",
-  "card.line.then_asks": ", μετά σε ρωτά",
-  "card.line.total_in_window": "{amount} συνολικά {window}{then}",
-  "card.line.up_to_each": "έως {amount} ανά κλήση",
   "card.more": {
     "one": "{count} ακόμα",
     "other": "{count} ακόμα"
@@ -110,7 +90,6 @@
   "card.outcome.over_total": "Πάνω από το σύνολο της Card",
   "card.outside_held": "Εκτός: σε αναμονή για σένα",
   "card.outside_refused": "Εκτός: άρνηση",
-  "card.over_limit_calls_would": "Πάνω από το όριό του των {limit} κλήσεων: αυτή θα ήταν η {nth} κλήση",
   "card.revoke_failed": "Η KIFF δεν ανακάλεσε την Card. {why}",
   "card.revoked": "Ανακλήθηκε",
   "card.rule.always_asks": "σε ρωτά πάντα",

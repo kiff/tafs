@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{window} {count} कल{each}: यो {nth}{item} हुने थियो",
-    "other": "{window} {count} कल{each}: यो {nth}{item} हुने थियो"
-  },
   "card.held.each_call_asks": "प्रत्येक कलले पहिले तपाईंलाई सोध्छ",
-  "card.held.for_each": " प्रत्येक {name} का लागि",
   "card.held.for_each_join": " प्रत्येकका लागि ",
-  "card.held.for_item": " {item} का लागि",
-  "card.held.over_count": {
-    "one": "यसको {count} कलको सीमा नाघ्यो: यो {nth} हुने थियो",
-    "other": "यसको {count} कलको सीमा नाघ्यो: यो {nth} हुने थियो"
-  },
-  "card.held.over_one_call": "{amount} एउटा कलको {cap} सीमाभन्दा बढी छ",
-  "card.held.over_total": "{amount} ले {cap} को जम्मा नाघ्ने थियो",
   "card.hero.calls_left_of": {
     "one": "{window} {limit} मध्ये कल बाँकी",
     "other": "{window} {limit} मध्ये कल बाँकी"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "{own} + {extra} थप ठाउँमध्ये {current} बाँकी{until}{note}",
   "card.limit_can_not_raised_right": "सीमा अहिले यहाँबाट बढाउन सकिँदैन।",
   "card.limit_raised_read_balance_again": "सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} कल{then}",
-    "other": "{window} {count} कल{then}"
-  },
-  "card.line.more_asks": "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ",
-  "card.line.then_asks": ", त्यसपछि तपाईंलाई सोध्छ",
-  "card.line.total_in_window": "{window} जम्मा {amount}{then}",
-  "card.line.up_to_each": "प्रति एक {amount} सम्म",
   "card.more": {
     "one": "थप {count}",
     "other": "थप {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card को जम्मा सीमाभन्दा बढी",
   "card.outside_held": "बाहिर: तपाईंका लागि रोकिएको",
   "card.outside_refused": "बाहिर: अस्वीकृत",
-  "card.over_limit_calls_would": "यसको {limit} कलको सीमा नाघ्यो: यो {nth} हुने थियो",
   "card.revoke_failed": "KIFF ले Card रद्द गरेन। {why}",
   "card.revoked": "रद्द गरिएको",
   "card.rule.always_asks": "सधैँ तपाईंलाई सोध्छ",

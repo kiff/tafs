@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{window} {count} дуудлага{each}: энэ нь {nth}{item} байх байсан",
-    "other": "{window} {count} дуудлага{each}: энэ нь {nth}{item} байх байсан"
-  },
   "card.held.each_call_asks": "Дуудлага бүр эхлээд танаас асууна",
-  "card.held.for_each": " {name} бүрт",
   "card.held.for_each_join": " бүрт ",
-  "card.held.for_item": " {item}-д",
-  "card.held.over_count": {
-    "one": "Түүний {count} дуудлагын хязгаараас хэтэрсэн: энэ нь {nth} байх байсан",
-    "other": "Түүний {count} дуудлагын хязгаараас хэтэрсэн: энэ нь {nth} байх байсан"
-  },
-  "card.held.over_one_call": "{amount} нь нэг дуудлагын {cap} хязгаараас хэтэрсэн",
-  "card.held.over_total": "{amount} нь {cap}-ийн нийт дүнгээс хэтрэх байсан",
   "card.hero.calls_left_of": {
     "one": "{window} {limit}-ээс дуудлага үлдсэн",
     "other": "{window} {limit}-ээс дуудлага үлдсэн"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "{own} + {extra} нэмэлт зайнаас {current} үлдсэн{until}{note}",
   "card.limit_can_not_raised_right": "Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.",
   "card.limit_raised_read_balance_again": "Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} дуудлага{then}",
-    "other": "{window} {count} дуудлага{then}"
-  },
-  "card.line.more_asks": "; түүнээс илүүд эхлээд танаас асууна",
-  "card.line.then_asks": ", дараа нь танаас асууна",
-  "card.line.total_in_window": "{window} нийт {amount}{then}",
-  "card.line.up_to_each": "тус бүр {amount} хүртэл",
   "card.more": {
     "one": "дахин {count}",
     "other": "дахин {count}"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Card-ын нийт дүнгээс хэтэрсэн",
   "card.outside_held": "Гадуур: таны төлөө түр барьсан",
   "card.outside_refused": "Гадуур: татгалзсан",
-  "card.over_limit_calls_would": "Түүний {limit} дуудлагын хязгаараас хэтэрсэн: энэ нь {nth} байх байсан",
   "card.revoke_failed": "KIFF Card-ыг хүчингүй болгосонгүй. {why}",
   "card.revoked": "Хүчингүй болсон",
   "card.rule.always_asks": "үргэлж танаас асууна",

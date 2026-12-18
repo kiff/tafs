@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%2$s%3$s %1$s کال: یہ %5$s %4$s ہوتی</item>
-        <item quantity="other">%2$s%3$s %1$s کال: یہ %5$s %4$s ہوتی</item>
-    </plurals>
     <string name="card_held_each_call_asks">ہر کال پہلے آپ سے پوچھتی ہے</string>
-    <string name="card_held_for_each">" ہر %1$s کے لیے"</string>
     <string name="card_held_for_each_join">" ہر ایک کے لیے "</string>
-    <string name="card_held_for_item">" %1$s کے لیے"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</item>
-        <item quantity="other">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s ایک کال کے لیے %2$s کی حد سے زیادہ ہے</string>
-    <string name="card_held_over_total">%1$s سے %2$s کا کل پار ہو جاتا</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">%3$s میں سے %2$s کال باقی</item>
         <item quantity="other">%3$s میں سے %2$s کال باقی</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">%2$s + %3$s اضافی جگہ میں سے %1$s باقی%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">حد ابھی یہاں سے بڑھائی نہیں جا سکتی۔</string>
     <string name="card_limit_raised_read_balance_again">حد بڑھائی گئی۔ اسے دوبارہ بڑھانے سے پہلے بقیہ رقم دوبارہ پڑھیں۔</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s کال%3$s</item>
-        <item quantity="other">%2$s %1$s کال%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے</string>
-    <string name="card_line_then_asks">، پھر وہ آپ سے پوچھتا ہے</string>
-    <string name="card_line_total_in_window">%2$s کل %1$s%3$s</string>
-    <string name="card_line_up_to_each">ہر ایک کے لیے %1$s تک</string>
     <plurals name="card_more">
         <item quantity="one">%1$s اور</item>
         <item quantity="other">%1$s اور</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card کے کل سے زیادہ</string>
     <string name="card_outside_held">باہر: آپ کے لیے روکا گیا</string>
     <string name="card_outside_refused">باہر: مسترد</string>
-    <string name="card_over_limit_calls_would">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</string>
     <string name="card_revoke_failed">KIFF نے Card منسوخ نہیں کیا۔ %1$s</string>
     <string name="card_revoked">منسوخ کیا گیا</string>
     <string name="card_rule_always_asks">ہمیشہ آپ سے پوچھتا ہے</string>

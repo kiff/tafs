@@ -560,24 +560,8 @@
         <item quantity="many">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s wywołanie %2$s%3$s: to byłoby %4$s%5$s</item>
-        <item quantity="few">%1$s wywołania %2$s%3$s: to byłoby %4$s%5$s</item>
-        <item quantity="many">%1$s wywołań %2$s%3$s: to byłoby %4$s%5$s</item>
-        <item quantity="other">%1$s wywołania %2$s%3$s: to byłoby %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Każde wywołanie najpierw pyta Ciebie</string>
-    <string name="card_held_for_each">" dla każdego %1$s"</string>
     <string name="card_held_for_each_join">" dla każdego "</string>
-    <string name="card_held_for_item">" dla %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Ponad limit %1$s wywołania: to byłoby %2$s</item>
-        <item quantity="few">Ponad limit %1$s wywołań: to byłoby %2$s</item>
-        <item quantity="many">Ponad limit %1$s wywołań: to byłoby %2$s</item>
-        <item quantity="other">Ponad limit %1$s wywołania: to byłoby %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s przekracza limit %2$s na jedno wywołanie</string>
-    <string name="card_held_over_total">%1$s przekroczyłoby sumę %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">wywołanie zostało %2$s z %3$s</item>
         <item quantity="few">wywołania zostały %2$s z %3$s</item>
@@ -604,16 +588,6 @@
     <string name="card_left_extra_room">zostało %1$s z %2$s + %3$s dodatkowego zapasu%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu nie można teraz podnieść stąd.</string>
     <string name="card_limit_raised_read_balance_again">Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s wywołanie %2$s%3$s</item>
-        <item quantity="few">%1$s wywołania %2$s%3$s</item>
-        <item quantity="many">%1$s wywołań %2$s%3$s</item>
-        <item quantity="other">%1$s wywołania %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; przy większej kwocie najpierw pyta Ciebie</string>
-    <string name="card_line_then_asks">, potem pyta Ciebie</string>
-    <string name="card_line_total_in_window">%1$s łącznie %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s za każde</string>
     <plurals name="card_more">
         <item quantity="one">jeszcze %1$s</item>
         <item quantity="few">jeszcze %1$s</item>
@@ -630,7 +604,6 @@
     <string name="card_outcome_over_total">Ponad sumę Card</string>
     <string name="card_outside_held">Poza Card: oczekujące na Ciebie</string>
     <string name="card_outside_refused">Poza Card: odrzucone</string>
-    <string name="card_over_limit_calls_would">Ponad limit %1$s wywołań: to byłoby %2$s</string>
     <string name="card_revoke_failed">KIFF nie unieważnił Card. %1$s</string>
     <string name="card_revoked">Unieważniona</string>
     <string name="card_rule_always_asks">zawsze pyta Ciebie</string>

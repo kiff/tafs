@@ -1016,22 +1016,10 @@ enum Words {
         /// Cards
         static func heading(count: Int) -> String { Words.count("card.heading", count) }
         enum Held {
-            /// {count} calls {window}{each}: this would be the {nth}{item}
-            static func countInWindow(count: Int, window: String, each: String, nth: String, item: String) -> String { Words.count("card.held.count_in_window", count, window, each, nth, item) }
             /// Each call asks you first
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
-            ///  for each {name}
-            static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
             ///  for each 
             static var forEachJoin: String { Words.line("card.held.for_each_join") }
-            ///  for {item}
-            static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
-            /// Over its limit of {count} calls: this would be the {nth}
-            static func overCount(count: Int, nth: String) -> String { Words.count("card.held.over_count", count, nth) }
-            /// {amount} is over the {cap} limit for one call
-            static func overOneCall(amount: String, cap: String) -> String { Words.line("card.held.over_one_call", amount, cap) }
-            /// {amount} would go over the {cap} total
-            static func overTotal(amount: String, cap: String) -> String { Words.line("card.held.over_total", amount, cap) }
         }
         enum Hero {
             /// calls left {window} of {limit}
@@ -1077,18 +1065,6 @@ enum Words {
         static var limitCanNotRaisedRight: String { Words.line("card.limit_can_not_raised_right") }
         /// The limit was raised. Read the balance again before raising it once more.
         static var limitRaisedReadBalanceAgain: String { Words.line("card.limit_raised_read_balance_again") }
-        enum Line {
-            /// {count} calls {window}{then}
-            static func callsInWindow(count: Int, window: String, then: String) -> String { Words.count("card.line.calls_in_window", count, window, then) }
-            /// ; more asks you first
-            static var moreAsks: String { Words.line("card.line.more_asks") }
-            /// , then it asks you
-            static var thenAsks: String { Words.line("card.line.then_asks") }
-            /// {amount} in total {window}{then}
-            static func totalInWindow(amount: String, window: String, then: String) -> String { Words.line("card.line.total_in_window", amount, window, then) }
-            /// up to {amount} each
-            static func upToEach(amount: String) -> String { Words.line("card.line.up_to_each", amount) }
-        }
         /// {count} more
         static func more(count: Int) -> String { Words.count("card.more", count) }
         /// No actions yet
@@ -1113,8 +1089,6 @@ enum Words {
         static var outsideHeld: String { Words.line("card.outside_held") }
         /// Outside: refused
         static var outsideRefused: String { Words.line("card.outside_refused") }
-        /// Over its limit of {limit} calls: this would be the {nth}
-        static func overLimitCallsWould(limit: String, nth: String) -> String { Words.line("card.over_limit_calls_would", limit, nth) }
         /// KIFF didn't revoke the Card. {why}
         static func revokeFailed(why: String) -> String { Words.line("card.revoke_failed", why) }
         /// Revoked

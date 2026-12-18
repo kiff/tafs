@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cards</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s Aufruf %2$s%3$s: das wäre der %4$s%5$s</item>
-        <item quantity="other">%1$s Aufrufe %2$s%3$s: das wäre der %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Jeder Aufruf fragt dich zuerst</string>
-    <string name="card_held_for_each">" pro %1$s"</string>
     <string name="card_held_for_each_join">" pro "</string>
-    <string name="card_held_for_item">" für %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Über seinem Limit von %1$s Aufruf: das wäre der %2$s</item>
-        <item quantity="other">Über seinem Limit von %1$s Aufrufen: das wäre der %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s liegt über dem Limit von %2$s für einen Aufruf</string>
-    <string name="card_held_over_total">%1$s würde die Summe von %2$s überschreiten</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">Aufruf %2$s übrig von %3$s</item>
         <item quantity="other">Aufrufe %2$s übrig von %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">noch %1$s von %2$s + %3$s Zusatzspielraum%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Das Limit lässt sich gerade nicht von hier aus erhöhen.</string>
     <string name="card_limit_raised_read_balance_again">Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s Aufruf %2$s%3$s</item>
-        <item quantity="other">%1$s Aufrufe %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; für mehr fragt er dich zuerst</string>
-    <string name="card_line_then_asks">, dann fragt er dich</string>
-    <string name="card_line_total_in_window">%1$s insgesamt %2$s%3$s</string>
-    <string name="card_line_up_to_each">bis zu %1$s pro Aufruf</string>
     <plurals name="card_more">
         <item quantity="one">%1$s weitere</item>
         <item quantity="other">%1$s weitere</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Über der Summe der Card</string>
     <string name="card_outside_held">Außerhalb: für dich zurückgehalten</string>
     <string name="card_outside_refused">Außerhalb: abgelehnt</string>
-    <string name="card_over_limit_calls_would">Über seinem Limit von %1$s Aufrufen: das wäre der %2$s</string>
     <string name="card_revoke_failed">KIFF hat die Card nicht widerrufen. %1$s</string>
     <string name="card_revoked">Widerrufen</string>
     <string name="card_rule_always_asks">fragt dich immer</string>

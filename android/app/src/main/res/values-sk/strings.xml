@@ -560,24 +560,8 @@
         <item quantity="many">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s volanie %2$s%3$s: toto by bolo %4$s%5$s</item>
-        <item quantity="few">%1$s volania %2$s%3$s: toto by bolo %4$s%5$s</item>
-        <item quantity="many">%1$s volaní %2$s%3$s: toto by bolo %4$s%5$s</item>
-        <item quantity="other">%1$s volaní %2$s%3$s: toto by bolo %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Každé volanie sa vás najprv opýta</string>
-    <string name="card_held_for_each">" pre každé %1$s"</string>
     <string name="card_held_for_each_join">" pre každé "</string>
-    <string name="card_held_for_item">" pre %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Nad jeho limit %1$s volanie: toto by bolo %2$s</item>
-        <item quantity="few">Nad jeho limit %1$s volania: toto by bolo %2$s</item>
-        <item quantity="many">Nad jeho limit %1$s volaní: toto by bolo %2$s</item>
-        <item quantity="other">Nad jeho limit %1$s volaní: toto by bolo %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s je nad limit %2$s na jedno volanie</string>
-    <string name="card_held_over_total">%1$s by prekročilo celkový limit %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">volanie zostáva %2$s z %3$s</item>
         <item quantity="few">volania zostávajú %2$s z %3$s</item>
@@ -604,16 +588,6 @@
     <string name="card_left_extra_room">zostáva %1$s z %2$s + %3$s priestoru navyše%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit teraz odtiaľto nemožno zvýšiť.</string>
     <string name="card_limit_raised_read_balance_again">Limit bol zvýšený. Kým ho zvýšite znova, načítajte zostatok znova.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s volanie %2$s%3$s</item>
-        <item quantity="few">%1$s volania %2$s%3$s</item>
-        <item quantity="many">%1$s volaní %2$s%3$s</item>
-        <item quantity="other">%1$s volaní %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; viac sa vás najprv opýta</string>
-    <string name="card_line_then_asks">, potom sa opýta vás</string>
-    <string name="card_line_total_in_window">spolu %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s za každé</string>
     <plurals name="card_more">
         <item quantity="one">ešte %1$s</item>
         <item quantity="few">ešte %1$s</item>
@@ -630,7 +604,6 @@
     <string name="card_outcome_over_total">Nad celkový limit Card</string>
     <string name="card_outside_held">Mimo: pozdržané pre vás</string>
     <string name="card_outside_refused">Mimo: odmietnuté</string>
-    <string name="card_over_limit_calls_would">Nad jeho limit %1$s volaní: toto by bolo %2$s</string>
     <string name="card_revoke_failed">KIFF Card neodvolal. %1$s</string>
     <string name="card_revoked">Odvolané</string>
     <string name="card_rule_always_asks">vždy sa opýta vás</string>

@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card-lar</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%2$s %1$s çağırış%3$s: bu, %4$s%5$s olacaq</item>
-        <item quantity="other">%2$s %1$s çağırış%3$s: bu, %4$s%5$s olacaq</item>
-    </plurals>
     <string name="card_held_each_call_asks">Hər çağırış əvvəlcə sizdən soruşur</string>
-    <string name="card_held_for_each">" hər %1$s üçün"</string>
     <string name="card_held_for_each_join">" hər biri üçün "</string>
-    <string name="card_held_for_item">" bunun üçün: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">%1$s çağırış limitini aşır: bu, %2$s olacaq</item>
-        <item quantity="other">%1$s çağırış limitini aşır: bu, %2$s olacaq</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s bir çağırış üçün %2$s limitini aşır</string>
-    <string name="card_held_over_total">%1$s %2$s cəmini aşardı</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">çağırış qalıb: %2$s %3$s limitdən</item>
         <item quantity="other">çağırış qalıb: %2$s %3$s limitdən</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">qalıb %1$s, %2$s + %3$s əlavə yerdən%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit hazırda buradan artırıla bilmir.</string>
     <string name="card_limit_raised_read_balance_again">Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çağırış%3$s</item>
-        <item quantity="other">%2$s %1$s çağırış%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; çoxu əvvəlcə sizdən soruşur</string>
-    <string name="card_line_then_asks">, sonra sizdən soruşur</string>
-    <string name="card_line_total_in_window">%2$s cəmi %1$s%3$s</string>
-    <string name="card_line_up_to_each">hər biri %1$s-dək</string>
     <plurals name="card_more">
         <item quantity="one">daha %1$s</item>
         <item quantity="other">daha %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card-ın cəmini aşır</string>
     <string name="card_outside_held">Kənarda: sizin üçün saxlanılıb</string>
     <string name="card_outside_refused">Kənarda: rədd edildi</string>
-    <string name="card_over_limit_calls_would">%1$s çağırış limitini aşır: bu, %2$s olacaq</string>
     <string name="card_revoke_failed">KIFF Card-ı ləğv etmədi. %1$s</string>
     <string name="card_revoked">Ləğv edildi</string>
     <string name="card_rule_always_asks">həmişə sizdən soruşur</string>

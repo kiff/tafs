@@ -51,18 +51,8 @@
   "card.heading": {
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "other": "ការហៅ {count} {window}{each}៖ នេះនឹងជា {nth}{item}"
-  },
   "card.held.each_call_asks": "ការហៅនីមួយៗសួរអ្នកជាមុន",
-  "card.held.for_each": " សម្រាប់ {name} នីមួយៗ",
   "card.held.for_each_join": " សម្រាប់នីមួយៗ ",
-  "card.held.for_item": " សម្រាប់ {item}",
-  "card.held.over_count": {
-    "other": "លើសដែនកំណត់ការហៅ {count} របស់វា៖ នេះនឹងជា {nth}"
-  },
-  "card.held.over_one_call": "{amount} លើសដែនកំណត់ {cap} សម្រាប់ការហៅមួយ",
-  "card.held.over_total": "{amount} នឹងលើសសរុប {cap}",
   "card.hero.calls_left_of": {
     "other": "ការហៅនៅសល់ {window} ក្នុងចំណោម {limit}"
   },
@@ -86,13 +76,6 @@
   "card.left_extra_room": "នៅសល់ {current} ក្នុងចំណោម {own} + {extra} កន្លែងបន្ថែម{until}{note}",
   "card.limit_can_not_raised_right": "មិនអាចបង្កើនដែនកំណត់ពីទីនេះបានឥឡូវនេះទេ។",
   "card.limit_raised_read_balance_again": "ដែនកំណត់ត្រូវបានបង្កើន។ អានសមតុល្យម្តងទៀតមុនពេលបង្កើនវាម្តងទៀត។",
-  "card.line.calls_in_window": {
-    "other": "ការហៅ {count} {window}{then}"
-  },
-  "card.line.more_asks": "; លើសពីនេះសួរអ្នកជាមុន",
-  "card.line.then_asks": " បន្ទាប់មកវាសួរអ្នក",
-  "card.line.total_in_window": "សរុប {amount} {window}{then}",
-  "card.line.up_to_each": "រហូតដល់ {amount} ក្នុងមួយ",
   "card.more": {
     "other": "ទៀត {count}"
   },
@@ -106,7 +89,6 @@
   "card.outcome.over_total": "លើសសរុបរបស់ Card",
   "card.outside_held": "នៅខាងក្រៅ៖ ផ្អាកទុកសម្រាប់អ្នក",
   "card.outside_refused": "នៅខាងក្រៅ៖ បានបដិសេធ",
-  "card.over_limit_calls_would": "លើសដែនកំណត់ការហៅ {limit} របស់វា៖ នេះនឹងជា {nth}",
   "card.revoke_failed": "KIFF មិនបានដកហូត Card ទេ។ {why}",
   "card.revoked": "បានដកហូត",
   "card.rule.always_asks": "សួរអ្នកជានិច្ច",

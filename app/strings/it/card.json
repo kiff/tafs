@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} chiamata {window}{each}: questa sarebbe la {nth}{item}",
-    "other": "{count} chiamate {window}{each}: questa sarebbe la {nth}{item}"
-  },
   "card.held.each_call_asks": "Ogni chiamata ti chiede prima",
-  "card.held.for_each": " per ogni {name}",
   "card.held.for_each_join": " per ogni ",
-  "card.held.for_item": " per {item}",
-  "card.held.over_count": {
-    "one": "Oltre il suo limite di {count} chiamata: questa sarebbe la {nth}",
-    "other": "Oltre il suo limite di {count} chiamate: questa sarebbe la {nth}"
-  },
-  "card.held.over_one_call": "{amount} supera il limite di {cap} per una chiamata",
-  "card.held.over_total": "{amount} supererebbe il totale di {cap}",
   "card.hero.calls_left_of": {
     "one": "chiamata rimanente {window} su {limit}",
     "other": "chiamate rimanenti {window} su {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "rimanenti {current} su {own} + {extra} di margine extra{until}{note}",
   "card.limit_can_not_raised_right": "Il limite non può essere aumentato da qui in questo momento.",
   "card.limit_raised_read_balance_again": "Il limite è stato aumentato. Rileggi il saldo prima di aumentarlo ancora.",
-  "card.line.calls_in_window": {
-    "one": "{count} chiamata {window}{then}",
-    "other": "{count} chiamate {window}{then}"
-  },
-  "card.line.more_asks": "; oltre, ti chiede prima",
-  "card.line.then_asks": ", poi ti chiede",
-  "card.line.total_in_window": "{amount} in totale {window}{then}",
-  "card.line.up_to_each": "fino a {amount} ciascuna",
   "card.more": {
     "one": "{count} in più",
     "other": "{count} in più"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Oltre il totale della Card",
   "card.outside_held": "Fuori: trattenuta per te",
   "card.outside_refused": "Fuori: rifiutata",
-  "card.over_limit_calls_would": "Oltre il suo limite di {limit} chiamate: questa sarebbe la {nth}",
   "card.revoke_failed": "KIFF non ha revocato la Card. {why}",
   "card.revoked": "Revocata",
   "card.rule.always_asks": "ti chiede sempre",

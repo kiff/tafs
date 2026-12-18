@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Cards</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s aanroep %2$s%3$s: dit zou de %4$s%5$s zijn</item>
-        <item quantity="other">%1$s aanroepen %2$s%3$s: dit zou de %4$s%5$s zijn</item>
-    </plurals>
     <string name="card_held_each_call_asks">Elke aanroep vraagt het je eerst</string>
-    <string name="card_held_for_each">" voor elke %1$s"</string>
     <string name="card_held_for_each_join">" voor elke "</string>
-    <string name="card_held_for_item">" voor %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Boven de limiet van %1$s aanroep: dit zou de %2$s zijn</item>
-        <item quantity="other">Boven de limiet van %1$s aanroepen: dit zou de %2$s zijn</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s is boven de limiet van %2$s voor één aanroep</string>
-    <string name="card_held_over_total">%1$s zou boven het totaal van %2$s uitkomen</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">aanroep over %2$s van %3$s</item>
         <item quantity="other">aanroepen over %2$s van %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">over %1$s van %2$s + %3$s extra ruimte%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">De limiet kan nu niet vanaf hier worden verhoogd.</string>
     <string name="card_limit_raised_read_balance_again">De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s aanroep %2$s%3$s</item>
-        <item quantity="other">%1$s aanroepen %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; meer vraagt het je eerst</string>
-    <string name="card_line_then_asks">, daarna vraagt het jou</string>
-    <string name="card_line_total_in_window">%1$s in totaal %2$s%3$s</string>
-    <string name="card_line_up_to_each">tot %1$s per keer</string>
     <plurals name="card_more">
         <item quantity="one">nog %1$s</item>
         <item quantity="other">nog %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Boven het totaal van de Card</string>
     <string name="card_outside_held">Buiten: vastgehouden voor jou</string>
     <string name="card_outside_refused">Buiten: geweigerd</string>
-    <string name="card_over_limit_calls_would">Boven de limiet van %1$s aanroepen: dit zou de %2$s zijn</string>
     <string name="card_revoke_failed">KIFF heeft de Card niet ingetrokken. %1$s</string>
     <string name="card_revoked">Ingetrokken</string>
     <string name="card_rule_always_asks">vraagt het je altijd</string>

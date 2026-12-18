@@ -67,22 +67,8 @@
     "few": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} volanie {window}{each}: toto by bolo {nth}{item}",
-    "few": "{count} volania {window}{each}: toto by bolo {nth}{item}",
-    "other": "{count} volaní {window}{each}: toto by bolo {nth}{item}"
-  },
   "card.held.each_call_asks": "Každé volanie sa vás najprv opýta",
-  "card.held.for_each": " pre každé {name}",
   "card.held.for_each_join": " pre každé ",
-  "card.held.for_item": " pre {item}",
-  "card.held.over_count": {
-    "one": "Nad jeho limit {count} volanie: toto by bolo {nth}",
-    "few": "Nad jeho limit {count} volania: toto by bolo {nth}",
-    "other": "Nad jeho limit {count} volaní: toto by bolo {nth}"
-  },
-  "card.held.over_one_call": "{amount} je nad limit {cap} na jedno volanie",
-  "card.held.over_total": "{amount} by prekročilo celkový limit {cap}",
   "card.hero.calls_left_of": {
     "one": "volanie zostáva {window} z {limit}",
     "few": "volania zostávajú {window} z {limit}",
@@ -108,15 +94,6 @@
   "card.left_extra_room": "zostáva {current} z {own} + {extra} priestoru navyše{until}{note}",
   "card.limit_can_not_raised_right": "Limit teraz odtiaľto nemožno zvýšiť.",
   "card.limit_raised_read_balance_again": "Limit bol zvýšený. Kým ho zvýšite znova, načítajte zostatok znova.",
-  "card.line.calls_in_window": {
-    "one": "{count} volanie {window}{then}",
-    "few": "{count} volania {window}{then}",
-    "other": "{count} volaní {window}{then}"
-  },
-  "card.line.more_asks": "; viac sa vás najprv opýta",
-  "card.line.then_asks": ", potom sa opýta vás",
-  "card.line.total_in_window": "spolu {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} za každé",
   "card.more": {
     "one": "ešte {count}",
     "few": "ešte {count}",
@@ -132,7 +109,6 @@
   "card.outcome.over_total": "Nad celkový limit Card",
   "card.outside_held": "Mimo: pozdržané pre vás",
   "card.outside_refused": "Mimo: odmietnuté",
-  "card.over_limit_calls_would": "Nad jeho limit {limit} volaní: toto by bolo {nth}",
   "card.revoke_failed": "KIFF Card neodvolal. {why}",
   "card.revoked": "Odvolané",
   "card.rule.always_asks": "vždy sa opýta vás",

@@ -67,22 +67,8 @@
     "few": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} volání {window}{each}: tohle by bylo {nth}{item}",
-    "few": "{count} volání {window}{each}: tohle by bylo {nth}{item}",
-    "other": "{count} volání {window}{each}: tohle by bylo {nth}{item}"
-  },
   "card.held.each_call_asks": "Každé volání se vás nejdřív zeptá",
-  "card.held.for_each": " pro každé {name}",
   "card.held.for_each_join": " pro každé ",
-  "card.held.for_item": " pro {item}",
-  "card.held.over_count": {
-    "one": "Přes jeho limit {count} volání: tohle by bylo {nth}",
-    "few": "Přes jeho limit {count} volání: tohle by bylo {nth}",
-    "other": "Přes jeho limit {count} volání: tohle by bylo {nth}"
-  },
-  "card.held.over_one_call": "{amount} je přes limit {cap} na jedno volání",
-  "card.held.over_total": "{amount} by překročilo celkový limit {cap}",
   "card.hero.calls_left_of": {
     "one": "volání zbývá {window} z {limit}",
     "few": "volání zbývají {window} z {limit}",
@@ -108,15 +94,6 @@
   "card.left_extra_room": "zbývá {current} z {own} + {extra} prostoru navíc{until}{note}",
   "card.limit_can_not_raised_right": "Limit teď odsud nelze zvýšit.",
   "card.limit_raised_read_balance_again": "Limit byl zvýšen. Než ho zvýšíte znovu, načtěte zůstatek znovu.",
-  "card.line.calls_in_window": {
-    "one": "{count} volání {window}{then}",
-    "few": "{count} volání {window}{then}",
-    "other": "{count} volání {window}{then}"
-  },
-  "card.line.more_asks": "; víc se vás nejdřív zeptá",
-  "card.line.then_asks": ", pak se zeptá vás",
-  "card.line.total_in_window": "celkem {amount} {window}{then}",
-  "card.line.up_to_each": "až {amount} za každé",
   "card.more": {
     "one": "ještě {count}",
     "few": "ještě {count}",
@@ -132,7 +109,6 @@
   "card.outcome.over_total": "Přes celkový limit Card",
   "card.outside_held": "Mimo: zadrženo pro vás",
   "card.outside_refused": "Mimo: odmítnuto",
-  "card.over_limit_calls_would": "Přes jeho limit {limit} volání: tohle by bylo {nth}",
   "card.revoke_failed": "KIFF Card neodvolal. {why}",
   "card.revoked": "Odvoláno",
   "card.rule.always_asks": "vždy se zeptá vás",

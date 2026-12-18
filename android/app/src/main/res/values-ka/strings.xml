@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s ზარი %2$s%3$s: ეს იქნებოდა %4$s ზარი%5$s</item>
-        <item quantity="other">%1$s ზარი %2$s%3$s: ეს იქნებოდა %4$s ზარი%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">ყოველი ზარი ჯერ გეკითხებათ</string>
-    <string name="card_held_for_each">" თითოეულისთვის: %1$s"</string>
     <string name="card_held_for_each_join">" თითოეულისთვის: "</string>
-    <string name="card_held_for_item">" ამისთვის: %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</item>
-        <item quantity="other">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s აღემატება %2$s-ის ლიმიტს ერთ ზარზე</string>
-    <string name="card_held_over_total">%1$s გადააჭარბებდა %2$s-ის ჯამს</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">ზარი დარჩა %2$s %3$s-დან</item>
         <item quantity="other">ზარი დარჩა %2$s %3$s-დან</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">დარჩა %1$s %2$s-დან + %3$s დამატებითი სივრცე%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ლიმიტი ახლა აქედან ვერ გაიზრდება.</string>
     <string name="card_limit_raised_read_balance_again">ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s ზარი %2$s%3$s</item>
-        <item quantity="other">%1$s ზარი %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; მეტისთვის ჯერ გეკითხებათ</string>
-    <string name="card_line_then_asks">, შემდეგ გეკითხებათ</string>
-    <string name="card_line_total_in_window">%1$s სულ %2$s%3$s</string>
-    <string name="card_line_up_to_each">%1$s-მდე თითო ზარზე</string>
     <plurals name="card_more">
         <item quantity="one">კიდევ %1$s</item>
         <item quantity="other">კიდევ %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Card-ის ჯამზე მეტი</string>
     <string name="card_outside_held">გარეთ: დაგიკავათ</string>
     <string name="card_outside_refused">გარეთ: უარყოფილია</string>
-    <string name="card_over_limit_calls_would">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</string>
     <string name="card_revoke_failed">KIFF-მა Card არ გააუქმა. %1$s</string>
     <string name="card_revoked">გაუქმებულია</string>
     <string name="card_rule_always_asks">ყოველთვის გეკითხებათ</string>

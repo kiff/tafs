@@ -506,18 +506,8 @@
     <plurals name="card_heading">
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="other">%2$s%3$s %1$s 次呼叫：這會是第 %4$s 次%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">每次呼叫都會先詢問您</string>
-    <string name="card_held_for_each">，每個%1$s</string>
     <string name="card_held_for_each_join">，每個</string>
-    <string name="card_held_for_item">，%1$s</string>
-    <plurals name="card_held_over_count">
-        <item quantity="other">超過它 %1$s 次呼叫的上限：這會是第 %2$s 次</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s 超過單次呼叫 %2$s 的上限</string>
-    <string name="card_held_over_total">%1$s 會超過 %2$s 的總額</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="other">次呼叫剩餘，%2$s共 %3$s</item>
     </plurals>
@@ -541,13 +531,6 @@
     <string name="card_left_extra_room">剩餘 %1$s，共 %2$s + %3$s 額外額度%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">目前無法從這裡提高上限。</string>
     <string name="card_limit_raised_read_balance_again">上限已提高。再次提高之前，請重新讀取餘額。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s %1$s 次呼叫%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">；超過的部分會先詢問您</string>
-    <string name="card_line_then_asks">，之後它會詢問您</string>
-    <string name="card_line_total_in_window">%2$s合計 %1$s%3$s</string>
-    <string name="card_line_up_to_each">每次最多 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">另有 %1$s 項</item>
     </plurals>
@@ -561,7 +544,6 @@
     <string name="card_outcome_over_total">超過 Card 的總額</string>
     <string name="card_outside_held">在範圍之外：為您保留</string>
     <string name="card_outside_refused">在範圍之外：已拒絕</string>
-    <string name="card_over_limit_calls_would">超過它 %1$s 次呼叫的上限：這會是第 %2$s 次</string>
     <string name="card_revoke_failed">KIFF 未撤銷 Card。%1$s</string>
     <string name="card_revoked">已撤銷</string>
     <string name="card_rule_always_asks">一律詢問您</string>

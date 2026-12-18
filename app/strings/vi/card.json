@@ -51,18 +51,8 @@
   "card.heading": {
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "other": "{count} lượt gọi {window}{each}: đây sẽ là lượt thứ {nth}{item}"
-  },
   "card.held.each_call_asks": "Mỗi lượt gọi đều hỏi bạn trước",
-  "card.held.for_each": " cho mỗi {name}",
   "card.held.for_each_join": " cho mỗi ",
-  "card.held.for_item": " cho {item}",
-  "card.held.over_count": {
-    "other": "Vượt giới hạn {count} lượt gọi: đây sẽ là lượt thứ {nth}"
-  },
-  "card.held.over_one_call": "{amount} vượt giới hạn {cap} cho một lượt gọi",
-  "card.held.over_total": "{amount} sẽ vượt tổng {cap}",
   "card.hero.calls_left_of": {
     "other": "lượt gọi còn lại {window} trong {limit}"
   },
@@ -86,13 +76,6 @@
   "card.left_extra_room": "còn {current} trong {own} + {extra} dư địa thêm{until}{note}",
   "card.limit_can_not_raised_right": "Hiện chưa thể nâng giới hạn từ đây.",
   "card.limit_raised_read_balance_again": "Giới hạn đã được nâng. Hãy đọc lại số dư trước khi nâng thêm lần nữa.",
-  "card.line.calls_in_window": {
-    "other": "{count} lượt gọi {window}{then}"
-  },
-  "card.line.more_asks": "; nhiều hơn thì hỏi bạn trước",
-  "card.line.then_asks": ", sau đó nó hỏi bạn",
-  "card.line.total_in_window": "tổng cộng {amount} {window}{then}",
-  "card.line.up_to_each": "tối đa {amount} mỗi lần",
   "card.more": {
     "other": "thêm {count}"
   },
@@ -106,7 +89,6 @@
   "card.outcome.over_total": "Vượt tổng của Card",
   "card.outside_held": "Ngoài phạm vi: giữ lại cho bạn",
   "card.outside_refused": "Ngoài phạm vi: bị từ chối",
-  "card.over_limit_calls_would": "Vượt giới hạn {limit} lượt gọi: đây sẽ là lượt thứ {nth}",
   "card.revoke_failed": "KIFF chưa thu hồi Card. {why}",
   "card.revoked": "Đã thu hồi",
   "card.rule.always_asks": "luôn hỏi bạn",

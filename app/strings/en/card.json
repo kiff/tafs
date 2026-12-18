@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Cards"
   },
-  "card.held.count_in_window": {
-    "one": "{count} call {window}{each}: this would be the {nth}{item}",
-    "other": "{count} calls {window}{each}: this would be the {nth}{item}"
-  },
   "card.held.each_call_asks": "Each call asks you first",
-  "card.held.for_each": " for each {name}",
   "card.held.for_each_join": " for each ",
-  "card.held.for_item": " for {item}",
-  "card.held.over_count": {
-    "one": "Over its limit of {count} calls: this would be the {nth}",
-    "other": "Over its limit of {count} calls: this would be the {nth}"
-  },
-  "card.held.over_one_call": "{amount} is over the {cap} limit for one call",
-  "card.held.over_total": "{amount} would go over the {cap} total",
   "card.hero.calls_left_of": {
     "one": "call left {window} of {limit}",
     "other": "calls left {window} of {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "left {current} of {own} + {extra} extra room{until}{note}",
   "card.limit_can_not_raised_right": "The limit can't be raised from here right now.",
   "card.limit_raised_read_balance_again": "The limit was raised. Read the balance again before raising it once more.",
-  "card.line.calls_in_window": {
-    "one": "{count} call {window}{then}",
-    "other": "{count} calls {window}{then}"
-  },
-  "card.line.more_asks": "; more asks you first",
-  "card.line.then_asks": ", then it asks you",
-  "card.line.total_in_window": "{amount} in total {window}{then}",
-  "card.line.up_to_each": "up to {amount} each",
   "card.more": {
     "one": "{count} more",
     "other": "{count} more"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Over the Card's total",
   "card.outside_held": "Outside: held for you",
   "card.outside_refused": "Outside: refused",
-  "card.over_limit_calls_would": "Over its limit of {limit} calls: this would be the {nth}",
   "card.revoke_failed": "KIFF didn't revoke the Card. {why}",
   "card.revoked": "Revoked",
   "card.rule.always_asks": "always asks you",

@@ -551,14 +551,8 @@ object Words {
     fun figureLeft(figure: String): String = Res.s(R.string.card_figure_left, figure)
     fun heading(count: Int): String = Res.p(R.plurals.card_heading, count, Res.number(count))
     object Held {
-      fun countInWindow(count: Int, window: String, each: String, nth: String, item: String): String = Res.p(R.plurals.card_held_count_in_window, count, Res.number(count), window, each, nth, item)
       val eachCallAsks: String get() = Res.s(R.string.card_held_each_call_asks)
-      fun forEach(name: String): String = Res.s(R.string.card_held_for_each, name)
       val forEachJoin: String get() = Res.s(R.string.card_held_for_each_join)
-      fun forItem(item: String): String = Res.s(R.string.card_held_for_item, item)
-      fun overCount(count: Int, nth: String): String = Res.p(R.plurals.card_held_over_count, count, Res.number(count), nth)
-      fun overOneCall(amount: String, cap: String): String = Res.s(R.string.card_held_over_one_call, amount, cap)
-      fun overTotal(amount: String, cap: String): String = Res.s(R.string.card_held_over_total, amount, cap)
     }
     object Hero {
       fun callsLeftOf(count: Int, window: String, limit: String): String = Res.p(R.plurals.card_hero_calls_left_of, count, Res.number(count), window, limit)
@@ -583,13 +577,6 @@ object Words {
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)
-    object Line {
-      fun callsInWindow(count: Int, window: String, then: String): String = Res.p(R.plurals.card_line_calls_in_window, count, Res.number(count), window, then)
-      val moreAsks: String get() = Res.s(R.string.card_line_more_asks)
-      val thenAsks: String get() = Res.s(R.string.card_line_then_asks)
-      fun totalInWindow(amount: String, window: String, then: String): String = Res.s(R.string.card_line_total_in_window, amount, window, then)
-      fun upToEach(amount: String): String = Res.s(R.string.card_line_up_to_each, amount)
-    }
     fun more(count: Int): String = Res.p(R.plurals.card_more, count, Res.number(count))
     val noActions: String get() = Res.s(R.string.card_no_actions)
     val noActionsShort: String get() = Res.s(R.string.card_no_actions_short)
@@ -603,7 +590,6 @@ object Words {
     }
     val outsideHeld: String get() = Res.s(R.string.card_outside_held)
     val outsideRefused: String get() = Res.s(R.string.card_outside_refused)
-    fun overLimitCallsWould(limit: String, nth: String): String = Res.s(R.string.card_over_limit_calls_would, limit, nth)
     fun revokeFailed(why: String): String = Res.s(R.string.card_revoke_failed, why)
     val revoked: String get() = Res.s(R.string.card_revoked)
     object Rule {

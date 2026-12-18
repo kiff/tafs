@@ -524,20 +524,8 @@
         <item quantity="one">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s барање %2$s%3$s: ова би било %4$s%5$s</item>
-        <item quantity="other">%1$s барања %2$s%3$s: ова би било %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Секое барање прво те прашува</string>
-    <string name="card_held_for_each">" за секој %1$s"</string>
     <string name="card_held_for_each_join">" за секој "</string>
-    <string name="card_held_for_item">" за %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Над неговиот лимит од %1$s барање: ова би било %2$s</item>
-        <item quantity="other">Над неговиот лимит од %1$s барања: ова би било %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s е над лимитот од %2$s за едно барање</string>
-    <string name="card_held_over_total">%1$s би го надминало вкупниот износ од %2$s</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">барање преостанува %2$s од %3$s</item>
         <item quantity="other">барања преостануваат %2$s од %3$s</item>
@@ -562,14 +550,6 @@
     <string name="card_left_extra_room">преостанува %1$s од %2$s + %3$s дополнителен простор%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Лимитот сега не може да се зголеми оттука.</string>
     <string name="card_limit_raised_read_balance_again">Лимитот е зголемен. Прочитај го салдото повторно пред да го зголемиш уште еднаш.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s барање %2$s%3$s</item>
-        <item quantity="other">%1$s барања %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; повеќе те прашува прво</string>
-    <string name="card_line_then_asks">, потоа те прашува</string>
-    <string name="card_line_total_in_window">%1$s вкупно %2$s%3$s</string>
-    <string name="card_line_up_to_each">до %1$s за секое</string>
     <plurals name="card_more">
         <item quantity="one">уште %1$s</item>
         <item quantity="other">уште %1$s</item>
@@ -584,7 +564,6 @@
     <string name="card_outcome_over_total">Над вкупниот износ на Card</string>
     <string name="card_outside_held">Надвор: задржано за тебе</string>
     <string name="card_outside_refused">Надвор: одбиено</string>
-    <string name="card_over_limit_calls_would">Над неговиот лимит од %1$s барања: ова би било %2$s</string>
     <string name="card_revoke_failed">KIFF не го отповика Card. %1$s</string>
     <string name="card_revoked">Отповикан</string>
     <string name="card_rule_always_asks">секогаш те прашува</string>

@@ -560,24 +560,8 @@
         <item quantity="many">Card</item>
         <item quantity="other">Card</item>
     </plurals>
-    <plurals name="card_held_count_in_window">
-        <item quantity="one">%1$s užklausa %2$s%3$s: ši būtų %4$s%5$s</item>
-        <item quantity="few">%1$s užklausos %2$s%3$s: ši būtų %4$s%5$s</item>
-        <item quantity="many">%1$s užklausų %2$s%3$s: ši būtų %4$s%5$s</item>
-        <item quantity="other">%1$s užklausų %2$s%3$s: ši būtų %4$s%5$s</item>
-    </plurals>
     <string name="card_held_each_call_asks">Kiekviena užklausa pirmiausia klausia jūsų</string>
-    <string name="card_held_for_each">" kiekvienam: %1$s"</string>
     <string name="card_held_for_each_join">" kiekvienam: "</string>
-    <string name="card_held_for_item">" – %1$s"</string>
-    <plurals name="card_held_over_count">
-        <item quantity="one">Viršijamas %1$s užklausos limitas: ši būtų %2$s</item>
-        <item quantity="few">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
-        <item quantity="many">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
-        <item quantity="other">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
-    </plurals>
-    <string name="card_held_over_one_call">%1$s viršija %2$s limitą vienai užklausai</string>
-    <string name="card_held_over_total">%1$s viršytų %2$s bendrą sumą</string>
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">užklausa liko %2$s iš %3$s</item>
         <item quantity="few">užklausos liko %2$s iš %3$s</item>
@@ -604,16 +588,6 @@
     <string name="card_left_extra_room">liko %1$s iš %2$s + %3$s papildomo rezervo%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Šiuo metu limito čia padidinti negalima.</string>
     <string name="card_limit_raised_read_balance_again">Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s užklausa %2$s%3$s</item>
-        <item quantity="few">%1$s užklausos %2$s%3$s</item>
-        <item quantity="many">%1$s užklausų %2$s%3$s</item>
-        <item quantity="other">%1$s užklausų %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; daugiau – pirmiausia klausia jūsų</string>
-    <string name="card_line_then_asks">, paskui klausia jūsų</string>
-    <string name="card_line_total_in_window">%1$s iš viso %2$s%3$s</string>
-    <string name="card_line_up_to_each">iki %1$s vienu kartu</string>
     <plurals name="card_more">
         <item quantity="one">Dar %1$s</item>
         <item quantity="few">Dar %1$s</item>
@@ -630,7 +604,6 @@
     <string name="card_outcome_over_total">Viršija Card bendrą sumą</string>
     <string name="card_outside_held">Už ribų: sulaikyta, laukia jūsų</string>
     <string name="card_outside_refused">Už ribų: atmesta</string>
-    <string name="card_over_limit_calls_would">Viršijamas %1$s užklausų limitas: ši būtų %2$s</string>
     <string name="card_revoke_failed">KIFF neatšaukė Card. %1$s</string>
     <string name="card_revoked">Atšaukta</string>
     <string name="card_rule_always_asks">visada klausia jūsų</string>

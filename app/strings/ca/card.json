@@ -59,20 +59,8 @@
     "one": "Card",
     "other": "Card"
   },
-  "card.held.count_in_window": {
-    "one": "{count} crida {window}{each}: aquesta seria la {nth}{item}",
-    "other": "{count} crides {window}{each}: aquesta seria la {nth}{item}"
-  },
   "card.held.each_call_asks": "Cada crida et pregunta primer",
-  "card.held.for_each": " per a cada {name}",
   "card.held.for_each_join": " per a cada ",
-  "card.held.for_item": " per a {item}",
-  "card.held.over_count": {
-    "one": "Per sobre del seu límit d'{count} crida: aquesta seria la {nth}",
-    "other": "Per sobre del seu límit de {count} crides: aquesta seria la {nth}"
-  },
-  "card.held.over_one_call": "{amount} supera el límit de {cap} per a una crida",
-  "card.held.over_total": "{amount} superaria el total de {cap}",
   "card.hero.calls_left_of": {
     "one": "crida restant {window} de {limit}",
     "other": "crides restants {window} de {limit}"
@@ -97,14 +85,6 @@
   "card.left_extra_room": "queda {current} de {own} + {extra} de marge addicional{until}{note}",
   "card.limit_can_not_raised_right": "Ara mateix el límit no es pot pujar des d'aquí.",
   "card.limit_raised_read_balance_again": "El límit s'ha pujat. Torna a llegir el saldo abans de tornar-lo a pujar.",
-  "card.line.calls_in_window": {
-    "one": "{count} crida {window}{then}",
-    "other": "{count} crides {window}{then}"
-  },
-  "card.line.more_asks": "; més et pregunta primer",
-  "card.line.then_asks": ", i després et pregunta",
-  "card.line.total_in_window": "{amount} en total {window}{then}",
-  "card.line.up_to_each": "fins a {amount} cada un",
   "card.more": {
     "one": "{count} més",
     "other": "{count} més"
@@ -119,7 +99,6 @@
   "card.outcome.over_total": "Per sobre del total del Card",
   "card.outside_held": "Fora: retinguda per a tu",
   "card.outside_refused": "Fora: rebutjada",
-  "card.over_limit_calls_would": "Per sobre del seu límit de {limit} crides: aquesta seria la {nth}",
   "card.revoke_failed": "KIFF no ha revocat el Card. {why}",
   "card.revoked": "Revocat",
   "card.rule.always_asks": "sempre et pregunta",
