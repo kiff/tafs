@@ -148,6 +148,8 @@ export const hu: Words = {
   },
   connect_not_needed: (taf: string) => `A(z) ${taf} taf nem használja ezt az alkalmazást. A Coach beállíthatja a(z) ${taf} tafhoz.`,
   connect_tafs_unread: "A tafjaidat most nem sikerült beolvasni, ezért semmi sem lett csatlakoztatva. Próbáld újra egy pillanat múlva.",
+  notice_rows_none: "A KIFF sorait ezekhez a szabályokhoz nem sikerült megjeleníteni, ezért semmit sem fogadtál el. Olvasd el a szabályokat egy pillanat múlva újra.",
+  notice_rows_changed: "Ezek a szabályok megváltoztak, miután megjelentek neked, ezért semmit sem fogadtál el. Olvasd el őket újra, aztán fogadd el.",
   check_key_not_ready: "a kulcsa még nem volt kész; legközelebb újra megpróbálja",
   check_dropped: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most a megadott időpontokban fut ellenőrzés nélkül. A Coach megjavíthatja az ellenőrzést.",
   check_dropped_hourly: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most ellenőrzés nélkül fut, óránként legfeljebb egyszer. A Coach megjavíthatja az ellenőrzést.",

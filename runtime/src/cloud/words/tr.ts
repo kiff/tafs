@@ -148,6 +148,8 @@ export const tr: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} taf'ı bu uygulamayı kullanmıyor. Coach onu ${taf} taf'ı için kurabilir.`,
   connect_tafs_unread: "Taf'larınız şu an okunamadı, bu yüzden hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin.",
+  notice_rows_none: "KIFF'in bu kurallar için satırları gösterilemedi, bu yüzden hiçbir şey kabul edilmedi. Kuralları biraz sonra yeniden okuyun.",
+  notice_rows_changed: "Bu kurallar size gösterildikten sonra değişti, bu yüzden hiçbir şey kabul edilmedi. Yeniden okuyun, sonra kabul edin.",
   check_key_not_ready: "anahtarı henüz hazır değildi; bir sonraki sefer yeniden dener",
   check_dropped: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan belirlenen saatlerde çalışıyor. Coach kontrolü düzeltebilir.",
   check_dropped_hourly: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan, saatte en fazla bir kez çalışıyor. Coach kontrolü düzeltebilir.",

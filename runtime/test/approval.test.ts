@@ -4246,14 +4246,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       // The Agree stands only on the rows the app drew: none named (an old app, or the old form in a message), or other
       // rows, are refused and nothing is agreed; the rows drawn are taken.
       const agree = (extra: Record<string, unknown> = {}) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, ...extra });
-      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed", words: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree." } });
       expect(await t.w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm ok-rules-1] agree", session: t.w.stored.session })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
       expect(await agree({ rows_digest: "0".repeat(64) })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
       expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
       // KIFF's preview down at the tap: no rows to agree to.
       t.s.previewDown = 503;
       forgetNoticePreviews();
-      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none" } });
+      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none", words: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment." } });
       t.s.previewDown = undefined;
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
@@ -4266,7 +4266,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       // The Agree's rows are rebuilt in the language the app reads in: the French rows drawn pass in French, the English
       // ones don't.
       const agreeIn = (lang: string, digest: unknown) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: digest }, { "accept-language": lang });
-      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed", words: "Ces règles ont changé après vous avoir été montrées, donc rien n'a été accepté. Relisez-les, puis acceptez." } });
       expect(await agreeIn("fr", fr.rows_digest)).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     } finally {
       delete process.env.TAFS_NOTICE_ROWS;

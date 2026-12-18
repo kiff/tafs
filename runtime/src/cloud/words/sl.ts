@@ -148,6 +148,8 @@ export const sl: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} te aplikacije ne uporablja. Coach jo lahko nastavi za taf ${taf}.`,
   connect_tafs_unread: "Vaših tafov zdaj ni bilo mogoče prebrati, zato ni bilo nič povezano. Poskusite znova čez trenutek.",
+  notice_rows_none: "Vrstic KIFF za ta pravila ni bilo mogoče prikazati, zato niste z ničemer soglašali. Čez trenutek znova preberite pravila.",
+  notice_rows_changed: "Ta pravila so se spremenila, potem ko so vam bila prikazana, zato niste z ničemer soglašali. Znova jih preberite in nato soglašajte.",
   check_key_not_ready: "njegov ključ še ni bil pripravljen; naslednjič poskusi znova",
   check_dropped: "Njegovo preverjanje ni moglo prebrati aplikacije, zato zdaj teče ob določenih urah brez preverjanja. Coach lahko preverjanje popravi.",
   check_dropped_hourly: "Njegovo preverjanje ni moglo prebrati aplikacije, zato zdaj teče brez preverjanja, največ enkrat na uro. Coach lahko preverjanje popravi.",

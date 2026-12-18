@@ -148,6 +148,8 @@ export const cs: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} tuto aplikaci nepoužívá. Coach ji může pro taf ${taf} nastavit.`,
   connect_tafs_unread: "Vaše tafy se teď nepodařilo načíst, takže se nic nepřipojilo. Zkuste to za chvíli znovu.",
+  notice_rows_none: "Řádky KIFF k těmto pravidlům se nepodařilo zobrazit, takže jste s ničím nesouhlasili. Přečtěte si pravidla za chvíli znovu.",
+  notice_rows_changed: "Tato pravidla se změnila poté, co vám byla zobrazena, takže jste s ničím nesouhlasili. Přečtěte si je znovu a pak souhlaste.",
   check_key_not_ready: "jeho klíč ještě nebyl připraven; příště to zkusí znovu",
   check_dropped: "Jeho kontrola nemohla aplikaci načíst, takže teď běží v pevných časech bez kontroly. Coach může kontrolu opravit.",
   check_dropped_hourly: "Jeho kontrola nemohla aplikaci načíst, takže teď běží bez kontroly, nejvýše jednou za hodinu. Coach může kontrolu opravit.",

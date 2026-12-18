@@ -154,6 +154,8 @@ export const pl: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} nie używa tej aplikacji. Coach może ją skonfigurować.`,
   connect_tafs_unread: "Nie udało się teraz odczytać Twoich tafs, więc nic nie zostało połączone. Spróbuj ponownie za chwilę.",
+  notice_rows_none: "Nie udało się pokazać wierszy KIFF dla tych zasad, więc nic nie zostało zaakceptowane. Przeczytaj zasady ponownie za chwilę.",
+  notice_rows_changed: "Te zasady zmieniły się po tym, jak zostały Ci pokazane, więc nic nie zostało zaakceptowane. Przeczytaj je ponownie, a potem zaakceptuj.",
   check_key_not_ready: "jego klucz nie był jeszcze gotowy; sprawdzi ponownie następnym razem",
   check_dropped: "Sprawdzenie nie mogło odczytać aplikacji, więc na razie działa o ustalonych porach bez sprawdzenia. Coach może naprawić sprawdzenie.",
   check_dropped_hourly: "Sprawdzenie nie mogło odczytać aplikacji, więc na razie działa bez sprawdzenia, najwyżej raz na godzinę. Coach może naprawić sprawdzenie.",

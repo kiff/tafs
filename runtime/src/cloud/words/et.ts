@@ -148,6 +148,8 @@ export const et: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} ei kasuta seda rakendust. Coach saab selle tafile ${taf} seadistada.`,
   connect_tafs_unread: "Sinu tafe ei saanud praegu lugeda, seega midagi ei ühendatud. Proovi hetke pärast uuesti.",
+  notice_rows_none: "KIFFi ridu nende reeglite kohta ei saanud näidata, seega midagi ei kinnitatud. Loe reegleid hetke pärast uuesti.",
+  notice_rows_changed: "Need reeglid muutusid pärast seda, kui neid sulle näidati, seega midagi ei kinnitatud. Loe need uuesti läbi ja kinnita siis.",
   check_key_not_ready: "selle võti polnud veel valmis; see kontrollib uuesti järgmisel korral",
   check_dropped: "Selle kontroll ei saanud rakendust lugeda, seega see käivitub praegu oma kindlatel aegadel ilma kontrollita. Coach saab kontrolli parandada.",
   check_dropped_hourly: "Selle kontroll ei saanud rakendust lugeda, seega see käivitub praegu ilma kontrollita, kuni kord tunnis. Coach saab kontrolli parandada.",

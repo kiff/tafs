@@ -4389,10 +4389,7 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
     gatewayConnections(token, deps.fetch, deps.kiffGateway).catch(() => undefined),
   ]);
   // KIFF's class for each tool, by its KIFF name; a tool KIFF marks unknown has none, so the builder drafts nothing over it.
-  const classes = new Map<string, string>();
-  for (const k of (connections ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown }>) {
-    if (typeof k.class === "string" && k.class && k.class_unknown !== true) classes.set(k.name.trim().toLowerCase(), k.class);
-  }
+  const classes = classesOf(connections);
   const live = (grants ?? []).filter((g) => !["failed", "disconnected", "revoked"].includes(g.status));
   const now = (deps.now?.() ?? new Date()).getTime();
   const shown = (c: ThreadComponent, v: Record<string, unknown>) => { c.component = v as ThreadComponent["component"]; };
@@ -7361,10 +7358,11 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
   noticeEvents.set(c, events);
   await noticeRowsShown(event, me, taf, [c], deps);
   const rows = c.component as { lines_error?: unknown; rows_digest?: unknown };
+  const w = wordsIn(langOf(event));
   if (rows.lines_error !== undefined || typeof rows.rows_digest !== "string") {
-    return new HTTPError(409, "KIFF's words for these rules couldn't be shown, so there's nothing to agree to yet: read the rules again", { code: "rows_none" });
+    return new HTTPError(409, w.notice_rows_none, { code: "rows_none", words: w.notice_rows_none });
   }
-  if (digest !== rows.rows_digest) return new HTTPError(409, "these rules changed since they were shown, so nothing was agreed: read them again", { code: "rows_changed" });
+  if (digest !== rows.rows_digest) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
   return undefined;
 }
 

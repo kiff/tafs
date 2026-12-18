@@ -148,6 +148,8 @@ export const vi: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} không dùng ứng dụng này. Coach có thể thiết lập nó cho ${taf}.`,
   connect_tafs_unread: "Hiện không đọc được các taf của bạn nên chưa kết nối gì. Hãy thử lại sau một lát.",
+  notice_rows_none: "Không thể hiển thị các dòng của KIFF cho những quy tắc này, nên chưa đồng ý điều gì. Hãy đọc lại các quy tắc sau một lát.",
+  notice_rows_changed: "Những quy tắc này đã thay đổi sau khi được hiển thị cho bạn, nên chưa đồng ý điều gì. Hãy đọc lại rồi đồng ý.",
   check_key_not_ready: "khóa của nó chưa sẵn sàng; lần sau nó sẽ thử lại",
   check_dropped: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy vào các giờ đã định mà không kiểm tra. Coach có thể sửa bước kiểm tra.",
   check_dropped_hourly: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy không kiểm tra, tối đa mỗi giờ một lần. Coach có thể sửa bước kiểm tra.",

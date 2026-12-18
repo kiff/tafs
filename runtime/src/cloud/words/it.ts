@@ -154,6 +154,8 @@ export const it: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} non usa questa app. Coach può configurarla per ${taf}.`,
   connect_tafs_unread: "Non è stato possibile leggere i tuoi taf in questo momento, quindi non è stato collegato nulla. Riprova tra poco.",
+  notice_rows_none: "Non è stato possibile mostrare le righe di KIFF per queste regole, quindi non è stato accettato nulla. Rileggi le regole tra poco.",
+  notice_rows_changed: "Queste regole sono cambiate dopo che ti sono state mostrate, quindi non è stato accettato nulla. Rileggile, poi accetta.",
   check_key_not_ready: "la sua chiave non era ancora pronta; ricontrolla la prossima volta",
   check_dropped: "Il suo controllo non è riuscito a leggere l'app, quindi per ora gira ai suoi orari senza controllo. Coach può correggerlo.",
   check_dropped_hourly: "Il suo controllo non è riuscito a leggere l'app, quindi per ora gira senza controllo, al massimo una volta all'ora. Coach può correggerlo.",
