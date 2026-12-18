@@ -18,6 +18,8 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines, withoutMoneyLines } from "./limit_lines.js";
+import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
+import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -1431,6 +1433,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
         await markSigns(event, me, taf, components, deps, agreements, messages);
+        await noticeRowsShown(event, me, taf, components, deps);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
         await spokenTurnsShown(event, messages, deps);
@@ -1745,6 +1748,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements, messages);
+    await noticeRowsShown(event, me, taf, components, deps);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
     await spokenTurnsShown(event, messages, deps);
@@ -1763,6 +1767,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements, messages);
+    await noticeRowsShown(event, me, taf, components, deps);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
     await spokenTurnsShown(event, messages, deps);
@@ -4354,6 +4359,70 @@ async function phoneLineCardsShown(components: ThreadComponent[], tenant: string
   }));
 }
 
+/** Each notice's own conversation's events, read once by the chat read: the connections it asked for are the notice's. */
+const noticeEvents = new WeakMap<ThreadComponent, ReadonlyArray<{ kind: string; body: unknown }>>();
+
+/** KIFF's preview of a notice's built Cards, by account and draft: a thread is read every few seconds while a notice waits. */
+const noticePreviews = new Map<string, { at: number; preview: { card_title?: unknown; cards: unknown[] } }>();
+const NOTICE_PREVIEW_MS = 10 * 60_000;
+
+/** For tests: forget every kept preview. */
+export function forgetNoticePreviews(): void {
+  noticePreviews.clear();
+}
+
+/**
+ * Each waiting rules notice with its rows (the seat, notice-rows.ts), where `TAFS_NOTICE_ROWS` is on for the account: the
+ * Cards tafs cloud builds from the notice's rules over the taf's grants (read with the phone's proof) and KIFF's classes
+ * (its connection list, never a tool's name), worded by KIFF's preview. A notice whose rows can't be built or read is
+ * served with `lines_error` and no rows, so no Agree stands on anything but KIFF's words. An answered notice is left as
+ * it was shown.
+ */
+async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps): Promise<void> {
+  if (!noticeRowsOn(me.tenantID) || !taf.kiffAgent) return;
+  const notices = components.filter((c) => !c.answer && (c.component as { type?: unknown } | null)?.type === "notice" && Array.isArray((c.component as { rules?: unknown }).rules));
+  if (!notices.length) return;
+  const proof = event.headers?.["planque-device-signature"] ?? "";
+  const token = bearer(event);
+  const [grants, connections] = await Promise.all([
+    proof && deps.planqueBase ? grantsForMarks(me, proof, deps).catch(() => undefined) : Promise.resolve(undefined),
+    gatewayConnections(token, deps.fetch, deps.kiffGateway).catch(() => undefined),
+  ]);
+  // KIFF's class for each tool, by its KIFF name; a tool KIFF marks unknown has none, so the builder drafts nothing over it.
+  const classes = new Map<string, string>();
+  for (const k of (connections ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown }>) {
+    if (typeof k.class === "string" && k.class && k.class_unknown !== true) classes.set(k.name.trim().toLowerCase(), k.class);
+  }
+  const live = (grants ?? []).filter((g) => !["failed", "disconnected", "revoked"].includes(g.status));
+  const now = (deps.now?.() ?? new Date()).getTime();
+  const shown = (c: ThreadComponent, v: Record<string, unknown>) => { c.component = v as ThreadComponent["component"]; };
+  await Promise.all(notices.map(async (c) => {
+    const notice = c.component as Record<string, unknown>;
+    const rules = rulesOf(notice);
+    if (!rules || !grants || !connections) return shown(c, withError(notice, "preview"));
+    // The notice's taf: in Coach's chat, the one whose connections that chat asked for (planque's answers naming each
+    // grant, never the model's words); in a taf's own chat, that taf.
+    const events = noticeEvents.get(c) ?? [];
+    const asked = live.filter((g) => askedInSession(events, g.id) || toolsAddedInSession(events, g.id));
+    const agent = taf.job === SETUP_JOB ? asked.find((g) => g.request.agent)?.request.agent : taf.kiffAgent;
+    const ours = agent ? live.filter((g) => g.request.agent === agent && (taf.job !== SETUP_JOB || asked.includes(g))) : [];
+    if (!agent || !ours.length) return shown(c, withError(notice, "no_grants"));
+    const brief = briefOf(agent, ours as unknown as BriefGrant[], classes, rules);
+    const draft = noticeDraft(brief);
+    if ("error" in draft) return shown(c, withError(notice, draft.error));
+    const key = `${me.tenantID}#${JSON.stringify(draft.body)}`;
+    let kept = noticePreviews.get(key);
+    if (!kept || now - kept.at > NOTICE_PREVIEW_MS) {
+      const preview = await previewDraft(token, draft.body, deps.fetch, deps.kiffBase).catch(() => undefined);
+      if (!preview) return shown(c, withError(notice, "preview"));
+      for (const [k, v] of noticePreviews) if (now - v.at > NOTICE_PREVIEW_MS) noticePreviews.delete(k);
+      kept = { at: now, preview: { ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }), cards: preview.cards } };
+      noticePreviews.set(key, kept);
+    }
+    return shown(c, withRows(notice, draft.body.cards, brief, rules, kept.preview));
+  }));
+}
+
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
@@ -4509,7 +4578,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
         const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
         if (mine >= 0) components.splice(mine, 1);
-        components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) });
+        const shownNow: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) };
+        if ((e.body as { type?: unknown } | null)?.type === "notice") noticeEvents.set(shownNow, r.events);
+        components.push(shownNow);
         continue;
       }
       if (e.kind === "answered") {
@@ -6489,6 +6560,8 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
   if (await blindRulesAgree(me, card, body.answer, deps)) throw blindRulesRefusal();
+  const rowsOff = await rowsAgreeOff(event, me, taf, card, body.answer, body.rows_digest, deps);
+  if (rowsOff) throw rowsOff;
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
@@ -7265,6 +7338,32 @@ async function blindRulesAgree(me: KIFFIdentity, card: { session: string; agrees
   return app && notice.rules.length === 0;
 }
 
+/**
+ * Where a notice's rows are served (TAFS_NOTICE_ROWS, the seat), why an Agree can't stand on them: the rows are built
+ * again for the tap, as the chat read builds them, and the Agree is taken only over exactly the rows the app drew, named
+ * by the `rows_digest` it sends. A notice with no rows to agree to (`lines_error`), or rows that changed since they were
+ * drawn, or an Agree that names none (an old app, or the old form in a message), is refused, and the app reads the
+ * notice again. Undefined where the switch is off, or the answer agrees to nothing.
+ */
+async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: { session: string; agrees?: string }, answer: unknown, digest: unknown, deps: Deps): Promise<HTTPError | undefined> {
+  if (!card.agrees || answer !== "agree" || !noticeRowsOn(me.tenantID)) return undefined;
+  const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
+  if (!read) return new HTTPError(503, "the chat couldn't be read to check these rules, so nothing was agreed: try again", { code: "chat_unread" });
+  const events = read.events ?? [];
+  const shown = events.findLast((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | null)?.id === card.agrees && (e.body as { type?: unknown }).type === "notice");
+  // No such notice: the blind-Agree check answers it.
+  if (!shown) return undefined;
+  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: shown.body as ThreadComponent["component"] };
+  noticeEvents.set(c, events);
+  await noticeRowsShown(event, me, taf, [c], deps);
+  const rows = c.component as { lines_error?: unknown; rows_digest?: unknown };
+  if (rows.lines_error !== undefined || typeof rows.rows_digest !== "string") {
+    return new HTTPError(409, "KIFF's words for these rules couldn't be shown, so there's nothing to agree to yet: read the rules again", { code: "rows_none" });
+  }
+  if (digest !== rows.rows_digest) return new HTTPError(409, "these rules changed since they were shown, so nothing was agreed: read them again", { code: "rows_changed" });
+  return undefined;
+}
+
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
 function blindRulesRefusal(): HTTPError {
   return new HTTPError(409, "these rules don't show each thing the taf may do, so there's nothing to agree to yet: tap Change them, and Coach shows each one", { code: "rules_blank" });
@@ -7440,6 +7539,9 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
   if (await blindRulesAgree(me, shown, card.answer, deps)) throw blindRulesRefusal();
+  // The old form names no rows: where they're served, it agrees to none.
+  const rowsOff = await rowsAgreeOff(event, me, taf, shown, card.answer, undefined, deps);
+  if (rowsOff) throw rowsOff;
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {

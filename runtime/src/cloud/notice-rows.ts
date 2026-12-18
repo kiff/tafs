@@ -23,10 +23,11 @@ export function noticeRowsOn(tenant?: string): boolean {
 
 /**
  * Why a notice has no rows to agree to, as served in `lines_error`: a money rule whose figures give no Card KIFF signs
- * (the owner's figure to change), a pay whose purchase isn't answered yet, rules that build no Card at all, or KIFF's
- * preview that couldn't be read. With one, the apps show no Agree.
+ * (the owner's figure to change), a pay whose purchase isn't answered yet, rules that build no Card at all, no connection
+ * asked for yet in the notice's conversation, or KIFF's preview (or the grants or classes it's built from) that couldn't be
+ * read. With one, the apps show no Agree.
  */
-export type RowsError = "money_unbuilt" | "pay_unanswered" | "no_cards" | "preview";
+export type RowsError = "money_unbuilt" | "pay_unanswered" | "no_cards" | "no_grants" | "preview";
 
 /** A built Card as it goes to KIFF's preview: its id and the actions it grants. */
 interface Built { id: string; grants: ReadonlyArray<{ action: string }> }
