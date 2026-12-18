@@ -94,6 +94,7 @@
     <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم يُرسل شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
+    <string name="approval_ask_paused_row">متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا أو أُلغيت.</string>
     <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا.</string>
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
@@ -127,6 +128,7 @@
     <string name="approval_key_lost">سجّل الدخول عبر KIFF مرة أخرى لتوافق من هذا الهاتف.</string>
     <string name="approval_key_not_accepted">لم يقبل KIFF مفتاح الموافقة لهذا الجهاز. حاول مرة أخرى.</string>
     <string name="approval_key_not_accepted_support">ما زال لا يعمل؟ راسل support@kiff.dev.</string>
+    <string name="approval_let_ask_again">اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى</string>
     <string name="approval_locked_after_too_many_tries">تم قفل %1$s بعد محاولات كثيرة. اقفل هذا الجهاز (%2$s) وافتحه برمز المرور، ثم تحقق مرة أخرى.</string>
     <string name="approval_locked_unlock_device">تم قفل %1$s بعد محاولات كثيرة. افتح هذا الجهاز برمز المرور ثم حاول مرة أخرى.</string>
     <string name="approval_new_fingerprint">إذا أضفت بصمة أخرى لاحقًا، تتوقف الموافقة على هذا الهاتف حتى توافق عليه مرة أخرى.</string>
