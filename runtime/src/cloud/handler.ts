@@ -124,7 +124,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, MONEY_LOOKUP_OFF, moneyLookupsOff, moneyWriteClosed, moneyClassLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, moneyClassLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -9741,7 +9741,8 @@ async function lookupsHold(event: HTTPEvent, n: number, cards: unknown[], deps: 
   const off = moneyLookupsOff(cards, reads, classes);
   if (!off) return;
   const its = n ? `version ${n}'s Card` : "this version's Card";
-  throw new HTTPError(409, `${its}: ${MONEY_LOOKUP_OFF[off.kind](off.tool)} ${LOOKUP_CARD_WHOLE(off.tool)} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_lookup" });
+  const faults = LOOKUP_FAULTS(moneyLookupFaults(cards, reads, classes));
+  throw new HTTPError(409, `${its}: ${MONEY_LOOKUP_OFF[off.kind](off.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(off.tool)} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_lookup" });
 }
 
 /**

@@ -211,3 +211,63 @@ test("an ask that runs out is never sent again by itself: no answer, Ask again s
   assert.equal(fake.state.asks.size, asks + 1, "one ask, never re-sent by itself");
   await ctx.close();
 });
+
+test("Needs you lists Home's parts before the held calls, in the Mac's order, each opening where it's answered", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  fake.state.holds = defaultHolds();
+  fake.state.homeNeeds = PARTS;
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-reply]");
+  const order = await p.$$eval("main > section", (els) => els.map((e) => e.dataset.coach ? "coach" : e.dataset.reply ? "reply" : e.dataset.reconnect ? "reconnect" : e.dataset.hold ? "hold" : "other"));
+  assert.deepEqual(order.filter((x) => x !== "other").slice(0, 4), ["coach", "reply", "reconnect", "hold"]);
+  assert.match(await p.textContent("[data-reply]"), /Rae.*Rae asked you a question\..*Which order first\?/s);
+  await p.click("[data-reply] button");
+  await p.waitForSelector(".chat-title");
+  assert.equal(await p.textContent(".chat-title"), "Rae");
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-reconnect]");
+  await p.click("[data-reconnect] button");
+  await p.waitForSelector("[data-app]");
+  fake.state.homeNeeds = undefined;
+  await ctx.close();
+});
+
+test("with no held call, Home's parts still show, and never \"Nothing needs you\"", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  fake.state.holds = [];
+  fake.state.homeNeeds = { coach_waiting: PARTS.coach_waiting };
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-coach]");
+  assert.doesNotMatch(await p.textContent("main"), /Nothing needs you/);
+  await p.click("[data-coach] button");
+  await p.waitForSelector(".chat-title");
+  assert.equal(await p.textContent(".chat-title"), "Coach");
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("Your step comes first; Done is signed over kiff.handoff.v1 (checked as KIFF does) and the step leaves the list", async () => {
+  const { STEP } = await import("../test/needsparts.test.js");
+  fake.state.holds = defaultHolds();
+  fake.state.handoffs = { hof_1: { version: 1, status: "waiting" }, hof_2: { version: 1, status: "waiting" } };
+  fake.state.homeNeeds = { your_steps: [STEP, { ...STEP, handoff: "hof_2" }] };
+  fake.state.answeredSteps = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-step=hof_1]");
+  assert.equal(await p.$eval("main > section", (e) => e.dataset.step), "hof_1", "Your step is first");
+  assert.match(await p.textContent("[data-step=hof_1]"), /Rae.*Your step.*Approve the transfer.*Only you may approve/s);
+  assert.equal(await p.getAttribute("[data-step=hof_1] a", "href"), "https://bank.example/transfers/42");
+  await p.click("[data-done=hof_1]");
+  await p.waitForFunction(() => !document.querySelector("[data-step=hof_1]"));
+  assert.deepEqual(fake.state.answeredSteps, [{ id: "hof_1", answer: "done" }]);
+  await p.click("[data-skip=hof_2]");
+  await p.waitForFunction(() => !document.querySelector("[data-step=hof_2]"));
+  assert.deepEqual(fake.state.answeredSteps.at(-1), { id: "hof_2", answer: "skipped" });
+  fake.state.homeNeeds = undefined;
+  await ctx.close();
+});
