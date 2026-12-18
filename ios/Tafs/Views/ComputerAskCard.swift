@@ -83,6 +83,7 @@ struct ComputerAskCard: View {
             case .extraRoom: return Words.NeedsYou.extraRoom
             case .approveOnce: return Words.NeedsYou.approveOnce
             case .coachTools: return Words.Coach.Prompt.connectTools
+            case .planqueGrant: return Words.Connect.approveTitle
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
             case .trialInstall(let taf):

@@ -3633,7 +3633,9 @@ final class AppModel: ObservableObject {
     }
 
     /// What `ask` asks for, when this phone has a screen for it; nil draws it as one a phone can't approve.
-    func askAct(_ ask: Ask) -> AskAct? { Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL, gateway: kiff.gatewayURL) }
+    func askAct(_ ask: Ask) -> AskAct? {
+        Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL, gateway: kiff.gatewayURL, planque: planque.baseURL)
+    }
 
     /// Reads this phone's open asks again (`GET /v1/me/asks?for=me`), each with its frame. One read that fails leaves the
     /// list as it was.
@@ -3679,7 +3681,9 @@ final class AppModel: ObservableObject {
                 if setupTaf == nil, coachStart == nil, coachTools == nil { await loadSetup() }
                 else if setupTaf != nil, coachTools == nil { await loadCoachTools() }
                 return coachToolsAskFrame(ask)
-            case .newCard, .extraRoom, .trialInstall:
+            // A connection's approve (3.1): drawn from this phone's own read of planque once that step lands; until then it's
+            // one this phone can't approve here, Decline only.
+            case .newCard, .extraRoom, .trialInstall, .planqueGrant:
                 return nil
             }
         } catch {
@@ -3823,7 +3827,8 @@ final class AppModel: ObservableObject {
             return done
         }
         if case .coachTools? = askAct(ask) { return await approveCoachToolsAsk(ask, reason: reason) }
-        guard let act = askAct(ask), askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
+        // planque's grant approve is never sent to KIFF or tafs cloud: it has its own way to planque, or none.
+        guard let act = askAct(ask), !act.onPlanque, askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
               let parts = URLComponents(string: ask.url) else { return false }
         let path = parts.percentEncodedPath
         let body = Data(ask.body.utf8)
