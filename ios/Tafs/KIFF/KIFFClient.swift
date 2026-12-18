@@ -152,8 +152,6 @@ final class KIFFClient {
         return opened
     }
 
-    /// Closes the held window, signed by the device key (`signedBy`): the app was away, or the
-    /// screen locked. Forgotten here either way.
     /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
     /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
     /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. Any other failure leaves it as it was.
@@ -169,6 +167,7 @@ final class KIFFClient {
         } catch {}
     }
 
+    /// Closes the held window, signed by the device key (`signedBy`): the screen locked. Forgotten here either way.
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil

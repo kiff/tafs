@@ -319,7 +319,7 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   Android; `screenLocked` on iPhone and iPad).
   It's the app that sees the background or a lock, not KIFF: a window the close never reached
   ends at KIFF's own time. The app forgets it at sign-out and at a new sign-in. KIFF ends it itself at sign-out,
-  at its cap (15 minutes from the fingerprint), on a halt or a new approval key. Whether a window
+  on a halt or a new approval key. Whether a window
   is open is never decided on the phone: an ended one comes back as `window_required`.
 - **A sign-in's confirm, after the vendor's page.** On Android the session goes on while that page has the screen, so Coach's
   step (`makeAskedCall`) confirms as a tap in the window it rode: connecting asks for one fingerprint
