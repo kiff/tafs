@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import bot.tafs.app.kiff.displayName
 import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
 import bot.tafs.app.model.Words
@@ -1402,7 +1403,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onConnect = if (state.canManageCards) ({ app, taf, login -> scope.launch { model.startConnectApp(app, taf, login) } }) else null,
         // A new conversation: asking Coach from Connect apps is a new job, never the last chat (an audit found it reopening one
         // that ended).
-        onAskCoach = { showingConnectApps = false; model.newCoachChat(); coachOpen = true },
+        onAskCoach = { app -> showingConnectApps = false; model.askCoachToConnect(app?.displayName); coachOpen = true },
         onClose = { showingConnectApps = false; model.closeListApproval() },
         // The taf it's signed in for, by its grant: that taf's Coach chooses its actions.
         onChooseActions = { app ->

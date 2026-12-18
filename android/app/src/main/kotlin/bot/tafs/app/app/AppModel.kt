@@ -3034,6 +3034,15 @@ class AppModel(
    */
   fun handFirstTafToCoach(say: String) = openCoachWith(say)
 
+  /**
+   * Connected apps' Ask Coach: a new Coach conversation, with "Help me connect {app} for a taf." written in the box for the
+   * person to edit and send when it's asked about one app, nothing sent; with none, empty, as before.
+   */
+  fun askCoachToConnect(app: String?) {
+    val name = app?.trim().orEmpty()
+    if (name.isEmpty()) newCoachChat() else openCoachWith(Words.Connect.Apps.askCoachFirstMessage(name))
+  }
+
   /** "Say it in your own words": a new Coach conversation, empty, to build a taf with the person. */
   fun openCoachEmpty() {
     if (_state.value.mode != Mode.kiff || !_state.value.mayUseCoach) return
