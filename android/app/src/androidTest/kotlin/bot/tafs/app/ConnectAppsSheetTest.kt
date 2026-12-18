@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
@@ -293,7 +294,7 @@ class ConnectAppsSheetTest {
 
   @Test fun anAppNobodyListedGoesToCoach() {
     show(connect = false)
-    rule.onNodeWithText(ConnectAppsWords.NOT_LISTED).performClick()
+    rule.onNodeWithText(ConnectAppsWords.NOT_LISTED).performScrollTo().performClick()
     rule.waitForIdle()
     assertEquals(1, askedCoach)
   }
