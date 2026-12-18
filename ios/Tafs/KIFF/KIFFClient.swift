@@ -754,6 +754,10 @@ final class KIFFClient {
         /// KIFF's answer to whether approving once can pass this call (kiff/tafs#138, item 49).
         /// Absent from an older response: then the app offers it, as before.
         var canApproveOnce: Bool? = nil
+        /// KIFF's word on whether "Allow this from now on" can lift this hold (`allowable`, 2.8 (c)). Read leniently: a value
+        /// that isn't a boolean is not served, and never fails the hold. Absent from an older KIFF.
+        var allowableField: ServedFlag? = nil
+        var allowable: Bool? { allowableField?.value }
         var kind: String? = nil
         var count: Int? = nil
         var lastAt: Date? = nil
@@ -892,7 +896,14 @@ final class KIFFClient {
             case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
             case argumentsUnavailableField = "arguments_unavailable"
             case movesField = "moves"
+            case allowableField = "allowable"
         }
+    }
+
+    /// A served true or false; anything else reads as not served.
+    struct ServedFlag: Decodable, Equatable {
+        let value: Bool?
+        init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
     }
 
     /// KIFF's `mail` on a held call, read strictly: a To is required, every address, the subject and the body are text, and

@@ -60,6 +60,25 @@ final class AllowFromNowOnTests: XCTestCase {
         XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], kiffID: nil)), "not KIFF's")
     }
 
+    /// KIFF's served `allowable` (2.8 (c)) decides the offer wherever it's given; without it, the app's rule stands. A value
+    /// that isn't a boolean is not served, and the hold still reads. A sign-in fill never offers it, whatever is served.
+    func testKIFFsServedAllowableDecidesTheOfferWhereItsGiven() throws {
+        struct List: Decodable { let exceptions: [KIFFClient.CardException] }
+        func read(_ extra: String, outcome: String = "per_action_exceeded") throws -> HeldCall {
+            let body = #"{"exceptions":[{"id":"ce_9","subject":"refunds-1","action":"create_refund","title":"Refund a payment","entity_id":"st_1","status":"held","breaches":[{"outcome":""# + outcome + #"","reason":"Over"}],"arguments":{}"# + extra + #","created_at":"2026-11-21T14:00:00.000Z","expires_at":"2026-11-21T14:10:00Z"}]}"#
+            let e = try KIFFClient.decoder.decode(List.self, from: Data(body.utf8)).exceptions[0]
+            return KIFFMapping.held(e, tafID: UUID())
+        }
+        XCTAssertTrue(HoldAllow.allowable(try read("")), "not served: the app's rule, which this breach passes")
+        XCTAssertFalse(HoldAllow.allowable(try read(#","allowable":false,"allowable_reason":"asks_each_time""#)), "KIFF says no")
+        XCTAssertTrue(HoldAllow.allowable(try read(#","allowable":true"#, outcome: "something_new")), "KIFF says yes: its check")
+        XCTAssertTrue(HoldAllow.allowable(try read(#","allowable":"yes""#)), "not a boolean: not served, the app's rule")
+        XCTAssertNil(try read(#","allowable":"yes""#).servedAllowable)
+        var fill = try read(#","allowable":true"#)
+        fill.needsRelease = true
+        XCTAssertFalse(HoldAllow.allowable(fill), "a sign-in fill never offers it")
+    }
+
     /// The button waits for the service to say the feature is live: `holds.allow` among the
     /// account's capabilities. Unlike the older capabilities, no list means no button.
     func testTheButtonWaitsForTheServiceToSayItIsLive() throws {

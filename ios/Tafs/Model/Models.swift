@@ -532,6 +532,9 @@ struct HeldCall: Identifiable, Hashable, Codable {
     /// A sign-in fill in the owner's Chrome: allowing it takes a release this app can't make yet, so it offers
     /// no Approve once, Extra room or Allow, only Refuse. Optional, so a saved sample from before it still loads.
     var needsRelease: Bool?
+    /// KIFF's word on whether "Allow this from now on" can lift this hold (`allowable`): where it's given, it alone decides
+    /// whether the offer is drawn (`HoldAllow.allowable`). Nil: not served, so the app's own rule stands.
+    var servedAllowable: Bool?
     /// KIFF's accounting version for the hold, signed with the answer.
     var accountingVersion: Int?
     /// What a held money call moves, as KIFF read it (`moves`): drawn in KIFF's words in place of any amount worked out here.

@@ -13,6 +13,8 @@ enum HoldAllow {
     static func allowable(_ call: HeldCall) -> Bool {
         // Never a sign-in fill: a Card that let fills go on their own would allow them without a release.
         guard call.needsRelease != true else { return false }
+        // KIFF's served word wins where it's given (2.8 (c)): the same check its Allow meets.
+        if let served = call.servedAllowable { return served }
         guard call.install == nil, call.kiffID != nil, let outcomes = call.breachOutcomes, !outcomes.isEmpty else { return false }
         return outcomes.allSatisfy(liftable.contains)
     }

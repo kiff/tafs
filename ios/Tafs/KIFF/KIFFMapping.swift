@@ -348,6 +348,7 @@ enum KIFFMapping {
         call.reasonLines = lines.contains("\n") ? lines : nil
         // A sign-in fill is never allowed without its release, which this app can't make yet: Refuse only.
         call.needsRelease = e.needsRelease ? true : nil
+        call.servedAllowable = e.allowable
         // A purchase is approved only with every word it signs read; one that doesn't read is refused for its case, never approved.
         call.purchase = e.purchaseBlock?.purchase
         call.purchaseBinding = e.purchaseBlock?.binding
