@@ -3631,7 +3631,8 @@ describe("Setup (kiff/agents#91)", () => {
 
   it("starts once from the phone's no-tools draft: its key claimed here, its definition, no schedule", async () => {
     const w = world();
-    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toEqual({ setup: null, tools: null });
+    // Before Coach exists the answer also offers its first start (`start`), for every account now.
+    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toMatchObject({ setup: null, tools: null, start: expect.anything() });
     const r = await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     expect(r.status).toBe(200);
     expect(r.body.setup).toMatchObject({ id: NEW, name: "Setup", job: "setup", kiff_agent: "setup-acme" });
@@ -3717,14 +3718,11 @@ describe("Setup (kiff/agents#91)", () => {
   });
 
   // The owner's top complaint, too many approvals: Coach's first start asked for three fingerprints (its empty draft,
-  // its tools, then its Cards). With TAFS_COACH_START_ONE, the two requests come together, for one signature.
+  // its tools, then its Cards). The two requests come together, for one signature.
   it("gives a first start the tools batch and Coach's draft with its Cards, to sign once, and the draft alone when the tools are there", async () => {
     const w = world();
     const mcp = "https://tafs.test/v1/mcp";
     const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
-    // Off: as before, nothing to sign from tafs cloud before Setup exists.
-    expect(await read()).toEqual({ setup: null, tools: null });
-    process.env.TAFS_COACH_START_ONE = "on";
     // KIFF's preview names the openings it filled on the Cards (cloud#409's openings_digest), so the answer the apps'
     // own tests read (contracts/setup-start.json) carries it, and each app's Card step is checked against it.
     (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op1";
@@ -3792,7 +3790,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect(draft).not.toHaveProperty("openings_digest");
       const { contract_digest: _cd, openings_digest: _od, ...unsigned } = draft.body;
       expect(w.account.previewed).toEqual([{ connections: connect.body.connections, draft: unsigned }]);
-      contract("setup-start", "GET /v1/setup before Coach exists, with TAFS_COACH_START_ONE on: the tools batch and Coach's draft with its Cards, to sign once.", firstAnswer);
+      contract("setup-start", "GET /v1/setup before Coach exists: the tools batch and Coach's draft with its Cards, to sign once.", firstAnswer);
       // A KIFF that names none (before cloud#409): the body as it was.
       delete (w.account as { openingsDigest?: string }).openingsDigest;
       expect((await read()).start.requests[1].body).not.toHaveProperty("openings_digest");
@@ -3830,7 +3828,6 @@ describe("Setup (kiff/agents#91)", () => {
       await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
       expect((await read()).start).toBeUndefined();
     } finally {
-      delete process.env.TAFS_COACH_START_ONE;
     }
   });
 
@@ -3874,7 +3871,6 @@ describe("Setup (kiff/agents#91)", () => {
     const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
     process.env.TAFS_COACH_TALKS_FIRST = "on";
     // Over the one-fingerprint pair, too: talking first wins.
-    process.env.TAFS_COACH_START_ONE = "on";
     try {
       const { start } = await read();
       expect(start).toEqual({
@@ -3904,24 +3900,18 @@ describe("Setup (kiff/agents#91)", () => {
       expect((await read()).tools).not.toHaveProperty("talks_first");
     } finally {
       delete process.env.TAFS_COACH_TALKS_FIRST;
-      delete process.env.TAFS_COACH_START_ONE;
     }
   });
 
   // Android 76 check, finding 1: an account that has Coach and misses its tools gave them in two fingerprints, the batch
-  // then the Cards. With TAFS_COACH_START_ONE, the pair comes together, as a first start's; and a row that asks again
+  // then the Cards. The pair comes together, as a first start's; and a row that asks again
   // only for new tools' Cards says why.
   it("gives an account with Coach its missing tools and Cards under one fingerprint, and says when only new tools' limits are asked", async () => {
     const w = world();
     await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     const mcp = "https://tafs.test/v1/mcp";
     const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
-    // Off: the batch, then the Cards on the next read, as before.
-    const off = await tools();
-    expect(off.connect).toBeDefined();
-    expect(off).not.toHaveProperty("requests");
-    expect(off.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
-    process.env.TAFS_COACH_START_ONE = "on";
+    expect((await tools()).coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
     try {
       const both = await tools();
       // Older apps still read connect; a new one signs the pair once, the batch first, then the Cards' draft.
@@ -3958,7 +3948,6 @@ describe("Setup (kiff/agents#91)", () => {
       const fr = (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", "Accept-Language": "fr" } })).body.tools;
       expect(fr.coach_tools_step.row).toBe("Coach a de nouveaux outils : approuvez leurs limites");
     } finally {
-      delete process.env.TAFS_COACH_START_ONE;
     }
   });
 
@@ -4006,7 +3995,6 @@ describe("Setup (kiff/agents#91)", () => {
       cards: s.requests.find((r) => r.id === "draft")!.body.cards!.map((c) => c.id),
       rows: s.coach_tools_step.groups.flatMap((g) => g.tools.map((t) => t.tool)),
     });
-    process.env.TAFS_COACH_START_ONE = "on";
     try {
       process.env.TAFS_PHONE_TENANTS = "t_other";
       const off = parts(await start());
@@ -4019,7 +4007,7 @@ describe("Setup (kiff/agents#91)", () => {
       const on = parts(await start());
       expect(on.tools).toContain("taf_phone_line");
       expect(on.cards).toEqual(COACH_CARDS.map((c) => c.id));
-    } finally { delete process.env.TAFS_COACH_START_ONE; }
+    } finally { }
   });
 
   it("adds the account's item tools to Coach's connect batch, only with items on at a configured address", async () => {
@@ -4089,8 +4077,6 @@ describe("Setup (kiff/agents#91)", () => {
     expect(both.coach_tools_step.title).toBe("Give Coach its tools");
     expect(groupsOf(both).length).toBe(groupsOf(first).length);
     expect(both.card).toBeUndefined();
-    expect(both.requests).toBeUndefined();
-    process.env.TAFS_COACH_START_ONE = "on";
     try {
       const paired = await tools();
       expect(paired.card).toBeUndefined();
@@ -4098,7 +4084,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect(reqs.map((r) => r.id)).toEqual(["connect", "draft"]);
       expect(reqs[0]!.body.connections!.map((c) => c.name)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
       expect(reqs[1]!.body.cards!.map((c) => c.id)).toEqual(COACH_CARDS.map((c) => c.id));
-    } finally { delete process.env.TAFS_COACH_START_ONE; }
+    } finally { }
     w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
     // One connected already: the other three.
     const ours = itemConnections(ITEM_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>;
@@ -4122,7 +4108,6 @@ describe("Setup (kiff/agents#91)", () => {
     const w = world();
     (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
     const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
-    process.env.TAFS_COACH_START_ONE = "on";
     try {
       // An app that checks them: the connect request carries the four item tools after Coach's, and the step lists them.
       const start = await read({ "x-tafs-item-tools": "1" });
@@ -4138,7 +4123,7 @@ describe("Setup (kiff/agents#91)", () => {
       const before = await read({});
       expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
       expect(before.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((t) => t.tool))).not.toContain("tafs_create_item");
-    } finally { delete process.env.TAFS_COACH_START_ONE; }
+    } finally { }
   });
 
   it("says what giving Coach its tools still needs, from KIFF", async () => {
@@ -4156,12 +4141,9 @@ describe("Setup (kiff/agents#91)", () => {
     expect(first.coach_tools_step).not.toHaveProperty("ask");
     expect(first.coach_tools_step.intro).toBe("Coach needs these to look after your tafs.");
     expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 13, 2]);
-    // Tools missing: the batch alone. KIFF refuses a Card naming an action no tool declares yet,
-    // so the Cards come on the read after the tools are connected, and nothing is previewed now.
+    // Tools and Cards both missing: the batch and the Cards' draft together, to sign once, never a separate card.
     expect(first.card).toBeUndefined();
-    expect(w.account.previewed ?? []).toEqual([]);
-    // No draft in this answer, so no tool is marked in it: the app compares nothing against a draft that isn't there.
-    expect((first.coach_tools_step.groups as Array<{ tools: Array<{ in_draft: boolean }> }>).flatMap((g) => g.tools).some((t) => t.in_draft)).toBe(false);
+    expect(first.requests.map((r: { id: string }) => r.id)).toEqual(["connect", "draft"]);
     expect(first.connect.body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
     expect(first.connect.body.connections[0]).toEqual({ name: "tafs_state", url: mcp, tool: "tafs_state", mode: "verify", audience: mcp, control: true, idempotency_argument: "tafs_op", read_only: true });
     expect(first.connect.body.connections[3]).not.toHaveProperty("read_only");
@@ -4179,7 +4161,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(cardsOnly.card.body.cards[0]).not.toHaveProperty("hold_expiry");
     expect(cardsOnly.card.card_title).toBe("Coach's Card");
     expect(cardsOnly.card.cards[0]).toEqual({ id: "coach-reads", lines: ["KIFF's line for coach-reads"] });
-    expect(w.account.previewed).toEqual([cardsOnly.card.body]);
+    expect(w.account.previewed?.at(-1)).toEqual(cardsOnly.card.body);
     // The openings KIFF filled at preview go into the signed body, at its top level, and only there.
     (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op4";
     const opened = (await tools()).card;
@@ -4402,7 +4384,8 @@ describe("Setup (kiff/agents#91)", () => {
     const r = await call(w, "POST", "/v1/setup", { token: "ana", body: { draft_id: "drf_other", claim_secret: "dcs_o" } });
     expect(r.status).toBe(400);
     expect(w.tafs.held.size).toBe(2);
-    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toEqual({ setup: null, tools: null });
+    // Before Coach exists the answer also offers its first start (`start`), for every account now.
+    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body).toMatchObject({ setup: null, tools: null, start: expect.anything() });
   });
 });
 

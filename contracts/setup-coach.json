@@ -243,6 +243,746 @@
           "Tap, type and scroll in the app on your device while it drives"
         ]
       },
+      "scheme": "kiff.requests.v1",
+      "requests": [
+        {
+          "id": "connect",
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "gateway": true,
+          "body": {
+            "connections": [
+              {
+                "name": "tafs_state",
+                "url": "/v1/mcp",
+                "tool": "tafs_state",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "taf_run",
+                "url": "/v1/mcp",
+                "tool": "taf_run",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "taf_check",
+                "url": "/v1/mcp",
+                "tool": "taf_check",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "taf_task",
+                "url": "/v1/mcp",
+                "tool": "taf_task",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "run_stop",
+                "url": "/v1/mcp",
+                "tool": "run_stop",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_pause",
+                "url": "/v1/mcp",
+                "tool": "taf_pause",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_phone_line",
+                "url": "/v1/mcp",
+                "tool": "taf_phone_line",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_door_api",
+                "url": "/v1/mcp",
+                "tool": "taf_door_api",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_results",
+                "url": "/v1/mcp",
+                "tool": "taf_results",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_dial",
+                "url": "/v1/mcp",
+                "tool": "taf_dial",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "taf_estimate",
+                "url": "/v1/mcp",
+                "tool": "taf_estimate",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "taf_offering",
+                "url": "/v1/mcp",
+                "tool": "taf_offering",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "web_read",
+                "url": "/v1/mcp",
+                "tool": "web_read",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "taf_labels",
+                "url": "/v1/mcp",
+                "tool": "taf_labels",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "mission_create",
+                "url": "/v1/mcp",
+                "tool": "mission_create",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "mission",
+                "url": "/v1/mcp",
+                "tool": "mission",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "business_context",
+                "url": "/v1/mcp",
+                "tool": "business_context",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "version_try",
+                "url": "/v1/mcp",
+                "tool": "version_try",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "version_install",
+                "url": "/v1/mcp",
+                "tool": "version_install",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              },
+              {
+                "name": "app_look",
+                "url": "/v1/mcp",
+                "tool": "app_look",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op",
+                "read_only": true
+              },
+              {
+                "name": "app_act",
+                "url": "/v1/mcp",
+                "tool": "app_act",
+                "mode": "verify",
+                "audience": "/v1/mcp",
+                "control": true,
+                "idempotency_argument": "tafs_op"
+              }
+            ]
+          },
+          "lines": [
+            "See your tafs, their versions and their runs",
+            "Read one of a taf's runs",
+            "Check what's wrong with a taf",
+            "Give a taf a task or a message",
+            "Stop a taf's run",
+            "Pause or resume a taf's schedule",
+            "Propose a phone number for a taf",
+            "Draft a door from another application",
+            "Set where a taf's results go",
+            "Draft a change to a taf",
+            "Say what a taf will likely use",
+            "Read the plans and packs on sale",
+            "Read a public web page",
+            "Label tafs",
+            "Gather tafs into a mission",
+            "Change a mission's tafs",
+            "Keep what tafs know about your business",
+            "Try a version of a taf, sending nothing",
+            "Install a version of a taf",
+            "See the app on your device while it drives",
+            "Tap, type and scroll in the app on your device while it drives"
+          ]
+        },
+        {
+          "id": "draft",
+          "method": "POST",
+          "path": "/v1/me/agent-drafts",
+          "body": {
+            "agent_id": "setup-acme",
+            "label": "Coach",
+            "cards": [
+              {
+                "id": "coach-reads",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "tafs_state"
+                  },
+                  {
+                    "action": "taf_run"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 500,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-task",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "taf_task"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 50,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-version-try",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "version_try"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 20,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-run-stop",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "run_stop"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-pause",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "taf_pause"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-version-install",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "version_install"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-results",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "taf_results"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-door",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_door_api"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 20,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-phone",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_phone_line"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 20,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-taf-dial",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_dial"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 20,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-app-look",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "app_look"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 2000,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-app-act",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "app_act"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 1000,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-checks",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_check"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 200,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-estimates",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_estimate"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 200,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-offering",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "taf_offering"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 100,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-web-reads",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "refuse",
+                "grants": [
+                  {
+                    "action": "web_read"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 50,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-labels",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "taf_labels"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-business",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "business_context"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-missions",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "mission"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              },
+              {
+                "id": "coach-mission-create",
+                "subject": "setup-acme",
+                "domain": "gateway",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
+                "grants": [
+                  {
+                    "action": "mission_create"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "quantity": "count",
+                    "limit": 0,
+                    "window": "calendar_day"
+                  }
+                ]
+              }
+            ],
+            "contract_digest": "cd_123"
+          },
+          "card_title": "Coach's Card",
+          "cards": [
+            {
+              "id": "coach-reads",
+              "lines": [
+                "KIFF's line for coach-reads"
+              ]
+            },
+            {
+              "id": "coach-taf-task",
+              "lines": [
+                "KIFF's line for coach-taf-task"
+              ]
+            },
+            {
+              "id": "coach-version-try",
+              "lines": [
+                "KIFF's line for coach-version-try"
+              ]
+            },
+            {
+              "id": "coach-run-stop",
+              "lines": [
+                "KIFF's line for coach-run-stop"
+              ]
+            },
+            {
+              "id": "coach-taf-pause",
+              "lines": [
+                "KIFF's line for coach-taf-pause"
+              ]
+            },
+            {
+              "id": "coach-version-install",
+              "lines": [
+                "KIFF's line for coach-version-install"
+              ]
+            },
+            {
+              "id": "coach-taf-results",
+              "lines": [
+                "KIFF's line for coach-taf-results"
+              ]
+            },
+            {
+              "id": "coach-taf-door",
+              "lines": [
+                "KIFF's line for coach-taf-door"
+              ]
+            },
+            {
+              "id": "coach-taf-phone",
+              "lines": [
+                "KIFF's line for coach-taf-phone"
+              ]
+            },
+            {
+              "id": "coach-taf-dial",
+              "lines": [
+                "KIFF's line for coach-taf-dial"
+              ]
+            },
+            {
+              "id": "coach-app-look",
+              "lines": [
+                "KIFF's line for coach-app-look"
+              ]
+            },
+            {
+              "id": "coach-app-act",
+              "lines": [
+                "KIFF's line for coach-app-act"
+              ]
+            },
+            {
+              "id": "coach-checks",
+              "lines": [
+                "KIFF's line for coach-checks"
+              ]
+            },
+            {
+              "id": "coach-estimates",
+              "lines": [
+                "KIFF's line for coach-estimates"
+              ]
+            },
+            {
+              "id": "coach-offering",
+              "lines": [
+                "KIFF's line for coach-offering"
+              ]
+            },
+            {
+              "id": "coach-web-reads",
+              "lines": [
+                "KIFF's line for coach-web-reads"
+              ]
+            },
+            {
+              "id": "coach-labels",
+              "lines": [
+                "KIFF's line for coach-labels"
+              ]
+            },
+            {
+              "id": "coach-business",
+              "lines": [
+                "KIFF's line for coach-business"
+              ]
+            },
+            {
+              "id": "coach-missions",
+              "lines": [
+                "KIFF's line for coach-missions"
+              ]
+            },
+            {
+              "id": "coach-mission-create",
+              "lines": [
+                "KIFF's line for coach-mission-create"
+              ]
+            }
+          ]
+        }
+      ],
       "coach_tools_step": {
         "title": "Give Coach its tools",
         "intro": "Coach needs these to look after your tafs.",
@@ -263,7 +1003,7 @@
                 "card": "coach-reads",
                 "limit": 500,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Read a run",
@@ -273,7 +1013,7 @@
                 "card": "coach-reads",
                 "limit": 500,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Check a taf",
@@ -283,7 +1023,7 @@
                 "card": "coach-checks",
                 "limit": 200,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               }
             ]
           },
@@ -299,7 +1039,7 @@
                 "card": "coach-taf-task",
                 "limit": 50,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Stop a run",
@@ -309,7 +1049,7 @@
                 "card": "coach-run-stop",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Pause a schedule",
@@ -319,7 +1059,7 @@
                 "card": "coach-taf-pause",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               }
             ]
           },
@@ -335,7 +1075,7 @@
                 "card": "coach-taf-dial",
                 "limit": 20,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Estimate a taf's credits",
@@ -345,7 +1085,7 @@
                 "card": "coach-estimates",
                 "limit": 200,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Read the plans",
@@ -355,7 +1095,7 @@
                 "card": "coach-offering",
                 "limit": 100,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Read a public page",
@@ -365,7 +1105,7 @@
                 "card": "coach-web-reads",
                 "limit": 50,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Label tafs",
@@ -375,7 +1115,7 @@
                 "card": "coach-labels",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Gather tafs into a mission",
@@ -385,7 +1125,7 @@
                 "card": "coach-mission-create",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Change a mission's tafs",
@@ -395,7 +1135,7 @@
                 "card": "coach-missions",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Keep your business description",
@@ -405,7 +1145,7 @@
                 "card": "coach-business",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Try a version",
@@ -415,7 +1155,7 @@
                 "card": "coach-version-try",
                 "limit": 20,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Install a version",
@@ -425,7 +1165,7 @@
                 "card": "coach-version-install",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Choose where results go",
@@ -435,7 +1175,7 @@
                 "card": "coach-taf-results",
                 "limit": 0,
                 "asks": true,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Draft a door for an application",
@@ -445,7 +1185,7 @@
                 "card": "coach-taf-door",
                 "limit": 20,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Propose a phone number",
@@ -455,7 +1195,7 @@
                 "card": "coach-taf-phone",
                 "limit": 20,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               }
             ]
           },
@@ -471,7 +1211,7 @@
                 "card": "coach-app-look",
                 "limit": 2000,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               },
               {
                 "name": "Use tafs while it drives",
@@ -481,7 +1221,7 @@
                 "card": "coach-app-act",
                 "limit": 1000,
                 "asks": false,
-                "in_draft": false
+                "in_draft": true
               }
             ]
           }
