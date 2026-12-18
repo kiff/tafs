@@ -7,7 +7,7 @@
 //   node web/scripts/package.mjs [out]   (default: web/dist)
 
 import { readFile, writeFile, mkdir, rm, access } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FILES } from "../src/words.js";
 
@@ -83,9 +83,15 @@ export async function check(list) {
  */
 export function outputOK(out) {
   const target = resolve(out);
-  const holdsRepo = !relative(target, ROOT).startsWith("..");
-  const inRepo = !relative(ROOT, target).startsWith("..");
+  const holdsRepo = within(target, ROOT);
+  const inRepo = within(ROOT, target);
   return !holdsRepo && (!inRepo || target === resolve(ROOT, "web/dist"));
+}
+
+/** Whether `path` is `dir` or inside it, by whole path segments (a folder named "..cache" is inside, not out). */
+function within(dir, path) {
+  const rel = relative(dir, path);
+  return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep));
 }
 
 /** Writes the package to `out`, after checking it. Returns the served paths. */

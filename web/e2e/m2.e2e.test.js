@@ -333,3 +333,20 @@ test("the message box: Return sends, Shift-Return adds a line, and it grows to s
   assert.match(fake.state.sent.filter((s) => s.route === "messages").at(-1).body.text, /^First line\nSecond line/);
   await ctx.close();
 });
+
+test("Return that ends an input method's composition never sends", async () => {
+  const { ctx, p } = await signedIn();
+  await p.click("#ask-coach");
+  await p.waitForSelector("#message");
+  await p.fill("#message", "こんにちは");
+  const before = fake.state.sent.filter((s) => s.route === "messages").length;
+  await p.evaluate(() => {
+    const box = document.getElementById("message");
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }));
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }));
+  });
+  await p.waitForTimeout(400);
+  assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, before, "nothing sent while composing");
+  assert.equal(await p.inputValue("#message"), "こんにちは");
+  await ctx.close();
+});
