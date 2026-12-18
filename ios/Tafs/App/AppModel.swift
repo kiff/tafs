@@ -3701,16 +3701,20 @@ final class AppModel: ObservableObject {
 
     /// Approves a computer's ask for Coach's tools step through this phone's own first start, as `startSetup` sends it: one
     /// Face ID named `reason`, then the asked batch's own bytes naming the ask and the start's draft, under one signature; then
-    /// tafs cloud starts Coach. Only while the ask still matches this phone's start. As Android's.
+    /// tafs cloud starts Coach. Only while a fresh read of the start draws the very frame the person saw. As Android's.
     private func approveCoachToolsAsk(_ ask: Ask, reason: String) async -> Bool {
-        guard case .lines? = askFrames[ask.id], mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        guard let drawn = askFrames[ask.id], case .lines = drawn, mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
         askError = nil
-        guard let start = coachStart, coachToolsAskFrame(ask) != nil else {
-            askError = Words.Approval.askCantApproveHere
+        let gen = accountGeneration
+        // The start is read again first, as startSetup reads it: what's signed is this read's, and only while it draws the
+        // same lines for the same batch as the frame the person saw. Anything else is drawn again, with nothing asked or sent.
+        await loadSetup()
+        guard gen == accountGeneration else { return false }
+        guard let start = coachStart, let now = coachToolsAskFrame(ask), now == drawn else {
+            askError = coachToolsAskFrame(ask) == nil ? Words.Approval.askCantApproveHere : Words.Version.outOfDateCard
             await loadAsks()
             return false
         }
-        let gen = accountGeneration
         do {
             _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
         } catch { return false }
@@ -3734,6 +3738,10 @@ final class AppModel: ObservableObject {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
             return false
         }
+        // As this phone's own start: its connections, Coach's thread and Coach's tools are read again.
+        await refreshConnections()
+        await loadSetupThread()
+        await loadCoachTools()
         await loadAsks()
         return true
     }

@@ -338,6 +338,31 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// The start is read again at the tap: one whose draft KIFF now words otherwise draws a new frame, and nothing the person
+    /// didn't see is signed or sent. Fails when the re-check at the tap is dropped (plant: `now == drawn` in
+    /// `approveCoachToolsAsk`).
+    func testAComputersAskWhoseStartChangedAfterItWasDrawnIsDrawnAgainNotSigned() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        StubProtocol.responses["GET /v1/setup"] = (200, Self.startJSON().replacingOccurrences(of: Self.ownBatch, with: Self.controlBatch))
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, Self.batchAsk(Self.controlBatch))
+        await model.loadAsks()
+        let ask = try XCTUnwrap(model.asks.first)
+        XCTAssertEqual(model.askFrames[ask.id], .lines(["See your tafs, up to 500 a day"]))
+        // KIFF now words the draft otherwise: the person hasn't seen these lines.
+        let reworded = #"{"agent_id":"setup","cards":[{"id":"c1","lines":["See your tafs, up to 900 a day"]}]}"#
+        StubProtocol.responses["POST /v1/me/agent-drafts/preview"] = (200, reworded)
+        StubProtocol.responses["POST /v1/connections/batch/preview"] = (200, reworded)
+        StubProtocol.sent = []
+        let approved = await model.approveAsk(ask, reason: "Start Coach")
+        XCTAssertFalse(approved)
+        XCTAssertTrue(signer.prompts.isEmpty, "no Face ID for lines not seen")
+        XCTAssertTrue(sent("POST", "mcp.test", "/v1/connections/batch").isEmpty)
+        XCTAssertEqual(model.askFrames[ask.id], .lines(["See your tafs, up to 900 a day"]), "drawn again, to read and approve")
+        XCTAssertEqual(model.askError, Words.Version.outOfDateCard)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// An asked batch that isn't this phone's own start's is never drawn or sent, and neither is one on an account that already
     /// has Coach (a lone batch: Decline only until KIFF words a batch alone). Nothing asks for Face ID.
     func testAComputersAskForAnotherBatchIsNeverDrawnOrSent() async throws {
