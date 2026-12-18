@@ -1629,7 +1629,7 @@ final class KIFFClient {
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case mayDo = "category_lines"
+            case mayDo = "lines" // PLANT Q: the old key read
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
