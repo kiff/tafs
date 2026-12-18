@@ -295,13 +295,13 @@ data class RecordSearch(
   val nextCursor: String? get() = pages.lastOrNull()?.nextCursor
 }
 
+/** The Cards tafs cloud built (`built_cards`), as KIFF words them for the bytes to be signed: KIFF's title, then each Card's lines. */
+data class BuiltCardsAsk(val title: String, val lines: List<List<String>>)
+
 /**
  * A version a plain tap installs (tafs cloud's `change`: `confirm: tap`, of a kind that widens nothing), on screen with Install and
  * Cancel before anything goes live: what it changes ([line]) and the version's own [note].
  */
-/** The Cards tafs cloud built (`built_cards`), as KIFF words them for the bytes to be signed: KIFF's title, then each Card's lines. */
-data class BuiltCardsAsk(val title: String, val lines: List<List<String>>)
-
 data class TapInstallAsk(val n: Int, val line: String, val note: String?) {
   /** The dialog's text: what it changes, then the version's note. */
   val message: String get() = listOfNotNull(line, note?.let { Words.Version.numberNote(version = n.toString(), note = it) }).joinToString("\n\n")
@@ -8037,11 +8037,26 @@ class AppModel(
     val r = asked.request ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val draftId = cardDraft ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     kiff.tenant = tenant
-    // The card's own draft says whose Cards these are: Coach's draft's agent, read from KIFF, never from tafs cloud's request.
-    val agent = runCatching { kiff.draft(draftId).agentId }.getOrNull()?.takeIf { it.isNotBlank() }
-      ?: run { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
+    // The card's own draft says whose Cards these are: Coach's draft's agent, read from KIFF, never from tafs cloud's request. KIFF
+    // not answering is "couldn't read what to approve", with why; a draft with no agent isn't this card's.
+    val agent = try {
+      kiff.draft(draftId).agentId
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      note(noteKey, Words.Connect.approveNotRead(why = ErrorWords.of(e)))
+      return null
+    }.takeIf { it.isNotBlank() } ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val bytes = bot.tafs.app.kiff.Jcs.canonical(r.body).toByteArray()
-    val preview = runCatching { kiff.previewDraft(bytes) }.getOrNull()
+    // KIFF's words for exactly these bytes, from this phone's own session; unread, nothing is shown, and the card says why.
+    val preview = try {
+      kiff.previewDraft(bytes)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      note(noteKey, Words.Connect.approveNotRead(why = ErrorWords.of(e)))
+      return null
+    }
     val lines = when (val out = bot.tafs.app.kiff.SignCheck.draft(String(bytes), preview, bot.tafs.app.kiff.SignCheck.Expected(agent))) {
       is bot.tafs.app.kiff.SignCheck.Out.Sign -> out.lines
       is bot.tafs.app.kiff.SignCheck.Out.Refuse -> { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }

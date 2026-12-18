@@ -2284,7 +2284,8 @@ their own screen, after the card's Approve: KIFF's `card_title` (with none, noth
 (`AppModel.askBuiltCards`, drawn in `RootView`). Cancel, or dismissing it, signs nothing and reports nothing. Its **Approve**
 has the approval key sign `kiff.request.v1` over the route and those bytes behind the fingerprint, as Coach's own start is
 signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the id KIFF answered>}`, or `failed` with why; tafs
-cloud approves it only on KIFF's record of that draft. The iPhone follows the same three rules.
+cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
+approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
 
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed
