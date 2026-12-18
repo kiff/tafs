@@ -52,7 +52,7 @@ final class BuiltCardsTests: XCTestCase {
         XCTAssertTrue(AppModel.stepsSignedHere.contains(RequestsTogether.builtCards))
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift")
         let file = try String(contentsOf: app, encoding: .utf8)
-        XCTAssertTrue(file.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs] : nil"))
+        XCTAssertTrue(file.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(ownChrome: ownChrome) : nil"))
         XCTAssertTrue(AppModel.stepMatchesMark(SetupComponent.Signs(card: true), step: RequestsTogether.builtCards))
         XCTAssertFalse(AppModel.stepMatchesMark(SetupComponent.Signs(card: false, words: "Its Card: you approve it next"), step: RequestsTogether.builtCards))
         for step in ["built_cards", "tools_and_cards", "key_and_cards"] {
@@ -419,4 +419,12 @@ final class BuiltCardsTests: XCTestCase {
             Keychain.delete(AppModel.planqueAccount)
         }
     }
+
+    /// A grant on the owner's own Chrome is never offered `built_cards`, as Android; any other connected grant is.
+    func testAnOwnChromeGrantIsNeverOfferedBuiltCards() {
+        XCTAssertFalse(AppModel.canSign(ownChrome: true).contains(RequestsTogether.builtCards))
+        XCTAssertTrue(AppModel.canSign(ownChrome: true).contains(RequestsTogether.toolsAndCards))
+        XCTAssertTrue(AppModel.canSign(ownChrome: false).contains(RequestsTogether.builtCards))
+    }
+
 }

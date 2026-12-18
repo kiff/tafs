@@ -11715,7 +11715,10 @@ final class AppModel: ObservableObject {
             // On the same condition, tafs cloud's Cards built from what the owner agreed (`built_cards`): shown as KIFF's
             // own preview on their own sheet, then signed behind a Face ID of their own.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs] : nil
+            // Never for a grant on the owner's own Chrome, as Android: its approve needs the Chrome's own signed sites, so tafs
+            // cloud's built set is never offered over it.
+            let ownChrome = grants.first { $0.id == grantID }?.request.browser?.driver == "extension"
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(ownChrome: ownChrome) : nil
             // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
                 grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
@@ -12238,6 +12241,12 @@ final class AppModel: ObservableObject {
     /// an app's tools and its Card from Coach's card, and tafs cloud's Cards built from what the owner agreed
     /// (`built_cards`, behind KIFF's preview and a Face ID of their own, so the card is marked as taking it); and draw tafs
     /// cloud's mark of what a fingerprint signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
+    /// The steps an approval offers to sign with a drawn Card: `built_cards` only off the owner's own Chrome.
+    nonisolated static func canSign(ownChrome: Bool) -> [String] {
+        ownChrome ? [RequestsTogether.toolsAndCards, RequestsTogether.signs]
+                  : [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
+    }
+
     nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
 
     /// Whether a `tools_and_cards` ask is this card's, for what the person was shown: its grant,
