@@ -8144,7 +8144,8 @@ class AppModel(
     if (prepared != null) {
       val made = KiffClient.json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), String(kiff.sendTogether(prepared, signature, with)).ifEmpty { "{}" })
       keepKiffAlerts()
-      return if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed) else Came.Of("confirmed", draft = made.id)
+      return if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed)
+      else Came.Of("confirmed", draft = made.id)
     }
     val ask = k ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
     kiff.confirmDraftTogether(ask.draft, ask.version, signedAt, signature, with = with)
