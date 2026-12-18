@@ -111,7 +111,8 @@ Before anything a person writes reaches the model, they allow it once (`web/src/
 cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its Allow and Not now.
 
 - **Allow** sends the version of the words that were read (`POST /v1/me/ai-consent {version}`), then the message. Words
-  that changed since (409) show the new screen.
+  that changed since (409) show the new screen, opened fresh: Not now in focus, an earlier Tab forgotten. A person who
+  leaves the chat while Allow is on its way sends nothing from the page they went to.
 - **Not now** allows nothing and sends nothing more.
 - **No key allows by accident:** the screen opens with Not now in focus (a read that draws the chat again keeps the
   person's focus and their Tab, so it never moves them back), so a person still typing their message answers

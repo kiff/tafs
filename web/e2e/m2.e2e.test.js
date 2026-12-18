@@ -235,3 +235,48 @@ test("while Allow is on its way, Not now waits for its answer: one consent, one 
   await p.unroute("**/fake/cloud/v1/me/ai-consent");
   await ctx.close();
 });
+
+test("words that changed (409) open a fresh screen: Not now in focus, the earlier Tab forgotten", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  fake.state.wordsChangeTo = "6";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "New words");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => document.querySelector("#consent-title")?.textContent.includes("updated"));
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-not-now", "the new screen opens on Not now");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => !document.querySelector(".consent-screen"));
+  assert.equal(fake.state.aiConsent, "not", "Return on the new screen answered Not now, never Allow");
+  assert.ok(!fake.state.chats.get("coach-1").messages.some((m) => m.text === "New words"));
+  fake.state.wordsChangeTo = undefined;
+  fake.state.aiConsent = "given";
+  await ctx.close();
+});
+
+test("Back while Allow is on its way: nothing is sent from Home", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Left mid-allow");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
+  await p.click("#consent-allow");
+  await p.click("#back", { force: true });
+  await p.waitForSelector("tr[data-taf]");
+  release();
+  await p.waitForTimeout(800);
+  assert.ok(!fake.state.chats.get("coach-1").messages.some((m) => m.text === "Left mid-allow"), "nothing sent from a page they left");
+  assert.equal(await p.locator("tr[data-taf]").count() > 0, true, "Home stays drawn");
+  await p.unroute("**/fake/cloud/v1/me/ai-consent");
+  fake.state.aiConsent = "given";
+  await ctx.close();
+});
