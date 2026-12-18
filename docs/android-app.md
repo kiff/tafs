@@ -2362,6 +2362,14 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
   so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
   fingerprint. Only Decline answers an approval card no.
 
+**The approval window ends after five minutes of no use** (KIFF's `POST /v1/me/window/{id}/renew`). Every touch and key reaches
+`MainActivity.onUserInteraction` before the app takes it; while a window is held, `AppModel.usedApp` has KIFF slide it five
+minutes from now, at most once every 30 seconds (`WINDOW_RENEW_EVERY`), as the iPhone and Windows pace it. The renewal is an
+empty body signed by the device key (`KiffClient.renewWindow`). The window KIFF answers is held, with its words for the next tap;
+one KIFF no longer holds open for this session (409 `window_required`, 404 `no_such_window`) is forgotten, so the next approval
+asks for the fingerprint. Offline or a 503 changes nothing: the window ends at KIFF's own time. With no window, a touch sends
+nothing. Turning the screen off still closes it (`closeWindow`); leaving the app doesn't, and KIFF's idle clock ends it then.
+
 **planque's routine calls go in an approval window, or under the approval key** (planque's `routineRoutes`, refused with
 the device key alone once `PLANQUE_WINDOW_REQUIRED` is on). They are:
 - a Chrome's pairing (open, claim, confirm) and a connection's switch to another Chrome;
@@ -2575,7 +2583,11 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
   the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach
   start under one fingerprint, sending the asked batch's stored bytes with `Kiff-Ask` (so KIFF closes the ask), then the
-  draft. Extra room and a trial have no frame here yet, and an ask whose frame
+  draft. Once Coach exists, the same ask is drawn from tafs cloud's tools step (`GET /v1/setup`'s `tools`) as this phone's
+  own Give gives it (`AppModel.coachToolsAskedAfter`): only a step to give with both its batch and its Cards' draft, passing
+  the phone's own checks, and the asked batch the very JSON of the step's. Its frame is the step's Cards in KIFF's words;
+  Approve runs `giveCoachTools`, sending the asked batch's stored bytes with `Kiff-Ask`, then the draft under its own
+  approval. A batch alone, with no Cards to give, has no frame: Decline only. Extra room and a trial have no frame here yet, and an ask whose frame
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.

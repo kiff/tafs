@@ -62,6 +62,7 @@
   "connect.connecting_again_asks_you_approve": " Lidhja sërish ju kërkon të miratoni dhe të hyni sërish.",
   "connect.connection_is": "Kjo lidhje është {status}.",
   "connect.connection_is_because": "Kjo lidhje është {status}: {reason}",
+  "connect.connection_not_on_phone": "Kjo lidhje nuk është në këtë telefon.",
   "connect.connections_could_not_disconnected_disconnect": " Qasja në {left} nga aplikacionet e tij nuk u hoq dot: hiqeni te Lidhni aplikacione.",
   "connect.connections_disconnected": " Qasja e tij te aplikacionet është hequr.",
   "connect.could_not_cleared_try_again": "{left} nuk u pastrua dot. Provoni sërish.",

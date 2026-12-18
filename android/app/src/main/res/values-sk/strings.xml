@@ -1333,6 +1333,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Opätovné pripojenie vás znova požiada o schválenie a prihlásenie."</string>
     <string name="connect_connection_is">Toto pripojenie je %1$s.</string>
     <string name="connect_connection_is_because">Toto pripojenie je %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Toto pripojenie nie je v tomto telefóne.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Prístup k %1$s jeho aplikáciám sa nepodarilo odobrať: odoberte ho v Pripojiť aplikácie."</string>
     <string name="connect_connections_disconnected">" Jeho prístup k aplikáciám je odobratý."</string>
     <string name="connect_could_not_cleared_try_again">%1$s sa nepodarilo vymazať. Skúste to znova.</string>

@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Дахин холбоход зөвшөөрч, дахин нэвтрэхийг танаас хүснэ."</string>
     <string name="connect_connection_is">Энэ холболт %1$s.</string>
     <string name="connect_connection_is_because">Энэ холболт %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Энэ холболт энэ утсанд алга.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Түүний %1$s аппад хандах эрхийг хасаж чадсангүй: Апп холбох хэсэгт хасна уу."</string>
     <string name="connect_connections_disconnected">" Түүний аппуудад хандах эрх хасагдсан."</string>
     <string name="connect_could_not_cleared_try_again">%1$s-ийг арилгаж чадсангүй. Дахин оролдоно уу.</string>

@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Նորից միացնելը խնդրում է ձեզ հաստատել և նորից մուտք գործել։"</string>
     <string name="connect_connection_is">Այս կապը %1$s է։</string>
     <string name="connect_connection_is_because">Այս կապը %1$s է՝ %2$s</string>
+    <string name="connect_connection_not_on_phone">Այս կապը այս հեռախոսում չէ։</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Նրա %1$s հավելվածի հասանելիությունը չկարողացավ հեռացվել․ հեռացրեք «Հավելվածների միացում»-ում։"</string>
     <string name="connect_connections_disconnected">" Հավելվածների նրա հասանելիությունը հեռացված է։"</string>
     <string name="connect_could_not_cleared_try_again">%1$s-ը չկարողացավ մաքրվել։ Փորձեք նորից։</string>
