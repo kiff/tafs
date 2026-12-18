@@ -3047,6 +3047,32 @@ final class SetupTests: XCTestCase {
     /// card of another kind under that id. A confirm that agrees to nothing is drawn as before.
     /// Agree under a rules notice stands only when the notice carries a `rules` list and has a non-blank row for each rule,
     /// and at least one, as tafs cloud checks at Agree: so the 5 Dec notice (one lead-in row over two rules) holds it back.
+    /// A notice served as before (no `cards`, the seat's switch off): today's check stands, a row of its text for each rule.
+    func testAgreeStandsOnlyWithARowForEachRule() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
+                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + "}"))
+        func agrees(text: String, rules: String?) throws -> Bool {
+            let rulesPart = rules.map { #","rules":"# + $0 } ?? ""
+            let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
+                                        component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"# + text + rulesPart + "}"))
+            var thread = SetupThread()
+            thread.components = [notice, confirm]
+            return thread.mayAgree(confirm)
+        }
+        let two = #"[{"tool":"browse_pay"},{"tool":"door_send"}]"#
+        XCTAssertFalse(try agrees(text: #""Its rules are below.""#, rules: two), "one row over two rules")
+        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\nSends mail: asks you each time""#, rules: two), "a row for each rule")
+        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\r\nSends mail: asks you each time""#, rules: two), "rows written with \\r\\n")
+        XCTAssertFalse(try agrees(text: #""Buys: asks you each time\n \n\n""#, rules: two), "blank rows aren't rules")
+        XCTAssertTrue(try agrees(text: #""It uses no tools.""#, rules: "[]"), "rules: [] needs one readable row")
+        XCTAssertFalse(try agrees(text: #"" \n""#, rules: "[]"), "and none isn't enough")
+        for rules in [nil, #""two""#, "{}"] as [String?] {
+            XCTAssertFalse(try agrees(text: #""Buys: asks you each time""#, rules: rules), rules ?? "no rules list")
+        }
+    }
+
     /// The rows agreed to are KIFF's, never Coach's text (the seat): Agree stands only when KIFF worded every Card the
     /// notice's rules make, with no `lines_error`. Coach's text, however many rows it has, never stands in for them.
     func testAgreeStandsOnlyOnKIFFsRowsForEveryCard() throws {
@@ -3065,7 +3091,7 @@ final class SetupTests: XCTestCase {
         let worded = #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2","lines":["Sends mail: asks you each time"]}]"#
         XCTAssertTrue(try agrees(rules + worded), "KIFF worded every Card")
         XCTAssertTrue(try agrees(worded), "KIFF's rows stand without tafs cloud's rules list")
-        XCTAssertFalse(try agrees(rules), "no Cards from KIFF: Coach's text alone never stands")
+        XCTAssertFalse(try agrees(rules), "no Cards and a lead-in of one row: today's check holds it back")
         XCTAssertFalse(try agrees(rules + #","cards":[]"#), "no Cards")
         XCTAssertFalse(try agrees(rules + #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2","lines":[" "]}]"#), "a Card KIFF left blank")
         XCTAssertFalse(try agrees(rules + #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2"}]"#), "a Card with no lines")

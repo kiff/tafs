@@ -354,7 +354,14 @@ struct SetupThread: Equatable {
             .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
             .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
         guard let newest, newest.component.type == .notice else { return false }
-        return newest.component.agreeableRows != nil
+        let notice = newest.component
+        // KIFF's rows, once tafs cloud serves them (`cards`, or `lines_error` when KIFF couldn't word them): Agree stands
+        // only on those. A notice served as before (no `cards`) keeps today's check, a row of its text for each rule.
+        if notice.noticeCards != nil || notice.linesError != nil { return notice.agreeableRows != nil }
+        guard let rules = notice.rules?.count else { return false }
+        let rows = (notice.text ?? "").components(separatedBy: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return rows.count >= max(rules, 1)
     }
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
