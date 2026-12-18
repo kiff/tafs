@@ -18,6 +18,8 @@ import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
+import { needsParts } from "./needsparts.js";
+import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
@@ -295,10 +297,24 @@ function showConsentFromSettings(screen, redraw, keep) {
 async function showNeedsYou() {
   stopChat();
   const session = watch.get();
-  let list = null, note, confirming = null, tick;
+  let list = null, home, note, confirming = null, tick;
+  const stepNotes = {}, stepBusy = {};
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
-    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
+    needsYouView({ w, list, home, tafs: lastTafs, note,
+      onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
+      stepNotes, stepBusy, onStep: async (step, answer) => {
+        // One answer at a time per step; KIFF's list (Home) is read again after it.
+        if (stepBusy[step.handoff]) return;
+        stepBusy[step.handoff] = true;
+        delete stepNotes[step.handoff];
+        redraw();
+        const r = await answerStep({ fetch, base: hosts.kiff, session, keyPair, read: read_, step, answer }).catch(() => ({ status: 0 }));
+        delete stepBusy[step.handoff];
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        if (!r.ok && !r.gone) stepNotes[step.handoff] = r.status ? w("error.kiff_answered", { status: r.status }) : w("error.offline");
+        read();
+      }, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
       onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
@@ -342,10 +358,16 @@ async function showNeedsYou() {
     redraw();
   };
   let left = false;
+  // KIFF's held calls and Home's parts, read together; Home that doesn't read leaves its parts out, never the held calls.
   const read = async () => {
-    const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 }));
+    const [r, hm] = await Promise.all([
+      read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 })),
+      cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home?can=reconnect", lang, timeZone }).catch(() => ({ status: 0 })),
+    ]);
     if (await watch.read(r.status, session.token)) return;
+    if (await watch.read(hm.status, session.token)) return;
     list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
+    home = hm.status === 200 ? needsParts(hm.data) : undefined;
     redraw();
   };
   stopChat = () => { left = true; clearInterval(tick); };
