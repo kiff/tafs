@@ -144,7 +144,6 @@ export const ptBR: Words = {
   approval_item_cards: "Os Cards de itens deste rascunho não são como a tafs cloud os dá. Nada foi aprovado. O Coach volta a redigi-lo.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma conexão sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_money_lookups: (tool: string) => `Neste rascunho, «${tool}» não está em um Card próprio para consultar pagamentos dentro da tarefa. Nada foi aprovado. O Coach volta a redigi-lo.`,
-  approval_kind_lowered: (tool: string) => `Este Card deixaria «${tool}» perguntar menos do que o KIFF indica. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_registered_name: (tool: string) => `Este Card nomeia «${tool}» com o nome de outra conexão, não com o que a conexão do taf lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_rules_missing: (tool: string) => `As regras que você aceitou não dizem o que «${tool}» faz acima do limite. Nada foi aprovado. O Coach mostra as regras outra vez.`,

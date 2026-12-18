@@ -167,7 +167,6 @@ export const pl: Words = {
   approval_item_cards: "Card elementów w tym szkicu nie są takie, jakie daje tafs cloud. Nic nie zostało zatwierdzone. Coach przygotuje szkic ponownie.",
   approval_stray: (tool: string) => `Ta Card pozwoliłaby tafowi używać także „${tool}”, którego nie daje żadne jego połączenie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_money_lookups: (tool: string) => `W tym projekcie „${tool}” nie jest na własnej Card do sprawdzania płatności w ramach zadania. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
-  approval_kind_lowered: (tool: string) => `Ta Card pozwoliłaby „${tool}” pytać cię rzadziej, niż ustala KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_no_card: `Ten szkic nie ma żadnej Card, więc nie obejmuje żadnego narzędzia tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
   approval_registered_name: (tool: string) => `Ta Card wymienia „${tool}” pod nazwą z innego połączenia, a nie pod tą, którą nadaje mu połączenie tafa. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,

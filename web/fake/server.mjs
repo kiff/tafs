@@ -171,7 +171,7 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view" });
+      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web" });
     }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -194,6 +194,37 @@ export function handler(state) {
       state.refused.push(id);
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
+    }
+    // planque: Your turn's view and Not now, and a sign-in's view, each checked as planque checks a device's signature:
+    // `planque.request.v1` over planque's base (this fake's), the account, the method, the path, the body's hash and the
+    // time, with `d=` KIFF's id for the device. A hand no longer waiting is 410. `state.planqueOffOrigin` answers a view on
+    // another origin (a plant: the page must open nothing); `state.planqueWindow` answers 403 window_required.
+    const pq = /^\/fake\/planque(\/v1\/accounts\/([^/]+)\/grants\/([^/]+)\/(?:sign-in|hands\/([^/]+)\/(view|decline)))$/.exec(p);
+    if (pq && req.method === "POST") {
+      const [, uri, tenant, grant, hand, act] = pq;
+      // planque gets no session token: the signature is checked against the keys KIFF knows for the account.
+      const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(req.headers["planque-device-signature"] ?? "");
+      if (!m || m[3] !== "dev_fake_web") return json(res, 401, { error: "unsigned", code: "unsigned" });
+      const base = `http://${req.headers.host}/fake/planque`;
+      const message = ["planque.request.v1", base, decodeURIComponent(tenant), "POST", uri, createHash("sha256").update(raw).digest("hex"), m[1]].join("\n");
+      const signer = [...state.sessions.values()].find((x) => x.tenant === decodeURIComponent(tenant)
+        && createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64")));
+      if (!signer) return json(res, 401, { error: "bad signature", code: "bad_signature" });
+      state.planque = [...(state.planque ?? []), `${act ?? "sign-in"} ${hand ?? decodeURIComponent(grant)}`];
+      if (state.planqueWindow) return json(res, 403, { error: "needs a window", code: "window_required" });
+      const lists = ["your_turns", "held_sends"].map((k) => state.homeNeeds?.[k] ?? []);
+      if (hand && !lists.flat().some((t) => t.hand === decodeURIComponent(hand))) return json(res, 410, { error: "gone", code: "gone" });
+      if (act === "decline") {
+        for (const k of ["your_turns", "held_sends"]) if (state.homeNeeds?.[k]) state.homeNeeds[k] = state.homeNeeds[k].filter((t) => t.hand !== decodeURIComponent(hand));
+        res.writeHead(204).end();
+        return;
+      }
+      const view = state.planqueOffOrigin ? "https://evil.example/view" : `${base}/view/${hand ?? grant}`;
+      return json(res, 200, { view, words: "Sign in on the page that opens." });
+    }
+    if (/^\/fake\/planque\/view\/[^/]+$/.test(p)) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>planque view</title><p>planque's live view</p>");
+      return;
     }
     // A sign-in's answer: Later (one needed soon) or Skip this run (one stopped); each leaves Home's list.
     const later = /^\/fake\/cloud\/v1\/needs-you\/sign-in\/([^/]+)\/([^/]+)\/later$/.exec(p);
