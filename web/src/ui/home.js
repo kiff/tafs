@@ -8,7 +8,7 @@ import { direction } from "../../../chrome/src/direction.js";
 
 const COLORS = 8;
 
-export function homeView({ w, home, time, onRetry, onSignOut, onOpen, onCoach, onNeedsYou }) {
+export function homeView({ w, home, time, onRetry, onAccount, onOpen, onCoach, onNeedsYou }) {
   const screen = direction(w.lang);
   const text = (tag, attrs, words) => {
     const el = h(tag, attrs);
@@ -20,7 +20,7 @@ export function homeView({ w, home, time, onRetry, onSignOut, onOpen, onCoach, o
     h("div", { class: "actions" },
       onNeedsYou ? h("button", { class: "quiet", id: "needs-you", onclick: onNeedsYou }, w("needs_you.title")) : null,
       onCoach ? h("button", { id: "ask-coach", onclick: onCoach }, w("coach.ask")) : null,
-      h("button", { class: "quiet", onclick: onSignOut }, w("settings.sign_out"))));
+      onAccount ? h("button", { class: "quiet", id: "account", onclick: onAccount }, w("settings.title")) : null));
   if (!home) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
   if (home.unreadable) return h("main", {}, top, h("p", { role: "alert" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
   const parts = [top];

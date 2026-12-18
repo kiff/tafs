@@ -140,6 +140,24 @@ with what's new right under the title and the current version's lines below it.
   way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
 - Answered on a page, it isn't asked again until the page is loaded again.
 
+## Account
+
+The macOS 12 app's Account page (`web/src/ui/settings.js`; tafs-macos `Sources/App/account/AccountView.swift`), in its
+order, with what a browser signed in with KIFF has. Home's **Account** button opens it; **Back** goes Home.
+
+- **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed), and who
+  signed in when KIFF names them.
+- **View only:** while the browser asks no phone, the shared line for a computer with a software key and **Add this
+  computer**, the pairing under Needs you.
+- **Language:** the one tafs's lines are in, by its own name, and the page's own list of the shipped languages. A choice
+  is kept on this browser (`localStorage`, `tafs.language`: a preference, never a secret) and comes before the browser's
+  own languages; the page loads again in it.
+- **AI use:** tafs cloud's own words. Given: its "given" line and **Withdraw** (`DELETE /v1/me/ai-consent`), which waits
+  for its answer and then reads the row again. Not given: its title opens the consent screen, as in the chat (Not now in
+  focus, no key allows by accident); Allow gives it to the version read.
+- **About:** the version.
+- **Sign out**, asked first as the Mac asks ("Sign out of KIFF?"), with Cancel in focus. Home no longer carries it.
+
 ## Needs you
 
 The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
