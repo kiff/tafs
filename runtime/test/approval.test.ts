@@ -57,6 +57,8 @@ function grantV2(over: Record<string, unknown> = {}) {
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
+  /** planque refuses a proof it has seen, as verifySigned does. */
+  proofOnce?: boolean;
   /** The drafts KIFF's preview was asked to word (POST /v1/me/agent-drafts/preview), and an answer status to refuse with. */
   previews?: unknown[];
   previewDown?: number;
@@ -102,6 +104,8 @@ function net(s: Services) {
   return (async (url: string, init?: RequestInit) => {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     if (url.startsWith("https://planque.test/")) {
+      // planque takes each signed proof once (verifySigned), where the test asks for it.
+      if (s.proofOnce && headers["Planque-Device-Signature"] && s.proofs.includes(headers["Planque-Device-Signature"])) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
       (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
       if (!headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
@@ -4200,6 +4204,40 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const tap = async () => (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     return { s, w, rules, tap };
   }
+
+  // planque takes each proof once: a thread read with a rules notice and an approval card both waiting reads the grants once,
+  // for the card's marks and the notice's rows, so the notice still has its rows (desktop-pc's finding on the seat).
+  it("reads the grants once per thread read, so a notice beside a waiting approval still has its rows", async () => {
+    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
+      { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
+    const t = await setUp("refuse");
+    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
+    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
+    const events = t.w.agents.events.get(t.w.stored.session)!;
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } });
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "connected" }) } });
+    t.rules("rules-1", [{ tool: "list_charges", over: "refuse", title: "Reading charges" },
+      { tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }],
+      false, "Reads charges.\nRefunds up to €5 each, €50 a day.");
+    t.w.agents.show(t.w.stored, { type: "approval", id: "ap-1", grant: "grt_k3zz0001" });
+    t.s.proofOnce = true;
+    process.env.TAFS_NOTICE_ROWS = "t_acme";
+    try {
+      const before = t.s.proofs.length;
+      const r = await t.w.call("GET", CHAT, undefined, { "planque-device-signature": "proof-once-1" });
+      expect(r.status).toBe(200);
+      const rules = (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
+      expect(rules).not.toHaveProperty("lines_error");
+      expect(typeof rules.rows_digest).toBe("string");
+      // One read of the grants with the proof, for both.
+      expect(t.s.proofs.slice(before).filter((p) => p === "proof-once-1")).toHaveLength(1);
+    } finally {
+      delete process.env.TAFS_NOTICE_ROWS;
+      // KIFF's previews and the held grants are kept by account: none carries into the next test.
+      forgetNoticePreviews();
+      forgetHeldGrants();
+    }
+  });
 
   // The seat (2.7 (c), notice-rows.ts): with TAFS_NOTICE_ROWS on for the account, a waiting rules notice is served with
   // KIFF's preview of the Cards tafs cloud builds from its rules, over the grants the notice's own chat asked for and

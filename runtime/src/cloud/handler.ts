@@ -4385,7 +4385,7 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
   const proof = event.headers?.["planque-device-signature"] ?? "";
   const token = bearer(event);
   const [grants, connections] = await Promise.all([
-    proof && deps.planqueBase ? grantsForMarks(me, proof, deps).catch(() => undefined) : Promise.resolve(undefined),
+    proof && deps.planqueBase ? grantsForRequest(event, me, proof, deps).catch(() => undefined) : Promise.resolve(undefined),
     gatewayConnections(token, deps.fetch, deps.kiffGateway).catch(() => undefined),
   ]);
   // KIFF's class for each tool, by its KIFF name; a tool KIFF marks unknown has none, so the builder drafts nothing over it.
@@ -5223,6 +5223,21 @@ export function forgetHeldGrants(): void {
   heldGrants.clear();
 }
 
+/**
+ * One read of the grants per request: planque takes each signed proof once, so a thread read that marks a waiting card's
+ * signs and builds a notice's rows (noticeRowsShown) reads them once and both use that read. A second read with the same
+ * proof would be refused, and its refusal would also wipe the held copy.
+ */
+const grantsReadFor = new WeakMap<HTTPEvent, Promise<ApprovalGrant[] | undefined>>();
+
+function grantsForRequest(event: HTTPEvent, me: KIFFIdentity, proof: string, deps: Deps): Promise<ApprovalGrant[] | undefined> {
+  const kept = grantsReadFor.get(event);
+  if (kept) return kept;
+  const read = grantsForMarks(me, proof, deps);
+  grantsReadFor.set(event, read);
+  return read;
+}
+
 async function grantsForMarks(me: KIFFIdentity, proof: string, deps: Deps): Promise<ApprovalGrant[] | undefined> {
   const now = () => (deps.now?.() ?? new Date()).getTime();
   const key = heldGrantsKey(me);
@@ -5266,7 +5281,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     return !c.answer && card?.type === "approval" && !card.grant && typeof card.draft === "string" && card.draft !== "";
   });
   if (!waiting.length && !signIns.length && !noApp.length) return;
-  const grants = await grantsForMarks(me, proof, deps);
+  const grants = await grantsForRequest(event, me, proof, deps);
   if (!grants) return;
   // A Card's approval Coach showed with its draft alone, for a taf with an app: named its grant here, and then marked as
   // any Card's approval is. The rest are a taf with no app's.
