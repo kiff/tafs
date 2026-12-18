@@ -203,6 +203,7 @@ export const id: Words = {
   setup_versions_original: "Berjalan dengan definisi aslinya",
   setup_custody_provider: "Login Anda disimpan oleh mitra login kami; taf tidak pernah melihatnya.",
   setup_custody_planque: "Login Anda disimpan tersegel oleh tafs; taf tidak pernah melihatnya.",
+  setup_custody_chrome: "Login Anda tetap di Chrome Anda sendiri; tafs tidak menyimpannya.",
   setup_site_sign_in_title: "Masuk ke sebuah situs",
   setup_site_sign_in_words: "Anda masuk sendiri, dalam tampilan langsung browser taf. Yang Anda ketik masuk ke situs, tidak pernah ke taf. Ketuk Selesai saat Anda sudah masuk.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.
