@@ -8,7 +8,7 @@ import { direction } from "../../../chrome/src/direction.js";
 
 const COLORS = 8;
 
-export function homeView({ w, home, time, onRetry, onSignOut, onOpen, onCoach }) {
+export function homeView({ w, home, time, onRetry, onSignOut, onOpen, onCoach, onNeedsYou }) {
   const screen = direction(w.lang);
   const text = (tag, attrs, words) => {
     const el = h(tag, attrs);
@@ -18,13 +18,17 @@ export function homeView({ w, home, time, onRetry, onSignOut, onOpen, onCoach })
   const top = h("header", { class: "top" },
     h("div", {}, h("h1", {}, w("home.overview.title")), h("p", { class: "soft" }, w("home.overview.subtitle"))),
     h("div", { class: "actions" },
+      onNeedsYou ? h("button", { class: "quiet", id: "needs-you", onclick: onNeedsYou }, w("needs_you.title")) : null,
       onCoach ? h("button", { id: "ask-coach", onclick: onCoach }, w("coach.ask")) : null,
       h("button", { class: "quiet", onclick: onSignOut }, w("settings.sign_out"))));
   if (!home) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
   if (home.unreadable) return h("main", {}, top, h("p", { role: "alert" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
   const parts = [top];
   if (home.headline) parts.push(text("p", { class: "headline" }, home.headline));
-  if (home.needsYou && home.needsYou.count > 0) parts.push(text("p", { class: "needs-you" }, home.needsYou.words));
+  if (home.needsYou && home.needsYou.count > 0) {
+    const line = text("p", { class: "needs-you opens", tabindex: "0", onclick: onNeedsYou, onkeydown: (e) => { if (e.key === "Enter") onNeedsYou?.(); } }, home.needsYou.words);
+    parts.push(line);
+  }
   if (home.tafs.length === 0) {
     parts.push(h("p", { class: "soft" }, w("home.no_tafs")));
     return h("main", {}, parts);
