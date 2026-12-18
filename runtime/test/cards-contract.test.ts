@@ -97,6 +97,10 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(rulesMismatch(grants, pair, two)).toBeUndefined();
     const off = pair.map((c) => (c.on_exceed === "owner" ? { ...c, grants: [{ ...c.grants[0]!, per_action_max: [{ quantity: "sum(amount)", max: 3000 }] }] } : c));
     expect(rulesMismatch(grants, off, two)).toBeDefined();
+    // The two caps swapped across the Cards (€50 held, €20 refused) are refused: each cap is on the Card of its own answer.
+    const swapped = pair.map((c) => ({ ...c, grants: [{ ...c.grants[0]!, per_action_max: [{ quantity: "sum(amount)", max: c.on_exceed === "owner" ? 5000 : 2000 }] }] }));
+    expect(rulesMismatch(grants, swapped, two)).toBeDefined();
+    expect(moneyCardsOff(grants, swapped, two, AGENT)).toBeDefined();
     // Asks past 5 refunds a day: a count bounds no amount, so the held Card carries the refused €50 cap beside it.
     expect(cardsFor(brief([write()], [{ tool: "create_refund", over: "refuse", limits: [...base, count("calendar_day", 5, "ask")] }])))
       .toEqual([refused("create_refund", [5000], [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }]), heldCard([5000], [{ quantity: "count", limit: 5, window: "calendar_day" }])]);

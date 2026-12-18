@@ -632,6 +632,19 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
 }
 
 /**
+ * Whether an agreed rule asks the owner before every call: `over: "ask"` with no figure ("Asks you each time for now"),
+ * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
+ */
+export function asksEachTime(rule: AgreedRule | undefined): boolean {
+  if (!rule) return false;
+  const limits = rule.limits ?? [];
+  if (!limits.length) return rule.over === "ask";
+  return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
+}
+
+/**
+
+/**
  * The agreed rules as the checks read them for these grants: on a read tool (`read_only` or `setup_reads`), a figure of
  * exactly KIFF's own count (KIFF_COUNT_A_DAY a calendar day, for no item) is KIFF's, whatever its `over`. Reads refuse past
  * KIFF's count anyway, so Coach may write it with `over: "refuse"`; read as the owner's, it was asked for in each read

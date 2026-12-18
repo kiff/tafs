@@ -7,7 +7,7 @@
  * prescribes (moneyCardsOff, moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
 import type { Way } from "./buy-route.js";
-import { type AgreedRule, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { type AgreedRule, asksEachTime, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -98,17 +98,6 @@ export function browserActCard(brief: Brief): BuiltCard | undefined {
     // signed or issued Card that carries one where it puts none.
     aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
   };
-}
-
-/**
- * Whether the owner agreed a tool asks them each time: `over: "ask"` with no figure ("Asks you each time for now"), or
- * every figure a count of 0 that asks ("0 a day, asked").
- */
-export function asksEachTime(rule: AgreedRule | undefined): boolean {
-  if (!rule) return false;
-  const limits = rule.limits ?? [];
-  if (!limits.length) return rule.over === "ask";
-  return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
 }
 
 /** The asking reads' Card's id: one per taf. */
