@@ -1,0 +1,1 @@
+- **Coach:** when your app's calls are pinned to test or live mode, Coach no longer tells you the mode isn't set ([coach](../docs/coach.md)).
