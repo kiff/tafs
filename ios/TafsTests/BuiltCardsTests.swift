@@ -384,8 +384,8 @@ final class BuiltCardsTests: XCTestCase {
 
     /// Refused, nothing signed: a wrong path, a wrong method, another agent, a Card with no subject, KIFF's digest not the
     /// body's, no title from KIFF, KIFF's preview missing lines or failing. Nothing is drawn, no Face ID is asked, no draft goes
-    /// to KIFF, and the report says it failed, in the card's words.
-    func testARefusedAskIsReportedFailedAndNeverSigned() async throws {
+    /// to KIFF, and nothing is reported (nothing was tried, as Android): the card says why, in its words.
+    func testARefusedAskIsNotedOnTheCardAndNeverSignedOrReported() async throws {
         let ok = Self.kiffPreview()
         let cases: [(String, String, (Int, String), String)] = [
             ("a wrong path", Self.askJSON(path: "/v1/connections/batch"), (200, ok), Words.Coach.askNotThisCards),
@@ -411,10 +411,8 @@ final class BuiltCardsTests: XCTestCase {
             XCTAssertTrue(signer.prompts.isEmpty, "no Face ID: \(why)")
             XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "no draft to KIFF: \(why)")
             XCTAssertTrue(StubProtocol.sent.allSatisfy { $0.url?.host != "mcp.test" }, "nothing to the gateway: \(why)")
-            let reported = body(sent("POST", "cloud.test", Self.approvalPath + "/ask_b").last)
-            XCTAssertEqual(reported["result"] as? String, "failed", why)
-            XCTAssertEqual(reported["why"] as? String, words, why)
-            XCTAssertNil(reported["draft"], why)
+            XCTAssertTrue(sent("POST", "cloud.test", Self.approvalPath + "/ask_b").isEmpty, "nothing reported: \(why)")
+            XCTAssertEqual(model.cardNotes["refunds-card"], words, why)
             XCTAssertNil(model.connecting, why)
             Keychain.delete(AppModel.planqueAccount)
         }

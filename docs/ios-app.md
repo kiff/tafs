@@ -657,7 +657,8 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     (`builtCardsCheck`, `SignCheck.draft`): only a draft's keys, the agent of the draft this card shows as the phone read
     it, at the top and as every Card's `subject` (a Card with none is refused), KIFF's digests, every Card worded, and
     KIFF's `card_title`. Words missing are said in the "couldn't be read" words; anything else, or a preview that
-    failed, is reported `failed` as not this card's, and nothing is drawn or signed.
+    failed, is said on the card as not this card's, and nothing is drawn, signed or reported (as Android: a refusal
+    before anything is signed reports nothing; a failure after the signature is reported `failed`).
   - What the person reads is KIFF's title and lines from that preview, never Coach's draft and never tafs cloud's, on a
     sheet of its own after the card's Approve (`BuiltCardsSheet`), blank lines dropped and no direction character.
     Nothing is signed before that sheet's Approve, which asks for Face ID or Touch ID of its own. Cancel, the sheet

@@ -12078,9 +12078,11 @@ final class AppModel: ObservableObject {
     private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, gen: Int) async -> Came? {
         let signer = self.signer
         let notThis = Words.Coach.askNotThisCards
+        // A refusal before anything is signed says so on the card and reports nothing, as Android's: nothing was tried.
+        // Only a failure after the signature is reported `failed`.
         guard let request = Self.builtCardsRequest(ask), let bytes = try? JCS.canonical(request.body) else {
             cardNotes[component.id] = notThis
-            return Came(result: "failed", why: notThis)
+            return nil
         }
         // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
         let preview = try? await kiff.previewDraft(bytes)
@@ -12089,7 +12091,7 @@ final class AppModel: ObservableObject {
         switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
         case .refused(let why):
             cardNotes[component.id] = why
-            return Came(result: "failed", why: why)
+            return nil
         case .sign(let title, let lines):
             shown = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
         }
@@ -12105,7 +12107,9 @@ final class AppModel: ObservableObject {
         do {
             prepared = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
         } catch {
-            return Came(result: "failed", why: error.localizedDescription)
+            // Not yet signed: the card's note, no report.
+            cardNotes[component.id] = error.localizedDescription
+            return nil
         }
         let signature: String
         do {
