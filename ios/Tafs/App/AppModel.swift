@@ -12195,19 +12195,6 @@ final class AppModel: ObservableObject {
 
     private var windowClosing: Task<Void, Never>?
 
-    /// The app left the foreground: the window this phone holds is closed at KIFF at once, so the next
-    /// approval takes Face ID again.
-    func wentToBackground() {
-        windowClosing?.cancel()
-        windowClosing = nil
-        guard kiff.window != nil else { return }
-        // Its words and its taf go now, not when KIFF answers the close: back on screen at once, no card says
-        // Approve is a tap, and no step uses the window (another taf's step closes it first).
-        windowWords = nil
-        windowTaf = nil
-        windowClosing = Task { [weak self] in await self?.closeWindow() }
-    }
-
     /// A language picked in the app (Account › Language): every screen draws its lines again in it, and
     /// tafs cloud's and KIFF's words are read again, since each request names the new language first.
     func languageChanged() {
@@ -12222,8 +12209,9 @@ final class AppModel: ObservableObject {
         Task { await refresh() }
     }
 
-    /// Back on screen: a window still held (one the background's close didn't reach yet is gone by
-    /// then) has KIFF's words read again.
+    /// Back on screen: a window still held has KIFF's words read again. Leaving the app (a vendor's sign-in page, the share
+    /// sheet, a call) keeps it, as on Android: only the screen locking (`screenLocked`) and KIFF's own clock end the
+    /// fingerprint session, so connecting an app asks for one Face ID, not two.
     func cameToForeground() {
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }

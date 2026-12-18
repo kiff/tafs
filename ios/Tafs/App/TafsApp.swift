@@ -100,9 +100,8 @@ struct TafsApp: App {
             if phase == .background { wasAway = true }
             // A call's start that lands while the app is away opens nothing (docs/voice.md).
             model.voice.onScreen = phase == .active
-            // The approval window this phone holds closes as the app leaves (kiff/tafs#494); back on
-            // screen, KIFF's words for a window still held are read again.
-            if phase == .background { model.wentToBackground() }
+            // The approval window this phone holds stays while the app is away, as on Android: only the
+            // screen locking and KIFF's clock end it. Back on screen, KIFF's words for it are read again.
             if phase == .active { model.cameToForeground() }
             // A watch recording a put-away app's timer never erased goes (docs/watch-app.md).
             if phase == .active { WatchVoiceInbox.shared.sweepOlder() }

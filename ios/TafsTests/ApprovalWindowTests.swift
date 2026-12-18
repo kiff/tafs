@@ -652,7 +652,10 @@ final class ApprovalWindowTests: XCTestCase {
 
     private func closes() -> [URLRequest] { sent("POST", "/v1/me/window/\(win)/close") }
 
-    func testTheWindowClosesAtOnceWhenTheAppLeavesOrTheScreenLocks() async throws {
+    /// The fingerprint session outlasts leaving the app (a vendor's sign-in page, the share sheet, a call), as on Android:
+    /// back on screen, the window is read again and the next approval is a tap. Only the screen locking (or KIFF's clock)
+    /// closes it, at once.
+    func testTheWindowStaysWhenTheAppLeavesAndClosesAtOnceWhenTheScreenLocks() async throws {
         let signer = TwoKeySigner()
         let now = WindowBox(Date(timeIntervalSince1970: 1_800_000_000))
         let model = await model(signer, clock: { now.value })
@@ -664,32 +667,31 @@ final class ApprovalWindowTests: XCTestCase {
         // The window asked for runs five minutes from the Face ID, by this phone's clock.
         XCTAssertEqual(json(sent("POST", "/v1/me/window").first)["expires"] as? String, "2027-01-15T08:05:00Z")
 
-        // Leaving the app closes it at once, device-signed, and its words go.
-        model.wentToBackground()
-        // Its words and its taf go before KIFF answers: back on screen at once, no card says Approve is a tap.
+        // Away and back (a vendor's page): nothing is closed, KIFF's words are read again, and the next approval is a tap.
+        model.cameToForeground()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertTrue(closes().isEmpty, "leaving the app closes nothing")
+        XCTAssertNotNil(model.kiff.window)
+        XCTAssertNotNil(model.windowWords(forTaf: "taf-setup"))
+        let prompted = signer.currentPrompted.count
+        try await approveCard(model)
+        XCTAssertEqual(signer.currentPrompted.count, prompted, "a tap in the window still held")
+
+        // The screen locks: closed at once, device-signed, and its words go before KIFF answers.
+        model.screenLocked()
         XCTAssertNil(model.windowWords)
         XCTAssertNil(model.windowTaf)
         XCTAssertNil(model.windowWords(forTaf: "taf-setup"))
-        try await waitFor { !self.closes().isEmpty && model.windowWords == nil }
+        try await waitFor { self.closes().count == 1 && model.windowWords == nil }
         let closed = try XCTUnwrap(closes().first)
         XCTAssertTrue(closed.value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false)
         XCTAssertNil(model.kiff.window)
-        XCTAssertNil(model.windowTaf)
 
-        // Back on screen, nothing is held: the next approval takes Face ID again.
+        // Back on screen after the lock, nothing is held: the next approval takes Face ID again.
         model.cameToForeground()
-        let prompted = signer.currentPrompted.count
+        let before = signer.currentPrompted.count
         try await approveCard(model)
-        XCTAssertEqual(signer.currentPrompted.count, prompted + 1)
-        XCTAssertEqual(closes().count, 1)
-
-        // A new window, then the screen locks: closed at once.
-        try await approveCard(model)
-        model.screenLocked()
-        XCTAssertNil(model.windowWords(forTaf: "taf-setup"))
-        try await waitFor { self.closes().count == 2 && model.windowWords == nil }
-        XCTAssertEqual(closes().count, 2)
-        XCTAssertNil(model.windowWords)
+        XCTAssertEqual(signer.currentPrompted.count, before + 1)
     }
 
     /// The window is the taf's whose step opened it: that taf's next step is a tap,
@@ -744,7 +746,6 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertNil(model.kiff.window)
         // Nothing of the last session's window is closed or signed afterwards.
         model.screenLocked()
-        model.wentToBackground()
         try await Task.sleep(nanoseconds: 50_000_000)
         XCTAssertTrue(closes().isEmpty)
     }
