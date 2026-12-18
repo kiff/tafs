@@ -1660,8 +1660,7 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 ## A taf's question
 
 As Android's (docs/chat.md › A taf's question): a taf that can't go on without a word or a choice from the person its run
-acts for asks with kiff/agents' `ask_owner` card, and its run waits in its chat for a day at most. tafs cloud turns it on
-with `TAFS_ASK_OWNER`.
+acts for asks with kiff/agents' `ask_owner` card, and its run waits in its chat for a day at most. Every taf has it.
 
 - **The thread keeps it** by its type (`TafsCloud.TafQuestionCard`, `ThreadCard.question`): a reader that keeps only the
   kinds it names would drop it, and the card would never draw.

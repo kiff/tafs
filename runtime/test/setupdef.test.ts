@@ -104,8 +104,8 @@ describe("Setup's definition on kiff/agents", () => {
 
   it("a taf's definition doesn't get Setup's tools", () => {
     const taf = definition(ID, jobById("refunds"));
-    // Its own card alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach.
-    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach"]]);
+    // Its own cards alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach and its own question.
+    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach", "ask_owner"]]);
     expect(taf.planque).toBeUndefined();
     expect(taf.drafts).toBeUndefined();
   });
