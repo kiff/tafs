@@ -2287,6 +2287,17 @@ signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the
 cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
 approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
 
+**The built set with the tools or the key** (`built_combined`, docs/secure-connection.md). Approve's `can` names
+`built_combined` beside `tools_and_cards` (with `built_cards`, under the same conditions) and beside `key_and_cards` when the
+card has a draft. A combined step may then carry tafs cloud's built set in place of Coach's draft: `request` (KIFF's
+`POST /v1/me/agent-drafts`) and no `kiff`. One with both, or neither, is never signed (`AppModel.expectedApprovalMessage`). The
+built half goes through exactly the `built_cards` checks and screen first (`AppModel.builtDraftApproved`): the card's own
+draft's agent, this phone's canonical bytes, KIFF's own preview of them held by `SignCheck.draft`, KIFF's title and lines on
+their own screen; Cancel there signs nothing on either side. Its Approve has the approval key sign `kiff.requests.v1` once
+over planque's request (the approve body the card showed, or the key) and KIFF's draft request over those bytes
+(`AppModel.cardsHalf`), each sent with the one signature and the other's hash. The tools or the key go first; the built Cards
+are sent only once planque says connected (`AppModel.cardsTogether`), and the report names the draft KIFF made.
+
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed
 by the device's key with no fingerprint (it grants nothing), for the live sign-in view
