@@ -193,6 +193,35 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Fluid, not fixed: which runner release-build takes. The PC (pc-ci) runs one job at a time, so a pull request's
+  # release-build goes to GitHub's ubuntu-latest while the PC already has PC_CI_SLOTS jobs queued or running
+  # (scripts/runner_pick.py, main's copy only). A failed read keeps the PC, as before.
+  pc-pick:
+    if: vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      where: ${{ steps.pick.outputs.where }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/runner_pick.py
+          sparse-checkout-cone-mode: false
+      - name: The PC, or GitHub's runner while the PC is full
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOTS: ${{ vars.PC_CI_SLOTS || '1' }}
+        run: |
+          where=own
+          [ -f scripts/runner_pick.py ] && where=$(python3 scripts/runner_pick.py pc-ci "$SLOTS" android.yml)
+          echo "where=$where" >> "$GITHUB_OUTPUT"
+
   # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
   # the one started on an emulator (release-start): built once, tested as built.
   release-build:
@@ -201,9 +230,9 @@ jobs:
     # GOOGLE_SERVICES_JSON, as `test` does; on a pull request its Gradle cache is read-only, so nothing it does
     # reaches main. Its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners.
     # A pull request of words, docs or images only skips it (`changes`), and `release-start` with it.
-    needs: changes
+    needs: [changes, pc-pick]
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.app != 'false') }}
-    runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    runs-on: ${{ needs.pc-pick.outputs.where == 'own' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

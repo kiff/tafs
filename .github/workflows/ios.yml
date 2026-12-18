@@ -291,19 +291,42 @@ jobs:
   mac-label:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # actions: read, for the queue (scripts/runner_pick.py); nothing else.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       ci: ${{ steps.label.outputs.ci }}
       ui: ${{ steps.label.outputs.ui }}
     steps:
+      # main's copy of the picker only, never a pull request's: it reads the queue with this job's token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/runner_pick.py
+          sparse-checkout-cone-mode: false
+
       - name: One label per job
         id: label
         env:
           OWN: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
           CLOUD_MAC: ${{ vars.CLOUD_MAC }}
           CLOUD_MAC_UI: ${{ vars.CLOUD_MAC_UI }}
+          CLOUD_MAC_HOSTS: ${{ vars.CLOUD_MAC_HOSTS || '2' }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           one() { if [ "$OWN" = true ] && [ "$2" = on ]; then echo "$1-$(openssl rand -hex 16)"; else echo macos-26; fi; }
-          echo "ci=$(one cloud-mac "$CLOUD_MAC")" >> "$GITHUB_OUTPUT"
+          ci=$(one cloud-mac "$CLOUD_MAC")
+          # Fluid, not fixed: a pull request's or a push's tests go to GitHub's macos-26 while every cloud Mac
+          # (CLOUD_MAC_HOSTS) is taken, so they never queue behind ours while GitHub's sit free. A dispatch always waits
+          # for a cloud Mac: a release's tests build with the Xcode it ships with. A failed read keeps the cloud Mac.
+          if [ "$ci" != macos-26 ] && { [ "$EVENT" = pull_request ] || [ "$EVENT" = push ]; } && [ -f scripts/runner_pick.py ] \
+            && [ "$(python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" ios.yml ios-k5.yml mac-testflight.yml)" = github ]; then
+            ci=macos-26
+          fi
+          echo "ci=$ci" >> "$GITHUB_OUTPUT"
           echo "ui=$(one cloud-mac-ui "$CLOUD_MAC_UI")" >> "$GITHUB_OUTPUT"
 
   # The unit tests (TafsTests) on every change to the app. The iPhone's UI tests (TafsUITests) are the ui-tests job's,

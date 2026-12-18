@@ -91,6 +91,11 @@ and `watch` stay on `macos-26`. `ui-tests` goes to a UI runner when `CLOUD_MAC_U
 workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label. `mac.yml`'s
 `build` stays on `macos-26` too: its Mac Catalyst tests launch the app, which needs a GUI login session, and the
 per-job CI user has none (`testmanagerd` can't be reached).
+- **Only while a cloud Mac is free.** `mac-label` counts the cloud Mac jobs already queued or running (`ios.yml`,
+  `ios-k5.yml`, `mac-testflight.yml`; `scripts/runner_pick.py`, main's copy, with a read-only token). While there are
+  `CLOUD_MAC_HOSTS` of them (2 when unset), a pull request's or a push's `test` goes to `macos-26` instead of queuing
+  behind our hosts. A dispatch always waits for a cloud Mac (a release's tests build with Xcode 27), and a failed read
+  keeps the cloud Mac.
 - **One runner per job, by the job's own label.** A first job, `mac-label`, gives each cloud Mac job a one-time label
   (`cloud-mac-<32 random hex>`, `cloud-mac-ui-<hex>` for the UI tests) only for this repository's own code; anything
   else, a fork's pull request included, gets `macos-26`. The cloud Mac makes a runner with exactly that label for that
