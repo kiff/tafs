@@ -42,6 +42,9 @@ data class GrantTool(
   /** Setup's own read, on Setup's reader Card, never the taf's. */
   @SerialName("setup_reads") val setupReads: Boolean? = null,
 ) {
+  /** One of the taf's own tools, not Setup's read. */
+  val tafs: Boolean get() = setupReads != true
+
   /** Its name in KIFF and at the relay: the Card's action. */
   val action: String get() = name ?: tool
 
