@@ -96,7 +96,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_lines", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -1232,6 +1232,7 @@ export function approvalWords(lang: Lang = "en") {
     rulesMissing: w.approval_rules_missing,
     rulesUnpinned: w.approval_rules_unpinned,
     rulesFigures: w.approval_rules_figures,
+    rulesLineFigure: w.approval_rules_line_figure,
     cardLines: w.approval_card_lines,
     rulesUnsaid: w.approval_rules_unsaid,
     rulesUnagreed: w.approval_rules_unagreed,
@@ -1479,6 +1480,13 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
       ? `say "${payLine.text}" is kept ${payLine.kept === "instructions" ? "in its instructions" : "by the connection"}`
       : `say "${payLine.text}", but ${payLine.figure} isn't a limit in "${payLine.tool}"'s rules, so its purchase rule wouldn't hold it`;
     return { outcome: "answered", answer: `failed: the rules the owner agreed ${said}. "${payLine.tool}" pays a checkout: its limits are its Card's purchase rule, which KIFF holds, drafted from its rules: never its instructions or the connection. Show the rules again with that line kept on the Card (kept "card", no ending), and its figure in "${payLine.tool}"'s rules as a limit (each purchase: sum(amount), call; a day's amount: sum(amount), calendar_day; a day's purchases: count, calendar_day; an hour's: count, rolling_1h; each over refuse), every other line unchanged, and draft once the owner taps agree. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(payLine.tool), code: "pay_line_kept" };
+  }
+  // Every figure a Card line states is one its rules carry (work#1319 §4 (b)): the owner agrees to the words, and the
+  // Cards hold the fields, so a figure only the words give would be agreed and held by nothing.
+  const figureLine = agreement.figureLineOff;
+  if (figureLine) {
+    const whose = figureLine.tool ? `"${figureLine.tool}"'s rules` : "any of the rules";
+    return { outcome: "answered", answer: `failed: the rules the owner agreed say "${figureLine.text}", but ${figureLine.figure} isn't a limit in ${whose}, so no Card would hold it. The owner agrees to what they read, and the Cards hold the rules' limits alone. Show the rules again with that figure as a limit in the rules of the tool it's for, or the line without it, every other line as it was, and draft once the owner taps agree.`, note: W.rulesLineFigure(figureLine.figure), code: "rules_line_figure" };
   }
   // A line the owner agreed as kept by the connection must be: each tool it names is pinned in its grant, or nothing is
   // signed, and Coach hears which tool, before any signing request reaches the owner.
