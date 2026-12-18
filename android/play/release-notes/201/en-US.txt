@@ -1,0 +1,8 @@
+New:
+• A computer that can't approve on its own can ask this phone for Coach's tools once Coach is set up, and you give them with one fingerprint.
+• What's new in how tafs uses AI shows once, and Not now is kept.
+• While you use the app, the fingerprint stays valid: an approval window ends after about five minutes of no use.
+
+Fixes:
+• When an approval doesn't go through, its reason reads in your language.
+• When KIFF says an approval window has closed, the next approval asks for your fingerprint.
