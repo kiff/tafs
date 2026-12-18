@@ -216,7 +216,7 @@ from the door's Remove, which never sends an `api` door's removal unsigned; nor 
 over `kiff.request.v1`: the method, the exact path and the exact bytes sent (`AppModel.signDoorRequest`, as a taf's
 removal). A key comes back in the answer that made it, is shown once on its screen, and is forgotten when that screen
 closes (`keyShown`); the list only ever has its last four. Pausing (`{open: false}`) isn't signed: stopping is always safe.
-**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them (`ApiDoorFeature` is on), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
+**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
 `setDoorOpen(open = true)` and `removeDoor` send nothing for an `api` door. The new key is held in `TafDoors.issued` until its
 screen closes (`apiKeyShown`). A door made, changed or removed (Coach's draft approved included) reads the taf's dial again, so Setup's "Starts when" never
 shows a door that's gone (`removingADoorReadsWhatStartsTheTafAgain`), and the list again, so the taf's line on Home is tafs
@@ -340,7 +340,7 @@ signs `POST /v1/tafs/{id}/doors` over `body` in its canonical form (Face ID or T
 and shows the door's first key once, as New key does. A cancelled Face ID sends nothing.
 
 **Android draws Coach's drafted door** (`show {type: "door", taf_id, draft_id}`, `DoorDraftCard` in `views/ApiDoorViews.kt`,
-drawn wherever tafs cloud sends them (`ApiDoorFeature` is on) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
+drawn wherever tafs cloud sends them) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
 and draws from `body`, never the `draft` copy beside it or Coach's words (`DoorDraft.read`): the application's name, what it may
 do, what the taf does, the fields it sends, the outcomes it gets back, its own words' risk when `text` is on, and the boundary.
 Approve, for whoever manages the taf, signs `POST …/doors` over `body` in its canonical form (RFC 8785, `Jcs`) with the

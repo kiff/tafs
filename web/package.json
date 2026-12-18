@@ -1,0 +1,11 @@
+{
+  "name": "tafs-webapp",
+  "private": true,
+  "type": "module",
+  "description": "tafs on the web: the port of the tafs apps to a browser tab (docs/web.md).",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "e2e": "node --test e2e/*.e2e.test.js",
+    "preview": "node fake/server.mjs"
+  }
+}

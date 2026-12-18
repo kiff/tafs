@@ -1,0 +1,1 @@
+- **Fix:** where the Card's lines are on, a draft is approved again. KIFF now writes the lines the person reads from the Card itself, so the old check of Coach's own lines, which refused every draft for having none, is removed.

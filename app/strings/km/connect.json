@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": " ការភ្ជាប់ម្តងទៀតសុំអ្នកអនុម័ត និងចូលម្តងទៀត។",
   "connect.connection_is": "ការតភ្ជាប់នេះ {status}។",
   "connect.connection_is_because": "ការតភ្ជាប់នេះ {status}៖ {reason}",
+  "connect.connection_not_on_phone": "ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។",
   "connect.connections_could_not_disconnected_disconnect": " មិនអាចដកការចូលប្រើកម្មវិធី {left} របស់វាបានទេ៖ ដកវាក្នុង «ភ្ជាប់កម្មវិធី»។",
   "connect.connections_disconnected": " ការចូលប្រើកម្មវិធីរបស់វាត្រូវបានដកចេញ។",
   "connect.could_not_cleared_try_again": "មិនអាចសម្អាត {left} បានទេ។ សូមព្យាយាមម្តងទៀត។",

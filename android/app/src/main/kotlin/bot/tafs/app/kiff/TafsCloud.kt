@@ -208,6 +208,14 @@ class TafsCloud(
     String(sendJson("POST", "/v1/me/ai-consent", kotlinx.serialization.json.JsonObject(mapOf("version" to kotlinx.serialization.json.JsonPrimitive(version))))),
   ).consent
 
+  /**
+   * Not now on what's new for [version] (the served `upgrade`): tafs cloud keeps it for the person, on every device, and serves
+   * no `upgrade` for that version again. The yes stays as it is.
+   */
+  suspend fun aiConsentUpgradeSeen(version: String) {
+    sendJson("POST", "/v1/me/ai-consent/upgrade-seen", kotlinx.serialization.json.JsonObject(mapOf("version" to kotlinx.serialization.json.JsonPrimitive(version))))
+  }
+
   /** The person withdraws it: from then on, nothing they write reaches the model until they allow it again. */
   suspend fun withdrawAIConsent(): AIConsent = KiffClient.json.decodeFromString<AIConsentAnswer>(String(send("DELETE", "/v1/me/ai-consent"))).consent
 

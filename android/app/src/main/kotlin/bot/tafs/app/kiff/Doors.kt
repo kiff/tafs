@@ -151,14 +151,6 @@ data class DoorCounts(val today: Int? = null, val waiting: Int? = null)
 data class DoorLastRequest(val status: String, val at: String, val words: String? = null)
 
 /**
- * An `api` door's screens and its signed calls: drawn wherever tafs cloud sends them. tafs cloud offers them to every account;
- * where it sends no `api` door, there is nothing here to draw. The app never decides it.
- */
-object ApiDoorFeature {
-  const val on = true
-}
-
-/**
  * A key an `api` door's New key made: the key itself, in this one answer only (tafs cloud keeps only its hash), held by the app
  * until its screen closes, never stored. Then its id, last four and when it was made, as the list shows it from then on.
  */

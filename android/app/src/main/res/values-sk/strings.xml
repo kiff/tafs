@@ -91,8 +91,8 @@
     <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
-    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
-    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
@@ -1333,6 +1333,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Opätovné pripojenie vás znova požiada o schválenie a prihlásenie."</string>
     <string name="connect_connection_is">Toto pripojenie je %1$s.</string>
     <string name="connect_connection_is_because">Toto pripojenie je %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Toto pripojenie nie je v tomto telefóne.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Prístup k %1$s jeho aplikáciám sa nepodarilo odobrať: odoberte ho v Pripojiť aplikácie."</string>
     <string name="connect_connections_disconnected">" Jeho prístup k aplikáciám je odobratý."</string>
     <string name="connect_could_not_cleared_try_again">%1$s sa nepodarilo vymazať. Skúste to znova.</string>

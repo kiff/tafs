@@ -6,6 +6,7 @@ import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,6 +65,60 @@ class AIConsentTest {
     val m = model()
     assertFalse(m.state.value.aiConsentAsked)
     assertEquals("AI use: allowed", m.state.value.aiConsent!!.words.given)
+  }
+
+  /** A yes at "4" that tafs cloud still counts, under v5, with its `upgrade`: what's new and v5's lines. */
+  private fun upgraded(whatsNew: String = "Said more clearly: what your connected apps return to Coach is sent to the AI too.") =
+    """{"consent":{"given":true,"at":"2026-11-13T09:00:00.000Z","version":"5","given_version":"4","words":{"title":"Your data and the AI",""" +
+      """"lines":["v4 line one.","v4 line two."],"allow":"Allow","not_now":"Not now","withdraw":"Withdraw","given":"AI use: allowed"},""" +
+      """"upgrade":{"whats_new":"$whatsNew","lines":["v5 line one.","v5 line two."]}}}"""
+
+  /**
+   * A yes at an earlier version tafs cloud still counts shows what's new once, at launch, over the current version's lines, and Allow
+   * records the current version. Fails when the screen is shown only for a yes not given (plant: `due = !read.given`).
+   */
+  @Test fun aYesAtAnEarlierVersionIsShownWhatsNewOnceAndAllowRecordsTheCurrentOne() = runTest {
+    reads(given = true, consentBody = upgraded())
+    val m = model()
+    assertTrue("what's new shows at launch", m.state.value.aiConsentAsked)
+    val shown = m.state.value.aiConsent!!
+    assertTrue(shown.given)
+    assertTrue(shown.upgradeDrawable)
+    assertEquals("4", shown.givenVersion)
+    assertEquals(listOf("v5 line one.", "v5 line two."), shown.upgrade!!.lines)
+    transport.answer("POST /v1/me/ai-consent", 200, """{"consent":${consent(true, version = "5")}}""")
+    m.allowAI()
+    assertEquals("""{"version":"5"}""", String(transport.requestsTo("POST /v1/me/ai-consent").single().body!!))
+    assertFalse(m.state.value.aiConsentAsked)
+    assertNull("no upgrade once v5 is given", m.state.value.aiConsent!!.upgrade)
+  }
+
+  /**
+   * Not now on what's new keeps the yes as it is, sends no yes, and asks tafs cloud to keep it for that version, so the next read
+   * serves no `upgrade` and nothing shows. Fails when Not now doesn't send it (plant: the `aiConsentUpgradeSeen` call removed).
+   */
+  @Test fun notNowOnWhatsNewKeepsTheYesAndTafsCloudKeepsItForThatVersion() = runTest {
+    reads(given = true, consentBody = upgraded())
+    val m = model()
+    assertTrue(m.state.value.aiConsentAsked)
+    transport.answer("POST /v1/me/ai-consent/upgrade-seen", 200, "{}")
+    m.notNowAI()
+    runCurrent()
+    assertFalse(m.state.value.aiConsentAsked)
+    assertEquals("""{"version":"5"}""", String(transport.requestsTo("POST /v1/me/ai-consent/upgrade-seen").single().body!!))
+    assertTrue("no yes sent", transport.requestsTo("POST /v1/me/ai-consent").isEmpty())
+    assertTrue("the yes stays", m.state.value.aiConsent!!.given)
+    // tafs cloud kept it: the next launch reads the yes with no upgrade, and nothing shows.
+    reads(given = true, consentBody = """{"consent":${consent(true, version = "5")}}""")
+    assertFalse(model().state.value.aiConsentAsked)
+  }
+
+  /** An `upgrade` missing its words (no what's new) is never drawn as a part: the yes shows as given, as before. */
+  @Test fun anUpgradeWithoutItsWordsShowsNothing() = runTest {
+    reads(given = true, consentBody = upgraded(whatsNew = " "))
+    val m = model()
+    assertFalse(m.state.value.aiConsentAsked)
+    assertFalse(m.state.value.aiConsent!!.upgradeDrawable)
   }
 
   @Test fun notNowSendsNothingAndARefusedMessageShowsTheScreenAgainInTafsCloudsWords() = runTest {
