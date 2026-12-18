@@ -842,11 +842,11 @@ final class KIFFClient {
                 || argumentsUnread || (detailsField?.value?.isEmpty == false && arguments == nil) || kiffReason == nil
         }
 
-        /// Why the call is held, in KIFF's own words: its `reason_text` (in the reader's language), else the reason on the
-        /// breach the card names (`KIFFMapping.reasonBreach`), else the hold's own. Nil when KIFF sent none, or only blank.
+        /// Why the call is held, in KIFF's own words for the owner: its `reason_text`, in the reader's language. Never the
+        /// breach's or the hold's `reason`, KIFF's words for machines. Nil when KIFF sent none, or only blank: the hold then
+        /// shows its outcome's label and is Refuse only (`partlyRead`), as on every app.
         var kiffReason: String? {
-            func words(_ text: String?) -> String? { (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : text }
-            return words(reasonText) ?? words(KIFFMapping.reasonBreach(self)?.reason) ?? words(reason)
+            (reasonText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : reasonText
         }
 
         /// The hold's `browser` block, read without ever failing the hold: the step card when it can be drawn, and

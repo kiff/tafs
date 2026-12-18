@@ -88,8 +88,9 @@ final class AfterTheTestTests: XCTestCase {
         let held = KIFFMapping.held(e, tafID: UUID())
         XCTAssertEqual(held.proposed.summary, "Refund a payment", "no tool-call id, and no tool name")
         XCTAssertEqual(held.details, ["payment_intent: pi_3USLXh"], "the amount shows above it, and KIFF's operation id isn't the owner's")
-        // Without KIFF's `reason_text`, the breach's own reason as KIFF sent it: never one the app words from its figures.
-        XCTAssertEqual(held.reason, "150.00 EUR is above the 100.00 EUR limit for one call")
+        // Without KIFF's `reason_text`, the breach's outcome in the shared words: never KIFF's machine reason, never one the
+        // app words from its figures.
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overOneAction)
     }
 
     // A call over both its limit for one call and a day's total gives one reason: the total,
@@ -107,7 +108,7 @@ final class AfterTheTestTests: XCTestCase {
         let e = try decoder.decode(List.self, from: Data(json.utf8)).exceptions[0]
         let held = KIFFMapping.held(e, tafID: UUID())
         XCTAssertFalse(held.approvableOnce)
-        XCTAssertEqual(held.reason, "300.00 EUR would go over the 250.00 EUR total", "the total's reason, as KIFF sent it")
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overTotal, "the total's outcome, in the shared words")
     }
 
     func testTheCardSaysWhatsLeft() {
@@ -324,7 +325,8 @@ final class HeldReasonWordsTests: XCTestCase {
     }
 
     /// Every breach is drawn in KIFF's words: its `reason_text` when sent, for a count, a count of 0, a total for each item
-    /// and an amount alike; without it, the breach's own reason. None of the app's own breach words is ever drawn.
+    /// and an amount alike; without it, the breach's outcome in the shared words, never KIFF's machine `reason`. None of the
+    /// app's own breach words is ever drawn.
     func testABreachIsDrawnOnlyInKIFFsWords() throws {
         let money = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2,"reason":"KIFF: over one call"}"#
         let breaches = [count(0, used: 0), count(20, used: 20), count(5, used: 5, window: nil),
@@ -333,7 +335,8 @@ final class HeldReasonWordsTests: XCTestCase {
         for breach in breaches {
             XCTAssertEqual(try held(breach: breach, extra: amount + #""reason_text":"Served words","#).reason, "Served words", breach)
             let without = try held(breach: breach, extra: amount).reason
-            XCTAssertTrue(without.hasPrefix("count limit") || without == "KIFF: over one call", "the breach's own reason: \(without)")
+            let outcome = breach == money ? Words.Card.Outcome.overOneAction : Words.Card.Outcome.overTotal
+            XCTAssertEqual(without, outcome, "the outcome's shared words, never KIFF's machine reason")
             for own in [Words.Card.Held.eachCallAsks, "this would be the", "is over the", "would go over the", "for each invoice id"] {
                 XCTAssertFalse(without.contains(own), "no app-made breach words: \(without)")
             }
@@ -346,14 +349,15 @@ final class HeldReasonWordsTests: XCTestCase {
         }
     }
 
-    /// With none of KIFF's words for why it's held (no `reason_text`, or a blank one, and no reason on the breach or the
-    /// hold), the call is never approved on words of the app's: it's read only in part, Refuse only, and nothing is worded
-    /// from its figures. With KIFF's words, it's answered as before.
+    /// With no `reason_text` (or a blank one), the call is never approved: it's read only in part, Refuse only, and nothing
+    /// is worded from its figures. KIFF's machine `reason` on the breach doesn't count. With `reason_text`, it's answered as
+    /// before.
     func testAHoldWithNoneOfKIFFsWordsIsRefuseOnly() throws {
         let money = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}"#
         let amount = #""parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"#
-        for extra in [amount, amount + #""reason_text":"  ","#] {
-            let call = try held(breach: money, extra: extra)
+        let machine = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2,"reason":"KIFF: over one call"}"#
+        for (breach, extra) in [(money, amount), (money, amount + #""reason_text":"  ","#), (machine, amount)] {
+            let call = try held(breach: breach, extra: extra)
             XCTAssertEqual(call.partlyRead, true, extra)
             XCTAssertFalse(call.approvableOnce, extra)
             XCTAssertFalse(call.offersNextSteps, extra)

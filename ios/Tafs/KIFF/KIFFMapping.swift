@@ -320,10 +320,10 @@ enum KIFFMapping {
     /// `coach`: the account's Setup agent, once the app has connected Coach's tools itself; a
     /// held version_install is Coach's only from it (kiff/tafs#206).
     static func held(_ e: KIFFClient.CardException, tafID: UUID, coach: String? = nil) -> HeldCall {
-        // Why it's held is KIFF's own words for it (`kiffReason`: `reason_text`, in the reader's language, else the breach's
-        // or the hold's own reason as KIFF sent it). The app never words a breach itself: no amount, limit or count of calls
-        // is written here from the call's parameters or the breach's figures. A hold with none of KIFF's words for it keeps
-        // only the outcome's label and is Refuse only (`partlyRead`).
+        // Why it's held is KIFF's own words for it (`kiffReason`: `reason_text`, in the reader's language), else the
+        // breach's outcome in the shared words (`outcomeText`), never KIFF's machine `reason`. The app never words a breach
+        // itself: no amount, limit or count of calls is written here from the call's parameters or the breach's figures. A
+        // hold without `reason_text` is Refuse only (`partlyRead`), as on every app.
         let reason = e.kiffReason ?? outcomeText(reasonBreach(e)?.outcome)
         // A gateway call is filed under its tool call's id, which says nothing to the owner:
         // what it's on is in its arguments, as KIFF keeps them (kiff/tafs#102).

@@ -406,7 +406,7 @@ final class KIFFTests: XCTestCase {
         let held = KIFFMapping.held(calls[0], tafID: UUID())
         XCTAssertEqual(held.kiffID, "ce_1")
         XCTAssertEqual(held.proposed.amount, .bare(48000), "no declared unit: a bare number, never US cents")
-        XCTAssertEqual(held.reason, "Over $150 each")
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overOneAction, "no reason_text: the outcome's shared words, never KIFF's machine reason")
         XCTAssertEqual(held.nextSteps, ["return first"])
         XCTAssertEqual(held.proposed.summary, "Refund an order ord_4502", "the title, never the tool's name, on an approval")
     }
