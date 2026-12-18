@@ -866,7 +866,6 @@ export function readsCountShown(cards: unknown[], grants: readonly ApprovalGrant
   return undefined;
 }
 
-/** How strict a class or kind is, as KIFF ranks them (kiff/cloud mandate/kind.go): a name it doesn't know ranks above all. */
 /**
  * The step a tap asks once another app the draft's Cards cover is still waiting: a combined step (the tools or the key with
  * the Card) becomes this app's own step without the Card, as `decideCoded` falls through on `waitsFor` (the Card comes with the
