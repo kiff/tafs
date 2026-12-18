@@ -887,12 +887,6 @@ data class AppState(
   fun issuer(taf: Taf): String = if (mode != Mode.kiff || manages(taf.id)) taf.card.issuedBy else accountLabel ?: Words.Card.issuedByAccount
 
   /**
-   * Doors are tafs cloud's, and only where it offers one: a taf it runs, that this person manages: who may give it work
-   * and from where is the manager's to say.
-   */
-  fun hasDoors(tafId: String): Boolean = mode == Mode.kiff && doorsOffered.isNotEmpty() && taf(tafId)?.cloudId != null && manages(tafId)
-
-  /**
    * A taf's connections: the grants made for its KIFF agent that are connected, or whose sign-in planque holds while Coach chooses
    * the tools, so the owner can see and end them.
    */
@@ -8056,13 +8050,16 @@ class AppModel(
 
   private var windowClosing: Job? = null
 
-  /** The app left the foreground: the window this phone holds is dropped at once, and the next approval asks again. */
+  /**
+   * The app left the foreground: the fingerprint session goes on. A vendor's sign-in page, the share sheet or a call doesn't end
+   * it; only KIFF's idle clock and the screen locking ([screenLocked]) do, so the step that sent the person to the vendor's page
+   * isn't asked for a second fingerprint on the way back.
+   */
   fun wentToBackground() {
     foreground.value = false
-    dropWindow()
   }
 
-  /** Back on screen: KIFF's words read again. A window dropped on leaving stays dropped, however quick the return. */
+  /** Back on screen: KIFF's words read again, so a session its clock ended in the meantime is shown as ended. */
   fun cameToForeground() {
     foreground.value = true
     if (kiff.window != null) scope.launch { readWindowWords() }
@@ -8168,13 +8165,22 @@ class AppModel(
     planque.window == null && kiff.window == null && sessionHasApprovalKey && kiff.approvalSigner != null && !drive.on
 
   /**
-   * The confirm after the vendor's page: the approval window this step opened ended when that page took the screen (the window
-   * closes on leaving, `wentToBackground`), so a confirm signed in it is refused, and asking again would start a new sign-in. It
-   * asks for its own fingerprint, in [reason]'s words (the step's own: "Connect Stripe to Refunds"), and the approval key signs
-   * it. A step that rode no window, or a phone with no approval key, confirms as before.
+   * The confirm after the vendor's page: leaving the app for that page doesn't end the fingerprint session, so the confirm is a tap
+   * in the window the step rode. Only when KIFF's idle clock ended it while the page had the screen (planque answers
+   * `window_required` at the signature, before it reads the code) does the confirm ask for its own fingerprint, in [reason]'s words
+   * (the step's own: "Connect Stripe to Refunds"), the approval key signing it with the same code. A step that rode no window, or a
+   * phone with no approval key, confirms as before.
    */
   private suspend fun confirmAfterVendor(grantId: String, code: String, reason: String): bot.tafs.app.kiff.Grant {
     if (planque.window == null || signer.approvalPublicKeyDER.isEmpty()) return planque.confirm(grantId, code)
+    try {
+      return planque.confirm(grantId, code)
+    } catch (_: PlanqueError.WindowRequired) {
+      // The session ended by KIFF's clock: it's forgotten here, so nothing else rides it, and the confirm asks once.
+      kiff.window = null
+      planque.window = null
+      _state.update { it.copy(windowWords = null, windowSetup = null) }
+    }
     val signer = signer
     return planque.confirmWithApprovalKey(grantId, code) { built -> signer.signApproval(reason, built) }
   }
@@ -13358,17 +13364,6 @@ class AppModel(
         .filter { !isNoAppCard(it.component) || noAppWords(it.component) == null }
         .filter { c -> c.component.grant.let { g -> g == null || grants.none { it.id == g } } }
         .map { it.component.id }
-        .toSet()
-
-    /**
-     * The grants that an unanswered approval or sign-in card in the thread waits on: planque doesn't list them yet. While one
-     * does, planque's grants are read again, as iOS's thread reads do.
-     */
-    fun grantsCardsWaitOn(components: List<ShownComponent>, grants: List<Grant>): Set<String> =
-      components.asSequence()
-        .filter { it.answer == null && (it.component.type == "approval" || it.component.type == "sign_in") }
-        .mapNotNull { it.component.grant }
-        .filter { g -> grants.none { it.id == g } }
         .toSet()
 
     /**

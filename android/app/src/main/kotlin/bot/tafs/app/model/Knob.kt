@@ -50,13 +50,6 @@ data class KnobRim(val done: Int = 0, val working: Int = 0, val retrying: Int = 
   val total: Int get() = done + working + retrying + needsYou
 }
 
-/** What the face shows: the Why, a chosen stop, or a held call that waits on the owner. */
-sealed interface KnobFace {
-  data object Overview : KnobFace
-  data class Chosen(val ring: KnobRing, val stop: KnobStop) : KnobFace
-  data class Held(val call: HeldCall) : KnobFace
-}
-
 /** The dial's own words, the same on iPhone, iPad and Android; every stop's words are tafs cloud's. */
 object KnobWords {
   val WHY get() = Words.Knob.why
