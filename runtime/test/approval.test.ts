@@ -4833,9 +4833,29 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // KIFF asks before each call: ok.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks")];
     expect(await check()).toMatchObject({ outcome: "ok" });
+    // A tool that hands out access on some calls: those ask, every other call runs unasked (gate_else "none"): refused.
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks", { gate_why: "access", gate_else: "none" })];
+    expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
+    // The calls that hand out are refused and every other one asks: ok.
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("closed", { gate_why: "access", gate_else: "asks" })];
+    expect(await check()).toMatchObject({ outcome: "ok" });
     // No gate served (an older KIFF): nothing guessed here, ok as before.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup()];
     expect(await check()).toMatchObject({ outcome: "ok" });
+  });
+
+  // "0 a day, asked" says the same as no figure: every call asks. Agreed so, a read KIFF runs unasked is refused too.
+  it("reads a rule of 0 calls a day, asked, as asking each time", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const t = await setUp("refuse", theTools);
+    t.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] }], true, "Every refund asks you first. Reading a charge asks you each time.");
+    const lookup = (gate: string) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [{ quantity: "count", window: "calendar_day", limit: 0 }],
+      grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate, kind: "read" }] });
+    const check = async () => (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("none")];
+    expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks")];
+    expect(await check()).not.toMatchObject({ code: "rules_ask_unheld" });
   });
 
   // A pay the owner agreed buys within its limits without asking is signed so, its purchase rule the agreed one.

@@ -628,9 +628,19 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
 }
 
 /**
- * The first read the owner agreed asks them each time (its rule: over "ask", no limits; "Asks you each time for now")
- * that KIFF would run unasked on the draft's Cards: every grant covering it carries KIFF's gate, and none of them asks
- * (gate "asks", or gate_else "asks" for a tool that hands out access on some calls). Only KIFF's word on the grant is
+ * Whether an agreed rule asks the owner before every call: `over: "ask"` with no figure ("Asks you each time for now"),
+ * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
+ */
+function asksEachTime(rule: AgreedRule): boolean {
+  const limits = rule.limits ?? [];
+  if (!limits.length) return rule.over === "ask";
+  return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
+}
+
+/**
+ * The first read the owner agreed asks them each time (asksEachTime: "Asks you each time for now", or "0 a day, asked")
+ * that KIFF would run unasked on the draft's Cards: every grant covering it carries KIFF's gate, and on none of them
+ * does every call ask. Only KIFF's word on the grant is
  * read, never a class guessed here: a grant with no gate (KIFF served none) is never a reason to refuse. A signed `kind`
  * lowers the class KIFF decides a call in (kiff/cloud card_gate.go gateClassOf), and a class KIFF doesn't gate runs
  * every call, so the shape of a lookup's Card alone doesn't hold an ask (a Setup Eval, 18 Dec: the charge read was
@@ -644,13 +654,18 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
       const name = fold(t.name || t.tool);
       if (!name) continue;
       const rule = ruleOf(t, suffix, rules);
-      if (!rule || rule.over !== "ask" || (rule.limits ?? []).length > 0) continue;
+      if (!rule || !asksEachTime(rule)) continue;
       const covering = cards.flatMap((raw) => {
         const gs = (raw as { grants?: unknown }).grants;
         return (Array.isArray(gs) ? gs : []).filter((x) => fold((x as { action?: unknown }).action) === name) as Array<Record<string, unknown>>;
       });
       if (!covering.length || covering.some((x) => !fold(x.gate))) continue;
-      const asks = covering.some((x) => fold(x.gate) === "asks" || (fold(x.gate_why) === "access" && fold(x.gate_else) === "asks"));
+      // Every call asks: a grant whose gate asks, or, for a tool that hands out access on some calls (gate_why "access"),
+      // the calls that hand out ask or are refused and every other call (gate_else) asks. gate "asks" beside gate_else
+      // "none" leaves the other calls unasked.
+      const asks = covering.some((x) => fold(x.gate_why) === "access"
+        ? fold(x.gate_else) === "asks" && ["asks", "closed"].includes(fold(x.gate))
+        : fold(x.gate) === "asks");
       if (!asks) return { tool: t.title || t.name || t.tool || name, action: name, gate: fold(covering[0]!.gate) };
     }
   }
