@@ -9,6 +9,37 @@ import { escaped } from "./cloud.js";
 
 const str = (v) => (typeof v === "string" && v ? v : undefined);
 
+const given = (c, k) => k in c && c[k] !== null && c[k] !== undefined;
+const isInt = (v) => Number.isInteger(v);
+
+/**
+ * Whether a hold can be read whole and approved by the phone it asks: the Mac's `HeldAsk.offers` and Android's `HoldAllow`
+ * (tafs-macos `Sources/Core/approvals/HeldAsk.swift`, `HeldCalls.swift`). Never when KIFF says no (`can_approve_once:
+ * false`), with no accounting version, for a fill in Chrome (a browser block naming a fill, or one that doesn't read), any
+ * purchase (read or not), an install, or a card sent but not read in part. Each fails closed.
+ */
+export function asksOnce(c) {
+  if (c.can_approve_once !== undefined && c.can_approve_once !== null && c.can_approve_once !== true) return false;
+  if (!isInt(c.accounting_version)) return false;
+  if (given(c, "browser")) {
+    const b = c.browser;
+    if (typeof b !== "object" || Array.isArray(b) || given(b, "fill") || given(b, "sealed_fill")) return false;
+  }
+  if (given(c, "purchase")) return false;
+  if (c.action === "version_install") return false;
+  const unread = (k, ok) => given(c, k) && !ok(c[k]);
+  const text = (v) => typeof v === "string";
+  const obj = (v) => typeof v === "object" && !Array.isArray(v);
+  const partly = unread("summary", text) || unread("reason_text", text) || unread("amount_text", text)
+    || unread("details", (v) => Array.isArray(v) && v.every(text)) || unread("mail", obj)
+    || unread("breaches", Array.isArray)
+    || (given(c, "arguments") && !given(c, "details"))
+    || unread("parameters", (v) => obj(v) && Object.values(v).every(isInt))
+    || unread("parameter_units", (v) => obj(v) && Object.values(v).every((u) => obj(u) && text(u?.unit) && isInt(u?.scale)))
+    || (given(c, "arguments_unavailable") && c.arguments_unavailable !== false);
+  return !partly;
+}
+
 /** One held call as drawn, or undefined when it doesn't read (no id or time): counted, never dropped silently. */
 function holdOf(c) {
   if (!c || typeof c !== "object" || !str(c.id) || !str(c.created_at)) return undefined;
@@ -29,6 +60,9 @@ function holdOf(c) {
     expiresAt: str(c.expires_at),
     version: Number.isInteger(c.accounting_version) ? c.accounting_version : undefined,
     purchase: c.purchase !== undefined && c.purchase !== null,
+    // KIFF's own rule first (`askable`, served on every held call: held, in time, approvable once, no install, not one only
+    // the phone answers), then that the card read whole here. A hold without KIFF's yes offers no ask.
+    approveOnce: c.askable === true && asksOnce(c),
     // A held sealed fill: KIFF's answer signs over its browser block's hash (`browser_sha256`), which the web doesn't draw,
     // so it isn't refused here (the phone, which draws it, answers it).
     sealed: typeof c.browser_sha256 === "string" || (c.browser !== undefined && c.browser !== null),

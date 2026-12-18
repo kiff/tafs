@@ -42,3 +42,14 @@ test("each state's line, in the shared words; Ask again only after a decline or 
   assert.equal(askLine({ kind: "cant" }, w).again, undefined);
   assert.equal(askLine({ kind: "paused", phone: "P" }, w).again, undefined);
 });
+
+test("an ask KIFF didn't take (one already open, or unavailable) didn't go through, with Ask again; never \"can't approve here\"", () => {
+  const w = (k, v) => (k === "common.didnt_go_through" ? `“${v.what}” didn't go through. ${v.why}` : k);
+  for (const refused of ["ask_open", "unavailable", "500"]) {
+    const st = askState({ refused });
+    assert.equal(st.kind, "not_taken");
+    const line = askLine(st, w);
+    assert.equal(line.text, "“needs_you.approve_once” didn't go through.");
+    assert.equal(line.again, true);
+  }
+});

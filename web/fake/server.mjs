@@ -18,8 +18,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 export function defaultHolds() {
   const later = new Date(Date.now() + 8 * 60 * 1000).toISOString();
   return [
-    { id: "exc_refund_1", subject: "rae", title: "Refund a payment", reason_text: "Over the €500 a call this Card allows", taf_about: "Order 1042, a damaged parcel", created_at: "2026-12-18T04:00:00Z", expires_at: later, accounting_version: 3, moves: { read: true, minor: 64000, scale: 2, currency: "EUR", text: "€640.00" } },
-    { id: "exc_buy_1", subject: "rae", title: "Buy labels", reason_text: "A purchase asks you each time", created_at: "2026-12-18T04:01:00Z", expires_at: later, accounting_version: 1, purchase: { case: "p1" } },
+    { id: "exc_refund_1", subject: "rae", title: "Refund a payment", reason_text: "Over the €500 a call this Card allows", taf_about: "Order 1042, a damaged parcel", created_at: "2026-12-18T04:00:00Z", expires_at: later, accounting_version: 3, askable: true, moves: { read: true, minor: 64000, scale: 2, currency: "EUR", text: "€640.00" } },
+    { id: "exc_buy_1", subject: "rae", title: "Buy labels", reason_text: "A purchase asks you each time", created_at: "2026-12-18T04:01:00Z", expires_at: later, accounting_version: 1, purchase: { case: "p1" }, askable: false, askable_reason: "phone_only" },
     { id: 7, created_at: null },
   ];
 }
@@ -81,8 +81,11 @@ export function handler(state) {
       if (!state.approved.has(c.nonce)) return json(res, 400, { error: "authorization_pending" });
       state.approved.delete(c.nonce);
       const token = "tok_" + Math.random().toString(36).slice(2);
-      state.sessions.set(token, { tenant: "01faketenant0000000000000", pub: c.pub });
-      return json(res, 200, { access_token: token, tenant: "01faketenant0000000000000", subject: "sub_fake", approval_mode: state.pairMode, expires_in: 0 });
+      // A test may have the phone be another account's (`pairTenant`).
+      const tenant = state.pairTenant ?? "01faketenant0000000000000";
+      state.sessions.set(token, { tenant, pub: c.pub });
+      state.claimed = [...(state.claimed ?? []), token];
+      return json(res, 200, { access_token: token, tenant, subject: "sub_fake", approval_mode: state.pairMode, expires_in: 0 });
     }
     // KIFF's asks: a paired browser asks its phone; the stand-in phone answers one (`/fake/phone/answer?status=done|declined`).
     if (p === "/fake/kiff/v1/me/asks" && req.method === "POST") {

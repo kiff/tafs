@@ -96,7 +96,8 @@ export function startPairing({ fetch, base, name, termsVersion, expect, show, do
           continue;
         }
         if (r.error) return failed({ kind: r.error, status: r.status, words: r.words });
-        if (expect && (r.session.tenant !== expect.tenant || r.session.subject !== expect.subject)) {
+        // Fail closed: with no account or person to compare (or none on the claimed session), never switch.
+        if (!expect?.tenant || !expect?.subject || r.session.tenant !== expect.tenant || r.session.subject !== expect.subject) {
           await drop();
           return stopped ? undefined : failed({ kind: "another_account" });
         }
@@ -108,6 +109,25 @@ export function startPairing({ fetch, base, name, termsVersion, expect, show, do
     }
   })();
   return () => { stopped = true; };
+}
+
+/**
+ * A pairing handed over: the new key and session are kept first, together, and only then is the old view-only session
+ * signed out at KIFF. If either can't be kept, both old ones are put back, the new session is signed out instead, and the
+ * old one stays. `{kept: true}` or `{kept: false}`.
+ */
+export async function keepPaired({ fetch, base, store, watch, keyPair, old, oldKey, session }) {
+  try {
+    await store.set("device_key", keyPair);
+    await watch.keep(session);
+  } catch {
+    await store.set("device_key", oldKey).catch(() => {});
+    await watch.keep(old).catch(() => {});
+    await endOld({ fetch, base, session });
+    return { kept: false };
+  }
+  await endOld({ fetch, base, session: old });
+  return { kept: true };
 }
 
 /** The old view-only session ended at KIFF with its own bearer, once the new one is kept. KIFF's status, or 0. */

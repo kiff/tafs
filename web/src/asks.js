@@ -62,12 +62,14 @@ export function askLine(state, w) {
   const dev = (key, phone) => (phone ? w(key, { device: phone }) : w(`${key}_unnamed`));
   switch (state.kind) {
     case "waiting": return { text: dev("approval.sent_to_device", state.phone), cancel: true };
+    case "sending": return { text: w("common.loading") };
     case "done": return { text: dev("approval.ask_approved_on", state.phone) };
     case "declined": return { text: dev("approval.ask_declined_on", state.phone), again: true };
     case "no_answer": return { text: dev("approval.ask_no_answer", state.phone), again: true };
     case "paused": return { text: dev("approval.ask_paused", state.phone) };
     case "cancelled": return { text: w("approval.cancelled") };
     case "cant": return { text: w("approval.device_can_not_approve_approve") };
+    case "not_taken": return { text: w("common.didnt_go_through", { what: w("needs_you.approve_once"), why: "" }).trim(), again: true };
     default: return { text: w("approval.ask_cant_approve_here") };
   }
 }
@@ -77,7 +79,9 @@ export function askState({ ask, refused, phone }, now = Date.now()) {
   if (refused) {
     if (refused === "asks_paused") return { kind: "paused", phone };
     if (["no_phone_to_ask", "not_askable", "view_only", "ended"].includes(refused) || refused === "403") return { kind: "cant" };
-    return { kind: "error", refused };
+    // Not taken for another reason (one ask already open for this computer, KIFF unavailable): it didn't go through, and
+    // Ask again, as the Mac's `notTaken`.
+    return { kind: "not_taken", refused };
   }
   switch (ask.status) {
     case "done": return { kind: "done", phone: ask.phone };
