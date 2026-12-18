@@ -960,9 +960,9 @@ data class AppState(
    */
   val showsAccountHalt: Boolean get() = canHalt(null) && (tafs.isNotEmpty() || !haltOf(null).running)
 
-  /** "Allow this from now on" on [call]: for someone who manages Cards, on a hold a Card change can lift, from KIFF. */
+  /** "Allow this from now on" on [call]: for someone who manages Cards, where KIFF says a Card change can lift it (`allowable`). */
   fun offersAllow(call: HeldCall): Boolean =
-    mode == Mode.kiff && canManageCards && allowLive && call.kiffId != null && holder(call.tafId)?.cloudId != null && bot.tafs.app.model.HoldAllow.allowable(call)
+    mode == Mode.kiff && canManageCards && allowLive && call.kiffId != null && holder(call.tafId)?.cloudId != null && call.allowable
 
   /**
    * A message refused because the account or its taf is halted: while that halt holds, its Not sent row offers Resume, behind the
@@ -7080,7 +7080,7 @@ class AppModel(
 
   /** The sheet open on [call], and tafs cloud's offer read: true when it's what was offered and can be signed. */
   suspend fun openAllowNow(call: HeldCall): Boolean {
-    if (!bot.tafs.app.model.HoldAllow.allowable(call)) return false
+    if (!call.allowable) return false
     _state.update { it.copy(allow = AllowSheetState(call, busy = true)) }
     return loadAllow(round = false)
   }

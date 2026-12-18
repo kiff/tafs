@@ -596,6 +596,8 @@ data class HeldCall(
    * window, or the answer's accounting version): the call is listed, with Refuse only, and never approved or allowed from now on.
    */
   val unreadable: Boolean = false,
+  /** Whether it offers "Allow this from now on": KIFF's `allowable`, and only when every field read ([unreadable] false). */
+  val allowable: Boolean = false,
   /** Other answers the Card allows besides approve and refuse ("return first"). */
   val nextSteps: List<String> = emptyList(),
   /** What the call is on, one line each, as KIFF keeps its arguments. */

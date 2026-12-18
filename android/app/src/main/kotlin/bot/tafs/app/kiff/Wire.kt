@@ -927,6 +927,11 @@ data class CardException(
   /** KIFF's own words for why it's held, in the amount's unit: "$60 is over the $50 limit for one call". */
   @SerialName("reason_text") val reasonText: String? = null,
   /**
+   * KIFF's answer to whether this hold offers "Allow this from now on" (docs/allow-from-now-on.md): held, every breach one a Card
+   * change lifts, not a unit count or Coach's install, not one only the phone answers. Absent (a KIFF from before it): no.
+   */
+  val allowable: Boolean? = null,
+  /**
    * KIFF's held words, as sent (held_words.go): what the call is (`summary`), each argument written out in full (`details`, one line
    * each, the recipient among them) and the money (`amount_text`). Read as JSON, so one that doesn't read leaves the call listed but
    * not approvable ([KiffMapping.held]), never unlisted.

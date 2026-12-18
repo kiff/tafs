@@ -439,6 +439,8 @@ object KiffMapping {
       proposalId = e.proposalId,
       approvableOnce = (e.canApproveOnce ?: true) && !unread,
       unreadable = unread,
+      // KIFF decides whether a Card change can lift it; the app adds only that it read every field it would show.
+      allowable = e.allowable == true && !unread,
       accountingVersion = e.accountingVersion,
       nextSteps = e.nextSteps ?: emptyList(),
       details = if (installs != null) emptyList() else details(e),

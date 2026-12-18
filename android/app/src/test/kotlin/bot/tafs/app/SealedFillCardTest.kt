@@ -146,12 +146,10 @@ class SealedFillCardTest {
   @Test fun noStandingRuleIsOfferedForASealedFill() = runTest {
     val m = model(held(fill()))
     val call = m.state.value.held.single()
-    // Even over a limit "Allow this from now on" could change: a sealed fill is always held, and never allowed from the phone.
-    val overALimit = call.copy(breachOutcomes = listOf(bot.tafs.app.model.HoldAllow.ALLOWABLE.first()))
-    assertTrue(overALimit.needsRelease)
-    assertTrue(bot.tafs.app.model.HoldAllow.allowable(overALimit.copy(needsRelease = false)))
-    assertFalse(bot.tafs.app.model.HoldAllow.allowable(overALimit))
-    assertFalse(m.openAllowNow(overALimit))
+    // A sealed fill is always held, and never allowed from the phone: KIFF serves it not allowable, so nothing opens.
+    assertTrue(call.needsRelease)
+    assertFalse(call.allowable)
+    assertFalse(m.openAllowNow(call))
   }
 
   /** A held call as KIFF sends it, with [browser] as its block's raw JSON. */

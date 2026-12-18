@@ -7,7 +7,6 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PurchaseHold
 import bot.tafs.app.model.Answer
-import bot.tafs.app.model.HoldAllow
 import bot.tafs.app.model.Words
 import bot.tafs.app.signing.ApprovalSigning
 import java.io.File
@@ -151,8 +150,8 @@ class PurchaseHoldTest {
     assertFalse(m.answer(call, Answer.NextStep("return_first")))
     assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requests.none { it.method == "POST" })
-    // Nor a standing rule: a purchase is answered once.
-    assertFalse(HoldAllow.allowable(call))
+    // Nor a standing rule: a purchase is answered once (KIFF serves it not allowable: only the phone answers it).
+    assertFalse(call.allowable)
   }
 
   @Test fun refusingSignsTheCasesLineToo() = runTest {
