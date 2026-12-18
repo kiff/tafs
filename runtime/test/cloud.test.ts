@@ -6216,6 +6216,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("money_lookup");
     expect(String(sw.body.error)).toContain(`version 2's Card: "list_charges_aaa1" only reads, but KIFF classes it money`);
+    // Every field it gets wrong, as drafted and as needed, so the redraft fixes them at once.
+    expect(String(sw.body.error)).toContain(`As drafted, Card 1: "list_charges_aaa1" opens null, also covers "list_customers_aaa1", to move to another Card, on_exceed "refuse".`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_lookup");
     draft([{ grants: [{ action: "list_charges_aaa1" }, { action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" }], "confirmed");

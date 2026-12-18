@@ -236,7 +236,8 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${LOOKUP_CARD_WHOLE(lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
+    const faults = LOOKUP_FAULTS(moneyLookupFaults(draft.cards, [grant, ...others], await servedClasses(ctx)));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = askRefusedOff(draft.cards);
@@ -756,7 +757,7 @@ export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "coun
  * also says the lookup leaves every other Card: on its own right Card and still on the reads' Card, it was "shared" twice
  * (Setup Eval 50168392323).
  */
-export const LOOKUP_CARD_WHOLE = (tool: string) => `Its whole Card: "${tool}" on one Card of the money lookups only, and off the reads' Card and every other Card (KIFF reads each Card that covers it); each grant opens [{class: "money"}] only, no per_action_max; no total: KIFF adds its own count there; on_exceed "owner".`;
+export const LOOKUP_CARD_WHOLE = (tool: string) => `Its whole Card: "${tool}" on one Card of the money lookups only, off every other Card (KIFF reads each Card that covers it); each grant opens [{class: "money"}] only, no per_action_max; no total: KIFF adds its own count there; on_exceed "owner".`;
 
 /** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
 export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
@@ -814,6 +815,46 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
   }
   return undefined;
 }
+
+/**
+ * Every place a draft's Cards hold a money lookup otherwise than its Card must (moneyLookupsOff), each said as the draft has
+ * it, by Card id, beside the whole Card it needs (LOOKUP_CARD_WHOLE): one line per fault, every Card that covers a lookup, so a redraft fixes them all at
+ * once. A refusal that named the rule but not the field let Coach redraft the same Card twice (a Setup Eval, 18 Dec).
+ */
+export function moneyLookupFaults(cards: unknown[], grants: readonly ApprovalGrant[], classes: ReadonlyMap<string, string> = new Map()): string[] {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const readOnly = new Set<string>();
+  for (const g of grants) for (const t of g.request.tools ?? []) if (t.read_only) readOnly.add(fold(t.name || t.tool));
+  type G = { action?: unknown; tool_class?: unknown; opens?: unknown; per_action_max?: unknown };
+  const grantsOf = (card: unknown) => { const g = (card as { grants?: unknown }).grants; return (Array.isArray(g) ? g : []) as G[]; };
+  const isLookup = (g: G) => (fold(g.tool_class) === "money" || fold(classes.get(fold(g.action))) === "money") && readOnly.has(fold(g.action));
+  const name = (g: G) => (typeof g.action === "string" ? g.action.trim() : "");
+  const out: string[] = [];
+  cards.forEach((raw, i) => {
+    const gs = grantsOf(raw);
+    const mine = gs.filter(isLookup);
+    if (!mine.length) return;
+    const card = raw as { id?: unknown; on_exceed?: unknown; aggregates?: unknown };
+    const said: string[] = [];
+    for (const g of mine) {
+      const opens = Array.isArray(g.opens) ? g.opens : [];
+      const plain = opens.length === 1 && fold((opens[0] as { class?: unknown }).class) === "money" && (opens[0] as { argument?: unknown }).argument === undefined && (opens[0] as { value?: unknown }).value === undefined;
+      if (!plain) said.push(`"${name(g)}" opens ${JSON.stringify(g.opens ?? null)}`);
+      if (Array.isArray(g.per_action_max) && g.per_action_max.length) said.push(`"${name(g)}" has a per_action_max`);
+    }
+    const others = gs.filter((g) => !isLookup(g)).map(name);
+    if (others.length) said.push(`also covers ${others.map((t) => `"${t}"`).join(", ")}, to move to another Card`);
+    const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
+    // No total of the owner's: none (KIFF adds its count on accept, 2.4 (b)), or KIFF's own exactly as KIFF marks it.
+    if (totals.length > 1 || (totals.length === 1 && !isKiffsGuard(totals[0]))) said.push("a total of its own, where KIFF adds its count");
+    if (card.on_exceed !== "owner") said.push(`on_exceed ${JSON.stringify(card.on_exceed ?? null)}`);
+    if (said.length) out.push(`${typeof card.id === "string" && card.id ? `Card "${card.id}"` : `Card ${i + 1}`}: ${said.join(", ")}`);
+  });
+  return out;
+}
+
+/** The faults moneyLookupFaults finds, said to Coach after the rule, as the draft has them. */
+export const LOOKUP_FAULTS = (faults: readonly string[]) => (faults.length ? `As drafted, ${faults.join("; ")}.` : "");
 
 /**
  * Each tool's class as KIFF's connection list serves it (kiff/cloud#803), by KIFF name folded, read with the person's
