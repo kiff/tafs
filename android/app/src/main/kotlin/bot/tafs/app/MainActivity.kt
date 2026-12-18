@@ -1448,7 +1448,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     }
     // Your data and the AI: after sign-in until answered, and when tafs cloud refuses a model turn for it (docs/accounts.md).
     // Never under the celebration of a sign-in inside the app: it opens once that's gone, in order (K5, 21 Nov).
-    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && !it.given && it.drawable }?.let { consent ->
+    // A yes tafs cloud still counts, at an earlier version, shows what's new once, the same way.
+    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && ((!it.given && it.drawable) || it.upgradeDrawable) }?.let { consent ->
       bot.tafs.app.views.AIConsentSheet(
         consent, busy = state.aiConsentBusy, error = state.aiConsentError,
         onAllow = { scope.launch { model.allowAI() } }, onNotNow = model::notNowAI,

@@ -4709,7 +4709,9 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     val read = attempt { cloud.aiConsent() }?.takeIf { it.drawable } ?: return
-    if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) !read.given else it.aiConsentAsked && !read.given) }
+    // A yes tafs cloud still counts, at an earlier version, with what's new it still serves: shown at launch, as the yes not given is.
+    val due = !read.given || read.upgradeDrawable
+    if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) due else it.aiConsentAsked && due) }
   }
 
   /** The first-run welcome for this session, as tafs cloud says ([loadWelcome]). */
@@ -4770,8 +4772,20 @@ class AppModel(
   /** The person withdraws it, from Account. */
   suspend fun withdrawAI() = answerAIConsent { cloud.withdrawAIConsent() }
 
-  /** "Not now": the screen goes; nothing is sent, and it shows again when they write to a taf or Coach. */
-  fun notNowAI() = _state.update { it.copy(aiConsentAsked = false, aiConsentError = null) }
+  /**
+   * "Not now": the screen goes; no yes is sent, and it shows again when they write to a taf or Coach. On what's new for a yes
+   * still counted, the yes stays as it is, and tafs cloud keeps the Not now, so what's new isn't served again for that version.
+   * Not kept (no connection, a 503), it shows once more at the next launch, which is said in the diagnostics.
+   */
+  fun notNowAI() {
+    val upgrade = _state.value.aiConsent?.takeIf { it.upgradeDrawable && _state.value.mode == Mode.kiff }
+    _state.update { it.copy(aiConsentAsked = false, aiConsentError = null) }
+    upgrade?.let { shown ->
+      scope.launch {
+        if (attempt { cloud.aiConsentUpgradeSeen(shown.version) } == null) bot.tafs.app.drive.DriveDiagnostics.error("ai consent: Not now on what's new not kept by tafs cloud")
+      }
+    }
+  }
 
   private suspend fun answerAIConsent(call: suspend (bot.tafs.app.kiff.AIConsent) -> bot.tafs.app.kiff.AIConsent) {
     val shown = _state.value.aiConsent ?: return

@@ -1,0 +1,1 @@
+- **Android: "Your data and the AI" shows what's new once.** When tafs cloud still counts a yes given to an earlier version, the app shows what's new over the current lines at launch. Allow records the current version; Not now keeps the yes as it is and isn't shown again for that version.
