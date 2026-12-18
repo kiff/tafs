@@ -3135,6 +3135,27 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// tafs cloud's `agreeable` on a confirm decides its Agree wherever it's served; a confirm without it keeps today's check.
+    func testAServedAgreeableDecidesTheAgreeAndTodaysCheckStandsWithoutIt() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
+                                    component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"Buys: asks you each time","rules":[{"tool":"browse_pay"}]}"#))
+        func offers(_ extra: String, withNotice: Bool = true) throws -> Bool {
+            let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
+                                         component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + extra + "}"))
+            var thread = SetupThread()
+            thread.components = withNotice ? [notice, confirm] : [confirm]
+            return thread.mayOffer("agree", on: confirm)
+        }
+        XCTAssertTrue(try offers(""), "not served: today's check, which this notice passes")
+        XCTAssertFalse(try offers(#","agreeable":false"#), "tafs cloud says no, whatever the app would derive")
+        XCTAssertTrue(try offers(#","agreeable":true"#, withNotice: false), "tafs cloud says yes: its check is the one Agree meets")
+        XCTAssertFalse(try offers("", withNotice: false), "not served and no notice: no Agree")
+        XCTAssertFalse(try offers(#","agreeable":"yes""#, withNotice: false), "not a boolean: not served, today's check")
+        XCTAssertNoThrow(try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":42}"#), "the card is kept")
+    }
+
     func testANoticesRowsGoUnderTheirRules() throws {
         let notice = try SetupTests.component(#"""
         {"type":"notice","id":"rules-1","text":"Its rules are below.","rules":[{"tool":"browse_pay","title":"Buys"},{"tool":"door_send","title":"Sends mail"}],

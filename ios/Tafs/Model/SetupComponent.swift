@@ -170,6 +170,15 @@ struct SetupComponent: Decodable, Equatable {
     /// Agree is offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they weren't
     /// shown.
     var agrees: String? = nil
+    /// On a confirm that asks for an Agree, tafs cloud's word on whether an Agree now would be taken (`agreeable`,
+    /// docs/coach.md): the one fact Agree is drawn from wherever it's served. Absent (a tafs cloud that doesn't serve it, or a
+    /// stream whose chat read failed): today's check stands until the conversation read brings it.
+    var agreeable: Served? = nil
+    /// A served true or false; anything else reads as not served, so a card is never lost over it.
+    struct Served: Decodable, Equatable {
+        let value: Bool?
+        init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
+    }
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
     /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
     var rules: RuleCount? = nil
@@ -247,7 +256,7 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger, agreeable
         case noticeCards = "cards", cardTitle = "card_title", linesError = "lines_error", rowsDigest = "rows_digest"
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
     }
@@ -418,8 +427,10 @@ struct SetupThread: Equatable {
     /// wasn't shown. Any other option ("Change something") is always offered: it agrees to nothing, and it's how the owner
     /// gets out of a card whose rules didn't come through. The same as the Mac's.
     func mayOffer(_ option: String, on confirm: ShownComponent) -> Bool {
-        if option == "agree" { return confirm.component.agrees != nil && mayAgree(confirm) }
-        return true
+        guard option == "agree" else { return true }
+        // tafs cloud's served word wins where it's given: it's the same check its Agree meets (2.8).
+        if let served = confirm.component.agreeable?.value { return served }
+        return confirm.component.agrees != nil && mayAgree(confirm)
     }
 
     /// Whether a confirm hides the Agree it offers (`mayOffer` says no): the card then says the rules didn't come through
