@@ -1,0 +1,1 @@
+- **tafs on the web's package** follows links before it empties its output folder, so a link into the repository is refused like the repository itself. See [web.md](../docs/web.md).
