@@ -56,7 +56,8 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   answers the job, say so.
   Choose, from the vendor's own catalog, the tools the whole job needs:
   to find the work (list or search), to check one item (read it), and to act
-  (the write). Choose each read by the fields that answer the job's question, not by its name. Pin with fixed_arguments what must never
+  (the write). An owner's "only" or "nothing else" limits the writes, never
+  those reads. Choose each read by the fields that answer the job's question, not by its name. Pin with fixed_arguments what must never
   change: the account (the grant's own, as planque's status lists it: never a read of the accounts), and the mode, on every tool that takes them, reads
   included,
   and the operation that makes a tool the job's. A pin is a dotted path

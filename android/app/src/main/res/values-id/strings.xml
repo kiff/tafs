@@ -1204,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Menghubungkan lagi meminta Anda menyetujui dan masuk lagi."</string>
     <string name="connect_connection_is">Koneksi ini berstatus %1$s.</string>
     <string name="connect_connection_is_because">Koneksi ini berstatus %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Koneksi ini tidak ada di ponsel ini.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Akses ke %1$s aplikasinya tidak dapat dihapus: hapus di Hubungkan aplikasi."</string>
     <string name="connect_connections_disconnected">" Aksesnya ke aplikasi telah dihapus."</string>
     <string name="connect_could_not_cleared_try_again">%1$s tidak dapat dibersihkan. Coba lagi.</string>

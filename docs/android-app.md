@@ -1746,7 +1746,9 @@ went, in tafs cloud's words (`words.done`: "Set aside. You'll find it in Previou
 Coach shows: Coach starts a new conversation, so a new job never goes on in the ended session (Android 1.27.1). Opening
 Coach with no chat chosen skips a chat tafs cloud marks `set_aside` (set aside on any device, or before a relaunch): the
 newest of the rest, or a new conversation when every one was set aside. **Ask Coach** in Connect apps always starts a new
-conversation (Android 1.27.3). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
+conversation (Android 1.27.3); on an app's row it writes "Help me connect {app} for a taf." in the box, nothing sent
+(`askCoachToConnect`, `connect.apps.ask_coach_first_message`), and the sheet says once above the rows why apps connect through
+Coach (`connect.apps.why_through_coach`). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
 sets a chat aside (docs/drive.md, Android 1.27.4). One request goes per chat at a
 time (Android 1.26.1): a swipe fires once per gesture, and a chat already being set aside isn't asked again until
 tafs cloud answers.
@@ -1814,7 +1816,8 @@ An approval made on **Needs you** opens the chat that asked, at the request
 
 ## What this taf may do, as lines
 
-When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+When KIFF serves a draft with `category_lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`; a top-level
+`lines` is no longer read, as KIFF no longer sends it), every place that shows
 the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
 Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
 KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
@@ -2572,7 +2575,11 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
   the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach
   start under one fingerprint, sending the asked batch's stored bytes with `Kiff-Ask` (so KIFF closes the ask), then the
-  draft. Extra room and a trial have no frame here yet, and an ask whose frame
+  draft. Once Coach exists, the same ask is drawn from tafs cloud's tools step (`GET /v1/setup`'s `tools`) as this phone's
+  own Give gives it (`AppModel.coachToolsAskedAfter`): only a step to give with both its batch and its Cards' draft, passing
+  the phone's own checks, and the asked batch the very JSON of the step's. Its frame is the step's Cards in KIFF's words;
+  Approve runs `giveCoachTools`, sending the asked batch's stored bytes with `Kiff-Ask`, then the draft under its own
+  approval. A batch alone, with no Cards to give, has no frame: Decline only. Extra room and a trial have no frame here yet, and an ask whose frame
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.

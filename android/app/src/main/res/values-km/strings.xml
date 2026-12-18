@@ -1204,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" ការភ្ជាប់ម្តងទៀតសុំអ្នកអនុម័ត និងចូលម្តងទៀត។"</string>
     <string name="connect_connection_is">ការតភ្ជាប់នេះ %1$s។</string>
     <string name="connect_connection_is_because">ការតភ្ជាប់នេះ %1$s៖ %2$s</string>
+    <string name="connect_connection_not_on_phone">ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" មិនអាចដកការចូលប្រើកម្មវិធី %1$s របស់វាបានទេ៖ ដកវាក្នុង «ភ្ជាប់កម្មវិធី»។"</string>
     <string name="connect_connections_disconnected">" ការចូលប្រើកម្មវិធីរបស់វាត្រូវបានដកចេញ។"</string>
     <string name="connect_could_not_cleared_try_again">មិនអាចសម្អាត %1$s បានទេ។ សូមព្យាយាមម្តងទៀត។</string>

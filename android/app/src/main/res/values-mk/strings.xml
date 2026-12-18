@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Повторното поврзување бара да одобриш и да се најавиш одново."</string>
     <string name="connect_connection_is">Оваа врска е %1$s.</string>
     <string name="connect_connection_is_because">Оваа врска е %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Оваа врска не е на овој телефон.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Пристапот до %1$s од неговите апликации не можеше да се отстрани: отстрани го во Поврзи апликации."</string>
     <string name="connect_connections_disconnected">" Неговиот пристап до апликации е отстранет."</string>
     <string name="connect_could_not_cleared_try_again">%1$s не можеше да се исчисти. Обиди се повторно.</string>
