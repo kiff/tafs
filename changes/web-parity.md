@@ -1,0 +1,1 @@
+- **tafs on the web, catching up with the Mac** (being built, not served yet): the message box wraps and grows to six lines, Return sends and Shift-Return adds a line, as the Mac's does. The package writes only into a folder of its own. See [web.md](../docs/web.md).

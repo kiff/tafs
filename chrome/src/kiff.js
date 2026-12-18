@@ -15,12 +15,13 @@ export const OFFER_LIFETIME_MS = (4 * 60 + 30) * 1000;
  * The offer the phone signs `POST /v1/me/pairings` over, as KIFF's QR text (sorted keys), and the claim message the
  * extension's KIFF key signs to collect the session (`kiff.pair.claim.v1`, the nonce and sha256 of the key in hex).
  */
-export async function kiffOffer(keyPair, { name, now = Date.now() }) {
+export async function kiffOffer(keyPair, { name, now = Date.now(), platform = "chrome", kind = "extension" }) {
   const spki = await publicSPKI(keyPair.publicKey);
   const pub = b64u(spki);
   const nonce = b64u(crypto.getRandomValues(new Uint8Array(32)));
   const exp = new Date(now + OFFER_LIFETIME_MS).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const fields = { exp, key_store: "software", kind: "extension", name, nonce, platform: "chrome", pub, v: "kiff.pair.v1" };
+  // The extension's platform and kind by default; tafs on the web (web/) names its own, with a software key too.
+  const fields = { exp, key_store: "software", kind, name, nonce, platform, pub, v: "kiff.pair.v1" };
   const text = JSON.stringify(Object.fromEntries(Object.keys(fields).sort().map((k) => [k, fields[k]])));
   const claimMessage = ["kiff.pair.claim.v1", nonce, hex(await sha256(spki))].join("\n");
   return { text, nonce, pub, claimMessage };

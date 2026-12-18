@@ -1,0 +1,42 @@
+// What Needs you lists beside KIFF's held calls, from tafs cloud's Home (docs/web.md, "Needs you"; tafs-macos
+// docs/approvals.md and NeedsYou.swift, in the Mac's order): Coach's chats waiting on the person, a taf's question waiting
+// for a reply, and an app whose connection needs signing in again. Each opens where it's answered (the chat, or Connect
+// apps); nothing is sent from here. Every word is tafs cloud's, in the person's language. An item that doesn't read whole
+// is left out, never drawn half.
+
+import { readSteps } from "./yourstep.js";
+
+const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
+const tafOf = (t) => (t && text(t.id) && text(t.name) ? { id: t.id, name: t.name } : undefined);
+
+/** Coach's chats waiting on the person (`coach_waiting`): `{session, line, open}`. */
+function coachWaiting(list) {
+  return (Array.isArray(list) ? list : []).flatMap((c) => {
+    const line = text(c?.words?.line), open = text(c?.words?.open), session = text(c?.session);
+    return line && open && session ? [{ session, line, open }] : [];
+  });
+}
+
+/** A taf's question waiting for a reply (`replies_waiting`), oldest first: `{taf, session, question, line, open}`. */
+function repliesWaiting(list) {
+  return (Array.isArray(list) ? list : []).flatMap((r) => {
+    const taf = tafOf(r?.taf), line = text(r?.words?.line), open = text(r?.words?.open), session = text(r?.session);
+    return taf && line && open && session ? [{ taf, session, question: text(r.question), line, open }] : [];
+  });
+}
+
+/** An app to sign in again (`reconnects`): `{id, taf, title, line, signIn}`. */
+function reconnects(list) {
+  return (Array.isArray(list) ? list : []).flatMap((c) => {
+    const taf = tafOf(c?.taf), title = text(c?.words?.title), line = text(c?.words?.line), signIn = text(c?.words?.sign_in);
+    return c?.kind === "reconnect" && text(c.id) && taf && title && signIn ? [{ id: c.id, taf, title, line, signIn }] : [];
+  });
+}
+
+/** Home's parts of Needs you, as the page draws them. */
+export function needsParts(home) {
+  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
+}
+
+/** Whether any part has something waiting. */
+export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.reconnects.length));
