@@ -19,6 +19,27 @@ const ROOT = join(here, "..", "skills", "coach");
 const MODULE = join(here, "..", "src", "coach-skills.ts");
 
 describe("Coach's skills, as files", () => {
+  // pick-a-domain: only KIFF's three standard domains, saved by slug alone, read back in KIFF's words,
+  // signed by the owner; never a currency Coach names, and none of the three fitting goes on without a domain.
+  it("has pick-a-domain offer only the three standard domains by slug, read KIFF's lines back as written, and never activate", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "pick-a-domain")!.body.replace(/\s+/g, " ");
+    for (const slug of ["`card-refund`", "`invoices`", "`support-desk`"]) expect(body).toContain(slug);
+    expect(body).toContain("save it with `kiff_domain_draft` and its slug alone. Never write YAML, a limit, an amount, a window or a currency");
+    expect(body).toContain("the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language, never your summary or your translation.");
+    expect(body).toContain("Where KIFF answers `lines_error`, say in one sentence that it can't be shown in their language yet, and offer nothing to sign.");
+    expect(body).toContain("Never suggest or ask for a currency.");
+    expect(body).toContain("never activate it");
+    expect(body).toContain("say so in one sentence, go on with the setup without a domain, and never offer a standard domain again in this setup.");
+    // build-a-domain isn't served yet: nothing hands to it.
+    expect(body).not.toContain("build-a-domain");
+    // No tool serves KIFF's name for a domain before the save: the pick is said in plain words, and KIFF's name comes
+    // with its lines.
+    expect(body).toContain("Say the one you picked in plain words, in the owner's language (refunds, invoices, a support desk), never its slug or a name of your own for it");
+    expect(body).not.toContain("the name KIFF gives it");
+    // No other catalogue slug is ever named: the other ten stay KIFF's until the owner names more.
+    expect(body).not.toMatch(/`(?!card-refund|invoices|support-desk|kiff_domain_draft|lines|lines_error)[a-z]+(-[a-z]+)*`/);
+  });
+
   it("serves exactly what skills/coach/*/*/SKILL.md says: the generated module matches the files, and the lock their versions", () => {
     const fromFiles = readSkills(ROOT);
     expect(readFileSync(MODULE, "utf8")).toBe(render(fromFiles));
@@ -27,9 +48,10 @@ describe("Coach's skills, as files", () => {
   });
 
   // kiff/agents refuses a definition naming more skills than its cap (skill.MaxPerAgent, 16 since
-  // kiff/agents#316): #525 named ten against a cap of eight, and tafs cloud's fake never applied it.
+  // kiff/agents#316, 32 since the two domain skills, pick-a-domain and build-a-domain):
+  // #525 named ten against a cap of eight, and tafs cloud's fake never applied it.
   it("are no more than kiff/agents takes on one definition", () => {
-    const KIFF_AGENTS_MAX_SKILLS = 16;
+    const KIFF_AGENTS_MAX_SKILLS = 32;
     expect(COACH_SKILLS.length).toBeLessThanOrEqual(KIFF_AGENTS_MAX_SKILLS);
     expect(setupDefinition("taf-0123456789abcdef0123").skills?.length).toBe(COACH_SKILLS.length);
   });
@@ -60,8 +82,8 @@ describe("Coach's skills, as files", () => {
     expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
-  it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@52", "did-this-happen@1", "draft-the-card@118", "drive-the-app@3", "halting@2", "improve-a-taf@14", "looks-ahead@1", "set-up-a-taf@29", "the-dial@15", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
+  it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@52", "did-this-happen@1", "draft-the-card@118", "drive-the-app@3", "halting@2", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@29", "the-dial@15", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -447,7 +469,9 @@ describe("Coach's core", () => {
     // line for the-dial@15 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
     // couldn't give the support desk a number, and never read the skill that does. Still 2,710 with the-job@2's line in place of
     // connect-for-a-taf@1's (the-job carries a setup or a change of a taf; its description is kept short for it).
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2710);
+    // 2,730 since 18 Dec: the map's line for pick-a-domain@1 (a job's standard domain, saved as a draft to sign): without
+    // it Coach never reads the skill that offers one.
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2730);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).

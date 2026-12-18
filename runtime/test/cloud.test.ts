@@ -3219,6 +3219,42 @@ describe("Connect apps' contracts", () => {
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: each app's connections under the tafs they're for, and a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 
+  // 18 Dec (the owner's findings): two connections on one route, one signed out, and planque's entry said connected, so
+  // the row read "Connected". With the phone's proof, a live taf's grant to sign in again makes the row one to sign in again.
+  it("reads a row as one to sign in again when a live taf's connection on it is, whatever planque's entry says", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
+    const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let second = "needs_reconnect";
+    const get = async (proof?: string) => {
+      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana_co", "accept-language": "en", ...(proof ? { "planque-device-signature": proof } : {}) } },
+        { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+          if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return ok({ entries: [
+            { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-1" },
+          ], by_key: true });
+          if (url === "https://planque.test/v1/accounts/t_acme/connections") return ok({ connections: [] });
+          if (url === "https://planque.test/v1/accounts/t_acme/grants") return ok({ grants: [
+            { id: "g-1", entry: "stripe@3", status: "connected", tools: ["stripe.refund"], request: { agent: "rae" } },
+            { id: "g-2", entry: "stripe@3", status: second, tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+          ] });
+          if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+          if (url.endsWith("/v1/me/agents")) return ok({ agents: [] });
+          if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [] });
+          return depsOf(w).fetch!(url, init);
+        }) as Deps["fetch"] });
+      expect(r.statusCode).toBe(200);
+      return (JSON.parse(r.body) as { apps: Array<Record<string, unknown>> }).apps.find((a) => a.name === "Stripe")!;
+    };
+    expect(await get("proof-1")).toMatchObject({ state: "needs_reconnect", connected: false, line: expect.stringContaining("Sign in again") });
+    // Without the proof, the grants are unread: planque's entry is all there is.
+    expect(await get()).toMatchObject({ state: "connected", connected: true });
+    // Signed in again: the row reads connected again.
+    second = "connected";
+    expect(await get("proof-2")).toMatchObject({ state: "connected", connected: true });
+  });
+
   // The Play listing's Connect apps frame, one answer per Play language, so the phone's capture draws tafs cloud's own
   // words in each. The tafs' names are the Android sample's (sample_support_name, sample_leads_name), as
   // the other frames show them; the apps are named alone, with no catalog subtitle, which planque writes in English.
@@ -3635,7 +3671,7 @@ describe("Setup (kiff/agents#91)", () => {
     // Its skills are stored first, each at its version, then its definition names them (the Coach skills design).
     expect(w.agents.calls.filter((c) => !c.startsWith("putSkill "))).toEqual([`putAgent ${NEW}`]);
     expect(w.agents.calls.filter((c) => c.startsWith("putSkill ")).length).toBe(def.skills?.length);
-    expect(def.skills?.length).toBe(15); // name-the-tools merged into connect-an-app; looks-ahead added
+    expect(def.skills?.length).toBe(16); // name-the-tools merged into connect-an-app; looks-ahead and pick-a-domain added
     expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body.setup).toMatchObject({ id: NEW, name: "Setup" });
     // It's not listed with the tafs, and its chat uses the taf routes by its id.
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
@@ -6148,6 +6184,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
     expect(String(sw.body.error)).toContain(`version 2's Card: "create_refund_aaa1" moves money, and KIFF refuses every call of it unless each Card covering it opens money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : un de ses outils déplace de l'argent, mais sa Card ne le permet pas. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_write_closed");
     draft([{ grants: [{ action: "create_refund_aaa1" }], aggregates: day, on_exceed: "owner" }], "confirmed");
@@ -6174,6 +6214,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("money_lookup");
     expect(String(sw.body.error)).toContain(`version 2's Card: "list_charges_aaa1" only reads, but KIFF classes it money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : ses consultations de paiements ont besoin d'une Card à elles. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
     // Every field it gets wrong, as drafted and as needed, so the redraft fixes them at once.
     expect(String(sw.body.error)).toContain(`As drafted, Card 1: "list_charges_aaa1" opens null, also covers "list_customers_aaa1", to move to another Card, on_exceed "refuse".`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
@@ -6203,6 +6247,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("pay_total");
+    expect(sw.body.words).toBe("This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "de" } })).body.words)
+      .toBe("Diese Version kann noch nicht genutzt werden: Ihre Card begrenzt eine Zahlung auf eine Weise, die KIFF nicht anwenden kann. Coach kann ihre Card neu entwerfen. Es wurde nichts geändert.");
     expect(String(sw.body.error)).toBe(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card has no total of its own (KIFF adds its count): the checkout's describe and its pay are each a call under that Card. Draft version 2's Card again that way, change nothing else, and show the new version.`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("pay_total");
@@ -13034,6 +13081,33 @@ describe("GET /v1/brief and Later", () => {
     expect(viewer.needs_you.count).toBe((await get("/v1/home", "viewer")).needs_you.count);
   });
 
+  // 18 Dec (the owner's findings): a taf whose app was signed out read "Ready" on Android and "Running" on the Mac. Its line
+  // says the app needs signing in again, on Home and on its own page, and goes once planque says it's connected again.
+  it("says a taf's app needs signing in again as its line, never Ready, from planque's list", async () => {
+    const w = world();
+    let conns = [
+      { agent: "rae", vendor: "Outlook", kind: "provider", status: "connected" },
+      { agent: "rae", vendor: "Outlook", kind: "vendor_sign_in", status: "needs_reconnect" },
+      { agent: "max", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, lang?: string) =>
+      JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
+    const rae = async (lang?: string) => (await get("/v1/home", lang)).tafs.find((t: { id: string }) => t.id === RAE);
+    expect((await rae()).work).toMatchObject({ status: "idle", line: "Outlook needs you to sign in again", attention: true });
+    expect((await rae("fr")).work.line).toBe("Outlook : reconnectez-vous");
+    expect((await get(`/v1/tafs/${RAE}/work`)).summary).toMatchObject({ line: "Outlook needs you to sign in again", attention: true });
+    // A connection planque names no app for: the line says it without a name, never "Ready".
+    conns = [{ agent: "rae", vendor: "", kind: "vendor_sign_in", status: "needs_reconnect" }];
+    expect((await rae()).work).toMatchObject({ line: "Sign in again", attention: true });
+    // Signed in again: its line is back to what it was.
+    conns = conns.map((c) => ({ ...c, status: "connected" }));
+    expect((await rae()).work.line).not.toContain("sign in again");
+    expect((await rae()).work.attention).toBeUndefined();
+  });
+
   it("lists a taf whose scheduled check couldn't read twice in a row, across a version switch, as urgent, naming its app; it leaves once a check reads", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
@@ -13757,7 +13831,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
   });
 
-  it("reads no session and no connection list when no taf's newest fill and click was refused", async () => {
+  it("reads no session, and the connection list only once, Home's own, when no taf's newest fill and click was refused", async () => {
     const w = world();
     const read: string[] = [];
     await refusedRun(w, { browse_act: { sent: 2 } });
@@ -13766,8 +13840,8 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
-    // Home's own read of the hand-overs aside, nothing of the refusals' is read.
-    expect(read.filter((p) => !p.endsWith("/hands"))).toEqual([]);
+    // Home's own reads aside (the hand-overs, the account's connections), nothing of the refusals' is read.
+    expect(read.filter((p) => !p.endsWith("/hands"))).toEqual(["/v1/accounts/t_acme/connections"]);
   });
 });
 
