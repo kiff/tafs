@@ -65,6 +65,7 @@
   "connect.connecting_again_asks_you_approve": " Jungiant iš naujo reikės vėl patvirtinti ir prisijungti.",
   "connect.connection_is": "Šio ryšio būsena: {status}.",
   "connect.connection_is_because": "Šio ryšio būsena: {status}: {reason}",
+  "connect.connection_not_on_phone": "Šio ryšio nėra šiame telefone.",
   "connect.connections_could_not_disconnected_disconnect": " Nepavyko pašalinti prieigos prie kai kurių jo programėlių ({left}): pašalinkite ją skiltyje „Prijungti programėles“.",
   "connect.connections_disconnected": " Jo prieiga prie programėlių pašalinta.",
   "connect.could_not_cleared_try_again": "Nepavyko išvalyti: {left}. Bandykite dar kartą.",

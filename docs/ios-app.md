@@ -1729,7 +1729,7 @@ as the Mac keeps them (`RunResult.unique`).
   only when the iPad's layout changes. When a pull request touches the screens,
   it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag, or a
   manual run on main started with `upload` on (it's off unless a release passes it; a run on any other branch never uploads), also uploads to TestFlight: Team at once, and the external Beta testers after
-  Apple's review unless the run turns that off; a run that turns it off still sets the build's "What to Test"
+  Apple's review only when the run turns `external` on (a tag always does); a run that leaves it off still sets the build's "What to Test"
   (`ios/WhatToTest.txt`) for the Team, with nothing else touched (`WHAT_TO_TEST_ONLY` in `asc-beta.rb`). A manual run skips each kind of test main
   already passed at an earlier commit with nothing changed since that it tests (the app for
   the unit tests, the screens for the UI tests, the iPad's layout for the iPad's), so an

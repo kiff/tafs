@@ -65,6 +65,7 @@
   "connect.connecting_again_asks_you_approve": " Opětovné připojení vás znovu požádá o schválení a přihlášení.",
   "connect.connection_is": "Toto připojení je {status}.",
   "connect.connection_is_because": "Toto připojení je {status}: {reason}",
+  "connect.connection_not_on_phone": "Toto připojení není v tomto telefonu.",
   "connect.connections_could_not_disconnected_disconnect": " Přístup k {left} jeho aplikacím se nepodařilo odebrat: odeberte ho v Připojit aplikace.",
   "connect.connections_disconnected": " Jeho přístup k aplikacím je odebrán.",
   "connect.could_not_cleared_try_again": "{left} se nepodařilo vymazat. Zkuste to znovu.",

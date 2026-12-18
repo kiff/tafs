@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Declined on your phone. Nothing was sent.</string>
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
     <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was sent.</string>
-    <string name="approval_ask_paused">This computer can\'t ask %1$s for now. On the phone, open Devices and let this computer ask again.</string>
-    <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now. On the phone, open Devices and let this computer ask again.</string>
+    <string name="approval_ask_paused">This computer can\'t ask %1$s for now.</string>
+    <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Connecting again asks you to approve and sign in again."</string>
     <string name="connect_connection_is">This connection is %1$s.</string>
     <string name="connect_connection_is_because">This connection is %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">This connection isn\'t on this phone.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Access to %1$s of its apps couldn\'t be removed: remove it in Connect apps."</string>
     <string name="connect_connections_disconnected">" Its access to apps is removed."</string>
     <string name="connect_could_not_cleared_try_again">%1$s couldn\'t be cleared. Try again.</string>

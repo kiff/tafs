@@ -477,7 +477,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A fixed tool joins the same connection: no old connection is left over, only the old tool.
     expect(flat).toContain("The old tool stays on the connection, unused once the new version is installed: say so in the result's sentence");
     expect(flat).not.toContain("The old connection is left over");
-    expect(flat).toContain("place each argument you name (the amount, what the call acts on, the read's argument in unit_lookup) at the path its fields give, such as parameters.id");
+    expect(flat).toContain("place each argument you name (the amount, what the call acts on, the read's argument in unit_lookup) at the path its fields give, under its own name: arguments: {id: {path: \"parameters.id\", type: \"string\"}}; resource_argument, amount_argument and unit_lookup's argument give that name, never a path.");
     expect(flat).toContain("Without such a tool, leave the operation's fields open, and name only arguments the vendor's input schema declares");
     expect(flat).not.toContain("You can't see such an operation's own fields before the owner approves");
     // Setup reads the fields itself, through planque, once the owner approved that read

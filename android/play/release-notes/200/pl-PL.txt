@@ -1,0 +1,9 @@
+Nowości:
+• Card przygotowana przez Coacha pokazuje linie KIFF o tym, na co pozwala, w grupach KIFF.
+• W „Połącz aplikacje” przycisk „Zapytaj Coacha” przy aplikacji otwiera nowy czat z jej nazwą. Nic nie zostanie wysłane, dopóki tego nie wyślesz.
+• Maskotka się porusza.
+
+Poprawki:
+• „odpowiedz do” podaje dzień, gdy to nie dziś.
+• Krok, który wypełniłby zapisane dane logowania, mówi teraz, dlaczego nie można na niego zezwolić.
+• Wersja zainstalowana jednym dotknięciem mówi teraz tylko prawdę.
