@@ -10997,7 +10997,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@50,draft-the-card@116,halting@2,improve-a-taf@13,the-job@2,the-tafs@5`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@50,draft-the-card@116,halting@2,improve-a-taf@14,the-job@2,the-tafs@5`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -11014,7 +11014,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@36,cards-and-holds@4,connect-an-app@50,draft-the-card@116,halting@2,improve-a-taf@13,the-job@2,the-tafs@5`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@36,cards-and-holds@4,connect-an-app@50,draft-the-card@116,halting@2,improve-a-taf@14,the-job@2,the-tafs@5`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@36");
