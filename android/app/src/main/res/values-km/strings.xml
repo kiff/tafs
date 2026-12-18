@@ -511,7 +511,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ការហៅនីមួយៗសួរអ្នកជាមុន</string>
     <string name="card_held_for_each">" សម្រាប់ %1$s នីមួយៗ"</string>
-    <string name="card_held_for_each_join">" សម្រាប់នីមួយៗ "</string>
     <string name="card_held_for_item">" សម្រាប់ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">លើសដែនកំណត់ការហៅ %1$s របស់វា៖ នេះនឹងជា %2$s</item>

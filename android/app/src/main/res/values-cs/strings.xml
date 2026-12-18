@@ -568,7 +568,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Každé volání se vás nejdřív zeptá</string>
     <string name="card_held_for_each">" pro každé %1$s"</string>
-    <string name="card_held_for_each_join">" pro každé "</string>
     <string name="card_held_for_item">" pro %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>

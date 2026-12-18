@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "Κάθε κλήση σε ρωτά πρώτα",
   "card.held.for_each": " για κάθε {name}",
-  "card.held.for_each_join": " για κάθε ",
   "card.held.for_item": " για {item}",
   "card.held.over_count": {
     "one": "Πάνω από το όριό του της {count} κλήσης: αυτή θα ήταν η {nth} κλήση",

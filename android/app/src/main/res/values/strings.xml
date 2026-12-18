@@ -530,7 +530,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Each call asks you first</string>
     <string name="card_held_for_each">" for each %1$s"</string>
-    <string name="card_held_for_each_join">" for each "</string>
     <string name="card_held_for_item">" for %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Over its limit of %1$s calls: this would be the %2$s</item>

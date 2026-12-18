@@ -511,7 +511,6 @@
     </plurals>
     <string name="card_held_each_call_asks">呼び出しのたびに、まずあなたに確認します</string>
     <string name="card_held_for_each">（%1$sごと）</string>
-    <string name="card_held_for_each_join">・</string>
     <string name="card_held_for_item">（%1$s）</string>
     <plurals name="card_held_over_count">
         <item quantity="other">上限%1$s回を超過：これが%2$s回目になります</item>

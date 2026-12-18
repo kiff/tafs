@@ -530,7 +530,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Minden hívás előbb téged kérdez</string>
     <string name="card_held_for_each">" minden %1$s esetén"</string>
-    <string name="card_held_for_each_join">" mindegyik esetén: "</string>
     <string name="card_held_for_item">" ehhez: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Túllépi a(z) %1$s hívásos limitjét: ez lenne a(z) %2$s</item>

@@ -549,7 +549,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Katrs izsaukums vispirms jautā tev</string>
     <string name="card_held_for_each">" par katru: %1$s"</string>
-    <string name="card_held_for_each_join">" par katru: "</string>
     <string name="card_held_for_item">" par: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="zero">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</item>

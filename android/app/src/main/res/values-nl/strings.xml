@@ -530,7 +530,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Elke aanroep vraagt het je eerst</string>
     <string name="card_held_for_each">" voor elke %1$s"</string>
-    <string name="card_held_for_each_join">" voor elke "</string>
     <string name="card_held_for_item">" voor %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Boven de limiet van %1$s aanroep: dit zou de %2$s zijn</item>

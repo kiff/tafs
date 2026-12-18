@@ -511,7 +511,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Setiap panggilan bertanya kepada Anda lebih dulu</string>
     <string name="card_held_for_each">" untuk setiap %1$s"</string>
-    <string name="card_held_for_each_join">" untuk setiap "</string>
     <string name="card_held_for_item">" untuk %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">Melebihi batasnya sebesar %1$s panggilan: ini akan menjadi panggilan nomor %2$s</item>

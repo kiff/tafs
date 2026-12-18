@@ -530,7 +530,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ہر کال پہلے آپ سے پوچھتی ہے</string>
     <string name="card_held_for_each">" ہر %1$s کے لیے"</string>
-    <string name="card_held_for_each_join">" ہر ایک کے لیے "</string>
     <string name="card_held_for_item">" %1$s کے لیے"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</item>

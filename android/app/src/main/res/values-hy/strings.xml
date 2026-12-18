@@ -530,7 +530,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Յուրաքանչյուր զանգ նախ հարցնում է ձեզ</string>
     <string name="card_held_for_each">" յուրաքանչյուրի համար՝ %1$s"</string>
-    <string name="card_held_for_each_join">" յուրաքանչյուրի համար՝ "</string>
     <string name="card_held_for_item">" համար՝ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s զանգի սահմանաչափը գերազանցում է․ սա կլիներ %2$s-րդ զանգը</item>

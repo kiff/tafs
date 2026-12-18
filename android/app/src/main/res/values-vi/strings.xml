@@ -511,7 +511,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Mỗi lượt gọi đều hỏi bạn trước</string>
     <string name="card_held_for_each">" cho mỗi %1$s"</string>
-    <string name="card_held_for_each_join">" cho mỗi "</string>
     <string name="card_held_for_item">" cho %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">Vượt giới hạn %1$s lượt gọi: đây sẽ là lượt thứ %2$s</item>

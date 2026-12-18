@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "Katrs izsaukums vispirms jautā tev",
   "card.held.for_each": " par katru: {name}",
-  "card.held.for_each_join": " par katru: ",
   "card.held.for_item": " par: {item}",
   "card.held.over_count": {
     "zero": "Pārsniedz tā limitu ({count} izsaukumi): šis būtu {nth}",

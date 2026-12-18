@@ -549,7 +549,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Fiecare apel vă întreabă mai întâi</string>
     <string name="card_held_for_each">" pentru fiecare %1$s"</string>
-    <string name="card_held_for_each_join">" pentru fiecare "</string>
     <string name="card_held_for_item">" pentru %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Peste limita sa de %1$s apel: acesta ar fi apelul %2$s</item>
