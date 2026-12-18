@@ -270,10 +270,8 @@ enum Asks {
               let digest = fields["digest"] as? String, isHex64(digest),
               fields.keys.allSatisfy({ $0 == "digest" || $0 == "kiff_profile" }) else { return false }
         guard let profile = fields["kiff_profile"] else { return true }
-        guard let p = profile as? [String: Any], let ps = p["profile_sha256"] as? String, isHex64(ps),
-              let ws = p["words_sha256"] as? String, isHex64(ws),
-              p.keys.allSatisfy({ ["profile_sha256", "words_sha256", "words_lang"].contains($0) }) else { return false }
-        if let lang = p["words_lang"] { guard let l = lang as? String, !l.isEmpty else { return false } }
+        // A profile is named by its own hash alone: KIFF's words for it are this phone's to read, in its own language.
+        guard let p = profile as? [String: Any], p.count == 1, let ps = p["profile_sha256"] as? String, isHex64(ps) else { return false }
         return true
     }
 

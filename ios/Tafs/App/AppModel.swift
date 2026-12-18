@@ -3693,7 +3693,13 @@ final class AppModel: ObservableObject {
                 // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
                 await refreshConnections()
-                return Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant).map { .grant($0) }
+                guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
+                // A profile's words are read here, in this phone's language, and drawn before Approve; unread, Decline only.
+                if grant.profile != nil {
+                    await loadProfileWords(for: grant)
+                    guard shownWords(for: grant) != nil else { return nil }
+                }
+                return .grant(grant)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
@@ -9118,7 +9124,7 @@ final class AppModel: ObservableObject {
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
                 if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words) }
-                if let ask { return try await planque.approveAsked(grant, ask: ask.id) }
+                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
                 return try await planque.approve(grant, words: words)
             }
             guard let signInURL = approved.signInURL else {

@@ -89,7 +89,8 @@ final class AsksTests: XCTestCase {
         let url = "https://planque.kiff.dev/v1/accounts/t1/grants/grt_AbCdEfGhIjKlMnOp/approve"
         XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque),
                        .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
-        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_lang":"fr","words_sha256":"\#(w)"}}"#),
+        // A grant with a profile: the profile's own hash alone (KIFF's words are this phone's to read and sign).
+        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"}}"#),
                                 kiff: kiff, tafs: tafs, planque: planque), .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
         XCTAssertFalse(AskAct.planqueGrant(tenant: "t1", grant: "g").onKIFF)
         XCTAssertTrue(AskAct.planqueGrant(tenant: "t1", grant: "g").onPlanque)
@@ -97,12 +98,14 @@ final class AsksTests: XCTestCase {
         XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs))
         XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/accounts/t1/grants/g/approve", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque))
         // Bodies KIFF wouldn't take: none, empty object, upper-case or short hex, another field, a key twice, keys out of JCS
-        // order, whitespace, a profile missing a hash, an empty language.
+        // order, whitespace, an empty profile, KIFF's words or their language in an ask.
         for body in ["", "{}", #"{"digest":"\#(d.uppercased())"}"#, #"{"digest":"\#(d.dropLast())"}"#, #"{"digest":"\#(d)","text":"x"}"#,
                      #"{"digest":"\#(d)","digest":"\#(h)"}"#, #"{ "digest":"\#(d)"}"#,
-                     #"{"kiff_profile":{"profile_sha256":"\#(h)","words_sha256":"\#(w)"},"digest":"\#(d)"}"#,
-                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"}}"#,
-                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_lang":"","words_sha256":"\#(w)"}}"#] {
+                     #"{"kiff_profile":{"profile_sha256":"\#(h)"},"digest":"\#(d)"}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_lang":"fr","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h.uppercased())"}}"#] {
             XCTAssertNil(Asks.act(ask(url, body), kiff: kiff, tafs: tafs, planque: planque), body)
         }
         // planque's other routes: never drawn.

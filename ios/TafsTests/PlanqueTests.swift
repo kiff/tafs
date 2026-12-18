@@ -184,8 +184,8 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
     }
 
-    /// A computer's ask for a connection's approve (3.1) carries this phone's own approve body in its JCS bytes: the digest
-    /// alone for a grant with no profile, and nothing for one whose digest doesn't match. KIFF closes the ask on those bytes.
+    /// A computer's ask for a connection's approve (3.1) names it in JCS bytes: the digest alone for a grant with no profile,
+    /// and nothing for one whose digest doesn't match. KIFF closes the ask on a signed approve with the same digest.
     func testAnAskedApproveBodyIsThisPhonesOwnInJCSBytes() async throws {
         let (_, planque, _) = clients()
         planque.tenant = "t_01"
@@ -220,6 +220,42 @@ final class PlanqueTests: XCTestCase {
         let sentApprove = try XCTUnwrap(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)
         XCTAssertEqual(sentApprove.value(forHTTPHeaderField: Asks.header), "ask_1", "the ask is named")
         XCTAssertEqual(sentApprove.httpBody, Data(#"{"digest":"\#(Self.digest)"}"#.utf8), "the ask's own bytes")
+    }
+
+    /// A grant with a profile is asked by the profile's own hash alone, and the phone signs its own full approve: KIFF's
+    /// words for the profile, read in its language, with the same grant digest and profile hash.
+    func testAProfiledGrantIsAskedByItsProfileHashAndApprovedWithThePhonesOwnWords() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let (json, digest, wordsJSON) = try profiledGrant(status: "pending")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(json)]}"#)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
+        let profile = try XCTUnwrap(grant.profile)
+        let hash = try ProfileWords.digest(profile)
+        let asked = #"{"digest":"\#(digest)","kiff_profile":{"profile_sha256":"\#(hash)"}}"#
+        XCTAssertEqual(String(decoding: try PlanqueClient.askedApproveBody(grant), as: UTF8.self), asked, "the profile's hash alone")
+        XCTAssertTrue(Asks.grantApproveAskable(asked), "KIFF's shape for it")
+        let mine = Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve", body: asked,
+                       bodySha256: SHA256.hash(data: Data(asked.utf8)).map { String(format: "%02x", $0) }.joined())
+        XCTAssertEqual(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01")?.id, "g_01", "drawn")
+
+        // Approved with the phone's own words: the full body, in JCS bytes, naming the ask.
+        let words = try ProfileWords.checked(Data(wordsJSON.utf8), profile: profile)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00Z"}"#)
+        StubProtocol.sent = []
+        _ = try await planque.approveAsked(grant, ask: "ask_2", words: words)
+        let sentApprove = try XCTUnwrap(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)
+        XCTAssertEqual(sentApprove.value(forHTTPHeaderField: Asks.header), "ask_2")
+        let full = #"{"digest":"\#(digest)","kiff_profile":{"profile_sha256":"\#(hash)","words_sha256":"\#(words.wordsSHA256)"}}"#
+        XCTAssertEqual(sentApprove.httpBody.map { String(decoding: $0, as: UTF8.self) }, full, "the phone's own approve, with its words")
+        // Without its words, nothing is sent.
+        do {
+            _ = try await planque.approveAsked(grant, ask: "ask_2")
+            XCTFail("a profile approved without KIFF's words")
+        } catch {}
     }
 
     /// One grant this app can't read leaves only itself out, and a request that only reads what a vendor offers (no

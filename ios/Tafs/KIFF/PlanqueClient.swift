@@ -657,18 +657,31 @@ final class PlanqueClient {
         return try KIFFClient.decoder.decode(Grant.self, from: data)
     }
 
-    /// A grant's approve body as a computer's ask carries it (3.1): this phone's own `approveBody`, in its JCS bytes, which
-    /// KIFF closes the ask on. A grant with a profile isn't asked yet, so none for it.
+    /// A grant's approve as a computer's ask names it (3.1), in JCS bytes: `{"digest"}`, and for a grant with a profile
+    /// `kiff_profile` with the profile's own hash alone (`profile_sha256`). KIFF's words for the profile are this phone's
+    /// to read in its own language and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
+    /// grant digest and profile hash. Nothing for a grant whose digest doesn't match.
     static func askedApproveBody(_ grant: Grant) throws -> Data {
-        guard grant.profile == nil else { throw PlanqueError.wordsUnread }
-        return try JCS.canonical(try JSONEncoder().encode(try approveBody(grant, words: nil)))
+        struct Asked: Encodable {
+            struct Profile: Encodable {
+                let profileSHA256: String
+                enum CodingKeys: String, CodingKey { case profileSHA256 = "profile_sha256" }
+            }
+            let digest: String
+            let kiffProfile: Profile?
+            enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile" }
+        }
+        guard grant.digestMatches else { throw PlanqueError.digestMismatch }
+        let profile = try grant.profile.map { Asked.Profile(profileSHA256: try ProfileWords.digest($0)) }
+        return try JCS.canonical(try JSONEncoder().encode(Asked(digest: grant.digest, kiffProfile: profile)))
     }
 
-    /// Approves `grant` for a computer's ask (3.1): exactly `askedApproveBody`'s bytes, naming the ask (`Kiff-Ask`), so planque
-    /// has KIFF close that ask when it checks the signature. Signed with the approval key, never in a window.
-    func approveAsked(_ grant: Grant, ask: String) async throws -> Approved {
-        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: try Self.askedApproveBody(grant),
-                                 headers: [Asks.header: ask])
+    /// Approves `grant` for a computer's ask (3.1): this phone's own full approve body (with KIFF's words for a profile, as
+    /// shown here), in JCS bytes, naming the ask (`Kiff-Ask`), so planque has KIFF close that ask when it checks the
+    /// signature. Signed with the approval key, never in a window.
+    func approveAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil) async throws -> Approved {
+        let body = try JCS.canonical(try JSONEncoder().encode(try Self.approveBody(grant, words: words)))
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: body, headers: [Asks.header: ask])
         return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 
