@@ -830,9 +830,8 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
   // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
   is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
-  // Coach's tools step, and its draft alone: the words this phone's own Coach start uses for the same step.
+  // Coach's tools step: the words this phone's own Coach start uses for the same step.
   bot.tafs.app.kiff.AskAct.CoachTools -> Words.Coach.Prompt.connectTools
-  bot.tafs.app.kiff.AskAct.CoachDraft -> Words.Coach.Prompt.start
 }
 
 /**

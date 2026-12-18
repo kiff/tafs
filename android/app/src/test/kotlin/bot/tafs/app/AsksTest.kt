@@ -60,12 +60,11 @@ class AsksTest {
 
   /**
    * Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host, only
-   * as the control server's tools, and Coach's draft only on KIFF's. Fails when the batch's check is dropped (plant:
+   * as the control server's tools. A draft's submit is never asked, on any host. Fails when the batch's check is dropped (plant:
    * `batchAskable` always true).
    */
   @Test fun coachsToolsStepIsDrawnOnlyAsTheControlServersToolsOnTheGateway() {
     assertEquals(AskAct.CoachTools, Asks.act(asked("$gateway/v1/connections/batch", controlBatch), kiff, tafs, gateway))
-    assertEquals(AskAct.CoachDraft, Asks.act(asked("$kiff/v1/me/agent-drafts", """{"agent_id":"setup-acme","cards":[]}"""), kiff, tafs, gateway))
     val never = mapOf(
       "a connection not the control server's" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"kiff_control","control":true},{"name":"stripe"}]}"""),
       "control false" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"x","control":false}]}"""),
@@ -76,7 +75,8 @@ class AsksTest {
       "anything after the value" to asked("$gateway/v1/connections/batch", "$controlBatch {}"),
       "the batch on KIFF's host" to asked("$kiff/v1/connections/batch", controlBatch),
       "the batch on tafs cloud's host" to asked("$tafs/v1/connections/batch", controlBatch),
-      "the draft on the gateway's host" to asked("$gateway/v1/me/agent-drafts", "{}"),
+      "a draft's submit, on KIFF's host" to asked("$kiff/v1/me/agent-drafts", """{"agent_id":"setup-acme","cards":[]}"""),
+      "a draft's submit, on the gateway's host" to asked("$gateway/v1/me/agent-drafts", "{}"),
       "one connection" to asked("$gateway/v1/connections", """{"name":"kiff_control","control":true}"""),
     )
     for ((why, ask) in never) assertNull(why, Asks.act(ask, kiff, tafs, gateway))

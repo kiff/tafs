@@ -62,12 +62,10 @@ sealed interface AskAct {
   /**
    * Coach's tools step (`POST /v1/connections/batch`, KIFF's gateway): only the account's control server's tools, every
    * connection `control: true` and no key named twice, as KIFF takes the ask. The phone draws the step from its own read of
-   * tafs cloud's start, never from the ask's body, and sends it with Coach's draft under one signature.
+   * tafs cloud's start, never from the ask's body, and sends it with Coach's draft under one signature. A draft's submit alone
+   * is never asked: the computer submits it and asks for its confirm ([ConfirmDraft]).
    */
   data object CoachTools : AskAct
-
-  /** Coach's draft of its Cards (`POST /v1/me/agent-drafts`, KIFF), for a start whose every tool is connected already. */
-  data object CoachDraft : AskAct
 }
 
 /**
@@ -134,7 +132,6 @@ object Asks {
     return when {
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "agent-drafts" && seg[3] == "confirm" -> AskAct.ConfirmDraft(seg[2])
       onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "mandates" -> AskAct.NewCard
-      onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "agent-drafts" -> AskAct.CoachDraft
       onGateway && seg.size == 2 && seg[0] == "connections" && seg[1] == "batch" -> if (batchAskable(ask.body)) AskAct.CoachTools else null
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "mandates" && seg[3] == "extra-room" -> AskAct.ExtraRoom(seg[2])
       // A held call's answer is the phone's own signature over KIFF's record: an ask for it carries zero bytes, and any body at
