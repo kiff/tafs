@@ -97,14 +97,6 @@
   "card.left_extra_room": "{own} + {extra} थप ठाउँमध्ये {current} बाँकी{until}{note}",
   "card.limit_can_not_raised_right": "सीमा अहिले यहाँबाट बढाउन सकिँदैन।",
   "card.limit_raised_read_balance_again": "सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} कल{then}",
-    "other": "{window} {count} कल{then}"
-  },
-  "card.line.more_asks": "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ",
-  "card.line.then_asks": ", त्यसपछि तपाईंलाई सोध्छ",
-  "card.line.total_in_window": "{window} जम्मा {amount}{then}",
-  "card.line.up_to_each": "प्रति एक {amount} सम्म",
   "card.more": {
     "one": "थप {count}",
     "other": "थप {count}"

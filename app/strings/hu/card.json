@@ -97,14 +97,6 @@
   "card.left_extra_room": "maradt {current}, ennyiből: {own} + {extra} extra keret{until}{note}",
   "card.limit_can_not_raised_right": "A limit most innen nem emelhető.",
   "card.limit_raised_read_balance_again": "A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.",
-  "card.line.calls_in_window": {
-    "one": "{count} hívás {window}{then}",
-    "other": "{count} hívás {window}{then}"
-  },
-  "card.line.more_asks": "; a több előbb téged kérdez",
-  "card.line.then_asks": ", utána téged kérdez",
-  "card.line.total_in_window": "összesen {amount} {window}{then}",
-  "card.line.up_to_each": "egyenként legfeljebb {amount}",
   "card.more": {
     "one": "még {count}",
     "other": "még {count}"

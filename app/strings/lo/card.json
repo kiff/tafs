@@ -86,13 +86,6 @@
   "card.left_extra_room": "ເຫຼືອ {current} ຈາກ {own} + {extra} ພື້ນທີ່ເພີ່ມ{until}{note}",
   "card.limit_can_not_raised_right": "ດຽວນີ້ເພີ່ມຂີດຈຳກັດຈາກບ່ອນນີ້ບໍ່ໄດ້.",
   "card.limit_raised_read_balance_again": "ເພີ່ມຂີດຈຳກັດແລ້ວ. ອ່ານຍອດຄົງເຫຼືອອີກກ່ອນເພີ່ມອີກຄັ້ງ.",
-  "card.line.calls_in_window": {
-    "other": "{count} ການໂທ {window}{then}"
-  },
-  "card.line.more_asks": "; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ",
-  "card.line.then_asks": " ແລ້ວມັນຖາມທ່ານ",
-  "card.line.total_in_window": "{amount} ທັງໝົດ {window}{then}",
-  "card.line.up_to_each": "ສູງສຸດ {amount} ຕໍ່ເທື່ອ",
   "card.more": {
     "other": "ອີກ {count}"
   },

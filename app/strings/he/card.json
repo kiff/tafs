@@ -108,15 +108,6 @@
   "card.left_extra_room": "נותר {current} מתוך {own} + {extra} מקום נוסף{until}{note}",
   "card.limit_can_not_raised_right": "אי אפשר להעלות את המגבלה מכאן כרגע.",
   "card.limit_raised_read_balance_again": "המגבלה הועלתה. יש לקרוא את היתרה שוב לפני שמעלים אותה פעם נוספת.",
-  "card.line.calls_in_window": {
-    "one": "קריאה אחת {window}{then}",
-    "two": "שתי קריאות {window}{then}",
-    "other": "{count} קריאות {window}{then}"
-  },
-  "card.line.more_asks": "; יותר שואל אותך קודם",
-  "card.line.then_asks": ", ואז הוא שואל אותך",
-  "card.line.total_in_window": "{amount} בסך הכול {window}{then}",
-  "card.line.up_to_each": "עד {amount} לכל אחד",
   "card.more": {
     "one": "עוד אחד",
     "two": "עוד שניים",

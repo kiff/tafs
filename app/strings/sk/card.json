@@ -108,15 +108,6 @@
   "card.left_extra_room": "zostáva {current} z {own} + {extra} priestoru navyše{until}{note}",
   "card.limit_can_not_raised_right": "Limit teraz odtiaľto nemožno zvýšiť.",
   "card.limit_raised_read_balance_again": "Limit bol zvýšený. Kým ho zvýšite znova, načítajte zostatok znova.",
-  "card.line.calls_in_window": {
-    "one": "{count} volanie {window}{then}",
-    "few": "{count} volania {window}{then}",
-    "other": "{count} volaní {window}{then}"
-  },
-  "card.line.more_asks": "; viac sa vás najprv opýta",
-  "card.line.then_asks": ", potom sa opýta vás",
-  "card.line.total_in_window": "spolu {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} za každé",
   "card.more": {
     "one": "ešte {count}",
     "few": "ešte {count}",

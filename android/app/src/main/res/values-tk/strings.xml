@@ -564,14 +564,6 @@
     <string name="card_left_extra_room">%2$s + %3$s goşmaça ýerden %1$s galdy%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Çägi häzir bu ýerden ýokary galdyryp bolmaýar.</string>
     <string name="card_limit_raised_read_balance_again">Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çagyryş%3$s</item>
-        <item quantity="other">%2$s %1$s çagyryş%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; has köp bolsa ilki sizden soraýar</string>
-    <string name="card_line_then_asks">, soňra ol sizden soraýar</string>
-    <string name="card_line_total_in_window">%2$s jemi %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri %1$s çenli</string>
     <plurals name="card_more">
         <item quantity="one">ýene %1$s</item>
         <item quantity="other">ýene %1$s</item>

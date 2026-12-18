@@ -564,14 +564,6 @@
     <string name="card_left_extra_room">остава %1$s от %2$s + %3$s допълнителен лимит%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Лимитът не може да бъде увеличен оттук в момента.</string>
     <string name="card_limit_raised_read_balance_again">Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s заявка %2$s%3$s</item>
-        <item quantity="other">%1$s заявки %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; за повече първо ви пита</string>
-    <string name="card_line_then_asks">, след това ви пита</string>
-    <string name="card_line_total_in_window">общо %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">до %1$s всяко</string>
     <plurals name="card_more">
         <item quantity="one">още %1$s</item>
         <item quantity="other">още %1$s</item>

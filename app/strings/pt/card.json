@@ -97,14 +97,6 @@
   "card.left_extra_room": "por usar {current} de {own} + {extra} de margem extra{until}{note}",
   "card.limit_can_not_raised_right": "Neste momento não é possível aumentar o limite a partir daqui.",
   "card.limit_raised_read_balance_again": "O limite foi aumentado. Leia o saldo novamente antes de o aumentar outra vez.",
-  "card.line.calls_in_window": {
-    "one": "{count} chamada {window}{then}",
-    "other": "{count} chamadas {window}{then}"
-  },
-  "card.line.more_asks": "; mais do que isso pergunta-lhe primeiro",
-  "card.line.then_asks": ", depois pergunta-lhe",
-  "card.line.total_in_window": "{amount} no total {window}{then}",
-  "card.line.up_to_each": "até {amount} cada",
   "card.more": {
     "one": "mais {count}",
     "other": "mais {count}"

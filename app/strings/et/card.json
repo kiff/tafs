@@ -97,14 +97,6 @@
   "card.left_extra_room": "jäänud {current}, limiit {own} + {extra} lisaruumi{until}{note}",
   "card.limit_can_not_raised_right": "Limiiti ei saa praegu siit suurendada.",
   "card.limit_raised_read_balance_again": "Limiiti suurendati. Enne uuesti suurendamist loe saldo uuesti.",
-  "card.line.calls_in_window": {
-    "one": "{count} päring {window}{then}",
-    "other": "{count} päringut {window}{then}"
-  },
-  "card.line.more_asks": "; rohkema korral küsib see kõigepealt sinult",
-  "card.line.then_asks": ", siis küsib see sinult",
-  "card.line.total_in_window": "{amount} kokku {window}{then}",
-  "card.line.up_to_each": "kuni {amount} korraga",
   "card.more": {
     "one": "veel {count}",
     "other": "veel {count}"

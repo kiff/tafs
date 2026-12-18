@@ -86,13 +86,6 @@
   "card.left_extra_room": "នៅសល់ {current} ក្នុងចំណោម {own} + {extra} កន្លែងបន្ថែម{until}{note}",
   "card.limit_can_not_raised_right": "មិនអាចបង្កើនដែនកំណត់ពីទីនេះបានឥឡូវនេះទេ។",
   "card.limit_raised_read_balance_again": "ដែនកំណត់ត្រូវបានបង្កើន។ អានសមតុល្យម្តងទៀតមុនពេលបង្កើនវាម្តងទៀត។",
-  "card.line.calls_in_window": {
-    "other": "ការហៅ {count} {window}{then}"
-  },
-  "card.line.more_asks": "; លើសពីនេះសួរអ្នកជាមុន",
-  "card.line.then_asks": " បន្ទាប់មកវាសួរអ្នក",
-  "card.line.total_in_window": "សរុប {amount} {window}{then}",
-  "card.line.up_to_each": "រហូតដល់ {amount} ក្នុងមួយ",
   "card.more": {
     "other": "ទៀត {count}"
   },

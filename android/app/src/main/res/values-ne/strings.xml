@@ -564,14 +564,6 @@
     <string name="card_left_extra_room">%2$s + %3$s थप ठाउँमध्ये %1$s बाँकी%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">सीमा अहिले यहाँबाट बढाउन सकिँदैन।</string>
     <string name="card_limit_raised_read_balance_again">सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s कल%3$s</item>
-        <item quantity="other">%2$s %1$s कल%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ</string>
-    <string name="card_line_then_asks">, त्यसपछि तपाईंलाई सोध्छ</string>
-    <string name="card_line_total_in_window">%2$s जम्मा %1$s%3$s</string>
-    <string name="card_line_up_to_each">प्रति एक %1$s सम्म</string>
     <plurals name="card_more">
         <item quantity="one">थप %1$s</item>
         <item quantity="other">थप %1$s</item>

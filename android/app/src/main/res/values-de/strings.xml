@@ -564,14 +564,6 @@
     <string name="card_left_extra_room">noch %1$s von %2$s + %3$s Zusatzspielraum%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Das Limit lässt sich gerade nicht von hier aus erhöhen.</string>
     <string name="card_limit_raised_read_balance_again">Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s Aufruf %2$s%3$s</item>
-        <item quantity="other">%1$s Aufrufe %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; für mehr fragt er dich zuerst</string>
-    <string name="card_line_then_asks">, dann fragt er dich</string>
-    <string name="card_line_total_in_window">%1$s insgesamt %2$s%3$s</string>
-    <string name="card_line_up_to_each">bis zu %1$s pro Aufruf</string>
     <plurals name="card_more">
         <item quantity="one">%1$s weitere</item>
         <item quantity="other">%1$s weitere</item>

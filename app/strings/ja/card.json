@@ -86,13 +86,6 @@
   "card.left_extra_room": "{own}＋追加枠{extra}{until}中、残り{current}{note}",
   "card.limit_can_not_raised_right": "現在、ここから上限を引き上げることはできません。",
   "card.limit_raised_read_balance_again": "上限を引き上げました。もう一度引き上げる前に残高を再確認してください。",
-  "card.line.calls_in_window": {
-    "other": "{window}{count}回{then}"
-  },
-  "card.line.more_asks": "、それ以上はまずあなたに確認します",
-  "card.line.then_asks": "、それを超えるとあなたに確認します",
-  "card.line.total_in_window": "{window}合計{amount}{then}",
-  "card.line.up_to_each": "1件あたり最大{amount}",
   "card.more": {
     "other": "他{count}件"
   },

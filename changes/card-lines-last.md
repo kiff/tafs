@@ -1,0 +1,1 @@
+- **The apps' own Card limit lines go, in every language:** `card.line.up_to_each`, `.more_asks`, `.then_asks`, `.calls_in_window` and `.total_in_window`. No app writes a Card's terms in its own words any more: each draws KIFF's lines.

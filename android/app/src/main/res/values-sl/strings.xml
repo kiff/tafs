@@ -606,16 +606,6 @@
     <string name="card_left_extra_room">ostane %1$s od %2$s + %3$s dodatnega prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Omejitve trenutno ni mogoče zvišati od tu.</string>
     <string name="card_limit_raised_read_balance_again">Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s klic %2$s%3$s</item>
-        <item quantity="two">%1$s klica %2$s%3$s</item>
-        <item quantity="few">%1$s klici %2$s%3$s</item>
-        <item quantity="other">%1$s klicev %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; več najprej vpraša vas</string>
-    <string name="card_line_then_asks">, nato vpraša vas</string>
-    <string name="card_line_total_in_window">skupno %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s vsak</string>
     <plurals name="card_more">
         <item quantity="one">še %1$s</item>
         <item quantity="two">še %1$s</item>

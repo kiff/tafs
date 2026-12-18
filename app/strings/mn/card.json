@@ -97,14 +97,6 @@
   "card.left_extra_room": "{own} + {extra} нэмэлт зайнаас {current} үлдсэн{until}{note}",
   "card.limit_can_not_raised_right": "Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.",
   "card.limit_raised_read_balance_again": "Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} дуудлага{then}",
-    "other": "{window} {count} дуудлага{then}"
-  },
-  "card.line.more_asks": "; түүнээс илүүд эхлээд танаас асууна",
-  "card.line.then_asks": ", дараа нь танаас асууна",
-  "card.line.total_in_window": "{window} нийт {amount}{then}",
-  "card.line.up_to_each": "тус бүр {amount} хүртэл",
   "card.more": {
     "one": "дахин {count}",
     "other": "дахин {count}"

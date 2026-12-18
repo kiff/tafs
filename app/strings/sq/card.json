@@ -97,14 +97,6 @@
   "card.left_extra_room": "mbeten {current} nga {own} + {extra} hapësirë shtesë{until}{note}",
   "card.limit_can_not_raised_right": "Kufiri nuk mund të rritet që këtu tani.",
   "card.limit_raised_read_balance_again": "Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.",
-  "card.line.calls_in_window": {
-    "one": "{count} thirrje {window}{then}",
-    "other": "{count} thirrje {window}{then}"
-  },
-  "card.line.more_asks": "; për më shumë ju pyet më parë",
-  "card.line.then_asks": ", pastaj ju pyet",
-  "card.line.total_in_window": "{amount} gjithsej {window}{then}",
-  "card.line.up_to_each": "deri në {amount} për thirrje",
   "card.more": {
     "one": "edhe {count}",
     "other": "edhe {count}"

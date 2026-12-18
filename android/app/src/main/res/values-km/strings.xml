@@ -543,13 +543,6 @@
     <string name="card_left_extra_room">នៅសល់ %1$s ក្នុងចំណោម %2$s + %3$s កន្លែងបន្ថែម%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">មិនអាចបង្កើនដែនកំណត់ពីទីនេះបានឥឡូវនេះទេ។</string>
     <string name="card_limit_raised_read_balance_again">ដែនកំណត់ត្រូវបានបង្កើន។ អានសមតុល្យម្តងទៀតមុនពេលបង្កើនវាម្តងទៀត។</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">ការហៅ %1$s %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; លើសពីនេះសួរអ្នកជាមុន</string>
-    <string name="card_line_then_asks">" បន្ទាប់មកវាសួរអ្នក"</string>
-    <string name="card_line_total_in_window">សរុប %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">រហូតដល់ %1$s ក្នុងមួយ</string>
     <plurals name="card_more">
         <item quantity="other">ទៀត %1$s</item>
     </plurals>

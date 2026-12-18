@@ -564,14 +564,6 @@
     <string name="card_left_extra_room">maradt %1$s, ennyiből: %2$s + %3$s extra keret%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">A limit most innen nem emelhető.</string>
     <string name="card_limit_raised_read_balance_again">A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s hívás %2$s%3$s</item>
-        <item quantity="other">%1$s hívás %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; a több előbb téged kérdez</string>
-    <string name="card_line_then_asks">, utána téged kérdez</string>
-    <string name="card_line_total_in_window">összesen %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">egyenként legfeljebb %1$s</string>
     <plurals name="card_more">
         <item quantity="one">még %1$s</item>
         <item quantity="other">még %1$s</item>

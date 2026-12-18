@@ -585,15 +585,6 @@
     <string name="card_left_extra_room">נותר %1$s מתוך %2$s + %3$s מקום נוסף%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">אי אפשר להעלות את המגבלה מכאן כרגע.</string>
     <string name="card_limit_raised_read_balance_again">המגבלה הועלתה. יש לקרוא את היתרה שוב לפני שמעלים אותה פעם נוספת.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">קריאה אחת %2$s%3$s</item>
-        <item quantity="two">שתי קריאות %2$s%3$s</item>
-        <item quantity="other">%1$s קריאות %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; יותר שואל אותך קודם</string>
-    <string name="card_line_then_asks">, ואז הוא שואל אותך</string>
-    <string name="card_line_total_in_window">%1$s בסך הכול %2$s%3$s</string>
-    <string name="card_line_up_to_each">עד %1$s לכל אחד</string>
     <plurals name="card_more">
         <item quantity="one">עוד אחד</item>
         <item quantity="two">עוד שניים</item>

@@ -97,14 +97,6 @@
   "card.left_extra_room": "restants {current} sur {own} + {extra} de marge supplémentaire{until}{note}",
   "card.limit_can_not_raised_right": "La limite ne peut pas être relevée d'ici pour le moment.",
   "card.limit_raised_read_balance_again": "La limite a été relevée. Relisez le solde avant de la relever encore.",
-  "card.line.calls_in_window": {
-    "one": "{count} appel {window}{then}",
-    "other": "{count} appels {window}{then}"
-  },
-  "card.line.more_asks": " ; au-delà, il vous demande d'abord",
-  "card.line.then_asks": ", puis il vous demande",
-  "card.line.total_in_window": "{amount} au total {window}{then}",
-  "card.line.up_to_each": "jusqu'à {amount} chacun",
   "card.more": {
     "one": "{count} de plus",
     "other": "{count} de plus"
