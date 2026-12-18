@@ -7,7 +7,7 @@ import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet } from "./cloud.js";
+import { cloudGet, cloudSend } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -18,13 +18,13 @@ import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
-import { needsParts } from "./needsparts.js";
+import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
-import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
+import { needsYouView, refuseConfirmView, setAllAsideConfirmView } from "./ui/needsyou.js";
 import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
@@ -297,12 +297,38 @@ function showConsentFromSettings(screen, redraw, keep) {
 async function showNeedsYou() {
   stopChat();
   const session = watch.get();
-  let list = null, home, note, confirming = null, tick;
-  const stepNotes = {}, stepBusy = {};
+  let list = null, home, note, confirming = null, clearing = null, tick;
+  const stepNotes = {}, stepBusy = {}, coachBusy = {};
+  const cloudCtx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  // Set aside: one of Coach's waiting chats, or every one ("*"); Home is read again after it, and a refusal says why.
+  const putAside = async (key, session_) => {
+    if (coachBusy[key] || coachBusy["*"]) return;
+    coachBusy[key] = true;
+    redraw();
+    const r = await setAside(cloudSend, cloudCtx, session_).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    note = r.ok ? undefined : r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline");
+    read();
+  };
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
+      coachBusy, onSetAside: (c) => putAside(c.session, c.session),
+      onWhy: (s) => { s.why = true; redraw(); },
+      onSignInAnswer: async (s) => {
+        const key = `${s.grant}/${s.site}`;
+        if (coachBusy[key]) return;
+        coachBusy[key] = true;
+        redraw();
+        const r = await answerSignIn(cloudSend, cloudCtx, s).catch(() => ({ status: 0 }));
+        delete coachBusy[key];
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        note = r.ok ? undefined : r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline");
+        read();
+      },
+      onSetAllAside: (clear) => { clearing = clear; redraw(); document.getElementById("set-all-no")?.focus(); },
       stepNotes, stepBusy, onStep: async (step, answer) => {
         // One answer at a time per step; KIFF's list (Home) is read again after it.
         if (stepBusy[step.handoff]) return;
@@ -316,6 +342,8 @@ async function showNeedsYou() {
         read();
       }, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
       onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
+    clearing && setAllAsideConfirmView({ clear: clearing, onCancel: () => { clearing = null; redraw(); document.getElementById("set-all-aside")?.focus(); },
+      onConfirm: () => { clearing = null; putAside("*", undefined); } }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
       confirming = null;

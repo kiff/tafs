@@ -13,7 +13,7 @@ import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
-import { COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
@@ -194,14 +194,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       const made = body.connections.map((c) => c.name);
       account.connections = [...(account.connections ?? []).filter((c) => !made.includes(c.name)),
         ...body.connections.map((c) => ({ name: c.name, url: c.url, control: true, mode: "verify", read_only: c.read_only === true }))];
-      // Then KIFF grows Coach's Cards in force signed with the ceiling with each tool no other Card of Coach's holds.
-      const grows = account.mandates.filter((m) => m.active && m.ceiling === "coach_listed");
-      const cards = grows.flatMap((m) => {
-        const added = made.filter((n) => !account.mandates.some((o) => o.subject === m.subject && (o.grants ?? []).some((g) => g.action === n)));
-        m.grants = [...(m.grants ?? []), ...added.map((action) => ({ action }))];
-        return added.length ? [{ id: m.id, added }] : [];
-      });
-      return new Response(JSON.stringify({ connected: made, already: [], replaced: [], cards }), { status: 201 });
+      return new Response(JSON.stringify({ connected: made, already: [], replaced: [] }), { status: 201 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections") {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -4370,52 +4363,25 @@ describe("Setup (kiff/agents#91)", () => {
     expect(w.account.coachSent).toBeUndefined();
   });
 
-  it("counts a listed tool's Card as given once Coach's Card signed with the ceiling holds it, never one the owner took away", async () => {
+  it("connects a listed tool on its own after the first consent, and still asks for its own Card: nothing grows a Card unsigned", async () => {
     const w = world();
     await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     const mcp = "https://tafs.test/v1/mcp";
     const read = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
     const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
-    // Coach's Cards in force with their grants, the one signed with the ceiling carrying it.
-    const held = (c: (typeof COACH_CARDS)[number], active = true): Mandate => ({ id: c.id, subject: "setup-acme", active,
-      grants: c.actions.map((action) => ({ action })), ...(c.id === COACH_CEILING_CARD ? { ceiling: COACH_CEILING } : {}) });
+    const held = (c: (typeof COACH_CARDS)[number]): Mandate => ({ id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })) });
     const cardOf = (tool: string) => COACH_CARDS.find((c) => c.actions.includes(tool))!;
-    process.env.TAFS_COACH_CEILING = "on";
-    try {
-      // A tool newly on KIFF's list, with a Card of its own here that was never signed: connected on its own, KIFF grows
-      // the ceiling Card with it, and nothing is asked: no batch, no Card.
-      w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
-      w.account.connections = given.filter((c) => c.name !== "web_read");
-      expect(await read()).toEqual({ state: "given" });
-      expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
-      expect(w.account.previewed ?? []).toEqual([]);
-      expect(w.account.mandates.find((m) => m.id === COACH_CEILING_CARD)!.grants!.map((g) => g.action)).toEqual([...cardOf("tafs_state").actions, "web_read"]);
-      // Read again: the ceiling Card KIFF lists now holds it.
-      expect(await read()).toEqual({ state: "given" });
-
-      // The owner revoked that tool's own Card: it stays theirs to give again, even where a ceiling Card lists it too.
-      w.account.coachSent = undefined;
-      w.account.mandates = [...COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c)), held(cardOf("web_read"), false)];
-      w.account.mandates.find((m) => m.id === COACH_CEILING_CARD)!.grants!.push({ action: "web_read" });
-      w.account.connections = given;
-      const revoked = await read();
-      expect(revoked.state).toBe("to_give");
-      expect(revoked.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
-
-      // No Card signed with the ceiling in force (it was revoked): the tool connects on its own, and its own Card is asked
-      // for with Coach's, as before.
-      w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c, c.id !== COACH_CEILING_CARD));
-      w.account.connections = given.filter((c) => c.name !== "web_read");
-      const none = await read();
-      expect(none.state).toBe("to_give");
-      expect(none.connect).toBeUndefined();
-      expect(none.card.body.cards.map((c: { id: string }) => c.id)).toEqual([COACH_CEILING_CARD, cardOf("web_read").id]);
-      // Held without the ceiling: Coach's Card is drafted again with it, once, the rest as given.
-      w.account.mandates = COACH_CARDS.map((c) => { const m = held(c); delete m.ceiling; return m; });
-      w.account.connections = given;
-      const again = await read();
-      expect(again.card.body.cards).toEqual([expect.objectContaining({ id: COACH_CEILING_CARD, ceiling: COACH_CEILING })]);
-    } finally { delete process.env.TAFS_COACH_CEILING; }
+    // A tool newly on KIFF's list, with a Card of its own never signed: the tool connects on its own, and its Card is the
+    // person's to sign, even where another Card of Coach's already lists the tool.
+    w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
+    w.account.mandates.find((m) => m.id === "coach-reads")!.grants!.push({ action: "web_read" });
+    w.account.connections = given.filter((c) => c.name !== "web_read");
+    const step = await read();
+    expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
+    expect(step.state).toBe("to_give");
+    expect(step.connect).toBeUndefined();
+    expect(step.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
+    expect(JSON.stringify(step.card.body)).not.toContain("ceiling");
   });
 
   it("starts once, needs the right to manage Cards and a draft, and never takes a taf's name", async () => {
