@@ -6178,6 +6178,28 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
+  // The Setup Eval 50268317477: Coach's version 2 revised the refund's Card under its id, and the trial's refund was refused
+  // as outside the authority. KIFF closes a money write on any Card covering it that opens no money, so a version whose
+  // money write opens none is refused at try, switch and going live, as Approve's built Cards never are.
+  it("refuses a version whose money write opens no money, and switches one whose grant opens it", async () => {
+    const w = twoVersions();
+    w.account.connections = [{ name: "create_refund_aaa1", class: "money" }, { name: "get_charge_aaa1", read_only: true, class: "read" }];
+    const day = [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }];
+    const draft = (cards: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards } as never }; };
+    draft([{ grants: [{ action: "create_refund_aaa1", per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }, { action: "get_charge_aaa1" }], aggregates: day, on_exceed: "owner" }]);
+    const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(sw).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
+    expect(String(sw.body.error)).toContain(`version 2's Card: "create_refund_aaa1" moves money, and KIFF refuses every call of it unless each Card covering it opens money`);
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_write_closed");
+    draft([{ grants: [{ action: "create_refund_aaa1" }], aggregates: day, on_exceed: "owner" }], "confirmed");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body.code).toBe("money_write_closed");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // The read beside it opens nothing, as a plain read does; the refund's grant opens money: the switch begins.
+    draft([{ grants: [{ action: "create_refund_aaa1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }, { action: "get_charge_aaa1" }], aggregates: day, on_exceed: "owner" }]);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
   // The Play review account's Refunds, version 4 (18 Dec): an improve put both charge reads on the reads Card, with KIFF's
   // count, and the owner installed it; KIFF decides those reads as money, and every lookup was refused. A version's money
   // lookups are held as Approve holds them, from KIFF's connection list, at try, switch and going live.

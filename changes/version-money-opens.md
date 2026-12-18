@@ -1,0 +1,1 @@
+- **Versions:** a version whose refund (or any money write) Card no longer opens money is refused at try, switch and going live, with what to draft again, instead of every call being refused after it is installed ([coach](../docs/coach.md)).
