@@ -185,3 +185,24 @@ test("Allow clicked while offline works again once back online", async () => {
   assert.equal(fake.state.aiConsent, "given");
   await ctx.close();
 });
+
+test("a re-read while the consent screen is up keeps the person's focus and their Tab", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Kept focus");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-allow");
+  const reads = fake.state.calls.length;
+  // Just after a send the chat is read again every 4 seconds.
+  await p.waitForTimeout(5000);
+  assert.ok(fake.state.calls.length > reads, "the chat was read again");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-allow", "focus stays on Allow");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Kept focus")));
+  assert.equal(fake.state.aiConsent, "given");
+  await ctx.close();
+});
