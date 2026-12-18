@@ -280,3 +280,30 @@ test("Back while Allow is on its way: nothing is sent from Home", async () => {
   fake.state.aiConsent = "given";
   await ctx.close();
 });
+
+test("Esc while Allow is on its way does nothing: the screen stays, one consent, one message", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Esc mid-allow");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  const consentsBefore = fake.state.sent.filter((s) => s.route === "ai-consent").length;
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
+  await p.click("#consent-allow");
+  await p.waitForSelector("#consent-not-now[disabled]");
+  // Focus inside the screen, so Esc reaches it.
+  assert.equal(await p.evaluate(() => document.activeElement?.closest(".consent-screen") !== null), true);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  assert.equal(await p.locator(".consent-screen").count(), 1, "Esc waits for Allow's answer");
+  release();
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Esc mid-allow")));
+  assert.equal(fake.state.sent.filter((s) => s.route === "ai-consent").length - consentsBefore, 1);
+  assert.equal(fake.state.chats.get("coach-1").messages.filter((m) => m.text === "Esc mid-allow").length, 1);
+  await p.unroute("**/fake/cloud/v1/me/ai-consent");
+  await ctx.close();
+});
