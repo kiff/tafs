@@ -6934,6 +6934,25 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       return [
         { n: "17a delete asks each time, opened and asking", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ opens: [{ class: "delete" }], gate: "asks", tool_class: "delete" })], want: { outcome: "sign" }, why: "a delete opened on a Card that comes home, KIFF asking" },
         { n: "17b delete asks each time, not opened", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ gate: "closed", tool_class: "delete" })], want: { outcome: "answered", answer: expect.stringContaining('KIFF would run calls of "delete_ticket_k3" on these Cards without asking (its gate on the draft is "closed")') }, why: "every call refused where the owner agreed each one asks: the asks-each-time check reads writes too, as row 15 refuses money" },
+        // A write agreed "asks each time" is held by a count of 0 only where KIFF counts that write's calls with it (kiff/cloud
+        // AllCalls: no per, no actions; CallsOf(action): actions naming it), on a Card that grants it and comes home.
+        ...((): Row[] => {
+          const zero = (more: Record<string, unknown> = {}) => ({ quantity: "count", window: "calendar_day", limit: 0, ...more });
+          const held = (aggregates: unknown[], over = "owner", grants: unknown[] = [{ action: "delete_ticket_k3", gate: "none", tool_class: "delete" }]) => ({ id: "c", subject: "refunds-x", on_exceed: over, grants, aggregates });
+          const list = { tool: "list_tickets", name: "list_tickets_k3", title: "List tickets", read_only: true };
+          const base = { tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns };
+          const unheld = expect.stringContaining('KIFF would run calls of "delete_ticket_k3" on these Cards without asking (its gate on the draft is "none")');
+          return [
+            { n: "17c delete asks each time, a count of 0 over every call", ...base, cards: [held([zero()])], want: { outcome: "sign" }, why: "every call is past 0 on a Card that comes home: KIFF asks for each" },
+            { n: "17d delete asks each time, a count of 0 naming it", ...base, cards: [held([zero({ actions: ["delete_ticket_k3"] })])], want: { outcome: "sign" }, why: "KIFF's CallsOf counts the delete's calls" },
+            { n: "17e delete asks each time, a count of 0 for another action only", ...base, cards: [held([zero({ actions: ["send_reply_k3"] })])], want: { outcome: "answered", answer: unheld }, why: "the 0 counts another action's calls: the delete runs unasked" },
+            { n: "17f delete asks each time, a count other than 0", ...base, cards: [held([zero({ limit: 5 })])], want: { outcome: "answered" }, why: "five deletes a day run unasked" },
+            { n: "17g delete asks each time, the 0 on a Card that doesn't grant it", ...base, tools: [del, list], connections: [...conns, { name: "list_tickets_k3", class: "read" }], cards: [held([]), held([zero()], "owner", [{ action: "list_tickets_k3", gate: "none", tool_class: "read" }])], want: { outcome: "answered", answer: unheld }, why: "another Card's 0 never counts the delete's calls" },
+            { n: "17h delete asks each time, a 0 per item", ...base, cards: [held([zero({ per: "ticket_id" })])], want: { outcome: "answered" }, why: "each ticket's first delete runs unasked" },
+            { n: "17j delete asks each time, KIFF's own count beside it", ...base, cards: [held([{ quantity: "count", window: "calendar_day", limit: 10_000, origin: "guard" }])], want: { outcome: "answered", answer: unheld }, why: "KIFF's guard lets 10,000 deletes a day run unasked" },
+            { n: "17i delete asks each time, a 0 on a Card that refuses", ...base, cards: [held([zero()], "refuse")], want: { outcome: "answered" }, why: "a Card that doesn't come home asks nobody" },
+          ];
+        })(),
       ];
     })(),
     { n: "22 a newer notice, not agreed", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("isn't agreed yet, so the owner is looking at rules they haven't agreed to") }, why: "the owner's last notice isn't the one they agreed" },

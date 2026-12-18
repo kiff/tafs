@@ -674,12 +674,14 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
         ? fold(x.gate_else) === "asks" && ["asks", "closed"].includes(fold(x.gate))
         : fold(x.gate) === "asks";
       if (covering.some(holds)) continue;
-      // A write asks each call on a Card that comes home with a count of 0 (each call is past it: B17's asking Card), the
-      // shape KIFF holds every call on whatever class it stores; its gate saying so is enough too.
+      // A write asks each call on a Card that grants it, comes home, and counts its calls with a limit of 0 (each call is past
+      // it: B17's asking Card), the shape KIFF holds every call on whatever class it stores; its gate saying so is enough too.
+      // The count must count this write's calls as KIFF counts them (kiff/cloud AllCalls, CallsOf): no `per`, and `actions`
+      // empty or naming it. A 0 for another action alone, or per item, leaves this write's calls unasked.
       if (t.read_only !== true && cards.some((raw) => {
         const c = raw as { on_exceed?: unknown; grants?: unknown; aggregates?: unknown };
         return fold(c.on_exceed) === "owner" && Array.isArray(c.grants) && c.grants.some((x) => fold((x as { action?: unknown }).action) === name)
-          && Array.isArray(c.aggregates) && c.aggregates.some((a) => fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0 && !(a as { per?: unknown }).per);
+          && Array.isArray(c.aggregates) && c.aggregates.some((a) => countsEveryCallAtZero(a, name));
       })) continue;
       // None asks. A grant with no gate: KIFF has no class stored under that name (a tool planque names one way and
       // KIFF's gateway another), so nothing says it asks: unproved is refused (a Setup Eval, 18 Dec: the charge read's Card
@@ -732,6 +734,16 @@ export function moneyUnopened(grants: readonly ApprovalGrant[], cards: readonly 
     }
   }
   return undefined;
+}
+
+/** A total that holds every call of `name` for the owner: a count of 0 over that action's calls, as KIFF counts them (kiff/cloud
+ * `AllCalls`: no `per` and no `actions`; `CallsOf(action)`: `actions` naming it). */
+function countsEveryCallAtZero(a: unknown, name: string): boolean {
+  const x = (a ?? {}) as { quantity?: unknown; limit?: unknown; per?: unknown; actions?: unknown };
+  if (fold(x.quantity) !== "count" || x.limit !== 0 || fold(x.per)) return false;
+  if (x.actions === undefined || x.actions === null) return true;
+  if (!Array.isArray(x.actions)) return false;
+  return x.actions.length === 0 || x.actions.some((v) => fold(v) === name);
 }
 
 /** A Card that bounds a money call for KIFF on its own: a grant for the action opening money `within`, a cap on its calls
