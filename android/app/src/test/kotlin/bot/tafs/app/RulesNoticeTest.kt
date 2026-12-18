@@ -104,8 +104,8 @@ class RulesNoticeTest {
   }
 
   /**
-   * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`), which also needs the rows (no `lines_error`,
-   * a digest, a line on each Card): the app draws the rows either way and never judges them itself (no copy of the rule here).
+   * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`) alone: the app draws the rows either way and
+   * never judges the notice or its rows itself (no copy of the rule here). tafs cloud checks the rows at the answer (`rows_digest`).
    */
   private fun overRows(agreeable: Boolean) {
     val thread = listOf(shown(rowsNotice()), shown(confirm.copy(agreeable = agreeable), at = "03:25"))
