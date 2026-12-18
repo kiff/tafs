@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, moneyClassLine, titledWords } from "../src/cloud/approval.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -3844,20 +3844,15 @@ describe("an approval card's \"What this taf may do\" never reaches an app", () 
   // Attack: Coach writes a summary of what the taf may do that understates its Card, and the person approves on it
   // Refused: the block is dropped from the card before any app reads it
   it("drops the block on a read with the phone's proof, and on one without", async () => {
-    process.env.TAFS_MAY_DO = "on";
-    try {
-      const s = services();
-      s.grants = [grant({ status: "pending", vendor: "shop.example", provider: "browser" }, { browser: { sites: ["shop.example"] } })];
-      const w = await world(s, { may_do: { opened: [{ category: "web", words: "find a cable" }], sites: ["shop.example"] } }, { said: "find a cable" });
-      for (const headers of [{}, { "accept-language": "fr" }]) {
-        const r = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers);
-        const card = (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")?.component;
-        expect(card).toBeDefined();
-        expect(card).not.toHaveProperty("may_do");
-        expect(JSON.stringify(r.body)).not.toContain("find a cable\",\"category");
-      }
-    } finally {
-      delete process.env.TAFS_MAY_DO;
+    const s = services();
+    s.grants = [grant({ status: "pending", vendor: "shop.example", provider: "browser" }, { browser: { sites: ["shop.example"] } })];
+    const w = await world(s, { may_do: { opened: [{ category: "web", words: "find a cable" }], sites: ["shop.example"] } }, { said: "find a cable" });
+    for (const headers of [{}, { "accept-language": "fr" }]) {
+      const r = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers);
+      const card = (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")?.component;
+      expect(card).toBeDefined();
+      expect(card).not.toHaveProperty("may_do");
+      expect(JSON.stringify(r.body)).not.toContain("find a cable\",\"category");
     }
   });
 });
