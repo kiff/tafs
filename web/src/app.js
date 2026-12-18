@@ -211,8 +211,8 @@ async function showChat(taf) {
       redraw();
       const { screen, words, id } = asked;
       const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
-      // The person left the chat meanwhile: nothing more is drawn or sent from here.
-      if (consent !== asked) return;
+      // The person left the chat meanwhile (Back, or another screen): nothing more is drawn or sent from here.
+      if (left || consent !== asked) return;
       // Not reached (offline): the screen stays, and Allow works again.
       if (!r.given && !r.screen && r.status === 0) {
         asked.busy = false;

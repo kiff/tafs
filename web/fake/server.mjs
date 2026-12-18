@@ -175,7 +175,15 @@ export function handler(state) {
       if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body : notYet);
       const b = JSON.parse(raw || "{}");
       state.sent.push({ route: "ai-consent", body: b });
-      if (b.version !== notYet.consent.version) return json(res, 409, cases.find((c) => c.name === "a yes from an older screen").body);
+      // A test may have the words change once while the screen is up: the first yes is to the old words, so it's a 409
+      // naming the new version, which the next yes then gives.
+      if (state.wordsChangeTo && b.version !== state.wordsChangeTo) {
+        const again = structuredClone(cases.find((c) => c.name === "a yes from an older screen").body);
+        again.consent.version = state.wordsChangeTo;
+        again.consent.words.title = "Your data and the AI, updated";
+        return json(res, 409, again);
+      }
+      if (b.version !== (state.wordsChangeTo ?? notYet.consent.version)) return json(res, 409, cases.find((c) => c.name === "a yes from an older screen").body);
       state.aiConsent = "given";
       return json(res, 200, cases.find((c) => c.name === "given").body);
     }
