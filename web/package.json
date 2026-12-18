@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "e2e": "node --test e2e/*.e2e.test.js",
-    "preview": "node fake/server.mjs"
+    "preview": "node fake/server.mjs",
+    "package": "node scripts/package.mjs dist"
   }
 }

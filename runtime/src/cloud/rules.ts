@@ -987,8 +987,8 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
     }
     if (!totals.length) {
       // A refused day's total stands beside them: on the amount, or a count of its calls, as KIFF bounds money by either.
+      // KIFF adds its own count to this Card on accept (its rule 1), bound by the openings digest the owner signs.
       if (!refused.some((l) => l.window !== "call" && (summed(l.quantity) || l.quantity === "count") && l.limit > 0 && !l.per)) return "held_total";
-      totals.push({ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" });
     }
     out.push(card("held", caps, totals));
   }
@@ -1117,6 +1117,9 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (a.measure !== undefined && a.measure !== (a.quantity.trim() === "count" ? "attempts" : "effects")) return undefined;
     // Whose total it is counts too: KIFF's count drafted as the owner's would be shown and said as a limit they set.
     if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard") return undefined;
+    // KIFF's own count, exactly as KIFF marks it, is KIFF's to place (it adds it on accept): read on neither side. Any
+    // other total marked a guard still keys, so a ceiling of another shape is never the Cards the rules give.
+    if (isKiffsGuard(a)) continue;
     totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" ? "guard" : "owner"]));
   }
   return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? "owner"]);

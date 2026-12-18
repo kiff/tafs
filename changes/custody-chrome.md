@@ -1,0 +1,1 @@
+- **Setup:** a connection signed in through your own Chrome now says the sign-in stays in your Chrome and tafs doesn't keep it, and names no one else as holding it ([api](../docs/api.md)).

@@ -7,9 +7,10 @@ import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start }) {
   const screen = direction(w.lang);
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
+  if (!thread && start) return h("main", { class: "chat" }, top, startAskView(w, start));
   if (!thread) return h("main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
   for (const m of thread.messages) {
@@ -31,11 +32,27 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
       h("div", { class: "choices" }, q.choices.map((c) => h("button", { class: "quiet choice", onclick: () => onAnswer(q, c) }, c.label)))));
   }
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
-  const box = h("textarea", { id: "message", rows: 2, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next") });
+  // The box wraps and grows to six lines, then scrolls; Return sends, Shift-Return or Option-Return adds a line, as the
+  // Mac's composer (tafs-macos#493). A key that finishes an input method's composition never sends.
+  const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, sixLines(box)) + "px"; };
+  const box = h("textarea", { id: "message", rows: 1, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next"),
+    oninput: () => grow(),
+    onkeydown: (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      form.requestSubmit();
+    } });
   const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
     box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
   parts.push(form);
   return h("main", { class: "chat" }, parts);
+}
+
+/** Six lines of the box's own text, its padding included: as tall as it grows before it scrolls. */
+function sixLines(box) {
+  const s = getComputedStyle(box);
+  const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.45 || 20;
+  return line * 6 + (parseFloat(s.paddingTop) || 0) + (parseFloat(s.paddingBottom) || 0) + (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0);
 }
 
 /** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
@@ -48,10 +65,27 @@ export function consentView({ screen, onAllow, onNotNow, busy = false, keys = { 
   const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
     onkeydown: (e) => { keys.lastKey = e.key; if (e.key === "Escape" && !busy) onNotNow(); } },
     h("h2", { id: "consent-title" }, screen.title),
+    // What's new, for a yes at an earlier version: above the lines it brings.
+    screen.whatsNew && h("p", { class: "whats-new" }, screen.whatsNew),
     screen.lines.map((l) => h("p", {}, l)),
     h("div", { class: "actions" },
       // While Allow is on its way, Not now waits for its answer: tafs cloud may already be recording the yes.
       h("button", { class: "quiet", id: "consent-not-now", type: "button", disabled: busy, "aria-disabled": busy ? "true" : undefined, onclick: () => { if (!busy) onNotNow(); } }, screen.notNow),
       h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { if (!keys.redrawing) keys.tabbed = keys.lastKey === "Tab"; }, onblur: () => { if (!keys.redrawing) keys.tabbed = false; } }, screen.allow)));
   return dialog;
+}
+
+/**
+ * Coach's start on a browser that asks its phone (tafs-macos `PhoneAskArea`, #496): "This device can't approve…", then Start,
+ * which asks the phone; while the ask waits, its line ("Sent to {phone}") and Cancel; once it's over, its outcome and Ask
+ * again where the design offers it. The phone starts Coach; this page follows it.
+ */
+export function startAskView(w, { line, busy, onAsk, onCancel }) {
+  const first = !line;
+  return h("section", { class: "start-ask", id: "coach-start" },
+    h("p", {}, w("approval.device_can_not_approve_approve")),
+    // A line that repeats the one above (a refused "can't approve") isn't drawn twice.
+    line && line.text !== w("approval.device_can_not_approve_approve") ? h("p", { class: line.cancel ? "needs-you" : "soft", "aria-live": "polite" }, line.text) : null,
+    line?.cancel ? h("button", { class: "quiet", id: "coach-start-cancel", onclick: onCancel }, w("common.cancel")) : null,
+    first || line.again ? h("button", { class: "approve", id: "coach-start-ask", disabled: Boolean(busy), onclick: onAsk }, busy ? w("common.sending") : first ? w("coach.start") : w("approval.ask_again")) : null);
 }
