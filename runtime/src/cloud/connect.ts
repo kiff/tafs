@@ -98,9 +98,17 @@ const BROWSER_ENTRY = "browser";
  * a bad one is said before planque is asked.
  */
 export const LOGIN = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(\.[A-Za-z0-9-]{1,63})+$/;
+/** planque's refusal line, one line of at most 200 characters, from its `{error}`; a fixed line when it sends none. */
+function refusalLine(text: string): string {
+  let said: unknown;
+  try { said = (JSON.parse(text) as { error?: unknown }).error; } catch { said = undefined; }
+  const line = typeof said === "string" ? said.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 200).trim() : "";
+  return line || "planque refused this connection";
+}
+
 export const validLogin = (v: unknown): v is string => typeof v === "string" && v.length <= 254 && LOGIN.test(v);
 
-async function call(fetchFn: Fetch, url: string, bearer: string, init: { method: string; body?: unknown }): Promise<unknown> {
+async function call(fetchFn: Fetch, url: string, bearer: string, init: { method: string; body?: unknown; refusals?: true }): Promise<unknown> {
   let res: Response;
   try {
     res = await fetchFn(url, {
@@ -114,6 +122,8 @@ async function call(fetchFn: Fetch, url: string, bearer: string, init: { method:
   const text = await res.text();
   if (res.status === 404) throw new ConnectError(404, "no such app in the catalog");
   if (res.status === 401 || res.status === 403) throw new ConnectError(403, "you may not connect apps on this account");
+  // planque's refusal of what was asked (409), with its own line, where the caller relays it (a direct start).
+  if (res.status === 409 && init.refusals) throw new ConnectError(409, refusalLine(text));
   if (!res.ok) throw new ConnectError(502, "planque didn't answer; try again");
   try {
     return JSON.parse(text);
@@ -432,7 +442,7 @@ export async function startApp(fetchFn: Fetch, base: string, tenant: string, bea
   if (login !== undefined && !validLogin(login)) throw new ConnectError(400, "login is one email address: no space, colon, slash or other character");
   const got = await call(fetchFn, `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/catalog/${encodeURIComponent(entry)}/grants`, bearer,
     // The taf's name, one line, for the words the owner reads and signs ("Connect Gmail for Refunds").
-    { method: "POST", body: { agent, ...(direct ? { direct: true } : {}), ...(agentName ? { agent_name: agentName.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 60).trim() } : {}), ...(login !== undefined ? { login } : {}) } }) as { grant?: unknown; needs_key?: unknown };
+    { method: "POST", ...(direct ? { refusals: true as const } : {}), body: { agent, ...(direct ? { direct: true } : {}), ...(agentName ? { agent_name: agentName.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 60).trim() } : {}), ...(login !== undefined ? { login } : {}) } }) as { grant?: unknown; needs_key?: unknown };
   if (!got.grant || typeof got.grant !== "object") throw new ConnectError(502, "planque didn't answer; try again");
   return { grant: got.grant, ...(got.needs_key === true ? { needs_key: true as const } : {}) };
 }

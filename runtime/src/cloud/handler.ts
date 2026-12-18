@@ -17618,8 +17618,11 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
         if (!coach) throw new HTTPError(409, "Coach isn't set up on this account yet, so there's no one to connect the app for", { code: "no_coach" });
         const row = await listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry.replace(/@\d+$/, "").replace(/^connector:[^:]+:/, ""))
           .then((page) => page.apps.find((a) => a.entry === entry)).catch(() => undefined);
-        if (row?.direct !== true) throw new HTTPError(409, "This app connects through a taf: ask Coach to set one up that uses it", { code: "direct_not_offered" });
-        return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined, true);
+        const notOffered = (said = "This app connects through a taf: ask Coach to set one up that uses it") => new HTTPError(409, said, { code: "direct_not_offered" });
+        if (row?.direct !== true) throw notOffered();
+        // planque refuses a direct start it can't keep to reading (409): said as the same refusal, never widened here.
+        return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined, true)
+          .catch((err: unknown) => { throw err instanceof ConnectError && err.status === 409 ? notOffered(err.message) : err; });
       }
       if (typeof body.taf !== "string") throw new HTTPError(400, "taf is the taf this connection is for, or left out to connect the app directly");
       const taf = await owned(me, body.taf, deps);

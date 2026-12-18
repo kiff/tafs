@@ -12765,11 +12765,14 @@ describe("Connect apps: which taf a connection goes to", () => {
         { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" },
         { entry: "connector:p:gmail", vendor: "gmail", title: "Gmail", how: "oauth", state: "available" },
         { entry: "typeform@1", vendor: "Typeform", title: "Typeform", how: "oauth", state: "available", direct: true },
+        { entry: "connector:p:googledrive", vendor: "googledrive", title: "Google Drive", how: "oauth", state: "available", direct: true },
         // An entry whose slug isn't its vendor's: only the catalog says it's Stripe.
         { entry: "acme-pay@2", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" },
       ] });
       if (url.includes("/catalog/") && url.endsWith("/grants") && init?.method === "POST") {
         const sent = JSON.parse(String(init.body)) as { agent: string; login?: string; direct?: boolean };
+        // planque's direct start for an app it can't keep to reading: refused, never widened.
+        if (sent.direct && url.includes("googledrive")) return new Response(JSON.stringify({ error: "Google Drive connects through a taf. Ask Coach to set one up for it." }), { status: 409 });
         started.push(`${decodeURIComponent(url.split("/catalog/")[1]!.replace(/\/grants$/, ""))} for ${sent.agent}${sent.login ? ` as ${sent.login}` : ""}${sent.direct ? " direct" : ""}`);
         return ok({ grant: { id: "g-new" } });
       }
@@ -12909,6 +12912,10 @@ describe("Connect apps: which taf a connection goes to", () => {
       expect(refused).toMatchObject({ status: 409, body: { code: "direct_not_offered" } });
       expect(refused.started).toEqual([]);
     }
+    // planque refuses a direct start it can't keep to reading: the same refusal, in planque's words, and no grant.
+    const wide = await post(w, "connector:p:googledrive", undefined as unknown as string);
+    expect(wide).toMatchObject({ status: 409, body: { code: "direct_not_offered", error: "Google Drive connects through a taf. Ask Coach to set one up for it." } });
+    expect(wide.started).toEqual([]);
     contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (no tools, a sign-in that asks the vendor for no more than reading); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct.", r.body);
     expect((await post(w, "typeform@1", undefined as unknown as string, { login: "not one" })).body).toMatchObject({ code: "login_invalid" });
     // Someone who can't manage Cards connects nothing, and a taf that isn't a string is refused.
