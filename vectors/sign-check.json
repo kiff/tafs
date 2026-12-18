@@ -1,0 +1,765 @@
+{
+ "about": "Shown = signed: every app's SignCheck.draft reads each row. draft is the exact bytes to sign, preview is KIFF's answer to this device's own preview of them (null: it failed), agent is the step's own. out is sign (KIFF's lines per Card, in the draft's order) or refuse (why). One fault per refuse row.",
+ "rows": [
+  {
+   "name": "A1 a money Card: a limit each and a total a day, money opened",
+   "why": "KIFF's words for a money Card, as served",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "Refund a payment: up to €100.00 each",
+      "€500.00 in total a day"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A2 a count Card: calls a day",
+   "why": "a count is KIFF's line, never the app's",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":20,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges",
+       "20 calls a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges",
+      "20 calls a day"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A3 a read Card that asks each time (a count of 0)",
+   "why": "the gate is in KIFF's words; the phone never words it",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"read_charge\"}],\"id\":\"refunds-lookup\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-lookup",
+      "lines": [
+       "Look up a charge: asks you each time"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "Look up a charge: asks you each time"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A4 an item Card: one resource",
+   "why": "a resource is KIFF's line",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"send_reply\",\"resource\":{\"parameter\":\"channel\",\"values\":[\"support\"]}}],\"id\":\"support-replies\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "support-replies",
+      "lines": [
+       "Send a reply: only in support"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "Send a reply: only in support"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A5 money opened, then delete opened",
+   "why": "each opening worded by KIFF",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}]},{\"action\":\"delete_draft\",\"opens\":[{\"class\":\"delete\"}]}],\"id\":\"refunds-cleanup\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-cleanup",
+      "lines": [
+       "Refund a payment: asks you each time",
+       "Delete a draft: asks you each time"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "Refund a payment: asks you each time",
+      "Delete a draft: asks you each time"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A6 two Cards, KIFF's preview answers them in the other order",
+   "why": "drawn in the draft's order, never the preview's",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"},{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     },
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges: reads only"
+     ],
+     [
+      "Refund a payment: up to €100.00 each",
+      "€500.00 in total a day"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A8 no contract_digest on either side",
+   "why": "a digest absent from both is equal",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges: reads only"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A14 a line with direction marks",
+   "why": "SignCheck hands KIFF's line on as served; the screen draws it through its visible filter",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "‫List charges‬: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "‫List charges‬: reads only"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A15 a purchase-rule Card",
+   "why": "a purchase rule is KIFF's line",
+   "agent": "shop",
+   "draft": "{\"agent_id\":\"shop\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"browse_pay_vqdf\",\"opens\":[{\"class\":\"money\"}],\"purchase\":{\"categories\":[\"office_supplies\"],\"currency\":\"EUR\",\"mode\":\"ask_each_time\",\"per_purchase\":500,\"purchases_per_day\":3}}],\"id\":\"shop-buys\",\"subject\":\"shop\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "shop",
+    "cards": [
+     {
+      "id": "shop-buys",
+      "lines": [
+       "Buy: up to €5.00 each, 3 a day, asks you each time"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "Buy: up to €5.00 each, 3 a day, asks you each time"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A16 a revision of a Card in force: KIFF words the change",
+   "why": "a revision's lines are KIFF's too",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":40,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges",
+       "40 calls a day (was 20)"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges",
+      "40 calls a day (was 20)"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A17 blank lines among KIFF's",
+   "why": "blanks are dropped, nothing invented",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "",
+       "List charges: reads only",
+       "   "
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges: reads only"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A22 a label outside ASCII, written as JCS writes it",
+   "why": "JCS keeps UTF-8 as it is: the bytes are their own canonical form",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Rückerstattungen\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "sign": [
+     [
+      "List charges: reads only"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A10a keys not in JCS order",
+   "why": "the bytes signed must be their own canonical JSON",
+   "agent": "refunds",
+   "draft": "{\"label\":\"Refunds\",\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "canonical"
+   }
+  },
+  {
+   "name": "A10b a space after a colon",
+   "why": "no white space in JCS",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\": \"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "canonical"
+   }
+  },
+  {
+   "name": "A10c a number written 40.50",
+   "why": "JCS writes 40.5",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":40.50,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "canonical"
+   }
+  },
+  {
+   "name": "A18 a key written twice",
+   "why": "a key twice is never its own canonical form",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "canonical"
+   }
+  },
+  {
+   "name": "A10d an integer past 2^53",
+   "why": "an integer JCS can't write exactly",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":9007199254740993,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "canonical"
+   }
+  },
+  {
+   "name": "A12 KIFF's preview failed",
+   "why": "no preview, nothing drawn",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": null,
+   "out": {
+    "refuse": "preview"
+   }
+  },
+  {
+   "name": "A9 a key a draft doesn't have (on_exceed at the top)",
+   "why": "only a draft's keys",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"on_exceed\":\"owner\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "A11a another agent at the top",
+   "why": "the step's own agent only",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"mail\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"mail\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "agent"
+   }
+  },
+  {
+   "name": "A20 the step names no agent",
+   "why": "a blank agent never signs",
+   "agent": "",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "agent"
+   }
+  },
+  {
+   "name": "A11b a Card with no subject",
+   "why": "every Card is the step's agent's",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "agent"
+   }
+  },
+  {
+   "name": "A11c a Card for another agent",
+   "why": "every Card is the step's agent's",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"mail\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "agent"
+   }
+  },
+  {
+   "name": "A8a the openings digest isn't KIFF's",
+   "why": "KIFF's digests, exactly",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_2\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "digest"
+   }
+  },
+  {
+   "name": "A8c the contract digest isn't KIFF's",
+   "why": "KIFF's digests, exactly",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_2\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "digest"
+   }
+  },
+  {
+   "name": "A19a an openings digest the preview doesn't have",
+   "why": "present on one side only",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "digest"
+   }
+  },
+  {
+   "name": "A19b a contract digest only the preview has",
+   "why": "present on one side only",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "digest"
+   }
+  },
+  {
+   "name": "A13a no cards",
+   "why": "nothing to draw",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "unworded"
+   }
+  },
+  {
+   "name": "A13b cards empty",
+   "why": "nothing to draw",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "unworded"
+   }
+  },
+  {
+   "name": "A7a a Card KIFF's preview didn't word",
+   "why": "every Card worded by KIFF",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"},{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "unworded"
+   }
+  },
+  {
+   "name": "A7b a Card worded only with blanks",
+   "why": "blank lines are no words",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"domain\":\"gateway\",\"grants\":[{\"action\":\"list_charges\"}],\"id\":\"refunds-reads\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "",
+       "  "
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "unworded"
+   }
+  },
+  {
+   "name": "A21 a Card that isn't an object",
+   "why": "a Card is an object",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[\"refunds-reads\"],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\"}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-reads",
+      "lines": [
+       "List charges: reads only"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "unworded"
+   }
+  }
+ ]
+}
