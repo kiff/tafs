@@ -20,13 +20,13 @@ const ROOT = join(here, "..", "skills", "coach");
 const MODULE = join(here, "..", "src", "coach-skills.ts");
 
 describe("Coach's skills, as files", () => {
-  // build-a-domain (design/coach-domain-skills.md in kiff/work): the owner agrees to KIFF's lines as they come, and a draft KIFF
-  // didn't save is asked again in Coach's words, never with KIFF's keys (legal-i18n's two conditions, 18 Dec).
+  // build-a-domain: the owner agrees to KIFF's lines as they come, and a draft KIFF
+  // didn't save is asked again in Coach's words, never with KIFF's keys.
   it("has build-a-domain show KIFF's lines as KIFF wrote them, and ask again in its own words with none of KIFF's keys", () => {
     const body = COACH_SKILLS.find((k) => k.name === "build-a-domain")!.body.replace(/\s+/g, " ");
     expect(body).toContain("the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language: never your summary of them.");
     expect(body).toContain("ask the owner again, in your own words, about the one thing KIFF named, and never write KIFF's keys");
-    // Coach writes the walk alone: KIFF writes the grammar, the slug and every bound (qa-kiff's fixed shape).
+    // Coach writes the walk alone: KIFF writes the grammar, the slug and every bound, in a fixed shape.
     expect(body).toContain("Never write YAML, a slug, a limit, an amount or a window.");
     expect(body).toContain("never activate it");
   });

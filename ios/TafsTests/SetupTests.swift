@@ -1241,7 +1241,7 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(e("error", #"{"error":"x"}"#), .broken)
         XCTAssertNil(e("delta", #"{"kind":"tool_result"}"#))
         XCTAssertEqual(AppModel.activityWords("kiff_draft"), "Preparing the Card…")
-        // A domain saved for the owner: the steps of their work, never "domain" (legal-i18n 7831307820).
+        // A domain saved for the owner: the steps of their work, never "domain".
         XCTAssertEqual(AppModel.activityWords("kiff_domain_draft"), "Saving the steps of the work…")
         XCTAssertEqual(AppModel.activityWords("kiff__kiff_domain_built"), "Saving the steps of the work…")
         XCTAssertNil(AppModel.activityWords("show"))

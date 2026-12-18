@@ -24,7 +24,7 @@ describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
     expect(s.call("planque", { action: "grants" })).toBe("Looking up your connections…");
     expect(s.call("kiff_draft", { action: "submit" })).toBe("Drafting the Card…");
     expect(s.call("kiff_card", { agent: "a" })).toBe("Reading the taf's Card…");
-    // A domain saved for the owner (build-a-domain, pick-a-domain): its own words, never "Working…" (qa-review 7831256589).
+    // A domain saved for the owner (build-a-domain, pick-a-domain): its own words, never "Working…".
     expect(WORDS_EN.doing_domain, "doing_domain is worded").toEqual(expect.stringMatching(/…$/));
     expect(s.call("kiff_domain_draft", { template: "booking" })).toBe(WORDS_EN.doing_domain);
     expect(s.call("kiff_domain_built", { thing: "booking" })).toBe(WORDS_EN.doing_domain);
@@ -50,7 +50,7 @@ describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
   });
 });
 
-describe("a domain saved for the owner, in every language (legal-i18n 7831307820)", () => {
+describe("a domain saved for the owner, in every language", () => {
   it("says the steps of the work for both domain tools, in each language, and never the word domain", () => {
     for (const lang of LANGUAGES) {
       const s = new Steps(new Map(), lang);
