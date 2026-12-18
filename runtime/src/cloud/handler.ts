@@ -99,7 +99,7 @@ import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
-import { type Handling, handlingCountOf, HandlingCursorError, handlingOf, handlingPage } from "./handling.js";
+import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
@@ -460,6 +460,12 @@ export interface Deps {
    * item tools and routes answer not found.
    */
   items?: { on: boolean };
+  /**
+   * "What I'm handling" beside the taf's chat (handling.ts: TAFS_CHAT_HANDLING, and TAFS_CHAT_HANDLING_TENANTS for some
+   * accounts only). Off, missing, or an account not in the list: the conversation read serves no `handling` field, and
+   * nothing else in the chat changes. `true` is on for every account.
+   */
+  chatHandling?: boolean | ChatHandlingAccess;
   /**
    * State lines in the taf's chat (chatlines.ts: TAFS_CHAT_STATE_LINES, and TAFS_CHAT_STATE_LINES_TENANTS for some
    * accounts only). Off, missing, or an account not in the list: the conversation read serves no `chat_lines` field,
@@ -1715,7 +1721,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { session, report: report(run, langOf(event)) };
   }
   if (parts.length === 4 && method === "GET" && action === "handling") {
-    // The running list's full page (handling.ts handlingPage), read as the chat's list is, for someone who manages the taf.
+    // The running list's full page (handling.ts handlingPage): there only while the list is on for the account, and
+    // read as the chat's list is, for someone who manages the taf.
+    if (!handlingFor(deps.chatHandling, me.tenantID)) throw new HTTPError(404, "not found");
     if (taf.job === SETUP_JOB || !(await managesTaf(event, me, taf, deps))) return { groups: [] };
     const { cases, caseRuns, runs } = await openWork(event, me, taf, deps)();
     if (!cases || !caseRuns) throw new HTTPError(503, "the list can't be read now");
@@ -4076,8 +4084,9 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /**
- * "What I'm handling" for the taf's chat (handling.ts), for every account, only for someone who manages the taf, who
- * can open its cases. Its open cases and its scheduled runs paused on
+ * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
+ * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
+ * manages the taf, who can open its cases. Its open cases and its scheduled runs paused on
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
@@ -4107,6 +4116,7 @@ function openWork(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): () 
 }
 
 async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps, work: () => Promise<OpenWork>): Promise<Handling | undefined> {
+  if (!handlingFor(deps.chatHandling, me.tenantID)) return undefined;
   const none: Handling = { handling: [], more: 0 };
   if (!manages || taf.job === SETUP_JOB) return none;
   try {

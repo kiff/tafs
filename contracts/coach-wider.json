@@ -82,8 +82,6 @@
     "voice": {
       "available": false,
       "why": "off"
-    },
-    "handling": [],
-    "more": 0
+    }
   }
 }

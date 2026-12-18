@@ -6,7 +6,7 @@ import { pausedOn } from "./paused.js";
 /**
  * "What I'm handling": the taf's open work, served beside its chat (`handling` on GET /v1/tafs/{id}/conversation), so the
  * person reads what the taf is on without opening Activity: a running list, never a to-do screen. It's one
- * block of the chat, served for every account, computed from the cases and the paused
+ * block of the chat: behind its own switch (TAFS_CHAT_HANDLING, off by default), computed from the cases and the paused
  * runs on each read, never stored, so it can't drift, and it reads no other block's output.
  *
  * Each item's `line` is tafs cloud's own words for its state, in the person's language, never a stranger's: no writer's
@@ -223,5 +223,24 @@ function firstDayOf(lang: string): number {
     if (d && d >= 1 && d <= 7) return d;
   } catch { /* below */ }
   return 1;
+}
+
+/**
+ * Who gets the list, from tafs cloud's settings: the switch (TAFS_CHAT_HANDLING, "on") and the accounts
+ * (TAFS_CHAT_HANDLING_TENANTS, ";" between tenant ids), the same pattern as voice's TAFS_VOICE_TENANTS. With the switch
+ * on and a list, only those accounts get it, as a test account does before everyone; on with no list, every account;
+ * off, none, whatever the list says.
+ */
+export interface ChatHandlingAccess { on: boolean; tenants?: string[] }
+
+export function chatHandlingAccess(env: Record<string, string | undefined>): ChatHandlingAccess {
+  const tenants = (env.TAFS_CHAT_HANDLING_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  return { on: env.TAFS_CHAT_HANDLING === "on", ...(tenants.length ? { tenants } : {}) };
+}
+
+/** Whether this account gets the list: the switch on, and the account in the list when there is one. */
+export function handlingFor(access: ChatHandlingAccess | boolean | undefined, tenant: string): boolean {
+  if (typeof access === "boolean" || access === undefined) return access === true;
+  return access.on && (!access.tenants || access.tenants.includes(tenant));
 }
 
