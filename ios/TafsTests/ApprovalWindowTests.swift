@@ -722,6 +722,18 @@ final class ApprovalWindowTests: XCTestCase {
         try await waitFor { self.renews().count == 2 && model.kiff.window == nil }
         XCTAssertNil(model.windowWords)
         XCTAssertTrue(closes().isEmpty, "nothing closed: KIFF ended it")
+        // The next approval asks for Face ID again: no tap in a window KIFF ended.
+        let prompted = signer.currentPrompted.count
+        try await approveCard(model)
+        XCTAssertEqual(signer.currentPrompted.count, prompted + 1)
+
+        // Signed out, a touch renews nothing: the window is the session's.
+        now.value = now.value.addingTimeInterval(31)
+        await model.signOut()
+        let before = renews().count
+        model.usedApp()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(renews().count, before, "nothing after sign-out")
     }
 
     /// The window is the taf's whose step opened it: that taf's next step is a tap,
