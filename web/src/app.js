@@ -154,16 +154,18 @@ async function showChat(taf) {
   let consent = null;
   const consentDrawn = () => consent && consentView({
     screen: consent.screen,
+    busy: Boolean(consent.busy),
     keys: consent.keys,
-    onNotNow: () => { consent = null; redraw(); },
+    onNotNow: () => { if (consent?.busy) return; consent = null; redraw(); },
     onAllow: async () => {
       // One answer at a time: a second click while the first is on its way does nothing.
       if (!consent || consent.busy) return;
       const asked = consent;
       asked.busy = true;
+      redraw();
       const { screen, words, id } = asked;
       const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
-      // Not now pressed while Allow was on its way: the person's last answer stands, and nothing is sent.
+      // The person left the chat meanwhile: nothing more is drawn or sent from here.
       if (consent !== asked) return;
       // Not reached (offline): the screen stays, and Allow works again.
       if (!r.given && !r.screen && r.status === 0) {

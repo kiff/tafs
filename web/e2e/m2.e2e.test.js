@@ -207,27 +207,31 @@ test("a re-read while the consent screen is up keeps the person's focus and thei
   await ctx.close();
 });
 
-test("Not now pressed while Allow is on its way: nothing is sent, and the page doesn't break", async () => {
+test("while Allow is on its way, Not now waits for its answer: one consent, one message", async () => {
   const { ctx, p } = await signedIn();
   const problems = [];
   p.on("pageerror", (e) => problems.push(String(e)));
   fake.state.aiConsent = "not";
   await p.click("#ask-coach");
   await p.waitForSelector(".msg.theirs");
-  await p.fill("#message", "Changed my mind");
+  await p.fill("#message", "Slow allow");
   await p.click("#send");
   await p.waitForSelector(".consent-screen");
+  const consentsBefore = fake.state.sent.filter((s) => s.route === "ai-consent").length;
   let release;
   const held = new Promise((r) => { release = r; });
   await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
   await p.click("#consent-allow");
-  await p.click("#consent-not-now");
+  await p.waitForSelector("#consent-not-now[disabled]");
+  assert.equal(await p.getAttribute("#consent-not-now", "aria-disabled"), "true");
+  await p.click("#consent-not-now", { force: true });
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".consent-screen").count(), 1, "Not now and Esc wait while Allow is on its way");
   release();
-  await p.waitForTimeout(800);
-  assert.equal(await p.locator(".consent-screen").count(), 0);
-  assert.ok(!fake.state.chats.get("coach-1").messages.some((m) => m.text === "Changed my mind"));
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Slow allow")));
+  assert.equal(fake.state.sent.filter((s) => s.route === "ai-consent").length - consentsBefore, 1);
+  assert.equal(fake.state.chats.get("coach-1").messages.filter((m) => m.text === "Slow allow").length, 1);
   assert.deepEqual(problems, []);
   await p.unroute("**/fake/cloud/v1/me/ai-consent");
-  fake.state.aiConsent = "given";
   await ctx.close();
 });
