@@ -205,7 +205,7 @@ export function unagreedRefusal(notice: string, grant: ApprovalGrant, lang: Lang
 }
 
 async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   // The conversation's rules are read once, for the money Cards and for the rules' own checks.
   if (ctx.rulesAgreement) {
     const read = ctx.rulesAgreement;
@@ -274,7 +274,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // Coach hears the name to draft it with. Before the stray check: another grant's tool by that name would pass it.
     const renamed = vendorNameOnCard(grant, others, draft.cards, inForce);
     if (renamed) {
-      return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.action, renamed.name), code: "vendor_name" };
+      return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.name), code: "vendor_name" };
     }
     // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
     // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
@@ -500,7 +500,7 @@ function copiedCap(cards: MoneyCard[]): boolean {
  */
 async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Decision & { code?: string; given?: { action: string; cards: unknown[] } } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
   try {
     agreement = await ctx.rulesAgreement();
@@ -1292,6 +1292,28 @@ export function approvalWords(lang: Lang = "en") {
 /** The words in English: what a test or a caller without a request reads. */
 export const WORDS = approvalWords("en");
 
+/**
+ * The approval words with every tool a note names read by its title, as the approval names it: planque's `title`, found
+ * among the grants by KIFF's name or else the vendor's. A person never reads KIFF's name, such as "read_charge" (Setup Eval
+ * run 9). Only the note changes: the answer Coach reads keeps KIFF's names, which it drafts with. A name no grant titles, a
+ * title already, an app or a figure is said as it is.
+ */
+export function titledWords(lang: Lang | undefined, grants: ApprovalGrant[]): ReturnType<typeof approvalWords> {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const titles = new Map<string, string>();
+  for (const key of ["name", "tool"] as const) {
+    for (const g of grants) for (const t of g.request.tools ?? []) {
+      const title = t.title?.trim();
+      const name = fold(t[key]);
+      if (title && name && !titles.has(name)) titles.set(name, title);
+    }
+  }
+  const W = approvalWords(lang);
+  if (!titles.size) return W;
+  const titled = (v: unknown) => (typeof v === "string" ? titles.get(fold(v)) ?? v : v);
+  return Object.fromEntries(Object.entries(W).map(([k, v]) => [k, typeof v === "function" ? (...a: unknown[]) => (v as (...a: unknown[]) => string)(...a.map(titled)) : v])) as typeof W;
+}
+
 export class ApprovalError extends Error {
   /** `code`, when set, is what the app acts on beside the words: critical_key_required, window_required. */
   constructor(readonly status: number, message: string, readonly code?: string) {
@@ -1463,7 +1485,7 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
  */
 async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
   try {
     agreement = await ctx.rulesAgreement();
