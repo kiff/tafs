@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Status",
   "connect.apps.column_whose": "I kujt",
   "connect.apps.connect": "Lidhni",
-  "connect.apps.connect_signs_in": "Lidhja vetëm ju identifikon. Asnjë taf nuk mund ta përdorë aplikacionin derisa të miratoni një Card që ia lejon.",
+  "connect.apps.connect_signs_in": "Lidhja ju identifikon. Asgjë nuk ekzekutohet në aplikacion derisa të miratoni një Card që e lejon.",
   "connect.apps.connected": "E lidhur ✓",
   "connect.apps.disconnect_why": "Heqja e qasjes ia heq mjetet vetëm atij taf, dhe çdo taf Card-i i të cilit i përdor. Tafs-et e tjerë i mbajnë të tyret.",
   "connect.apps.discover": "Zbuloni",

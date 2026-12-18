@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Състояние",
   "connect.apps.column_whose": "Чие",
   "connect.apps.connect": "Свързване",
-  "connect.apps.connect_signs_in": "Свързването само ви вписва. Никой taf не може да използва приложението, докато не одобрите Card, която му го позволява.",
+  "connect.apps.connect_signs_in": "Свързването ви вписва. Нищо не се изпълнява в приложението, докато не одобрите Card, която го позволява.",
   "connect.apps.connected": "Свързано ✓",
   "connect.apps.disconnect_why": "Премахването на достъпа отнема инструментите му само от този taf и от всеки taf, чиято Card ги използва. Другите tafs запазват своите.",
   "connect.apps.discover": "Откриване",

@@ -13,7 +13,7 @@
   "connect.apps.column_status": "स्थिति",
   "connect.apps.column_whose": "किसका",
   "connect.apps.connect": "जोड़ें",
-  "connect.apps.connect_signs_in": "जोड़ने से आप सिर्फ़ साइन इन होते हैं। अनुमति देने वाला Card आपके मंज़ूर करने तक कोई taf ऐप का इस्तेमाल नहीं कर सकता।",
+  "connect.apps.connect_signs_in": "जोड़ने से आप साइन इन होते हैं। अनुमति देने वाला Card आपके मंज़ूर करने तक ऐप पर कुछ नहीं चलता।",
   "connect.apps.connected": "जुड़ गया ✓",
   "connect.apps.disconnect_why": "पहुँच हटाने से उसके टूल केवल उस taf से हटते हैं, और ऐसे हर taf से जिसका Card उन्हें उपयोग करता है। बाकी taf अपने टूल रखते हैं।",
   "connect.apps.discover": "खोजें",

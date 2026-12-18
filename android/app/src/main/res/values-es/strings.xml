@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Estado</string>
     <string name="connect_apps_column_whose">De quién</string>
     <string name="connect_apps_connect">Conectar</string>
-    <string name="connect_apps_connect_signs_in">Conectar solo inicia tu sesión. Ningún taf puede usar la app hasta que apruebes una Card que se lo permita.</string>
+    <string name="connect_apps_connect_signs_in">Conectar inicia tu sesión. No se ejecuta nada en la app hasta que apruebes una Card que lo permita.</string>
     <string name="connect_apps_connected">Conectada ✓</string>
     <string name="connect_apps_disconnect_why">Quitar un acceso retira sus herramientas solo de ese taf, y de cualquier taf cuya Card las use. Los demás tafs conservan las suyas.</string>
     <string name="connect_apps_discover">Descubrir</string>

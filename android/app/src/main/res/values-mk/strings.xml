@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Статус</string>
     <string name="connect_apps_column_whose">Чија</string>
     <string name="connect_apps_connect">Поврзи</string>
-    <string name="connect_apps_connect_signs_in">Поврзувањето само ве најавува. Ниту еден taf не може да ја користи апликацијата додека не одобрите Card што му го дозволува тоа.</string>
+    <string name="connect_apps_connect_signs_in">Поврзувањето ве најавува. Ништо не се извршува во апликацијата додека не одобрите Card што го дозволува тоа.</string>
     <string name="connect_apps_connected">Поврзано ✓</string>
     <string name="connect_apps_disconnect_why">Отстранувањето на пристапот му ги зема алатките само на тој taf и на секој taf чиј Card ги користи. Другите tafови ги задржуваат своите.</string>
     <string name="connect_apps_discover">Откриј</string>

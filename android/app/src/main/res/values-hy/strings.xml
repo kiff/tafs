@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Կարգավիճակ</string>
     <string name="connect_apps_column_whose">Ում</string>
     <string name="connect_apps_connect">Միացրեք</string>
-    <string name="connect_apps_connect_signs_in">Միացնելիս դուք միայն մուտք եք գործում։ Ոչ մի taf չի կարող օգտագործել հավելվածը, քանի դեռ չեք հաստատել այն թույլատրող Card։</string>
+    <string name="connect_apps_connect_signs_in">Միացնելիս դուք մուտք եք գործում։ Հավելվածում ոչինչ չի կատարվում, քանի դեռ չեք հաստատել այն թույլատրող Card։</string>
     <string name="connect_apps_connected">Միացված է ✓</string>
     <string name="connect_apps_disconnect_why">Հասանելիության հեռացումը գործիքները վերցնում է միայն այդ taf-ից և ցանկացած taf-ից, որի Card-ը դրանք օգտագործում է։ Մյուս taf-երը պահում են իրենցը։</string>
     <string name="connect_apps_discover">Բացահայտեք</string>

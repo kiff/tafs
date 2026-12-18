@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Status</string>
     <string name="connect_apps_column_whose">Van wie</string>
     <string name="connect_apps_connect">Koppelen</string>
-    <string name="connect_apps_connect_signs_in">Koppelen meldt je alleen aan. Geen taf kan de app gebruiken tot je een Card goedkeurt die het toestaat.</string>
+    <string name="connect_apps_connect_signs_in">Koppelen meldt je aan. Er gebeurt niets in de app tot je een Card goedkeurt die het toestaat.</string>
     <string name="connect_apps_connected">Gekoppeld ✓</string>
     <string name="connect_apps_disconnect_why">Toegang intrekken haalt de tools alleen weg bij dat taf, en bij elk taf waarvan de Card ze gebruikt. Andere tafs houden de hunne.</string>
     <string name="connect_apps_discover">Ontdekken</string>

@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Būsena",
   "connect.apps.column_whose": "Kieno",
   "connect.apps.connect": "Prijungti",
-  "connect.apps.connect_signs_in": "Prijungus jūs tik prisijungiate. Joks taf negali naudoti programėlės, kol nepatvirtinsite tai leidžiančios Card.",
+  "connect.apps.connect_signs_in": "Prijungus jūs prisijungiate. Programėlėje niekas nevykdoma, kol nepatvirtinsite tai leidžiančios Card.",
   "connect.apps.connected": "Prijungta ✓",
   "connect.apps.disconnect_why": "Pašalinus prieigą, jos įrankiai atimami tik iš to taf ir iš kiekvieno taf, kurio Card juos naudoja. Kiti taf savuosius išlaiko.",
   "connect.apps.discover": "Atrasti",

@@ -1278,7 +1278,7 @@
     <string name="connect_apps_column_status">Stav</string>
     <string name="connect_apps_column_whose">Čí</string>
     <string name="connect_apps_connect">Připojit</string>
-    <string name="connect_apps_connect_signs_in">Připojení vás jen přihlásí. Žádný taf nemůže aplikaci používat, dokud neschválíte Card, který mu to dovolí.</string>
+    <string name="connect_apps_connect_signs_in">Připojení vás přihlásí. V aplikaci se nic nespustí, dokud neschválíte Card, který to dovolí.</string>
     <string name="connect_apps_connected">Připojeno ✓</string>
     <string name="connect_apps_disconnect_why">Odebrání přístupu vezme jeho nástroje jen tomu tafu a každému tafu, jehož Card je používá. Ostatní tafy si své nechají.</string>
     <string name="connect_apps_discover">Objevit</string>

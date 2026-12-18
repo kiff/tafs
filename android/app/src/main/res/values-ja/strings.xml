@@ -1158,7 +1158,7 @@
     <string name="connect_apps_column_status">状態</string>
     <string name="connect_apps_column_whose">所有者</string>
     <string name="connect_apps_connect">接続</string>
-    <string name="connect_apps_connect_signs_in">接続するとサインインするだけです。許可するCardを承認するまで、どのtafもそのアプリを使えません。</string>
+    <string name="connect_apps_connect_signs_in">接続するとサインインします。許可するCardを承認するまで、そのアプリでは何も実行されません。</string>
     <string name="connect_apps_connected">接続済み ✓</string>
     <string name="connect_apps_disconnect_why">アクセスを削除すると、そのtafと、そのツールをCardで使うtafからだけツールが外れます。他のtafはそのまま使えます。</string>
     <string name="connect_apps_discover">探す</string>

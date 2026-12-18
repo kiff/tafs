@@ -5,7 +5,7 @@
   "connect.apps.clearing": "Limpando…",
   "connect.apps.column_how": "Como se conecta",
   "connect.apps.connect": "Conectar",
-  "connect.apps.connect_signs_in": "Conectar apenas faz seu login. Nenhum taf pode usar o app até você aprovar um Card que permita isso.",
+  "connect.apps.connect_signs_in": "Conectar faz seu login. Nada é executado no app até você aprovar um Card que permita isso.",
   "connect.apps.connected": "Conectado ✓",
   "connect.apps.manage": "Gerenciar",
   "connect.apps.none": "Nenhum app com esse nome. O Coach pode conectar um que não esteja na lista.",

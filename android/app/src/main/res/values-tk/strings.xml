@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Ýagdaýy</string>
     <string name="connect_apps_column_whose">Kimiňki</string>
     <string name="connect_apps_connect">Birikdiriň</string>
-    <string name="connect_apps_connect_signs_in">Birikdirmek diňe sizi içeri girizýär. Muňa rugsat berýän Card-y tassyklaýançaňyz hiç bir taf programmany ulanyp bilmeýär.</string>
+    <string name="connect_apps_connect_signs_in">Birikdirmek sizi içeri girizýär. Muňa rugsat berýän Card-y tassyklaýançaňyz programmada hiç zat işlemeýär.</string>
     <string name="connect_apps_connected">Birikdirildi ✓</string>
     <string name="connect_apps_disconnect_why">Elýeterligi aýyrmak onuň gurallaryny diňe şol taf-dan we şol gurallary ulanýan islendik taf-yň Card-ndan aýyrýar. Beýleki taf-lar öz gurallaryny saklaýar.</string>
     <string name="connect_apps_discover">Tapyň</string>

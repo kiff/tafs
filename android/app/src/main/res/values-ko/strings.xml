@@ -1158,7 +1158,7 @@
     <string name="connect_apps_column_status">상태</string>
     <string name="connect_apps_column_whose">소유</string>
     <string name="connect_apps_connect">연결</string>
-    <string name="connect_apps_connect_signs_in">연결하면 로그인만 됩니다. 허용하는 Card를 승인하기 전까지 어떤 taf도 그 앱을 사용할 수 없습니다.</string>
+    <string name="connect_apps_connect_signs_in">연결하면 로그인됩니다. 허용하는 Card를 승인하기 전까지 그 앱에서는 아무것도 실행되지 않습니다.</string>
     <string name="connect_apps_connected">연결됨 ✓</string>
     <string name="connect_apps_disconnect_why">접근 권한을 삭제하면 그 taf와, 그 도구를 Card에 쓰는 taf에서만 도구가 빠집니다. 다른 tafs는 그대로 유지합니다.</string>
     <string name="connect_apps_discover">둘러보기</string>

@@ -13,7 +13,7 @@
   "connect.apps.column_status": "অবস্থা",
   "connect.apps.column_whose": "কার",
   "connect.apps.connect": "সংযুক্ত করুন",
-  "connect.apps.connect_signs_in": "সংযুক্ত করলে শুধু আপনি সাইন ইন হন। অনুমতি দেওয়া কোনো Card আপনি অনুমোদন না করা পর্যন্ত কোনো taf অ্যাপটি ব্যবহার করতে পারে না।",
+  "connect.apps.connect_signs_in": "সংযুক্ত করলে আপনি সাইন ইন হন। অনুমতি দেওয়া কোনো Card আপনি অনুমোদন না করা পর্যন্ত অ্যাপে কিছুই চলে না।",
   "connect.apps.connected": "সংযুক্ত ✓",
   "connect.apps.disconnect_why": "প্রবেশাধিকার সরালে শুধু সেই taf থেকে, এবং যে taf-এর Card এর টুল ব্যবহার করে তা থেকে টুল সরে যায়। অন্য taf নিজেদেরটি রাখে।",
   "connect.apps.discover": "খুঁজে দেখুন",

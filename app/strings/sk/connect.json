@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Stav",
   "connect.apps.column_whose": "Čie",
   "connect.apps.connect": "Pripojiť",
-  "connect.apps.connect_signs_in": "Pripojenie vás len prihlási. Žiadny taf nemôže aplikáciu používať, kým neschválite Card, ktorý mu to dovolí.",
+  "connect.apps.connect_signs_in": "Pripojenie vás prihlási. V aplikácii sa nič nespustí, kým neschválite Card, ktorý to dovolí.",
   "connect.apps.connected": "Pripojené ✓",
   "connect.apps.disconnect_why": "Odobratie prístupu zoberie jeho nástroje len tomu tafu a každému tafu, ktorého Card ich používa. Ostatné tafy si svoje nechajú.",
   "connect.apps.discover": "Objaviť",

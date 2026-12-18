@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Status",
   "connect.apps.column_whose": "Whose",
   "connect.apps.connect": "Connect",
-  "connect.apps.connect_signs_in": "Connecting only signs you in. No taf can use the app until you approve a Card that lets it.",
+  "connect.apps.connect_signs_in": "Connecting signs you in. Nothing runs on the app until you approve a Card that lets it.",
   "connect.apps.connected": "Connected ✓",
   "connect.apps.disconnect_why": "Removing access takes its tools from that taf only, and from any taf whose Card uses them. Other tafs keep theirs.",
   "connect.apps.discover": "Discover",

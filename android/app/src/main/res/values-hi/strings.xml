@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">स्थिति</string>
     <string name="connect_apps_column_whose">किसका</string>
     <string name="connect_apps_connect">जोड़ें</string>
-    <string name="connect_apps_connect_signs_in">जोड़ने से आप सिर्फ़ साइन इन होते हैं। अनुमति देने वाला Card आपके मंज़ूर करने तक कोई taf ऐप का इस्तेमाल नहीं कर सकता।</string>
+    <string name="connect_apps_connect_signs_in">जोड़ने से आप साइन इन होते हैं। अनुमति देने वाला Card आपके मंज़ूर करने तक ऐप पर कुछ नहीं चलता।</string>
     <string name="connect_apps_connected">जुड़ गया ✓</string>
     <string name="connect_apps_disconnect_why">पहुँच हटाने से उसके टूल केवल उस taf से हटते हैं, और ऐसे हर taf से जिसका Card उन्हें उपयोग करता है। बाकी taf अपने टूल रखते हैं।</string>
     <string name="connect_apps_discover">खोजें</string>

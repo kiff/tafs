@@ -13,7 +13,7 @@
   "connect.apps.column_status": "État",
   "connect.apps.column_whose": "À qui",
   "connect.apps.connect": "Connecter",
-  "connect.apps.connect_signs_in": "Connecter vous identifie seulement. Aucun taf ne peut utiliser l'app tant que vous n'avez pas approuvé une Card qui le lui permet.",
+  "connect.apps.connect_signs_in": "Connecter vous identifie. Rien ne s'exécute dans l'app tant que vous n'avez pas approuvé une Card qui le permet.",
   "connect.apps.connected": "Connectée ✓",
   "connect.apps.disconnect_why": "Retirer un accès retire ses outils de ce taf uniquement, et de tout taf dont la Card les utilise. Les autres tafs gardent les leurs.",
   "connect.apps.discover": "Découvrir",

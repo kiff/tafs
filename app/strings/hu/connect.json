@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Állapot",
   "connect.apps.column_whose": "Kié",
   "connect.apps.connect": "Csatlakoztatás",
-  "connect.apps.connect_signs_in": "A csatlakoztatás csak bejelentkezteti Önt. Egyetlen taf sem használhatja az alkalmazást, amíg jóvá nem hagy egy Cardot, amely ezt megengedi.",
+  "connect.apps.connect_signs_in": "A csatlakoztatás bejelentkezteti Önt. Az alkalmazásban semmi sem fut, amíg jóvá nem hagy egy Cardot, amely ezt megengedi.",
   "connect.apps.connected": "Csatlakoztatva ✓",
   "connect.apps.disconnect_why": "A hozzáférés megszüntetése csak attól a taftól veszi el az eszközeit, és minden olyan taftól, amelynek a Cardja használja őket. A többi taf megtartja a sajátját.",
   "connect.apps.discover": "Felfedezés",

@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Estado",
   "connect.apps.column_whose": "De quién",
   "connect.apps.connect": "Conectar",
-  "connect.apps.connect_signs_in": "Conectar solo inicia tu sesión. Ningún taf puede usar la app hasta que apruebes una Card que se lo permita.",
+  "connect.apps.connect_signs_in": "Conectar inicia tu sesión. No se ejecuta nada en la app hasta que apruebes una Card que lo permita.",
   "connect.apps.connected": "Conectada ✓",
   "connect.apps.disconnect_why": "Quitar un acceso retira sus herramientas solo de ese taf, y de cualquier taf cuya Card las use. Los demás tafs conservan las suyas.",
   "connect.apps.discover": "Descubrir",

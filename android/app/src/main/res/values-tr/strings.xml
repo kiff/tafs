@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Durum</string>
     <string name="connect_apps_column_whose">Kimin</string>
     <string name="connect_apps_connect">Bağla</string>
-    <string name="connect_apps_connect_signs_in">Bağlamak yalnızca oturumunuzu açar. Buna izin veren bir Card\'ı onaylayana kadar hiçbir taf uygulamayı kullanamaz.</string>
+    <string name="connect_apps_connect_signs_in">Bağlamak oturumunuzu açar. Buna izin veren bir Card\'ı onaylayana kadar uygulamada hiçbir şey çalışmaz.</string>
     <string name="connect_apps_connected">Bağlandı ✓</string>
     <string name="connect_apps_disconnect_why">Erişimi kaldırmak araçlarını yalnızca o taf\'tan ve Card\'ı onları kullanan her taf\'tan alır. Diğer tafs kendininkileri korur.</string>
     <string name="connect_apps_discover">Keşfet</string>

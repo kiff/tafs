@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Төлөв</string>
     <string name="connect_apps_column_whose">Хэнийх</string>
     <string name="connect_apps_connect">Холбох</string>
-    <string name="connect_apps_connect_signs_in">Холбох нь зөвхөн таныг нэвтрүүлнэ. Үүнийг зөвшөөрөх Card-ыг та батлах хүртэл ямар ч taf аппыг ашиглаж чадахгүй.</string>
+    <string name="connect_apps_connect_signs_in">Холбох нь таныг нэвтрүүлнэ. Үүнийг зөвшөөрөх Card-ыг та батлах хүртэл аппад юу ч ажиллахгүй.</string>
     <string name="connect_apps_connected">Холбогдсон ✓</string>
     <string name="connect_apps_disconnect_why">Хандах эрхийг хасвал зөвхөн тэр taf-аас, мөн Card нь ашигладаг taf-уудаас хэрэгслүүдийг нь хасна. Бусад taf-ууд өөрийнхөөрөө үлдэнэ.</string>
     <string name="connect_apps_discover">Нээн илрүүлэх</string>

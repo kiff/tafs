@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Olek",
   "connect.apps.column_whose": "Kelle oma",
   "connect.apps.connect": "Ühenda",
-  "connect.apps.connect_signs_in": "Ühendamine logib teid ainult sisse. Ükski taf ei saa rakendust kasutada enne, kui kinnitate seda lubava Cardi.",
+  "connect.apps.connect_signs_in": "Ühendamine logib teid sisse. Rakenduses ei käivitu midagi enne, kui kinnitate seda lubava Cardi.",
   "connect.apps.connected": "Ühendatud ✓",
   "connect.apps.disconnect_why": "Juurdepääsu eemaldamine võtab selle tööriistad ainult sellelt tafilt ja igalt tafilt, mille Card neid kasutab. Teised tafid jäävad oma tööriistadega.",
   "connect.apps.discover": "Avasta",

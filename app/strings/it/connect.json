@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Stato",
   "connect.apps.column_whose": "Di chi",
   "connect.apps.connect": "Collega",
-  "connect.apps.connect_signs_in": "Collegare ti fa solo accedere. Nessun taf può usare l'app finché non approvi una Card che glielo consente.",
+  "connect.apps.connect_signs_in": "Collegare ti fa accedere. Nell'app non viene eseguito nulla finché non approvi una Card che lo consente.",
   "connect.apps.connected": "Collegata ✓",
   "connect.apps.disconnect_why": "Rimuovere un accesso toglie i suoi strumenti solo da quel taf, e da ogni taf la cui Card li usa. Gli altri taf mantengono i loro.",
   "connect.apps.discover": "Scopri",

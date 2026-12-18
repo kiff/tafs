@@ -1158,7 +1158,7 @@
     <string name="connect_apps_column_status">ສະຖານະ</string>
     <string name="connect_apps_column_whose">ຂອງໃຜ</string>
     <string name="connect_apps_connect">ເຊື່ອມຕໍ່</string>
-    <string name="connect_apps_connect_signs_in">ການເຊື່ອມຕໍ່ພຽງແຕ່ເຂົ້າສູ່ລະບົບໃຫ້ທ່ານ. ບໍ່ມີ taf ໃດໃຊ້ແອັບໄດ້ຈົນກວ່າທ່ານຈະອະນຸມັດ Card ທີ່ອະນຸຍາດ.</string>
+    <string name="connect_apps_connect_signs_in">ການເຊື່ອມຕໍ່ເຂົ້າສູ່ລະບົບໃຫ້ທ່ານ. ບໍ່ມີຫຍັງເຮັດວຽກໃນແອັບຈົນກວ່າທ່ານຈະອະນຸມັດ Card ທີ່ອະນຸຍາດ.</string>
     <string name="connect_apps_connected">ເຊື່ອມຕໍ່ແລ້ວ ✓</string>
     <string name="connect_apps_disconnect_why">ການເອົາສິດເຂົ້າເຖິງອອກຈະເອົາເຄື່ອງມືຂອງມັນອອກຈາກ taf ນັ້ນເທົ່ານັ້ນ ແລະ ຈາກ taf ທີ່ Card ໃຊ້ມັນ. taf ອື່ນຍັງມີຂອງຕົນ.</string>
     <string name="connect_apps_discover">ຄົ້ນພົບ</string>

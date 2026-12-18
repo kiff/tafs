@@ -1198,7 +1198,7 @@
     <string name="connect_apps_column_status">Zustand</string>
     <string name="connect_apps_column_whose">Von wem</string>
     <string name="connect_apps_connect">Verbinden</string>
-    <string name="connect_apps_connect_signs_in">Verbinden meldet dich nur an. Kein taf kann die App nutzen, solange du keine Card genehmigt hast, die es erlaubt.</string>
+    <string name="connect_apps_connect_signs_in">Verbinden meldet dich an. Nichts läuft in der App, solange du keine Card genehmigt hast, die es erlaubt.</string>
     <string name="connect_apps_connected">Verbunden ✓</string>
     <string name="connect_apps_disconnect_why">Wenn du einen Zugriff entfernst, werden seine Tools nur von diesem taf entfernt und von jedem taf, dessen Card sie nutzt. Andere tafs behalten ihre.</string>
     <string name="connect_apps_discover">Entdecken</string>

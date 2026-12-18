@@ -1158,7 +1158,7 @@
     <string name="connect_apps_column_status">Status</string>
     <string name="connect_apps_column_whose">Milik siapa</string>
     <string name="connect_apps_connect">Hubungkan</string>
-    <string name="connect_apps_connect_signs_in">Menghubungkan hanya membuat Anda masuk. Tidak ada taf yang bisa memakai aplikasi ini sampai Anda menyetujui Card yang mengizinkannya.</string>
+    <string name="connect_apps_connect_signs_in">Menghubungkan membuat Anda masuk. Tidak ada yang berjalan di aplikasi ini sampai Anda menyetujui Card yang mengizinkannya.</string>
     <string name="connect_apps_connected">Terhubung ✓</string>
     <string name="connect_apps_disconnect_why">Menghapus akses mencabut alatnya hanya dari taf itu, dan dari taf mana pun yang Card-nya memakainya. Taf lain tetap memiliki alatnya.</string>
     <string name="connect_apps_discover">Temukan</string>

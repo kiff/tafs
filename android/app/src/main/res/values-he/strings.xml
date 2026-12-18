@@ -1238,7 +1238,7 @@
     <string name="connect_apps_column_status">מצב</string>
     <string name="connect_apps_column_whose">של מי</string>
     <string name="connect_apps_connect">חיבור</string>
-    <string name="connect_apps_connect_signs_in">החיבור רק מכניס אותך לחשבון. אף taf לא יכול להשתמש באפליקציה עד שתאשר Card שמתיר לו.</string>
+    <string name="connect_apps_connect_signs_in">החיבור מכניס אותך לחשבון. שום דבר לא פועל באפליקציה עד שתאשר Card שמתיר זאת.</string>
     <string name="connect_apps_connected">מחובר ✓</string>
     <string name="connect_apps_disconnect_why">הסרת גישה מסירה את הכלים שלה רק מאותו taf, ומכל taf שה-Card שלו משתמש בהם. taf אחרים שומרים על שלהם.</string>
     <string name="connect_apps_discover">גילוי</string>

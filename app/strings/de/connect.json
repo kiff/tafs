@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Zustand",
   "connect.apps.column_whose": "Von wem",
   "connect.apps.connect": "Verbinden",
-  "connect.apps.connect_signs_in": "Verbinden meldet dich nur an. Kein taf kann die App nutzen, solange du keine Card genehmigt hast, die es erlaubt.",
+  "connect.apps.connect_signs_in": "Verbinden meldet dich an. Nichts läuft in der App, solange du keine Card genehmigt hast, die es erlaubt.",
   "connect.apps.connected": "Verbunden ✓",
   "connect.apps.disconnect_why": "Wenn du einen Zugriff entfernst, werden seine Tools nur von diesem taf entfernt und von jedem taf, dessen Card sie nutzt. Andere tafs behalten ihre.",
   "connect.apps.discover": "Entdecken",

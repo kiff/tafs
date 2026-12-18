@@ -13,7 +13,7 @@
   "connect.apps.column_status": "Төлөв",
   "connect.apps.column_whose": "Хэнийх",
   "connect.apps.connect": "Холбох",
-  "connect.apps.connect_signs_in": "Холбох нь зөвхөн таныг нэвтрүүлнэ. Үүнийг зөвшөөрөх Card-ыг та батлах хүртэл ямар ч taf аппыг ашиглаж чадахгүй.",
+  "connect.apps.connect_signs_in": "Холбох нь таныг нэвтрүүлнэ. Үүнийг зөвшөөрөх Card-ыг та батлах хүртэл аппад юу ч ажиллахгүй.",
   "connect.apps.connected": "Холбогдсон ✓",
   "connect.apps.disconnect_why": "Хандах эрхийг хасвал зөвхөн тэр taf-аас, мөн Card нь ашигладаг taf-уудаас хэрэгслүүдийг нь хасна. Бусад taf-ууд өөрийнхөөрөө үлдэнэ.",
   "connect.apps.discover": "Нээн илрүүлэх",
