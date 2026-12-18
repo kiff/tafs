@@ -16,9 +16,9 @@ name: iOS
 # everything. A manual run can pick the
 # screenshots (none by default, key, full, languages) and leave the upload
 # off. A screenshot run never runs beside a release build: it stops at once
-# while another manual or tag run is queued or running. Internal testers ("Team") get it at once; it also goes to the
-# external group "Beta testers", after Apple's Beta App Review, unless a manual
-# run sets external to false. Its testers
+# while another manual or tag run is queued or running. Internal testers ("Team") get it at once. A tag also gives it to
+# the external group "Beta testers", after Apple's Beta App Review; a manual run does only when it sets external to
+# true. Its testers
 # are the BETA_TESTERS secret (this repository's logs are public).
 
 on:
