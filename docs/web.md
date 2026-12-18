@@ -118,7 +118,9 @@ cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its
 ## Words and languages
 
 Every line is the apps' own, from `app/strings/<lang>/*.json` (`web/src/words.js`). The page's language is the first one
-the person prefers that ships (the tag itself, its variant, else its base language), else English. A language shipped in
+the person prefers that ships (the tag itself, its variant, else its base language), else English. Its lines are read as
+every app and the served pack read them: English, then a variant's base language (`languages.json`'s `variants`: `pt`
+under `pt-BR`), then the language itself. A language shipped in
 one script only stands in for a tag in that script: Simplified Chinese (`zh-CN`) never reads as `zh-Hant`, nor `sr-Cyrl`
 as `sr-Latn`. An English line stands under any line a language lacks, so English must be readable: when it isn't, the
 page shows one line and a reload button, never a blank page. A count takes the language's plural form (`Intl.PluralRules`). In a right-to-left language the
