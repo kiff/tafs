@@ -6,6 +6,7 @@ import { hostsFor } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
+const read_ = read;
 import { cloudGet } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
@@ -16,6 +17,8 @@ import { homeView } from "./ui/home.js";
 import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow } from "./consent.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
+import { readHolds, refuse, timeLeft } from "./held.js";
+import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
 import { h } from "./ui/dom.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
@@ -92,7 +95,48 @@ async function showHome() {
   const r = await cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home", lang, timeZone }).catch(() => ({ status: 0 }));
   if (await watch.read(r.status, session.token)) return;
   const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
-  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null) }));
+  lastTafs = home.tafs ?? lastTafs;
+  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou }));
+}
+
+let lastTafs = [];
+
+/**
+ * Needs you: KIFF's held calls, read again after every refusal (KIFF's list is the truth, not the screen's), with each
+ * card's time left drawn every second. Refuse asks first, then the device key signs it.
+ */
+async function showNeedsYou() {
+  stopChat();
+  const session = watch.get();
+  let list = null, note, confirming = null, tick;
+  const onBack = () => { stopChat(); showHome(); };
+  const redraw = () => root.replaceChildren(...[
+    needsYouView({ w, list, tafs: lastTafs, note, onBack, onRefuse: (hold) => { confirming = hold; redraw(); } }),
+    confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
+      const hold = confirming;
+      confirming = null;
+      const r = await refuse({ fetch, base: hosts.kiff, session, keyPair, hold }).catch(() => ({ status: 0 }));
+      if (!r.ok && (await watch.read(r.status, session.token))) return;
+      // A refusal KIFF doesn't take stays on the card with KIFF's reason, and the call stays listed.
+      note = r.ok ? undefined : r.words ?? w("needs_you.answer_not_taken");
+      read();
+    } }),
+  ].filter(Boolean));
+  const read = async () => {
+    const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 }));
+    if (await watch.read(r.status, session.token)) return;
+    list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
+    redraw();
+  };
+  stopChat = () => clearInterval(tick);
+  tick = setInterval(() => {
+    for (const el of document.querySelectorAll(".clock[data-expires]")) {
+      const left = timeLeft(el.dataset.expires);
+      el.textContent = left ? w("needs_you.left", { time: left }) : w("needs_you.expired");
+    }
+  }, 1000);
+  redraw();
+  read();
 }
 
 let stopChat = () => {};

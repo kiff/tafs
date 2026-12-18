@@ -14,8 +14,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
 
+/** KIFF's held calls for the fake: a refund over its Card, a purchase, and one that doesn't read. */
+export function defaultHolds() {
+  const later = new Date(Date.now() + 8 * 60 * 1000).toISOString();
+  return [
+    { id: "exc_refund_1", subject: "rae", title: "Refund a payment", reason_text: "Over the €500 a call this Card allows", taf_about: "Order 1042, a damaged parcel", created_at: "2026-12-18T04:00:00Z", expires_at: later, accounting_version: 3, moves: { read: true, minor: 64000, scale: 2, currency: "EUR", text: "€640.00" } },
+    { id: "exc_buy_1", subject: "rae", title: "Buy labels", reason_text: "A purchase asks you each time", created_at: "2026-12-18T04:01:00Z", expires_at: later, accounting_version: 1, purchase: { case: "p1" } },
+    { id: 7, created_at: null },
+  ];
+}
+
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given" };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [] };
 }
 
 const json = (res, status, body) => {
@@ -111,6 +121,28 @@ export function handler(state) {
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
       return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view" });
+    }
+    if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", "") + url.search, raw)) return json(res, 401, { error: "bad_signature" });
+      return json(res, 200, { exceptions: state.holds });
+    }
+    const reject = /^\/fake\/kiff\/v1\/me\/card-exceptions\/([^/]+)\/reject$/.exec(p);
+    if (reject && req.method === "POST") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(reject[1]);
+      const hold = state.holds.find((x) => x.id === id);
+      if (!hold) return json(res, 404, { error: "not_found" });
+      const b = JSON.parse(raw);
+      const message = ["kiff.answer.v1", s.tenant, id, "reject", "", "", String(hold.accounting_version), b.signature.signed_at].join("\n");
+      const key = createPublicKey({ key: Buffer.from(s.pub, "base64url"), format: "der", type: "spki" });
+      if (!createVerify("SHA256").update(message).verify(key, Buffer.from(b.signature.value, "base64"))) return json(res, 403, { error: "answer_signature_invalid", words: "KIFF couldn't check this answer's signature." });
+      state.refused.push(id);
+      state.holds = state.holds.filter((x) => x.id !== id);
+      return json(res, 200, { status: "rejected" });
     }
     if (p === "/fake/cloud/v1/home") {
       if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
