@@ -140,3 +140,13 @@ test("Arabic: the page mirrors", async () => {
   assert.equal(await p.getAttribute("html", "dir"), "rtl");
   await ctx.close();
 });
+
+test("words that can't be read leave a line and a way to try again, never a blank page", async () => {
+  const ctx = await browser.newContext({ locale: "en-US" });
+  const p = await ctx.newPage();
+  await p.route("**/app/strings/**", (r) => r.fulfill({ status: 404, body: "" }));
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.waitForSelector("#reload");
+  assert.equal(await p.textContent("[role=alert]"), "tafs");
+  await ctx.close();
+});

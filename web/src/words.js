@@ -7,13 +7,21 @@ export const FILES = Object.freeze(["common", "sign_in", "settings", "device", "
 /** The language to show: the first one the person prefers that ships (its variant's base, else its base language), else English. */
 export function pickLanguage(preferred, languages) {
   const shipped = new Set(languages.shipped);
+  // A script or region the language ships in only another script of (zh-CN against zh-Hant, sr-Cyrl against sr-Latn) never
+  // stands in for it: the next preferred language is tried, then English.
+  const SCRIPTS = { zh: { Hant: ["Hant", "TW", "HK", "MO"] }, sr: { Latn: ["Latn"] } };
   for (const tag of preferred) {
     if (shipped.has(tag)) return tag;
-    const base = tag.split("-")[0];
     const variant = Object.keys(languages.variants ?? {}).find((v) => v.toLowerCase() === tag.toLowerCase());
     if (variant && shipped.has(variant)) return variant;
-    const near = languages.shipped.find((s) => s === base || s.split("-")[0] === base);
-    if (near) return near;
+    const [base, ...rest] = tag.split("-");
+    if (shipped.has(base)) return base;
+    const scripted = languages.shipped.find((s) => s.split("-")[0] === base && s.includes("-"));
+    if (scripted) {
+      const [, script] = scripted.split("-");
+      const marks = SCRIPTS[base]?.[script] ?? [script];
+      if (rest.some((r) => marks.some((m) => m.toLowerCase() === r.toLowerCase()))) return scripted;
+    }
   }
   return "en";
 }
@@ -23,6 +31,8 @@ export async function loadTable(fetchFn, base, lang) {
   const read = async (l) => {
     const parts = await Promise.all(FILES.map(async (f) => {
       const res = await fetchFn(`${base}/${l}/${f}.json`);
+      // English stands under every line, so it must be there; another language's missing file reads as English.
+      if (!res.ok && l === "en") throw new Error(`words: ${f}`);
       return res.ok ? res.json() : {};
     }));
     return Object.assign({}, ...parts);

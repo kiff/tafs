@@ -16,9 +16,13 @@ const fsFetch = async (url) => {
 test("the language: the first shipped one the person prefers, its base or variant, else English", () => {
   assert.equal(pickLanguage(["fr-CA", "de"], languages), "fr");
   assert.equal(pickLanguage(["pt-BR"], languages), "pt-BR");
-  assert.equal(pickLanguage(["zh-TW", "zh-Hant"], languages), "zh-Hant");
   assert.equal(pickLanguage(["xx", "ja"], languages), "ja");
   assert.equal(pickLanguage(["xx"], languages), "en");
+  assert.equal(pickLanguage(["zh-CN", "ja"], languages), "ja", "Simplified Chinese never reads as Traditional");
+  assert.equal(pickLanguage(["zh-TW"], languages), "zh-Hant");
+  assert.equal(pickLanguage(["sr-Cyrl"], languages), "en");
+  assert.equal(pickLanguage(["sr-Latn-RS"], languages), "sr-Latn");
+  assert.equal(pickLanguage(["pt-PT"], languages), "pt");
 });
 
 test("a line fills its values; a count takes the language's plural form", () => {

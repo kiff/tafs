@@ -23,9 +23,17 @@ const store = indexedStore;
 const STRINGS = new URL("../../app/strings", import.meta.url).href;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
-const lang = pickLanguage(navigator.languages ?? [navigator.language], languages);
-const w = makeWords(await loadTable(fetch, STRINGS, lang), lang);
+// The words come first: without them nothing can be said. If they can't be read, the page says so in the one line it can
+// (the browser's own "offline" sense of it is the reason), with a way to try again, never a blank page.
+let lang, w;
+try {
+  const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
+  lang = pickLanguage(navigator.languages ?? [navigator.language], languages);
+  w = makeWords(await loadTable(fetch, STRINGS, lang), lang);
+} catch {
+  root.replaceChildren(h("main", {}, h("p", { role: "alert" }, "tafs"), h("button", { id: "reload", onclick: () => location.reload() }, "↻")));
+  throw new Error("words unreadable");
+}
 document.documentElement.lang = lang;
 document.documentElement.dir = direction(lang);
 

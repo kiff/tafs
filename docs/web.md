@@ -83,8 +83,10 @@ this one origin. Until then the page runs against the local fake (below).
 ## Words and languages
 
 Every line is the apps' own, from `app/strings/<lang>/*.json` (`web/src/words.js`). The page's language is the first one
-the person prefers that ships (its variant, else its base language), else English, and an English line stands under any
-line a language lacks. A count takes the language's plural form (`Intl.PluralRules`). In a right-to-left language the
+the person prefers that ships (the tag itself, its variant, else its base language), else English. A language shipped in
+one script only stands in for a tag in that script: Simplified Chinese (`zh-CN`) never reads as `zh-Hant`, nor `sr-Cyrl`
+as `sr-Latn`. An English line stands under any line a language lacks, so English must be readable: when it isn't, the
+page shows one line and a reload button, never a blank page. A count takes the language's plural form (`Intl.PluralRules`). In a right-to-left language the
 page mirrors (`dir` from `chrome/src/direction.js`), and its styles name sides by start and end. The device is called
 "computer" (`device.linux`).
 
