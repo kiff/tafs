@@ -917,6 +917,12 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const done = await w.call("POST", `${ASK}/${(r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
     expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(w.told()).toMatchObject({ answer: "approved" });
+    // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
+    const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };
+    const notYet = await w.call("POST", `${ASK}/${(early.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_8" }, { "kiff-device-signature": "t=2026-10-16T12:00:20Z,v1=sig" });
+    expect(notYet.body).toMatchObject({ outcome: "answered" });
+    expect((notYet.body as { answer: string }).answer).toMatch(/^failed: /);
   });
 
   // Evals 10 to 12: the refund Card also counted refunds, 1,000 a day held for the owner, though the rules set only each
