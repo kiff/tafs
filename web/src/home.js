@@ -8,6 +8,7 @@ function tafOf(t) {
   return {
     id: t.id,
     name: t.name,
+    agent: str(t.kiff_agent),
     color: Number.isInteger(t.color) ? t.color : 0,
     state: str(t.state) ?? "",
     unscheduled: t.unscheduled === true,
