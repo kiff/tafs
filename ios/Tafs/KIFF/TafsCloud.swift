@@ -3676,10 +3676,6 @@ final class TafsCloud {
     /// Where KIFF posts the account's held calls, for tafs cloud to push to its phones.
     var alertsURL: URL { URL(string: "/v1/kiff/alerts", relativeTo: baseURL)!.absoluteURL }
 
-    /// Coach's tools (kiff/tafs#206): the MCP server KIFF's gateway calls, and the audience
-    /// its permits name.
-    var mcpURL: URL { URL(string: "/v1/mcp", relativeTo: baseURL)!.absoluteURL }
-
     /// What tafs cloud says after a phone registers: whether this person's phones are alerted
     /// (they may answer held calls), and whether tafs cloud holds a KIFF secret for the account.
     struct PushStatus: Decodable, Equatable {
