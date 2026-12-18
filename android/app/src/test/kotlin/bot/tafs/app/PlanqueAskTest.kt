@@ -15,6 +15,8 @@ import bot.tafs.app.model.Words
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -120,6 +122,71 @@ class PlanqueAskTest {
     val c = KiffClient.json.decodeFromString(bot.tafs.app.kiff.Grant.serializer(),
       """{"id":"g3","status":"pending","vendor":"Mail","text":"Connect Mail.","digest":"${digestOf(chrome)}","request":$chrome}""")
     assertNull(PlanqueClient.askedApproveBody(c))
+  }
+
+  /**
+   * What's approved is planque's grant as Approve reads it again, not as it was drawn: drawn while pending, answered elsewhere
+   * before the tap (approved), the tap sends nothing and asks for no fingerprint, and says it can't be approved here. Fails when the
+   * tap signs what was drawn (plant: drop the re-read's `askedOut`).
+   */
+  @Test fun anAskWhoseGrantMovedBeforeTheTapSendsNothing() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    val m = model()
+    m.loadAsks()
+    assertTrue(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    // Answered on another device meanwhile: planque now says approved.
+    transport.answer(grants, 200, """{"grants":[${grant("approved")}]}""")
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue("no fingerprint", auth.fingerprints.isEmpty())
+  }
+
+  private fun resource(name: String) = javaClass.classLoader!!.getResource("profile/$name.json")!!.readText()
+  private val stripeProfile by lazy { resource("stripe-refunds") }
+  private val profiledRequest by lazy { request.dropLast(1) + ""","profile":""" + stripeProfile + "}" }
+  private fun profiledGrant() =
+    """{"id":"g1","status":"pending","vendor":"Stripe","text":"Connect Stripe: refund a payment.","digest":"${digestOf(profiledRequest)}","request":$profiledRequest}"""
+  private fun profiledAskBody() =
+    """{"digest":"${digestOf(profiledRequest)}","kiff_profile":{"profile_sha256":"${bot.tafs.app.kiff.ProfileWords.digest(KiffClient.json.parseToJsonElement(stripeProfile))}"}}"""
+
+  /**
+   * A profile grant end to end: the ask names the profile's hash alone; the phone draws KIFF's words for it from its own read, and
+   * signs its own full approve, the digest and `kiff_profile` with KIFF's hashes for those words, naming the ask. Fails when the
+   * signed body leaves the words out or takes the ask's (plant: `approveAsked` with `askedApproveBody`'s bytes).
+   */
+  @Test fun aProfileGrantsAskIsDrawnWithKiffsWordsAndSignedWithThem() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(profiledAskBody())))
+    transport.answer("POST /v1/profiles/words", 200, resource("stripe-refunds.expected"))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, profiledGrant().replace("\"pending\"", "\"connected\""))
+    val m = model()
+    transport.answer(grants, 200, """{"grants":[${profiledGrant()}]}""")
+    m.refreshConnections()
+    m.loadAsks()
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Grant
+    assertTrue("KIFF's words drawn in the frame", frame.words?.lines?.isNotEmpty() == true)
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue("askError: ${m.askError.value}", m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    val sent = transport.requestsTo(approve).single()
+    val body = KiffClient.json.parseToJsonElement(String(sent.body!!)).jsonObject
+    assertEquals(digestOf(profiledRequest), body.getValue("digest").jsonPrimitive.content)
+    assertEquals(frame.words!!.approval(), body.getValue("kiff_profile"))
+    assertEquals("its own JCS bytes", Jcs.canonical(String(sent.body!!)), String(sent.body!!))
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+  }
+
+  /** KIFF's words for the profile unread (KIFF answers 500): no frame, Decline only, nothing sent and no fingerprint. */
+  @Test fun aProfileGrantsAskWithKiffsWordsUnreadGetsNoFrameAndSendsNothing() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(profiledAskBody())))
+    transport.answer("POST /v1/profiles/words", 500, """{"error":"internal"}""")
+    val m = model()
+    transport.answer(grants, 200, """{"grants":[${profiledGrant()}]}""")
+    m.refreshConnections()
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(auth.fingerprints.isEmpty())
   }
 
   /** The ask's body isn't this phone's own approve body (another digest): no frame, Decline only, and nothing is ever sent. */
