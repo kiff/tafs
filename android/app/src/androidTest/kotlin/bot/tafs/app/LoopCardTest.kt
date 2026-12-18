@@ -67,7 +67,7 @@ class LoopCardTest {
     sendChat = { _, _, _, _ -> }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = CoachActions(answer = { _, id, _ -> coachAnswered += id }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
     answerCard = { tafId, type, id, answer -> answered += listOf(tafId, type, id, answer) },
   )
 

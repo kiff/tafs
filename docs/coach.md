@@ -759,7 +759,8 @@ outcome, never a conflict, and Coach reads "[approval …] The owner's approval 
 message: …" with the next message (go-to-market job 3, 13 Nov).
 ## Connections
 
-A taf's connections are on its Card tab (`ConnectionsPanel`): whose keys, which tools,
+Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the
+signed-out sample's page on the iPhone draws them as a panel (`ConnectionsPanel`): whose keys, which tools,
 what happened last. **Disconnect** removes the vendor's tools from KIFF and revokes the
 sign-in at the vendor, after Face ID. A connection none of whose tools is on the live
 version's Card is shown as left over: the taf doesn't use it now, but an older version
