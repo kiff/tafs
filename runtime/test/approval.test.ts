@@ -4206,7 +4206,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   }
 
   // planque takes each proof once: a thread read with a rules notice and an approval card both waiting reads the grants once,
-  // for the card's marks and the notice's rows, so the notice still has its rows (desktop-pc's finding on the seat).
+  // for the card's marks and the notice's rows, so the notice still has its rows.
   it("reads the grants once per thread read, so a notice beside a waiting approval still has its rows", async () => {
     const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
       { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
