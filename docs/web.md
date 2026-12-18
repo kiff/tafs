@@ -257,8 +257,7 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 ### Adding this browser with your phone
 
 A browser signed in with KIFF is view-only and has no phone to ask: KIFF finds the phone a computer asks from the pairing
-that let it in. **Off until KIFF takes it:** KIFF's pairing doesn't take `platform: "web"`, `kind: "browser"` yet (its
-follow-up to cloud#818), so Add this computer is offered only against the local fake (`PAIRING_LIVE` in
+that let it in. KIFF's pairing takes `platform: "web"`, `kind: "browser"` since cloud#833 (`PAIRING_LIVE` in
 `web/src/config.js`). So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
 `docs/pairing.md`, "Adding a Mac that is already signed in"):
 
