@@ -147,8 +147,9 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
 
 - **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed), and who
   signed in when KIFF names them.
-- **View only:** while the browser asks no phone, the shared line for a computer with a software key and **Add this
-  computer**, the pairing under Needs you.
+- **View only:** while the browser asks no phone, the line Needs you uses ("This device can't approve…": a view
+  session approves nothing), and **Add this computer**, the pairing under Needs you, once KIFF takes a browser's pairing
+  (only against the local fake until then).
 - **Language:** the one tafs's lines are in, by its own name, and the page's own list of the shipped languages. A choice
   is kept on this browser (`localStorage`, `tafs.language`: a preference, never a secret) and comes before the browser's
   own languages; the page loads again in it.
