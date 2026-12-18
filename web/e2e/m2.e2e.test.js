@@ -166,3 +166,22 @@ test("the keyboard alone can give the consent, once the person Tabs to Allow; a 
   fake.state.aiConsent = "given";
   await ctx.close();
 });
+
+test("Allow clicked while offline works again once back online", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "After the outage");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  await p.route("**/fake/cloud/v1/me/ai-consent", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()));
+  await p.click("#consent-allow");
+  await p.waitForSelector("[role=alert]");
+  assert.equal(fake.state.aiConsent, "not");
+  await p.unroute("**/fake/cloud/v1/me/ai-consent");
+  await p.click("#consent-allow");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("After the outage")));
+  assert.equal(fake.state.aiConsent, "given");
+  await ctx.close();
+});

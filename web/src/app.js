@@ -152,7 +152,13 @@ async function showChat(taf) {
       if (!consent || consent.busy) return;
       consent.busy = true;
       const { screen, words, id } = consent;
-      const r = await allow(ctx, screen.version);
+      // Not reached (offline): the screen stays, and Allow works again.
+      const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
+      if (!r.given && !r.screen && r.status === 0) {
+        consent.busy = false;
+        note = w("error.offline");
+        return redraw();
+      }
       consent = r.screen ? { screen: r.screen, words, id } : null;
       if (r.given) return onSend(words, id);
       if (!r.screen) note = w("error.cloud_answered", { status: r.status });
