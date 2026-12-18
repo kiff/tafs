@@ -1,0 +1,3 @@
+- **Android: a door "From another application" is drawn wherever tafs cloud sends one.** The app's own always-on switch for it is gone; tafs cloud's per-account switch alone decides, as before.
+- **Android: when KIFF says a fingerprint window has closed, the app forgets it at once,** so the next approval asks for the fingerprint instead of trying a window that's over.
+- **Android: the fingerprint's approval window ends after about five minutes of no use:** KIFF counts its five minutes from the last renewal, and a touch renews it at most every 30 seconds.

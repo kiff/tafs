@@ -76,6 +76,28 @@ class WindowRenewTest {
     }
   }
 
+  /**
+   * A 200 that answers this window closed, or another window, is forgotten as a 409 is, with its words: the next approval asks for
+   * the fingerprint instead of trying a window KIFF says is over. Fails when such an answer keeps the held window.
+   */
+  @Test fun aRenewalThatAnswersTheWindowClosedForgetsIt() = runTest {
+    val closed = """{"window":{"id":"$window","expires":"2026-12-18T06:05:00Z","open":false}}"""
+    val other = """{"window":{"id":"win_zyxwvutsrqponmlkjihgfedcba","expires":"2026-12-18T06:05:00Z","open":true}}"""
+    for (answer in listOf(closed, other)) {
+      kiff.window = ApprovalWindow(window, open = true)
+      val m = model(backgroundScope)
+      transport.answer(renew, 200, slid())
+      now = now.plusSeconds(60)
+      m.usedApp(); runCurrent()
+      assertEquals("words drawn first", "No fingerprint for the next 5 minutes", m.state.value.windowWords)
+      transport.answer(renew, 200, answer)
+      now = now.plusSeconds(60)
+      m.usedApp(); runCurrent()
+      assertNull("$answer: forgotten", kiff.window)
+      assertNull("$answer: no words for a tap that can't come", m.state.value.windowWords)
+    }
+  }
+
   @Test fun anUnreachedRenewalKeepsTheWindowForKiffToEndAtItsOwnTime() = runTest {
     kiff.window = ApprovalWindow(window, open = true)
     transport.answer(renew, 503, """{"error":"window_unavailable"}""")
