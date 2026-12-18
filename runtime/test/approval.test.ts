@@ -913,16 +913,56 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
     const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: [] };
-    const done = await w.call("POST", `${ASK}/${(r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    const signed = (r.ask as { request: { body: { cards: Array<Record<string, unknown>> } } }).request.body.cards;
+    // Each report in a world of its own, so what Coach hears is that report's answer.
+    let last = w;
+    const reportOn = async (draft: string) => {
+      last = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+      const again = (await last.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+      return last.call("POST", `${ASK}/${(again.ask as { id: string }).id}`, { result: "confirmed", draft }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    };
+    // An issued draft of this agent that isn't the set signed (an older one, in force already): never approved, so Coach
+    // never hears "approved" while the owner's new limits never reached KIFF.
+    s.drafts.drf_old = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: [] };
+    expect(((await reportOn("drf_old")).body as { answer: string }).answer).toMatch(/^failed: /);
+    s.drafts.drf_moved = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c, i) => (i ? c : { ...c, on_exceed: c.on_exceed === "owner" ? "refuse" : "owner" })) };
+    expect(((await reportOn("drf_moved")).body as { answer: string }).answer).toMatch(/^failed: /);
+    // Coach's own draft, issued by another path once the ask was made, is never this approval: it was never signed here.
+    const pending = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "confirmed", cards: signed };
+    const coachs = await w.call("POST", `${ASK}/${(pending.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_1" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect((coachs.body as { answer: string }).answer).toMatch(/^failed: /);
+    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft", cards };
+    // KIFF's record of the signed set, with fields of its own beside them: approved.
+    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c) => ({ ...c, revision: 1, active: true })) };
+    const done = await reportOn("drf_9");
     expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect(last.told()).toMatchObject({ answer: "approved" });
     // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
     const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };
     const notYet = await w.call("POST", `${ASK}/${(early.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_8" }, { "kiff-device-signature": "t=2026-10-16T12:00:20Z,v1=sig" });
     expect(notYet.body).toMatchObject({ outcome: "answered" });
     expect((notYet.body as { answer: string }).answer).toMatch(/^failed: /);
+  });
+
+  // A grant planque lists with no agent of its own gives the brief none of its tools: nothing to build from, so it's the cards
+  // step over Coach's draft, never Coach's set signed as though tafs cloud built it.
+  it("built_cards: a grant with no agent of its own builds nothing, and the phone signs the cards step", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
+    const g = grant({ status: "connected" }, { tools });
+    const { agent: _agent, ...request } = g.request;
+    s.grants = [{ ...g, request, digest: sha256(request) }];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const cards = ruled(s.grants, [each, daily]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).not.toMatchObject({ ask: { step: "built_cards" } });
+    expect(s.previewed ?? []).toHaveLength(0);
   });
 
   // Evals 10 to 12: the refund Card also counted refunds, 1,000 a day held for the owner, though the rules set only each

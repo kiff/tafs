@@ -169,8 +169,8 @@ export const COUNT_NEVER_A_RULE = "A count of calls on a tool with an amount lim
  * would also have carried wasn't approved either (its tools or its key, on a grant not yet connected), and KEEP_THE_REST.
  * `failed: …` stays first, as the apps and the e2e read it.
  */
-async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
-  const checked = await cardsChecked(ask, draftID, grant, vendor, ctx, others, combined);
+async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false, cards?: readonly unknown[]): Promise<CardsChecked> {
+  const checked = await cardsChecked(ask, draftID, grant, vendor, ctx, others, combined, cards);
   if ("outcome" in checked && checked.outcome === "answered" && checked.code && REDRAFT_CODES.has(checked.code)) {
     return { ...checked, answer: closedRefusal(checked.answer, checked.code, grant) };
   }
@@ -205,7 +205,7 @@ export function unagreedRefusal(notice: string, grant: ApprovalGrant, lang: Lang
   return { answer: closedRefusal(unagreedAnswer(notice), "rules_unagreed", grant), note: approvalWords(lang).rulesUnagreed, code: "rules_unagreed" };
 }
 
-async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
+async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false, cards?: readonly unknown[]): Promise<CardsChecked> {
   const W = titledWords(ctx.lang, [grant, ...others]);
   // The conversation's rules are read once, for the money Cards and for the rules' own checks.
   if (ctx.rulesAgreement) {
@@ -213,7 +213,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     let once: Promise<RulesAgreement> | undefined;
     ctx = { ...ctx, rulesAgreement: () => (once ??= read()) };
   }
-  const draft = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  const read = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  // With `cards`, every check below reads those Cards in place of the draft's: the set tafs cloud built, which is what the
+  // phone signs on built_cards, meets the same checks Coach's draft met (3.2 step 4).
+  const draft = read && cards ? { ...read, cards: [...cards] } : read;
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
   // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
   if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
@@ -855,6 +858,9 @@ export async function briefAtApproval(ctx: DecideContext, grants: readonly Appro
 export async function builtAtApproval(ctx: DecideContext, grants: readonly ApprovalGrant[], agent: string, drafted: readonly unknown[]): Promise<{ cards: unknown[] } | { ask: string; tool: string } | "unread" | undefined> {
   const brief = await briefAtApproval(ctx, grants, agent);
   if (brief === undefined || brief === "unread") return brief;
+  // No tool of this agent's in the brief (a grant planque lists with no agent of its own): nothing to build from, so it's the
+  // cards step over Coach's draft, as with no rules agreed, never Coach's set signed as though tafs cloud built it.
+  if (!brief.tools.length) return undefined;
   const off = moneyWriteCards(brief).find((m): m is { action: string; unbuilt: MoneyUnbuilt } => "unbuilt" in m);
   if (off) return { ask: MONEY_UNBUILT[off.unbuilt], tool: off.action };
   return { cards: withBuilt(drafted, cardsFor(brief)) };
@@ -1256,6 +1262,8 @@ interface Pending {
   step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
   /** built_cards: the hash of the body given to sign, and the agent it drafts for, so the report is checked against them. */
   body_sha256?: string;
+  /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
+  signed_cards?: unknown[];
   agent?: string;
   grant: string;
   vendor: string;
@@ -2213,6 +2221,9 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
       if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
       if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesFigures(built.tool), code: "built_ask" };
       if (built) {
+        // The built set meets every check Coach's draft met above, read over its own Cards: a set they refuse is never signed.
+        const builtChecked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, false, built.cards);
+        if ("outcome" in builtChecked) return builtChecked;
         // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
         // over goes into the signed body. No preview, nothing is signed: read again.
         const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
@@ -2221,7 +2232,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
         const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
         const request = { ...asBuilt, body: signedBody };
         const id = ctx.newID();
-        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", body_sha256: sha256(request.body), agent: draft.agent };
+        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", body_sha256: sha256(request.body), agent: draft.agent, signed_cards: [...built.cards] };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
         return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
@@ -2575,6 +2586,28 @@ async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome
   return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true }, key: signedWith };
 }
 
+/**
+ * Whether KIFF's record of a draft holds the Cards tafs cloud gave the phone to sign: each signed Card is there by its id,
+ * with every field it was signed with, equal (KIFF may add fields of its own beside them, never change one). None signed,
+ * or none read, holds nothing.
+ */
+export function holdsSigned(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined): boolean {
+  if (!read || !signed?.length) return false;
+  const within = (want: unknown, got: unknown): boolean => {
+    if (Array.isArray(want)) return Array.isArray(got) && got.length === want.length && want.every((w, i) => within(w, got[i]));
+    if (want && typeof want === "object") {
+      if (!got || typeof got !== "object" || Array.isArray(got)) return false;
+      return Object.entries(want as Record<string, unknown>).every(([k, w]) => within(w, (got as Record<string, unknown>)[k]));
+    }
+    return want === got;
+  };
+  const byID = new Map(read.map((c) => [(c as { id?: unknown })?.id, c] as const));
+  return signed.every((c) => {
+    const id = (c as { id?: unknown })?.id;
+    return typeof id === "string" && byID.has(id) && within(c, byID.get(id));
+  });
+}
+
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);
   if (!ID.test(askID)) throw new ApprovalError(404, "no approval waits for that answer");
@@ -2635,8 +2668,14 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   // that the draft it made from that signed request is issued, for this agent. KIFF checked the device's signature over the
   // exact body, so its draft is those bytes. Never the connect path's checks below, which read the grant alone.
   if (pending.step === "built_cards") {
-    const draft = report.draft ? await draftInfo(ctx.token, report.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
-    if (draft && issued(draft.status) && draft.agent === pending.agent) return { answer: "approved" };
+    // The draft the phone names is never Coach's own (that one was never signed here), and KIFF's record of it must hold every
+    // term of the Cards signed: an older issued draft of the same agent, or any other, isn't this approval.
+    const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
+    const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
+    if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) return { answer: "approved" };
+    if (draft && issued(draft.status) && draft.agent === pending.agent) {
+      return { answer: `failed: ${W.cardsNotIssued(W.noDraft)}`, note: W.cardsNotIssued(W.noDraft) };
+    }
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
     return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
   }
