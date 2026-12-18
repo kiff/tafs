@@ -579,6 +579,7 @@ object Words {
     fun issuedByNamed(who: String): String = Res.s(R.string.card_issued_by_named, who)
     val itsCard: String get() = Res.s(R.string.card_its_card)
     fun kiffDidNotRevokeCards(cardsLeft: String): String = Res.s(R.string.card_kiff_did_not_revoke_cards, cardsLeft)
+    fun left(amount: String, window: String): String = Res.s(R.string.card_left, amount, window)
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)

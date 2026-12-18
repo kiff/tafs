@@ -150,6 +150,21 @@ class MappingTest {
       listOf(1L, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111).map(KiffMapping::ordinal))
   }
 
+  /**
+   * Allow this from now on follows KIFF's `allowable` alone: true offers it, false or missing doesn't, whatever the breach. A held
+   * call with a field that doesn't read is never allowable, even where KIFF says it is. Fails when the app goes back to a rule of
+   * its own (plant: `allowable` from the breaches).
+   */
+  @Test fun aHeldCallIsAllowableExactlyWhenKiffSaysSo() {
+    fun held(extra: String) = KiffMapping.held(exceptions(
+      """{"exceptions":[{"id":"ce_a","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z",""" +
+        """"breaches":[{"outcome":"per_action_exceeded"}]$extra}]}""",
+    )[0])
+    assertTrue(held(""","allowable":true""").allowable)
+    assertFalse(held(""","allowable":false""").allowable)
+    assertFalse("missing is never assumed", held("").allowable)
+  }
+
   @Test fun aCallWithNoArgumentsSaysWhatItIsByItsEntity() {
     val e = exceptions("""{"exceptions":[{"id":"ce_4","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z"}]}""")[0]
     assertEquals("create refund tc-9", KiffMapping.held(e).proposed.summary)
@@ -281,7 +296,7 @@ class MappingTest {
            "counted":[{"tool":"create_refund","title":"Refund a payment","lines":["Refund a payment: moves money through Stripe. It pays out or charges.","Refund a payment: counted in the currency Stripe reports."]},
                       {"tool":"list_charges","title":"List charges","lines":[]}]},
           {"id":"card_t","title":"Refunds (test)","environment":"test","live":false,"active":true,"rules":[],
-           "calls":{"limit":50,"used":3,"remaining":47,"window":"week","pending_text":"2 of them are from calls the tool refused, in test."}},
+           "calls":{"limit":50,"used":3,"remaining":45,"window":"week","pending_text":"2 of them are from calls the tool refused, in test."}},
           {"id":"card_u","title":"Refunds (reads)","environment":"","live":true,"active":true,"rules":[],
            "total":{"limit":{"minor":30000},"used":null,"window":"day","unit_words":"Its currency comes from create_refund, which isn't connected.",
              "unit_missing":{"tools":["create_refund"],"connected":false}}},
@@ -369,6 +384,8 @@ class MappingTest {
     assertEquals("TEST", cards[1].environmentLabel)
     assertEquals(50, cards[1].calls!!.limit)
     assertEquals(3, cards[1].calls!!.used)
+    // What's left is KIFF's figure, never limit minus used: here KIFF holds back 2 calls the tool refused (45, not 47).
+    assertEquals(45, cards[1].calls!!.remaining)
     assertEquals(Window.week, cards[1].calls!!.window)
   }
 

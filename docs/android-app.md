@@ -1602,10 +1602,9 @@ like this one go on their own.
 
 - **The button** shows only once KIFF's `GET /v1/me` lists the `holds.allow` capability, which it
   sends once its `allow-draft` answers (`AppState.allowLive`; never assumed when missing). Then
-  it follows the app's own rule, from the held call KIFF sent, with no request
-  (`AppState.offersAllow`, `HoldAllow.allowable`): someone who manages Cards, on a hold that isn't a
-  currency mismatch (`card_unit`) or Coach's install, whose every breach is `per_action_exceeded`,
-  `limit_reached` or `resource_not_on_card`.
+  it follows KIFF's own answer on the held call, with no request (`AppState.offersAllow`): someone who
+  manages Cards, on a held call KIFF marks `allowable` and whose every field read
+  (`KiffMapping.held`). The app keeps no rule of its own for which holds a Card change can lift.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
