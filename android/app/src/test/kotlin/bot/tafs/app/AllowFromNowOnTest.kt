@@ -73,7 +73,7 @@ class AllowFromNowOnTest {
   private fun draft(max: Long = 32000, extra: String = "", retires: String = "") =
     """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7","cards":[
        {"revises":"c1","grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":$max,"unit":"EUR","scale":2}]}],
-        "current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":15000,"unit":"EUR","scale":2}]}]},
+        "current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":15000,"unit":"EUR","scale":2}]}],"lines":["Refunds up to €150 each"]},
         "lines":["Refunds up to €${max / 100} each"]}$extra]$retires}"""
 
   private fun parsedDraft(json: String) = KiffClient.json.decodeFromString<AgentDraft>(json)
@@ -85,7 +85,7 @@ class AllowFromNowOnTest {
 
   /** A draft with one Card c1, its terms [now] and in force [was], each a Card's JSON body. */
   private fun card(now: String, was: String, from: String = "") =
-    """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7"$from,"cards":[{"revises":"c1",$now,"current":{$was}}]}"""
+    """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7"$from,"cards":[{"revises":"c1",$now,"lines":["Refunds, as KIFF words them"],"current":{$was,"lines":["Refunds, as they are"]}}]}"""
 
   private val cap = """{"quantity":"amount","max":15000,"unit":"EUR","scale":2}"""
   private val raised = """{"quantity":"amount","max":32000,"unit":"EUR","scale":2}"""

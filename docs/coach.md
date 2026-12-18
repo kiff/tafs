@@ -292,9 +292,10 @@ then shows its plan. Then, each step behind the owner's yes:
 3. **Approve the Card.** The owner reads the Card on its approval card and confirms it
    with one Face ID, which signs exactly the draft version shown (tafs cloud names it: see
    [Approving: tafs cloud decides](#approving-tafs-cloud-decides)). Each draft Card's lines
-   are KIFF's `lines` for it, as they come. For a KIFF that doesn't send them, the app words
-   them from the Card's terms and its `on_exceed`, with the same words as a taf's Card tab
-   ([tafs.md](tafs.md)): an `owner` Card says what asks the owner past each limit. An editor's draft
+   are KIFF's `lines` for it, as they come. On Android, a draft whose Card has terms and no
+   line of KIFF's is refused before anything is drawn or signed ("KIFF's words for this Card
+   are missing"). The iPhone still words such a Card from its terms and its `on_exceed` until it
+   reads KIFF's alone too. An editor's draft
    waits for an admin to confirm it in KIFF.
 4. **Start the taf.** The result card hands over the taf, with its job as Coach drafted it
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this

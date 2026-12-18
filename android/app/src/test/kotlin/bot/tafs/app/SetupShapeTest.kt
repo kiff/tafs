@@ -45,7 +45,7 @@ class SetupShapeTest {
   private fun draft(status: String, id: String = "drf_1", noTools: Boolean = false, label: String? = null): AgentDraft =
     KiffClient.json.decodeFromString(
       """{"id":"$id","agent_id":"refunds-x","status":"$status","version":"v1","no_tools":$noTools""" + (label?.let { ""","label":"$it"""" } ?: "") +
-        ""","cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}]}]}""",
+        ""","cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150.00 each","2,000.00 in total a day"]}]}""",
     )
 
   private fun thread(components: List<ShownComponent>, messages: List<ChatMessage> = emptyList(), grants: List<Grant> = emptyList()) =

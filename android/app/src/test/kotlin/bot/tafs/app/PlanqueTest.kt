@@ -857,7 +857,7 @@ class PlanqueTest {
     assertEquals(before, transport.requests.count { it.url.contains("planque") })
   }
 
-  private val draft = """{"id":"dr_1","agent_id":"refunds-1","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}]}]}"""
+  private val draft = """{"id":"dr_1","agent_id":"refunds-1","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}],"lines":["Refund a payment"]}]}"""
 
   @Test fun theCardsOverAConnectedToolAreConfirmedInKiffByTheApprovalKeyOnTheDraftShown() = runTest {
     reads()
