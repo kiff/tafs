@@ -296,7 +296,7 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   file the page needs, resolved as the browser would against `https://tafs.kiff.dev/`. One missing fails the package.
 - **Its end to end** (`web/e2e/package.e2e.test.js`): the package served alone at a site's root signs in and draws Home
   in French, with no file missing.
-- **Response headers** the site sends for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
+- **Response headers** the site will send for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
   'self'; …`), which would block the page's own script, style and calls. A response CSP and the page's meta CSP both
   apply, so the header must allow at least what the meta allows:
   - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
