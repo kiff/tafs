@@ -203,6 +203,7 @@ export const bg: Words = {
   setup_versions_original: "Работи по първоначалното си определение",
   setup_custody_provider: "Вашият вход се пази от нашия партньор за вход; taf никога не го вижда.",
   setup_custody_planque: "Вашият вход се пази запечатан от tafs; taf никога не го вижда.",
+  setup_custody_chrome: "Вашият вход остава във вашия собствен Chrome; tafs не го пази.",
   setup_site_sign_in_title: "Вход в сайт",
   setup_site_sign_in_words: "Влизате сами, в изглед на живо на браузъра на taf. Това, което въведете, отива към сайта, никога към taf. Докоснете Готово, когато влезете.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

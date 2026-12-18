@@ -203,6 +203,7 @@ export const zhHant: Words = {
   setup_versions_original: "依原始定義執行",
   setup_custody_provider: "您的登入由我們的登入夥伴保管；taf 永遠看不到。",
   setup_custody_planque: "您的登入由 tafs 密封保管；taf 永遠看不到。",
+  setup_custody_chrome: "您的登入留在您自己的 Chrome 中；tafs 不會保管。",
   setup_site_sign_in_title: "登入網站",
   setup_site_sign_in_words: "由您自己登入，在 taf 瀏覽器的即時檢視中。您輸入的內容會傳給網站，永遠不會傳給 taf。進入後請點一下「完成」。",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

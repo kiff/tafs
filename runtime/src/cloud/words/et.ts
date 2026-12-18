@@ -203,6 +203,7 @@ export const et: Words = {
   setup_versions_original: "Töötab algse määratluse järgi",
   setup_custody_provider: "Sinu sisselogimist hoiab meie sisselogimispartner; taf ei näe seda kunagi.",
   setup_custody_planque: "Sinu sisselogimist hoiab tafs suletuna; taf ei näe seda kunagi.",
+  setup_custody_chrome: "Sinu sisselogimine jääb sinu enda Chrome'i; tafs seda ei hoia.",
   setup_site_sign_in_title: "Logi saiti sisse",
   setup_site_sign_in_words: "Logid ise sisse, tafi brauseri otsevaates. See, mida sisestad, läheb saidile, mitte kunagi tafile. Puuduta Valmis, kui oled sees.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

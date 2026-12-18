@@ -209,6 +209,7 @@ export const pl: Words = {
   setup_versions_original: "Działa według pierwotnej definicji",
   setup_custody_provider: "Twoje logowanie przechowuje nasz partner logowania; taf nigdy go nie widzi.",
   setup_custody_planque: "Twoje logowanie jest przechowywane przez tafs w zapieczętowanej formie; taf nigdy go nie widzi.",
+  setup_custody_chrome: "Twoje logowanie zostaje w Twoim własnym Chrome; tafs go nie przechowuje.",
   setup_site_sign_in_title: "Zaloguj się na stronie",
   setup_site_sign_in_words: "Logujesz się sam, w podglądzie na żywo przeglądarki tafa. To, co wpiszesz, trafia do strony, nigdy do tafa. Stuknij Gotowe, gdy się zalogujesz.",
   // Browser batch 2: English until the language review's lines replace them.
