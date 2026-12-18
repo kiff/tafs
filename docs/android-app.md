@@ -403,7 +403,8 @@ on GitHub's runners with nothing else changed.
 (`scripts/runner_pick.py`, main's copy, with a read-only token). While there are `PC_CI_SLOTS` of them (1 when unset), the
 next `release-build` goes to GitHub's `ubuntu-latest` instead of queuing behind the PC. A failed or slow read keeps
 the PC.
- The runner takes one job at a time and never keeps anything between jobs:
+
+The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
   job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
