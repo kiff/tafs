@@ -6504,3 +6504,82 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
     void read;
   });
 });
+
+/**
+ * E1, the approval invariant (the owner, 18 Dec: "There should be a certainty on every action"): every condition the owner
+ * agreed is in the Cards as KIFF serves them, or the draft is refused before the owner sees a card. One row per rule kind
+ * and condition: the agreed rules, the Cards KIFF serves for the draft, and the exact outcome. No model, no network: KIFF's
+ * draft and planque's grant are fixed objects. A row whose outcome changes is a decision, made in this table.
+ */
+describe("E1: the approval invariant, every agreed condition in the signed Cards", () => {
+  const T = {
+    refund: { tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
+    list: { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true },
+    send: { tool: "send_reply", name: "send_reply_k3", title: "Send a reply" },
+  };
+  const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+  type Row = { n: string; tools: unknown[]; rules: unknown[]; text: string; cards: unknown[]; connections?: unknown[]; want: Record<string, unknown>; why: string };
+  async function run(row: Row) {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: row.tools })];
+    if (row.connections) s.connections = row.connections as never;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: row.cards };
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    w.agents.show(w.stored, { type: "notice", id: "r1", tone: "info", text: row.text, rules: row.rules });
+    w.agents.show(w.stored, { type: "confirm", id: "ok-r1", text: "Agree?", agrees: "r1", options: [{ value: "agree", label: "Agree" }] });
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-r1", type: "confirm", answer: "agree", words: "Agree" } } as never);
+    try {
+      return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    } finally {
+      forgetNoticePreviews();
+      forgetHeldGrants();
+    }
+  }
+  const reads = (on_exceed = "refuse", extra: Record<string, unknown> = {}) => ({ id: "reads", subject: "refunds-x", on_exceed, grants: [{ action: "list_charges_k3", ...extra }], aggregates: [guard] });
+  const ROWS: Row[] = [
+    { n: "7 read flows", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.", cards: [reads("refuse", { gate: "none" })], want: { outcome: "sign" }, why: "a read goes ahead by default (the owner's 2.6 rule); KIFF's own count is marked" },
+    { n: "9 write asks past 20 a day", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "sign" }, why: "the agreed figure, window and answer, exactly" },
+    { n: "10a figure + 1", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 21 }] }], want: { outcome: "answered", answer: expect.stringContaining("a Card covering it has 21") }, why: "looser than agreed" },
+    { n: "10b figure - 1", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 19 }] }], want: { outcome: "answered", answer: expect.stringContaining("a Card covering it has 19") }, why: "stricter is still not what was agreed" },
+    { n: "10c another window", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "rolling_24h", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("no Card covering it has that figure") }, why: "a day is a calendar day" },
+    { n: "11 refuse signed as ask", tools: [T.send], rules: [{ tool: "send_reply", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: up to 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("refuses past its limit, and the draft\'s Card for it has on_exceed \"owner\"") }, why: "past the figure is refused, not asked" },
+    { n: "21 write with no rule", tools: [T.send, T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.", cards: [reads("refuse", { gate: "none" }), { id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [] }], want: { outcome: "answered", answer: expect.stringContaining("say nothing of \"Send a reply\"") }, why: "a write the owner never agreed a rule for" },
+    { n: "23 a figure never read", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }, { quantity: "count", window: "rolling_1h", limit: 5 }] }], want: { outcome: "answered", answer: expect.stringContaining("a limit the owner never agreed: 5 on count, per rolling_1h") }, why: "an hour's figure the owner never read" },
+    { n: "8 unmarked count (KIFF's)", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.", cards: [{ ...reads(), aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] }], want: { outcome: "sign" }, why: "signed here: KIFF refuses an unmarked 10000 a day at the draft itself (unmarkedCeilingRefusal), its own E1 row" },
+    ...((): Row[] => {
+      const refundRule = { tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] };
+      const text = "Refunds: asks you past €5 a refund, refused past €50 a day.";
+      const conns = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "money", read_only: true }];
+      const built = (cardsFromRules([grant({ status: "connected" }, { tools: [T.refund] })] as never, [refundRule] as never, "refunds-x")[0] as { cards: Array<Record<string, unknown>> }).cards;
+      const oneCard = { id: "one", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] };
+      const inAggregates = built.map((c) => ({ ...c, grants: (c.grants as Array<Record<string, unknown>>).map(({ per_action_max: _p, ...g }) => g), aggregates: [...((c.aggregates as unknown[]) ?? []), { quantity: "sum(amount)", window: "call", limit: 500 }] }));
+      const closed = built.map((c) => ({ ...c, grants: (c.grants as Array<Record<string, unknown>>).map(({ opens: _o, ...g }) => g) }));
+      const lookupRule = { tool: "list_charges", over: "ask" };
+      const lookupCard = { id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "list_charges_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] };
+      const shared = built.map((c, i) => (i === 0 ? { ...c, grants: [...(c.grants as unknown[]), { action: "list_charges_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }] } : c));
+      return [
+        { n: "12 money: ask past €5 a call, refuse past €50 a day", tools: [T.refund], rules: [refundRule], text, connections: conns, cards: built, want: { outcome: "sign" }, why: "the Cards the agreed rules build: one Card per answer" },
+        { n: "13 money: both figures on one Card", tools: [T.refund], rules: [refundRule], text, connections: conns, cards: [oneCard], want: { outcome: "answered", answer: expect.stringContaining("moves money, so its Cards are the ones the rules the owner agreed give") }, why: "one Card has one on_exceed: the asked figure can't sit on the refused Card" },
+        { n: "14 money: each refund's cap as an aggregate", tools: [T.refund], rules: [refundRule], text, connections: conns, cards: inAggregates, want: { outcome: "answered", answer: expect.stringContaining("moves money, so its Cards are the ones the rules the owner agreed give") }, why: "each call's cap is per_action_max on the grant" },
+        { n: "15 money: the grant opens nothing", tools: [T.refund], rules: [refundRule], text, connections: conns, cards: closed, want: { outcome: "answered", answer: expect.stringContaining("moves money, so its Cards are the ones the rules the owner agreed give") }, why: "money closed: every refund would be refused, nothing the owner agreed runs" },
+        { n: "16a money lookup on its own Card", tools: [T.refund, T.list], rules: [refundRule, lookupRule], text: `${text}\nLooks up the charge: asks you each time for now.`, connections: conns, cards: [...built, lookupCard], want: { outcome: "sign" }, why: "the lookup alone on its Card, opening money, coming home" },
+        { n: "16b money lookup on the refund's Card", tools: [T.refund, T.list], rules: [refundRule, lookupRule], text: `${text}\nLooks up the charge: asks you each time for now.`, connections: conns, cards: shared, want: { outcome: "answered", answer: expect.stringContaining("so it's on a Card of its own") }, why: "the refund's totals would refuse its lookups" },
+      ];
+    })(),
+    ...((): Row[] => {
+      const perRule = { tool: "send_reply", over: "refuse", limits: [{ quantity: "count", window: "lifetime", limit: 1, per: "order_id" }] };
+      const card = (aggregates: unknown[]) => ({ id: "c", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_reply_k3" }], aggregates });
+      return [
+        { n: "18a one reply per order, ever", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1, per: "order_id" }])], want: { outcome: "sign" }, why: "a per-item total, its quantity, window, per and figure exactly" },
+        { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("counts \"Send a reply\" 1 in its whole life") }, why: "one reply in all is not one per order" },
+      ];
+    })(),
+  ];
+  for (const row of ROWS) {
+    it(`row ${row.n}: ${row.why}`, async () => {
+      const r = await run(row);
+      expect(r).toMatchObject(row.want);
+    });
+  }
+});
