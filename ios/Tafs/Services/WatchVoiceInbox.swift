@@ -14,18 +14,16 @@ actor WatchVoiceInbox {
 
     nonisolated let folder: URL
     private let transcriber: WatchTranscribing
-    private let on: Bool
     private let keepFor: TimeInterval
     private let pause: @Sendable (TimeInterval) async -> Void
     private var arrived: [String: URL] = [:]
     private var waiting: [String: [CheckedContinuation<URL?, Never>]] = [:]
 
-    init(folder: URL? = nil, transcriber: WatchTranscribing = OnDeviceWatchTranscriber(), on: Bool = WatchVoice.on,
+    init(folder: URL? = nil, transcriber: WatchTranscribing = OnDeviceWatchTranscriber(),
          keepFor: TimeInterval = WatchVoice.keepFor,
          pause: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }) {
         self.folder = folder ?? FileManager.default.temporaryDirectory.appendingPathComponent("watch-voice", isDirectory: true)
         self.transcriber = transcriber
-        self.on = on
         self.keepFor = keepFor
         self.pause = pause
     }
@@ -33,7 +31,7 @@ actor WatchVoiceInbox {
     /// WatchConnectivity's file, moved here before its delegate method returns (it deletes it after). Nil, and nothing kept,
     /// for a file that isn't a recording or with the switch off.
     nonisolated func place(_ file: URL, metadata: [String: Any]?) -> String? {
-        guard on, let id = (metadata?[WatchVoice.metadataKey] as? String)?.lowercased(), WatchVoice.isID(id) else { return nil }
+        guard let id = (metadata?[WatchVoice.metadataKey] as? String)?.lowercased(), WatchVoice.isID(id) else { return nil }
         let kept = folder.appendingPathComponent(id)
         // The phone runs again for this file: anything a put-away app's timer never erased goes first.
         WatchVoice.sweepOlder(in: folder)
@@ -66,7 +64,6 @@ actor WatchVoiceInbox {
     func transcribe(_ id: String) async -> WatchReply {
         // Only a recording's id names a file here: nothing else can reach outside the folder.
         guard WatchVoice.isID(id) else { return WatchReply(.refused) }
-        guard on else { return WatchReply(.notYet) }
         guard let url = await file(id) else { return WatchReply(.failed, line: Words.Watch.recordingNotReceived) }
         let reply = await transcriber.transcribe(url)
         erase(id)

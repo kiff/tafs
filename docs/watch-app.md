@@ -464,7 +464,7 @@ with no app switch since row 35 (tafs cloud's own switch still decides):
 - **Words:** `coach.chats.from_your_watch` and `coach.chats.sent_from_your_watch`. The rest are
   `calendar.today` and tafs cloud's own.
 
-**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, behind `WatchVoice.on`, on with the privacy page's line;
+**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, in every build since the privacy page's line;
 as Wear OS's tafs#1587 and #1596).** W12's path below, without Play and Pause. `VoiceModel`, `AudioRecorderMic`,
 `VoiceRecordScreen` on the watch; `WatchVoiceInbox`, `OnDeviceWatchTranscriber` and `WatchLink`'s file delegate on the phone;
 `VoiceModelTests`, `WatchVoiceInboxTests`.
