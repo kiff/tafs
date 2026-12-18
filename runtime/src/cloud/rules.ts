@@ -956,8 +956,8 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
   // from the rule alone, never from the notice's words. What the owner reads about a money tool is still Coach's text,
-  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"); tafs cloud's limit lines
-  // (limit_lines.ts) say its figures but no app draws them yet.
+  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"), until each app draws
+  // KIFF's rows for the Cards (notice-rows).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
@@ -1487,4 +1487,26 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
     }
   }
   return undefined;
+}
+
+/**
+ * A rules notice with its own lines about a money tool taken out of what tafs cloud sends, meant to leave its limit
+ * lines (noticeLimitLines) as the only words for it. They aren't yet: no app draws `lines` or `limit_lines`, and the
+ * notice's `text`, which the apps draw, was written from every line before this runs, so the owner still reads what
+ * Coach wrote about the tool (docs/coach.md, "What the owner reads on a rules notice, today"). A money tool is one whose rule has a figure on an amount, a checkout's pay aside, as noticeLimitLines reads it. Any line
+ * naming one goes, whatever its `kept` says (Coach writes that too): only what tafs cloud sends changes, and Approve
+ * still reads the notice as stored, a connection's line held to the grant's pins (rules.ts unpinnedConnection). Unchanged
+ * when nothing goes.
+ */
+export function withoutMoneyLines(notice: Record<string, unknown>): Record<string, unknown> {
+  const rules = rulesOf(notice);
+  if (!rules || !Array.isArray(notice.lines)) return notice;
+  const fold = (t: string) => t.trim().toLowerCase();
+  const money = new Set(rules.filter((r) => !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("))).map((r) => fold(r.tool)));
+  if (!money.size) return notice;
+  const lines = (notice.lines as unknown[]).filter((l) => {
+    const line = (l ?? {}) as Record<string, unknown>;
+    return !(Array.isArray(line.tools) && line.tools.some((t) => typeof t === "string" && money.has(fold(t))));
+  });
+  return lines.length === notice.lines.length ? notice : { ...notice, lines };
 }
