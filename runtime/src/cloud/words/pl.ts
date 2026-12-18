@@ -177,6 +177,8 @@ export const pl: Words = {
   approval_rules_missing: (tool: string) => `Zasady zaakceptowane przez Ciebie nie mówią, co robi „${tool}” po przekroczeniu limitu. Nic nie zostało zatwierdzone. Coach pokaże ci zasady jeszcze raz.`,
   approval_rules_unpinned: (tool: string) => `Zasady zaakceptowane przez Ciebie mówią, że połączenie pilnuje zasady dla „${tool}”, ale tak nie jest. Nic nie zostało zatwierdzone. Coach pokaże ci zasady jeszcze raz.`,
   approval_rules_figures: (tool: string) => `Ta Card ma dla „${tool}” inny limit niż zasady zaakceptowane przez Ciebie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
+  version_lookups_own_card: "Tej wersji nie można jeszcze użyć: jej wyszukiwanie płatności potrzebuje osobnej Card. Poproś Coacha, aby ponownie przygotował jej Card. Nic nie zostało zmienione.",
+  version_pay_limits: "Tej wersji nie można jeszcze użyć: jej Card ogranicza płatność w sposób, którego KIFF nie może zastosować. Poproś Coacha, aby ponownie przygotował jej Card. Nic nie zostało zmienione.",
   approval_card_lines: "Słowa tej Card nie zgadzały się z tym, na co pozwala. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.",
   approval_rules_line_figure: (figure: string) => `Zaakceptowane zasady mówią ${figure}, ale żaden limit w nich nie wynosi ${figure}, więc żadna Card by go nie trzymała. Nic nie zostało zatwierdzone. Coach pokaże zasady ponownie, aby najpierw je zaakceptować.`,
   approval_rules_unsaid: "Zaakceptowane zasady nie podawały każdego limitu tej Card. Nic nie zostało zatwierdzone. Coach pokaże zasady ponownie z każdym limitem, aby najpierw je zaakceptować.",

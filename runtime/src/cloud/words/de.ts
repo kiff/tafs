@@ -177,6 +177,8 @@ export const de: Words = {
   approval_rules_missing: (tool: string) => `Die Regeln, denen du zugestimmt hast, sagen nicht, was „${tool}“ über seinem Limit tut. Es wurde nichts genehmigt. Coach zeigt dir die Regeln noch einmal.`,
   approval_rules_unpinned: (tool: string) => `Die Regeln, denen du zugestimmt hast, sagen, dass die Verbindung bei „${tool}“ für eine Regel sorgt, aber das tut sie nicht. Es wurde nichts genehmigt. Coach zeigt dir die Regeln noch einmal.`,
   approval_rules_figures: (tool: string) => `Diese Card hat für „${tool}“ ein anderes Limit als die Regeln, denen du zugestimmt hast. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
+  version_lookups_own_card: "Diese Version kann noch nicht genutzt werden: Ihre Abfragen von Zahlungen brauchen eine eigene Card. Bitte Coach, ihre Card neu zu entwerfen. Es wurde nichts geändert.",
+  version_pay_limits: "Diese Version kann noch nicht genutzt werden: Ihre Card begrenzt eine Zahlung auf eine Weise, die KIFF nicht anwenden kann. Bitte Coach, ihre Card neu zu entwerfen. Es wurde nichts geändert.",
   approval_card_lines: "Die Worte dieser Card passten nicht zu dem, was sie erlaubt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_rules_line_figure: (figure: string) => `Die Regeln, denen du zugestimmt hast, nennen ${figure}, aber keines ihrer Limits ist ${figure}, also würde keine Card es einhalten. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal, damit du zuerst zustimmst.`,
   approval_rules_unsaid: "Die Regeln, denen du zugestimmt hast, nannten nicht jedes Limit dieser Card. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal mit jedem Limit, damit du zuerst zustimmst.",

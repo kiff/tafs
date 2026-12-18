@@ -177,6 +177,8 @@ export const it: Words = {
   approval_rules_missing: (tool: string) => `Le regole che hai accettato non dicono cosa fa «${tool}» oltre il suo limite. Non è stato approvato nulla. Coach ti mostra di nuovo le regole.`,
   approval_rules_unpinned: (tool: string) => `Le regole che hai accettato dicono che il collegamento garantisce una regola per «${tool}», ma non è così. Non è stato approvato nulla. Coach ti mostra di nuovo le regole.`,
   approval_rules_figures: (tool: string) => `Questa Card ha per «${tool}» un limite diverso da quello delle regole che hai accettato. Non è stato approvato nulla. Coach la riscrive.`,
+  version_lookups_own_card: "Questa versione non si può ancora usare: le sue ricerche di pagamenti hanno bisogno di una Card tutta loro. Chiedi a Coach di redigere di nuovo la sua Card. Non è stato cambiato nulla.",
+  version_pay_limits: "Questa versione non si può ancora usare: la sua Card limita un pagamento in un modo che KIFF non può applicare. Chiedi a Coach di redigere di nuovo la sua Card. Non è stato cambiato nulla.",
   approval_card_lines: "Le parole di questa Card non corrispondevano a ciò che consente. Non è stato approvato nulla. Coach la riscrive.",
   approval_rules_line_figure: (figure: string) => `Le regole che hai accettato dicono ${figure}, ma nessun limite in esse è ${figure}, quindi nessuna Card lo rispetterebbe. Non è stato approvato nulla. Coach mostra di nuovo le regole, perché tu le accetti prima.`,
   approval_rules_unsaid: "Le regole che hai accettato non dicevano tutti i limiti di questa Card. Non è stato approvato nulla. Coach mostra di nuovo le regole con ogni limite, perché tu le accetti prima.",

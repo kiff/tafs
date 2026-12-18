@@ -171,6 +171,8 @@ export const zhHant: Words = {
   approval_rules_missing: (tool: string) => `您同意的規則沒有說明「${tool}」超出上限後會怎麼做。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_unpinned: (tool: string) => `您同意的規則說連線會為「${tool}」保留一條規則，但實際上沒有。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_figures: (tool: string) => `此 Card 對「${tool}」的上限與您同意的規則中的不同。未核准任何內容。Coach 會重新擬定。`,
+  version_lookups_own_card: "此版本尚無法使用：它的付款查詢需要專屬的 Card。請 Coach 重新草擬它的 Card。沒有任何變更。",
+  version_pay_limits: "此版本尚無法使用：它的 Card 以 KIFF 無法套用的方式限制付款。請 Coach 重新草擬它的 Card。沒有任何變更。",
   approval_card_lines: "此 Card 的文字與其允許的內容不符。未核准任何內容。Coach 會重新擬定。",
   approval_rules_line_figure: (figure: string) => `您同意的規則寫著 ${figure}，但其中沒有任何上限是 ${figure}，因此沒有 Card 會遵守它。未核准任何內容。Coach 會再次顯示規則，供您先同意。`,
   approval_rules_unsaid: "您同意的規則沒有說明此 Card 所含的每一項上限。未核准任何內容。Coach 會再次顯示規則，並列出每一項上限，供您先同意。",

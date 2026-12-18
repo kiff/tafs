@@ -171,6 +171,8 @@ export const hu: Words = {
   approval_rules_missing: (tool: string) => `A szabályok, amelyeket elfogadtál, nem mondanak semmit arról, mit tesz a(z) „${tool}” a limitje átlépése után. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat.`,
   approval_rules_unpinned: (tool: string) => `A szabályok, amelyeket elfogadtál, azt mondják, hogy a kapcsolat tart egy szabályt a(z) „${tool}” eszközhöz, de nem tart. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat.`,
   approval_rules_figures: (tool: string) => `Ennek a Cardnak van egy limitje a(z) „${tool}” eszközhöz, amely nem az, ami az elfogadott szabályokban van. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  version_lookups_own_card: "Ez a verzió még nem használható: a fizetések lekérdezéseihez saját Card kell. Kérd meg a Coachot, hogy fogalmazza meg újra a Cardját. Semmi sem változott.",
+  version_pay_limits: "Ez a verzió még nem használható: a Cardja úgy korlátoz egy fizetést, ahogy a KIFF nem tudja alkalmazni. Kérd meg a Coachot, hogy fogalmazza meg újra a Cardját. Semmi sem változott.",
   approval_card_lines: "Ennek a Cardnak a szavai nem egyeztek azzal, amit megenged. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_rules_line_figure: (figure: string) => `A szabályok, amelyeket elfogadtál, ${figure} értéket mondanak, de egyik limitjük sem ${figure}, így egy Card sem tartaná be. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat, hogy előbb elfogadhasd őket.`,
   approval_rules_unsaid: "A szabályok, amelyeket elfogadtál, nem mondták ki a Card minden limitjét. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat az összes limittel, hogy előbb elfogadhasd őket.",

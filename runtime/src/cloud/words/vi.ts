@@ -171,6 +171,8 @@ export const vi: Words = {
   approval_rules_missing: (tool: string) => `Các quy tắc bạn đã đồng ý không nói gì về việc "${tool}" làm gì khi vượt giới hạn. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc cho bạn.`,
   approval_rules_unpinned: (tool: string) => `Các quy tắc bạn đã đồng ý nói rằng kết nối giữ một quy tắc cho "${tool}", nhưng thực tế không giữ. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc cho bạn.`,
   approval_rules_figures: (tool: string) => `Card này có một giới hạn cho "${tool}" không phải giới hạn trong các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
+  version_lookups_own_card: "Chưa thể dùng phiên bản này: việc tra cứu khoản thanh toán của nó cần một Card riêng. Hãy nhờ Coach soạn lại Card của nó. Chưa có gì thay đổi.",
+  version_pay_limits: "Chưa thể dùng phiên bản này: Card của nó giới hạn một khoản thanh toán theo cách KIFF không áp dụng được. Hãy nhờ Coach soạn lại Card của nó. Chưa có gì thay đổi.",
   approval_card_lines: "Lời trên Card này không khớp với những gì nó cho phép. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_rules_line_figure: (figure: string) => `Các quy tắc bạn đã đồng ý nêu ${figure}, nhưng không giới hạn nào trong đó là ${figure}, nên không Card nào giữ được nó. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc, để bạn đồng ý trước.`,
   approval_rules_unsaid: "Các quy tắc bạn đã đồng ý không nêu mọi giới hạn mà Card này có. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc kèm từng giới hạn, để bạn đồng ý trước.",

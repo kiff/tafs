@@ -6191,6 +6191,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("money_lookup");
     expect(String(sw.body.error)).toContain(`version 2's Card: "list_charges_aaa1" only reads, but KIFF classes it money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : ses consultations de paiements ont besoin d'une Card à elles. Demandez à Coach de rédiger à nouveau sa Card. Rien n'a été modifié.");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_lookup");
     draft([{ grants: [{ action: "list_charges_aaa1" }, { action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" }], "confirmed");
@@ -6218,6 +6222,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("pay_total");
+    expect(sw.body.words).toBe("This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "de" } })).body.words)
+      .toBe("Diese Version kann noch nicht genutzt werden: Ihre Card begrenzt eine Zahlung auf eine Weise, die KIFF nicht anwenden kann. Bitte Coach, ihre Card neu zu entwerfen. Es wurde nichts geändert.");
     expect(String(sw.body.error)).toBe(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, 10000, calendar_day, origin "guard", no per): the checkout's describe and its pay are each a call under that Card. Draft version 2's Card again that way, change nothing else, and show the new version.`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("pay_total");

@@ -171,6 +171,8 @@ export const lt: Words = {
   approval_rules_missing: (tool: string) => `Taisyklės, dėl kurių sutarėte, nieko nesako apie tai, ką „${tool}“ daro viršijus savo limitą. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles.`,
   approval_rules_unpinned: (tool: string) => `Taisyklės, dėl kurių sutarėte, sako, kad ryšys laiko taisyklę įrankiui „${tool}“, bet jis jos nelaiko. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles.`,
   approval_rules_figures: (tool: string) => `Šiame Card yra įrankio „${tool}“ limitas, kuris nėra tas, kuris yra taisyklėse, dėl kurių sutarėte. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  version_lookups_own_card: "Šios versijos dar negalima naudoti: jos mokėjimų paieškoms reikia atskiro Card. Paprašykite Coach iš naujo parengti jos Card. Niekas nepakeista.",
+  version_pay_limits: "Šios versijos dar negalima naudoti: jos Card riboja mokėjimą taip, kaip KIFF negali taikyti. Paprašykite Coach iš naujo parengti jos Card. Niekas nepakeista.",
   approval_card_lines: "Šio Card žodžiai neatitiko to, ką jis leidžia. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
   approval_rules_line_figure: (figure: string) => `Taisyklėse, dėl kurių sutarėte, nurodyta ${figure}, bet nė vienas jų limitas nėra ${figure}, todėl jokia Card jo nesilaikytų. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles, kad pirmiausia su jomis sutiktumėte.`,
   approval_rules_unsaid: "Taisyklėse, dėl kurių sutarėte, nebuvo paminėti visi šio Card limitai. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles su kiekvienu limitu, kad pirmiausia su jomis sutiktumėte.",
