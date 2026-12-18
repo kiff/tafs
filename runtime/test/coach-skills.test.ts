@@ -20,6 +20,17 @@ const ROOT = join(here, "..", "skills", "coach");
 const MODULE = join(here, "..", "src", "coach-skills.ts");
 
 describe("Coach's skills, as files", () => {
+  // build-a-domain (design/coach-domain-skills.md in kiff/work): the owner agrees to KIFF's lines as they come, and a draft KIFF
+  // didn't save is asked again in Coach's words, never with KIFF's keys (legal-i18n's two conditions, 18 Dec).
+  it("has build-a-domain show KIFF's lines as KIFF wrote them, and ask again in its own words with none of KIFF's keys", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "build-a-domain")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language: never your summary of them.");
+    expect(body).toContain("ask the owner again, in your own words, about the one thing KIFF named, and never write KIFF's keys");
+    // Coach writes the walk alone: KIFF writes the grammar, the slug and every bound (qa-kiff's fixed shape).
+    expect(body).toContain("Never write YAML, a slug, a limit, an amount or a window.");
+    expect(body).toContain("never activate it");
+  });
+
   it("serves exactly what skills/coach/*/*/SKILL.md says: the generated module matches the files, and the lock their versions", () => {
     const fromFiles = readSkills(ROOT);
     expect(readFileSync(MODULE, "utf8")).toBe(render(fromFiles));
@@ -61,8 +72,8 @@ describe("Coach's skills, as files", () => {
     expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
-  it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@48", "did-this-happen@1", "draft-the-card@112", "drive-the-app@3", "halting@2", "improve-a-taf@13", "looks-ahead@1", "set-up-a-taf@28", "the-dial@15", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
+  it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "build-a-domain@1", "cards-and-holds@3", "connect-an-app@48", "did-this-happen@1", "draft-the-card@112", "drive-the-app@3", "halting@2", "improve-a-taf@13", "looks-ahead@1", "set-up-a-taf@28", "the-dial@15", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
