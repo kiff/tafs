@@ -148,6 +148,8 @@ export const id: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} tidak menggunakan aplikasi ini. Coach bisa menyiapkannya untuk ${taf}.`,
   connect_tafs_unread: "Taf Anda tidak bisa dibaca sekarang, jadi tidak ada yang dihubungkan. Coba lagi sebentar lagi.",
+  notice_rows_none: "Baris KIFF untuk aturan ini tidak bisa ditampilkan, jadi tidak ada yang disetujui. Baca aturannya lagi sebentar lagi.",
+  notice_rows_changed: "Aturan ini berubah setelah ditampilkan kepada Anda, jadi tidak ada yang disetujui. Baca lagi, lalu setujui.",
   check_key_not_ready: "kuncinya belum siap; ia mencoba lagi lain kali",
   check_dropped: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan pada waktu yang ditetapkan tanpa pemeriksaan. Coach bisa memperbaiki pemeriksaan itu.",
   check_dropped_hourly: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan tanpa pemeriksaan, paling banyak sekali per jam. Coach bisa memperbaiki pemeriksaan itu.",

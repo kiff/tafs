@@ -148,6 +148,8 @@ export const hr: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} ne koristi ovu aplikaciju. Coach je može postaviti za taf ${taf}.`,
   connect_tafs_unread: "Vaši tafovi sada se nisu mogli pročitati pa ništa nije povezano. Pokušajte ponovno za trenutak.",
+  notice_rows_none: "KIFF-ovi retci za ova pravila nisu se mogli prikazati pa ništa nije prihvaćeno. Pročitajte pravila ponovno za trenutak.",
+  notice_rows_changed: "Ova su se pravila promijenila nakon što su vam prikazana pa ništa nije prihvaćeno. Pročitajte ih ponovno, a zatim prihvatite.",
   check_key_not_ready: "njegov ključ još nije bio spreman; sljedeći put pokušava ponovno",
   check_dropped: "Njegova provjera nije mogla pročitati aplikaciju pa sada radi u zadanim vremenima bez provjere. Coach može popraviti provjeru.",
   check_dropped_hourly: "Njegova provjera nije mogla pročitati aplikaciju pa sada radi bez provjere, najviše jednom na sat. Coach može popraviti provjeru.",

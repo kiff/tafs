@@ -154,6 +154,8 @@ export const de: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} nutzt diese App nicht. Coach kann sie für ${taf} einrichten.`,
   connect_tafs_unread: "Deine tafs konnten gerade nicht gelesen werden, daher wurde nichts verbunden. Versuche es gleich noch einmal.",
+  notice_rows_none: "KIFFs Zeilen zu diesen Regeln konnten nicht angezeigt werden, daher wurde nichts zugestimmt. Lies die Regeln gleich noch einmal.",
+  notice_rows_changed: "Diese Regeln haben sich geändert, nachdem sie dir angezeigt wurden, daher wurde nichts zugestimmt. Lies sie noch einmal und stimme dann zu.",
   check_key_not_ready: "sein Schlüssel war noch nicht bereit; es prüft beim nächsten Mal erneut",
   check_dropped: "Seine Prüfung konnte die App nicht lesen, daher läuft er vorerst zu seinen Zeiten ohne Prüfung. Coach kann die Prüfung reparieren.",
   check_dropped_hourly: "Seine Prüfung konnte die App nicht lesen, daher läuft er vorerst ohne Prüfung, höchstens einmal pro Stunde. Coach kann die Prüfung reparieren.",

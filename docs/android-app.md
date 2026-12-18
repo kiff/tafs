@@ -1907,8 +1907,8 @@ refusal reads "{app} is connected: the reads Coach makes while it sets up weren'
 ## A taf's question
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
-`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
-cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). Every
+taf has it. The app decides nothing about it.
 
 - **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
   the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
