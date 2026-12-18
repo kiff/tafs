@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Rilascia il nome utente per %1$s</string>
     <string name="chrome_release_sensitive">È un sito sensibile che non hai consentito per questo Chrome, quindi non può essere consentita.</string>
     <string name="chrome_release_title">Compilare un accesso salvato?</string>
-    <string name="chrome_release_unreadable">Questa compilazione non è leggibile, quindi non può essere consentita. Puoi comunque rifiutarla.</string>
+    <string name="chrome_release_unreadable">Questa app non consente di compilare un accesso salvato, quindi questo passaggio non può essere consentito. Puoi comunque rifiutarlo.</string>
     <string name="chrome_release_username">Nome utente o email</string>
     <string name="chrome_remove">Dissocia</string>
     <string name="chrome_remove_named">Dissocia %1$s</string>

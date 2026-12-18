@@ -1,15 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// Watching a run, behind `on`: on, as planque's watch is (`PLANQUE_WATCH`, planque#642: the covered picture of the latest
-/// step, never a payment page, nothing kept). Off again, the taf's setup doesn't offer Watch the run.
+/// Watching a run, as planque's watch is (planque#642: the covered picture of the latest step, never a payment page,
+/// nothing kept).
 enum RunWatch {
-    static let on = true
-
-    /// Whether the taf's setup offers Watch the run on a connection: only while `on`, only for a connection in planque's
-    /// hosted browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else).
-    static func offered(way: String?, mode: AppModel.Mode, manages: Bool, on: Bool = RunWatch.on) -> Bool {
-        on && way == "cloud" && mode == .kiff && manages
+    /// Whether the taf's setup offers Watch the run on a connection: only for a connection in planque's hosted browser,
+    /// only on KIFF, and only to whoever manages the taf (planque refuses anyone else).
+    static func offered(way: String?, mode: AppModel.Mode, manages: Bool) -> Bool {
+        way == "cloud" && mode == .kiff && manages
     }
 }
 

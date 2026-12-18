@@ -219,7 +219,7 @@ class MainActivity : FragmentActivity() {
             app.changeListener = null
           }
         }
-        // The approval window (kiff/tafs#494) closes after 30 s in the background, and at once when the screen turns off.
+        // The fingerprint session (KIFF's approval window) ends when the screen turns off, or by KIFF's idle clock: never on leaving the app.
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { model.wentToBackground() }
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { model.cameToForeground() }
         DisposableEffect(model) {
@@ -724,6 +724,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       addBot = { taf, app, grant -> model.addBotDoor(taf, app, grant) },
       setOpen = { taf, door, open -> model.setDoorOpen(taf, door, open) },
       remove = { taf, door -> model.removeDoor(taf, door) },
+      draftChecks = model.draftChecks,
       api = bot.tafs.app.views.ApiDoorActions(
         newKey = { taf, door, name, reason -> model.newApiKey(taf, door, name, reason) },
         revoke = model::revokeApiKey,
@@ -1025,7 +1026,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val coachChats = remember(model) { CoachChatActions(
     newChat = model::newCoachChat, open = model::openCoachChat, load = model::loadCoachChats,
     loadArchived = model::loadArchivedCoachChats, archive = model::archiveCoachChat, unarchive = model::unarchiveCoachChat, delete = model::deleteCoachChat,
-    giveTools = model::giveCoachTools, notNowTools = model::notNowCoachTools,
+    giveTools = model::giveCoachTools, notNowTools = model::notNowCoachTools, draftCheck = model.coachDraftCheck,
   ) }
   // What's open beside a tablet's sidebar, highlighted in it.
   val beside = when {

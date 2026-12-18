@@ -1323,12 +1323,6 @@ private fun withAddress(url: String, words: (String) -> String): String {
 }
 
 /**
- * Whether "Open this link?" offers Open for [url]: an `https` address with a host, no user or password, nothing in it that could
- * make what's shown differ from what opens, and no host of tafs' own ([ChatLinks.refusal]).
- */
-internal fun linkOpens(url: String): Boolean = ChatLinks.opens(url)
-
-/**
  * A taf's or Coach's words, as the chat draws them ([MarkdownText], its links drawn by [ChatLinks]). A tap on a link asks where
  * [linkAsk] says to, through the chat's [LinkConfirm]; otherwise (a clean link in Coach's settled answer) it opens.
  */

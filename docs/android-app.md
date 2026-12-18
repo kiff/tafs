@@ -1188,16 +1188,18 @@ without asking; any other send asks you") is drawn in place of what any other ad
 own daily count (`DoorSendConnect.anyOtherLine`, `DoorSendCheck.answerLimit`). With no rule, no Card to read it from (the batch
 step), no slot or a count that doesn't read, the other line is drawn as before: the app never says a count it can't read. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
 (`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
-signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
-cases):
-- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
-  `/v1/doors/mcp`, `op` and `to`, and no other key;
-- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
-  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+signed. Then:
+- **the batch** is held to the step's words (`DoorSendCheck.connectOk`, against the shared `vectors/door-send-connect.json`):
+  only this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's `/v1/doors/mcp`,
+  `op` and `to`, and no other key. It stays the phone's own check until KIFF's batch preview names the connections back.
+- **the Cards** are what KIFF says they are, never tafs cloud's words: each time the doors are read, the phone asks KIFF to
+  preview the draft's exact bytes (their own canonical JSON, `POST /v1/me/agent-drafts/preview`) and checks the answer
+  (`AppModel.checkStepDraft`, `SignCheck.draft`: the same agent, the same digests, every Card worded). The step draws KIFF's
+  lines from that answer and nothing else, and offers Approve only on a check that passed. Before signing, the check is made
+  again and must equal the one drawn, and the draft goes as exactly those bytes (`submitDraftAsChecked`).
 
-Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
-submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
-(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
+Anything else is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint, whose prompt is the step's title (`SignCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
@@ -3030,17 +3032,21 @@ Illustrations):
 `design/Mascot.kt` draws the mascot in one of its five states (Idle, Calling, Working, Needs you, Success), each state's
 still from `docs/brand/mascot/` (copied byte for byte into `res/drawable-nodpi/mascot_<state>.png`). How it moves is tafs
 cloud's: Home's `look.mascot_motion` (docs/api.md), kept as the last read said and `simple` before the first (`AppModel.mascotMotion`, a flow of its own), and any value
-this build doesn't know is `simple`. `rich` isn't built on Android yet, so it moves as `simple`; with the device's animations
-off (Remove animations) it's always the still, followed live.
+this build doesn't know is `simple`. `simple` and `rich` both move the body, as `vectors/mascot-motion.json`'s
+`body.drawn_under` says; with the device's animations off (Remove animations) it's always the state's full still, followed
+live.
 
-`simple` moves one picture's position and scale in its graphics layer, plus the state's own ring, dots or glow, with the
-timing in `vectors/mascot-motion.json` (`MascotTiming` holds the same numbers, and `MascotMotionTest` checks each against the
-file): a float and a 3% breath every 4 s, sized by the drawn face (3 at the 56 dp button's 46 dp face, 8 at the call's 200);
-two cyan rings for Calling (d across at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for
-Working, an amber glow for Needs you (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur), and one bounce
-for Success, only on a change to it and only while seen (350 ms up on the vector's bezier, 350 ms down on `.42,0,1,1`). It moves only while the app is resumed (off screen, in the background or locked it rests on its still), and
-Idle rests on its still after three floats. Screen readers skip it. No screen draws it yet: the Talk button and the call
-screen come with the voice route.
+The body's motion (`design/MascotBody.kt`, `vectors/mascot-motion.json` `body`): each state's body still, from
+`docs/brand/mascot/body/` (copied byte for byte into `res/drawable-nodpi/mascot_body_<state>.png`), is moved, scaled and
+turned about its pivot every frame, as a function of the time since the state began. Idle breathes three times (9.6 s) and
+Success jumps once (2 s), only on a change to it, never on appear; then each shows the state's full still. Both are timed
+from the change, as the iPhone times them, so one that began and ended while the app was away shows its still on the return. Calling bobs,
+Working wiggles and Needs you hops while the state lasts. Around the body, as before: two cyan rings for Calling (d across
+at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for Working, and an amber glow for Needs you
+(1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur). `MascotBodyTest` checks every pinned sample and the
+stills against the file; `MascotMotionTest` checks the rings', dots' and glow's numbers. It moves only while the app is
+resumed (off screen, in the background or locked it rests on its still). Screen readers skip it. Talk's button and the call
+screen draw it moving (`VoiceViews`); Home's rows draw the state's still.
 
 ## Right to left
 
@@ -3294,7 +3300,7 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **An approval card whose grant planque doesn't list yet** ("Reading what it asks for…") reads the grants again, three
   seconds apart for the first minute and ten seconds apart after (`CARD_GRANT_READ_DELAYS`, Android 1.29.5; before, three
   seconds throughout), until planque lists it or the card is answered: tafs cloud can write the card as the grant is made
-  (`readApprovals`, `AppModel.grantsCardsWaitOn`). Before Android 1.27.8, it waited for another tab to read them. Until
+  (`readApprovals`, `AppModel.cardsWaiting`). Before Android 1.27.8, it waited for another tab to read them. Until
   Android 1.29.4 it read them three times only, so a grant planque listed after nine seconds, with Coach's run done, left
   the card on that line until the chat was opened again. It reads for ten minutes at most, 74 reads, counted on the
   phone.

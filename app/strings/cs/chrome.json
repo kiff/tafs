@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Uvolnit uživatelské jméno pro {site}",
   "chrome.release_sensitive": "Jde o citlivý web, který jste pro tento Chrome nepovolili, proto ho nelze povolit.",
   "chrome.release_title": "Vyplnit uložené přihlášení?",
-  "chrome.release_unreadable": "Toto vyplnění nelze přečíst, proto ho nelze povolit. Stále ho můžete odmítnout.",
+  "chrome.release_unreadable": "Tato aplikace nepovoluje vyplnění uloženého přihlášení, proto tento krok nelze povolit. Stále ho můžete odmítnout.",
   "chrome.release_username": "Uživatelské jméno nebo e-mail",
   "chrome.remove": "Zrušit spárování",
   "chrome.remove_named": "Zrušit spárování {name}",

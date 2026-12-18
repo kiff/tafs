@@ -2962,23 +2962,23 @@ class PlanqueTest {
   }
 
   /**
-   * The vendor's page takes the screen, and leaving drops the window the step rode (`wentToBackground`). Back with the code, the
-   * confirm asks for its own fingerprint, in the step's words, and the approval key signs it outside any window: planque's routine
-   * route takes that, where a confirm in the closed window was refused four times on 1 Dec, each retry starting a new sign-in.
+   * The vendor's page takes the screen, and the fingerprint session goes on: back with the code, the confirm is a tap in the window
+   * the step rode, so connecting asks for one fingerprint, not two (the second was the Composio sign-in's). Fails when leaving the
+   * app drops the window again (plant: `dropWindow()` back in `wentToBackground`).
    */
-  @Test fun aConfirmAfterTheVendorsPageIsSignedWithTheApprovalKeyNotTheClosedWindow() = runTest {
+  @Test fun aConfirmAfterTheVendorsPageIsATapInTheSessionStillOpen() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
     transport.answer(askRoute, 200, signConnectInWindow())
     transport.answer("POST /v1/me/window", 201, windowOpened)
-    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer("GET /v1/me/window", 200, windowOpened)
     transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
     transport.answer(confirm, 200, grant("g1", "connected"))
     transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
     lateinit var m: AppModel
     val stripe = object : VendorSignIn {
       override suspend fun signIn(url: String): String {
-        // The vendor's page in front: the app went to the background, and its window with it.
+        // The vendor's page in front: the app went to the background, and the session with it, still open.
         m.wentToBackground()
         m.cameToForeground()
         return "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"
@@ -2988,19 +2988,51 @@ class PlanqueTest {
     coachWithCard(m)
     transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
     m.approveCoach(approvalComponent(), digest, null)
-    // The approve went as a tap in the window; the window closed on leaving; the approve isn't made again.
     val approved = transport.requestsTo(approve).single().headers.getValue("Planque-Device-Signature")
-    assertTrue(approved, approved.contains(",v2=") && approved.contains(",w=$win,"))
-    // Two fingerprints, both in the step's words: the window's, then the confirm's own.
-    assertEquals(listOf("Connect Stripe to Refunds", "Connect Stripe to Refunds"), auth.fingerprints)
+    assertTrue(approved, approved.contains(",w=$win,"))
+    // One fingerprint, the window's, in the step's words; the confirm rides the same window.
+    assertEquals(listOf("Connect Stripe to Refunds"), auth.fingerprints)
     val sent = transport.requestsTo(confirm).single()
     assertEquals("c0de", bodyOf(sent).getValue("confirm").jsonPrimitive.content)
-    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(sent.headers.getValue("Planque-Device-Signature"), sent.headers.getValue("Planque-Device-Signature").contains(",w=$win,"))
+    assertTrue("the session isn't closed on leaving", transport.requestsTo("POST /v1/me/window/$win/close").isEmpty())
+    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+  }
+
+  /**
+   * KIFF's idle clock ended the session while the vendor's page had the screen: planque refuses the confirm in it
+   * (`window_required`, at the signature, before the code is read), so the confirm asks for its own fingerprint, in the step's words,
+   * and the approval key signs it with the same code. No new sign-in starts.
+   */
+  @Test fun aSessionThatEndedOnTheVendorsPageAsksOnceMoreForTheConfirm() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("GET /v1/me/window", 200, windowOpened)
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 403, """{"error":"the approval window this was signed in isn't open","code":"window_required"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    val stripe = object : VendorSignIn {
+      override suspend fun signIn(url: String): String = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"
+    }
+    val m = model(stripe)
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    // Two fingerprints, both in the step's words: the window's, then the confirm's own; one sign-in, one approve.
+    assertEquals(listOf("Connect Stripe to Refunds", "Connect Stripe to Refunds"), auth.fingerprints)
+    assertEquals(1, transport.requestsTo(approve).size)
+    val (inWindow, own) = transport.requestsTo(confirm).also { assertEquals(2, it.size) }.let { it[0] to it[1] }
+    assertTrue(inWindow.headers.getValue("Planque-Device-Signature").contains(",w=$win,"))
+    assertEquals("c0de", bodyOf(own).getValue("confirm").jsonPrimitive.content)
+    val header = own.headers.getValue("Planque-Device-Signature")
     assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
     val at = header.substringAfter("t=").substringBefore(",")
-    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", own.body!!, at)
     assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
-    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+    assertNull("the ended session is forgotten", m.state.value.windowWords)
   }
 
   @Test fun aSecondWindowAskInsideTheWindowAsksNoFingerprint() = runTest {
@@ -3148,7 +3180,7 @@ class PlanqueTest {
     assertTrue(transport.requestsTo("POST /v1/me/window").isEmpty())
   }
 
-  @Test fun theWindowClosesAtOnceInTheBackgroundAndWhenTheScreenTurnsOff() = runTest {
+  @Test fun theSessionGoesOnInTheBackgroundAndEndsWhenTheScreenTurnsOff() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
     repeat(3) {
@@ -3163,27 +3195,25 @@ class PlanqueTest {
     coachWithCard(m)
     transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
     m.approveCoach(approvalComponent(), digest, null)
-    // The app leaves the foreground: closed at once, device-signed, and its words gone.
+    // The app leaves the foreground, and comes back: the session goes on, nothing is closed, and its words stay.
     m.wentToBackground()
+    testScheduler.runCurrent()
+    assertTrue(transport.requestsTo("POST /v1/me/window/$win/close").isEmpty())
+    m.cameToForeground()
+    testScheduler.runCurrent()
+    assertNotNull(m.state.value.windowWords)
+    // The screen turns off: closed at once, device-signed, and its words gone.
+    m.screenLocked()
     testScheduler.runCurrent()
     val closed = transport.requestsTo("POST /v1/me/window/$win/close").single()
     assertTrue(closed.headers.getValue("KIFF-Device-Signature").contains(",v1="))
     assertNull(m.state.value.windowWords)
     assertNull(m.state.value.windowSetup)
-    // A new window, then a return before the close has run: the window is gone already, and the close still goes.
-    m.approveCoach(approvalComponent(), digest, null)
-    assertNotNull(m.state.value.windowWords)
-    m.wentToBackground()
-    m.cameToForeground()
-    assertNull(m.state.value.windowWords)
-    assertNull(m.state.value.windowSetup)
-    testScheduler.runCurrent()
-    assertEquals(2, transport.requestsTo("POST /v1/me/window/$win/close").size)
-    // A new window, then the screen turns off: closed at once.
+    // A new window, then the screen turns off again: closed at once.
     m.approveCoach(approvalComponent(), digest, null)
     m.screenLocked()
     testScheduler.runCurrent()
-    assertEquals(3, transport.requestsTo("POST /v1/me/window/$win/close").size)
+    assertEquals(2, transport.requestsTo("POST /v1/me/window/$win/close").size)
   }
 
   @Test fun aNewSignInForgetsTheLastSessionsWindow() = runTest {

@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Eliberează numele de utilizator pentru {site}",
   "chrome.release_sensitive": "Este un site sensibil pe care nu l-ai permis pentru acest Chrome, deci nu poate fi permisă.",
   "chrome.release_title": "Completezi o autentificare salvată?",
-  "chrome.release_unreadable": "Această completare nu poate fi citită, deci nu poate fi permisă. O poți refuza în continuare.",
+  "chrome.release_unreadable": "Această aplicație nu permite completarea unei autentificări salvate, deci acest pas nu poate fi permis. Îl poți refuza în continuare.",
   "chrome.release_username": "Nume de utilizator sau e-mail",
   "chrome.remove": "Disociați",
   "chrome.remove_named": "Disociați {name}",

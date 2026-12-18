@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Anna kasutajanimi saidile %1$s</string>
     <string name="chrome_release_sensitive">See on tundlik sait, mida sa pole selle Chrome\'i jaoks lubanud, seega ei saa seda lubada.</string>
     <string name="chrome_release_title">Kas täita salvestatud sisselogimine?</string>
-    <string name="chrome_release_unreadable">Seda täitmist ei saa lugeda, seega ei saa seda lubada. Keelduda saad ikka.</string>
+    <string name="chrome_release_unreadable">See rakendus ei luba salvestatud sisselogimisandmeid täita, seega ei saa seda sammu lubada. Keelduda saad ikka.</string>
     <string name="chrome_release_username">Kasutajanimi või e-post</string>
     <string name="chrome_remove">Tühista sidumine</string>
     <string name="chrome_remove_named">Tühista sidumine: %1$s</string>
