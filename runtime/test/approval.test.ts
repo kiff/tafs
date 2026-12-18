@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, moneyClassLine } from "../src/cloud/approval.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
@@ -1570,6 +1570,23 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
+  // A tool KIFF hasn't reviewed isn't named at the tools' approval (asksEachCallLine names money alone, until KIFF runs the
+  // owner's rule for 2.6). KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
+  // fires (the redraft loop that made the Card signed differ from the one agreed).
+  it("a tool KIFF hasn't reviewed, on a Card that comes home: signed with no ask_refused", async () => {
+    const s = services();
+    const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const line = asksEachCallLine(["list_boards", "get_card"], [{ name: "list_boards", class: "read", class_unknown: true }, { name: "get_card", class: "read" }]);
+    expect(line).toBe("");
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+      { id: "reads", subject: "refunds-x", grants: [{ action: "get_card", tool_class: "read" }], on_exceed: "refuse", aggregates: [guard] },
+      { id: "boards", subject: "refunds-x", grants: [{ action: "list_boards", tool_class: "irreversible", gate: "asks" }], on_exceed: "owner", aggregates: [guard] }] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "sign" });
+  });
+
   // The owner's rulings (16 Dec): no counts shown that nobody asked them for. The reads' Card carries KIFF's own count as
   // KIFF marks it (origin "guard"), which KIFF never draws. The same count unmarked is KIFF's to refuse, at the draft itself
   // (kiff/cloud unmarkedCeilingRefusal, with KIFF_GUARD_ON_ACCEPT on), so it never reaches Approve and tafs keeps no copy.
@@ -2089,7 +2106,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     return { ...w, id, report };
   }
 
-  it("connected, with a tool KIFF's own list classes money: Coach hears that beside approved, and the phone still reads approved", async () => {
+  it("connected, with a tool KIFF asks before each call of: Coach hears that beside approved, and the phone still reads approved", async () => {
     // The Setup Eval 50239372123: a money read was agreed inside a shared reads total, then refused onto a Card of its own.
     const s = services();
     const w = await asked(s);
@@ -2098,7 +2115,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.connections = [{ name, class: "money" }];
     const r = await w.report({ result: "connected" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: `approved; ${moneyClassLine([name], new Map([[name, "money"]]))}` });
+    expect(w.told()).toMatchObject({ answer: `approved; ${asksEachCallLine([name], [{ name, class: "money" }])}` });
     // None money, or KIFF's list unread: Coach hears approved alone, never a guess.
     for (const connections of [[{ name, class: "read" }], undefined]) {
       const s2 = services();
