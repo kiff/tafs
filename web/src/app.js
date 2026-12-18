@@ -151,10 +151,23 @@ async function showChat(taf) {
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
   let thread = null, note, sending = false, sentAt = 0, timer, left = false;
+  // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
+    const box = document.getElementById("message");
+    const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
     root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
-    if (consent) document.getElementById("consent-allow")?.focus();
+    const again = document.getElementById("message");
+    if (kept && again && !cleared) {
+      again.value = kept.value;
+      if (kept.focused && !consent) {
+        again.focus();
+        again.setSelectionRange(kept.start, kept.end);
+      }
+    }
+    cleared = false;
+    if (consent) document.getElementById("consent-not-now")?.focus();
   };
+  let cleared = false;
   const onBack = () => { stopChat(); showHome(); };
   stopChat = () => { left = true; clearTimeout(timer); };
   const read = async () => {
@@ -179,30 +192,43 @@ async function showChat(taf) {
     screen: consent.screen,
     onNotNow: () => { consent = null; redraw(); },
     onAllow: async () => {
-      const { screen, words } = consent;
-      const r = await allow(ctx, screen.version);
-      consent = r.screen ? { screen: r.screen, words } : null;
-      if (r.given) return onSend(words);
+      // One answer at a time: a second click while the first is on its way does nothing.
+      if (!consent || consent.busy) return;
+      consent.busy = true;
+      const { screen, words, id } = consent;
+      // Not reached (offline): the screen stays, and Allow works again.
+      const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
+      if (!r.given && !r.screen && r.status === 0) {
+        consent.busy = false;
+        note = w("error.offline");
+        return redraw();
+      }
+      consent = r.screen ? { screen: r.screen, words, id } : null;
+      if (r.given) return onSend(words, id);
       if (!r.screen) note = w("error.cloud_answered", { status: r.status });
       redraw();
     },
   });
-  const onSend = async (words) => {
+  // A message keeps the id it was given at Send through the consent and any retry, so tafs cloud keeps it once.
+  const onSend = async (words, id = clientID()) => {
+    if (sending) return;
     sending = true;
     redraw();
     try {
-      if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, clientID());
-      else if (taf) await coach.sendToTaf(taf.id, words, clientID());
-      else await coach.send(words, { clientID: clientID() });
+      if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
+      else if (taf) await coach.sendToTaf(taf.id, words, id);
+      else await coach.send(words, { clientID: id });
       sentAt = Date.now();
       note = undefined;
+      // Sent: the box empties once, at the next draw.
+      cleared = true;
     } catch (e) {
       if (await watch.read(e.status, session.token)) return;
       sending = false;
       if (e.code === "ai_consent_required") {
         const screen = await readConsent(ctx).catch(() => undefined);
         // A consent without its words is no screen: the refusal is then shown as a failure.
-        if (screen) { consent = { screen, words }; return redraw(); }
+        if (screen) { consent = { screen, words, id }; return redraw(); }
       }
       note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
     }
