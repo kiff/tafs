@@ -173,6 +173,7 @@ export const vi: Words = {
   approval_rules_figures: (tool: string) => `Card này có một giới hạn cho "${tool}" không phải giới hạn trong các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
   version_lookups_own_card: "Chưa thể dùng phiên bản này: việc tra cứu khoản thanh toán của nó cần một Card riêng. Coach có thể soạn lại Card của nó. Chưa có gì thay đổi.",
   version_pay_limits: "Chưa thể dùng phiên bản này: Card của nó giới hạn một khoản thanh toán theo cách KIFF không áp dụng được. Coach có thể soạn lại Card của nó. Chưa có gì thay đổi.",
+  version_money_write_closed: "Chưa thể dùng phiên bản này: một công cụ của nó chuyển tiền, nhưng Card của nó không cho phép điều đó. Coach có thể soạn lại Card của nó. Chưa có gì thay đổi.",
   approval_rules_line_figure: (figure: string) => `Các quy tắc bạn đã đồng ý nêu ${figure}, nhưng không giới hạn nào trong đó là ${figure}, nên không Card nào giữ được nó. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc, để bạn đồng ý trước.`,
   approval_rules_unsaid: "Các quy tắc bạn đã đồng ý không nêu mọi giới hạn mà Card này có. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc kèm từng giới hạn, để bạn đồng ý trước.",
   approval_rules_unagreed: "Coach soạn mục này trước khi bạn đồng ý với các quy tắc nó đã hiển thị. Chưa có gì được phê duyệt. Hãy đồng ý với các quy tắc trước, rồi Coach soạn lại.",

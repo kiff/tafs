@@ -6190,6 +6190,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
     expect(String(sw.body.error)).toContain(`version 2's Card: "create_refund_aaa1" moves money, and KIFF refuses every call of it unless each Card covering it opens money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : un de ses outils déplace de l'argent, mais sa Card ne le permet pas. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_write_closed");
     draft([{ grants: [{ action: "create_refund_aaa1" }], aggregates: day, on_exceed: "owner" }], "confirmed");

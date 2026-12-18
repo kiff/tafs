@@ -177,6 +177,7 @@ export const ko: Words = {
   approval_rules_figures: (tool: string) => `이 Card에 있는 "${tool}"의 한도가 내가 합의한 규칙의 한도와 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   version_lookups_own_card: "이 버전은 아직 사용할 수 없습니다. 결제 조회에는 별도의 Card가 필요합니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
   version_pay_limits: "이 버전은 아직 사용할 수 없습니다. 이 버전의 Card가 KIFF에서 적용할 수 없는 방식으로 결제를 제한합니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
+  version_money_write_closed: "이 버전은 아직 사용할 수 없습니다. 이 버전의 도구 중 하나가 돈을 옮기지만 Card가 이를 허용하지 않습니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
   approval_rules_line_figure: (figure: string) => `내가 합의한 규칙에는 ${figure}(이)라고 되어 있지만, 그 안에 ${figure}인 한도가 없어 어떤 Card도 이를 지키지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 주니, 먼저 합의하세요.`,
   approval_rules_unsaid: "내가 합의한 규칙에 이 Card의 모든 한도가 나와 있지 않았습니다. 승인된 것은 없습니다. Coach가 각 한도를 담은 규칙을 다시 보여 주니, 먼저 합의하세요.",
   approval_rules_unagreed: "Coach가 보여 준 규칙에 내가 합의하기 전에 이 초안을 작성했습니다. 승인된 것은 없습니다. 먼저 규칙에 합의하면 Coach가 다시 초안을 작성합니다.",

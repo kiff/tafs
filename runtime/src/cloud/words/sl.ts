@@ -173,6 +173,7 @@ export const sl: Words = {
   approval_rules_figures: (tool: string) => `Ta Card ima za „${tool}“ omejitev, ki ni tista iz pravil, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   version_lookups_own_card: "Te različice še ni mogoče uporabiti: njena iskanja plačil potrebujejo lastno Card. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
   version_pay_limits: "Te različice še ni mogoče uporabiti: njena Card omejuje plačilo na način, ki ga KIFF ne more uporabiti. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
+  version_money_write_closed: "Te različice še ni mogoče uporabiti: eno od njenih orodij premika denar, a njena Card tega ne dovoli. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
   approval_rules_line_figure: (figure: string) => `Pravila, s katerimi ste se strinjali, navajajo ${figure}, vendar nobena omejitev v njih ni ${figure}, zato je noben Card ne bi upošteval. Nič ni bilo odobreno. Coach znova pokaže pravila, da se z njimi najprej strinjate.`,
   approval_rules_unsaid: "Pravila, s katerimi ste se strinjali, niso povedala vsake omejitve, ki jo ta Card vsebuje. Nič ni bilo odobreno. Coach znova pokaže pravila z vsako omejitvijo, da se z njimi najprej strinjate.",
   approval_rules_unagreed: "Coach je to pripravil, preden ste se strinjali s pravili, ki jih je pokazal. Nič ni bilo odobreno. Najprej se strinjajte s pravili in Coach bo to pripravil znova.",

@@ -136,6 +136,7 @@ export const ptBR: Words = {
   connect_not_needed: (taf: string) => `${taf} não usa este app. O Coach pode configurá-lo para ${taf}.`,
   version_lookups_own_card: "Esta versão ainda não pode ser usada: as consultas de pagamentos precisam de um Card próprio. O Coach pode redigir o Card de novo. Nada foi alterado.",
   version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de um jeito que o KIFF não consegue aplicar. O Coach pode redigir o Card de novo. Nada foi alterado.",
+  version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não permite isso. O Coach pode redigir o Card de novo. Nada foi alterado.",
   connect_tafs_unread: "Não foi possível ler seus tafs agora, por isso nada foi conectado. Tente novamente daqui a pouco.",
   check_key_not_ready: "sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler o app, por isso, por enquanto, roda nas horas definidas sem verificação. O Coach pode corrigi-la.",

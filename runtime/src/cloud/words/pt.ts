@@ -179,6 +179,7 @@ export const pt: Words = {
   approval_rules_figures: (tool: string) => `Este Card tem para «${tool}» um limite diferente do das regras que aceitou. Nada foi aprovado. O Coach volta a redigi-lo.`,
   version_lookups_own_card: "Esta versão ainda não pode ser usada: as consultas de pagamentos precisam de um Card próprio. O Coach pode redigir novamente o Card. Nada foi alterado.",
   version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de uma forma que o KIFF não consegue aplicar. O Coach pode redigir novamente o Card. Nada foi alterado.",
+  version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não o permite. O Coach pode redigir novamente o Card. Nada foi alterado.",
   approval_rules_line_figure: (figure: string) => `As regras que aceitou dizem ${figure}, mas nenhum limite nelas é ${figure}, por isso nenhum Card o cumpriria. Nada foi aprovado. O Coach volta a mostrar as regras, para que as aceite primeiro.`,
   approval_rules_unsaid: "As regras que aceitou não diziam todos os limites deste Card. Nada foi aprovado. O Coach volta a mostrar as regras com cada limite, para que as aceite primeiro.",
   approval_rules_unagreed: "O Coach redigiu isto antes de aceitar as regras que mostrou. Nada foi aprovado. Aceite primeiro as regras e o Coach volta a redigi-lo.",

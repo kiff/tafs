@@ -173,6 +173,7 @@ export const lv: Words = {
   approval_rules_figures: (tool: string) => `Šajā Card ir rīka „${tool}” limits, kas nav tas, kas ir noteikumos, par kuriem vienojies. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   version_lookups_own_card: "Šo versiju vēl nevar izmantot: tās maksājumu vaicājumiem vajadzīga sava Card. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
   version_pay_limits: "Šo versiju vēl nevar izmantot: tās Card ierobežo maksājumu veidā, ko KIFF nevar piemērot. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
+  version_money_write_closed: "Šo versiju vēl nevar izmantot: viens no tās rīkiem pārvieto naudu, bet tās Card to neatļauj. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
   approval_rules_line_figure: (figure: string) => `Noteikumos, par kuriem vienojies, teikts ${figure}, bet neviens to limits nav ${figure}, tāpēc neviena Card to neievērotu. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus, lai tu vispirms tiem piekristu.`,
   approval_rules_unsaid: "Noteikumos, par kuriem vienojies, nebija minēti visi šīs Card limiti. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus ar katru limitu tajos, lai tu vispirms tiem piekristu.",
   approval_rules_unagreed: "Coach to sagatavoja, pirms tu piekriti noteikumiem, ko tas parādīja. Nekas netika apstiprināts. Vispirms piekrīti noteikumiem, un Coach sagatavos to no jauna.",
