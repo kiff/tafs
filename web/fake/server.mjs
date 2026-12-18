@@ -95,9 +95,12 @@ export function handler(state) {
       if (state.askRefusal) return json(res, 403, { error: state.askRefusal, phone_name: "Ana's iPhone" });
       const a = JSON.parse(raw);
       const m = /^https:\/\/api\.kiff\.dev\/v1\/me\/card-exceptions\/([^/]+)\/approve-once$/.exec(a.url ?? "");
-      if (a.method !== "POST" || !m || a.body !== "" || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
+      // Coach's start: the first start's batch on KIFF's gateway, as KIFF's BatchAskable takes it (each connection control).
+      const batch = a.url === "https://mcp.kiff.dev/v1/connections/batch" && typeof a.body === "string"
+        && (() => { try { const b = JSON.parse(a.body); return b.connections?.length > 0 && b.connections.every((c) => c.control === true); } catch { return false; } })();
+      if (a.method !== "POST" || !(m ? a.body === "" : batch) || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
       const id = "ask_" + (state.asks.size + 1);
-      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", hold: decodeURIComponent(m[1]) });
+      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", ...(m ? { hold: decodeURIComponent(m[1]) } : { start: a.body }) });
       return json(res, 201, state.asks.get(id));
     }
     const askPath = /^\/fake\/kiff\/v1\/me\/asks\/([^/]+)(\/cancel)?$/.exec(p);
@@ -117,6 +120,8 @@ export function handler(state) {
       if (!a) return json(res, 409, { error: "no_ask" });
       a.status = url.searchParams.get("status");
       if (a.status === "done") state.holds = state.holds.filter((h) => h.id !== a.hold);
+      // The phone signed the pair: tafs cloud starts Coach.
+      if (a.status === "done" && a.start) state.noCoach = false;
       return json(res, 200, a);
     }
     if (p === "/fake/revoke") {
@@ -285,7 +290,11 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
-    if (p === "/fake/cloud/v1/setup") return json(res, 200, { setup: { id: "coach-1" } });
+    // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
+    if (p === "/fake/cloud/v1/setup") {
+      if (!state.noCoach) return json(res, 200, { setup: { id: "coach-1" } });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "setup-start.json"), "utf8")).answer);
+    }
     // The AI-data consent, as its contract writes it: version 5; a yes to another version is a 409 with the words again.
     if (p === "/fake/cloud/v1/me/ai-consent") {
       const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;

@@ -104,7 +104,20 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `hold: true`); otherwise they're a message (`POST /v1/tafs/{id}/messages`, Coach's always). A choice answers its
   question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`): words, never an approval. A refusal says
   tafs cloud's words.
-- **Coach not started** for the person says so (`extension.coach_not_started`).
+- **Coach not started** for the person says so (`extension.coach_not_started`). On a browser that asks its phone, it
+  offers **Start** instead, as the Mac does (tafs-macos#496; `web/src/coachstart.js`):
+  - `GET /v1/setup` is read as text. The first start must name no key twice anywhere (KIFF's `noRepeatedKeys`, checked on
+    the text, since `JSON.parse` keeps the last of two). It must be the pair to give (`kiff.requests.v1`, a `connect` and a
+    `draft`), its draft KIFF's `POST /v1/me/agent-drafts` with at least one Card in KIFF's words (a title or lines), and
+    its batch `POST /v1/connections/batch` on KIFF's gateway, which KIFF's `BatchAskable` takes (each connection
+    `control: true`, a JSON boolean). Anything else offers no Start.
+  - **Start** reads the start again, then asks the phone (`POST /v1/me/asks`, signed by the device key with nothing asked
+    of the person) for that batch alone: `{"method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":…}`,
+    the body as tafs cloud wrote it, with its keys in order. The phone draws it only from its own read of the same start,
+    matches the asked batch to its own (JCS), adds the draft with its Cards in KIFF's words, and signs the pair.
+  - While it waits: "Sent to {phone}" and **Cancel**, which withdraws it (Start again). Once it's over: its outcome, and
+    **Ask again** where the shared words offer it. When the phone has signed, Coach's chat is read.
+  - It needs KIFF to take a browser's asks (cloud#833).
 
 ### The AI-data consent
 
