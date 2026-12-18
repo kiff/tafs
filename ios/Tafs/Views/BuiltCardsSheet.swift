@@ -13,7 +13,7 @@ struct BuiltCardsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Panel {
-                        Eyebrow(text: preview.cardTitle ?? Words.Version.newCard)
+                        Eyebrow(text: preview.cardTitle)
                         ForEach(Array(preview.lines.enumerated()), id: \.offset) { _, lines in
                             VStack(alignment: .leading, spacing: 2) {
                                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in

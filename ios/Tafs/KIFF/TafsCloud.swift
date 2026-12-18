@@ -1894,34 +1894,33 @@ final class TafsCloud {
             /// hint: the service the call goes to decides. Read leniently: another shape is none.
             private let keyHint: LenientItem<String>?
             var key: String? { keyHint?.value }
-            /// The `built_cards` step's request and KIFF's preview (`Built`), read from the answer's own bytes by
-            /// `TafsCloud.approval`, never decoded here: nil for any other step, and for one that isn't read whole.
+            /// The `built_cards` step's request (`Built`), read from the answer's own bytes by `TafsCloud.approval`, never
+            /// decoded here: nil for any other step, and for one that isn't read whole.
             var built: Built? = nil
             enum CodingKeys: String, CodingKey { case id, step, message, reason, planque, kiff, keyHint = "key" }
 
             /// tafs cloud's Cards built from what the owner agreed, as one request (`built_cards`, 3.2 step 4,
-            /// docs/secure-connection.md): KIFF's draft route and tafs cloud's body, which the phone signs (`kiff.request.v1`)
-            /// and sends as these bytes, and KIFF's own preview of exactly that body, the only thing the person reads.
-            /// Read strictly (`read`): another scheme, a message to sign, a request or a preview of another shape, a key
-            /// written twice, a body with no agent: none, and the step is refused, never signed.
+            /// docs/secure-connection.md): KIFF's draft route and tafs cloud's body. The phone writes the body as its own canonical
+            /// JSON, asks KIFF itself for its words for exactly those bytes, and signs them (`kiff.request.v1`) only once they hold
+            /// to that preview (`SignCheck.draft`). tafs cloud's own `preview` is never read: what the person reads is KIFF's, from
+            /// this phone's session. Read strictly (`read`): a key the ask doesn't have, another scheme, a message to sign, a
+            /// request of another shape, a key written twice, a body with no agent: none, and the step is refused, never signed.
             struct Built: Equatable {
                 let method: String
                 let path: String
-                /// The body's bytes exactly as tafs cloud wrote them: what the approval key signs and KIFF gets.
+                /// The body as tafs cloud wrote it: never signed as is, only as its canonical JSON (`JCS.canonical`).
                 let body: Data
                 /// The body's `agent_id`.
                 let agent: String
-                /// KIFF's title for the Cards, as drawn (`Offering.visible`); nil when it sent none.
-                let cardTitle: String?
-                /// Each of the preview's Cards' lines, in its order, as drawn: blank lines dropped, no direction character.
-                let lines: [[String]]
 
                 static let scheme = "kiff.request.v1"
+                static let askKeys: Set<String> = ["id", "step", "scheme", "message", "request", "preview", "reason", "key"]
                 static let requestKeys: Set<String> = ["id", "method", "path", "body"]
 
                 /// The step's ask, from its bytes in tafs cloud's answer.
                 static func read(_ ask: Data) -> Built? {
                     guard RawJSON.keysAreUnique(in: ask), let fields = (try? JSONSerialization.jsonObject(with: ask)) as? [String: Any],
+                          Set(fields.keys).isSubset(of: askKeys),
                           fields["step"] as? String == RequestsTogether.builtCards, fields["scheme"] as? String == scheme,
                           fields["message"] as? String == "",
                           let rawRequest = RawJSON.value(of: "request", in: ask), RawJSON.keysAreUnique(in: rawRequest),
@@ -1930,26 +1929,8 @@ final class TafsCloud {
                           let method = request["method"] as? String, let path = request["path"] as? String,
                           let body = RawJSON.value(of: "body", in: rawRequest), RawJSON.keysAreUnique(in: body),
                           let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
-                          let agent = object["agent_id"] as? String, !agent.isEmpty,
-                          let rawPreview = RawJSON.value(of: "preview", in: ask),
-                          let preview = (try? JSONSerialization.jsonObject(with: rawPreview)) as? [String: Any],
-                          let cards = preview["cards"] as? [Any] else { return nil }
-                    var lines: [[String]] = []
-                    for card in cards {
-                        // A Card that isn't an object, or lines that aren't all words, isn't KIFF's preview: nothing is read.
-                        guard let card = card as? [String: Any] else { return nil }
-                        var said: [String] = []
-                        if let listed = card["lines"], !(listed is NSNull) {
-                            guard let each = listed as? [Any] else { return nil }
-                            for line in each {
-                                guard let line = line as? String else { return nil }
-                                if let shown = Offering.visible(line) { said.append(shown) }
-                            }
-                        }
-                        lines.append(said)
-                    }
-                    return Built(method: method, path: path, body: body, agent: agent,
-                                 cardTitle: (preview["card_title"] as? String).flatMap(Offering.visible), lines: lines)
+                          let agent = object["agent_id"] as? String, !agent.isEmpty else { return nil }
+                    return Built(method: method, path: path, body: body, agent: agent)
                 }
             }
         }
@@ -2000,7 +1981,7 @@ final class TafsCloud {
         let data = try await sendData("POST", "/v1/tafs/\(escaped(id))/components/\(escaped(component))/approval", body: body,
                                       headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
         var decision = try KIFFClient.decoder.decode(ApprovalDecision.self, from: data)
-        // The built_cards step's request is signed and sent as tafs cloud wrote it: read from the answer's bytes, never re-encoded.
+        // The built_cards step's request, read from the answer's own bytes: its body is previewed and signed as its canonical JSON.
         if decision.ask?.step == RequestsTogether.builtCards {
             decision.ask?.built = RawJSON.value(of: "ask", in: data).flatMap(ApprovalDecision.Ask.Built.read)
         }
