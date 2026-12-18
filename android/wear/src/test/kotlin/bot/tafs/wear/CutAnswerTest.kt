@@ -86,7 +86,7 @@ class CutAnswerScreenTest {
   private val page = WatchReply.TafPage("taf_1", "Wiki lookup", "Ready", halted = false, job = "Looks a word up")
 
   private fun show(chat: WatchModel.TafChat) = compose.setContent {
-    MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page), chat), null, actions, openInbox = {}, chat = true, pager = rememberPagerState { 3 }) }
+    MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page), chat), null, actions, openInbox = {}, pager = rememberPagerState { 3 }) }
   }
 
   private val cutLines = listOf(

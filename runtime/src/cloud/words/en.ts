@@ -204,6 +204,11 @@ export const en = {
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
+  // reads the 409's `error`, which says how to draft it again.
+  version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
+  version_pay_limits: "This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.",
+  version_money_write_closed: "This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.",
   approval_rules_line_figure: (figure: string) => `The rules you agreed say ${figure}, but no limit in them is ${figure}, so no Card would hold it. Nothing was approved. Coach shows the rules again, for you to agree first.`,
   approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
   approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
@@ -1291,10 +1296,6 @@ export const en = {
   cts_g_build_line: "Draft and try a taf's next version. Installing it, and changing where results go, always wait for you.",
   cts_g_drive: "Help while you drive",
   cts_g_drive_line: "Only while you turn on a drive: see and use tafs on your device. It can never approve anything.",
-  cts_up_to: (n: string) => `Up to ${n} a day.`,
-  cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
-  cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
-  cts_always_asks: "Each one waits for your approval.",
   cts_g_items: "Keep your tafs' items",
   cts_g_items_line: "What your tafs make and keep up to date for you. Each taf reaches only its own.",
   cts_items_limit: (n: string) => `Up to ${n} a day for each taf, then refused.`,

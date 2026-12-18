@@ -7,7 +7,8 @@
  * prescribes (moneyCardsOff, moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
 import type { Way } from "./buy-route.js";
-import { type AgreedRule, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { ITEM_ACTIONS } from "./items-mcp.js";
+import { type AgreedRule, asksEachTime, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -35,7 +36,7 @@ export interface Brief {
   pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
 }
 
-export interface BuiltGrant { action: string; opens: Array<{ class: string }>; purchase?: Record<string, unknown> }
+export interface BuiltGrant { action: string; opens?: Array<{ class: string }>; purchase?: Record<string, unknown> }
 export interface BuiltCard {
   id: string;
   subject: string;
@@ -100,6 +101,69 @@ export function browserActCard(brief: Brief): BuiltCard | undefined {
   };
 }
 
+/** The asking Card's id: one per taf. */
+export const askingCardID = (agent: string) => `${agent}-asks-each-time`;
+
+/** What a grant built here opens for a tool of KIFF's class: a class KIFF closes until opened, alone; nothing for a read or a write, which KIFF runs by default. */
+const openingFor = (kiffClass: string): Array<{ class: string }> | undefined => (["delete", "irreversible"].includes(kiffClass) ? [{ class: kiffClass }] : undefined);
+
+/** A write this builder may build from its class: classed by KIFF write, delete or irreversible, never money (its figures are moneyWriteCards'), a pay, a fill and click or an item tool. */
+function plainWrite(t: BriefTool): boolean {
+  const cls = fold(t.kiffClass);
+  return !t.readOnly && !t.setupReads && ["write", "delete", "irreversible"].includes(cls) && !isCheckoutPay({ name: t.name }) && !isBrowserAct(t) && !ITEM_ACTIONS.includes(fold(t.name));
+}
+
+/**
+ * The tools the owner agreed ask them each time (a Setup Eval, 18 Dec: a charge read agreed "asks you each time" was
+ * signed on a Card KIFF ran unasked; an app set up on the owner's pick: "every change asks you until you open it"), on one
+ * Card that asks every call: a count of 0 a calendar day, held for the owner, which KIFF serves as asking (kiff/cloud#847),
+ * with no guard beside it. A read: only one KIFF classes read, opening nothing. A write: one KIFF classes write, delete or
+ * irreversible, opening delete or irreversible where KIFF closes it. A tool planque marks read-only that KIFF classes
+ * otherwise, a money tool (the lookups' Card, or its figures), and a tool KIFF serves no class for are never built here:
+ * Coach's draft check refuses those unproved.
+ */
+export function askingCard(brief: Brief): BuiltCard | undefined {
+  const asks = brief.tools.filter((t) => (t.readOnly ? !t.setupReads && fold(t.kiffClass) === "read" : plainWrite(t))
+    && asksEachTime(ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? [])));
+  if (!asks.length) return undefined;
+  return {
+    id: askingCardID(brief.agent),
+    subject: brief.agent,
+    domain: "gateway",
+    on_exceed: "owner",
+    grants: asks.map((t) => { const opens = openingFor(fold(t.kiffClass)); return opens ? { action: t.name, opens } : { action: t.name }; }),
+    aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
+  };
+}
+
+/**
+ * A write's daily counts, as the owner agreed them (draft-the-card: a tool that changes data but moves no money is limited
+ * by calls, counted by `measure: effects`, so a call KIFF knows did nothing doesn't use the day's room): its refused counts
+ * on one Card, `on_exceed: "refuse"`, its asked counts on another, `on_exceed: "owner"`, each figure exactly as agreed.
+ * Only for a write whose every figure is a count (an amount is a money tool's), never one agreed as asking each time
+ * (askingCard).
+ */
+export function countWriteCards(brief: Brief): BuiltCard[] {
+  const out: BuiltCard[] = [];
+  for (const t of brief.tools) {
+    if (!plainWrite(t)) continue;
+    const rule = ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? []);
+    const limits = rule?.limits ?? [];
+    if (!rule || !limits.length || asksEachTime(rule) || !limits.every((l) => fold(l.quantity) === "count")) continue;
+    const opens = openingFor(fold(t.kiffClass));
+    for (const [kind, over] of [["refused", "refuse"], ["held", "ask"]] as const) {
+      const figures = limits.filter((l) => (l.over ?? rule.over) === over);
+      if (!figures.length) continue;
+      out.push({
+        id: `${brief.agent}-${t.name}-${kind}`, subject: brief.agent, domain: "gateway", on_exceed: over === "refuse" ? "refuse" : "owner",
+        grants: [opens ? { action: t.name, opens } : { action: t.name }],
+        aggregates: figures.map((l) => ({ quantity: "count", limit: l.limit, window: l.window, measure: "effects", ...(l.per ? { per: l.per } : {}) })),
+      });
+    }
+  }
+  return out;
+}
+
 /** The pay Card's id: one per pay. */
 export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(tool)}`;
 
@@ -146,14 +210,15 @@ export function moneyWriteCards(brief: Brief): Array<{ action: string; cards: Mo
 }
 
 /**
- * The Cards this version builds from the brief: each money write's pair, the money lookups' Card, the browser's fill and
+ * The Cards this version builds from the brief: each money write's pair, the money lookups' Card, the reads agreed as
+ * asking each time and the writes so agreed on one asking Card, each write's agreed counts, the browser's fill and
  * click Card, and each pay's Card that its answers give, each when the taf has one. A pay still to be answered, or a
  * money write whose figures give no Card, builds none (payCard and moneyWriteCards say why).
  */
 export function cardsFor(brief: Brief): Array<BuiltCard | MoneyCard> {
   const writes = moneyWriteCards(brief).flatMap((m) => ("cards" in m ? m.cards : []));
   const pays = brief.tools.filter((t) => isCheckoutPay({ name: t.name })).map((t) => payCard(brief, t)).flatMap((r) => ("card" in r ? [r.card] : []));
-  return [...writes, ...[lookupsCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined)];
+  return [...writes, ...[lookupsCard(brief), askingCard(brief), browserActCard(brief), ...pays].filter((c): c is BuiltCard => c !== undefined), ...countWriteCards(brief)];
 }
 
 /** A grant as tafs cloud reads it from planque: its id (whose suffix names its tools) and the tools it connects, with planque's marks. */
