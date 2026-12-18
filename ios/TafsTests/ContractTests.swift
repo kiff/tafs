@@ -33,7 +33,9 @@ final class ContractTests: XCTestCase {
         XCTAssertNil(alone.connect)
         XCTAssertTrue(alone.startable, "the draft alone, the phone may sign")
         XCTAssertFalse(alone.draft?.cards.isEmpty ?? true)
-        XCTAssertNil(TafsCloud.CoachStart.read(try answer("setup-time-zone.json")), "no start in an answer without one")
+        // Before Coach exists, the first start is the pair under one signature, wherever Coach doesn't talk first.
+        let first = try XCTUnwrap(TafsCloud.CoachStart.read(try answer("setup-time-zone.json")), "setup-time-zone.json: no start read")
+        XCTAssertTrue(first.together, "the batch and the draft, signed once")
     }
 
     /// The Card step as tafs cloud sends it (docs/ios-app.md, "The Card step"): every line of its words, for a Face ID phone
@@ -50,7 +52,7 @@ final class ContractTests: XCTestCase {
             XCTAssertFalse(start.connect != nil && start.batchSigns(mcp: "https://other.test/v1/mcp"), "\(file): never another tafs cloud's")
         }
         let tools = try XCTUnwrap(TafsCloud.CoachTools.read(try answer("setup-coach.json")), "setup-coach.json: no tools read")
-        XCTAssertTrue(tools.draftSigns, "tools to connect, no Card drafted: nothing to compare")
+        XCTAssertTrue(tools.draftSigns, "tools to connect and Coach's Cards drafted beside them: the list is what the draft signs")
     }
 
     /// Coach's drafted door as tafs cloud sends it (`doors-api-draft.json`): drawn from `body`, whose canonical bytes are what

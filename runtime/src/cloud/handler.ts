@@ -2933,7 +2933,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     // with tools missing the phone gets the batch alone, and the Cards on its next read.
     const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined, items, langOf(event), deps);
     // The Cards alone only when there's no batch to give: with one (Coach's tools, or only the item tools), they come
-    // as the pair below when it's on, else on the read after the batch is sent, never twice in one answer.
+    // as the pair below, or, when KIFF can't word the pair, on the read after the batch is sent, never twice in one answer.
     let card: Record<string, unknown> | undefined;
     if (!issued && !connect) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
@@ -2996,8 +2996,8 @@ async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], 
  * the tools batch and the Cards' draft for Coach's own agent, as a first start's pair (`coachFirstStart`), so the
  * phone signs both hashes once (`kiff.requests.v1`), sends the batch, then the draft, whose submit is the
  * confirmation as for `card`. The Cards are worded by KIFF's gateway over the tools the batch would connect, and the
- * draft carries that contract. Nothing when the flag is off or KIFF can't word them: the phone gives the batch, then
- * the Cards on its next read, as before.
+ * draft carries that contract. Nothing when KIFF can't word them or names no contract: the phone gives the batch, then
+ * the Cards on its next read.
  */
 async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType<typeof coachConnect>, missingCards: Set<string>, deps: Deps):
   Promise<{ scheme: string; requests: unknown[] } | undefined> {
