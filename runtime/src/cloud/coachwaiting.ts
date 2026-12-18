@@ -54,9 +54,10 @@ const NAMED_MAX = 80;
  * text. A row then names what waits now ("Which day should it remind you?"), never only the chat's first message, which
  * may be another job's (a new job asked in a finished chat). Undefined when the card says nothing.
  */
-/** A card's line or a chat's title as the name before the colon: one line, its closing marks off (no "taf.: Coach"). */
+/** A card's line or a chat's title as the name before the colon: one line, its closing marks off in every script the
+ * apps ship (no "taf.: Coach", no "¿…: Coach"), and the Spanish opening mark with them. */
 function nameOf(said: string): string {
-  return shortened(said.trim().replace(/\s+/g, " ").replace(/[\s?!.:;,。．？！]+$/u, ""));
+  return shortened(said.trim().replace(/\s+/g, " ").replace(/[\s?!.:;,。．？！、，؟،۔।։…]+$/u, "").replace(/^[¿¡]+/u, ""));
 }
 
 export function waitingOn(r: Run, now: Date): string | undefined {
