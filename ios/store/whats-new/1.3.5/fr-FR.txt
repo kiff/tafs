@@ -26,7 +26,6 @@ NOUVEAUTÉS DE LA 1.3.5
 • Une étape qui remplirait un identifiant enregistré donne maintenant la vraie raison pour laquelle seul Refuser est proposé : tafs n'autorise pas le remplissage d'un identifiant enregistré.
 
 NOUVEAUTÉS DE LA 1.3.4
-• Une fois activé par tafs cloud pour votre compte, l'approbation de Coach montre ce qu'un taf peut faire, dans les quatre groupes de KIFF.
 • Une approbation d'argent affiche le montant lu par KIFF, ou indique que KIFF n'a pas pu le lire.
 • Une app dont la connexion a expiré apparaît maintenant dans Vous attend et dans Votre briefing, avec Se reconnecter dans les deux.
 • L'Activité d'un taf est son historique : d'abord ses dossiers, puis les expéditeurs qu'il ne connaît pas encore, par jour.

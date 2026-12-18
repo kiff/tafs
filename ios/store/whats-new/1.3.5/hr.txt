@@ -26,7 +26,6 @@ NOVO U VERZIJI 1.3.5
 • Korak koji bi ispunio spremljenu prijavu sada navodi pravi razlog zašto nudi samo Odbijte: tafs ne dopušta ispunjavanje spremljene prijave.
 
 NOVO U VERZIJI 1.3.4
-• Kad ga tafs cloud uključi za vaš račun, odobrenje u Coachu prikazat će što taf smije, u četiri KIFF-ove skupine.
 • Odobrenje plaćanja prikazuje iznos koji je KIFF pročitao ili kaže da ga KIFF nije mogao pročitati.
 • Aplikacija kojoj je prijava istekla sada se prikazuje u Čeka vas i na zaslonu Vaš sažetak, u oba s Prijavite se ponovno.
 • Aktivnost tafa njegov je zapis: najprije njegovi slučajevi, zatim pošiljatelji koje još ne poznaje, po danima.

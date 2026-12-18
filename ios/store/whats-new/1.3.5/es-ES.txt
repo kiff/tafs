@@ -26,7 +26,6 @@ NOVEDADES DE LA 1.3.5
 • Un paso que rellenaría un inicio de sesión guardado ahora da el motivo real por el que solo se ofrece Rechazar: tafs no permite rellenar un inicio de sesión guardado.
 
 NOVEDADES DE LA 1.3.4
-• Cuando tafs cloud lo active para tu cuenta, la aprobación de Coach mostrará lo que un taf puede hacer, en los cuatro grupos de KIFF.
 • Una aprobación de dinero muestra el importe que KIFF leyó, o dice que KIFF no pudo leerlo.
 • Una app cuya sesión terminó ahora aparece en Te necesita y en Tu resumen, con Volver a iniciar sesión en los dos.
 • La Actividad de un taf es su registro: primero sus casos y luego los remitentes que aún no conoce, por día.

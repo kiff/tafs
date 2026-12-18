@@ -26,7 +26,6 @@ NOUTĂȚI ÎN 1.3.5
 • Un pas care ar completa o conectare salvată spune acum motivul real pentru care se oferă doar Refuzați: tafs nu permite completarea unei conectări salvate.
 
 NOUTĂȚI ÎN 1.3.4
-• După ce tafs cloud îl activează pentru contul dvs., aprobarea din Coach arată ce poate face un taf, în cele patru grupuri ale KIFF.
 • O aprobare de bani arată suma citită de KIFF sau spune că KIFF nu a putut-o citi.
 • O aplicație a cărei conectare a expirat apare acum în Vă așteaptă și în Rezumatul dvs., în ambele cu Autentificați-vă din nou.
 • Activitatea unui taf este registrul său: întâi cazurile sale, apoi expeditorii pe care încă nu îi cunoaște, pe zile.

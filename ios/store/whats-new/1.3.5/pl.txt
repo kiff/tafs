@@ -26,7 +26,6 @@ NOWOŚCI W WERSJI 1.3.5
 • Krok, który wypełniłby zapisane logowanie, podaje teraz prawdziwy powód, dla którego dostępne jest tylko Odrzuć: tafs nie pozwala wypełniać zapisanych logowań.
 
 NOWOŚCI W WERSJI 1.3.4
-• Gdy tafs cloud włączy to dla Twojego konta, zatwierdzenie w Coachu pokaże, co taf może robić, w czterech grupach KIFF.
 • Zatwierdzenie płatności pokazuje kwotę odczytaną przez KIFF albo mówi, że KIFF nie mógł jej odczytać.
 • Aplikacja, której logowanie wygasło, pojawia się teraz w Czeka na Ciebie i na ekranie Twój przegląd, w obu miejscach z Zaloguj się ponownie.
 • Aktywność tafa to jego rejestr: najpierw jego sprawy, potem nadawcy, których jeszcze nie zna, według dni.

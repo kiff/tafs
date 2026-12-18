@@ -26,7 +26,6 @@ NOVITÀ DELLA 1.3.5
 • Un passaggio che compilerebbe un accesso salvato ora dà il vero motivo per cui è offerto solo Rifiuta: tafs non consente di compilare un accesso salvato.
 
 NOVITÀ DELLA 1.3.4
-• Quando tafs cloud lo attiva per il tuo account, l'approvazione di Coach mostra cosa può fare un taf, nei quattro gruppi di KIFF.
 • Un'approvazione di denaro mostra l'importo letto da KIFF, o dice che KIFF non è riuscito a leggerlo.
 • Un'app con l'accesso scaduto ora compare in Ti aspetta e nella schermata Il tuo riepilogo, con Accedi di nuovo in entrambi.
 • L'Attività di un taf è il suo registro: prima i suoi casi, poi i mittenti che non conosce ancora, per giorno.

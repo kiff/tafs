@@ -26,7 +26,6 @@ AZ 1.3.5 ÚJDONSÁGAI
 • Egy mentett bejelentkezést kitöltő lépés most a valódi okot mondja, amiért csak az Elutasítás érhető el: a tafs nem engedi mentett bejelentkezés kitöltését.
 
 AZ 1.3.4 ÚJDONSÁGAI
-• Ha a tafs cloud bekapcsolja a fiókodhoz, a Coach jóváhagyása a KIFF négy csoportjában mutatja, mit tehet egy taf.
 • A pénzmozgást jóváhagyó kérés a KIFF által kiolvasott összeget mutatja, vagy jelzi, hogy a KIFF nem tudta kiolvasni.
 • A lejárt bejelentkezésű alkalmazás most a Rád vár listában és az Összefoglalódban is megjelenik, mindkettőben a Jelentkezz be újra gombbal.
 • Egy taf Tevékenység része a naplója: előbb az ügyei, aztán a még ismeretlen küldők, naponként.
