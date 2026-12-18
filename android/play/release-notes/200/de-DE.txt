@@ -1,0 +1,9 @@
+Neu:
+• Eine Card, die Coach entwirft, zeigt KIFFs Zeilen zu dem, was sie erlaubt, in KIFFs Gruppen.
+• In „Apps verbinden“ öffnet „Coach fragen“ einen neuen Chat mit dieser App. Nichts wird gesendet, bevor du es sendest.
+• Das Maskottchen bewegt sich.
+
+Korrekturen:
+• „antworte bis“ nennt den Tag, wenn es nicht heute ist.
+• Ein Schritt, der gespeicherte Anmeldedaten eingäbe, sagt jetzt, warum er nicht erlaubt ist.
+• Eine per Tippen installierte Version sagt jetzt nur, was stimmt.
