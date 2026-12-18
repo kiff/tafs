@@ -1977,3 +1977,26 @@ describe("Coach's skills carry no figure a card could reuse", () => {
     for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?([€$£]|(EUR|USD|GBP)\b|euros?\b|dollars?\b|pounds?\b)/i);
   });
 });
+
+// A skill's description is what Coach reads, on every turn, to choose it among the others (Coach's map, SETUP_CORE). The cap
+// on an agent's skills is 32 (kiff/agents skill.MaxPerAgent), set so domain skills can each have one. What keeps them all
+// readable is each description staying short, and saying when it applies in words no other skill's description uses.
+describe("Coach's skill descriptions, as the domain skills land", () => {
+  // The longest today is connect-an-app's, at 334 bytes. A new skill's description fits under the longest there is.
+  const DESCRIPTION_MAX = 340;
+
+  it("are each at most 340 bytes, so one more skill can't crowd the others out of the map", () => {
+    for (const s of COACH_SKILLS) expect(Buffer.byteLength(s.description), s.name).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+
+  it("each say when they apply in words of their own: no two descriptions, or their Use clauses, are the same", () => {
+    const use = (d: string) => d.slice(d.search(/ Use (when|for|whenever) /)).trim().toLowerCase();
+    const seen = new Map<string, string>();
+    for (const s of COACH_SKILLS) {
+      for (const key of [s.description.trim().toLowerCase(), use(s.description)]) {
+        expect(seen.get(key), `${s.name} says the same as ${seen.get(key)}`).toBeUndefined();
+        seen.set(key, s.name);
+      }
+    }
+  });
+});
