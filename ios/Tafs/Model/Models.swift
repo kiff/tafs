@@ -486,8 +486,7 @@ struct DoorLight: Hashable, Codable {
 }
 
 extension Taf {
-    /// Replies held at its doors for the owner to send, and the newest one's line (tafs cloud's): Needs you's row.
-    var heldReplies: Int { (doors ?? []).reduce(0) { $0 + $1.replies } }
+    /// The newest reply held at its doors for the owner to send, its line (tafs cloud's): Needs you's row.
     var heldReplyLine: String? { (doors ?? []).last { $0.replies > 0 && $0.replyLine?.isEmpty == false }?.replyLine }
     /// Whether the taf waits in Needs you for its doors: a held reply does. A knock waits on nothing of the owner's, so it
     /// stays on the door's light and in its doors, never in Needs you (as tafs cloud's Needs you, the Mac and Android).

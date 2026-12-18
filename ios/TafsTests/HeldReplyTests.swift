@@ -191,12 +191,11 @@ final class HeldReplyTests: XCTestCase {
         XCTAssertNotNil(model.error)
     }
 
-    /// Home's door lights give Needs you the count and the newest reply's line.
+    /// Home's door lights give the count, and Needs you the newest reply's line.
     func testHomesDoorLightGivesTheCountAndTheLine() throws {
         let light = try JSONDecoder().decode(DoorLight.self, from: Data(#"{"app":"email","open":true,"knocks":0,"replies":2,"reply_line":"Rae wrote a reply to Ben."}"#.utf8))
         XCTAssertEqual(light.replies, 2)
         let taf = Taf(name: "Rae", job: "custom", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"), doors: [light])
-        XCTAssertEqual(taf.heldReplies, 2)
         XCTAssertEqual(taf.heldReplyLine, "Rae wrote a reply to Ben.")
         XCTAssertNil(Taf(name: "Rae", job: "custom", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"), doors: [DoorLight(app: "email", open: true)]).heldReplyLine)
     }

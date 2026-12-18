@@ -44,6 +44,14 @@ the way back (`web/src/signin.js`, `web/src/app.js`).
 KIFF and the phones take a `web` device only once KIFF's side is in: the platform, a way back bound to it, and CORS for
 this one origin. Until then the page runs against the local fake (below).
 
+**tafs cloud's CORS** lets `https://tafs.kiff.dev`, exactly, read the answers of the routes the page calls, and no more:
+Home; Coach's and a taf's conversation, a message, a steer, a card's answer and the AI consent
+(`runtime/src/cloud/extension-cors.ts`, beside the Chrome extension's). A route joins the list with the web change that
+first calls it, with the methods the page uses on it (GET for what it reads, POST for
+a message, a steer and a card's answer; both for the AI consent), so a route it only reads is never posted to from it.
+Its preflight allows `authorization`, `content-type`, `x-time-zone` and `x-tafs-app`. Never `*`, never credentials: the bearer rides in its
+header, and the KIFF session behind it is what tafs cloud checks.
+
 ## The device key and the session
 
 - **The device key** is P-256, made with WebCrypto in this browser and **never extractable** (`web/src/device.js`). It
@@ -257,8 +265,7 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 ### Adding this browser with your phone
 
 A browser signed in with KIFF is view-only and has no phone to ask: KIFF finds the phone a computer asks from the pairing
-that let it in. **Off until KIFF takes it:** KIFF's pairing doesn't take `platform: "web"`, `kind: "browser"` yet (its
-follow-up to cloud#818), so Add this computer is offered only against the local fake (`PAIRING_LIVE` in
+that let it in. KIFF's pairing takes `platform: "web"`, `kind: "browser"` since cloud#833 (`PAIRING_LIVE` in
 `web/src/config.js`). So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
 `docs/pairing.md`, "Adding a Mac that is already signed in"):
 
