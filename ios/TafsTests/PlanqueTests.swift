@@ -521,6 +521,23 @@ final class PlanqueTests: XCTestCase {
         }
     }
 
+    /// Declining the set-up's Face ID stops quietly, as any declined step does: nothing is sent to planque, and the
+    /// person is never sent to Connect apps (the loop this ends).
+    func testDecliningTheSetUpAtASignInStopsQuietly() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer, vendor: StubVendor())
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        signer.refuse = true
+        StubProtocol.sent = []
+        let grant = await model.connect(grantID: "g_stripe", shown: nil)
+        XCTAssertNil(grant)
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.host == "planque.test" }.isEmpty, "nothing sent to planque")
+        XCTAssertNil(model.lastError, "no error line: a decline is quiet")
+        XCTAssertNotNil(model.quietStop)
+        XCTAssertNotEqual(model.quietStop, Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)"))
+        XCTAssertFalse(model.planqueReady)
+    }
+
     /// planque's enrolled connector key still stands (another device enrolled it): asked first with no
     /// key, planque answers `kept`, and no connector key is minted, so none is left live in KIFF.
     func testAKeptEnrolmentMintsNoConnectorKey() async throws {

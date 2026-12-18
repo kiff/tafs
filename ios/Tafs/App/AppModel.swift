@@ -8796,15 +8796,6 @@ final class AppModel: ObservableObject {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return nil
         }
-        // Coach talks first with no Face ID and enrols nothing (tafs#3074), so a vendor's sign-in can be the account's
-        // first step on this phone, or come after it last enrolled for another account. Connect apps offers no other
-        // way in before a taf exists, so this phone is set up here, as Coach's tools set it up, and the sign-in goes on.
-        if !planqueReady {
-            guard await enrolThisPhone(tenant: tenant) else {
-                if lastError == nil { lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)") }
-                return nil
-            }
-        }
         quietStop = nil
         notApprovable = false
         guard connecting == nil else {
@@ -8814,6 +8805,13 @@ final class AppModel: ObservableObject {
         connecting = grantID
         vendorSignedIn = false
         defer { connecting = nil }
+        // Coach talks first with no Face ID and enrols nothing (tafs#3074), so a vendor's sign-in can be the account's
+        // first step on this phone, or come after it last enrolled for another account. Connect apps offers no other
+        // way in before a taf exists, so this phone is set up here, as Coach's tools set it up, and the sign-in goes on.
+        // A declined Face ID stops quietly (`quietStop`), as any declined step does; a failure says its own words.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else { return nil }
+        }
         let gen = accountGeneration
         let signer = self.signer
         planque.tenant = tenant
