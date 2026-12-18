@@ -1680,15 +1680,14 @@ the thread still reads.
 ## Coach's rules and the Agree
 
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
-and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
-options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
-rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
-offers no Agree (`agreedNoticeShown`). Otherwise it
+and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). Whether a confirm offers Agree is tafs
+cloud's answer, served on the confirm as `agreeable`: the same check its Agree meets (the notice it agrees to, drawn above
+it in this conversation with its rules). The app draws that answer and never works it out. With no answer (a tafs cloud
+from before it serves `agreeable`), only a confirm that agrees to no rules and offers no `agree` is offered. Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
 nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
-(`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and
-no Try again. A confirm under its notice, or one that offers no Agree, says nothing of missing rules. A notice Coach shows again under the same id with
+(`rereadThread`, `AppModel.retryCards`), so Agree shows once tafs cloud takes it; a taf's own chat has no such read and
+no Try again. A confirm tafs cloud takes, or one that offers no Agree, says nothing of missing rules. A notice Coach shows again under the same id with
 other words is drawn at its new time, right above its confirm, and a question or confirm shown again later is a new showing
 at its new time with the server's answer for it (`CoachWords.fold`, as the iPhone and the Mac draw them); kept at the first
 one's time, the new rules were drawn far above and the confirm stood alone (30 Nov). With its rules missing, a confirm

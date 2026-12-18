@@ -208,11 +208,10 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     )
     val connect = component("""{"type":"approval","id":"connect","title":${q(Lines.Step.connect)},"grant":"g1","draft":"dr_1"}""")
     // The rules as Coach sends them: a notice that lists them, and the question that agrees to that notice (`agrees`). The app
-    // offers Agree only under a notice it drew whole (`agreedNoticeShown`: its `rules`, a row of text for each), so nothing
-    // is agreed to unseen.
+    // offers Agree only where tafs cloud says it takes it (`agreeable`), so nothing is agreed to unseen.
     val notice = component("""{"type":"notice","id":"rules_list","text":${q(Lines.rules)},"rules":[{"tool":"browse_pay"}]}""")
     val rules = component(
-      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"agrees":"rules_list","options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
+      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"agrees":"rules_list","agreeable":true,"options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
     )
     val grant = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(
       """{"id":"g1","status":"connected","text":${q(Lines.grant)},"request":{"server":"https://payments.example"}}""",
