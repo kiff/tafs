@@ -12,6 +12,9 @@ enum RequestsTogether {
     static let keyAndCards = "key_and_cards"
     /// The approval step tafs cloud asks it for: tools added to a connected app and the taf's Card over them.
     static let toolsAndCards = "tools_and_cards"
+    /// The approval step tafs cloud asks it for: the Cards tafs cloud built from what the owner agreed, as one KIFF draft
+    /// request signed as given (`kiff.request.v1`, not two requests together), shown as KIFF's own preview of it first.
+    static let builtCards = "built_cards"
     /// Not a step: the phone draws tafs cloud's mark of what a fingerprint signs (`signs`). Only then is a held
     /// sign-in's first tools asked with their Card in one fingerprint; a phone without it keeps two steps.
     static let signs = "signs"

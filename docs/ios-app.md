@@ -567,7 +567,7 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   owner knows a second approval follows, as on Android. With `card: true`, or no
   mark from an older tafs cloud, the card draws the Card as before. The mark comes on Setup's thread read with this
   phone's signed read of its connections (`Planque-Device-Signature`) and the steps it signs
-  (`?can=tools_and_cards,key_and_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
+  (`?can=tools_and_cards,key_and_cards,built_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
   `signs` says this phone draws the mark, on the read and on Approve: only then is a held sign-in's first tools asked
   with their Card in one fingerprint; a phone without it keeps two steps.
   At Approve, the step tafs cloud asks must sign the Card as the mark said (`AppModel.stepMatchesMark`): a Card drawn
@@ -643,6 +643,23 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     any approval.
   - It reports what came of both, and tafs cloud answers "approved" only when the tools are in and the Card is
     issued. Tools in with a Card that didn't follow leave the card asking for the Card alone.
+  **The Cards tafs cloud built from what the owner agreed** (`built_cards`, [secure-connection.md](secure-connection.md);
+  `AppModel.approveBuiltCards`), from Approve on Coach's card for a connected app with the taf's Card drafted:
+  - The phone says it can sign the step (`can: ["built_cards"]`) on the same condition as `tools_and_cards` (`cardDrawn`),
+    and on Setup's thread read, so the card is marked as taking Face ID.
+  - tafs cloud's ask is read from the answer's own bytes (`ApprovalDecision.Ask.Built.read`), strictly: `scheme`
+    `kiff.request.v1`, an empty `message`, a `request` of exactly `{id: "draft", method, path, body}` and a `preview`
+    whose Cards' lines are all words. The phone checks it (`builtCardsCheck`): `POST /v1/me/agent-drafts` on KIFF's own
+    API, a body whose `agent_id` is the agent of the draft this card shows as the phone read it, and KIFF's lines for
+    every Card that needs them (`KIFFClient.cardsUnworded`, the "couldn't be read" words). Anything else is reported
+    `failed` with the card's words, and nothing is drawn or signed.
+  - What the person reads is KIFF's preview alone, never Coach's draft, on a sheet of its own after the card's Approve
+    (`BuiltCardsSheet`), each Card's lines with blank ones dropped and no direction character. Nothing is signed before
+    that sheet's Approve, which asks for Face ID or Touch ID of its own. Cancel, or the sheet closed, sends and reports
+    nothing, and the card says it was cancelled.
+  - The approval key signs `kiff.request.v1` over the method, the path and the body's bytes as tafs cloud wrote them,
+    and the KIFF client sends those bytes. The report names KIFF's new draft (`{result: "confirmed", draft}`), and tafs
+    cloud answers "approved" only when KIFF's record says it's issued, for the same agent, with every signed term.
 - **What a grant's digest covers** (`PlanqueClient.digestCovers`): the phone recomputes planque's
   digest before it shows or signs a grant, and refuses one that doesn't match. Without `digest_v`,
   it covers the request alone (v1). With `digest_v: 2`, it covers `{"lang", "request", "text"}`, so
