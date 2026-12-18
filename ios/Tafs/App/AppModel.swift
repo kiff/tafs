@@ -1125,7 +1125,7 @@ final class AppModel: ObservableObject {
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil; peopleReadAt = nil; sharesByAgent = [:]; sharesReadAt = [:]
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
@@ -1412,32 +1412,32 @@ final class AppModel: ObservableObject {
     /// it has and asks KIFF nothing (the owner's iPad: nine calls in a row on every visit, its lines filling one by one).
     nonisolated static let peopleFreshFor: TimeInterval = 5 * 60
 
-    /// Whether a read made at `readAt` is still fresh at `now`: never read, read longer ago than `peopleFreshFor`, or
+    /// Whether a read made at `lastRead` is still fresh at `now`: never read, read longer ago than `peopleFreshFor`, or
     /// read "after" now (the clock moved back) isn't.
-    nonisolated static func fresh(_ readAt: Date?, now: Date) -> Bool {
-        guard let readAt else { return false }
-        let age = now.timeIntervalSince(readAt)
+    nonisolated static func fresh(_ lastRead: Date?, now: Date) -> Bool {
+        guard let lastRead else { return false }
+        let age = now.timeIntervalSince(lastRead)
         return age >= 0 && age < peopleFreshFor
     }
 
     /// When the people and groups were last read, this account; nil until they are.
-    private var peopleReadAt: Date?
+    private var peopleLastRead: Date?
     /// Who each taf is shared with, by its KIFF agent, as last read this account: the Overview's "· 1 person" lines.
     @Published private(set) var sharesByAgent: [String: [KIFFClient.Share]] = [:]
     /// When each agent's shares were last read.
-    private var sharesReadAt: [String: Date] = [:]
+    private var sharesLastRead: [String: Date] = [:]
 
     /// Reads who a taf is shared with, unless it was read within `peopleFreshFor` (or `force`, after this device changed it):
     /// the list as now kept, nil when it couldn't be read and none is kept.
     @discardableResult
     func refreshShares(agent: String, force: Bool = false) async -> [KIFFClient.Share]? {
         guard mode == .kiff else { return nil }
-        if !force, Self.fresh(sharesReadAt[agent], now: clock()) { return sharesByAgent[agent] }
+        if !force, Self.fresh(sharesLastRead[agent], now: clock()) { return sharesByAgent[agent] }
         let gen = accountGeneration
         guard let list = try? await kiff.shares(agent: agent) else { return gen == accountGeneration ? sharesByAgent[agent] : nil }
         guard gen == accountGeneration else { return nil }
         sharesByAgent[agent] = list
-        sharesReadAt[agent] = clock()
+        sharesLastRead[agent] = clock()
         return list
     }
 
@@ -1454,8 +1454,8 @@ final class AppModel: ObservableObject {
     /// Reads the account's groups, its people and this person's access to each taf. `force: false` (the Overview opening)
     /// skips it when they were read within `peopleFreshFor`.
     func refreshPeople(force: Bool = true) async {
-        guard mode == .kiff else { groups = []; people = []; access = [:]; peopleReadAt = nil; return }
-        if !force, Self.fresh(peopleReadAt, now: clock()) { return }
+        guard mode == .kiff else { groups = []; people = []; access = [:]; peopleLastRead = nil; return }
+        if !force, Self.fresh(peopleLastRead, now: clock()) { return }
         let gen = accountGeneration
         await refreshAccess(gen: gen)
         do {
@@ -1466,7 +1466,7 @@ final class AppModel: ObservableObject {
             self.groups = groups.sorted { ($0.everyone == true ? 0 : 1, $0.name.lowercased()) < ($1.everyone == true ? 0 : 1, $1.name.lowercased()) }
             self.people = people.filter(\.active).sorted { $0.label.lowercased() < $1.label.lowercased() }
             peopleError = nil
-            peopleReadAt = clock()
+            peopleLastRead = clock()
         } catch {
             guard gen == accountGeneration else { return }
             peopleError = Words.People.notRead(why: "\(error.localizedDescription)")
@@ -2309,7 +2309,7 @@ final class AppModel: ObservableObject {
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil; peopleReadAt = nil; sharesByAgent = [:]; sharesReadAt = [:]
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
