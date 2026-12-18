@@ -2,11 +2,15 @@
 import io
 import os
 import re
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-import runner_pick
+# Run from the repository root too (android.yml's changes job): the script sits beside this test.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import runner_pick  # noqa: E402
 from runner_pick import asks, busy, decide
 
 
