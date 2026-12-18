@@ -87,6 +87,8 @@ this one origin. Until then the page runs against the local fake (below).
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
 (`chrome/src/coach.js`; `web/src/chat.js`, `web/src/ui/chat.js`; tafs-macos `docs/coach.md` and `docs/taf.md`).
 
+- **The message box** wraps and grows to six lines, then scrolls, as the Mac's composer: Return sends, Shift-Return or
+  Option-Return adds a line, and a key that ends an input method's composition never sends.
 - **Read:** Coach's chat is `GET /v1/setup`, then `GET /v1/tafs/{coach}/conversation`; a taf's is
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves

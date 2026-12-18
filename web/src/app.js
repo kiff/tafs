@@ -388,6 +388,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const again = document.getElementById("message");
     if (kept && again && !cleared) {
       again.value = kept.value;
+      // As tall as its text, as it was before the redraw.
+      again.dispatchEvent(new Event("input"));
       if (kept.focused && !consent) {
         again.focus();
         again.setSelectionRange(kept.start, kept.end);
@@ -398,6 +400,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     // to change or send.
     if (pendingDraft && again) {
       again.value = pendingDraft;
+      again.dispatchEvent(new Event("input"));
       again.focus();
       again.setSelectionRange(pendingDraft.length, pendingDraft.length);
       pendingDraft = undefined;
