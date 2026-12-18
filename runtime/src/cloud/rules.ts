@@ -1368,7 +1368,7 @@ function figuresOn(cards: readonly unknown[], name: string): Figure[] {
 export interface UnnamedFigure { tool: string; quantity: string; window: string; per: string; limit: number }
 
 /**
- * The figures the Cards add that the agreed rules don't name: on a tool whose rule has figures, each call's or a total
+ * The figures the Cards add that the agreed rules don't name: on a tool with a rule, figures or none, each call's or a total
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
@@ -1383,10 +1383,14 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
       if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
-      if (!rule?.limits) continue;
+      // A write's rule with no figure names none: any figure a Card adds on it is one the owner never agreed (a write agreed
+      // as `{over: "refuse"}` drafted with a count of 5 a day was signed). A read's figureless rule leaves its count to KIFF
+      // (readsCountDropped); no rule at all is rulesMismatch's.
+      if (!rule || (!rule.limits && (t.read_only || t.setup_reads))) continue;
+      const limits = rule.limits ?? [];
       for (const f of figuresInAnyWindow(cards, name)) {
         if (f.quantity === "count" && f.limit === 0) continue;
-        if (!rule.limits.some((l) => sameFigure(l, f))) {
+        if (!limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }
       }
