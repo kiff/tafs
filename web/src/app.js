@@ -2,7 +2,7 @@
 // origin's IndexedDB (the key not extractable, the session never in localStorage), signs in with KIFF when there's no
 // session, and draws Home once there is.
 
-import { hostsFor } from "./config.js";
+import { hostsFor, HOSTS } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
@@ -20,6 +20,7 @@ import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
 import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
 import { startPairing, endOld } from "./pair.js";
+import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -27,6 +28,8 @@ import { direction } from "../../chrome/src/direction.js";
 
 const root = document.getElementById("app");
 const hosts = hostsFor(location);
+// An ask's url is on the host of the service that owns the route, as the phone checks it: KIFF's own, whatever the page reads.
+const KIFF_PUBLIC = HOSTS.kiff;
 const store = indexedStore;
 const STRINGS = new URL("../../app/strings", import.meta.url).href;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -113,7 +116,8 @@ async function showNeedsYou() {
   let list = null, note, confirming = null, tick;
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
-    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), onBack, onPair: showPair, onRefuse: (hold) => { confirming = hold; redraw(); } }),
+    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: showPair,
+      onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
       confirming = null;
@@ -124,13 +128,41 @@ async function showNeedsYou() {
       read();
     } }),
   ].filter(Boolean));
+  // The asks this browser made, by hold: each read again every 2 seconds while it waits (to its end and 30 s past it).
+  const asks = {};
+  const ask = async (hold) => {
+    const r = await sendAsk({ fetch, base: hosts.kiff, session, keyPair, body: approveOnceAsk(KIFF_PUBLIC, hold.id) }).catch(() => ({ refused: "offline" }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    asks[hold.id] = askState(r);
+    redraw();
+    follow(hold);
+  };
+  const follow = async (hold) => {
+    while (!left && asks[hold.id]?.kind === "waiting") {
+      await new Promise((r) => setTimeout(r, 2000));
+      const st = asks[hold.id];
+      if (left || st?.kind !== "waiting") return;
+      const c = await checkAsk({ fetch, base: hosts.kiff, session, ask: st.ask }).catch(() => ({ status: 0 }));
+      if (c.ask) asks[hold.id] = askState({ ask: c.ask });
+      else if (Date.parse(st.ask.expiresAt) + 30_000 < Date.now()) asks[hold.id] = { kind: "no_answer", phone: st.phone };
+      if (asks[hold.id].kind === "done") return read();
+      redraw();
+    }
+  };
+  const cancel = async (hold) => {
+    const st = asks[hold.id];
+    if (st?.ask) await cancelAsk({ fetch, base: hosts.kiff, session, keyPair, ask: st.ask }).catch(() => false);
+    asks[hold.id] = { kind: "cancelled" };
+    redraw();
+  };
+  let left = false;
   const read = async () => {
     const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 }));
     if (await watch.read(r.status, session.token)) return;
     list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
     redraw();
   };
-  stopChat = () => clearInterval(tick);
+  stopChat = () => { left = true; clearInterval(tick); };
   tick = setInterval(() => {
     for (const el of document.querySelectorAll(".clock[data-expires]")) {
       const left = timeLeft(el.dataset.expires);

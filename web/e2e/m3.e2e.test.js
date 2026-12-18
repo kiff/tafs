@@ -66,12 +66,13 @@ test("add this browser with the phone: a new key's QR, the phone signs, the new 
   const oldToken = [...fake.state.sessions.keys()].pop();
   await p.click("#needs-you");
   await p.waitForSelector("#pair");
+  const offers = fake.state.offers.size;
   await p.click("#pair");
   await p.waitForSelector("#check-code");
   assert.match(await p.textContent("#check-code"), /^[A-Z2-7]{6}$/);
   assert.match(await p.textContent("h1"), /Add this computer with your phone/);
   // The QR is offered to KIFF once the page claims it; the phone then signs it.
-  for (let i = 0; i < 20 && !fake.state.offers.size; i++) await p.waitForTimeout(250);
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
   const signed = await (await fetch(`${fake.url}/fake/phone/approve`)).json();
   assert.ok(signed.offer.pub.length > 40, "the phone signed this browser's new key");
   await p.waitForSelector("[data-hold=exc_refund_1]", { timeout: 15000 });
@@ -91,5 +92,57 @@ test("Cancel on the QR changes nothing: the old key and session stay", async () 
   await p.click("#pair-cancel");
   await p.waitForSelector("#pair");
   assert.ok(fake.state.sessions.has(token));
+  await ctx.close();
+});
+
+async function pairedOnNeedsYou() {
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  const offers = fake.state.offers.size;
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  // The phone signs this page's own new code, once KIFF has seen it claimed.
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
+  await fetch(`${fake.url}/fake/phone/approve`);
+  await p.waitForSelector("[data-ask=exc_refund_1]", { timeout: 15000 });
+  return { ctx, p };
+}
+
+test("Approve once asks the phone: the ask names the hold with no body; approved on the phone, the hold goes", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  assert.equal(await p.locator("[data-hold=exc_buy_1] [data-ask]").count(), 0, "a purchase is never asked from here");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  assert.match(await p.textContent("[data-hold=exc_refund_1] .ask"), /Sent to Ana's iPhone\. Approve it there\./);
+  const asked = [...fake.state.asks.values()].at(-1);
+  assert.equal(asked.hold, "exc_refund_1");
+  await fetch(`${fake.url}/fake/phone/answer?status=done`);
+  await p.waitForFunction(() => !document.querySelector("[data-hold=exc_refund_1]"), null, { timeout: 10000 });
+  await ctx.close();
+});
+
+test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused computer names the phone", async () => {
+  fake.state.holds = defaultHolds();
+  const { ctx, p } = await pairedOnNeedsYou();
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await fetch(`${fake.url}/fake/phone/answer?status=declined`);
+  await p.waitForFunction(() => /Declined on Ana's iPhone/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""), null, { timeout: 10000 });
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await p.click("[data-cancel=exc_refund_1]");
+  await p.waitForFunction(() => /Cancelled\. Nothing changed\./.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
+  assert.ok(fake.state.calls.some((c) => c.startsWith("cancelled ")));
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = "asks_paused";
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-ask=exc_refund_1]");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForFunction(() => /can't ask Ana's iPhone for now/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 0, "no Ask again while paused");
+  fake.state.askRefusal = undefined;
   await ctx.close();
 });

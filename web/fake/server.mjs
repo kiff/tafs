@@ -25,7 +25,7 @@ export function defaultHolds() {
 }
 
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone" };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined };
 }
 
 const json = (res, status, body) => {
@@ -83,6 +83,38 @@ export function handler(state) {
       const token = "tok_" + Math.random().toString(36).slice(2);
       state.sessions.set(token, { tenant: "01faketenant0000000000000", pub: c.pub });
       return json(res, 200, { access_token: token, tenant: "01faketenant0000000000000", subject: "sub_fake", approval_mode: state.pairMode, expires_in: 0 });
+    }
+    // KIFF's asks: a paired browser asks its phone; the stand-in phone answers one (`/fake/phone/answer?status=done|declined`).
+    if (p === "/fake/kiff/v1/me/asks" && req.method === "POST") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/asks", raw)) return json(res, 401, { error: "bad_signature" });
+      if (state.askRefusal) return json(res, 403, { error: state.askRefusal, phone_name: "Ana's iPhone" });
+      const a = JSON.parse(raw);
+      const m = /^https:\/\/api\.kiff\.dev\/v1\/me\/card-exceptions\/([^/]+)\/approve-once$/.exec(a.url ?? "");
+      if (a.method !== "POST" || !m || a.body !== "" || Object.keys(a).join() !== "method,url,body") return json(res, 400, { error: "not_askable" });
+      const id = "ask_" + (state.asks.size + 1);
+      state.asks.set(id, { id, status: "open", expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), phone_name: "Ana's iPhone", hold: decodeURIComponent(m[1]) });
+      return json(res, 201, state.asks.get(id));
+    }
+    const askPath = /^\/fake\/kiff\/v1\/me\/asks\/([^/]+)(\/cancel)?$/.exec(p);
+    if (askPath) {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "invalid_token" });
+      const a = state.asks.get(askPath[1]);
+      if (!a) return json(res, 404, { error: "not_found" });
+      if (askPath[2]) {
+        if (a.status !== "open") return json(res, 409, { error: "ask_not_open" });
+        a.status = "cancelled";
+        state.calls.push("cancelled " + a.id);
+      }
+      return json(res, 200, a);
+    }
+    if (p === "/fake/phone/answer") {
+      const a = [...state.asks.values()].reverse().find((x) => x.status === "open");
+      if (!a) return json(res, 409, { error: "no_ask" });
+      a.status = url.searchParams.get("status");
+      if (a.status === "done") state.holds = state.holds.filter((h) => h.id !== a.hold);
+      return json(res, 200, a);
     }
     if (p === "/fake/revoke") {
       state.sessions.clear();
