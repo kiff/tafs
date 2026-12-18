@@ -11344,10 +11344,13 @@ final class AppModel: ObservableObject {
            !(setupThread.components.last(where: { $0.ref == ref }).map { setupThread.mayOffer(text, on: $0) } ?? false) { return }
         answered.insert(ref)
         cardNotes[component.id] = nil
-        let session = setupThread.components.last { $0.ref == ref }?.session
+        let shown = setupThread.components.last { $0.ref == ref }
+        let session = shown?.session
+        // An Agree over KIFF's rows names the rows drawn; a 409 (they changed, or there are none) reads the thread again.
+        let rowsDigest = text == "agree" ? shown.flatMap { setupThread.notice(agreedBy: $0)?.rowsDigest } : nil
         let gen = accountGeneration
         do {
-            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session)
+            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session, rowsDigest: rowsDigest)
             guard gen == accountGeneration else { return }
             settleSetupChat(r.session)
             await followAnswered(s.id, run: r.run, gen: gen)

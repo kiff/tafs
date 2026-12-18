@@ -180,6 +180,9 @@ struct SetupComponent: Decodable, Equatable {
     var cardTitle: String? = nil
     /// KIFF couldn't word the notice's Cards: nothing is drawn as agreed, and no Agree is offered under it.
     var linesError: String? = nil
+    /// The digest of the rows drawn, as tafs cloud serves it: an Agree carries it, and tafs cloud builds the rows again at
+    /// the tap, refusing an Agree over rows that changed (409 `rows_changed`) or none (409 `rows_none`).
+    var rowsDigest: String? = nil
     /// When the card's ask ends, as tafs cloud serves it; read for a card this app can't draw (`Kind.other`).
     var expiresField: ServedTime? = nil
     var expires: Date? { expiresField?.date }
@@ -213,7 +216,7 @@ struct SetupComponent: Decodable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
-        case noticeCards = "cards", cardTitle = "card_title", linesError = "lines_error"
+        case noticeCards = "cards", cardTitle = "card_title", linesError = "lines_error", rowsDigest = "rows_digest"
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
     }
 
@@ -347,14 +350,20 @@ struct SetupThread: Equatable {
     /// agreed blind: the card offers no Agree (`mayOffer`). A confirm that agrees to nothing is drawn as before. The same check as
     /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
     /// second lock, the one the owner sees.
-    func mayAgree(_ confirm: ShownComponent) -> Bool {
-        guard let notice = confirm.component.agrees else { return true }
-        // The thread's order breaks a tie in time: the later card is the newer.
+    /// The newest rules notice a confirm agrees to, shown at or before it in the same conversation: the one tafs cloud
+    /// judges the agreement against. The thread's order breaks a tie in time: the later card is the newer.
+    func notice(agreedBy confirm: ShownComponent) -> SetupComponent? {
+        guard let id = confirm.component.agrees else { return nil }
         let newest = components.enumerated()
-            .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
+            .filter { $0.element.session == confirm.session && $0.element.component.id == id && $0.element.firstAt <= confirm.firstAt }
             .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
-        guard let newest, newest.component.type == .notice else { return false }
-        let notice = newest.component
+        guard let newest, newest.component.type == .notice else { return nil }
+        return newest.component
+    }
+
+    func mayAgree(_ confirm: ShownComponent) -> Bool {
+        guard confirm.component.agrees != nil else { return true }
+        guard let notice = notice(agreedBy: confirm) else { return false }
         // KIFF's rows, once tafs cloud serves them (`cards`, or `lines_error` when KIFF couldn't word them): Agree stands
         // only on those. A notice served as before (no `cards`) keeps today's check, a row of its text for each rule.
         if notice.noticeCards != nil || notice.linesError != nil { return notice.agreeableRows != nil }
