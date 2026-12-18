@@ -1082,6 +1082,12 @@ describe("Coach's core", () => {
     expect(body).toContain("with each Card it changes written again under the same id, as KIFF holds it, every grant's opens kept as they are, with only the agreed change");
   });
 
+  it("says a Card's amounts in the currency, never KIFF's smallest-unit number, when it improves a taf", () => {
+    // A Setup Eval run, 18 Dec: an improvement told the owner "the 5,000 a day limit" for a €50 limit KIFF holds as 5000 cents.
+    const body = COACH_SKILLS.find((s) => s.name === "improve-a-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Say an amount as the owner reads it, in its currency, never as KIFF holds it (in its smallest unit, such as cents).");
+  });
+
   it("reads a new operation's fields before naming them when it improves a taf", () => {
     const body = COACH_SKILLS.find((k) => k.name === "improve-a-taf")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A tool it lacks: ask before you add it. Before you name any field of a new operation, read its fields with the vendor's read-only tool that lists them (such as api_details): it's on the taf's connection from setup; else add it first, read_only with setup_reads: true. Name each field only as it gives it (such as parameters.id), never from memory: a server's may differ.");
