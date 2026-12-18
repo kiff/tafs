@@ -42,7 +42,7 @@ class CalmLinkingModelTest {
   }
 
   private suspend fun linking(phone: Phone, unlocked: () -> Boolean = { true }) =
-    WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = { "w_00000001" }, reviewFirst = true).also {
+    WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = { "w_00000001" }).also {
       it.review("Cannes")
       it.sendReviewed()
       assertEquals(WatchModel.Voice.Linking("Cannes", "w_00000001", null), it.voice.value)
