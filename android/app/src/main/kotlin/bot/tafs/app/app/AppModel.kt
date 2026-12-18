@@ -7824,7 +7824,7 @@ class AppModel(
             } catch (e: CancellationException) {
               throw e
             } catch (e: Exception) {
-              Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+              Came.Of("failed", why = failedWhy(e))
             }
           } else {
             // tafs cloud's hint that the call takes an approval window (kiff/tafs#494): one fingerprint opens it, unless this
@@ -7998,7 +7998,7 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      return Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+      return Came.Of("failed", why = failedWhy(e))
     }
     // The tools first, then the Card: a Card is never confirmed for tools that aren't connected.
     if (approved.status != "connected") return Came.Of("not_connected", status = approved.status)
@@ -8010,7 +8010,7 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       // The tools went in and the Card didn't: tafs cloud says so, and Coach's next card asks for the Card alone.
-      Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+      Came.Of("failed", why = failedWhy(e))
     }
   }
 
@@ -8050,7 +8050,7 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      return Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+      return Came.Of("failed", why = failedWhy(e))
     }
     // The key first, then the Card: a Card is never confirmed for a key that didn't connect.
     if (given.status != "connected") return Came.Of("not_connected", status = given.status)
@@ -8062,7 +8062,7 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       // The key went in and the Card didn't: tafs cloud says so, and Coach's next card asks for the Card alone.
-      Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+      Came.Of("failed", why = failedWhy(e))
     }
   }
 
@@ -8168,6 +8168,16 @@ class AppModel(
     val signer = signer
     windowClosing = scope.launch { runCatching { kiff.closeWindow(held) { signer.signConfirmed(it) } } }
   }
+
+  /**
+   * A failed approval's `why`, which tafs cloud shows under the card and tells Coach: the app's words in the person's language
+   * ([bot.tafs.app.model.ErrorWords]), never an English line of the app's or a raw exception. A refusal from planque that carries
+   * no `words` of its own passes planque's reason on as it came, as before: planque words those refusals itself, and the app
+   * never matches its text.
+   */
+  private fun failedWhy(e: Throwable): String =
+    (e as? bot.tafs.app.kiff.PlanqueError.Server)?.takeIf { it.words.isNullOrBlank() }?.message?.takeIf { it.isNotBlank() }
+      ?: bot.tafs.app.model.ErrorWords.of(e)
 
   private suspend fun closeWindow() {
     val signer = signer
@@ -8424,7 +8434,7 @@ class AppModel(
     // so the approval stays waiting. Never "failed", which tafs cloud would tell Coach as a refusal.
     throw e
   } catch (e: Exception) {
-    Came.Of("failed", why = bot.tafs.app.model.ErrorWords.of(e))
+    Came.Of("failed", why = failedWhy(e))
   }
 
   /**
