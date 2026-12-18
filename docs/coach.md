@@ -618,7 +618,7 @@ things (`runtime/src/cloud/approval.ts`):
   asked for yet in that chat), or `preview` (the grants, the classes or KIFF's preview couldn't be read). The apps
   draw KIFF's rows under each rule, Coach's text as a lead-in, and show Agree only over rows. The Agree sends the
   `rows_digest` it drew; tafs cloud builds the rows again for the tap and refuses one that names none, or other rows
-  (409 `rows_changed`), or a notice with no rows (409 `rows_none`), and the app reads the notice again. KIFF's preview
+  (409 `rows_changed`), or a notice with no rows (409 `rows_none`), and the app reads the notice again. The Agree carries the phone's `Planque-Device-Signature` as the notice's read does: the rows are built again from the grants it reads, so an Agree without it is a notice with no rows (409 `rows_none`). No app sends it with an answer yet, so each app's rows change sends it with the Agree before the switch is on for an account. KIFF's preview
   is kept ten minutes by account and draft. Off, the notice is served as below.
   **The limit lines** (`limit_lines.ts`, `noticeLimitLines`), written but not drawn yet. Every rules notice tafs cloud sends the apps (the chat's
   read and its stream) carries `limit_lines: [{tool, line}]`, one line per figure the owner agrees, in the rules' order

@@ -4258,6 +4258,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       forgetNoticePreviews();
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none", words: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment." } });
       t.s.previewDown = undefined;
+      // The Agree carries the phone's proof, as the notice's read does: with none, the grants can't be read, so the rows
+      // can't be built again for the tap, and nothing is agreed. Each app sends it with the Agree before this is on.
+      expect(await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: on.rows_digest },
+        { "planque-device-signature": "" })).toMatchObject({ status: 409, body: { code: "rows_none" } });
+      expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
       // The Cards are built from KIFF's class for each tool, never the draft's: a charge read KIFF classes money goes on
