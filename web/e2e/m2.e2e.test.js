@@ -148,3 +148,21 @@ test("two quick clicks on Allow send the message once, with the id it had at Sen
   fake.state.aiConsent = "given";
   await ctx.close();
 });
+
+test("the keyboard alone can give the consent, once the person Tabs to Allow; a key elsewhere never does", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "By keyboard");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-not-now");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-allow");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("By keyboard")));
+  assert.equal(fake.state.aiConsent, "given");
+  fake.state.aiConsent = "given";
+  await ctx.close();
+});

@@ -40,15 +40,17 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
 
 /** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
 export function consentView({ screen, onAllow, onNotNow }) {
-  // No key allows. A key's click on a button carries no pointer (`detail` 0): Enter and Space never give the consent, and
-  // the screen opens with Not now in focus, so a person still typing their message answers nothing.
-  const allowClick = (e) => { if (e.detail > 0) onAllow(); };
+  // No key allows by accident. The screen opens with Not now in focus, so a person still typing their message answers
+  // nothing. A pointer's click on Allow allows. A key's click (Return or Space: it carries no pointer, `detail` 0) allows
+  // only once the person has Tabbed to Allow themselves, so the keyboard alone can still give it.
+  let tabbed = false, lastKey = "";
+  const allowClick = (e) => { if (e.detail > 0 || tabbed) onAllow(); };
   const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
-    onkeydown: (e) => { if (e.key === "Escape") onNotNow(); } },
+    onkeydown: (e) => { lastKey = e.key; if (e.key === "Escape") onNotNow(); } },
     h("h2", { id: "consent-title" }, screen.title),
     screen.lines.map((l) => h("p", {}, l)),
     h("div", { class: "actions" },
       h("button", { class: "quiet", id: "consent-not-now", type: "button", onclick: onNotNow }, screen.notNow),
-      h("button", { id: "consent-allow", type: "button", onclick: allowClick }, screen.allow)));
+      h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { tabbed = lastKey === "Tab"; }, onblur: () => { tabbed = false; } }, screen.allow)));
   return dialog;
 }
