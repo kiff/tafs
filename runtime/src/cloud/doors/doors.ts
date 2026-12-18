@@ -237,7 +237,7 @@ export const CANT_DO = "TAFS_CANT_DO";
 export const FOR_OWNER = "TAFS_FOR_OWNER";
 
 /**
- * The line a door's taf ends its answer with, where cases are kept, to propose what becomes of the message: its kind,
+ * The line a door's taf ends its answer with, to propose what becomes of the message: its kind,
  * then one short sentence in its own words for the owner. The kinds are the proposal's shape, never a reading of the
  * mail: `reply` (the answer above is for the writer), `archive` (nothing to answer) or `needs_you` (it needs the owner's
  * judgment). Never sent to the writer, wherever it is (plain.ts withoutMarks).
@@ -262,7 +262,7 @@ export function proposalIn(output: string | undefined): { kind: ProposalKind; re
 }
 
 /**
- * A can't-do's draft, where cases are kept: what the taf wrote on the lines under its CANT_DO line, for the owner to send
+ * A can't-do's draft: what the taf wrote on the lines under its CANT_DO line, for the owner to send
  * as their own or not. Never sent by the taf. Empty when it wrote none.
  */
 export function cantDoDraft(output: string | undefined): string {
@@ -1352,7 +1352,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   // their own words in its place (cases.ts). Only a reply the taf sends on its own carries the line.
   const draft = heldDraft(held, taf.writesFor);
   let text = draft;
-  // A writer the taf couldn't answer has no draft unless it wrote the owner one (where cases are kept): without one,
+  // A writer the taf couldn't answer has no draft unless it wrote the owner one: without one,
   // Send always takes the owner's own words.
   const own = action === "send" && ((Boolean(held.cant_do) && !held.text) || (typeof body.text === "string" && body.text !== held.text && body.text !== draft));
   if (own) {

@@ -1,0 +1,1 @@
+- **tafs cloud:** a door's cases and the running list beside a taf's chat are served for every account, as they already were; the two settings that could turn them off are gone ([doors.md](docs/doors.md), [chat.md](docs/chat.md)).

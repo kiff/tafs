@@ -645,7 +645,7 @@ export interface ExportedCase {
  * The taf's cases for the account export (handler.ts exportChats), for someone who manages the taf: each as kept, its
  * messages flattened as the case's view does (the writer's name as tafs shows it, a knock's text from the knock) and
  * the taf's reason through its guards. Never a message's own hashed id, the knocks' or runs' ids, a thread's reference or
- * a draft's hash. Behind the same switch as every case route: off, there are none to give.
+ * a draft's hash.
  */
 export async function exportedCases(ctx: DoorsContext, tenant: string, taf: string): Promise<ExportedCase[]> {
   const all = await casesOf(ctx, tenant, taf);

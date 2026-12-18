@@ -939,10 +939,10 @@ reads `{cases: []}`.
   leaves out an item whose `case` names a case it drew from the cases list, and shows any other; a build that draws no
   cases ignores the mark and shows every item as before. Answered either way, it's one answer: once its case closed it,
   its own route finds it gone.
-- **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
+- **The taf's proposal:** a door's message asks the taf to end its answer with one line,
   `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
-  taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
+  taf's chat. The line is matched as it reads: in any case, with up to three characters other than
   letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
   bidi controls, a soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to
   U+E007F) ignored; only a marked line changes, so every other line goes exactly as written. The
