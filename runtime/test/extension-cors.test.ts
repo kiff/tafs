@@ -54,7 +54,7 @@ describe("the Chrome extension's side panel routes (extension-cors.ts)", () => {
   it("only on those routes: any other route gets no preflight answer and no CORS header", () => {
     for (const path of ["/v1/tafs/taf-1/chats/s-1/archive", "/v1/tafs/taf-1/chats/archived", "/v1/tafs/taf-1/conversation/s-1/x", "/v1/tafs/", "/v1/tafs/taf-1", "/v1/tafs/taf-1/messages/stream", "/v1/tafs/taf-1/attachments/att_1", "/v1/connect/grants/g/check", "/v1/setup/x", "/v1/home"]) {
       expect(extensionPreflight(ev("OPTIONS", path, EXT)), path).toBeUndefined();
-      expect(withExtensionCORS(ev("GET", path, EXT), answer()).headers, path).toEqual(answer().headers);
+      expect(withExtensionCORS(ev("GET", path, EXT), answer()).headers["access-control-allow-origin"], path).toBeUndefined();
     }
   });
 
@@ -68,5 +68,42 @@ describe("the Chrome extension's side panel routes (extension-cors.ts)", () => {
     // An OPTIONS from a web page goes on as any request does: no CORS answer.
     const web = await handle(ev("OPTIONS", "/v1/setup", "https://evil.example"), {} as Deps).catch((e) => e);
     expect(web.headers?.["access-control-allow-origin"]).toBeUndefined();
+  });
+});
+
+// tafs on the web, a view-only KIFF device in a browser tab at its one address, calls tafs cloud as the extension does: its own
+// origin exactly, its own routes, its bearer in a header, never `*`, never credentials.
+describe("tafs on the web's routes (extension-cors.ts)", () => {
+  const WEB = "https://tafs.kiff.dev";
+  const WEB_ROUTES = ["/v1/home", "/v1/tafs", "/v1/recipes", "/v1/usage/balance", "/v1/halt", "/v1/setup", "/v1/tafs/taf-1/conversation",
+    "/v1/tafs/taf-1/conversation/s-1", "/v1/tafs/taf-1/messages", "/v1/tafs/taf-1/steer", "/v1/tafs/taf-1/components/c-1/answer", "/v1/me/ai-consent"];
+
+  it("answer its preflight from its one address: 204, GET and POST, its bearer, JSON, its zone and app headers, no credentials", () => {
+    for (const path of WEB_ROUTES) {
+      expect(extensionPreflight(ev("OPTIONS", path, WEB)), path).toEqual({
+        statusCode: 204,
+        headers: {
+          "access-control-allow-origin": WEB, "access-control-allow-methods": "GET, POST",
+          "access-control-allow-headers": "authorization, content-type, x-time-zone, x-tafs-app", "access-control-max-age": "600", vary: "Origin",
+        },
+        body: "",
+      });
+      const r = withExtensionCORS(ev("GET", path, WEB), answer());
+      expect(r.headers["access-control-allow-origin"], path).toBe(WEB);
+      expect(r.headers["access-control-allow-credentials"], path).toBeUndefined();
+    }
+  });
+
+  it("never for another address, nor on a route it doesn't call, and it isn't the extension", () => {
+    for (const o of ["https://tafs.kiff.dev.evil.example", "http://tafs.kiff.dev", "https://tafs.kiff.dev:8443", "https://x.tafs.kiff.dev", "https://kiff.dev", "null", ""]) {
+      expect(extensionPreflight(ev("OPTIONS", "/v1/home", o)), o).toBeUndefined();
+      expect(withExtensionCORS(ev("GET", "/v1/home", o), answer()).headers["access-control-allow-origin"], o).toBeUndefined();
+    }
+    for (const path of ["/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x"]) {
+      expect(extensionPreflight(ev("OPTIONS", path, WEB)), path).toBeUndefined();
+      expect(withExtensionCORS(ev("GET", path, WEB), answer()).headers["access-control-allow-origin"], path).toBeUndefined();
+    }
+    // The language rule for a request from the extension (its browser's language says nothing) isn't the web's.
+    expect(extensionOrigin(ev("GET", "/v1/setup", WEB))).toBeUndefined();
   });
 });

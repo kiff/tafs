@@ -1,10 +1,10 @@
 /**
- * The tafs Chrome extension's side panel talks to Coach (chrome/src/coach.js) from its own origin, with no host permission
- * for tafs cloud (docs/chrome.md: none is asked at install), so Chrome sends each call as a CORS request, a preflight first:
- * it carries a bearer and, on a send, a JSON body. A browser is let read the answers of those routes alone, and only
- * from an extension's own origin: never `*` and never with credentials (the bearer rides in its header, not a cookie). The
- * origin's scheme and shape are the CORS gate only, as no Web Store id is fixed yet: the view-only KIFF session's bearer, and
- * everything tafs cloud checks behind it, stay the checks.
+ * The browser clients that call tafs cloud from their own origin, each a CORS request with a preflight first: the tafs Chrome
+ * extension's side panel (chrome/src/coach.js), with no host permission for tafs cloud (docs/chrome.md: none is asked at
+ * install), and tafs on the web at its one address, a view-only KIFF device in a browser tab (web/). Each carries a bearer
+ * and, on a send, a JSON body. A browser is let read the answers of a client's own routes alone, and only from that client's
+ * origin: never `*` and never with credentials (the bearer rides in its header, not a cookie). The origin is the CORS gate
+ * only: the view-only KIFF session's bearer, and everything tafs cloud checks behind it, stay the checks.
  */
 
 import type { HTTPEvent, HTTPResult } from "./handler.js";
@@ -28,6 +28,35 @@ const EXTENSION_ROUTES = [
   /^\/v1\/tafs\/[^/]+\/attachments$/,
 ];
 
+/** tafs on the web: its one address, exactly (no other subdomain, no port, no path). */
+const WEB_ORIGIN = "https://tafs.kiff.dev";
+
+/**
+ * The routes tafs on the web calls: Home, the account's tafs, the recipes, the balance and the halt (sign-in and Home);
+ * Coach's and a taf's conversation, a message, a steer and a card's answer, and the AI consent (a taf's chat). Archiving and
+ * files stay the apps'.
+ */
+const WEB_ROUTES = [
+  /^\/v1\/home$/,
+  /^\/v1\/tafs$/,
+  /^\/v1\/recipes$/,
+  /^\/v1\/usage\/balance$/,
+  /^\/v1\/halt$/,
+  /^\/v1\/setup$/,
+  /^\/v1\/tafs\/[^/]+\/conversation$/,
+  /^\/v1\/tafs\/[^/]+\/conversation\/[^/]+$/,
+  /^\/v1\/tafs\/[^/]+\/messages$/,
+  /^\/v1\/tafs\/[^/]+\/steer$/,
+  /^\/v1\/tafs\/[^/]+\/components\/[^/]+\/answer$/,
+  /^\/v1\/me\/ai-consent$/,
+];
+
+/** Each browser client: whose origin it is, the routes it may read, and the request headers its preflight allows. */
+const CLIENTS: Array<{ origin: (o: string) => boolean; routes: RegExp[]; headers: string }> = [
+  { origin: (o) => EXTENSION_ORIGIN.test(o), routes: EXTENSION_ROUTES, headers: "authorization, content-type" },
+  { origin: (o) => o === WEB_ORIGIN, routes: WEB_ROUTES, headers: "authorization, content-type, x-time-zone, x-tafs-app" },
+];
+
 function origin(event: HTTPEvent): string {
   const h = event.headers ?? {};
   return (h.origin ?? h.Origin ?? "").trim();
@@ -39,20 +68,27 @@ export function extensionOrigin(event: HTTPEvent): string | undefined {
   return EXTENSION_ORIGIN.test(o) && EXTENSION_ROUTES.some((r) => r.test(event.rawPath)) ? o : undefined;
 }
 
+/** The client a request comes from, when its origin is one and the route is one of that client's; else undefined. */
+function clientOf(event: HTTPEvent): { origin: string; headers: string } | undefined {
+  const o = origin(event);
+  const c = CLIENTS.find((x) => x.origin(o) && x.routes.some((r) => r.test(event.rawPath)));
+  return c ? { origin: o, headers: c.headers } : undefined;
+}
+
 /**
- * Chrome's preflight for a side panel route from an extension's origin: 204, GET and POST, with its bearer and a JSON body.
+ * A browser client's preflight for one of its routes from its origin: 204, GET and POST, with its bearer and a JSON body.
  * Undefined for anything else, which goes on as any request does. It reads and writes nothing.
  */
 export function extensionPreflight(event: HTTPEvent): HTTPResult | undefined {
   if (event.requestContext.http.method.toUpperCase() !== "OPTIONS") return undefined;
-  const o = extensionOrigin(event);
-  if (!o) return undefined;
+  const c = clientOf(event);
+  if (!c) return undefined;
   return {
     statusCode: 204,
     headers: {
-      "access-control-allow-origin": o,
+      "access-control-allow-origin": c.origin,
       "access-control-allow-methods": "GET, POST",
-      "access-control-allow-headers": "authorization, content-type",
+      "access-control-allow-headers": c.headers,
       "access-control-max-age": "600",
       vary: "Origin",
     },
@@ -60,11 +96,11 @@ export function extensionPreflight(event: HTTPEvent): HTTPResult | undefined {
   };
 }
 
-/** The answer readable by the extension that asked, on a side panel route: its origin echoed, and Vary: Origin there always. */
+/** The answer readable by the client that asked, on its own route: its origin echoed, and Vary: Origin on any client's route. */
 export function withExtensionCORS(event: HTTPEvent, r: HTTPResult): HTTPResult {
-  if (!EXTENSION_ROUTES.some((x) => x.test(event.rawPath))) return r;
+  if (!CLIENTS.some((c) => c.routes.some((x) => x.test(event.rawPath)))) return r;
   const headers: Record<string, string> = { ...r.headers, vary: r.headers.vary ? `${r.headers.vary}, Origin` : "Origin" };
-  const o = extensionOrigin(event);
-  if (o) headers["access-control-allow-origin"] = o;
+  const c = clientOf(event);
+  if (c) headers["access-control-allow-origin"] = c.origin;
   return { ...r, headers };
 }

@@ -43,6 +43,12 @@ the way back (`web/src/signin.js`, `web/src/app.js`).
 KIFF and the phones take a `web` device only once KIFF's side is in: the platform, a way back bound to it, and CORS for
 this one origin. Until then the page runs against the local fake (below).
 
+**tafs cloud's CORS** lets `https://tafs.kiff.dev`, exactly, read the answers of the routes the page calls: Home, the tafs,
+the recipes, the balance and the halt; Coach's and a taf's conversation, a message, a steer, a card's answer and the AI
+consent (`runtime/src/cloud/extension-cors.ts`, beside the Chrome extension's). Its preflight allows GET and POST with
+`authorization`, `content-type`, `x-time-zone` and `x-tafs-app`. Never `*`, never credentials: the bearer rides in its
+header, and the KIFF session behind it is what tafs cloud checks.
+
 ## The device key and the session
 
 - **The device key** is P-256, made with WebCrypto in this browser and **never extractable** (`web/src/device.js`). It
