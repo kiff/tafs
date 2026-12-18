@@ -207,6 +207,7 @@ export const ko: Words = {
   setup_versions_original: "원래 정의로 실행",
   setup_custody_provider: "내 로그인은 로그인 파트너가 보관하며, taf는 절대 볼 수 없습니다.",
   setup_custody_planque: "내 로그인은 tafs가 봉인해 보관하며, taf는 절대 볼 수 없습니다.",
+  setup_custody_chrome: "내 로그인은 내 Chrome에 남으며, tafs는 보관하지 않습니다.",
   setup_site_sign_in_title: "사이트에 로그인",
   setup_site_sign_in_words: "taf 브라우저의 실시간 화면에서 직접 로그인합니다. 입력하는 내용은 사이트로만 가며 taf에는 절대 가지 않습니다. 로그인했으면 완료를 탭하세요.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

@@ -180,6 +180,9 @@ describe("a taf's server-composed setup", () => {
     const own = setupView({ ...args, grants: [{ ...grant, custody: "planque" }] });
     expect(own.connections[0]).toMatchObject({ custody_words: "Your sign-in is kept sealed by tafs; the taf never sees it." });
     expect(own.connections[0]).not.toHaveProperty("on_demand");
+    // In the owner's own Chrome, no one but that Chrome keeps the sign-in: said as that, never "kept sealed by tafs".
+    const inChrome = setupView({ ...args, grants: [{ ...grant, custody: "chrome" }] });
+    expect(inChrome.connections[0]).toMatchObject({ custody_words: "Your sign-in stays in your own Chrome; tafs doesn't keep it." });
     expect(view.connections[0]).not.toHaveProperty("custody_words");
     // Which account and mode, one line as planque words them; a part it doesn't send is left out, and with neither, no line.
     const account = setupView({ ...args, grants: [{ ...grant, account_name: "Demo  Shop\n", mode_words: "Mode not known yet: treated as live" }] });

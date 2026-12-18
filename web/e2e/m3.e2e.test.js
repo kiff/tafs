@@ -271,3 +271,59 @@ test("Your step comes first; Done is signed over kiff.handoff.v1 (checked as KIF
   fake.state.homeNeeds = undefined;
   await ctx.close();
 });
+
+test("Coach's waiting chats: Set aside ends one; Set all aside asks first in tafs cloud's words, No in focus, then ends them all", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  const two = [PARTS.coach_waiting[0], { ...PARTS.coach_waiting[0], session: "s10" }, { ...PARTS.coach_waiting[0], session: "s11" }];
+  fake.state.holds = [];
+  fake.state.homeNeeds = { coach_waiting: two, coach_waiting_clear: { words: { button: "Set all aside", title: "Set all 3 aside?", text: "Their runs end. Nothing is approved.", yes: "Set all aside", no: "Not now" } } };
+  fake.state.setAside = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-set-aside=s9]");
+  await p.click("[data-set-aside=s9]");
+  await p.waitForFunction(() => !document.querySelector("[data-coach=s9]"));
+  assert.deepEqual(fake.state.setAside, ["s9"]);
+  await p.click("#set-all-aside");
+  await p.waitForSelector("#set-all-yes");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "set-all-no", "No in focus");
+  assert.match(await p.textContent(".consent-screen"), /Set all 3 aside\?.*Their runs end\. Nothing is approved\./s);
+  await p.click("#set-all-no");
+  assert.deepEqual(fake.state.setAside, ["s9"], "No sends nothing");
+  // With two left, tafs cloud still sends its clear words in this fake.
+  fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("#set-all-aside");
+  await p.click("#set-all-aside");
+  await p.click("#set-all-yes");
+  await p.waitForFunction(() => !document.querySelector("[data-coach]"));
+  assert.deepEqual(fake.state.setAside, ["s9", "s10", "s11"]);
+  assert.match(await p.textContent("main"), /Nothing needs you/);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("sign-ins on Needs you: Why? in place; Skip this run and Later each answered at tafs cloud, and the item goes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.signInAnswers = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
+  assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
+  await p.click("[data-why='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example'] .why"), /^At 05:59/);
+  await p.click("[data-sign-in-answer='grt_cloud/shop.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in='grt_cloud/shop.example']"));
+  await p.click("[data-sign-in-answer='grt_cloud/portal.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in]"));
+  assert.deepEqual(fake.state.signInAnswers, ["skip taf-aaaa0000000000000000", "later portal.example"]);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
