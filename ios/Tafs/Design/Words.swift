@@ -197,6 +197,12 @@ enum Words {
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
         /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
+        /// The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.
+        static func askStale(device: String) -> String { Words.line("approval.ask_stale", device) }
+        /// This request changed after {device} asked. Nothing was approved: ask again from {device} to see the new one.
+        static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
+        /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
+        static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.

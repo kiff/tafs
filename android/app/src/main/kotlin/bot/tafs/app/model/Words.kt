@@ -114,6 +114,9 @@ object Words {
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
     val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
+    fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
+    fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
+    val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {

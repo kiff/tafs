@@ -93,6 +93,9 @@
     <string name="approval_ask_no_answer_unnamed">Jūsų telefonas neatsakė. Niekas neišsiųsta.</string>
     <string name="approval_ask_paused">Šis kompiuteris kol kas negali prašyti įrenginio %1$s.</string>
     <string name="approval_ask_paused_unnamed">Šis kompiuteris kol kas negali prašyti jūsų telefono.</string>
+    <string name="approval_ask_stale">Užklausa pasikeitė, kol laukė įrenginyje %1$s. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.</string>
+    <string name="approval_ask_stale_asker">Ši užklausa pasikeitė po to, kai jos paprašė įrenginys %1$s. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio %1$s, kad pamatytumėte naują.</string>
+    <string name="approval_ask_stale_unnamed">Užklausa pasikeitė, kol laukė jūsų telefone. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.</string>
     <string name="approval_ask_wait_left">Patvirtinkite veidu arba piršto atspaudu. Liko %1$s.</string>
     <string name="approval_asked_from_device">Prašymą atsiuntė įrenginys %1$s.</string>
     <string name="approval_biometry_face">atrakinimas veidu</string>

@@ -91,6 +91,9 @@
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
     <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
+    <string name="approval_ask_stale">İstek %1$s cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
+    <string name="approval_ask_stale_asker">Bu istek %1$s cihazı istedikten sonra değişti. Hiçbir şey onaylanmadı: yenisini görmek için %1$s cihazından yeniden isteyin.</string>
+    <string name="approval_ask_stale_unnamed">İstek telefonunuzda beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>

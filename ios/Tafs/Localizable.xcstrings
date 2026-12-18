@@ -24040,6 +24040,795 @@
         }
       }
     },
+    "approval.ask_stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر الطلب أثناء انتظاره على %1$@. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorğu %1$@ cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заявката се промени, докато чакаше на %1$@. Нищо не беше одобрено: поискайте отново, за да видите новата."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sol·licitud ha canviat mentre esperava a %1$@. No s'ha aprovat res: torna a demanar per veure la nova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádost se během čekání v zařízení %1$@ změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage hat sich geändert, während sie auf %1$@ wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request changed while it waited on %1$@. Nothing was approved: ask again to see the new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud cambió mientras esperaba en %1$@. No se aprobó nada: vuelve a pedirla para ver la nueva."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päring muutus, kui see seadmes %1$@ ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande a changé pendant qu'elle attendait sur l'appareil %1$@. Rien n'a été approuvé : redemandez pour voir la nouvelle."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה השתנתה בזמן שחיכתה ב-%1$@. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtjev se promijenio dok je čekao na uređaju %1$@. Ništa nije odobreno: zatražite ponovno da vidite novi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kérés megváltozott, amíg ezen várt: %1$@. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցումը փոխվեց, մինչ սպասում էր %1$@ սարքում։ Ոչինչ չհաստատվեց․ կրկին խնդրեք՝ նորը տեսնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan berubah saat menunggu di %1$@. Tidak ada yang disetujui: minta lagi untuk melihat yang baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta è cambiata mentre aspettava su %1$@. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოთხოვნა შეიცვალა, სანამ ელოდებოდა მოწყობილობაზე: %1$@. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើ %1$@។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 기다리는 동안 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 다시 요청하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳຂໍປ່ຽນໄປ ໃນຂະນະທີ່ລໍຖ້າຢູ່ໃນ %1$@. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງເພື່ອເບິ່ງຄຳຂໍໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Užklausa pasikeitė, kol laukė įrenginyje %1$@. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieprasījums mainījās, kamēr tas gaidīja ierīcē %1$@. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барањето се промени додека чекаше на %1$@. Ништо не е одобрено: побарај повторно за да го видиш новото."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het verzoek is veranderd terwijl het op %1$@ wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba zmieniła się, gdy czekała na urządzeniu %1$@. Nic nie zostało zatwierdzone: poproś ponownie, aby zobaczyć nową."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido mudou enquanto esperava em %1$@. Nada foi aprovado: peça de novo para ver o novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido mudou enquanto esperava em %1$@. Nada foi aprovado: peça de novo para ver o novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitarea s-a schimbat cât timp a așteptat pe %1$@. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadosť sa počas čakania v zariadení %1$@ zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahteva se je spremenila, medtem ko je čakala v napravi %1$@. Nič ni bilo odobreno: prosite znova, da vidite novo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkesa ndryshoi ndërsa priste te pajisja %1$@. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtev se promenio dok je čekao na uređaju %1$@. Ništa nije odobreno: zatražite ponovo da vidite novi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอเปลี่ยนไประหว่างรออยู่บน %1$@ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haýyş %1$@ enjamynda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstek %1$@ cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu đã thay đổi trong lúc chờ trên %1$@. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求在 %1$@ 上等待時已變更。未核准任何項目：再次請求即可查看新的請求。"
+          }
+        }
+      }
+    },
+    "approval.ask_stale_asker": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر هذا الطلب بعد أن طلبه %1$@. لم تتم الموافقة على شيء: اطلب مرة أخرى من %1$@ لرؤية الطلب الجديد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sorğu %1$@ cihazı istədikdən sonra dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün %1$@ cihazından yenidən istəyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази заявка се промени, след като %1$@ я поиска. Нищо не беше одобрено: поискайте отново от %1$@, за да видите новата."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ চাওয়ার পরে এই অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে %1$@ থেকে আবার চান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta sol·licitud ha canviat després que %1$@ la demanés. No s'ha aprovat res: torna a demanar des de %1$@ per veure la nova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato žádost se změnila poté, co o ni požádalo zařízení %1$@. Nic se neschválilo: požádejte znovu ze zařízení %1$@, abyste viděli novou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage hat sich geändert, nachdem %1$@ gefragt hat. Nichts wurde genehmigt: Frag erneut von %1$@ aus, um die neue zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request changed after %1$@ asked. Nothing was approved: ask again from %1$@ to see the new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta solicitud cambió después de que %1$@ la pidiera. No se aprobó nada: vuelve a pedirla desde %1$@ para ver la nueva."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See päring muutus pärast seda, kui seade %1$@ selle küsis. Midagi ei kinnitatud: küsi seadmest %1$@ uuesti, et uut näha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande a changé après que l'appareil %1$@ l'a faite. Rien n'a été approuvé : redemandez depuis l'appareil %1$@ pour voir la nouvelle."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה הזו השתנתה אחרי ש-%1$@ ביקש אותה. שום דבר לא אושר: אפשר לבקש שוב מ-%1$@ כדי לראות את החדשה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के माँगने के बाद यह अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए %1$@ से फिर से माँगें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj se zahtjev promijenio nakon što ga je uređaj %1$@ zatražio. Ništa nije odobreno: zatražite ponovno s uređaja %1$@ da vidite novi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a kérés megváltozott, miután ez kérte: %1$@. Semmi sem lett jóváhagyva: kérd újra innen: %1$@, hogy lásd az újat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հարցումը փոխվեց այն բանից հետո, երբ %1$@ սարքը խնդրեց։ Ոչինչ չհաստատվեց․ կրկին խնդրեք %1$@ սարքից՝ նորը տեսնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini berubah setelah %1$@ memintanya. Tidak ada yang disetujui: minta lagi dari %1$@ untuk melihat yang baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa richiesta è cambiata dopo che %1$@ l'ha chiesta. Non è stato approvato nulla: chiedi di nuovo da %1$@ per vedere quella nuova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ が依頼した後にこのリクエストが変わりました。何も承認されていません。新しいリクエストを見るには %1$@ からもう一度依頼してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მოთხოვნა შეიცვალა მას შემდეგ, რაც ის მოითხოვა მოწყობილობამ: %1$@. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ მოწყობილობიდან: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំណើនេះបានផ្លាស់ប្តូរ បន្ទាប់ពី %1$@ បានស្នើ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$@ ដើម្បីមើលសំណើថ្មី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 요청한 뒤 이 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 %1$@에서 다시 요청하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳຂໍນີ້ປ່ຽນໄປ ຫຼັງຈາກທີ່ %1$@ ຂໍ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງຈາກ %1$@ ເພື່ອເບິ່ງຄຳຂໍໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ši užklausa pasikeitė po to, kai jos paprašė įrenginys %1$@. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio %1$@, kad pamatytumėte naują."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis pieprasījums mainījās pēc tam, kad ierīce %1$@ to lūdza. Nekas netika apstiprināts: lūdz vēlreiz no ierīces %1$@, lai redzētu jauno."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова барање се промени откако %1$@ го побара. Ништо не е одобрено: побарај повторно од %1$@ за да го видиш новото."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ хүссэний дараа энэ хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд %1$@-ээс дахин хүснэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले मागेपछि यो अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न %1$@ बाट फेरि माग्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek is veranderd nadat %1$@ erom vroeg. Er is niets goedgekeurd: vraag opnieuw vanaf %1$@ om het nieuwe te zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prośba zmieniła się po tym, jak urządzenie %1$@ o nią poprosiło. Nic nie zostało zatwierdzone: poproś ponownie z urządzenia %1$@, aby zobaczyć nową."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pedido mudou depois de %1$@ o ter pedido. Nada foi aprovado: peça de novo a partir de %1$@ para ver o novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pedido mudou depois de %1$@ o ter pedido. Nada foi aprovado: peça de novo a partir de %1$@ para ver o novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această solicitare s-a schimbat după ce %1$@ a cerut-o. Nu s-a aprobat nimic: cereți din nou de pe %1$@ ca să o vedeți pe cea nouă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Táto žiadosť sa zmenila potom, ako o ňu požiadalo zariadenie %1$@. Nič sa neschválilo: požiadajte znova zo zariadenia %1$@, aby ste videli novú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta zahteva se je spremenila, potem ko jo je naprava %1$@ zahtevala. Nič ni bilo odobreno: prosite znova iz naprave %1$@, da vidite novo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo kërkesë ndryshoi pasi pajisja %1$@ e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$@ për të parë të renë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zahtev se promenio nakon što ga je uređaj %1$@ zatražio. Ništa nije odobreno: zatražite ponovo sa uređaja %1$@ da vidite novi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอนี้เปลี่ยนไปหลังจากที่ %1$@ ขอ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งจาก %1$@ เพื่อดูคำขอใหม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu haýyş %1$@ enjamy soranyndan soň üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin %1$@ enjamyndan täzeden soraň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek %1$@ cihazı istedikten sonra değişti. Hiçbir şey onaylanmadı: yenisini görmek için %1$@ cihazından yeniden isteyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$@ سے دوبارہ مانگیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu này đã thay đổi sau khi %1$@ yêu cầu. Không có gì được phê duyệt: hãy yêu cầu lại từ %1$@ để xem yêu cầu mới."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 提出請求後，此請求已變更。未核准任何項目：從 %1$@ 再次請求即可查看新的請求。"
+          }
+        }
+      }
+    },
+    "approval.ask_stale_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر الطلب أثناء انتظاره على هاتفك. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorğu telefonunuzda gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заявката се промени, докато чакаше на телефона ви. Нищо не беше одобрено: поискайте отново, за да видите новата."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sol·licitud ha canviat mentre esperava al teu telèfon. No s'ha aprovat res: torna a demanar per veure la nova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádost se během čekání ve vašem telefonu změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage hat sich geändert, während sie auf deinem Telefon wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The request changed while it waited on your phone. Nothing was approved: ask again to see the new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La solicitud cambió mientras esperaba en tu teléfono. No se aprobó nada: vuelve a pedirla para ver la nueva."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päring muutus, kui see sinu telefonis ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande a changé pendant qu'elle attendait sur votre téléphone. Rien n'a été approuvé : redemandez pour voir la nouvelle."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה השתנתה בזמן שחיכתה בטלפון שלך. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtjev se promijenio dok je čekao na vašem telefonu. Ništa nije odobreno: zatražite ponovno da vidite novi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kérés megváltozott, amíg a telefonodon várt. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցումը փոխվեց, մինչ սպասում էր ձեր հեռախոսում։ Ոչինչ չհաստատվեց․ կրկին խնդրեք՝ նորը տեսնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan berubah saat menunggu di ponsel Anda. Tidak ada yang disetujui: minta lagi untuk melihat yang baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta è cambiata mentre aspettava sul tuo telefono. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოთხოვნა შეიცვალა, სანამ თქვენს ტელეფონზე ელოდებოდა. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 기다리는 동안 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 다시 요청하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳຂໍປ່ຽນໄປ ໃນຂະນະທີ່ລໍຖ້າຢູ່ໃນໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງເພື່ອເບິ່ງຄຳຂໍໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Užklausa pasikeitė, kol laukė jūsų telefone. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieprasījums mainījās, kamēr tas gaidīja tavā tālrunī. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барањето се промени додека чекаше на твојот телефон. Ништо не е одобрено: побарај повторно за да го видиш новото."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утсан дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het verzoek is veranderd terwijl het op je telefoon wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba zmieniła się, gdy czekała na Twoim telefonie. Nic nie zostało zatwierdzone: poproś ponownie, aby zobaczyć nową."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido mudou enquanto esperava no seu telefone. Nada foi aprovado: peça de novo para ver o novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pedido mudou enquanto esperava no seu telefone. Nada foi aprovado: peça de novo para ver o novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitarea s-a schimbat cât timp a așteptat pe telefonul dumneavoastră. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadosť sa počas čakania vo vašom telefóne zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahteva se je spremenila, medtem ko je čakala v vašem telefonu. Nič ni bilo odobreno: prosite znova, da vidite novo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtev se promenio dok je čekao na vašem telefonu. Ništa nije odobreno: zatražite ponovo da vidite novi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอเปลี่ยนไประหว่างรออยู่บนโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haýyş telefonyňyzda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstek telefonunuzda beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu đã thay đổi trong lúc chờ trên điện thoại của bạn. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求在您的手機上等待時已變更。未核准任何項目：再次請求即可查看新的請求。"
+          }
+        }
+      }
+    },
     "approval.ask_wait_left": {
       "extractionState": "manual",
       "localizations": {

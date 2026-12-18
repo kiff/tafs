@@ -91,6 +91,9 @@
     <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔</string>
     <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔</string>
+    <string name="approval_ask_stale">%1$s پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>

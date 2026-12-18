@@ -91,6 +91,9 @@
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>
+    <string name="approval_ask_stale">Sorğu %1$s cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
+    <string name="approval_ask_stale_asker">Bu sorğu %1$s cihazı istədikdən sonra dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün %1$s cihazından yenidən istəyin.</string>
+    <string name="approval_ask_stale_unnamed">Sorğu telefonunuzda gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>

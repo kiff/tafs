@@ -90,6 +90,9 @@
     <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も送信されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。</string>
     <string name="approval_ask_paused_unnamed">このコンピュータは現在スマートフォンに依頼できません。</string>
+    <string name="approval_ask_stale">%1$s で待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。</string>
+    <string name="approval_ask_stale_asker">%1$s が依頼した後にこのリクエストが変わりました。何も承認されていません。新しいリクエストを見るには %1$s からもう一度依頼してください。</string>
+    <string name="approval_ask_stale_unnamed">スマートフォンで待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。</string>
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>

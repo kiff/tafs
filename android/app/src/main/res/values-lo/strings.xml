@@ -90,6 +90,9 @@
     <string name="approval_ask_no_answer_unnamed">ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="approval_ask_paused">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$s ບໍ່ໄດ້.</string>
     <string name="approval_ask_paused_unnamed">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້.</string>
+    <string name="approval_ask_stale">ຄຳຂໍປ່ຽນໄປ ໃນຂະນະທີ່ລໍຖ້າຢູ່ໃນ %1$s. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງເພື່ອເບິ່ງຄຳຂໍໃໝ່.</string>
+    <string name="approval_ask_stale_asker">ຄຳຂໍນີ້ປ່ຽນໄປ ຫຼັງຈາກທີ່ %1$s ຂໍ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງຈາກ %1$s ເພື່ອເບິ່ງຄຳຂໍໃໝ່.</string>
+    <string name="approval_ask_stale_unnamed">ຄຳຂໍປ່ຽນໄປ ໃນຂະນະທີ່ລໍຖ້າຢູ່ໃນໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງເພື່ອເບິ່ງຄຳຂໍໃໝ່.</string>
     <string name="approval_ask_wait_left">ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$s.</string>
     <string name="approval_asked_from_device">ຄຳຂໍນີ້ມາຈາກ %1$s.</string>
     <string name="approval_biometry_face">ການປົດລັອກດ້ວຍໃບໜ້າ</string>
