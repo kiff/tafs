@@ -463,7 +463,8 @@ final class PlanqueTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
-    /// Planque's enrolment as the app makes it: inside Coach's setup start (`startSetup`), the one place the app enrols.
+    /// Planque's enrolment as the app makes it: inside Coach's setup start (`startSetup`), or at a vendor's sign-in on a
+    /// phone not yet set up for the account (`connect`).
     /// Setup itself reads as new and starts from a no-tools draft, so a test's enrolment answers are what decide.
     private func start(_ model: AppModel) async -> Bool {
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":null}"#)
@@ -488,6 +489,36 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#)
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
+    }
+
+    /// Coach talks first and enrols nothing, so a vendor's sign-in can be the account's first step on this phone (or come
+    /// after it last enrolled for another account). Connect apps has no other way in before a taf exists, so the sign-in
+    /// sets the phone up itself, behind a Face ID, and goes on: never "start from Connected apps first", for any vendor.
+    func testAVendorSignInOnAPhoneNotSetUpForTheAccountSetsItUpAndGoesOn() async throws {
+        // A fresh account on this phone (nothing kept), and a phone set up for another account.
+        for kept in [nil, "t_other"] as [String?] {
+            let signer = FaceIDSigner()
+            let model = await model(signer: signer, vendor: StubVendor())
+            model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+            if let kept { Keychain.save(kept, for: AppModel.planqueAccount) }
+            XCTAssertFalse(model.planqueReady)
+            StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+            StubProtocol.sent = []
+
+            _ = await model.connect(grantID: "g_stripe", shown: nil)
+            let order = StubProtocol.sent.compactMap { r -> String? in
+                guard r.url?.host == "planque.test", let p = r.url?.path else { return nil }
+                return p.hasSuffix("/enrolment") ? "enrolment" : p.hasSuffix("/grants") ? "grants" : nil
+            }
+            // planque refuses a grants read from an account with no enrolment (403), so the set-up comes first.
+            XCTAssertEqual(order.first, "enrolment", "\(kept ?? "fresh"): set up before planque is read")
+            XCTAssertEqual(order.filter { $0 == "enrolment" }.count, 1)
+            XCTAssertTrue(order.contains("grants"), "\(kept ?? "fresh"): the sign-in goes on to read its grant")
+            XCTAssertTrue(model.planqueReady)
+            XCTAssertNotEqual(model.lastError, Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)"))
+            Keychain.delete(AppModel.planqueAccount)
+        }
     }
 
     /// planque's enrolled connector key still stands (another device enrolled it): asked first with no

@@ -8690,6 +8690,30 @@ final class AppModel: ObservableObject {
         planque.deviceID = id
     }
 
+    /// Sets this phone up with planque for `tenant`, as `startSetup` does before Coach's tools: one Face ID named as
+    /// Coach's tools are (`tafs.setup.v1`), the approval key given to KIFF if this session has none, then the enrolment.
+    /// False, with `lastError` set when it can say why, when the person declines or a step fails.
+    private func enrolThisPhone(tenant: String) async -> Bool {
+        let gen = accountGeneration
+        do {
+            _ = try await signer.sign(Data("tafs.setup.v1|\(tenant)".utf8),
+                                      reason: PromptReason.pick(Words.Coach.Prompt.connectTools, mac: Words.Coach.Prompt.connectToolsMac), grants: true)
+        } catch {
+            quietStop = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        kiff.tenant = tenant
+        kiff.setupSigner = { try signer.signConfirmed($0) }
+        planque.tenant = tenant
+        planque.signer = { try signer.signConfirmed($0) }
+        defer { kiff.setupSigner = nil; planque.signer = nil }
+        if !sessionHasApprovalKey { await registerApprovalKey() }
+        guard gen == accountGeneration else { return false }
+        return await enrolPlanque(tenant: tenant, gen: gen)
+    }
+
     /// Enrols this phone with planque and hands it a fresh connector key, as a step the
     /// owner just confirmed with Face ID: the caller has set `kiff.setupSigner` and
     /// `planque.signer`. Sets `lastError` and returns false when it can't.
@@ -8768,10 +8792,18 @@ final class AppModel: ObservableObject {
     /// kept apart by planque until this phone confirms it.
     func connect(grantID: String, shown: String?, draftID: String? = nil, shownDraft: String? = nil, again: Bool = false,
                  fresh: Bool = false) async -> PlanqueClient.Grant? {
-        // A phone not yet enrolled with planque for this account is enrolled below, under this connection's own Face ID.
         guard sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return nil
+        }
+        // Coach talks first with no Face ID and enrols nothing (tafs#3074), so a vendor's sign-in can be the account's
+        // first step on this phone, or come after it last enrolled for another account. Connect apps offers no other
+        // way in before a taf exists, so this phone is set up here, as Coach's tools set it up, and the sign-in goes on.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else {
+                if lastError == nil { lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)") }
+                return nil
+            }
         }
         quietStop = nil
         notApprovable = false
@@ -8880,13 +8912,6 @@ final class AppModel: ObservableObject {
             return nil
         }
         guard gen == accountGeneration else { return nil }
-        // Coach talks first with no Face ID and enrols nothing (tafs#3074), so a vendor's sign-in can be this account's
-        // first step on this phone, or come after it last enrolled for another account. It enrols now, under the Face ID
-        // just given, as `startSetup` does, and goes on to the vendor's page: never "start from Connected apps first".
-        if !planqueReady {
-            kiff.setupSigner = { try signer.signConfirmed($0) }
-            guard await enrolPlanque(tenant: tenant, gen: gen) else { return nil }
-        }
 
         // That Face ID opens KIFF's approval window with the approval key (kiff/tafs#494), so planque's approve and
         // confirm go as a tap in it (v2, with the window's id), never as a windowless v1. With no approval key, during
