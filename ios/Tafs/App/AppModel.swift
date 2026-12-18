@@ -9476,11 +9476,25 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again.
+    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again. On what's new over an
+    /// earlier yes, the Not now is kept with the person (`upgradeSeen`), so no device asks again for that version.
     func notNowAI() {
+        let upgrade = aiConsentAsked.flatMap { $0.asksUpgrade ? $0.version : nil }
         aiConsentPutOff = true
         aiConsentAsked = nil
         aiConsentError = nil
+        if let upgrade { upgradeSeenSent = Task { await keepUpgradeSeen(version: upgrade) } }
+    }
+
+    /// The last Not now on what's new, as sent to tafs cloud.
+    private(set) var upgradeSeenSent: Task<Void, Never>?
+
+    /// Keeps a Not now on what's new for `version` with the person (`POST /v1/me/ai-consent/upgrade-seen`). A tafs cloud
+    /// without the route, or a send that fails, leaves it put off on this phone until the app starts again.
+    private func keepUpgradeSeen(version: String) async {
+        let gen = accountGeneration
+        guard let now = try? await cloud.upgradeSeen(version: version), gen == accountGeneration else { return }
+        aiConsent = now
     }
 
     /// Withdraw, from Account: from then on, nothing this person writes reaches the model.

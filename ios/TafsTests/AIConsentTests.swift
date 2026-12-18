@@ -124,11 +124,25 @@ final class AIConsentTests: XCTestCase {
         // Not now: the earlier yes stands, and a refresh this session doesn't ask again.
         let again = await signedIn(consent: Self.upgraded())
         XCTAssertNotNil(again.aiConsentAsked)
+        StubProtocol.responses["POST /v1/me/ai-consent/upgrade-seen"] = (200, Self.answer(given: true, version: "4"))
         again.notNowAI()
+        await again.upgradeSeenSent?.value
         await again.loadAIConsent()
         XCTAssertNil(again.aiConsentAsked, "Not now holds for the session")
         XCTAssertEqual(again.aiConsent?.given, true, "the earlier yes stands")
-        XCTAssertTrue(sent("POST", "/v1/me/ai-consent").isEmpty, "Not now sends nothing")
+        XCTAssertTrue(sent("POST", "/v1/me/ai-consent").isEmpty, "Not now gives no yes")
+        // Kept with the person, for the version read, so no other device asks again.
+        let seen = try XCTUnwrap(sent("POST", "/v1/me/ai-consent/upgrade-seen").last?.httpBody, "Not now on what's new is kept")
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: seen) as? [String: String], ["version": "5"])
+    }
+
+    /// Not now on the first ask (no yes yet) keeps nothing with the person: only what's new over an earlier yes is kept.
+    func testNotNowOnAFirstAskKeepsNothing() async throws {
+        let model = await signedIn()
+        XCTAssertNotNil(model.aiConsentAsked)
+        model.notNowAI()
+        XCTAssertNil(model.upgradeSeenSent)
+        XCTAssertTrue(sent("POST", "/v1/me/ai-consent/upgrade-seen").isEmpty)
     }
 
     /// What's new is drawn only whole: none, blank, or no lines leaves the yes as it is, and asks nothing.

@@ -60,6 +60,13 @@ extension TafsCloud {
         return r.consent
     }
 
+    /// Not now on what's new, kept with the person for the version they read, so no device asks again for it; their yes at
+    /// its earlier version still counts. A version other than the current one is refused (409).
+    func upgradeSeen(version: String) async throws -> AIConsent {
+        let r: ConsentAnswer = try await send("POST", "/v1/me/ai-consent/upgrade-seen", body: ["version": version])
+        return r.consent
+    }
+
     /// They withdraw it: from then on, nothing they write reaches the model.
     func withdrawAI() async throws -> AIConsent {
         let r: ConsentAnswer = try await send("DELETE", "/v1/me/ai-consent")
