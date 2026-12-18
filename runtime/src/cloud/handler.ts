@@ -7236,7 +7236,8 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
  * Whether an Agree would agree to rules the owner can't read (no-blind-agree), read from the chat's own cards and calls,
  * never from words:
  * - the confirm names no notice in `agrees`;
- * - the notice it names isn't in the chat at or before it (the newest with that id counts, never one shown after);
+ * - the notice it names isn't in the chat at or before it (the newest with that id counts, never one shown after), or its
+ *   newest showing, which the agreement records (rulesAgreement), isn't whole either;
  * - its text has fewer rows than it has rules, or none at all, so not every rule is drawn (the apps draw a notice's
  *   text, one row a rule: a notice whose rule lines didn't reach its text drew a lead-in alone over two rules, 5 Dec);
  * - its `rules` is empty in a chat that connects an app (a sign-in or an approval of a connection shown, or a
@@ -7259,12 +7260,18 @@ async function blindRulesAgree(me: KIFFIdentity, id: string, card: { session: st
 export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string | undefined, confirm?: string | number): boolean {
   if (!agrees) return true;
   const at = typeof confirm === "number" ? confirm : confirm ? events.findLastIndex((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | undefined)?.id === confirm && (e.body as { type?: unknown }).type === "confirm") : -1;
-  let notice: { rules?: unknown; text?: unknown } | undefined;
+  // Two showings count: the one drawn above the confirm, which the person read, and the newest, which the agreement records
+  // (rulesAgreement takes the notice as it stands at the answer). Both must be whole: one reading on both sides.
+  let above: { rules?: unknown; text?: unknown } | undefined;
+  let newest: { rules?: unknown; text?: unknown } | undefined;
   let app = false;
   events.forEach((e, i) => {
     if (e.kind === "component") {
       const c = (e.body ?? {}) as { id?: unknown; type?: unknown; rules?: unknown; text?: unknown; grant?: unknown };
-      if (c.id === agrees && c.type === "notice" && (at < 0 || i < at)) notice = c;
+      if (c.id === agrees && c.type === "notice") {
+        newest = c;
+        if (at < 0 || i < at) above = c;
+      }
       if (c.type === "sign_in" || (c.type === "approval" && typeof c.grant === "string" && c.grant)) app = true;
     }
     if (e.kind === "tool_call") {
@@ -7272,10 +7279,13 @@ export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown 
       if (b.tool === "planque" && b.input?.action === "request") app = true;
     }
   });
-  if (!notice || !Array.isArray(notice.rules)) return true;
-  const rows = String(notice.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
-  if (rows < Math.max(notice.rules.length, 1)) return true;
-  return app && notice.rules.length === 0;
+  const blank = (n: { rules?: unknown; text?: unknown } | undefined): boolean => {
+    if (!n || !Array.isArray(n.rules)) return true;
+    const rows = String(n.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
+    if (rows < Math.max(n.rules.length, 1)) return true;
+    return app && n.rules.length === 0;
+  };
+  return blank(above) || blank(newest);
 }
 
 /**

@@ -372,6 +372,24 @@ describe("a drive, from the phone", () => {
     expect(await streamed("none", { ...agree, agrees: undefined })).toMatchObject({ id: "agree1", agreeable: false });
   });
 
+  // Which notice an Agree agrees to, one reading on both sides: the one drawn above the confirm must be whole, and so must the
+  // newest showing, which is what the agreement records (rulesAgreement). A blank showing after the confirm refuses it.
+  it("refuses an Agree whose notice was shown again blank after its confirm, as the agreement would record it", async () => {
+    const w = await world();
+    const run = await w.agents.api.startRun(T, COACH, "Set up Refunds", { requester: { kind: "member", id: ANA }, session: w.session });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Stripe", answer: "signed in" });
+    w.agents.show(stored, { type: "notice", id: "n1", text: "Refund a charge: never\nSend a reply: asks you first", rules: [{ tool: "refund_charge", over: "refuse" }, { tool: "send_reply", over: "ask" }] });
+    w.agents.ask(stored, { type: "confirm", id: "c1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
+    w.agents.show(stored, { type: "notice", id: "n1", text: "Here are the rules", rules: [{ tool: "refund_charge", over: "ask" }, { tool: "send_reply", over: "ask" }] });
+    const read = (await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>;
+    expect(read.find((c) => c.component.id === "c1")?.component.agreeable).toBe(false);
+    expect(await w.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm c1] agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    const answered = (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "c1")?.result;
+    expect(answered).toBeUndefined();
+  });
+
   // The apps' own rule, now tafs cloud's alone (30 Nov, no-blind-agree): an Agree under no notice, under a notice shown only
   // after it, or under a notice with no row, is blind. Served so, and refused so, in a chat with no app too.
   it("serves and refuses as blind an Agree under no notice, a notice shown after it, or a notice with no row", async () => {
