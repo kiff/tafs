@@ -842,10 +842,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // 3. Two day totals on the same amount, both refused, even on one Card: not signed.
     draft([daily([day(20_000), day(30_000)])]);
     expect((await ask()).note).toBe(WORDS.dayTotalTwice("Refund a charge"));
-    // 4. An amount over a day beside a count over a day: not twice, but a count on a money tool isn't signed either. Its
-    // rules count its calls, so they give no Cards: Coach asks the owner, before any draft shape is read.
-    draft([daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]);
-    expect(String((await ask()).answer)).toContain("the rules count its calls");
+    // 4. An amount over a day beside a count over a day: not twice. A count of a money tool's calls is a total KIFF bounds it
+    // by (kiff/cloud BoundedMoney), so the rules that hold both give a Card holding both, and it's signed.
+    draft(ruled(s.grants, [daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]));
+    expect(await ask()).toMatchObject({ outcome: "sign" });
     // 5. An amount over a day beside a total for each item: different totals, signed. (An hour's total isn't one an owner
     // can agree to: a notice's total without per is a call's or a day's, rules.ts limitsOf.)
     draft(ruled(s.grants, [daily([day(20_000), day(1000, { per: "charge" })])]));
