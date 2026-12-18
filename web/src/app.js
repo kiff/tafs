@@ -199,7 +199,8 @@ async function showSettings() {
         if (left) return;
         if (r.status === 401 && (await watch.read(401, session.token))) return;
         consentBusy = false;
-        if (r.row) { consent = r.row; consentNote = undefined; }
+        // Taken: the row tafs cloud reads after, or, when that read failed, the same row as not given.
+        if (r.withdrawn) { consent = r.row ?? { ...consent, given: false }; consentNote = undefined; }
         else consentNote = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
         redraw();
       },
@@ -470,7 +471,9 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       else if (taf) await coach.sendToTaf(taf.id, words, id);
       else {
         const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
+        // The chat it went into; an answer that names none leaves the live chat on show, never an empty page.
         if (view) view = afterSend(view, answer);
+        if (view?.fresh) view = null;
       }
       sentAt = Date.now();
       note = undefined;

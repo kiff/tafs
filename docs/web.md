@@ -154,7 +154,7 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
   is kept on this browser (`localStorage`, `tafs.language`: a preference, never a secret) and comes before the browser's
   own languages; the page loads again in it.
 - **AI use:** tafs cloud's own words. Given: its "given" line and **Withdraw** (`DELETE /v1/me/ai-consent`), which waits
-  for its answer and then reads the row again. Not given: its title opens the consent screen, as in the chat (Not now in
+  for its answer and then reads the row again (a withdrawal tafs cloud took reads not given even if that read fails). Not given: its title opens the consent screen, as in the chat (Not now in
   focus, no key allows by accident); Allow gives it to the version read.
 - **People & apps:** Connect apps.
 - **About:** the version.
@@ -172,7 +172,8 @@ up first shows tafs cloud's line and no button.
   Every row's button (Ask Coach, or Sign in again) opens Coach on a **new conversation**, as the other apps do, with its
   first message written ("Help me connect {app} for a taf.") in the box for the person to change or send; nothing is sent
   for them. Its first message starts a chat of its own (`new_chat`), which the page then follows; nothing polls before
-  it. "Not listed? Ask Coach" opens a new conversation, empty. A connected app has no button.
+  it, and an answer that names no chat leaves the live chat on show, never an empty page. "Not listed? Ask Coach" opens
+  a new conversation, empty. A connected app has no button.
 - **Not listed? Ask Coach** when tafs cloud says Coach can connect one by its key (`by_key`).
 - **Show more apps** reads the provider's next page (`provider` and `cursor`, passed back as they came); an app already
   shown is kept once. **Search** reads `q`; a newer read wins over an older one.

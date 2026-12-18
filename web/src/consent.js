@@ -80,10 +80,12 @@ export async function readConsentRow(ctx) {
 
 /**
  * Withdraw (`DELETE /v1/me/ai-consent`): from now on nothing they write reaches the model until they allow it again.
- * `{row}` as tafs cloud reads it after, or `{status}`.
+ * `{withdrawn: true, row}` with the row as tafs cloud reads it after (none when that read fails: the withdrawal stands
+ * all the same), or `{status}` when tafs cloud didn't take it.
  */
 export async function withdraw(ctx) {
   const r = await cloudSend({ ...ctx, method: "DELETE", path: "/v1/me/ai-consent" });
   if (r.status !== 200 && r.status !== 204) return { status: r.status };
-  return readConsentRow(ctx);
+  const after = await readConsentRow(ctx).catch(() => ({}));
+  return { withdrawn: true, row: after.row };
 }
