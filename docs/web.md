@@ -277,6 +277,47 @@ unfilled (`web/test/words.test.js`).
   on this machine (`localhost`, `127.0.0.1`) does `?fake` point both at the local fake. No other page can move them.
 - Each tafs cloud request says the person's language and time zone and `X-Tafs-App: web/<version>`.
 
+## Hosting
+
+tafs.kiff.dev is its own origin (an S3 bucket behind CloudFront). What it serves is the package, and
+nothing else (`web/scripts/package.mjs`):
+
+```bash
+node web/scripts/package.mjs web/dist   # checks, then writes the package
+```
+
+- **The layout:** `index.html`, `app.css` and `src/` at the site's root; the Chrome extension's modules the page imports,
+  only those it reaches, at `chrome/src/`; the shared words at `app/strings/` (`languages.json`, and each shipped
+  language's files the web loads, as they exist). From `/src/`, the page's `../../chrome/src/…` and `../../app/strings`
+  resolve to those, as they do from `/web/src/` in the repository. No test, fake, script or extension file is in it.
+- **Checked before it's written:** every import from `src/app.js` on, the page's own `src`/`href`, and each English word
+  file the page needs, resolved as the browser would against `https://tafs.kiff.dev/`. One missing fails the package.
+- **Its end to end** (`web/e2e/package.e2e.test.js`): the package served alone at a site's root signs in and draws Home
+  in French, with no file missing.
+- **Response headers** the site will send for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
+  'self'; …`), which would block the page's own script, style and calls. A response CSP and the page's meta CSP both
+  apply, so the header must allow at least what the meta allows:
+  - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+    connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev; base-uri 'none'; form-action 'none';
+    frame-ancestors 'none'`
+  - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+    `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cross-Origin-Opener-Policy: same-origin`: as the
+    placeholder sends today.
+  - **Content types:** `.js` as `text/javascript` (a module script refuses another type under `nosniff`), `.json` as
+    `application/json`, `.css` as `text/css`, `.html` as `text/html`.
+  - **Caching:** `index.html` with `Cache-Control: no-cache`, so a new version is picked up on the next load; the rest
+    short (`max-age=300`, as now), since module paths carry no version.
+- **The way back:** KIFF sends the person back to `https://tafs.kiff.dev/` with `?code=&state=`. The site serves
+  `index.html` for `/` with any query string.
+- **Publishing** is the hosting owner's step, once it's approved, from a merged `main`, never from a branch:
+  1. `node web/scripts/package.mjs web/dist` on that commit (it fails, writing nothing, if a file is missing).
+  2. Upload `web/dist/` to the bucket, replacing its files: each file's content type set by its extension as above,
+     `index.html` with `no-cache`. A file from an earlier version that's gone from the package is deleted, so nothing
+     stale stays served.
+  3. Invalidate the distribution's `/*`, then read the site back: `/` answers the app's `index.html` with the headers
+     above, `src/app.js` as `text/javascript`, and a sign-in reaches KIFF's page.
+  4. **Rollback:** publish the previous `main` commit's package the same way.
+
 ## Preview and tests
 
 ```bash
