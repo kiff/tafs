@@ -104,8 +104,8 @@ class RulesNoticeTest {
   }
 
   /**
-   * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`) alone: the app draws the rows either way and
-   * never judges the notice or its rows itself (no copy of the rule here). tafs cloud checks the rows at the answer (`rows_digest`).
+   * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`): the app draws the rows either way and never
+   * judges the notice or its rows itself (no copy of the rule here). tafs cloud checks the rows at the answer (`rows_digest`).
    */
   private fun overRows(agreeable: Boolean) {
     val thread = listOf(shown(rowsNotice()), shown(confirm.copy(agreeable = agreeable), at = "03:25"))
@@ -118,6 +118,39 @@ class RulesNoticeTest {
   @Test fun overKiffsRowsTafsCloudTakingItOffersAgree() = overRows(true)
 
   @Test fun overKiffsRowsTafsCloudRefusingItOffersNoAgreeButDrawsTheRows() = overRows(false)
+
+  /**
+   * A notice tafs cloud served with `lines_error` has no rows (no `cards`, no `rows_digest`), and tafs cloud answers any Agree on it
+   * with 409 `rows_none` ("with one, the apps show no Agree"). So its confirm offers no Agree, even where `agreeable` says true,
+   * and keeps the way out. Fails when Agree is offered from `agreeable` alone again (plant: drop the `linesError` check).
+   */
+  @Test fun aNoticeServedWithNoRowsOffersNoAgreeEvenWhereAgreeableSaysYes() {
+    val unbuilt = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","title":"Your rules","text":"Here's what Refunds may do.",
+       "rules":[{"tool":"create_refund","title":"Refunds"}],"lines_error":"money_unbuilt"}
+    """.trimIndent())
+    val thread = listOf(shown(unbuilt), shown(confirm.copy(agreeable = true), at = "03:25"))
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { thread.forEach { CoachCard(it, AppState(coachComponents = thread), actions) } } } }
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+  }
+
+  /**
+   * The notice an Agree answers (`agreedNotice`), whose `rows_digest` it sends: the one its confirm names, in the confirm's own
+   * chat, the latest shown at or before the confirm. Never one from another chat, nor one shown after it. Fails when the pick
+   * changes (plant: `lastOrNull` to `firstOrNull`, or the session check dropped).
+   */
+  @Test fun anAgreeAnswersTheLatestNoticeItNamesInItsOwnChatShownBeforeIt() {
+    val earlier = shown(rowsNotice(""","rows_digest":"d-earlier""""), at = "03:20")
+    val named = shown(rowsNotice(""","rows_digest":"d-named""""), at = "03:22")
+    val otherChat = shown(rowsNotice(""","rows_digest":"d-other""""), session = "s2", at = "03:24")
+    val c = shown(confirm.copy(agreeable = true), at = "03:25")
+    val later = shown(rowsNotice(""","rows_digest":"d-later""""), at = "03:26")
+    val thread = listOf(earlier, named, otherChat, c, later)
+    assertEquals("d-named", bot.tafs.app.kiff.agreedNotice(c, thread)?.component?.rowsDigest)
+    assertEquals(null, bot.tafs.app.kiff.agreedNotice(shown(confirm.copy(agrees = null), at = "03:25"), thread))
+    assertEquals(null, bot.tafs.app.kiff.agreedNotice(shown(confirm, session = "s3", at = "03:25"), thread))
+  }
 
   @Test fun theNoticeDrawsItsTextWithEveryRule() {
     compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }

@@ -560,11 +560,13 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "confirm" -> {
       // Whether its Agree is taken is tafs cloud's answer (`agreeable`). Without one (a tafs cloud from before it), only a confirm
       // that agrees to no rules and offers no Agree is offered: an Agree is never offered unseen.
-      val agreeable = c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" })
+      // A notice tafs cloud served with `lines_error` has no rows to agree to (it answers any Agree with `rows_none`), so it offers none.
+      val notice = if (c.agrees != null) bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) else null
+      val agreeable = notice?.component?.linesError == null &&
+        (c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" }))
       // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that
       // they weren't shown.
-      val rulesDrawn = c.agrees != null &&
-        bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) != null
+      val rulesDrawn = notice != null
       ConfirmCard(c, answered, error, actions.answer, agreeable = agreeable, rulesDrawn = rulesDrawn, onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)

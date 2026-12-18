@@ -9203,6 +9203,8 @@ class AppModel(
     val session = shown?.session?.ifEmpty { null } ?: if (coach) _state.value.coachChat else null
     val key = shown?.ref ?: CoachWords.cardKey(session, id)
     if (key in _state.value.cardsAnswering) return false
+    // On its way from here: the proof read below suspends, and a second tap in that wait must find it answering, never send twice.
+    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val value: kotlinx.serialization.json.JsonElement =
       if (type == "questions") runCatching { KiffClient.json.parseToJsonElement(answer) }.getOrElse { kotlinx.serialization.json.JsonPrimitive(answer) }
       else kotlinx.serialization.json.JsonPrimitive(answer)
@@ -9212,7 +9214,6 @@ class AppModel(
     // With it, a fresh planque read proof: tafs cloud builds the rows again from this phone's grants, and takes each proof once,
     // so it's signed now, never the thread read's. Without one (no planque here), tafs cloud answers 409 `rows_none`.
     val rowsProof = if (rowsDigest != null) coachReadProof() else null
-    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val generation = accountGeneration
     val answered = try {
       cloud.answerCard(cloudId, id, value, session, rowsDigest, rowsProof)
