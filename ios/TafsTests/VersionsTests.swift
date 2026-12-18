@@ -449,10 +449,10 @@ final class VersionsTests: XCTestCase {
         XCTAssertEqual(sent("POST", "/v1/tafs/depl_1/versions/1/live").count, 1)
         let header = sent("POST", "/v1/tafs/depl_1/versions/1/live").first?.value(forHTTPHeaderField: "KIFF-Device-Signature")
         XCTAssertTrue(header?.hasPrefix("t=") == true && header?.hasSuffix(",v1=signature") == true, header ?? "no signature")
-        // The Card didn't change, so there's no need to read the list again.
+        // The Card didn't change, but the version did (its schedule, its next run): the tafs are read again after it.
         let order = StubProtocol.sent.compactMap(\.url?.path)
         let live = try XCTUnwrap(order.lastIndex(of: "/v1/tafs/depl_1/versions/1/live"))
-        XCTAssertFalse(order[live...].contains("/v1/home"))
+        XCTAssertTrue(order[live...].contains("/v1/home"), "\(order)")
     }
 
     /// A draft already claimed has its Cards: the switch is approved, not the draft again.

@@ -55,6 +55,13 @@ class CoachStepErrorTest {
     loadVersions = {},
   )
 
+  /** The step as this phone checked it against KIFF's own preview: passed, so Give is offered (AppModel.coachDraftCheck). */
+  private val signed = bot.tafs.app.views.CoachChatActions(
+    draftCheck = kotlinx.coroutines.flow.MutableStateFlow(
+      bot.tafs.app.app.AppModel.CoachDraftCheck("{}", null, bot.tafs.app.kiff.SignCheck.Out.Sign(listOf(listOf("See your tafs")))),
+    ),
+  )
+
   @Test fun whyApproveDidntGoIsAboveTheButtonAndOnScreen() {
     RuntimeEnvironment.setQualifiers("en-w411dp-h891dp-port-xxhdpi")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
@@ -67,7 +74,7 @@ class CoachStepErrorTest {
     assertTrue("the fixture is the Card step", start.cardStep(fingerprint) && start.cardStepSigns)
     compose.setContent {
       CompositionLocalProvider(LocalBiometry provides fingerprint) {
-        TafsTheme { bot.tafs.app.views.CoachScreen(state, actions, loadCoach = {}, onBack = {}) }
+        TafsTheme { bot.tafs.app.views.CoachScreen(state, actions, loadCoach = {}, onBack = {}, chats = signed) }
       }
     }
     compose.waitForIdle()

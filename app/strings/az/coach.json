@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "Cavabınız göndərilmədi. {why}",
   "coach.card_draft_not_read": "KIFF-in bu Card layihəsi oxuna bilmədi. {why}",
   "coach.card_of": "Card: {owner}",
+  "coach.card_other_device": "Bunun üçün tafs-ın daha yeni versiyası lazımdır. Onu başqa cihazda açın və ya tətbiqi yeniləyin.",
   "coach.chats.archive": "Arxivləşdirin",
   "coach.chats.archive_body": "O, bütün cihazlarınızda bu siyahıdan çıxır. Onu Arxivdə tapacaqsınız, orada açıb ya da geri qoya bilərsiniz.",
   "coach.chats.archive_title": "Bu söhbət arxivləşdirilsin?",

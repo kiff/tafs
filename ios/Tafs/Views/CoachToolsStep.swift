@@ -260,6 +260,9 @@ struct CardStepList: View {
     let start: TafsCloud.CoachStart
     @Environment(\.layoutDirection) private var direction
     let exact: String
+    /// KIFF's own lines for each Card the draft signs, from this phone's preview of its exact bytes (`SignCheck`); nil, and no
+    /// Card line nor a tool's figure is drawn.
+    var kiffLines: [[String]]? = nil
     @State private var folded = true
 
     var body: some View {
@@ -272,7 +275,11 @@ struct CardStepList: View {
                         ForEach(Array(group.tools.enumerated()), id: \.offset) { _, tool in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(Words.shown(tool.name, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                                if !tool.does.isEmpty { Text(Words.shown(tool.does, direction)).scaledFont(13).foregroundColor(Theme.soft) }
+                                // Only a tool whose Card this draft signs, and only once KIFF worded those bytes: an item tool's line
+                                // is its Card's figure alone (`in_draft: false`), held by nothing on this step.
+                                if kiffLines != nil, tool.inDraft != false, !tool.does.isEmpty {
+                                    Text(Words.shown(tool.does, direction)).scaledFont(13).foregroundColor(Theme.soft)
+                                }
                             }
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -291,14 +298,13 @@ struct CardStepList: View {
             }
             .buttonStyle(.drivablePlain)
             .accessibilityIdentifier("coach-card-step-exact")
-            if !folded, let draft = start.draft {
+            if !folded, let draft = start.draft, let kiffLines {
                 if let title = draft.cardTitle, !title.isEmpty {
                     Text(Words.shown(title, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                ForEach(Array(draft.cards.enumerated()), id: \.offset) { _, words in
+                ForEach(Array(kiffLines.enumerated()), id: \.offset) { _, lines in
                     VStack(alignment: .leading, spacing: 2) {
-                        if !words.title.isEmpty { Text(Words.shown(words.title, direction)).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink) }
-                        ForEach(Array(words.lines.enumerated()), id: \.offset) { _, said in
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, said in
                             Text(Words.shown(said, direction)).scaledFont(13).foregroundColor(Theme.soft)
                         }
                     }

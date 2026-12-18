@@ -419,7 +419,7 @@ struct HomeView: View {
                     .scaledFont(14, weight: .semibold)
                     .foregroundColor(Theme.ink)
                     .oneLineUnlessLarge()
-                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
+                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedDeadline)"))
                     .scaledFont(13)
                     .foregroundColor(Theme.soft)
             }
@@ -477,7 +477,7 @@ struct TafRow: View {
                         .buttonStyle(.borderless)
                         .accessibilityLabel(Words.Home.haltedOpenHalt)
                         .accessibilityIdentifier("taf.halted.\(taf.name)")
-                } else if !taf.settingUp, !(taf.attention && taf.state == .working) {
+                } else if !taf.settingUp, !(taf.attention && (taf.state == .working || taf.state == .idle)) {
                     // What went wrong is said in its line, in place of "Working" (docs/reliability.md).
                     StateChip(state: taf.state)
                 }

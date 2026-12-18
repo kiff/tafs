@@ -88,8 +88,8 @@
     <string name="approval_ask_declined_on_unnamed">ปฏิเสธบนโทรศัพท์ของคุณแล้ว ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
-    <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
-    <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
+    <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
+    <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">พิมพ์รหัสแทน</string>
     <string name="chrome_paired">จับคู่ %1$s แล้ว</string>
     <string name="chrome_paired_setup">จับคู่ Chrome ของคุณแล้ว taf ของคุณทำงานที่นั่นได้บนเว็บไซต์ที่คุณอนุมัติ คุณไม่ต้องเปลี่ยนอะไรใน Chrome</string>
+    <string name="chrome_pictures_admin_off">ผู้ดูแลระบบปิดภาพหน้าเว็บสำหรับ Chrome ทุกตัวในบัญชีนี้แล้ว</string>
+    <string name="chrome_pictures_deleting">กำลังลบภาพที่เก็บไว้…</string>
     <string name="chrome_pictures_not_yet">taf ของคุณยังไม่ถ่ายภาพใน Chrome</string>
     <string name="chrome_pictures_off">ภาพหน้าเว็บ: ปิด</string>
+    <string name="chrome_pictures_off_all">ปิดสำหรับ Chrome ทุกตัว</string>
+    <string name="chrome_pictures_off_all_note">ภาพหน้าเว็บจะหยุดสำหรับ Chrome ทุกตัวในบัญชีนี้ และภาพที่เก็บไว้จะถูกลบ</string>
     <string name="chrome_pictures_on">ภาพหน้าเว็บ: เปิด</string>
-    <string name="chrome_pictures_stop">หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$s ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย</string>
+    <string name="chrome_pictures_this_chrome">ภาพจาก Chrome นี้</string>
+    <string name="chrome_pictures_this_chrome_note">การปิดตัวเลือกนี้จะลบภาพที่ Chrome นี้เก็บไว้ด้วย</string>
     <string name="chrome_pictures_turn_on">หากต้องการเปิด ให้ไปที่ %1$s</string>
     <string name="chrome_profile_note">tafs ทำงานในโปรไฟล์ Chrome ของมันเอง เข้าสู่ระบบที่นั่นเฉพาะเว็บไซต์ที่คุณต้องการให้ taf ใช้</string>
     <string name="chrome_refused">มี Chrome อื่นใช้รหัสนี้แล้ว จึงยังไม่ได้จับคู่อะไร เริ่มใหม่อีกครั้ง</string>
@@ -795,7 +800,7 @@
     <string name="chrome_release_prompt_username">ปล่อยชื่อผู้ใช้ให้ %1$s</string>
     <string name="chrome_release_sensitive">นี่คือเว็บไซต์ที่มีความอ่อนไหวซึ่งคุณยังไม่ได้อนุญาตสำหรับ Chrome นี้ จึงอนุญาตไม่ได้</string>
     <string name="chrome_release_title">กรอกข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้ไหม</string>
-    <string name="chrome_release_unreadable">อ่านการกรอกนี้ไม่ได้ จึงอนุญาตไม่ได้ คุณยังปฏิเสธได้</string>
+    <string name="chrome_release_unreadable">แอปนี้ไม่อนุญาตให้กรอกข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้ จึงอนุญาตขั้นตอนนี้ไม่ได้ คุณยังปฏิเสธได้</string>
     <string name="chrome_release_username">ชื่อผู้ใช้หรืออีเมล</string>
     <string name="chrome_remove">ยกเลิกการจับคู่</string>
     <string name="chrome_remove_named">ยกเลิกการจับคู่ %1$s</string>
@@ -897,6 +902,7 @@
     <string name="coach_card_answer_not_sent">ยังไม่ได้ส่งคำตอบของคุณ %1$s</string>
     <string name="coach_card_draft_not_read">อ่านฉบับร่าง Card นี้ของ KIFF ไม่ได้ %1$s</string>
     <string name="coach_card_of">Card ของ %1$s</string>
+    <string name="coach_card_other_device">ต้องใช้ tafs เวอร์ชันใหม่กว่านี้ เปิดในอุปกรณ์อื่น หรืออัปเดตแอป</string>
     <string name="coach_chats_archive">เก็บถาวร</string>
     <string name="coach_chats_archive_body">มันจะออกจากรายการนี้บนอุปกรณ์ทั้งหมดของคุณ คุณจะพบมันในเก็บถาวร ซึ่งเปิดหรือนำกลับมาได้</string>
     <string name="coach_chats_archive_title">เก็บการสนทนานี้ถาวรหรือไม่</string>
@@ -1146,6 +1152,7 @@
     <string name="connect_apps_all">ทั้งหมด</string>
     <string name="connect_apps_also_on_many">อยู่ใน Card ของ %1$s ด้วย</string>
     <string name="connect_apps_also_on_one">อยู่ใน Card ของ %1$s ด้วย</string>
+    <string name="connect_apps_ask_coach_first_message">ช่วยฉันเชื่อมต่อ %1$s สำหรับ taf หนึ่งตัว</string>
     <string name="connect_apps_clearing">กำลังล้าง…</string>
     <string name="connect_apps_column_app">แอป</string>
     <string name="connect_apps_column_how">วิธีเชื่อมต่อ</string>
@@ -1163,6 +1170,7 @@
     <string name="connect_apps_search">ค้นหาแอป</string>
     <string name="connect_apps_title">เชื่อมต่อแอป</string>
     <string name="connect_apps_used_by">ใช้โดย %1$s</string>
+    <string name="connect_apps_why_through_coach">แอปเชื่อมต่อผ่าน Coach ซึ่งจะแนะนำคุณ เพื่อให้แต่ละ taf ได้รับเฉพาะการกระทำที่งานของมันต้องใช้ ไม่ใช่ทุกอย่างในบัญชีของคุณ</string>
     <string name="connect_apps_your_connections">การเชื่อมต่อ %1$s ของคุณ</string>
     <string name="connect_apps_yours">ของคุณ</string>
     <string name="connect_apps_connect_taf_make_one">แอปเชื่อมต่อให้ taf สร้าง taf ก่อน แล้วเชื่อมต่อแอปของมันที่นี่</string>
@@ -1196,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" การเชื่อมต่ออีกครั้งจะขอให้คุณอนุมัติและเข้าสู่ระบบอีกครั้ง"</string>
     <string name="connect_connection_is">การเชื่อมต่อนี้%1$s</string>
     <string name="connect_connection_is_because">การเชื่อมต่อนี้%1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">การเชื่อมต่อนี้ไม่อยู่บนโทรศัพท์เครื่องนี้</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" ถอนสิทธิ์เข้าถึง %1$s แอปของมันไม่ได้: ถอนใน เชื่อมต่อแอป"</string>
     <string name="connect_connections_disconnected">" ถอนสิทธิ์เข้าถึงแอปของมันแล้ว"</string>
     <string name="connect_could_not_cleared_try_again">ล้าง %1$s ไม่ได้ ลองอีกครั้ง</string>
@@ -3234,8 +3243,8 @@
     <string name="version_start_trying">เริ่มทดลอง</string>
     <string name="version_stop_and_install">หยุดมันแล้วติดตั้ง</string>
     <string name="version_switch_not_cancelled">ยังไม่ได้ยกเลิกการสลับ %1$s</string>
-    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
-    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
+    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้</string>
+    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้</string>
     <string name="version_that_taf">taf นั้น</string>
     <string name="version_title">เวอร์ชัน</string>
     <string name="version_trial_badge">ทดลอง</string>

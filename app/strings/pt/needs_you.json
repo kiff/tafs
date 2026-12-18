@@ -7,7 +7,7 @@
   "needs_you.allow_switch_off": "Desativado, o Card muda e este continua à espera da sua resposta.",
   "needs_you.allow_title": "Alterar o Card para que pedidos assim avancem sozinhos",
   "needs_you.answer": "Responder",
-  "needs_you.answer_by": "responda até às {time}",
+  "needs_you.answer_by": "responda até {time}",
   "needs_you.answer_gone": "Esta resposta já não está no tafs cloud.",
   "needs_you.answer_in_kiff": "Responda a este no KIFF. As respostas a partir do telefone chegam quando o KIFF verificar a assinatura do telefone.",
   "needs_you.answer_in_kiff_button": "Responder no KIFF",

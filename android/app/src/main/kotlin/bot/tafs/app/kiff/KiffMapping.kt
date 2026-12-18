@@ -113,17 +113,6 @@ object KiffMapping {
     return visible(words.ifEmpty { tool })
   }
 
-  /** A vendor as people say it: "stripe-mcp" or "mcp.stripe.com" → "Stripe" (item 52). */
-  fun vendorWords(vendor: String): String {
-    var v = vendor.lowercase()
-    if (v.startsWith("mcp.")) v = v.drop(4)
-    for (suffix in listOf("-mcp", "_mcp", ".mcp")) if (v.endsWith(suffix)) v = v.dropLast(suffix.length)
-    val dot = v.indexOf('.')
-    if (dot >= 0) v = v.substring(0, dot)
-    val first = v.firstOrNull() ?: return visible(vendor)
-    return visible(first.uppercase() + v.drop(1).replace("-", " "))
-  }
-
   // MARK: The list
 
   internal fun window(raw: String): Window = runCatching { Window.valueOf(raw) }.getOrDefault(Window.day)
@@ -215,6 +204,11 @@ object KiffMapping {
       knocks = h.doors.orEmpty().sumOf { it.knocks.coerceAtLeast(0) },
       heldReplies = h.doors.orEmpty().sumOf { it.replies.coerceAtLeast(0) },
       heldReplyLine = h.doors.orEmpty().firstNotNullOfOrNull { d -> d.replyLine?.takeIf { d.replies > 0 && it.isNotBlank() }?.let(::visible) },
+      // The same door's reply, set aside from Needs you: its run and tafs cloud's words, both or neither.
+      heldReplyRun = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replyRun,
+      heldReplySetAside = h.doors.orEmpty().firstOrNull { d -> d.replies > 0 && !d.replyLine.isNullOrBlank() }
+        ?.takeIf { !it.replyRun.isNullOrBlank() && !it.replySetAside.isNullOrBlank() }?.replySetAside?.let(::visible),
       kiffCardIds = h.card.ids,
       // Each Card on its own (kiff/tafs#211), as tafs cloud read it from KIFF.
       kiffCards = h.card.cards?.map { c ->
@@ -417,8 +411,11 @@ object KiffMapping {
     val breach = reasonBreach(e)
     // A held purchase draws KIFF's words for its case, and signs the case as the answer's last line (docs/purchases.md).
     val purchase = PurchaseHold.read(e.purchase)
-    // KIFF's own words first; the app's only where KIFF sends none.
-    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: moneyReason(e) ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
+    // KIFF's own words first; the app's only where KIFF sends none. A held money call that carries KIFF's `moves` (read or not)
+    // takes its amount from KIFF alone: no figure is worked out from the call's parameters then, not even in the reason.
+    val noMoves = e.moves == null || e.moves is kotlinx.serialization.json.JsonNull
+    val fromParameters = if (noMoves) moneyReason(e) else null
+    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: fromParameters ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
@@ -432,6 +429,7 @@ object KiffMapping {
       id = heldId(e.id),
       tafId = e.subject,
       proposed = ProposedAction(e.action, summary, amountOf(e)),
+      moves = bot.tafs.app.model.HeldMoves.read(e.moves),
       reason = if (installs != null) "" else visible(reason),
       // The same words with KIFF's line breaks kept, for the card only: a per-send ask names each thing that leaves on a line of its own.
       reasonLines = if (installs != null) null else visibleLines(reason).takeIf { '\n' in it },
@@ -494,20 +492,8 @@ object KiffMapping {
       excerpt = tafSays(b.context?.text, BROWSER_EXCERPT_MAX)?.takeIf { it.isNotBlank() },
       lines = lines,
       chrome = tafSays(b.chrome?.name, 40)?.takeIf { it.isNotBlank() },
-      // Bound to KIFF's hash only when it's this block's own: what the owner reads is then what the answer signs.
-      fill = b.releaseFields?.let { f -> sealedFill(f, expiresAt, browserSha256?.takeIf { it.isNotEmpty() && it == b.servedSha256 }) },
     )
   }
-
-  /**
-   * A sealed fill's fields as the release signs them (`release_fields`): copied as planque sent them, never cleaned, since the
-   * extension checks the same bytes. Whether it may be signed is the phone's own checks ([SealedRelease.refusal], against its own
-   * signed grants), and its part is read from the handle ([SealedRelease.part]).
-   */
-  fun sealedFill(f: bot.tafs.app.kiff.HeldReleaseFields, expiresAt: Long, blockSha256: String? = null): SealedRelease.Fill = SealedRelease.Fill(
-    chromeId = f.chromeId, op = f.op, sealed = f.sealed, origin = f.origin, fieldRef = f.fieldRef, readId = f.readId,
-    expiresAt = expiresAt, blockSha256 = blockSha256,
-  )
 
   /**
    * The taf's line as the card shows it: plain text on one paragraph, with control characters and line breaks made spaces, and no

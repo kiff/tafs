@@ -283,6 +283,29 @@ class KiffClient(
     sendJson("POST", "$WINDOW/${escaped(held.id)}/close", JsonObject(emptyMap()), signedBy = sign)
   }
 
+  /**
+   * The person is using the app (a touch, a key): KIFF slides the held window five minutes from now (`POST /v1/me/window/{id}/renew`,
+   * an empty body signed by the device key, [sign]). The window KIFF answers is kept. One KIFF no longer holds open for this session
+   * (409 `window_required`, 404 `no_such_window`) is forgotten, so the next approval asks for the fingerprint, and answers null.
+   * Anything else (offline, 503) changes nothing here and is thrown: the window ends at KIFF's own time.
+   */
+  suspend fun renewWindow(held: ApprovalWindow? = window, sign: (ByteArray) -> String): ApprovalWindow? {
+    held ?: return null
+    val slid = try {
+      json.decodeFromString<WindowRead>(String(sendJson("POST", "$WINDOW/${escaped(held.id)}/renew", JsonObject(emptyMap()), signedBy = sign))).window
+    } catch (e: KiffError.Server) {
+      if (e.status == 409 || e.status == 404) {
+        if (window?.id == held.id) window = null
+        return null
+      }
+      throw e
+    }
+    // Kept only while it's still the window this phone holds: one closed or replaced meanwhile stays as it is. A 200 that answers
+    // this window closed, or another one, is forgotten as a 409 is: the next approval asks for the fingerprint, never tries it.
+    if (window?.id == held.id) window = slid?.takeIf { it.id == held.id && it.open }
+    return slid
+  }
+
   /** The held call's page in KIFF, where it can be answered today. */
   /** The held call's page in KIFF, in the language the app's lines resolved to (`lang`); the browser's is KIFF's fallback. */
   fun answerPage(exceptionId: String, language: String = bot.tafs.app.model.Res.pageLanguage): String =
@@ -328,7 +351,7 @@ class KiffClient(
   suspend fun pollDeviceToken(deviceCode: String): DeviceToken = pollToken(deviceCode)
 
   /**
-   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding", behind [bot.tafs.app.model.ONBOARDING_ON]): KIFF's [code] from the Custom Tab,
+   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding"): KIFF's [code] from the Custom Tab,
    * with this attempt's [verifier] and the terms the person ticked ([termsVersion]), for a session. The device's keys and name go
    * exactly as [startDeviceSignIn] sends them, so KIFF makes the same device as a device-code sign-in: the same first-key rule,
    * new-device email and second-device approval. Answers today's [DeviceToken]. KIFF's refusals come as [KiffError.Server] whose
@@ -597,14 +620,13 @@ class KiffClient(
   }
 
   /**
-   * Approves a held call once. KIFF counts it only once it verifies [signature] against this phone's key. A sealed fill's answer
-   * carries its [release] (docs/chrome.md, "The phone's release card"), for planque to put on the step.
+   * Approves a held call once. KIFF counts it only once it verifies [signature] against this phone's key.
    */
-  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, release: SealedRelease.Release? = null, ask: String? = null) {
+  suspend fun approveOnce(id: String, signature: AnswerSignature? = null, ask: String? = null) {
     val body = answerBody(null, signature)
     // A computer's ask for it ([ask]): the same answer, naming the ask, so KIFF closes it once it verifies this phone's signature.
     sendJson(
-      "POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", if (release == null) body else JsonObject(body + ("release" to release.json())),
+      "POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", body,
       extra = ask?.let { mapOf(Asks.HEADER to it) } ?: emptyMap(),
     )
   }
@@ -798,9 +820,40 @@ class KiffClient(
     sendJson("POST", "/v1/connections/batch", body, gateway = true)
   }
 
+  /** [connectBatch] for a computer's ask: its stored bytes as KIFF holds them, naming the ask (`Kiff-Ask`), which KIFF closes. */
+  suspend fun connectBatchAsked(stored: ByteArray, ask: String) {
+    sendJson("POST", "/v1/connections/batch", null, gateway = true, raw = stored, extra = mapOf(Asks.HEADER to ask))
+  }
+
   /** Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from the phone, signed by the approval key, it is issued at once. */
   suspend fun submitDraft(body: JsonObject) {
     sendJson("POST", "/v1/me/agent-drafts", body)
+  }
+
+  /**
+   * KIFF's own words for a draft as [draft]'s exact bytes would submit it, storing nothing (`POST /v1/me/agent-drafts/preview`):
+   * its Cards with their lines and its digests, which [SignCheck.draft] holds those same bytes to before the phone signs them.
+   */
+  suspend fun previewDraft(draft: ByteArray): JsonObject =
+    json.parseToJsonElement(String(sendJson("POST", "/v1/me/agent-drafts/preview", null, inWindow = false, raw = draft))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+
+  /**
+   * KIFF's own words for [draft] as it would read once [connections] are connected, connecting and storing nothing
+   * (`POST /v1/connections/batch/preview`, `{connections, draft}`): a first start's Cards over tools the same signature connects.
+   * The preview's body isn't signed, so it's built here from the two bodies' own values; the bytes signed are sent apart.
+   */
+  suspend fun previewBatch(connections: ByteArray, draft: ByteArray): JsonObject {
+    val c = (json.parseToJsonElement(String(connections)) as? JsonObject)?.get("connections") ?: throw KiffError.Server(0, Words.Error.badPath)
+    val d = json.parseToJsonElement(String(draft)) as? JsonObject ?: throw KiffError.Server(0, Words.Error.badPath)
+    val body = JsonObject(mapOf("connections" to c, "draft" to d))
+    return json.parseToJsonElement(String(sendJson("POST", "/v1/connections/batch/preview", body, gateway = true, inWindow = false))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+  }
+
+  /** Submits a draft as exactly [draft]'s bytes, the ones [SignCheck.draft] passed: signed by the approval key, it is issued at once. */
+  suspend fun submitDraftAsChecked(draft: ByteArray) {
+    sendJson("POST", "/v1/me/agent-drafts", null, raw = draft)
   }
 
   /** What this person may do with each of the account's agents, by KIFF agent. */
@@ -1018,11 +1071,14 @@ class KiffClient(
     val hash: String get() = messageHash(message)
   }
 
-  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared {
+  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared =
+    prepare(method, path, json.encodeToString(JsonObject.serializer(), body).toByteArray(), gateway, signedAt)
+
+  /** [prepare] for exactly [payload]'s bytes, the ones [SignCheck] passed against KIFF's own preview of them: what's signed is what's checked. */
+  fun prepare(method: String, path: String, payload: ByteArray, gateway: Boolean, signedAt: String): Prepared {
     val account = tenant ?: throw KiffError.Unauthorized
     val url = (if (gateway) gatewayUrl else baseUrl) + path
     val uri = try { URI.create(url) } catch (_: IllegalArgumentException) { throw KiffError.Server(0, Words.Error.badPath) }
-    val payload = json.encodeToString(JsonObject.serializer(), body).toByteArray()
     val requestUri = uri.path + (uri.rawQuery?.let { "?$it" } ?: "")
     return Prepared(method, path, gateway, payload, signedAt, requestMessage(account, method, requestUri, payload, signedAt))
   }
@@ -1031,13 +1087,13 @@ class KiffClient(
    * Sends [prepared] under the one approval-key [signature] over both requests' hashes, naming the other's hash ([with]): each
    * service rebuilds its own request's message and checks the one signature over both (docs/secure-connection.md).
    */
-  suspend fun sendTogether(prepared: Prepared, signature: String, with: String): ByteArray =
-    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with")
+  suspend fun sendTogether(prepared: Prepared, signature: String, with: String, ask: String? = null): ByteArray =
+    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with", ask)
 
   /** Sends [prepared] alone, under the approval-key [signature] over its own message (`kiff.request.v1`), taken before it went. */
   suspend fun sendSigned(prepared: Prepared, signature: String): ByteArray = sendPrepared(prepared, "t=${prepared.signedAt},v1=$signature")
 
-  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String): ByteArray {
+  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String, ask: String? = null): ByteArray {
     val headers = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -1045,6 +1101,8 @@ class KiffClient(
       "Content-Type" to "application/json",
       "KIFF-Device-Signature" to signatureHeader,
     )
+    // A computer's ask this request answers (the gateway passes it to KIFF's check, which closes it).
+    ask?.let { headers[Asks.HEADER] = it }
     headers["Authorization"] = "Bearer ${token ?: throw KiffError.Unauthorized}"
     val url = (if (prepared.gateway) gatewayUrl else baseUrl) + prepared.path
     val response = transport.send(HttpRequest(prepared.method, url, headers, prepared.payload))
@@ -1242,8 +1300,8 @@ class KiffClient(
       if (isDevice(path)) return true
       // Registering one of the account's passkeys, or removing one.
       if (path == PASSKEYS || isPasskey(path)) return true
-      // Opening an approval window, and closing it (kiff/tafs#494).
-      if (path == WINDOW || (path.startsWith("$WINDOW/") && path.endsWith("/close"))) return true
+      // Opening an approval window, closing it (kiff/tafs#494), and renewing it by use: KIFF takes a renewal only device-signed.
+      if (path == WINDOW || (path.startsWith("$WINDOW/") && (path.endsWith("/close") || path.endsWith("/renew")))) return true
       if (path.startsWith("$DID_THIS_HAPPEN/")) return true
       val parts = path.split("/")
       // Groups and sharing: each change is the person's act behind their confirmation. A group,

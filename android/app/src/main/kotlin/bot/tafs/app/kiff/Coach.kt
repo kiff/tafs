@@ -131,6 +131,8 @@ data class SetupComponent(
   @SerialName("draft_version") val draftVersion: String? = null,
   /** A `knob` card's dial version: the card is drawn from that taf's knob `draft` while it's this version. */
   val version: Int? = null,
+  /** When the card stops waiting (an ISO time), as tafs cloud sends it: shown on a card this app can't draw, so its answer-by is known. */
+  val expires: String? = null,
   /**
    * An `app_event` card's stop on the live dial (`trg_event_N`, as the knob's `waits_on_owner` names it): the card is drawn from
    * that stop's approval, read from the taf's knob, and carries no words of Coach's.
@@ -495,9 +497,6 @@ data class CoachStart(
     }
   }
 }
-
-@Serializable
-internal data class CreatedVersion(val version: Int)
 
 /**
  * Coach's tools as KIFF has them, from tafs cloud (`GET /v1/setup`'s `tools`), read each time so every phone of the account

@@ -184,6 +184,24 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
     }
 
+    /// One grant this app can't read leaves only itself out, and a request that only reads what a vendor offers (no
+    /// tools, no agent, or null) is read: the other grants keep their own positions, so each still matches its own bytes.
+    /// Before, one such grant failed the whole read, and every approval card stayed on "Reading…" (the iPad, 18 Dec).
+    func testOneUnreadableGrantLeavesOnlyItselfOutAndADiscoveryRequestIsRead() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let unreadable = #"{"id":"g_bad","status":5}"#
+        let discovery = #"{"id":"g_03","status":"pending","text":"Connect your account at mcp.stripe.com to see what it offers.","digest":"d","request":{"server":"https://mcp.stripe.com","agent":null,"tools":null},"events":[]}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(unreadable),\#(Self.grantJSONFor("g_01")),\#(discovery)]}"#)
+        let read = try await planque.grants()
+        XCTAssertEqual(read.map(\.id), ["g_01", "g_03"], "only the unreadable grant is left out")
+        XCTAssertEqual(read.map(\.digestMatches), [true, false], "g_01 still meets its own entry, past the one left out")
+        XCTAssertEqual(read[1].request.tools, [], "null tools read as none")
+        XCTAssertEqual(read[1].request.agent, "", "a null agent reads as none")
+    }
+
     /// A v2 grant matches only with the words and language it was signed over; a v1 grant beside it
     /// still matches as before, so a grant issued before the switch keeps working.
     func testAV2GrantWhoseWordsOrLanguageChangedIsRefused() async throws {
@@ -444,7 +462,7 @@ final class PlanqueTests: XCTestCase {
 
     /// Setting up on a second device: the app reads its KIFF device id and signs with it,
     /// so planque asks KIFF instead of refusing a second phone (kiff/planque#10).
-    func testSetUpPlanqueSignsAsTheKIFFDevice() async throws {
+    func testTheEnrolmentSignsAsTheKIFFDevice() async throws {
         let signer = FaceIDSigner()
         let model = await model(signer: signer, vendor: StubVendor())
         StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_iphone01","this_device":false},{"id":"dev_ipad01","this_device":true}]}"#)
@@ -452,7 +470,7 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (201, #"{"tenant":"t_01","device":"dev_ipad01","kept":true}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
 
-        let ready = await model.setUpPlanque()
+        let ready = await start(model)
         XCTAssertTrue(ready, model.lastError ?? "")
         for path in ["/v1/accounts/t_01/enrolment", "/v1/accounts/t_01/grants"] {
             let method = path.hasSuffix("enrolment") ? "POST" : "GET"
@@ -461,6 +479,19 @@ final class PlanqueTests: XCTestCase {
         }
         XCTAssertEqual(sent("GET", "api.test", "/v1/me/devices").count, 1, "read once")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Planque's enrolment as the app makes it: inside Coach's setup start (`startSetup`), or at a vendor's sign-in on a
+    /// phone not yet set up for the account (`connect`).
+    /// Setup itself reads as new and starts from a no-tools draft, so a test's enrolment answers are what decide.
+    private func start(_ model: AppModel) async -> Bool {
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":null}"#)
+        StubProtocol.responses["POST /v1/me/agent-drafts"] = (201, #"{"id":"drf_s","agent_id":"setup","status":"confirmed","version":"v1","claim_secret":"kiff_claim_x","no_tools":true,"cards":[]}"#)
+        StubProtocol.responses["POST /v1/setup"] = (200, #"{"setup":\#(SetupTests.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[]}"#)
+        // Ready whatever runs the tests, as SetupTests: a Mac with no Touch ID isn't, and the signer here is a stub.
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        return await model.startSetup()
     }
 
     // MARK: Connecting a taf's tools
@@ -478,6 +509,56 @@ final class PlanqueTests: XCTestCase {
         return model
     }
 
+    /// Coach talks first and enrols nothing, so a vendor's sign-in can be the account's first step on this phone (or come
+    /// after it last enrolled for another account). Connect apps has no other way in before a taf exists, so the sign-in
+    /// sets the phone up itself, behind a Face ID, and goes on: never "start from Connected apps first", for any vendor.
+    func testAVendorSignInOnAPhoneNotSetUpForTheAccountSetsItUpAndGoesOn() async throws {
+        // A fresh account on this phone (nothing kept), and a phone set up for another account.
+        for kept in [nil, "t_other"] as [String?] {
+            let signer = FaceIDSigner()
+            let model = await model(signer: signer, vendor: StubVendor())
+            model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+            if let kept { Keychain.save(kept, for: AppModel.planqueAccount) }
+            XCTAssertFalse(model.planqueReady)
+            StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+            StubProtocol.sent = []
+
+            _ = await model.connect(grantID: "g_stripe", shown: nil)
+            let order = StubProtocol.sent.compactMap { r -> String? in
+                guard r.url?.host == "planque.test", let p = r.url?.path else { return nil }
+                return p.hasSuffix("/enrolment") ? "enrolment" : p.hasSuffix("/grants") ? "grants" : nil
+            }
+            // planque refuses a grants read from an account with no enrolment (403), so the set-up comes first.
+            XCTAssertEqual(order.first, "enrolment", "\(kept ?? "fresh"): set up before planque is read")
+            XCTAssertEqual(order.filter { $0 == "enrolment" }.count, 1)
+            XCTAssertTrue(order.contains("grants"), "\(kept ?? "fresh"): the sign-in goes on to read its grant")
+            XCTAssertTrue(model.planqueReady)
+            XCTAssertNotEqual(model.lastError, Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)"))
+            // Behind the person's Face ID: the set-up's own prompt, Coach's tools' (a grant: Face ID or Touch ID only),
+            // came first; the enrolment's requests are signed quietly after it.
+            XCTAssertEqual(signer.prompts.first, "tafs.setup.v1|t_01", "\(kept ?? "fresh"): asked before any set-up")
+            XCTAssertEqual(signer.granting.first, "tafs.setup.v1|t_01")
+            XCTAssertFalse(signer.quiet.isEmpty, "the enrolment signed after the prompt")
+            Keychain.delete(AppModel.planqueAccount)
+        }
+    }
+
+    /// Declining the set-up's Face ID stops quietly, as any declined step does: nothing is sent to planque, and the
+    /// person is never sent to Connect apps (the loop this ends).
+    func testDecliningTheSetUpAtASignInStopsQuietly() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer, vendor: StubVendor())
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        signer.refuse = true
+        StubProtocol.sent = []
+        let grant = await model.connect(grantID: "g_stripe", shown: nil)
+        XCTAssertNil(grant)
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.host == "planque.test" }.isEmpty, "nothing sent to planque")
+        XCTAssertNil(model.lastError, "no error line, never \"start from Connected apps first\": a decline is quiet")
+        XCTAssertFalse(model.planqueReady)
+    }
+
     /// planque's enrolled connector key still stands (another device enrolled it): asked first with no
     /// key, planque answers `kept`, and no connector key is minted, so none is left live in KIFF.
     func testAKeptEnrolmentMintsNoConnectorKey() async throws {
@@ -487,7 +568,7 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
 
-        let ready = await model.setUpPlanque()
+        let ready = await start(model)
         XCTAssertTrue(ready, model.lastError ?? "")
         XCTAssertTrue(model.planqueReady)
         XCTAssertTrue(sent("POST", "api.test", "/v1/keys").isEmpty, "nothing minted")
@@ -508,7 +589,7 @@ final class PlanqueTests: XCTestCase {
             StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = answer
             StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
 
-            let ready = await model.setUpPlanque()
+            let ready = await start(model)
             XCTAssertFalse(ready, answer.1)
             XCTAssertFalse(model.planqueReady, answer.1)
             XCTAssertEqual(model.lastError, Words.Coach.connectingFailed, answer.1)
@@ -528,12 +609,12 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.thenRespond[route] = [route: (201, #"{"tenant":"t_01","device":"ab12"}"#)]
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
 
-        let ready = await model.setUpPlanque()
+        let ready = await start(model)
         XCTAssertTrue(ready, model.lastError ?? "")
         XCTAssertEqual(sent("POST", "api.test", "/v1/keys").count, 1)
         let enrolments = sent("POST", "planque.test", "/v1/accounts/t_01/enrolment")
         XCTAssertEqual(enrolments.map { body($0)["connector_key"] as? String }, [nil, "kiff_live_connector"])
-        XCTAssertEqual(signer.prompts, ["tafs.planque.v1|t_01"], "under the one Face ID")
+        XCTAssertEqual(signer.prompts, ["tafs.setup.v1|t_01"], "under the one Face ID")
         Keychain.delete(AppModel.planqueAccount)
     }
 
@@ -559,7 +640,7 @@ final class PlanqueTests: XCTestCase {
             }
             defer { StubProtocol.dropped = [:] }
 
-            let ready = await model.setUpPlanque()
+            let ready = await start(model)
             XCTAssertFalse(ready, failure)
             XCTAssertFalse(model.planqueReady, failure)
             XCTAssertTrue(sent("POST", "api.test", "/v1/keys").isEmpty, "\(failure): nothing minted")
@@ -575,16 +656,16 @@ final class PlanqueTests: XCTestCase {
         let model = await model(signer: signer, vendor: StubVendor())
         StubProtocol.responses["POST /v1/keys"] = (201, #"{"id":"key_c","plaintext":"kiff_live_connector","roles":["connector"]}"#)
         StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (409, #"{"error":"another phone is enrolled"}"#)
-        let ready = await model.setUpPlanque()
+        let ready = await start(model)
         XCTAssertFalse(ready)
         XCTAssertEqual(model.lastError, Words.Coach.connectOtherDevice)
         XCTAssertTrue(sent("POST", "api.test", "/v1/keys").isEmpty)
         Keychain.delete(AppModel.planqueAccount)
     }
 
-    /// Setting up planque is its own Face ID, once: planque gets the phone's key and, as it needs one
+    /// Planque is set up once, under Coach's start's one Face ID: planque gets the phone's key and, as it needs one
     /// (`needs_key`), a connector key minted with a signed setup call.
-    func testSetUpPlanqueOnce() async throws {
+    func testPlanqueIsSetUpOnceInCoachsStart() async throws {
         let signer = FaceIDSigner()
         let model = await model(signer: signer, vendor: StubVendor())
         StubProtocol.responses["POST /v1/keys"] = (201, #"{"id":"key_c","plaintext":"kiff_live_connector","roles":["connector"]}"#)
@@ -593,10 +674,10 @@ final class PlanqueTests: XCTestCase {
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
         XCTAssertFalse(model.planqueReady)
 
-        let ready = await model.setUpPlanque()
+        let ready = await start(model)
         XCTAssertTrue(ready, model.lastError ?? "")
         XCTAssertTrue(model.planqueReady)
-        XCTAssertEqual(signer.prompts, ["tafs.planque.v1|t_01"])
+        XCTAssertEqual(signer.prompts, ["tafs.setup.v1|t_01"])
         let mint = try XCTUnwrap(sent("POST", "api.test", "/v1/keys").first)
         XCTAssertNotNil(mint.value(forHTTPHeaderField: "KIFF-Device-Signature"), "minting is a signed setup call")
         XCTAssertEqual(body(mint)["roles"] as? [String], ["connector"])
@@ -608,7 +689,7 @@ final class PlanqueTests: XCTestCase {
         XCTAssertNil(model.planque.signer, "nothing signs afterwards")
 
         StubProtocol.sent = []
-        let again = await model.setUpPlanque()
+        let again = await start(model)
         XCTAssertTrue(again)
         XCTAssertEqual(signer.prompts.count, 1, "no second Face ID")
         XCTAssertTrue(sent("POST", "api.test", "/v1/keys").isEmpty, "no second key")
@@ -991,14 +1072,22 @@ final class PlanqueTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
-    func testConnectingNeedsPlanqueSetUp() async {
+    /// Connecting on a phone not set up for the account asks the set-up's own Face ID first (never a dead end that
+    /// sends the person to Connect apps); declined, nothing at all is sent.
+    func testConnectingOnAPhoneNotSetUpAsksItsSetUpFirst() async {
         let signer = FaceIDSigner()
         let model = await model(signer: signer, vendor: StubVendor())
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        signer.refuse = true
         StubProtocol.sent = []
         let connected = await model.connect(grantID: "g_01", shown: Self.digest)
         XCTAssertNil(connected)
-        XCTAssertTrue(signer.prompts.isEmpty)
-        XCTAssertTrue(StubProtocol.sent.isEmpty)
+        XCTAssertTrue(signer.prompts.isEmpty, "declined: nothing signed")
+        XCTAssertTrue(StubProtocol.sent.isEmpty, "declined: nothing sent")
+        signer.refuse = false
+        _ = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertEqual(signer.prompts.first, "tafs.setup.v1|t_01", "the set-up is asked first")
+        Keychain.delete(AppModel.planqueAccount)
     }
 
     /// Refunds asked for g_01; Chargebacks, when listed, draws on its refund tool through its own Card.
@@ -1354,7 +1443,7 @@ extension PlanqueTests {
         await model.useSession("kiff_dev_x", tenant: "t_01")
         StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
-        _ = await model.setUpPlanque()
+        _ = await start(model)
         return model
     }
 

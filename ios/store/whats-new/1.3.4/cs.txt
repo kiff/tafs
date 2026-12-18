@@ -19,12 +19,14 @@ CO VIDÍTE
 • O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že akce proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
 
 NOVÉ VE VERZI 1.3.4
+• Až to tafs cloud pro váš účet zapne, schválení v Coachovi ukáže, co taf smí, ve čtyřech skupinách KIFF.
+• Schválení platby ukazuje částku, kterou KIFF přečetl, nebo řekne, že ji KIFF přečíst nemohl.
+• Aplikace, jejíž přihlášení skončilo, se teď zobrazí v Čeká na vás i na obrazovce Váš přehled, v obou s Přihlásit se znovu.
+• Aktivita tafu je jeho záznam: nejdřív jeho případy, pak odesílatelé, které ještě nezná, po dnech.
+• Taf ukazuje Pracuje jen během běhu. Mezi běhy ukazuje, kdy poběží příště.
+• Instalace verze, kterou připravil Coach, odpoví na jeho žádost, takže už nečeká v Čeká na vás.
+• Spárovat někoho a Zastavit vše mají ⓘ, které je vysvětluje. Po zastavení řádek řekne, co po obnovení poběží první.
+• Čeká na vás: odpovědi, které vaše tafy drží, abyste je odeslali vy. Každou lze odložit stranou a nic se neodešle.
+• E-mailové dveře, které ověřují, kdo píše, ukazují svá dvě nastavení odpovědí, u každého, zda je zapnuté, a ⓘ, které ho vysvětluje.
 • Čím se taf zabývá: jakmile to tafs cloud pro váš účet zapne, řádek v chatu tafu řekne, na čem pracuje a jak skončil běh, který nic neřekl, a otevře celý seznam, po 20.
 • Počítač, který jste přidali z tohoto zařízení, ho požádá o schválení toho, co sám schválit nemůže, a toto zařízení přesně ukáže, co podepisujete.
-• Stáhnout moje data ukazuje Připraveno, i když velikost souboru ještě není známá.
-
-NOVÉ VE VERZI 1.3.3
-• Mluvit přehraje krátký tón, když začne poslouchat, a jemné ťukání, zatímco taf pracuje.
-• Když schvalujete nastavení, nástroj, který KIFF nezná, je označen jako „neznámé“. Pokud ho jeho aplikace označuje jen pro čtení, můžete říct „Jen čte“.
-• S CarPlay klepnutí na taf teď zahájí jeho hovor, i když aplikaci tafs otevřelo auto. Pokud to nejde, obrazovka auta řekne proč.
-• Stáhnout moje data dá vědět, když relace během přípravy skončí, a soubor pojmenuje podle dne, kdy jste o něj požádali.

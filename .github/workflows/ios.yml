@@ -16,9 +16,9 @@ name: iOS
 # everything. A manual run can pick the
 # screenshots (none by default, key, full, languages) and leave the upload
 # off. A screenshot run never runs beside a release build: it stops at once
-# while another manual or tag run is queued or running. Internal testers ("Team") get it at once; it also goes to the
-# external group "Beta testers", after Apple's Beta App Review, unless a manual
-# run sets external to false. Its testers
+# while another manual or tag run is queued or running. Internal testers ("Team") get it at once. A tag also gives it to
+# the external group "Beta testers", after Apple's Beta App Review; a manual run does only when it sets external to
+# true. Its testers
 # are the BETA_TESTERS secret (this repository's logs are public).
 
 on:
@@ -51,9 +51,9 @@ on:
         type: string
         default: ko
       external:
-        description: Also give the build to the external Beta testers (after Apple's review). Off keeps it to Team.
+        description: Also give the build to the external Beta testers (Apple's Beta App Review first). Off, the default, keeps it to Team.
         type: boolean
-        default: true
+        default: false
       watch_shots:
         description: "Also make the Apple Watch's App Store screenshots (ios/scripts/watch-store-shots.sh), as the watch-store-shots artifact."
         type: boolean
@@ -1360,7 +1360,9 @@ jobs:
           if [ -n "$LABEL" ] || [ "$CLOUD_MAC" = "on" ]; then
             [[ "$LABEL" =~ ^release-[0-9a-f]{32}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 32 random hex characters, matching the runner registered for this dispatch (docs/mac-app.md)"; exit 1; }
           fi
-          if [ "$CLOUD_MAC" = "on" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
+          # A label given binds the signing job to it whatever CLOUD_MAC reads now: the cloud Mac's release chain registers
+          # that runner only after the dispatch, so the variable can't be the switch here.
+          if [ -n "$LABEL" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
 
   testflight:
     needs: [changes, test, ui-tests, ipad, cloud-mac-label]
@@ -1590,7 +1592,7 @@ jobs:
         run: WHAT_TO_TEST="$(cat ios/WhatToTest.txt)" ruby ios/scripts/asc-beta.rb
 
       - name: Give the build to Beta testers
-        # A tag always goes to them; a manual run unless it says not to.
+        # A tag always goes to them; a manual run only when it says so (`external` on): their group is Apple's review.
         if: github.event_name != 'workflow_dispatch' || inputs.external
         env:
           ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8

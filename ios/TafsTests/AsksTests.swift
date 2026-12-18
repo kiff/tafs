@@ -24,7 +24,6 @@ final class AsksTests: XCTestCase {
         case "new_card": return .newCard
         case "extra_room": return .extraRoom(card: text("card"))
         case "switch": return .switchTo(taf: text("taf"), version: n)
-        case "go_back": return .goBack(taf: text("taf"), version: n)
         case "live": return .live(taf: text("taf"), version: n)
         case "trial_install": return .trialInstall(taf: text("taf"))
         case "approve_once": return .approveOnce(exception: text("exception"))
@@ -37,9 +36,9 @@ final class AsksTests: XCTestCase {
         let kiff = try XCTUnwrap(URL(string: try XCTUnwrap(v["kiff"] as? String)))
         let tafs = try XCTUnwrap(URL(string: try XCTUnwrap(v["tafs"] as? String)))
         let kinds = try XCTUnwrap(v["act_kinds"] as? [String])
-        XCTAssertEqual(kinds.count, 7, "the seven acts a phone has a screen for")
+        XCTAssertEqual(kinds.count, 6, "the six acts a phone has a screen for")
         let drawn = try XCTUnwrap(v["drawn"] as? [[String: Any]])
-        XCTAssertGreaterThanOrEqual(drawn.count, 10)
+        XCTAssertGreaterThanOrEqual(drawn.count, 9)
         for c in drawn {
             let want = try XCTUnwrap(act(try XCTUnwrap(c["act"] as? [String: Any])), "a kind this phone knows")
             XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs), want, c["url"] as? String ?? "")
@@ -75,6 +74,39 @@ final class AsksTests: XCTestCase {
                     "https://api.kiff.dev/v1/me/card-exceptions/../approve-once", "https://api.kiff.dev/v2/me/card-exceptions/ce_1/approve-once"] {
             XCTAssertNil(Asks.act(ask(url), kiff: kiff, tafs: tafs), url)
         }
+    }
+
+    /// Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host,
+    /// only as the control server's tools. A draft's submit is never asked, on any host. As Android's AsksTest. Fails when the
+    /// batch's check is dropped (plant: `batchAskable` always true).
+    func testCoachsToolsStepIsDrawnOnlyAsTheControlServersToolsOnTheGateway() {
+        let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
+        let gateway = URL(string: "https://mcp.kiff.dev")!
+        func ask(_ url: String, _ body: String) -> Ask {
+            Ask(id: "a", method: "POST", url: url, body: body, bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let control = #"{"connections":[{"name":"kiff_control","control":true},{"name":"kiff_control_2","control":true}]}"#
+        XCTAssertEqual(Asks.act(ask("https://mcp.kiff.dev/v1/connections/batch", control), kiff: kiff, tafs: tafs, gateway: gateway), .coachTools)
+        XCTAssertTrue(AskAct.coachTools.onKIFF)
+        let never: [(String, Ask)] = [
+            ("a connection not the control server's", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"kiff_control","control":true},{"name":"stripe"}]}"#)),
+            ("control false", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"x","control":false}]}"#)),
+            ("control as a string", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"x","control":"true"}]}"#)),
+            ("control as a number", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"x","control":1}]}"#)),
+            ("no connections", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[]}"#)),
+            ("a key named twice", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"kiff_control","control":true,"control":true}]}"#)),
+            ("a key named twice, escaped", ask("https://mcp.kiff.dev/v1/connections/batch", #"{"connections":[{"name":"a","control":true}],"conn\u0065ctions":[]}"#)),
+            ("anything after the value", ask("https://mcp.kiff.dev/v1/connections/batch", control + " {}")),
+            ("the batch on KIFF's host", ask("https://api.kiff.dev/v1/connections/batch", control)),
+            ("the batch on tafs cloud's host", ask("https://cloud.tafs.kiff.dev/v1/connections/batch", control)),
+            ("a draft's submit, on KIFF's host", ask("https://api.kiff.dev/v1/me/agent-drafts", #"{"agent_id":"setup-acme","cards":[]}"#)),
+            ("a draft's submit, on the gateway's host", ask("https://mcp.kiff.dev/v1/me/agent-drafts", "{}")),
+            ("one connection", ask("https://mcp.kiff.dev/v1/connections", #"{"name":"kiff_control","control":true}"#)),
+            ("a version's switch, on the gateway's host", ask("https://mcp.kiff.dev/v1/tafs/t1/versions/2/switch", "{}")),
+        ]
+        for (why, a) in never { XCTAssertNil(Asks.act(a, kiff: kiff, tafs: tafs, gateway: gateway), why) }
+        // A caller that names no gateway draws none of its acts.
+        XCTAssertNil(Asks.act(ask("https://mcp.kiff.dev/v1/connections/batch", control), kiff: kiff, tafs: tafs))
     }
 
     /// The alert for a computer's ask goes when the ask ends: only that ask's, only on tafs cloud's `answered: true`.

@@ -307,22 +307,30 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   window is held (`SetupComponent.windowWords`, `SetupApproval.approveLine`), and names Face ID
   anywhere else.
 - **Closing.** When the screen turns off the app closes it at once (`POST /v1/me/window/{id}/close`,
-  device-signed); before a drive starts too. Both phones close it at once when the app leaves
-  the foreground: the window's words and its taf or setup are forgotten on the phone before
-  anything else runs, and the close goes to KIFF after, so a quick return never finds it held
-  (`AppModel.dropWindow` on Android; `wentToBackground` and `screenLocked` on iPhone and iPad).
+  device-signed); before a drive starts too. Leaving the app doesn't close it, on Android, iPhone
+  and iPad alike: a vendor's sign-in page, the share sheet or a call doesn't end the fingerprint
+  session, only the screen locking and KIFF's own clock do (Android's `wentToBackground` keeps it
+  and `screenLocked` drops it; iPhone and iPad close it only in `screenLocked`, and read KIFF's words
+  again in `cameToForeground`). While it's held, each touch renews it at KIFF (`POST /v1/me/window/{id}/renew`,
+  device-signed), at most every 30 seconds (`usedApp`, from `UseWatcher` on iPhone and iPad), so it ends five minutes after
+  the last use, with no cap; a renewal KIFF answers 409 or 404 forgets it. The lock is iOS's protected-data signal, which
+  needs a passcode: on an iPhone or iPad with none, only the five minutes of no use (and KIFF's clock) end it. On a lock, the window's words and its taf or setup are forgotten on
+  the phone before anything else runs, and the close goes to KIFF after (`AppModel.dropWindow` on
+  Android; `screenLocked` on iPhone and iPad).
   It's the app that sees the background or a lock, not KIFF: a window the close never reached
   ends at KIFF's own time. The app forgets it at sign-out and at a new sign-in. KIFF ends it itself at sign-out,
-  at its cap (15 minutes from the fingerprint), on a halt or a new approval key. Whether a window
+  on a halt or a new approval key. Whether a window
   is open is never decided on the phone: an ended one comes back as `window_required`.
-- **A sign-in's confirm, after the vendor's page.** That page takes the screen, so the window a connection's step opened has
-  closed by the time the vendor sends the person back, and a confirm signed in it is refused (planque's confirm is a routine
-  route). On Android, Coach's step (`makeAskedCall`) confirms with the **approval key behind its own fingerprint**, in the step's
-  own words, outside any window (`AppModel.confirmAfterVendor`, `PlanqueClient.confirmWithApprovalKey`): one more fingerprint,
-  and the window is never held open across the vendor's page. A step that rode no window, or a phone with no approval key,
-  confirms as before. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
+- **A sign-in's confirm, after the vendor's page.** On Android the session goes on while that page has the screen, so Coach's
+  step (`makeAskedCall`) confirms as a tap in the window it rode: connecting asks for one fingerprint
+  (`AppModel.confirmAfterVendor`). Only when KIFF's clock ended the window meanwhile does planque refuse the confirm
+  (`window_required`, at the signature, before it reads the code); then the confirm asks for its **own fingerprint**, in the
+  step's own words, and the approval key signs it with the same code (`PlanqueClient.confirmWithApprovalKey`). A step that rode
+  no window, or a phone with no approval key, confirms as before. On iPhone and iPad the window is kept too, so the confirm
+  (`routineInWindow`) is a tap in the window still held; if KIFF's clock ended it, planque's `window_required` takes one
+  Face ID, in the step's own words, and a new window for the confirm. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
   a new sign-in each time. A connection outside Coach's step (Connect again, Connect apps) opens a new window for the confirm
-  instead (`ConnectWindowTest`). The iPhone and iPad follow.
+  instead (`ConnectWindowTest`); on iPhone and iPad, `routineInWindow` opens one.
 
 ## Set up approvals on this device
 

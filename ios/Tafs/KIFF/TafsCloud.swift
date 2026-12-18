@@ -485,6 +485,9 @@ final class TafsCloud {
         /// The saved sign-ins that need the person, soon or stopped (docs/api.md, "Needs you, and the run that waits"),
         /// each read on its own; absent from a tafs cloud before them, or with none.
         var signIns: SignInNeeds? = nil
+        /// Apps whose sign-in ended, for a taf this person manages (`reconnects`, read with `can=reconnect`); absent from
+        /// a tafs cloud before them, or with none.
+        var reconnects: Reconnects? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -584,6 +587,7 @@ final class TafsCloud {
             case headline, labels
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
+            case reconnects
             case look
         }
     }
@@ -594,7 +598,8 @@ final class TafsCloud {
     }
 
     func home() async throws -> Home {
-        try await send("GET", "/v1/home")
+        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them.
+        try await send("GET", "/v1/home?can=reconnect")
     }
 
     /// What happened in tafs itself (kiff/tafs#236, items 15 and 19): a halt or resume, a
@@ -1046,8 +1051,11 @@ final class TafsCloud {
         let account: Bool
         /// How many runs this halt stopped.
         let stopped: Int?
-        /// Halt all's ⓘ sheet, in tafs cloud's words (`GET /v1/halt` `sheet`); none in a language without its words.
+        /// Halt all's ⓘ sheet, in tafs cloud's words (`GET /v1/halt` `sheet`, beside `halt`); none in a language without its words.
         var sheet: SwitchSheet? = nil
+        /// Resume's line on what runs first once it's resumed, in tafs cloud's words (`GET /v1/halt` `held_line`, beside
+        /// `halt`), only when something waits; never the app's own.
+        var heldLine: String? = nil
 
         enum CodingKeys: String, CodingKey {
             case state, runtime, kiff, planque, account, stopped, sheet
@@ -1057,7 +1065,23 @@ final class TafsCloud {
         static let running = Halt(state: .running, haltedAt: nil, runtime: false, kiff: false, planque: false, account: false, stopped: nil)
     }
 
-    private struct HaltResponse: Decodable { let halt: Halt }
+    /// `GET /v1/halt` serves Halt all's sheet and Resume's line beside `halt`, not in it: read apart, so a sheet that isn't
+    /// whole, or a line of another shape, never stops the halt being read.
+    private struct HaltResponse: Decodable {
+        let halt: Halt
+        enum CodingKeys: String, CodingKey { case halt, sheet, heldLine = "held_line" }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            var h = try c.decode(Halt.self, forKey: .halt)
+            if h.sheet == nil { h.sheet = c.switchSheet(forKey: .sheet) }
+            let line = ((try? c.decodeIfPresent(String.self, forKey: .heldLine)) ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            h.heldLine = (line?.isEmpty ?? true) ? nil : line
+            halt = h
+        }
+    }
+
+    /// The halt as `GET /v1/halt` answers it, for a test: the same reading the app makes.
+    static func haltAnswer(_ data: Data) throws -> Halt { try KIFFClient.decoder.decode(HaltResponse.self, from: data).halt }
 
     private func haltPath(_ id: String?) -> String {
         id.map { "/v1/tafs/\(escaped($0))/halt" } ?? "/v1/halt"

@@ -193,9 +193,9 @@ enum Words {
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
         /// No answer from your phone. Nothing was sent.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
-        /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
+        /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
-        /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
+        /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
@@ -1533,14 +1533,24 @@ enum Words {
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
         /// Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome.
         static var pairedSetup: String { Words.line("chrome.paired_setup") }
+        /// An admin turned off pictures of pages for every Chrome on this account.
+        static var picturesAdminOff: String { Words.line("chrome.pictures_admin_off") }
+        /// Deleting the pictures kept…
+        static var picturesDeleting: String { Words.line("chrome.pictures_deleting") }
         /// Your tafs don't take pictures in Chrome yet.
         static var picturesNotYet: String { Words.line("chrome.pictures_not_yet") }
         /// Pictures of pages: off
         static var picturesOff: String { Words.line("chrome.pictures_off") }
+        /// Turn off for every Chrome
+        static var picturesOffAll: String { Words.line("chrome.pictures_off_all") }
+        /// Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted.
+        static var picturesOffAllNote: String { Words.line("chrome.pictures_off_all_note") }
         /// Pictures of pages: on
         static var picturesOn: String { Words.line("chrome.pictures_on") }
-        /// To stop them, withdraw your yes in {place}. That stops all AI use too.
-        static func picturesStop(place: String) -> String { Words.line("chrome.pictures_stop", place) }
+        /// Pictures from this Chrome
+        static var picturesThisChrome: String { Words.line("chrome.pictures_this_chrome") }
+        /// Turning this off also deletes the pictures this Chrome kept.
+        static var picturesThisChromeNote: String { Words.line("chrome.pictures_this_chrome_note") }
         /// To turn them on, go to {place}.
         static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
@@ -1569,7 +1579,7 @@ enum Words {
         static var releaseSensitive: String { Words.line("chrome.release_sensitive") }
         /// Fill a saved sign-in?
         static var releaseTitle: String { Words.line("chrome.release_title") }
-        /// This fill can't be read, so it can't be allowed. You can still refuse it.
+        /// This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it.
         static var releaseUnreadable: String { Words.line("chrome.release_unreadable") }
         /// Username or email
         static var releaseUsername: String { Words.line("chrome.release_username") }
@@ -1783,6 +1793,8 @@ enum Words {
         static func cardDraftNotRead(why: String) -> String { Words.line("coach.card_draft_not_read", why) }
         /// {owner|possessive} Card
         static func cardOf(owner: String) -> String { Words.line("coach.card_of", owner, Words.possessive(owner)) }
+        /// This needs a newer tafs. Open it on another device, or update the app.
+        static var cardOtherDevice: String { Words.line("coach.card_other_device") }
         enum Chats {
             /// Archive
             static var archive: String { Words.line("coach.chats.archive") }
@@ -2296,6 +2308,8 @@ enum Words {
             static func alsoOnMany(tafs: String) -> String { Words.line("connect.apps.also_on_many", tafs) }
             /// Also on {owner|possessive} Card
             static func alsoOnOne(owner: String) -> String { Words.line("connect.apps.also_on_one", owner, Words.possessive(owner)) }
+            /// Help me connect {app} for a taf.
+            static func askCoachFirstMessage(app: String) -> String { Words.line("connect.apps.ask_coach_first_message", app) }
             /// Clearing…
             static var clearing: String { Words.line("connect.apps.clearing") }
             /// App
@@ -2330,6 +2344,8 @@ enum Words {
             static var title: String { Words.line("connect.apps.title") }
             /// Used by {tafs}
             static func usedBy(tafs: String) -> String { Words.line("connect.apps.used_by", tafs) }
+            /// Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account.
+            static var whyThroughCoach: String { Words.line("connect.apps.why_through_coach") }
             /// Your {app} connections
             static func yourConnections(app: String) -> String { Words.line("connect.apps.your_connections", app) }
             /// Yours
@@ -2391,6 +2407,8 @@ enum Words {
         static func connectionIs(status: String) -> String { Words.line("connect.connection_is", status) }
         /// This connection is {status}: {reason}
         static func connectionIsBecause(status: String, reason: String) -> String { Words.line("connect.connection_is_because", status, reason) }
+        /// This connection isn't on this phone.
+        static var connectionNotOnPhone: String { Words.line("connect.connection_not_on_phone") }
         ///  Access to {left} of its apps couldn't be removed: remove it in Connect apps.
         static func connectionsCouldNotDisconnectedDisconnect(left: String) -> String { Words.line("connect.connections_could_not_disconnected_disconnect", left) }
         ///  Its access to apps is removed.
@@ -6603,9 +6621,9 @@ enum Words {
         static var stopAndInstall: String { Words.line("version.stop_and_install") }
         /// The switch wasn't cancelled. {why}
         static func switchNotCancelled(why: String) -> String { Words.line("version.switch_not_cancelled", why) }
-        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before.
         static var tapNarrow: String { Words.line("version.tap_narrow") }
-        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before.
         static var tapWords: String { Words.line("version.tap_words") }
         /// That taf
         static var thatTaf: String { Words.line("version.that_taf") }

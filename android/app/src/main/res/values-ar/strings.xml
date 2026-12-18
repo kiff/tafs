@@ -93,8 +93,8 @@
     <string name="approval_ask_declined_on_unnamed">رُفض الطلب من هاتفك. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم يُرسل شيء.</string>
-    <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
-    <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
+    <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
+    <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا.</string>
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
@@ -947,10 +947,15 @@
     <string name="chrome_pair_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="chrome_paired">تم إقران %1$s.</string>
     <string name="chrome_paired_setup">تم إقران Chrome الخاص بك. تستطيع tafs الخاصة بك العمل هناك على المواقع التي توافق عليها. لا تحتاج إلى تغيير أي شيء في Chrome.</string>
+    <string name="chrome_pictures_admin_off">أوقف مسؤول صور الصفحات لكل Chrome على هذا الحساب.</string>
+    <string name="chrome_pictures_deleting">جارٍ حذف الصور المحفوظة…</string>
     <string name="chrome_pictures_not_yet">لا تلتقط tafs الخاصة بك صورًا في Chrome بعد.</string>
     <string name="chrome_pictures_off">صور الصفحات: متوقفة</string>
+    <string name="chrome_pictures_off_all">إيقاف لكل Chrome</string>
+    <string name="chrome_pictures_off_all_note">تتوقف صور الصفحات لكل Chrome على هذا الحساب، وتُحذف الصور المحفوظة.</string>
     <string name="chrome_pictures_on">صور الصفحات: مفعّلة</string>
-    <string name="chrome_pictures_stop">لإيقافها، اسحب موافقتك في %1$s. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي.</string>
+    <string name="chrome_pictures_this_chrome">صور من Chrome هذا</string>
+    <string name="chrome_pictures_this_chrome_note">إيقاف هذا يحذف أيضًا الصور التي احتفظ بها Chrome هذا.</string>
     <string name="chrome_pictures_turn_on">لتفعيلها، انتقل إلى %1$s.</string>
     <string name="chrome_profile_note">يعمل tafs في ملف Chrome خاص به. سجّل الدخول هناك فقط إلى المواقع التي تريد أن تستخدمها tafs لديك.</string>
     <string name="chrome_refused">استخدم Chrome آخر هذا الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
@@ -965,7 +970,7 @@
     <string name="chrome_release_prompt_username">تسليم اسم المستخدم لـ %1$s</string>
     <string name="chrome_release_sensitive">هذا موقع حساس لم تسمح به لهذا Chrome، لذا لا يمكن السماح به.</string>
     <string name="chrome_release_title">هل تريد ملء بيانات تسجيل دخول محفوظة؟</string>
-    <string name="chrome_release_unreadable">لا يمكن قراءة هذا الملء، لذا لا يمكن السماح به. لا يزال بإمكانك رفضه.</string>
+    <string name="chrome_release_unreadable">لا يسمح هذا التطبيق بملء بيانات تسجيل دخول محفوظة، لذا لا يمكن السماح بهذه الخطوة. لا يزال بإمكانك رفضها.</string>
     <string name="chrome_release_username">اسم المستخدم أو البريد الإلكتروني</string>
     <string name="chrome_remove">إلغاء الإقران</string>
     <string name="chrome_remove_named">إلغاء إقران %1$s</string>
@@ -1067,6 +1072,7 @@
     <string name="coach_card_answer_not_sent">لم يُرسل ردك. %1$s</string>
     <string name="coach_card_draft_not_read">تعذّرت قراءة مسودة KIFF لهذه الـ Card. %1$s</string>
     <string name="coach_card_of">Card الخاصة بـ %1$s</string>
+    <string name="coach_card_other_device">يحتاج هذا إلى إصدار أحدث من tafs. افتحه على جهاز آخر، أو حدّث التطبيق.</string>
     <string name="coach_chats_archive">أرشفة</string>
     <string name="coach_chats_archive_body">تختفي من هذه القائمة على جميع أجهزتك. ستجدها ضمن «المؤرشفة»، حيث يمكنك فتحها أو إعادتها.</string>
     <string name="coach_chats_archive_title">أرشفة هذه المحادثة؟</string>
@@ -1346,6 +1352,7 @@
     <string name="connect_apps_all">الكل</string>
     <string name="connect_apps_also_on_many">موجود أيضًا في Cards: %1$s</string>
     <string name="connect_apps_also_on_one">موجود أيضًا في Card الخاصة بـ %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">ساعدني في توصيل %1$s لـ taf.</string>
     <string name="connect_apps_clearing">جارٍ المسح…</string>
     <string name="connect_apps_column_app">التطبيق</string>
     <string name="connect_apps_column_how">كيف يرتبط</string>
@@ -1363,6 +1370,7 @@
     <string name="connect_apps_search">البحث في التطبيقات</string>
     <string name="connect_apps_title">ربط التطبيقات</string>
     <string name="connect_apps_used_by">يستخدمه %1$s</string>
+    <string name="connect_apps_why_through_coach">تتصل التطبيقات عبر Coach: فهو يرشدك، فلا يحصل كل taf إلا على الإجراءات التي تحتاجها مهمته، وليس على كل ما في حسابك.</string>
     <string name="connect_apps_your_connections">اتصالاتك بـ %1$s</string>
     <string name="connect_apps_yours">لك</string>
     <string name="connect_apps_connect_taf_make_one">تُربط التطبيقات من أجل taf. أنشئ واحدًا أولًا، ثم اربط تطبيقاته هنا.</string>
@@ -1411,6 +1419,7 @@
     <string name="connect_connecting_again_asks_you_approve">" يطلب منك الربط مرة أخرى الموافقة وتسجيل الدخول مجددًا."</string>
     <string name="connect_connection_is">حالة هذا الاتصال: %1$s.</string>
     <string name="connect_connection_is_because">حالة هذا الاتصال: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">هذا الاتصال غير موجود على هذا الهاتف.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" تعذّرت إزالة الوصول إلى %1$s من تطبيقاته: أزله من «ربط التطبيقات»."</string>
     <string name="connect_connections_disconnected">" تمت إزالة وصوله إلى التطبيقات."</string>
     <string name="connect_could_not_cleared_try_again">تعذّر مسح %1$s. حاول مرة أخرى.</string>
@@ -3689,8 +3698,8 @@
     <string name="version_start_trying">بدء التجربة</string>
     <string name="version_stop_and_install">إيقافه وتثبيت</string>
     <string name="version_switch_not_cancelled">لم يُلغَ التبديل. %1$s</string>
-    <string name="version_tap_narrow">Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
-    <string name="version_tap_words">هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
+    <string name="version_tap_narrow">Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل.</string>
+    <string name="version_tap_words">هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل.</string>
     <string name="version_that_taf">ذلك الـ taf</string>
     <string name="version_title">النسخ</string>
     <string name="version_trial_badge">تجربة</string>

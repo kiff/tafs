@@ -1,0 +1,1 @@
+- **A change to a taf's Card keeps the rest as signed, and Coach says each change.** Every Card the change doesn't touch goes in the draft as the owner signed it, a read's too. Coach names what the draft changes, gives a change the owner didn't ask for its own sentence before they approve, and never says the rest is unchanged. tafs cloud. [docs/coach.md](docs/coach.md)

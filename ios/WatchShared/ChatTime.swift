@@ -27,6 +27,17 @@ enum ChatTime {
         return formatter(sameYear ? "EEEMMMd" : "EEEMMMdy", language, calendar.timeZone).string(from: date)
     }
 
+    /// When something must be answered by: the time alone on the calendar's today ("14:05"), else the day with it in
+    /// the language's own order ("Sat, Dec 19, 14:05"), with the year when it isn't this one, as Android's
+    /// `answerByWords`. A hold can wait for days, and a time alone reads as today's.
+    static func deadline(_ date: Date, now: Date = Date(), calendar: Calendar, language: Locale = Words.locale,
+                         twentyFour: Bool = ChatTime.deviceUses24Hour()) -> String {
+        let clock = twentyFour ? "Hm" : "hm"
+        if calendar.isDate(date, inSameDayAs: now) { return formatter(clock, language, calendar.timeZone).string(from: date) }
+        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        return formatter((sameYear ? "EEEMMMd" : "EEEMMMdy") + clock, language, calendar.timeZone).string(from: date)
+    }
+
     /// One formatter per template, language and zone, made once: a long chat draws a time on every row, every render.
     nonisolated(unsafe) private static var made: [String: DateFormatter] = [:]
     private static let lock = NSLock()

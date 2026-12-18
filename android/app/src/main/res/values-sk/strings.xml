@@ -91,8 +91,8 @@
     <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
-    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
-    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
@@ -879,10 +879,15 @@
     <string name="chrome_pair_type_instead">Zadať kód</string>
     <string name="chrome_paired">%1$s je spárovaný.</string>
     <string name="chrome_paired_setup">Váš Chrome je spárovaný. Vaše tafy v ňom môžu pracovať na weboch, ktoré schválite. V Chrome nemusíte nič meniť.</string>
+    <string name="chrome_pictures_admin_off">Správca vypol obrázky stránok pre všetky Chromy v tomto účte.</string>
+    <string name="chrome_pictures_deleting">Mažú sa uložené obrázky…</string>
     <string name="chrome_pictures_not_yet">Vaše tafy v Chrome zatiaľ obrázky nerobia.</string>
     <string name="chrome_pictures_off">Obrázky stránok: vypnuté</string>
+    <string name="chrome_pictures_off_all">Vypnúť pre všetky Chromy</string>
+    <string name="chrome_pictures_off_all_note">Obrázky stránok sa zastavia pre všetky Chromy v tomto účte a uložené obrázky sa vymažú.</string>
     <string name="chrome_pictures_on">Obrázky stránok: zapnuté</string>
-    <string name="chrome_pictures_stop">Ak ich chcete zastaviť, odvolajte súhlas v %1$s. Tým sa zastaví aj všetko používanie AI.</string>
+    <string name="chrome_pictures_this_chrome">Obrázky z tohto Chromu</string>
+    <string name="chrome_pictures_this_chrome_note">Vypnutím sa vymažú aj obrázky, ktoré tento Chrome uložil.</string>
     <string name="chrome_pictures_turn_on">Zapnete ich v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje vo vlastnom profile Chromu. Prihláste sa v ňom len na weby, ktoré majú vaše tafy používať.</string>
     <string name="chrome_refused">Tento kód použil iný Chrome, takže sa nič nespárovalo. Začnite znova.</string>
@@ -897,7 +902,7 @@
     <string name="chrome_release_prompt_username">Uvoľniť používateľské meno pre %1$s</string>
     <string name="chrome_release_sensitive">Ide o citlivú stránku, ktorú ste pre tento Chrome nepovolili, preto ho nemožno povoliť.</string>
     <string name="chrome_release_title">Vyplniť uložené prihlásenie?</string>
-    <string name="chrome_release_unreadable">Toto vyplnenie sa nedá prečítať, preto ho nemožno povoliť. Stále ho môžete odmietnuť.</string>
+    <string name="chrome_release_unreadable">Táto aplikácia nepovoľuje vyplnenie uloženého prihlásenia, preto tento krok nemožno povoliť. Stále ho môžete odmietnuť.</string>
     <string name="chrome_release_username">Používateľské meno alebo e-mail</string>
     <string name="chrome_remove">Zrušiť spárovanie</string>
     <string name="chrome_remove_named">Zrušiť spárovanie %1$s</string>
@@ -999,6 +1004,7 @@
     <string name="coach_card_answer_not_sent">Vaša odpoveď sa neodoslala. %1$s</string>
     <string name="coach_card_draft_not_read">Návrh tejto Card od KIFF sa nepodarilo načítať. %1$s</string>
     <string name="coach_card_of">Card tafu %1$s</string>
+    <string name="coach_card_other_device">Na toto je potrebná novšia verzia tafs. Otvorte to na inom zariadení alebo aktualizujte aplikáciu.</string>
     <string name="coach_chats_archive">Archivovať</string>
     <string name="coach_chats_archive_body">Zmizne z tohto zoznamu na všetkých vašich zariadeniach. Nájdete ho v Archíve, kde ho môžete otvoriť alebo vrátiť.</string>
     <string name="coach_chats_archive_title">Archivovať tento rozhovor?</string>
@@ -1266,6 +1272,7 @@
     <string name="connect_apps_all">Všetky</string>
     <string name="connect_apps_also_on_many">Aj na Card: %1$s</string>
     <string name="connect_apps_also_on_one">Aj na Card: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Pomôž mi pripojiť %1$s pre taf.</string>
     <string name="connect_apps_clearing">Mažem…</string>
     <string name="connect_apps_column_app">Aplikácia</string>
     <string name="connect_apps_column_how">Ako sa pripája</string>
@@ -1283,6 +1290,7 @@
     <string name="connect_apps_search">Hľadať aplikácie</string>
     <string name="connect_apps_title">Pripojiť aplikácie</string>
     <string name="connect_apps_used_by">Používa: %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikácie sa pripájajú cez Coacha: prevedie vás, aby každý taf dostal len akcie, ktoré jeho práca potrebuje, nie všetko vo vašom účte.</string>
     <string name="connect_apps_your_connections">Vaše pripojenia k %1$s</string>
     <string name="connect_apps_yours">Vaše</string>
     <string name="connect_apps_connect_taf_make_one">Aplikácie sa pripájajú pre taf. Najprv jeden vytvorte a potom tu pripojte jeho aplikácie.</string>
@@ -1325,6 +1333,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Opätovné pripojenie vás znova požiada o schválenie a prihlásenie."</string>
     <string name="connect_connection_is">Toto pripojenie je %1$s.</string>
     <string name="connect_connection_is_because">Toto pripojenie je %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Toto pripojenie nie je v tomto telefóne.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Prístup k %1$s jeho aplikáciám sa nepodarilo odobrať: odoberte ho v Pripojiť aplikácie."</string>
     <string name="connect_connections_disconnected">" Jeho prístup k aplikáciám je odobratý."</string>
     <string name="connect_could_not_cleared_try_again">%1$s sa nepodarilo vymazať. Skúste to znova.</string>
@@ -2036,7 +2045,7 @@
     <string name="knob_pause">Pozastaviť</string>
     <string name="knob_raise">Zvýšiť</string>
     <string name="knob_reading_draft">Načítavam číselník, ktorý navrhol Coach…</string>
-    <string name="knob_replaced">Tento číselník nahradil novší.</string>
+    <string name="knob_replaced">Novší číselník nahradil tento.</string>
     <string name="knob_request_title">Žiadosť</string>
     <string name="knob_resume">Obnoviť</string>
     <string name="knob_ring_what">Čo</string>
@@ -3507,8 +3516,8 @@
     <string name="version_start_trying">Začať skúšať</string>
     <string name="version_stop_and_install">Zastaviť a nainštalovať</string>
     <string name="version_switch_not_cancelled">Prepnutie sa nezrušilo. %1$s</string>
-    <string name="version_tap_narrow">Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
-    <string name="version_tap_words">Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
+    <string name="version_tap_narrow">Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol.</string>
+    <string name="version_tap_words">Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Verzie</string>
     <string name="version_trial_badge">Skúška</string>

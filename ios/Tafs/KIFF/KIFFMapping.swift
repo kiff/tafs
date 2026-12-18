@@ -124,13 +124,18 @@ enum KIFFMapping {
         // A taf with no schedule isn't at work until it's told something (kiff/tafs#138, item 55): it reads as ready,
         // not running, in tafs cloud's line ("Works from its doors and its chat" for one with an open door), the app's
         // own only where it sends none.
-        case "working" where h.unscheduled == true:
+        // `state` `working` says only that the taf is on: it reads as at work only while tafs cloud's `work.status` says a
+        // run is open (kiff/tafs work.ts, tafs cloud's (2b)). Between runs it's ready, in tafs cloud's `work.line`
+        // ("Next run Thu 19:00"), as the Mac's and Android's.
+        case "working" where h.unscheduled == true || Self.betweenRuns(h.work):
             taf.state = .idle
             if let line = h.work?.line, !line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 taf.now = visible(line)
                 taf.workLine = visible(line)
-            } else {
+            } else if h.unscheduled == true {
                 taf.now = Words.Taf.Now.worksFromChat
+            } else {
+                taf.now = h.nextRunWords.map(visible) ?? h.nextRun.map { Words.Taf.Now.nextRun(time: "\($0.shortTime)") } ?? Words.Taf.Now.worksFromChat
             }
         // tafs cloud's words when it sent them ("Next run Mon 08:00", with the day): a bare time read
         // as tomorrow. The app's own only from a tafs cloud that sends none.
@@ -315,7 +320,10 @@ enum KIFFMapping {
     /// `coach`: the account's Setup agent, once the app has connected Coach's tools itself; a
     /// held version_install is Coach's only from it (kiff/tafs#206).
     static func held(_ e: KIFFClient.CardException, tafID: UUID, coach: String? = nil) -> HeldCall {
-        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? moneyReason(e) ?? countReason(e)
+        // Once KIFF sends its own view of the amount (`moves`), no figure is built from the call's parameters, here or on
+        // the card: an amount KIFF couldn't read is never shown beside "KIFF couldn't read the amount" (fail-closed).
+        let fromParameters = e.movesField == nil ? moneyReason(e) : nil
+        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? fromParameters ?? countReason(e)
             ?? reasonBreach(e)?.reason ?? e.reason ?? outcomeText(reasonBreach(e)?.outcome)
         // A gateway call is filed under its tool call's id, which says nothing to the owner:
         // what it's on is in its arguments, as KIFF keeps them (kiff/tafs#102).
@@ -333,6 +341,8 @@ enum KIFFMapping {
         call.proposalID = e.proposalID
         // A held mail send KIFF named whole: drawn as it will leave, in place of the reason's lines.
         call.mail = e.mail
+        // A money call's amount, as KIFF read it: its words, never a figure worked out here (cloud#736).
+        call.moves = e.movesField?.value
         // KIFF's ask can run to several lines (a send's recipients, subject and message): the card alone keeps them.
         let lines = visibleLines(reason)
         call.reasonLines = lines.contains("\n") ? lines : nil
@@ -546,6 +556,13 @@ enum KIFFMapping {
 
     /// The amount to show above the answer: a parameter KIFF declares a unit for, in that
     /// unit; otherwise the parameter a breach sums, as a bare number; otherwise none.
+    /// Whether tafs cloud says no run is open for a taf that's on: a `work.status` it sent, and not `working`. A list without
+    /// `work`, or a `work` that didn't read (its status left empty), keeps `state` as it is.
+    static func betweenRuns(_ work: TafsCloud.TafWork.Summary?) -> Bool {
+        guard let status = work?.status, !status.isEmpty else { return false }
+        return status != "working"
+    }
+
     static func amount(of e: KIFFClient.CardException) -> Money? {
         guard let parameters = e.parameters, !parameters.isEmpty else { return nil }
         let units = Dictionary((e.parameterUnits ?? [:]).map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { a, _ in a })

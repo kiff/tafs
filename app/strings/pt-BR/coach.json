@@ -18,6 +18,7 @@
   "coach.approval.title": "O Coach pede a sua aprovação",
   "coach.approved_signed": "Aprovado · login feito em {vendor}",
   "coach.ask_anything_line": "Configure um novo taf, conecte um app ou altere o funcionamento de um.",
+  "coach.card_other_device": "Isso precisa de uma versão mais nova do tafs. Abra em outro dispositivo ou atualize o app.",
   "coach.chats.archive_body": "Sai desta lista em todos os seus dispositivos. Você a encontra em Arquivadas, onde pode abri-la ou restaurá-la.",
   "coach.chats.put_back": "Restaurar",
   "coach.checking_sign_in": "Verificando o login…",

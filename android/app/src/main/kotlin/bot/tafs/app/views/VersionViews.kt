@@ -65,8 +65,6 @@ import kotlinx.coroutines.launch
 internal const val VERSIONS_VIEW_ONLY = "versions-view-only"
 
 /** A version Coach installed itself: its way back's button and what its alert said (install line B). */
-internal const val VERSIONS_GO_BACK = "versions-go-back"
-internal const val VERSIONS_GO_BACK_WORDS = "versions-go-back-words"
 
 /** What the Versions screens ask of the model. */
 class VersionActions(
@@ -84,8 +82,6 @@ class VersionActions(
   val goBack: suspend (String) -> Boolean,
   /** Move the check: the read `check_not_moved` named, sent back to the live version. */
   val moveCheck: suspend (String) -> Boolean = { false },
-  /** Go back from a version Coach installed itself (install line B): signed, with the way back its alert carried. */
-  val goBackFromCoach: suspend (String) -> Boolean = { false },
 )
 
 /**
@@ -94,7 +90,7 @@ class VersionActions(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpenTrial: () -> Unit, onClose: () -> Unit, goBacks: Map<String, bot.tafs.app.push.Alert.GoBack> = emptyMap()) {
+fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpenTrial: () -> Unit, onClose: () -> Unit) {
   val scope = rememberCoroutineScope()
   /** The version whose Card the owner reads before confirming. */
   var reading by remember { mutableStateOf<Version?>(null) }
@@ -138,13 +134,6 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       // With a switch under way it sits under its Finish (SwitchUnderWay) instead.
       if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("versions-error"))
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
-      // A version Coach installed itself, whose alert's Go back was tapped (install line B): what the alert said, and tafs cloud's
-      // button, which asks for the fingerprint and goes back. Gone once used, refused or ended; never offered from view-only.
-      if (!viewOnly) state.goBack(tafId, goBacks, java.time.Instant.now())?.let { back ->
-        var going by remember(back.token) { mutableStateOf(false) }
-        if (back.words.isNotBlank()) Text(back.words, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(VERSIONS_GO_BACK_WORDS))
-        PrimaryButton(back.label, { if (!going) scope.launch { going = true; try { actions.goBackFromCoach(tafId) } finally { going = false } } }, Modifier.fillMaxWidth().testTag(VERSIONS_GO_BACK))
-      }
       // A version live whose check couldn't move after its switch: tafs cloud's words and its button, which moves only the check.
       state.checkNotMoved(tafId)?.let { (_, notMoved) ->
         var moving by remember(notMoved) { mutableStateOf(false) }
@@ -468,17 +457,90 @@ fun VersionCardSheet(
   }
 }
 
-/** The Cards a draft brings, as the owner reads them before confirming: each Card it revises as it is now and as it will be, each new one, and each it removes. */
+/**
+ * The Cards a draft brings, as the owner reads them before confirming: with KIFF's served lines, those, in their groups
+ * (design/card-lines.md); otherwise each Card it revises as it is now and as it will be, and each new one. Each Card it
+ * removes either way.
+ */
 @Composable
 fun DraftCardsView(draft: AgentDraft) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    draftCardsShown(draft).forEach { shown ->
+    if (draft.lines != null) DraftLinesView(draft)
+    else draftCardsShown(draft).forEach { shown ->
       when (shown) {
         is DraftCardShown.New -> NewCards(shown.lines)
         is DraftCardShown.One -> CardView(shown.card, shown.lines)
       }
     }
     draft.retires.orEmpty().forEach { Retired(it) }
+  }
+}
+
+/** The shared words a draft's lines are drawn under: each group's heading, and each category's label by KIFF's id. */
+/**
+ * A draft folded to its words, as the folded and signed rows draw it: served lines under their group headings (so a Can't line
+ * reads as one), else each Card's lines as before.
+ */
+@Composable
+fun DraftLinesFolded(draft: AgentDraft, style: androidx.compose.ui.text.TextStyle) {
+  if (draft.lines == null) {
+    draft.readLines.forEach { Text(it, style = style) }
+    return
+  }
+  draft.linesByGroup.forEach { (group, lines) ->
+    CardLineWords.group(group)?.let { Text(it, style = style.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.testTag("draft-folded-group-$group")) }
+    lines.forEach { Text(it.words, style = style) }
+  }
+}
+
+object CardLineWords {
+  fun group(id: String): String? = bot.tafs.app.kiff.DraftLine.heading(id)
+
+  /** The label for KIFF's category [id]; one this build doesn't know has none, never a guessed one. */
+  fun category(id: String): String? = when (id) {
+    "read" -> Words.Card.Category.read
+    "search" -> Words.Card.Category.search
+    "change" -> Words.Card.Category.change
+    "send" -> Words.Card.Category.send
+    "identity" -> Words.Card.Category.identity
+    "data_out" -> Words.Card.Category.dataOut
+    "money" -> Words.Card.Category.money
+    "closed" -> Words.Card.Category.closed
+    "unclear" -> Words.Card.Category.unclear
+    else -> null
+  }
+
+  /** Each group's mark: goes ahead green, asks first amber, hands to you blue, can't grey. */
+  fun color(group: String): Color = when (group) {
+    "goes_ahead" -> Theme.ok
+    "asks_first" -> Theme.amberText
+    "hands_to_you" -> Theme.blue
+    else -> Theme.dim
+  }
+}
+
+/** A draft's served lines, in their groups: each group's heading, then each line in KIFF's words with its category's label under it. */
+@Composable
+private fun DraftLinesView(draft: AgentDraft) {
+  Column(Modifier.testTag("draft-lines"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    draft.linesByGroup.forEach { (group, lines) ->
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.layout.Box(Modifier.size(8.dp).clip(CircleShape).background(CardLineWords.color(group)))
+        Text(CardLineWords.group(group).orEmpty(), style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("draft-lines-group-$group"))
+      }
+      lines.forEach { line ->
+        Panel {
+          Text(line.words, style = scaled(14, color = Theme.ink))
+          CardLineWords.category(line.category)?.let { label ->
+            Text(
+              label,
+              style = scaled(11, color = Theme.soft),
+              modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.raised).padding(horizontal = 6.dp, vertical = 1.dp),
+            )
+          }
+        }
+      }
+    }
   }
 }
 

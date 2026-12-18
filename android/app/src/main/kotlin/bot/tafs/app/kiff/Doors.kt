@@ -151,15 +151,6 @@ data class DoorCounts(val today: Int? = null, val waiting: Int? = null)
 data class DoorLastRequest(val status: String, val at: String, val words: String? = null)
 
 /**
- * An `api` door's screens and its signed calls: drawn wherever tafs cloud sends them. tafs cloud's own switch (`TAFS_API_DOORS`,
- * per account) decides: off for an account, Coach drafts no door, the list carries no `api` door and its routes answer 404, so
- * there is nothing here to draw. The app never decides it.
- */
-object ApiDoorFeature {
-  const val on = true
-}
-
-/**
  * A key an `api` door's New key made: the key itself, in this one answer only (tafs cloud keeps only its hash), held by the app
  * until its screen closes, never stored. Then its id, last four and when it was made, as the list shows it from then on.
  */
@@ -303,9 +294,6 @@ data class PhoneConnect(
 
   @Serializable
   data class Line(val number: String = "", val country: String = "", val type: String = "", val credits: Long = 0, val until: String = "")
-
-  /** The line the batch and the Card are checked against. */
-  val checked: PhoneLine get() = PhoneLine(number = line.number, country = line.country, type = line.type, credits = line.credits)
 
   /** How many of the four steps this read offers: a step is drawn only when it's exactly one. */
   val steps: Int get() = listOf(!notice.isNullOrBlank(), connect != null, card != null, claim).count { it }
@@ -475,6 +463,10 @@ internal data class DoorResponse(val door: Door)
 
 @Serializable
 internal data class KnockAnswered(val state: String = "")
+
+/** A held reply set aside, as tafs cloud answers it: its run and "set_aside". */
+@kotlinx.serialization.Serializable
+data class HeldReplySetAside(val run: String = "", val state: String = "")
 
 /** A door's message or its answer: which door, who wrote and the email's subject; on the answer, whether it went back. */
 @Serializable

@@ -37,8 +37,6 @@ export const ptBR: Words = {
   hold_run_ended: "Essa execução já tinha terminado, então nada foi feito.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Ao instalar esta versão, parou o que esperava pela sua resposta: a chamada retida foi retirada e a mensagem não foi executada. Você pode enviá-la de novo.",
-  push_installed_unattended_body: "Foi o Coach que a instalou: só mudaram as instruções, com os mesmos Cards. Você pode voltar atrás por 24 horas, a menos que ela ou os Cards dela mudem antes.",
-  go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `A partir da versão ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `A partir da versão ${n}: ${missing.length === 1 ? `sem a alteração da versão ${missing[0]}` : `sem as alterações das versões ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
@@ -146,7 +144,7 @@ export const ptBR: Words = {
   approval_money_lookups: (tool: string) => `Neste rascunho, «${tool}» não está em um Card próprio para consultar pagamentos dentro da tarefa. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_kind_lowered: (tool: string) => `Este Card deixaria «${tool}» perguntar menos do que o KIFF indica. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
-  approval_registered_name: (asked: string, given: string) => `Este Card nomeia «${asked}», mas a conexão dá essa ferramenta ao taf como «${given}». Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_registered_name: (tool: string) => `Este Card nomeia «${tool}» com o nome de outra conexão, não com o que a conexão do taf lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_rules_missing: (tool: string) => `As regras que você aceitou não dizem o que «${tool}» faz acima do limite. Nada foi aprovado. O Coach mostra as regras outra vez.`,
   approval_rules_unpinned: (tool: string) => `As regras que você aceitou dizem que a conexão garante uma regra para «${tool}», mas não é o caso. Nada foi aprovado. O Coach mostra as regras outra vez.`,
   setup_app_action: "Ação do app",

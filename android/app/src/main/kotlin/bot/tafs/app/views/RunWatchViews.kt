@@ -43,15 +43,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /**
- * Watching a run (Coach step 4b), as iOS's `RunWatch`: offered only while [ON], only for a connection in planque's hosted
- * browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else). On from Android 182, on the owner's
- * yes (iPhone and iPad follow); planque's own switch (`PLANQUE_WATCH`) still decides whether a link is given, and a refused one
+ * Watching a run (Coach step 4b), as iOS's `RunWatch`: offered only for a connection in planque's hosted browser, only on
+ * KIFF, and only to whoever manages the taf (planque refuses anyone else), since Android 182 on the owner's yes; planque's own
+ * switch (`PLANQUE_WATCH`) still decides whether a link is given, and a refused one
  * is said in planque's words.
  */
 object RunWatch {
-  const val ON = true
-
-  fun offered(way: String?, mode: Mode, manages: Boolean, on: Boolean = ON): Boolean = on && way == "cloud" && mode == Mode.kiff && manages
+  fun offered(way: String?, mode: Mode, manages: Boolean): Boolean = way == "cloud" && mode == Mode.kiff && manages
 
   /** How often the sheet asks for the latest picture, in milliseconds. */
   const val EVERY_MS = 1500L

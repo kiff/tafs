@@ -53,7 +53,7 @@ import bot.tafs.app.model.HaltWords
 import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.Taf
 import bot.tafs.app.model.Words
-import bot.tafs.app.model.shortTime
+import bot.tafs.app.model.answerByWords
 
 /** What's open beside a tablet's sidebar, highlighted in it, as the iPad's `HomeSelection` (docs/android-app.md, Tablets). */
 internal sealed interface Beside {
@@ -151,7 +151,7 @@ internal fun TabletSidebar(
                   Box(Modifier.size(8.dp).clip(CircleShape).background(Theme.amber))
                   Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("${taf.name}: ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${call.reason} · " + Words.NeedsYou.answerBy(shortTime(call.expiresAt)), style = scaled(12, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${call.reason} · " + Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(12, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
                   }
                 }
               }

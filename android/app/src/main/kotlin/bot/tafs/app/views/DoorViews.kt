@@ -42,6 +42,7 @@ import bot.tafs.app.design.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -113,6 +114,8 @@ class DoorActions(
   val openRimRequest: suspend (String) -> Unit = {},
   /** A door "From another application" (`api`): its keys, opening it again and removing it, each signed. */
   val api: ApiDoorActions = ApiDoorActions(),
+  /** A Card step's draft as this phone checked it against KIFF's own preview, by its exact bytes ([bot.tafs.app.app.AppModel.draftChecks]). */
+  val draftChecks: kotlinx.coroutines.flow.StateFlow<Map<String, bot.tafs.app.kiff.SignCheck.Out>>? = null,
   /** A held reply: Send (signed over the text's hash, behind the fingerprint) and Don't send (taf, reply). */
   val sendReply: suspend (String, bot.tafs.app.kiff.HeldReply) -> Boolean = { _, _ -> false },
   val discardReply: suspend (String, bot.tafs.app.kiff.HeldReply) -> Boolean = { _, _ -> false },
@@ -183,8 +186,13 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
     }
   }
   doors.error?.let { Text(it, style = scaled(13, color = Theme.no)) }
-  doors.sendConnect?.let { step -> SendConnectStep(step, doors.busy, doors.sendError) { scope.launch { actions.giveDoorTools(taf.id) } } }
-  doors.phoneConnect?.let { step -> PhoneConnectStep(step, doors.busy, doors.phoneError) { scope.launch { actions.givePhoneStep(taf.id) } } }
+  val checks = actions.draftChecks?.collectAsState()?.value.orEmpty()
+  doors.sendConnect?.let { step ->
+    SendConnectStep(step, doors.busy, doors.sendError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.giveDoorTools(taf.id) } }
+  }
+  doors.phoneConnect?.let { step ->
+    PhoneConnectStep(step, doors.busy, doors.phoneError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.givePhoneStep(taf.id) } }
+  }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -197,7 +205,7 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(bottom = 16.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        if (door.kind == "api" && bot.tafs.app.kiff.ApiDoorFeature.on) ApiDoorPanels(taf, door, doors, actions.api, onRemove = { removing = door })
+        if (door.kind == "api") ApiDoorPanels(taf, door, doors, actions.api, onRemove = { removing = door })
         else DoorPanels(taf, door, doors, myEmail, actions, onPair = { pairing = door }, onRemove = { removing = door })
         // What the door's service refused (a switch, open, unpair), in the sheet where it was tapped: the list's own line is under it.
         doors.error?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DOOR_SHEET_ERROR)) }
@@ -257,26 +265,23 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
  * person's press. The claim's own yes comes after, from KIFF, in Needs you.
  */
 @Composable
-internal fun PhoneConnectStep(step: bot.tafs.app.kiff.PhoneConnect, busy: Boolean, error: String?, give: () -> Unit) {
+internal fun PhoneConnectStep(step: bot.tafs.app.kiff.PhoneConnect, busy: Boolean, error: String?, check: bot.tafs.app.kiff.SignCheck.Out?, give: () -> Unit) {
+  // A Card step draws only KIFF's lines from this phone's own preview of its exact bytes, and offers to sign only on a passed check.
+  val signs = check as? bot.tafs.app.kiff.SignCheck.Out.Sign
+  val cardHolds = step.card == null || signs != null
   Column(Modifier.fillMaxWidth().testTag(PHONE_CONNECT), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
     step.notice?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.testTag(PHONE_NOTICE)) }
     step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
-    step.card?.let { card ->
-      card.cardTitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.ink)) }
-      card.words.forEach { (title, lines) ->
-        if (title.isNotBlank()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
-      }
-    }
+    if (step.card != null) signs?.lines?.forEach { lines -> lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) } }
     val label = when {
       !step.notice.isNullOrBlank() -> step.words.confirm.ifBlank { Words.Common.`continue` }
       step.claim -> step.words.claim.ifBlank { Words.Common.`continue` }
       else -> Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current)
     }
-    bot.tafs.app.design.PrimaryButton(label, give, enabled = !busy && step.card?.unworded != true, modifier = Modifier.confirms().testTag(PHONE_CONNECT_GIVE))
-    if (step.card?.unworded == true) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
+    bot.tafs.app.design.PrimaryButton(label, give, enabled = !busy && cardHolds, modifier = Modifier.confirms().testTag(PHONE_CONNECT_GIVE))
+    if (!cardHolds && check != null) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
@@ -286,27 +291,23 @@ const val PHONE_NOTICE = "phone-notice"
 const val PHONE_CONNECT_GIVE = "phone-connect-give"
 
 @Composable
-internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, give: () -> Unit) {
+internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, check: bot.tafs.app.kiff.SignCheck.Out?, give: () -> Unit) {
+  val signs = check as? bot.tafs.app.kiff.SignCheck.Out.Sign
+  val cardHolds = step.card == null || signs != null
   Column(Modifier.fillMaxWidth().testTag("send-connect"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
     step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
-    step.card?.let { card ->
-      card.cardTitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.ink)) }
-      card.words.forEach { (title, lines) ->
-        if (title.isNotBlank()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
-      }
-    }
+    if (step.card != null) signs?.lines?.forEach { lines -> lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) } }
     // What any other send does: tafs cloud's rule with door_answer's count from the Card signed here, else its `other`.
     step.anyOtherLine.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
     bot.tafs.app.design.PrimaryButton(
       Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current),
       give,
-      enabled = !busy && step.card?.unworded != true,
+      enabled = !busy && cardHolds,
       modifier = Modifier.confirms().testTag("send-connect-give"),
     )
-    if (step.card?.unworded == true) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
+    if (!cardHolds && check != null) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }

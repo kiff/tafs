@@ -1,0 +1,1 @@
+- Android: a connector key minted for Coach's first-start enrolment and not taken (a dismissed fingerprint, planque not answering) is handed over on the next Start instead of a second one being minted.

@@ -32,13 +32,16 @@ export function connectLinesConfig(k: Record<string, unknown>): ConnectLinesConf
   return { roleArn, instanceArn, flowID, region: m[1]! };
 }
 
-/** Connect's answer as one of the three kinds the relay tells apart; never its message, which can name the number. */
+/**
+ * Connect's or STS's answer as one of the three kinds the relay tells apart; never its message, which can name the
+ * number. The answer stays as the cause, so errorKind logs its name and HTTP status beside the kind.
+ */
 function kindOf(err: unknown): PhoneLineError {
   const name = (err as { name?: unknown })?.name;
-  if (name === "AccessDeniedException") return new PhoneLineError("denied", "Connect denied tafs cloud's role");
+  if (name === "AccessDeniedException") return new PhoneLineError("denied", "Connect denied tafs cloud's role", err);
   if (name === "InvalidParameterException" || name === "ResourceNotFoundException" || name === "ResourceConflictException"
-    || name === "IdempotencyException" || name === "ResourceInUseException") return new PhoneLineError("refused", `Connect refused it (${name})`);
-  return new PhoneLineError("failed", `Connect failed (${typeof name === "string" ? name : "unknown"})`);
+    || name === "IdempotencyException" || name === "ResourceInUseException") return new PhoneLineError("refused", `Connect refused it (${name})`, err);
+  return new PhoneLineError("failed", `Connect failed (${typeof name === "string" ? name : "unknown"})`, err);
 }
 
 export function connectLines(cfg: ConnectLinesConfig, sts = new STSClient({ region: cfg.region })): PhoneLines {

@@ -447,6 +447,9 @@ data class HomeDoorLight(
   /** Replies at this door waiting for the owner to send them, and the newest one's line, as its notification said it. */
   val replies: Int = 0,
   @SerialName("reply_line") val replyLine: String? = null,
+  /** The newest held reply's run, and Set aside's words, when tafs cloud offers it: Needs you's row sets that reply aside. */
+  @SerialName("reply_run") val replyRun: String? = null,
+  @SerialName("reply_set_aside") val replySetAside: String? = null,
 )
 
 /** A mission, as its label carries it on Home: what the filtered list's mission row shows, and the id its log is read by. */
@@ -932,6 +935,8 @@ data class CardException(
   val details: JsonElement? = null,
   val amount: JsonElement? = null,
   @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** For a held money call, what it moves as KIFF read it (KIFF's `moves`), read apart ([bot.tafs.app.model.HeldMoves.read]). */
+  val moves: JsonElement? = null,
   /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
   @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
   /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */
@@ -1038,31 +1043,10 @@ data class HeldBrowser(
   val context: HeldBrowserContext? = null,
   val checkout: HeldCheckout? = null,
   val chrome: HeldChrome? = null,
-  /**
-   * A sealed fill (docs/chrome.md, "The phone's release card"): the held step's own fields, which the release signs byte for
-   * byte. Nothing else in it is trusted: which sites the fill may go to is read from this phone's own signed grants, never from
-   * the block. Absent for any other step, and until planque holds a sealed fill.
-   */
-  @SerialName("release_fields") val releaseFields: HeldReleaseFields? = null,
-  /** It asks for a fill in the person's Chrome, read from the block as sent ([TolerantBrowser]): allowed only with its release. */
+  /** It asks for a fill in the person's Chrome, read from the block as sent ([TolerantBrowser]): never allowed from the phone. */
   @kotlinx.serialization.Transient val needsRelease: Boolean = false,
   /** The block's own hash, as it was served ([TolerantBrowser.servedSha256]): what KIFF's `browser_sha256` must equal. */
   @kotlinx.serialization.Transient val servedSha256: String? = null,
-)
-
-/**
- * A held sealed fill's fields as planque's block carries them (`release_fields`): never the value, only which saved sign-in,
- * where, and for which field. The release signs exactly these.
- */
-@Serializable
-data class HeldReleaseFields(
-  @SerialName("chrome_id") val chromeId: String = "",
-  val op: String = "",
-  /** The handle, `sec_<id>:password` or `sec_<id>:username`: the card reads the part from it, never from planque's words. */
-  val sealed: String = "",
-  val origin: String = "",
-  @SerialName("field_ref") val fieldRef: String = "",
-  @SerialName("read_id") val readId: String = "",
 )
 
 @Serializable

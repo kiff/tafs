@@ -88,8 +88,8 @@
     <string name="approval_ask_declined_on_unnamed">已在您的手機上拒絕。未傳送任何內容。</string>
     <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
     <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未傳送任何內容。</string>
-    <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
-    <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
+    <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。</string>
+    <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。</string>
     <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">改為輸入代碼</string>
     <string name="chrome_paired">%1$s 已配對。</string>
     <string name="chrome_paired_setup">您的 Chrome 已配對。您的 taf 可以在您核准的網站上於那裡作業。您不需要在 Chrome 中變更任何設定。</string>
+    <string name="chrome_pictures_admin_off">管理員已關閉此帳戶中每個 Chrome 的頁面圖片。</string>
+    <string name="chrome_pictures_deleting">正在刪除已保存的圖片…</string>
     <string name="chrome_pictures_not_yet">您的 taf 還不會在 Chrome 中拍攝圖片。</string>
     <string name="chrome_pictures_off">頁面圖片：關閉</string>
+    <string name="chrome_pictures_off_all">為每個 Chrome 關閉</string>
+    <string name="chrome_pictures_off_all_note">此帳戶中每個 Chrome 的頁面圖片都會停止，已保存的圖片也會刪除。</string>
     <string name="chrome_pictures_on">頁面圖片：開啟</string>
-    <string name="chrome_pictures_stop">若要停止，請在「%1$s」中撤回您的同意。這也會停止所有 AI 的使用。</string>
+    <string name="chrome_pictures_this_chrome">來自這個 Chrome 的圖片</string>
+    <string name="chrome_pictures_this_chrome_note">關閉後，這個 Chrome 保存的圖片也會刪除。</string>
     <string name="chrome_pictures_turn_on">若要開啟，請前往「%1$s」。</string>
     <string name="chrome_profile_note">tafs 在它自己的 Chrome 設定檔中運作。請只在該設定檔中登入您想讓 taf 使用的網站。</string>
     <string name="chrome_refused">另一個 Chrome 使用了此代碼，因此未配對任何項目。請重新開始。</string>
@@ -795,7 +800,7 @@
     <string name="chrome_release_prompt_username">為 %1$s 提供使用者名稱</string>
     <string name="chrome_release_sensitive">這是你未替這個 Chrome 允許的敏感網站，因此無法允許。</string>
     <string name="chrome_release_title">要填入已儲存的登入資訊嗎？</string>
-    <string name="chrome_release_unreadable">無法讀取這次填入，因此無法允許。你仍可拒絕。</string>
+    <string name="chrome_release_unreadable">此應用程式不允許填入已儲存的登入資訊，因此無法允許這個步驟。你仍可拒絕。</string>
     <string name="chrome_release_username">使用者名稱或電子郵件</string>
     <string name="chrome_remove">取消配對</string>
     <string name="chrome_remove_named">取消配對 %1$s</string>
@@ -897,6 +902,7 @@
     <string name="coach_card_answer_not_sent">您的回覆未傳送。%1$s</string>
     <string name="coach_card_draft_not_read">無法讀取 KIFF 的此 Card 草稿。%1$s</string>
     <string name="coach_card_of">%1$s的 Card</string>
+    <string name="coach_card_other_device">這需要較新版本的 tafs。請在另一部裝置上開啟，或更新 App。</string>
     <string name="coach_chats_archive">封存</string>
     <string name="coach_chats_archive_body">它會從您所有裝置上的這份清單中消失。您可以在「已封存」中找到它，並在那裡開啟或放回。</string>
     <string name="coach_chats_archive_title">要封存這個對話嗎？</string>
@@ -1146,6 +1152,7 @@
     <string name="connect_apps_all">全部</string>
     <string name="connect_apps_also_on_many">也在 %1$s 的 Card 上</string>
     <string name="connect_apps_also_on_one">也在%1$s的 Card 上</string>
+    <string name="connect_apps_ask_coach_first_message">幫我為一個 taf 連接 %1$s。</string>
     <string name="connect_apps_clearing">清除中…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">連接方式</string>
@@ -1163,6 +1170,7 @@
     <string name="connect_apps_search">搜尋 App</string>
     <string name="connect_apps_title">連接 App</string>
     <string name="connect_apps_used_by">使用者：%1$s</string>
+    <string name="connect_apps_why_through_coach">應用程式透過 Coach 連接：Coach 會引導您，讓每個 taf 只取得它的工作所需的動作，而不是您帳戶中的所有內容。</string>
     <string name="connect_apps_your_connections">您的 %1$s 連線</string>
     <string name="connect_apps_yours">您的</string>
     <string name="connect_apps_connect_taf_make_one">App 是為 taf 連接的。請先建立一個，再在這裡連接它的 App。</string>
@@ -1196,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" 再次連接時，會請您核准並重新登入。"</string>
     <string name="connect_connection_is">此連線%1$s。</string>
     <string name="connect_connection_is_because">此連線%1$s：%2$s</string>
+    <string name="connect_connection_not_on_phone">這個連線不在這部手機上。</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" 無法移除它的 %1$s 個 App 的存取權限：請在「連接 App」中移除。"</string>
     <string name="connect_connections_disconnected">" 它對 App 的存取權限已移除。"</string>
     <string name="connect_could_not_cleared_try_again">無法清除 %1$s 項。請再試一次。</string>
@@ -3234,8 +3243,8 @@
     <string name="version_start_trying">開始試用</string>
     <string name="version_stop_and_install">停止並安裝</string>
     <string name="version_switch_not_cancelled">切換未取消。%1$s</string>
-    <string name="version_tap_narrow">這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。</string>
-    <string name="version_tap_words">這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。</string>
+    <string name="version_tap_narrow">這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事。</string>
+    <string name="version_tap_words">這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事。</string>
     <string name="version_that_taf">那個 taf</string>
     <string name="version_title">版本</string>
     <string name="version_trial_badge">試用</string>

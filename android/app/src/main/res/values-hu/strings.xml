@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Elutasítva a telefonodon. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem ment el.</string>
-    <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
-    <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
+    <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">Kód beírása</string>
     <string name="chrome_paired">%1$s párosítva.</string>
     <string name="chrome_paired_setup">A Chrome-od párosítva van. A tafjaid ott dolgozhatnak az általad jóváhagyott webhelyeken. A Chrome-ban semmit sem kell módosítanod.</string>
+    <string name="chrome_pictures_admin_off">Egy admin kikapcsolta az oldalképeket a fiók minden Chrome-jában.</string>
+    <string name="chrome_pictures_deleting">Az elmentett képek törlése folyamatban…</string>
     <string name="chrome_pictures_not_yet">A tafjaid még nem készítenek képeket a Chrome-ban.</string>
     <string name="chrome_pictures_off">Oldalképek: ki</string>
+    <string name="chrome_pictures_off_all">Kikapcsolás minden Chrome-ban</string>
+    <string name="chrome_pictures_off_all_note">Az oldalképek leállnak a fiók minden Chrome-jában, az elmentett képek pedig törlődnek.</string>
     <string name="chrome_pictures_on">Oldalképek: be</string>
-    <string name="chrome_pictures_stop">A leállításukhoz vond vissza a hozzájárulásodat itt: %1$s. Ez minden MI-használatot is leállít.</string>
+    <string name="chrome_pictures_this_chrome">Képek ebből a Chrome-ból</string>
+    <string name="chrome_pictures_this_chrome_note">Ha kikapcsolod, az ebben a Chrome-ban elmentett képek is törlődnek.</string>
     <string name="chrome_pictures_turn_on">A bekapcsolásukhoz menj ide: %1$s.</string>
     <string name="chrome_profile_note">A tafs saját Chrome-profilban dolgozik. Ott csak azokba a webhelyekbe jelentkezz be, amelyeket a tafjaidnak használniuk kell.</string>
     <string name="chrome_refused">Egy másik Chrome használta ezt a kódot, így semmi sem lett párosítva. Kezdd újra.</string>
@@ -829,7 +834,7 @@
     <string name="chrome_release_prompt_username">Felhasználónév átadása: %1$s</string>
     <string name="chrome_release_sensitive">Ez egy érzékeny webhely, amelyet nem engedélyezett ehhez a Chrome-hoz, ezért nem engedélyezhető.</string>
     <string name="chrome_release_title">Kitölti a mentett bejelentkezést?</string>
-    <string name="chrome_release_unreadable">Ez a kitöltés nem olvasható, ezért nem engedélyezhető. Elutasítani továbbra is lehet.</string>
+    <string name="chrome_release_unreadable">Ez az alkalmazás nem engedi mentett bejelentkezési adatok kitöltését, ezért ez a lépés nem engedélyezhető. Elutasítani továbbra is lehet.</string>
     <string name="chrome_release_username">Felhasználónév vagy e-mail</string>
     <string name="chrome_remove">Párosítás megszüntetése</string>
     <string name="chrome_remove_named">Párosítás megszüntetése: %1$s</string>
@@ -931,6 +936,7 @@
     <string name="coach_card_answer_not_sent">A válaszod nem ment el. %1$s</string>
     <string name="coach_card_draft_not_read">A KIFF vázlatát ehhez a Cardhoz nem sikerült beolvasni. %1$s</string>
     <string name="coach_card_of">%1$s Cardja</string>
+    <string name="coach_card_other_device">Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást.</string>
     <string name="coach_chats_archive">Archiválás</string>
     <string name="coach_chats_archive_body">Eltűnik erről a listáról az összes eszközödön. Az Archivált részben találod, ahol megnyithatod vagy visszateheted.</string>
     <string name="coach_chats_archive_title">Archiválod ezt a beszélgetést?</string>
@@ -1186,6 +1192,7 @@
     <string name="connect_apps_all">Összes</string>
     <string name="connect_apps_also_on_many">Ezek Cardjain is szerepel: %1$s</string>
     <string name="connect_apps_also_on_one">Ennek a Cardján is szerepel: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Segíts csatlakoztatni a(z) %1$s alkalmazást egy tafhoz.</string>
     <string name="connect_apps_clearing">Törlés…</string>
     <string name="connect_apps_column_app">Alkalmazás</string>
     <string name="connect_apps_column_how">Hogyan csatlakozik</string>
@@ -1203,6 +1210,7 @@
     <string name="connect_apps_search">Alkalmazások keresése</string>
     <string name="connect_apps_title">Alkalmazások csatlakoztatása</string>
     <string name="connect_apps_used_by">Használja: %1$s</string>
+    <string name="connect_apps_why_through_coach">Az alkalmazások a Coachon keresztül csatlakoznak: végigvezet, így minden taf csak azokat a műveleteket kapja meg, amelyekre a feladatához szüksége van, nem mindent a fiókodban.</string>
     <string name="connect_apps_your_connections">A(z) %1$s kapcsolataid</string>
     <string name="connect_apps_yours">A tieid</string>
     <string name="connect_apps_connect_taf_make_one">Az alkalmazások egy tafhoz csatlakoznak. Előbb hozz létre egyet, aztán itt csatlakoztasd az alkalmazásait.</string>
@@ -1239,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Az újbóli csatlakoztatáshoz újra jóvá kell hagynod és be kell jelentkezned."</string>
     <string name="connect_connection_is">Ennek a kapcsolatnak az állapota: %1$s.</string>
     <string name="connect_connection_is_because">Ennek a kapcsolatnak az állapota: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Ez a kapcsolat nincs ezen a telefonon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" %1$s alkalmazásához való hozzáférését nem sikerült megszüntetni: szüntesd meg az Alkalmazások csatlakoztatása részben."</string>
     <string name="connect_connections_disconnected">" Az alkalmazásokhoz való hozzáférése megszűnt."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nem törölhető. Próbáld újra.</string>
@@ -3325,8 +3334,8 @@
     <string name="version_start_trying">Próba indítása</string>
     <string name="version_stop_and_install">Leállítás és telepítés</string>
     <string name="version_switch_not_cancelled">Az átváltás nem lett megszakítva. %1$s</string>
-    <string name="version_tap_narrow">Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.</string>
-    <string name="version_tap_words">Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.</string>
+    <string name="version_tap_narrow">Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett.</string>
+    <string name="version_tap_words">Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett.</string>
     <string name="version_that_taf">Az a taf</string>
     <string name="version_title">Verziók</string>
     <string name="version_trial_badge">Próba</string>

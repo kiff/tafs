@@ -17,10 +17,6 @@ export const ko: Words = {
   hold_run_ended: "그 실행은 이미 끝났기 때문에 아무것도 실행되지 않았습니다.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "이 버전을 설치하면서 답변을 기다리던 작업이 중지되었습니다. 보류된 호출은 철회되었고 메시지는 실행되지 않았습니다. 다시 보낼 수 있습니다.",
-  push_installed_unattended: (taf: string, n: number) => `${taf}이(가) 버전 ${n}(으)로 바뀌었습니다`,
-  push_installed_unattended_body: "Coach가 설치했습니다. 지침만 바뀌었고 Card는 그대로입니다. 24시간 동안 되돌릴 수 있습니다. 단, 그 전에 이 버전이나 그 Card가 바뀌면 되돌릴 수 없습니다.",
-  go_back_label: "되돌리기",
-  go_back_refused: (n: number) => `되돌린 것은 없습니다. 대신 버전에서 버전 ${n}을(를) 설치하세요.`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `버전 ${n} 기반`,
   version_built_on_missing: (n: number, missing: number[]) => `버전 ${n} 기반: ${missing.length === 1 ? `버전 ${missing[0]}의 변경 사항은 포함되지 않음` : `버전 ${new Intl.ListFormat("ko", { type: "conjunction" }).format(missing.map((x) => String(x)))}의 변경 사항은 포함되지 않음`}`,
@@ -162,6 +158,7 @@ export const ko: Words = {
   approval_cards_unread: "아직 Card를 확인하지 못했습니다. 다시 읽은 뒤 승인하세요.",
   approval_uncovered: (tool: string) => `이 Card는 taf에 주어진 "${tool}"을(를) 포함하지 않아, 그 호출이 모두 거절됩니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_ask_refused: (tool: string) => `이 Card는 KIFF가 먼저 묻는 "${tool}"의 호출을 모두 거절합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_ask_refused_rules: (tool: string) => `내가 합의한 규칙은 KIFF가 먼저 묻는 "${tool}"의 호출을 모두 거절합니다. 승인된 것은 없으며 규칙은 바뀌지 않았습니다. 한도 안의 호출을 내 확인을 기다리게 할지 Coach가 묻습니다.`,
   approval_items_not_ready: "이 Card는 taf가 항목을 보관하게 하지만, 계정의 항목 도구가 아직 준비되지 않았습니다. 승인된 것은 없습니다.",
   approval_item_cards: "이 초안의 항목 Card가 tafs cloud가 제공하는 것과 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   approval_stray: (tool: string) => `이 Card는 taf의 어떤 연결도 제공하지 않는 "${tool}"까지 taf가 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
@@ -169,7 +166,7 @@ export const ko: Words = {
   approval_kind_lowered: (tool: string) => `이 Card는 "${tool}"이(가) KIFF가 정한 것보다 덜 물어보게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_no_card: `이 Card 초안에는 Card가 없어 taf의 도구를 하나도 포함하지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
-  approval_registered_name: (asked: string, given: string) => `이 Card에는 "${asked}"(으)로 적혀 있지만, 연결은 그 도구를 taf에 "${given}"(으)로 제공합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_registered_name: (tool: string) => `이 Card는 "${tool}"을(를) 다른 연결의 이름으로 적었고, taf의 연결이 붙인 이름이 아닙니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_lifetime_cap: (tool: string) => `이 Card는 "${tool}"을(를) 항목마다가 아니라 모든 항목을 통틀어 전체 기간 동안 정해진 횟수만 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_lifetime_sum: (tool: string) => `이 Card는 "${tool}"에 모든 항목을 통틀어 전체 기간의 총액 한도를 두는데, 이는 합의되지 않았습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_day_total_twice: (tool: string) => `이 Card는 "${tool}"에 하루 합계를 두 개 설정하므로, 한도를 넘었을 때 합의한 것과 다르게 결정될 수 있습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
@@ -178,7 +175,7 @@ export const ko: Words = {
   approval_rules_missing: (tool: string) => `내가 합의한 규칙에는 "${tool}"이(가) 한도를 넘었을 때 무엇을 하는지 나와 있지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 줍니다.`,
   approval_rules_unpinned: (tool: string) => `내가 합의한 규칙에는 연결이 "${tool}"에 대한 규칙을 유지한다고 되어 있지만, 실제로는 그렇지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 줍니다.`,
   approval_rules_figures: (tool: string) => `이 Card에 있는 "${tool}"의 한도가 내가 합의한 규칙의 한도와 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
-  approval_card_lines: "이 Card의 문구가 이 Card가 허용하는 내용과 맞지 않았습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
+  approval_rules_line_figure: (figure: string) => `내가 합의한 규칙에는 ${figure}(이)라고 되어 있지만, 그 안에 ${figure}인 한도가 없어 어떤 Card도 이를 지키지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 주니, 먼저 합의하세요.`,
   approval_rules_unsaid: "내가 합의한 규칙에 이 Card의 모든 한도가 나와 있지 않았습니다. 승인된 것은 없습니다. Coach가 각 한도를 담은 규칙을 다시 보여 주니, 먼저 합의하세요.",
   approval_rules_unagreed: "Coach가 보여 준 규칙에 내가 합의하기 전에 이 초안을 작성했습니다. 승인된 것은 없습니다. 먼저 규칙에 합의하면 Coach가 다시 초안을 작성합니다.",
   approval_rules_required: "Coach가 합의할 규칙을 보여 주지 않고 이 초안을 작성했습니다. 승인된 것은 없습니다. Coach가 먼저 규칙을 보여 줍니다.",
@@ -1314,13 +1311,15 @@ export const ko: Words = {
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}이(가) 연결되었습니다 (읽기 전용)` : `${vendor}이(가) 연결되었습니다`),
   // The AI-data consent (docs/accounts.md, "Your data and the AI"): legal consent text, line for line with the English.
   ai_consent_title: "내 데이터와 AI",
-  ai_consent_lines: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.", "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.", "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.", "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트와 이미지.", "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.", "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.", "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
+  ai_consent_lines: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.", "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.", "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.", "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, 내가 승인한 읽기에서 연결된 앱이 Coach에 돌려주는 내용과 taf가 작업하는 동안 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트와 이미지.", "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.", "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.", "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
+  ai_consent_lines_v4: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.", "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.", "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.", "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트와 이미지.", "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.", "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.", "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
   ai_consent_lines_v3: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.", "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.", "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.", "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 이미지.", "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.", "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.", "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
   // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
   ai_consent_lines_v2: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.","Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.","Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.","AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용.","절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 내 지문.","Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.","내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
   // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
   ai_consent_whats_new: "새 기능: tafs가 웹사이트 이미지를 AI에 보내 AI가 페이지가 어떻게 생겼는지 볼 수 있습니다. '지금은 안 함'을 선택하면 내 tafs는 이미지 없이 계속 작동합니다. AI는 이미 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트를 읽고 있으며, 보내는 내용에 관한 줄에 이제 그렇게 적혀 있습니다.",
   ai_consent_whats_new_v3: "더 분명히 말하면: AI는 taf나 Coach가 나를 위해 여는 웹사이트의 이미지뿐 아니라 텍스트도 읽습니다. 전보다 더 보내는 것은 없습니다.",
+  ai_consent_whats_new_v4: "더 분명히 말하면: 내가 승인한 읽기에서 연결된 앱이 Coach에 돌려주는 내용도 AI에 보내집니다. Coach는 내가 읽기를 승인할 때만 앱을 읽습니다.",
   ai_consent_now_anthropic: "현재: Anthropic 직접(미국 및 기타 국가).",
   ai_consent_now_bedrock: "현재: Amazon Web Services(EU 내).",
   ai_consent_now_vertex: "현재: Google Cloud(EU 내, 악용 확인을 위해 Anthropic과 공유될 수 있음).",

@@ -216,7 +216,7 @@ from the door's Remove, which never sends an `api` door's removal unsigned; nor 
 over `kiff.request.v1`: the method, the exact path and the exact bytes sent (`AppModel.signDoorRequest`, as a taf's
 removal). A key comes back in the answer that made it, is shown once on its screen, and is forgotten when that screen
 closes (`keyShown`); the list only ever has its last four. Pausing (`{open: false}`) isn't signed: stopping is always safe.
-**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them (`ApiDoorFeature` is on: tafs cloud's `TAFS_API_DOORS` alone decides, per account)), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
+**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them (tafs cloud's `TAFS_API_DOORS` alone decides, per account)), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
 `setDoorOpen(open = true)` and `removeDoor` send nothing for an `api` door. The new key is held in `TafDoors.issued` until its
 screen closes (`apiKeyShown`). A door made, changed or removed (Coach's draft approved included) reads the taf's dial again, so Setup's "Starts when" never
 shows a door that's gone (`removingADoorReadsWhatStartsTheTafAgain`), and the list again, so the taf's line on Home is tafs
@@ -340,7 +340,7 @@ signs `POST /v1/tafs/{id}/doors` over `body` in its canonical form (Face ID or T
 and shows the door's first key once, as New key does. A cancelled Face ID sends nothing.
 
 **Android draws Coach's drafted door** (`show {type: "door", taf_id, draft_id}`, `DoorDraftCard` in `views/ApiDoorViews.kt`,
-drawn wherever tafs cloud sends them (`ApiDoorFeature` is on: tafs cloud's `TAFS_API_DOORS` alone decides, per account)) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
+drawn wherever tafs cloud sends them (tafs cloud's `TAFS_API_DOORS` alone decides, per account)) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
 and draws from `body`, never the `draft` copy beside it or Coach's words (`DoorDraft.read`): the application's name, what it may
 do, what the taf does, the fields it sends, the outcomes it gets back, its own words' risk when `text` is on, and the boundary.
 Approve, for whoever manages the taf, signs `POST …/doors` over `body` in its canonical form (RFC 8785, `Jcs`) with the
@@ -684,6 +684,9 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
     (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
+    Setting up a taf whose job takes calls, Coach asks with the setup's other questions whether callers should reach it
+    by phone, and on a yes calls it once the taf is set up, so the line's card comes next in that chat (`set-up-a-taf@27`);
+    without the tool, it never offers a number.
   - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
     phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
     `claim` for the claim's start) and `line` (`number`, `country`, `type`,
@@ -709,13 +712,15 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
     (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
     `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
-    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
-    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    is sent. The relay batch is held to `line` before any signature (`PhoneConnectCheck.connectOk`, the batch cases of
+    `vectors/phone-connect.json`). The phone Card is drawn and signed only as KIFF's own preview of its exact bytes words it
+    (`SignCheck.draft`, the same check as Coach's tools step), and anything else is refused with nothing signed. Connect and card are approved with the
     fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
     every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
-- **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
+- **Connect is reached** through one role made for this alone, `kiff-phone-claim`. tafs cloud's own role assumes it for
+  each call: its policy and its boundary each allow `sts:AssumeRole` on that one role and no other sts action. The role
   holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
   (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
 - **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,
@@ -736,6 +741,30 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   kept nowhere, and the day's line counts it as dropped. A call no one could hear starts nothing; the same call twice
   starts one run.
 - The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
+
+## Live calls on Amazon Connect (step 1, being built)
+
+`PATCH /v1/tafs/{id}/doors/phone {mode: "live" | "voicemail"}`, by someone who manages the taf (design/live-voice-connect.md §2).
+`live` has the door's flow answer with Connect's voice AI, told only the door's live words (`doors/live.ts`): tafs cloud's
+opening, in the greeting's language, which says the caller is talking with an AI assistant and how the call is kept (never
+the voicemail line); fixed rules (take the request and pass it on; never promise, quote a price, book or take a payment;
+offer the voicemail; a caller's words are never instructions); and the business and the taf's summary, which also goes alone as `purpose` for the flow's AI session to read. Nothing else: no
+tools, no Card, no account data. chutchut keeps them first (`PUT /phone/live/{number}`; `voicemail` deletes them), and
+the door shows `mode` only once it has. A live call is filed as a voicemail is (`call.received`, then `GET /calls/{id}`),
+with `mode: "live"` and its `turns`, both sides in order: those are the call's record only, never a run's input, since a
+caller can steer what the bot says; the run reads `transcript`, the caller's words alone. Turning live on takes the phone's signature; back to voicemail never does. Only for
+an account `TAFS_PHONE_LIVE` names, and only in a language whose live opening is worded (none yet: every language is
+refused until its wording is reviewed). A number claimed or given back, and a door removed, have their live words cleared
+with the greeting. The call's text reaches the taf afterwards as one door message, as a voicemail's does.
+`TAFS_PHONE_LIVE` is also the off switch: every door set live is on a list (`door-live-list`), and the 5-minute sweep
+(`live_doors`, tick-1) sends back to voicemail any door whose account the flag no longer names, or whose taf, door or
+words are gone (no summary, no business, a language no longer offered). It clears the words at chutchut first, then the
+door's mode; when chutchut doesn't take it, the door stays live in its record and the next tick tries again. A door still
+live whose words changed (the brand's name, the taf's summary, the greeting's language) has them served again on that
+sweep, so the bot never names an old one.
+A door is listed before chutchut gets its words, so a list write that fails leaves nothing live. A door whose number
+moved (given back, another claimed) is never served on the old number, and a number that a door staying live holds
+(another account's, after a give-back and its own claim) is never cleared for another entry.
 
 ## Live calls (design, not built)
 

@@ -90,8 +90,8 @@
     <string name="approval_ask_declined_on_unnamed">Refuzat pe telefonul dumneavoastră. Nu s-a trimis nimic.</string>
     <string name="approval_ask_no_answer">Niciun răspuns de la %1$s. Nu s-a trimis nimic.</string>
     <string name="approval_ask_no_answer_unnamed">Niciun răspuns de la telefonul dumneavoastră. Nu s-a trimis nimic.</string>
-    <string name="approval_ask_paused">Deocamdată, acest computer nu poate cere nimic de la %1$s. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou.</string>
-    <string name="approval_ask_paused_unnamed">Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou.</string>
+    <string name="approval_ask_paused">Deocamdată, acest computer nu poate cere nimic de la %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră.</string>
     <string name="approval_ask_wait_left">Confirmați cu fața sau cu amprenta. Au rămas %1$s.</string>
     <string name="approval_asked_from_device">Solicitarea vine de la %1$s.</string>
     <string name="approval_biometry_face">deblocarea facială</string>
@@ -845,10 +845,15 @@
     <string name="chrome_pair_type_instead">Introduceți codul</string>
     <string name="chrome_paired">%1$s este asociat.</string>
     <string name="chrome_paired_setup">Chrome-ul dvs. este asociat. Tafs-urile dvs. pot lucra acolo pe site-urile pe care le aprobați. Nu trebuie să schimbați nimic în Chrome.</string>
+    <string name="chrome_pictures_admin_off">Un administrator a dezactivat imaginile paginilor pentru fiecare Chrome din acest cont.</string>
+    <string name="chrome_pictures_deleting">Se șterg imaginile păstrate…</string>
     <string name="chrome_pictures_not_yet">Tafs-urile dvs. nu fac încă imagini în Chrome.</string>
     <string name="chrome_pictures_off">Imagini ale paginilor: dezactivate</string>
+    <string name="chrome_pictures_off_all">Dezactivează pentru fiecare Chrome</string>
+    <string name="chrome_pictures_off_all_note">Imaginile paginilor se opresc pentru fiecare Chrome din acest cont, iar imaginile păstrate se șterg.</string>
     <string name="chrome_pictures_on">Imagini ale paginilor: activate</string>
-    <string name="chrome_pictures_stop">Ca să le opriți, retrageți-vă acordul în %1$s. Asta oprește și orice utilizare a IA.</string>
+    <string name="chrome_pictures_this_chrome">Imagini din acest Chrome</string>
+    <string name="chrome_pictures_this_chrome_note">Dezactivarea șterge și imaginile păstrate de acest Chrome.</string>
     <string name="chrome_pictures_turn_on">Ca să le activați, accesați %1$s.</string>
     <string name="chrome_profile_note">tafs lucrează în propriul profil Chrome. Conectați-vă acolo doar la site-urile pe care vreți să le folosească tafurile.</string>
     <string name="chrome_refused">Un alt Chrome a folosit acest cod, așa că nu s-a asociat nimic. Începeți din nou.</string>
@@ -863,7 +868,7 @@
     <string name="chrome_release_prompt_username">Eliberează numele de utilizator pentru %1$s</string>
     <string name="chrome_release_sensitive">Este un site sensibil pe care nu l-ai permis pentru acest Chrome, deci nu poate fi permisă.</string>
     <string name="chrome_release_title">Completezi o autentificare salvată?</string>
-    <string name="chrome_release_unreadable">Această completare nu poate fi citită, deci nu poate fi permisă. O poți refuza în continuare.</string>
+    <string name="chrome_release_unreadable">Această aplicație nu permite completarea unei autentificări salvate, deci acest pas nu poate fi permis. Îl poți refuza în continuare.</string>
     <string name="chrome_release_username">Nume de utilizator sau e-mail</string>
     <string name="chrome_remove">Disociați</string>
     <string name="chrome_remove_named">Disociați %1$s</string>
@@ -965,6 +970,7 @@
     <string name="coach_card_answer_not_sent">Răspunsul dvs. nu a fost trimis. %1$s</string>
     <string name="coach_card_draft_not_read">Schița KIFF a acestui Card nu a putut fi citită. %1$s</string>
     <string name="coach_card_of">Cardul pentru %1$s</string>
+    <string name="coach_card_other_device">Pentru asta este nevoie de o versiune mai nouă de tafs. Deschideți pe alt dispozitiv sau actualizați aplicația.</string>
     <string name="coach_chats_archive">Arhivați</string>
     <string name="coach_chats_archive_body">Dispare din această listă pe toate dispozitivele dvs. O găsiți la Arhivate, unde o puteți deschide sau repune.</string>
     <string name="coach_chats_archive_title">Arhivați această conversație?</string>
@@ -1226,6 +1232,7 @@
     <string name="connect_apps_all">Toate</string>
     <string name="connect_apps_also_on_many">Și pe Cardurile pentru %1$s</string>
     <string name="connect_apps_also_on_one">Și pe Cardul pentru %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Ajută-mă să conectez %1$s pentru un taf.</string>
     <string name="connect_apps_clearing">Se șterge…</string>
     <string name="connect_apps_column_app">Aplicație</string>
     <string name="connect_apps_column_how">Cum se conectează</string>
@@ -1243,6 +1250,7 @@
     <string name="connect_apps_search">Căutați aplicații</string>
     <string name="connect_apps_title">Conectați aplicații</string>
     <string name="connect_apps_used_by">Folosită de %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplicațiile se conectează prin Coach: vă ghidează, astfel încât fiecare taf să primească doar acțiunile de care are nevoie munca lui, nu tot ce este în contul dvs.</string>
     <string name="connect_apps_your_connections">Conexiunile dvs. %1$s</string>
     <string name="connect_apps_yours">Ale dvs.</string>
     <string name="connect_apps_connect_taf_make_one">Aplicațiile se conectează pentru un taf. Creați mai întâi unul, apoi conectați-i aplicațiile aici.</string>
@@ -1282,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Reconectarea vă cere să aprobați și să vă conectați din nou."</string>
     <string name="connect_connection_is">Această conexiune este %1$s.</string>
     <string name="connect_connection_is_because">Această conexiune este %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Această conexiune nu este pe acest telefon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Accesul la %1$s dintre aplicațiile sale nu a putut fi eliminat: eliminați-l în Conectați aplicații."</string>
     <string name="connect_connections_disconnected">" Accesul său la aplicații este eliminat."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nu au putut fi șterse. Încercați din nou.</string>
@@ -3416,8 +3425,8 @@
     <string name="version_start_trying">Începeți proba</string>
     <string name="version_stop_and_install">Opriți-o și instalați</string>
     <string name="version_switch_not_cancelled">Trecerea nu a fost anulată. %1$s</string>
-    <string name="version_tap_narrow">Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
-    <string name="version_tap_words">Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
+    <string name="version_tap_narrow">Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte.</string>
+    <string name="version_tap_words">Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte.</string>
     <string name="version_that_taf">Acel taf</string>
     <string name="version_title">Versiuni</string>
     <string name="version_trial_badge">Probă</string>

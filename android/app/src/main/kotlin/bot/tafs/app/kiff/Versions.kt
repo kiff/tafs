@@ -452,6 +452,53 @@ data class DraftRetired(val id: String, val current: DraftTerms? = null)
 @Serializable
 data class DraftHold(val id: String = "", val status: String = "")
 
+/**
+ * One line of what a draft lets its agent do, as KIFF serves it (`lines`, design/card-lines.md): its group, its category's id
+ * and the owner's words, and for a replying door's line, the door. KIFF checks them against the Cards; the app only draws them.
+ */
+@Serializable
+data class DraftLine(val group: String = "", val category: String = "", val words: String = "", val door: String? = null) {
+  companion object {
+    /** The groups, in the order they're drawn. A line in any other group makes the whole list unread ([DraftLines]). */
+    val GROUPS = listOf("goes_ahead", "asks_first", "hands_to_you", "cant")
+
+    /** A group's heading, in the app's words (as the iPhone's): Goes ahead, Asks you first, Hands to you, Can't. */
+    fun heading(group: String): String? = when (group) {
+      "goes_ahead" -> Words.MayDo.goesAhead
+      "asks_first" -> Words.MayDo.asksFirst
+      "hands_to_you" -> Words.MayDo.handsToYou
+      "cant" -> Words.MayDo.cant
+      else -> null
+    }
+  }
+}
+
+/**
+ * A draft's lines, all or nothing: a line that isn't an object, sits in a group this build doesn't know, or has no words makes the
+ * whole list absent, so the draft is drawn from its Cards as before, never with a line missing. A category this build doesn't
+ * know keeps its line: it's drawn with no label.
+ */
+object DraftLines : kotlinx.serialization.KSerializer<List<DraftLine>?> {
+  override val descriptor = JsonElement.serializer().descriptor
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<DraftLine>? {
+    val d = decoder as kotlinx.serialization.json.JsonDecoder
+    val e = d.decodeJsonElement() as? JsonArray ?: return null
+    // Every line's words (and door) without direction characters, as every signing screen reads KIFF's lines
+    // (KiffMapping.shownLines): a served line can't reorder an amount or a payee. A line left blank by that makes the whole list
+    // unread, so the Cards are drawn, rather than a line (a Can't) being dropped without a word.
+    val lines = e.map { el ->
+      (el as? JsonObject)?.let { runCatching { d.json.decodeFromJsonElement(DraftLine.serializer(), it) }.getOrNull() }
+        ?.let { it.copy(words = KiffMapping.visible(it.words), door = it.door?.let(KiffMapping::visible)?.takeIf { d -> d.isNotBlank() }) }
+        ?.takeIf { it.group in DraftLine.GROUPS && it.words.isNotBlank() } ?: return null
+    }
+    return lines.ifEmpty { null }
+  }
+  override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: List<DraftLine>?) {
+    val j = encoder as kotlinx.serialization.json.JsonEncoder
+    j.encodeJsonElement(value?.let { v -> JsonArray(v.map { j.json.encodeToJsonElement(DraftLine.serializer(), it) }) } ?: kotlinx.serialization.json.JsonNull)
+  }
+}
+
 /** A draft of an agent's Cards, as KIFF keeps it: what confirming it would issue, change or remove. */
 @Serializable
 data class AgentDraft(
@@ -474,6 +521,12 @@ data class AgentDraft(
   @SerialName("from_hold") val fromHold: String? = null,
   /** An agent drafted with no tools (Coach's own start): confirming it issues no Card to name. */
   @SerialName("no_tools") val noTools: Boolean? = null,
+  /**
+   * What its owner reads, by group and category, when KIFF serves it (design/card-lines.md), as `category_lines`, KIFF's name
+   * for them: drawn in place of the Cards' own lines; absent or unread, the Cards are drawn as before. Part of the draft's
+   * version, so the approval signs them as it signs the draft.
+   */
+  @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
   /** [cards] as KIFF sent them, every key kept ([KiffClient.draft]): what a no-app draft's item Cards are checked on. */
   @kotlinx.serialization.Transient val rawCards: kotlinx.serialization.json.JsonArray? = null,
 ) {
@@ -503,6 +556,24 @@ data class AgentDraft(
       return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants) || unworded(c.current) } ||
         retires.orEmpty().any { unworded(it.current) }
     }
+
+  /** The served lines by group, in the drawn order: only groups with a line, each line in KIFF's order. */
+  val linesByGroup: List<Pair<String, List<DraftLine>>>
+    get() = lines.orEmpty().let { ls -> DraftLine.GROUPS.mapNotNull { g -> ls.filter { it.group == g }.takeIf { it.isNotEmpty() }?.let { g to it } } }
+
+  /**
+   * What the owner reads for this draft where it's folded to its words: its served lines in their groups' order (Goes ahead, Asks
+   * you first, Hands to you, Can't), each group under its heading, so a Can't line never reads as a permission; else each Card's
+   * lines. The folded and signed rows draw the same headings ([bot.tafs.app.views.DraftLinesFolded]).
+   */
+  val readLines: List<String>
+    get() = if (lines != null) linesByGroup.flatMap { (g, ls) -> listOfNotNull(DraftLine.heading(g)) + ls.map { it.words } } else cardLines.flatten()
+
+  /**
+   * Whether the per-tool kinds are asked under this draft: only where KIFF serves no lines. With lines, those say what it may do,
+   * by category, and no row per tool goes under them (design/card-lines.md).
+   */
+  val asksToolKinds: Boolean get() = lines == null
 
   /** Whether KIFF approved held call [id] with this confirm, so it's answered already. */
   fun approvedHold(id: String): Boolean = hold?.id == id && hold.status == "approved"

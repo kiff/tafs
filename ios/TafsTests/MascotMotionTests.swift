@@ -80,7 +80,7 @@ final class MascotMotionTests: XCTestCase {
     }
 
     /// The look is the floating, breathing mascot with its rings, dots and glow (as built before the body motion); the body's own
-    /// motion is drawn only with tafs cloud's `rich` (`TAFS_MASCOT_MOTION`), never by default, and then in place of the float.
+    /// motion is drawn only with tafs cloud's `rich` (now served for every account), and then in place of the float.
     func testTheBodyMovesOnlyWithRichAndTheFloatStaysTheDefault() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let view = try String(contentsOf: repo.appendingPathComponent("ios/Tafs/Design/MascotView.swift"), encoding: .utf8)

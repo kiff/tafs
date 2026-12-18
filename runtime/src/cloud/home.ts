@@ -344,12 +344,13 @@ const label = (action: string, title?: string | null) => title?.trim() || action
 /**
  * Lines that would read the same get what tells them apart (kiff/tafs#138, item 53): two
  * tools a vendor titles alike ("Read Stripe API data", for listing charges and for getting
- * one) read as the title and the tool's own words, its name without the grant's prefix.
+ * one) read as the title and the tool's own words, its name without the grant's prefix. One tool's own lines, as a money
+ * tool's on the Card that asks and the one that refuses past its cap, are told apart by their limits: never its name.
  */
 export function distinct(rules: Rule[]): Rule[] {
-  const seen = new Map<string, number>();
-  for (const r of rules) seen.set(r.label, (seen.get(r.label) ?? 0) + 1);
-  return rules.map((r) => ((seen.get(r.label) ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
+  const tools = new Map<string, Set<string>>();
+  for (const r of rules) tools.set(r.label, (tools.get(r.label) ?? new Set<string>()).add(r.action));
+  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
 }
 
 /**
@@ -690,15 +691,8 @@ function grouped(cards: Mandate[], together: string[][]): Mandate[][] {
 }
 
 /**
- * How the apps move the mascot, one setting for every app, read from Home so it changes without an app release: `simple`
- * (the still per state moved by the app's own animation code, the default), `rich` (the video loops, on top of simple) or
- * `still` (the still alone). Reduced motion on the device is always `still`, whatever this says.
+ * How the apps move the mascot, served on Home as `look.mascot_motion`: `rich` for every account (the owner's choice,
+ * 17 Dec), the mascot's body motion and its video loops on top of the app's own animation. Reduced motion on the device
+ * is always the still alone, the person's own choice, whatever this says.
  */
-export const MASCOT_MOTIONS = ["simple", "rich", "still"] as const;
-export type MascotMotion = (typeof MASCOT_MOTIONS)[number];
-
-/** The setting as tafs cloud is configured (TAFS_MASCOT_MOTION): unset or anything else is `simple`. */
-export function mascotMotionOf(value: string | undefined): MascotMotion {
-  const v = (value ?? "").trim().toLowerCase();
-  return (MASCOT_MOTIONS as readonly string[]).includes(v) ? (v as MascotMotion) : "simple";
-}
+export const MASCOT_MOTION = "rich";

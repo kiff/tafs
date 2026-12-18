@@ -208,6 +208,14 @@ class TafsCloud(
     String(sendJson("POST", "/v1/me/ai-consent", kotlinx.serialization.json.JsonObject(mapOf("version" to kotlinx.serialization.json.JsonPrimitive(version))))),
   ).consent
 
+  /**
+   * Not now on what's new for [version] (the served `upgrade`): tafs cloud keeps it for the person, on every device, and serves
+   * no `upgrade` for that version again. The yes stays as it is.
+   */
+  suspend fun aiConsentUpgradeSeen(version: String) {
+    sendJson("POST", "/v1/me/ai-consent/upgrade-seen", kotlinx.serialization.json.JsonObject(mapOf("version" to kotlinx.serialization.json.JsonPrimitive(version))))
+  }
+
   /** The person withdraws it: from then on, nothing they write reaches the model until they allow it again. */
   suspend fun withdrawAIConsent(): AIConsent = KiffClient.json.decodeFromString<AIConsentAnswer>(String(send("DELETE", "/v1/me/ai-consent"))).consent
 
@@ -354,12 +362,15 @@ class TafsCloud(
     )
   }
 
-  /** One card as the conversation lists it; null for one the app doesn't know or can't read. */
+  /**
+   * One card as the conversation lists it; null for one the app can't read. A kind this app doesn't know is kept, so the chat
+   * says it's there (open it on another device, or update the app) instead of leaving out what may wait on the person.
+   */
   private fun shown(element: kotlinx.serialization.json.JsonElement): ShownComponent? = runCatching {
     val wire = KiffClient.json.decodeFromJsonElement(WireShown.serializer(), element)
     val component = KiffClient.json.decodeFromJsonElement(SetupComponent.serializer(), wire.component)
     val answer = wire.answer?.let { runCatching { KiffClient.json.decodeFromJsonElement(CardAnswer.serializer(), it) }.getOrNull() }
-    if (component.type !in SetupComponent.KINDS) null else ShownComponent(wire.at, wire.session, wire.run, component, answer, wire.key)
+    ShownComponent(wire.at, wire.session, wire.run, component, answer, wire.key)
   }.getOrNull()
 
   /**
@@ -1163,6 +1174,12 @@ class TafsCloud(
     })
   }
 
+  /**
+   * Sets a held reply aside: nothing is sent, the reply is kept, and it leaves Needs you and the door's light. It stays in the doors
+   * list to send or answer later (docs/doors.md). No signature: nothing leaves.
+   */
+  suspend fun setAsideHeldReply(id: String, run: String): HeldReplySetAside = post(heldReplyPath(id, run), mapOf("action" to "set_aside"))
+
   /** The path a held reply is answered on: what Send's signature covers, with its body. */
   fun heldReplyPath(id: String, run: String) = "/v1/tafs/${escaped(id)}/doors/replies/${escaped(run)}"
 
@@ -1360,20 +1377,6 @@ class TafsCloud(
     val sent = send("POST", path, bytes, signed?.let { (tenant, sign) -> signedRequest(tenant, "POST", path, bytes, sign) } ?: emptyMap())
     // A live answer that doesn't read changes nothing: the version is live, and the versions are read again.
     return runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
-  }
-
-  /**
-   * Goes back from a version Coach installed itself (install line B): version [from] live again, with the single-use [token]
-   * the alert carried, signed as `…/live` is (`kiff.request.v1` over this `POST …/versions/{from}/go-back` and its exact body,
-   * in `KIFF-Device-Signature`). [sign] asks for the screen lock and builds the message only then; backed out, it throws and
-   * nothing is sent. 409 (`go_back_expired`, `go_back_used`…): nothing switched, and version [from] can still be installed
-   * from Versions.
-   */
-  suspend fun goBackSigned(id: String, from: Int, token: String, tenant: String, sign: suspend (() -> ByteArray) -> String) {
-    val body = kotlinx.serialization.json.buildJsonObject { put("token", token) }
-    val path = "/v1/tafs/${escaped(id)}/versions/$from/go-back"
-    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
-    send("POST", path, bytes, signedRequest(tenant, "POST", path, bytes, sign))
   }
 
   // MARK: Trying a version (kiff/tafs#173)

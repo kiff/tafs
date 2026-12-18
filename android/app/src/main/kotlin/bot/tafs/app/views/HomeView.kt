@@ -6,7 +6,7 @@ import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
 import bot.tafs.app.model.ListOrder
 import androidx.compose.runtime.SideEffect
-import bot.tafs.app.model.shortTime
+import bot.tafs.app.model.answerByWords
 import bot.tafs.app.model.dayTitle
 import bot.tafs.app.model.localDate
 import androidx.compose.foundation.BorderStroke
@@ -103,10 +103,8 @@ fun HomeView(
   onFirstTaf: ((String) -> Unit)? = null,
   /** A mission's Log, from its row on the list filtered to its label (Missions v2.1); null where there's none to open. */
   onMissionLog: ((bot.tafs.app.kiff.HomeLabelMission) -> Unit)? = null,
-  /** How tafs works (docs/onboarding.md): the three cards again, from the first Home; null with the new onboarding off. */
+  /** How tafs works (docs/onboarding.md): the cards again, from the first Home. */
   onHowItWorks: (() -> Unit)? = null,
-  /** Whether the new onboarding is on: Home with no taf is then the first Home. */
-  onboarding: Boolean = bot.tafs.app.model.ONBOARDING_ON,
   /** "Get tafs ready" (app 1.2): tafs cloud's steps while Home shows them (null otherwise), a step's button, and Hide. */
   ready: bot.tafs.app.kiff.Ready? = null,
   onReadyStep: (String) -> Unit = {},
@@ -271,8 +269,8 @@ fun HomeView(
             } else {
               // No taf and no job listed: the owner's board 2, above Home's own line.
               bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NoTafsArt(it) }
-              val firstHome = bot.tafs.app.model.showsFirstHome(state.mayUseCoach, onboarding) && onOwnWords != null
-              if (firstHome && onOwnWords != null) {
+              // The first Home, for someone who may use Coach, whatever tafs cloud says there (docs/onboarding.md).
+              if (state.mayUseCoach && onOwnWords != null) {
                 // The first Home (docs/onboarding.md): tafs cloud's line first, else the app's; Ask Coach; the cards again.
                 val (title, lead) = bot.tafs.app.model.firstHomeLines(recipes?.home?.words)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -295,11 +293,6 @@ fun HomeView(
                   Text(Words.Home.noTafs, style = scaled(15, FontWeight.SemiBold, Theme.ink))
                   Text(HomeWords.empty(state.mayUseCoach), style = scaled(14, color = Theme.soft))
                 }
-              }
-              // With no job listed, "Say it in your own words" under the line: there's always a way to Coach (the first Home's
-              // Ask Coach is that way).
-              if (!firstHome) onOwnWords?.takeIf { state.mayUseCoach }?.let { open ->
-                Box(Modifier.padding(top = 8.dp)) { OwnWordsRow(recipes?.home, open) }
               }
             }
           }
@@ -423,7 +416,7 @@ private fun NeedsYouStrip(call: HeldCall, taf: Taf, onClick: () -> Unit) {
     Dot(Theme.amber, 10.dp)
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text("${taf.name}: ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      Text("${call.reason} · " + Words.NeedsYou.answerBy(shortTime(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Text("${call.reason} · " + Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     Text(Words.NeedsYou.answer, style = scaled(14, FontWeight.Medium, Theme.amberText))
   }

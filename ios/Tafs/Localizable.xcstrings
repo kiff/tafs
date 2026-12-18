@@ -3040,7 +3040,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$@. Rispondi entro le %3$@. Non viene inviato nulla finché non approvi."
+            "value": "%1$@ · %2$@. Rispondi entro %3$@. Non viene inviato nulla finché non approvi."
           }
         },
         "ja": {
@@ -23520,259 +23520,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من %1$@ حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى."
+            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من %1$@ حاليًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompüter hələlik %1$@ cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin."
+            "value": "Bu kompüter hələlik %1$@ cihazından istəyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Засега този компютър не може да иска от %1$@. На телефона отворете Устройства и разрешете на този компютър да иска отново."
+            "value": "Засега този компютър не може да иска от %1$@."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই কম্পিউটার এখন %1$@-এর কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।"
+            "value": "এই কম্পিউটার এখন %1$@-এর কাছে চাইতে পারবে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ara per ara, aquest ordinador no pot demanar res a %1$@. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar."
+            "value": "Ara per ara, aquest ordinador no pot demanar res a %1$@."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatím nemůže žádat zařízení %1$@. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat."
+            "value": "Tento počítač zatím nemůže žádat zařízení %1$@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Computer kann %1$@ vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen."
+            "value": "Dieser Computer kann %1$@ vorerst nicht fragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This computer can't ask %1$@ for now. On the phone, open Devices and let this computer ask again."
+            "value": "This computer can't ask %1$@ for now."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este ordenador no puede pedir nada a %1$@ por ahora. En el teléfono, abre Dispositivos y deja que este ordenador vuelva a pedir."
+            "value": "Este ordenador no puede pedir nada a %1$@ por ahora."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See arvuti ei saa praegu seadmelt %1$@ küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida."
+            "value": "See arvuti ei saa praegu seadmelt %1$@ küsida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur ne peut plus rien demander à l'appareil %1$@ pour l'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau."
+            "value": "Cet ordinateur ne peut plus rien demander à l'appareil %1$@ pour l'instant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המחשב הזה לא יכול לבקש מ-%1$@ כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב."
+            "value": "המחשב הזה לא יכול לבקש מ-%1$@ כרגע."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कंप्यूटर अभी %1$@ से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।"
+            "value": "यह कंप्यूटर अभी %1$@ से नहीं माँग सकता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo računalo zasad ne može tražiti uređaj %1$@. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži."
+            "value": "Ovo računalo zasad ne može tražiti uređaj %1$@."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a számítógép egyelőre nem kérhet ettől: %1$@. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen."
+            "value": "Ez a számítógép egyelőre nem kérhet ettől: %1$@."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս համակարգիչը հիմա չի կարող խնդրել %1$@ սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։"
+            "value": "Այս համակարգիչը հիմա չի կարող խնդրել %1$@ սարքից։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer ini untuk sementara tidak dapat meminta ke %1$@. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi."
+            "value": "Komputer ini untuk sementara tidak dapat meminta ke %1$@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo computer per ora non può chiedere a %1$@. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo."
+            "value": "Questo computer per ora non può chiedere a %1$@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このコンピュータは現在 %1$@ に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。"
+            "value": "このコンピュータは現在 %1$@ に依頼できません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$@. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს."
+            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$@."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$@ បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។"
+            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$@ បានទេសម្រាប់ពេលនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금은 이 컴퓨터가 %1$@에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요."
+            "value": "지금은 이 컴퓨터가 %1$@에 요청할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$@ ບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ."
+            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$@ ບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis kompiuteris kol kas negali prašyti įrenginio %1$@. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti."
+            "value": "Šis kompiuteris kol kas negali prašyti įrenginio %1$@."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis dators pagaidām nevar lūgt ierīcei %1$@. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt."
+            "value": "Šis dators pagaidām nevar lūgt ierīcei %1$@."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер засега не може да бара од %1$@. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара."
+            "value": "Овој компјутер засега не може да бара од %1$@."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ компьютер одоогоор %1$@-аас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү."
+            "value": "Энэ компьютер одоогоор %1$@-аас хүсэх боломжгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो कम्प्युटरले अहिलेलाई %1$@ सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।"
+            "value": "यो कम्प्युटरले अहिलेलाई %1$@ सँग माग्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze computer kan %1$@ voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen."
+            "value": "Deze computer kan %1$@ voorlopig niets vragen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten komputer na razie nie może prosić urządzenia %1$@. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić."
+            "value": "Ten komputer na razie nie może prosić urządzenia %1$@."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada a %1$@ por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada a %1$@ por agora."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada a %1$@ por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada a %1$@ por enquanto."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deocamdată, acest computer nu poate cere nimic de la %1$@. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou."
+            "value": "Deocamdată, acest computer nu poate cere nimic de la %1$@."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatiaľ nemôže žiadať zariadenie %1$@. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať."
+            "value": "Tento počítač zatiaľ nemôže žiadať zariadenie %1$@."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta računalnik zaenkrat ne more prositi naprave %1$@. V telefonu odprite Naprave in temu računalniku znova dovolite prositi."
+            "value": "Ta računalnik zaenkrat ne more prositi naprave %1$@."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky kompjuter nuk mund t'i kërkojë pajisjes %1$@ për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri."
+            "value": "Ky kompjuter nuk mund t'i kërkojë pajisjes %1$@ për momentin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj računar zasad ne može da traži od uređaja %1$@. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži."
+            "value": "Ovaj računar zasad ne može da traži od uređaja %1$@."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$@ ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง"
+            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$@ ไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompýuter häzirlikçe %1$@ enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň."
+            "value": "Bu kompýuter häzirlikçe %1$@ enjamyndan sorap bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bilgisayar şimdilik %1$@ cihazından onay isteyemez. Telefonda Cihazlar'ı açın ve bu bilgisayarın yeniden istemesine izin verin."
+            "value": "Bu bilgisayar şimdilik %1$@ cihazından onay isteyemez."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کمپیوٹر ابھی %1$@ سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔"
+            "value": "یہ کمپیوٹر ابھی %1$@ سے نہیں مانگ سکتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến %1$@. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại."
+            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến %1$@."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部電腦暫時無法向 %1$@ 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。"
+            "value": "這部電腦暫時無法向 %1$@ 請求。"
           }
         }
       }
@@ -23783,259 +23783,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى."
+            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompüter hələlik telefonunuzdan istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin."
+            "value": "Bu kompüter hələlik telefonunuzdan istəyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Засега този компютър не може да иска от телефона ви. На телефона отворете Устройства и разрешете на този компютър да иска отново."
+            "value": "Засега този компютър не може да иска от телефона ви."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।"
+            "value": "এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ara per ara, aquest ordinador no pot demanar res al teu telèfon. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar."
+            "value": "Ara per ara, aquest ordinador no pot demanar res al teu telèfon."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatím nemůže žádat váš telefon. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat."
+            "value": "Tento počítač zatím nemůže žádat váš telefon."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Computer kann dein Telefon vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen."
+            "value": "Dieser Computer kann dein Telefon vorerst nicht fragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again."
+            "value": "This computer can't ask your phone for now."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este ordenador no puede pedir nada a tu teléfono por ahora. En el teléfono, abre Dispositivos y deja que este ordenador vuelva a pedir."
+            "value": "Este ordenador no puede pedir nada a tu teléfono por ahora."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See arvuti ei saa praegu sinu telefonilt küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida."
+            "value": "See arvuti ei saa praegu sinu telefonilt küsida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur ne peut plus rien demander à votre téléphone pour l'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau."
+            "value": "Cet ordinateur ne peut plus rien demander à votre téléphone pour l'instant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב."
+            "value": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।"
+            "value": "यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo računalo zasad ne može tražiti vaš telefon. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži."
+            "value": "Ovo računalo zasad ne može tražiti vaš telefon."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a számítógép egyelőre nem kérhet a telefonodtól. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen."
+            "value": "Ez a számítógép egyelőre nem kérhet a telefonodtól."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։"
+            "value": "Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi."
+            "value": "Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo computer per ora non può chiedere al tuo telefono. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo."
+            "value": "Questo computer per ora non può chiedere al tuo telefono."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このコンピュータは現在スマートフォンに依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。"
+            "value": "このコンピュータは現在スマートフォンに依頼できません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს."
+            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។"
+            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요."
+            "value": "지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ."
+            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis kompiuteris kol kas negali prašyti jūsų telefono. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti."
+            "value": "Šis kompiuteris kol kas negali prašyti jūsų telefono."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis dators pagaidām nevar lūgt tavam tālrunim. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt."
+            "value": "Šis dators pagaidām nevar lūgt tavam tālrunim."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер засега не може да бара од твојот телефон. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара."
+            "value": "Овој компјутер засега не може да бара од твојот телефон."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ компьютер одоогоор таны утаснаас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү."
+            "value": "Энэ компьютер одоогоор таны утаснаас хүсэх боломжгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।"
+            "value": "यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze computer kan je telefoon voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen."
+            "value": "Deze computer kan je telefoon voorlopig niets vragen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten komputer na razie nie może prosić Twojego telefonu. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić."
+            "value": "Ten komputer na razie nie może prosić Twojego telefonu."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada ao seu telefone por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada ao seu telefone por agora."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada ao seu celular por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada ao seu celular por enquanto."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou."
+            "value": "Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať."
+            "value": "Tento počítač zatiaľ nemôže žiadať váš telefón."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta računalnik zaenkrat ne more prositi vašega telefona. V telefonu odprite Naprave in temu računalniku znova dovolite prositi."
+            "value": "Ta računalnik zaenkrat ne more prositi vašega telefona."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky kompjuter nuk mund t'i kërkojë telefonit tuaj për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri."
+            "value": "Ky kompjuter nuk mund t'i kërkojë telefonit tuaj për momentin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj računar zasad ne može da traži od vašeg telefona. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži."
+            "value": "Ovaj računar zasad ne može da traži od vašeg telefona."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง"
+            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň."
+            "value": "Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bilgisayar şimdilik telefonunuzdan onay isteyemez. Telefonda Cihazlar'ı açın ve bu bilgisayarın yeniden istemesine izin verin."
+            "value": "Bu bilgisayar şimdilik telefonunuzdan onay isteyemez."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔"
+            "value": "یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại."
+            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部電腦暫時無法向您的手機請求。請在手機上開啟「裝置」，允許這部電腦再次請求。"
+            "value": "這部電腦暫時無法向您的手機請求。"
           }
         }
       }
@@ -198286,6 +198286,532 @@
         }
       }
     },
+    "chrome.pictures_admin_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف مسؤول صور الصفحات لكل Chrome على هذا الحساب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator bu hesabdakı bütün Chrome-lar üçün səhifə şəkillərini bağladı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор изключи изображенията на страници за всеки Chrome в този акаунт."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একজন অ্যাডমিন এই অ্যাকাউন্টের প্রতিটি Chrome-এর জন্য পেজের ছবি বন্ধ করেছেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador ha desactivat les imatges de les pàgines per a tots els Chrome d'aquest compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správce vypnul obrázky stránek pro všechny Chromy v tomto účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Admin hat Bilder von Seiten für jedes Chrome in diesem Konto ausgeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An admin turned off pictures of pages for every Chrome on this account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador desactivó las imágenes de las páginas en todos los Chrome de esta cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administraator lülitas selle konto kõigis Chrome'ides lehtede pildid välja."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrateur a désactivé les images des pages pour tous les Chrome de ce compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של דפים כובו על ידי מנהל בכל Chrome בחשבון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक एडमिन ने इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद कर दी हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike stranica za svaki Chrome na ovom računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy admin kikapcsolta az oldalképeket a fiók minden Chrome-jában."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ադմինիստրատորն անջատել է էջերի նկարները այս հաշվի բոլոր Chrome-ների համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seorang admin menonaktifkan gambar halaman untuk setiap Chrome di akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un amministratore ha disattivato le immagini delle pagine per ogni Chrome di questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者が、このアカウントのすべてのChromeでページの画像をオフにしました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადმინისტრატორმა გამორთო გვერდების სურათები ამ ანგარიშის ყველა Chrome-ისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកគ្រប់គ្រងបានបិទរូបភាពទំព័រសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자가 이 계정의 모든 Chrome에서 페이지 이미지를 껐습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຜູ້ດູແລໄດ້ປິດຮູບໜ້າເວັບສຳລັບທຸກ Chrome ໃນບັນຊີນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administratorius išjungė puslapių vaizdus visuose šios paskyros „Chrome“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrators izslēdza lapu attēlus visiem šī konta Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор ги исклучи сликите од страници за секој Chrome на оваа сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Админ энэ бүртгэлийн бүх Chrome дээр хуудасны зургийг унтраасан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एडमिनले यो खाताका हरेक Chrome का लागि पेजका तस्बिर बन्द गर्नुभयो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een beheerder heeft afbeeldingen van pagina's uitgezet voor elke Chrome in dit account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator wyłączył obrazy stron we wszystkich Chrome na tym koncie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens das páginas em todos os Chrome desta conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens das páginas em todos os Chrome desta conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrator a dezactivat imaginile paginilor pentru fiecare Chrome din acest cont."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správca vypol obrázky stránok pre všetky Chromy v tomto účte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrbnik je izklopil slike strani za vsak Chrome v tem računu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një administrator çaktivizoi pamjet e faqeve për çdo Chrome në këtë llogari."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike stranica za svaki Chrome na ovom nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ดูแลระบบปิดภาพหน้าเว็บสำหรับ Chrome ทุกตัวในบัญชีนี้แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlaryny ýapdy."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yönetici bu hesaptaki her Chrome için sayfa görüntülerini kapattı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر ایڈمن نے بند کر دی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một quản trị viên đã tắt hình ảnh trang cho mọi Chrome trong tài khoản này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理員已關閉此帳戶中每個 Chrome 的頁面圖片。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_deleting": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ حذف الصور المحفوظة…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saxlanmış şəkillər silinir…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазените изображения се изтриват…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রাখা ছবিগুলো মুছে ফেলা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'estan esborrant les imatges guardades…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mažou se uložené obrázky…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Bilder werden gelöscht…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting the pictures kept…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrando las imágenes guardadas…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvestatud pilte kustutatakse…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression des images conservées…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחיקת התמונות השמורות מתבצעת…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रखी गई तस्वीरें मिटाई जा रही हैं…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje spremljenih slika…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az elmentett képek törlése folyamatban…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված նկարները ջնջվում են…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghapus gambar yang disimpan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminazione delle immagini conservate…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存された画像を削除しています…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახული სურათები იშლება…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំពុងលុបរូបភាពដែលបានរក្សាទុក…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관된 이미지를 삭제하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກຳລັງລຶບຮູບທີ່ເກັບໄວ້…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinami išsaugoti vaizdai…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabātie attēli tiek dzēsti…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се бришат зачуваните слики…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан зургуудыг устгаж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "राखिएका तस्बिर मेटाइँदै…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaarde afbeeldingen worden gewist…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuwanie zapisanych obrazów…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A apagar as imagens guardadas…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagando as imagens salvas…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se șterg imaginile păstrate…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mažú sa uložené obrázky…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje shranjenih slik…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po fshihen pamjet e ruajtura…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisanje sačuvanih slika…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังลบภาพที่เก็บไว้…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan suratlar pozulýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan görüntüler siliniyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رکھی گئی تصاویر مٹائی جا رہی ہیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang xóa các hình ảnh đã lưu…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在刪除已保存的圖片…"
+          }
+        }
+      }
+    },
     "chrome.pictures_not_yet": {
       "extractionState": "manual",
       "localizations": {
@@ -198812,6 +199338,532 @@
         }
       }
     },
+    "chrome.pictures_off_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف لكل Chrome"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün Chrome-lar üçün bağla"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключи за всеки Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতিটি Chrome-এর জন্য বন্ধ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva-ho per a tots els Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout pro všechny Chromy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für jedes Chrome ausschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off for every Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar en todos los Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lülita välja kõigis Chrome'ides"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver pour tous les Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כיבוי בכל Chrome"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर Chrome के लिए बंद करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključi za svaki Chrome"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolás minden Chrome-ban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անջատել բոլոր Chrome-ների համար"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktifkan untuk setiap Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva per ogni Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのChromeでオフにする"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთვა ყველა Chrome-ისთვის"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បិទសម្រាប់ Chrome ទាំងអស់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 Chrome에서 끄기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປິດສຳລັບທຸກ Chrome"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išjungti visuose „Chrome“"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izslēgt visiem Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исклучи за секој Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүх Chrome дээр унтраах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हरेक Chrome का लागि बन्द गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitzetten voor elke Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłącz dla każdego Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar em todos os Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar em todos os Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivează pentru fiecare Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnúť pre všetky Chromy"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izklopi za vsak Chrome"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaktivizo për çdo Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključi za svaki Chrome"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสำหรับ Chrome ทุกตัว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähli Chrome-lar üçin ýap"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Chrome için kapat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر Chrome کے لیے بند کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt cho mọi Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為每個 Chrome 關閉"
+          }
+        }
+      }
+    },
+    "chrome.pictures_off_all_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتوقف صور الصفحات لكل Chrome على هذا الحساب، وتُحذف الصور المحفوظة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesabdakı bütün Chrome-lar üçün səhifə şəkilləri dayanır və saxlanmış şəkillər silinir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображенията на страници спират за всеки Chrome в този акаунт, а запазените изображения се изтриват."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অ্যাকাউন্টের প্রতিটি Chrome-এ পেজের ছবি নেওয়া বন্ধ হয়, আর রাখা ছবিগুলো মুছে ফেলা হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les imatges de les pàgines s'aturen per a tots els Chrome d'aquest compte, i les imatges guardades s'esborren."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránek se zastaví pro všechny Chromy v tomto účtu a uložené obrázky se smažou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder von Seiten stoppen für jedes Chrome in diesem Konto, und die gespeicherten Bilder werden gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures of pages stop for every Chrome on this account, and the pictures kept are deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las imágenes de las páginas se detienen en todos los Chrome de esta cuenta y las imágenes guardadas se borran."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehtede pildid peatuvad selle konto kõigis Chrome'ides ja salvestatud pildid kustutatakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images des pages s'arrêtent pour tous les Chrome de ce compte, et les images conservées sont supprimées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צילום תמונות של דפים נעצר בכל Chrome בחשבון הזה, והתמונות השמורות נמחקות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद हो जाती हैं, और रखी गई तस्वीरें मिटा दी जाती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica prestaju za svaki Chrome na ovom računu, a spremljene slike se brišu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az oldalképek leállnak a fiók minden Chrome-jában, az elmentett képek pedig törlődnek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Էջերի նկարները դադարում են այս հաշվի բոլոր Chrome-ների համար, իսկ պահված նկարները ջնջվում են։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar halaman berhenti untuk setiap Chrome di akun ini, dan gambar yang disimpan dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le immagini delle pagine si fermano per ogni Chrome di questo account e le immagini conservate vengono eliminate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのすべてのChromeでページの画像が止まり、保存された画像は削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გვერდების სურათები ჩერდება ამ ანგარიშის ყველა Chrome-ისთვის, ხოლო შენახული სურათები იშლება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបភាពទំព័រឈប់សម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ ហើយរូបភាពដែលបានរក្សាទុកត្រូវបានលុប។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 모든 Chrome에서 페이지 이미지가 중단되고, 보관된 이미지는 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮູບໜ້າເວັບຈະຢຸດສຳລັບທຸກ Chrome ໃນບັນຊີນີ້, ແລະ ຮູບທີ່ເກັບໄວ້ຈະຖືກລຶບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapių vaizdai sustabdomi visuose šios paskyros „Chrome“, o išsaugoti vaizdai ištrinami."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapu attēli tiek apturēti visiem šī konta Chrome, un saglabātie attēli tiek dzēsti."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сликите од страници престануваат за секој Chrome на оваа сметка, а зачуваните слики се бришат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бүртгэлийн бүх Chrome дээр хуудасны зураг зогсож, хадгалсан зургууд устгагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो खाताका हरेक Chrome मा पेजका तस्बिर रोकिन्छन्, र राखिएका तस्बिर मेटिन्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van pagina's stoppen voor elke Chrome in dit account, en de bewaarde afbeeldingen worden gewist."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy stron przestają powstawać we wszystkich Chrome na tym koncie, a zapisane obrazy są usuwane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens das páginas param em todos os Chrome desta conta, e as imagens guardadas são apagadas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As imagens das páginas param em todos os Chrome desta conta, e as imagens salvas são apagadas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imaginile paginilor se opresc pentru fiecare Chrome din acest cont, iar imaginile păstrate se șterg."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránok sa zastavia pre všetky Chromy v tomto účte a uložené obrázky sa vymažú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike strani se ustavijo za vsak Chrome v tem računu, shranjene slike pa se izbrišejo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamjet e faqeve ndalen për çdo Chrome në këtë llogari dhe pamjet e ruajtura fshihen."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica prestaju za svaki Chrome na ovom nalogu, a sačuvane slike se brišu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าเว็บจะหยุดสำหรับ Chrome ทุกตัวในบัญชีนี้ และภาพที่เก็บไว้จะถูกลบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hasapdaky ähli Chrome-lar üçin sahypalaryň suratlary togtaýar we saklanan suratlar pozulýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesaptaki her Chrome için sayfa görüntüleri durur ve saklanan görüntüler silinir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس اکاؤنٹ کے ہر Chrome کے لیے صفحات کی تصاویر رک جاتی ہیں، اور رکھی گئی تصاویر مٹا دی جاتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh trang dừng lại cho mọi Chrome trong tài khoản này, và các hình ảnh đã lưu bị xóa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳戶中每個 Chrome 的頁面圖片都會停止，已保存的圖片也會刪除。"
+          }
+        }
+      }
+    },
     "chrome.pictures_on": {
       "extractionState": "manual",
       "localizations": {
@@ -199075,265 +200127,528 @@
         }
       }
     },
-    "chrome.pictures_stop": {
+    "chrome.pictures_this_chrome": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لإيقافها، اسحب موافقتك في %1$@. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي."
+            "value": "صور من Chrome هذا"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onları dayandırmaq üçün %1$@ bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır."
+            "value": "Bu Chrome-dan şəkillər"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "За да ги спрете, оттеглете съгласието си в %1$@. Това спира и всяко използване на ИИ."
+            "value": "Изображения от този Chrome"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এগুলো থামাতে %1$@-এ আপনার সম্মতি প্রত্যাহার করুন। এতে AI-এর সব ব্যবহারও থেমে যায়।"
+            "value": "এই Chrome থেকে ছবি"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per aturar-les, retira el teu consentiment a %1$@. Això també atura tot l'ús de la IA."
+            "value": "Imatges d'aquest Chrome"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokud je chcete zastavit, odvolejte souhlas v %1$@. Tím se zastaví i veškeré používání AI."
+            "value": "Obrázky z tohoto Chromu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um sie zu stoppen, widerrufe deine Zustimmung unter %1$@. Damit endet auch jede Nutzung der KI."
+            "value": "Bilder aus diesem Chrome"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To stop them, withdraw your yes in %1$@. That stops all AI use too."
+            "value": "Pictures from this Chrome"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para detenerlas, retira tu consentimiento en %1$@. Eso también detiene todo uso de la IA."
+            "value": "Imágenes de este Chrome"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nende peatamiseks võtke oma nõusolek tagasi: %1$@. See peatab ka kogu tehisintellekti kasutamise."
+            "value": "Pildid sellest Chrome'ist"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les arrêter, retirez votre accord dans %1$@. Cela arrête aussi toute utilisation de l'IA."
+            "value": "Images de ce Chrome"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$@. זה עוצר גם כל שימוש ב-AI."
+            "value": "תמונות מה-Chrome הזה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इन्हें रोकने के लिए %1$@ में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।"
+            "value": "इस Chrome से तस्वीरें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Da biste ih zaustavili, povucite privolu u %1$@. Time se zaustavlja i svaka upotreba UI-ja."
+            "value": "Slike iz ovog Chromea"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A leállításukhoz vond vissza a hozzájárulásodat itt: %1$@. Ez minden MI-használatot is leállít."
+            "value": "Képek ebből a Chrome-ból"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դրանք դադարեցնելու համար հետ վերցրեք ձեր համաձայնությունը այստեղ՝ %1$@։ Դա դադարեցնում է նաև AI-ի ամբողջ օգտագործումը։"
+            "value": "Նկարներ այս Chrome-ից"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untuk menghentikannya, tarik persetujuan Anda di %1$@. Itu juga menghentikan semua penggunaan AI."
+            "value": "Gambar dari Chrome ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per fermarle, ritira il tuo consenso in %1$@. Questo ferma anche ogni uso dell'IA."
+            "value": "Immagini da questo Chrome"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "止めるには、%1$@で同意を取り消してください。AIの利用もすべて止まります。"
+            "value": "このChromeの画像"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$@. ეს აჩერებს AI-ის ყველა გამოყენებასაც."
+            "value": "სურათები ამ Chrome-იდან"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$@។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។"
+            "value": "រូបភាពពី Chrome នេះ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "중지하려면 %1$@에서 동의를 철회하세요. AI 사용도 모두 중지됩니다."
+            "value": "이 Chrome의 이미지"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$@. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ."
+            "value": "ຮູບຈາກ Chrome ນີ້"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kad juos sustabdytumėte, atšaukite sutikimą: %1$@. Tai sustabdo ir bet kokį DI naudojimą."
+            "value": "Vaizdai iš šio „Chrome“"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lai tos apturētu, atsauc savu piekrišanu: %1$@. Tas aptur arī jebkādu MI izmantošanu."
+            "value": "Attēli no šī Chrome"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "За да ги запрете, повлечете ја согласноста во %1$@. Со тоа запира и секоја употреба на ВИ."
+            "value": "Слики од овој Chrome"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тэдгээрийг зогсоохын тулд %1$@ хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно."
+            "value": "Энэ Chrome-ын зураг"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यिनलाई रोक्न %1$@ मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।"
+            "value": "यो Chrome बाट तस्बिर"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Om ze te stoppen, trek je je toestemming in via %1$@. Dan stopt ook alle gebruik van de AI."
+            "value": "Afbeeldingen uit deze Chrome"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aby je zatrzymać, wycofaj zgodę w %1$@. To zatrzymuje też całe korzystanie z AI."
+            "value": "Obrazy z tego Chrome"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para as parar, retire o seu consentimento em %1$@. Isso também para toda a utilização da IA."
+            "value": "Imagens deste Chrome"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para interrompê-las, retire seu consentimento em %1$@. Isso também interrompe todo o uso da IA."
+            "value": "Imagens deste Chrome"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ca să le opriți, retrageți-vă acordul în %1$@. Asta oprește și orice utilizare a IA."
+            "value": "Imagini din acest Chrome"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ak ich chcete zastaviť, odvolajte súhlas v %1$@. Tým sa zastaví aj všetko používanie AI."
+            "value": "Obrázky z tohto Chromu"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Če jih želite ustaviti, prekličite privolitev v %1$@. S tem se ustavi tudi vsa uporaba UI."
+            "value": "Slike iz tega Chroma"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Për t'i ndalur, tërhiqni pëlqimin tuaj te %1$@. Kjo ndal edhe çdo përdorim të IA-së."
+            "value": "Pamjet nga ky Chrome"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Da biste ih zaustavili, povucite saglasnost u %1$@. Time se zaustavlja i svaka upotreba VI."
+            "value": "Slike iz ovog Chrome-a"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$@ ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย"
+            "value": "ภาพจาก Chrome นี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olary saklamak üçin %1$@ bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar."
+            "value": "Bu Chrome-dan suratlar"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durdurmak için %1$@ bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur."
+            "value": "Bu Chrome'dan görüntüler"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "انہیں روکنے کے لیے %1$@ میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔"
+            "value": "اس Chrome سے تصاویر"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$@. Việc này cũng dừng mọi việc sử dụng AI."
+            "value": "Hình ảnh từ Chrome này"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "若要停止，請在「%1$@」中撤回您的同意。這也會停止所有 AI 的使用。"
+            "value": "來自這個 Chrome 的圖片"
+          }
+        }
+      }
+    },
+    "chrome.pictures_this_chrome_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف هذا يحذف أيضًا الصور التي احتفظ بها Chrome هذا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu bağlamaq bu Chrome-un saxladığı şəkilləri də silir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключването изтрива и изображенията, запазени от този Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি বন্ধ করলে এই Chrome যে ছবিগুলো রেখেছে সেগুলোও মুছে যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ho desactives, també s'esborren les imatges que ha guardat aquest Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnutím se smažou i obrázky, které tento Chrome uložil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du das ausschaltest, werden auch die Bilder gelöscht, die dieses Chrome gespeichert hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning this off also deletes the pictures this Chrome kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al desactivarlo, también se borran las imágenes que guardó este Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui selle välja lülitad, kustutatakse ka pildid, mis see Chrome salvestas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver cette option supprime aussi les images conservées par ce Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כיבוי של זה מוחק גם את התמונות שה-Chrome הזה שמר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे बंद करने पर इस Chrome में रखी गई तस्वीरें भी मिट जाती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključivanjem se brišu i slike koje je ovaj Chrome spremio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha kikapcsolod, az ebben a Chrome-ban elmentett képek is törlődnek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա անջատելը ջնջում է նաև այն նկարները, որոնք պահել է այս Chrome-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menonaktifkan ini juga menghapus gambar yang disimpan Chrome ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivandolo, si eliminano anche le immagini conservate da questo Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフにすると、このChromeが保存した画像も削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამის გამორთვა ასევე შლის სურათებს, რომლებიც ამ Chrome-მა შეინახა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការបិទវានឹងលុបរូបភាពដែល Chrome នេះបានរក្សាទុកផងដែរ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끄면 이 Chrome이 보관한 이미지도 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການປິດອັນນີ້ຈະລຶບຮູບທີ່ Chrome ນີ້ເກັບໄວ້ນຳ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai išjungus, ištrinami ir šio „Chrome“ išsaugoti vaizdai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izslēdzot šo, tiek dzēsti arī attēli, ko saglabāja šis Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Со исклучување се бришат и сликите што ги зачувал овој Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнийг унтраавал энэ Chrome-ын хадгалсан зургууд мөн устна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसलाई बन्द गर्दा यो Chrome ले राखेका तस्बिर पनि मेटिन्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je dit uitzet, worden ook de afbeeldingen gewist die deze Chrome heeft bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłączenie usuwa też obrazy zapisane przez ten Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar isto também apaga as imagens que este Chrome guardou."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar isso também apaga as imagens que este Chrome salvou."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivarea șterge și imaginile păstrate de acest Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnutím sa vymažú aj obrázky, ktoré tento Chrome uložil."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če to izklopite, se izbrišejo tudi slike, ki jih je shranil ta Chrome."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaktivizimi i kësaj fshin edhe pamjet që ka ruajtur ky Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključivanjem se brišu i slike koje je ovaj Chrome sačuvao."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การปิดตัวเลือกนี้จะลบภาพที่ Chrome นี้เก็บไว้ด้วย"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muny ýapmak bu Chrome-yň saklan suratlaryny hem pozýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu kapatmak, bu Chrome'un sakladığı görüntüleri de siler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسے بند کرنے سے اس Chrome کی رکھی گئی تصاویر بھی مٹ جاتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt mục này cũng xóa các hình ảnh mà Chrome này đã lưu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉後，這個 Chrome 保存的圖片也會刪除。"
           }
         }
       }
@@ -203026,259 +204341,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يمكن قراءة هذا الملء، لذا لا يمكن السماح به. لا يزال بإمكانك رفضه."
+            "value": "لا يسمح هذا التطبيق بملء بيانات تسجيل دخول محفوظة، لذا لا يمكن السماح بهذه الخطوة. لا يزال بإمكانك رفضها."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurma oxuna bilmir, ona görə icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz."
+            "value": "Bu tətbiq saxlanmış giriş məlumatını doldurmağa icazə vermir, ona görə bu addıma icazə verilə bilməz. Yenə də onu rədd edə bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Това попълване не може да бъде прочетено, затова не може да се разреши. Все пак можете да го откажете."
+            "value": "Това приложение не позволява попълване на запазени данни за вход, затова тази стъпка не може да се разреши. Все пак можете да я откажете."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই পূরণটি পড়া যাচ্ছে না, তাই অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।"
+            "value": "এই অ্যাপ সংরক্ষিত সাইন-ইন পূরণ করার অনুমতি দেয় না, তাই এই ধাপের অনুমতি দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquest emplenament no es pot llegir, així que no es pot permetre. Encara el pots rebutjar."
+            "value": "Aquesta app no permet emplenar un inici de sessió desat, així que aquest pas no es pot permetre. Encara el pots rebutjar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toto vyplnění nelze přečíst, proto ho nelze povolit. Stále ho můžete odmítnout."
+            "value": "Tato aplikace nepovoluje vyplnění uloženého přihlášení, proto tento krok nelze povolit. Stále ho můžete odmítnout."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Eingabe ist nicht lesbar und kann daher nicht erlaubt werden. Ablehnen kannst du sie trotzdem."
+            "value": "Diese App erlaubt nicht, gespeicherte Anmeldedaten einzugeben, daher kann dieser Schritt nicht erlaubt werden. Ablehnen kannst du ihn trotzdem."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This fill can't be read, so it can't be allowed. You can still refuse it."
+            "value": "This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este relleno no se puede leer, así que no se puede permitir. Aún puedes rechazarlo."
+            "value": "Esta app no permite rellenar un inicio de sesión guardado, así que este paso no se puede permitir. Aún puedes rechazarlo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seda täitmist ei saa lugeda, seega ei saa seda lubada. Keelduda saad ikka."
+            "value": "See rakendus ei luba salvestatud sisselogimisandmeid täita, seega ei saa seda sammu lubada. Keelduda saad ikka."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce remplissage est illisible, il ne peut donc pas être autorisé. Vous pouvez toujours le refuser."
+            "value": "Cette app n'autorise pas le remplissage d'un identifiant enregistré, cette étape ne peut donc pas être autorisée. Vous pouvez toujours la refuser."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אי אפשר לקרוא את המילוי הזה, ולכן אי אפשר לאשר אותו. עדיין אפשר לסרב לו."
+            "value": "האפליקציה הזו לא מאפשרת מילוי של פרטי התחברות שמורים, ולכן אי אפשר לאשר את השלב הזה. עדיין אפשר לסרב לו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "भरने का यह अनुरोध पढ़ा नहीं जा सकता, इसलिए इसकी अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।"
+            "value": "यह ऐप सहेजे गए साइन-इन को भरने की अनुमति नहीं देता, इसलिए इस चरण की अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo ispunjavanje ne može se pročitati, pa se ne može dopustiti. I dalje ga možete odbiti."
+            "value": "Ova aplikacija ne dopušta ispunjavanje spremljene prijave, pa se ovaj korak ne može dopustiti. I dalje ga možete odbiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a kitöltés nem olvasható, ezért nem engedélyezhető. Elutasítani továbbra is lehet."
+            "value": "Ez az alkalmazás nem engedi mentett bejelentkezési adatok kitöltését, ezért ez a lépés nem engedélyezhető. Elutasítani továbbra is lehet."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս լրացումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։"
+            "value": "Այս հավելվածը թույլ չի տալիս լրացնել պահված մուտքի տվյալները, ուստի այս քայլը հնարավոր չէ թույլատրել։ Դուք դեռ կարող եք մերժել այն։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pengisian ini tidak bisa dibaca, jadi tidak bisa diizinkan. Anda tetap bisa menolaknya."
+            "value": "Aplikasi ini tidak mengizinkan pengisian info masuk yang tersimpan, jadi langkah ini tidak bisa diizinkan. Anda tetap bisa menolaknya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa compilazione non è leggibile, quindi non può essere consentita. Puoi comunque rifiutarla."
+            "value": "Questa app non consente di compilare un accesso salvato, quindi questo passaggio non può essere consentito. Puoi comunque rifiutarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この入力は読み取れないため、許可できません。拒否はできます。"
+            "value": "このアプリでは保存済みのサインイン情報を入力できないため、この手順は許可できません。拒否はできます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ შევსების წაკითხვა შეუძლებელია, ამიტომ მისი დაშვება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ."
+            "value": "ეს აპი არ უშვებს შენახული შესვლის მონაცემების შევსებას, ამიტომ ამ ნაბიჯის დაშვება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មិនអាចអានការបំពេញនេះបានទេ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។"
+            "value": "កម្មវិធីនេះមិនអនុញ្ញាតឱ្យបំពេញព័ត៌មានចូលគណនីដែលបានរក្សាទុកទេ ដូច្នេះមិនអាចអនុញ្ញាតជំហាននេះបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 입력을 읽을 수 없어 허용할 수 없습니다. 거부는 계속 할 수 있습니다."
+            "value": "이 앱은 저장된 로그인 정보 입력을 허용하지 않으므로 이 단계를 허용할 수 없습니다. 거부는 계속 할 수 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ສາມາດອ່ານການຕື່ມນີ້ໄດ້ ຈຶ່ງອະນຸຍາດບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້."
+            "value": "ແອັບນີ້ບໍ່ອະນຸຍາດໃຫ້ຕື່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້ ຈຶ່ງອະນຸຍາດຂັ້ນຕອນນີ້ບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šio įrašymo neįmanoma perskaityti, todėl jo leisti negalima. Vis tiek galite jį atmesti."
+            "value": "Ši programa neleidžia įrašyti išsaugotų prisijungimo duomenų, todėl šio veiksmo leisti negalima. Vis tiek galite jį atmesti."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Tu joprojām vari to noraidīt."
+            "value": "Šī lietotne neļauj aizpildīt saglabātus pieteikšanās datus, tāpēc šo soli nevar atļaut. Tu joprojām vari to noraidīt."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ова пополнување не може да се прочита, па не може да се дозволи. Сѐ уште можете да го одбиете."
+            "value": "Оваа апликација не дозволува пополнување зачувана најава, па овој чекор не може да се дозволи. Сѐ уште можете да го одбиете."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ бөглөлтийг уншиж чадахгүй тул зөвшөөрөх боломжгүй. Та татгалзаж болно."
+            "value": "Энэ апп хадгалсан нэвтрэх мэдээллийг бөглөхийг зөвшөөрдөггүй тул энэ алхмыг зөвшөөрөх боломжгүй. Та татгалзаж болно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो भराइ पढ्न सकिँदैन, त्यसैले अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।"
+            "value": "यो एपले सुरक्षित गरिएको साइन-इन भर्न अनुमति दिँदैन, त्यसैले यो चरणलाई अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze invulling is niet leesbaar, dus kan ze niet worden toegestaan. Weigeren kan nog altijd."
+            "value": "Deze app staat het invullen van opgeslagen inloggegevens niet toe, dus deze stap kan niet worden toegestaan. Weigeren kan nog altijd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tego wypełnienia nie da się odczytać, więc nie można na nie zezwolić. Nadal możesz je odrzucić."
+            "value": "Ta aplikacja nie pozwala wypełniać zapisanych danych logowania, więc nie można zezwolić na ten krok. Nadal możesz go odrzucić."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este preenchimento não pode ser lido, por isso não pode ser permitido. Pode sempre recusá-lo."
+            "value": "Esta app não permite preencher um início de sessão guardado, por isso este passo não pode ser permitido. Pode sempre recusá-lo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este preenchimento não pode ser lido, então não pode ser permitido. Você ainda pode recusá-lo."
+            "value": "Este app não permite preencher um login salvo, então esta etapa não pode ser permitida. Você ainda pode recusá-la."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Această completare nu poate fi citită, deci nu poate fi permisă. O poți refuza în continuare."
+            "value": "Această aplicație nu permite completarea unei autentificări salvate, deci acest pas nu poate fi permis. Îl poți refuza în continuare."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toto vyplnenie sa nedá prečítať, preto ho nemožno povoliť. Stále ho môžete odmietnuť."
+            "value": "Táto aplikácia nepovoľuje vyplnenie uloženého prihlásenia, preto tento krok nemožno povoliť. Stále ho môžete odmietnuť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te izpolnitve ni mogoče prebrati, zato je ni mogoče dovoliti. Še vedno jo lahko zavrnete."
+            "value": "Ta aplikacija ne dovoli izpolnjevanja shranjene prijave, zato tega koraka ni mogoče dovoliti. Še vedno ga lahko zavrnete."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky plotësim nuk mund të lexohet, ndaj nuk mund të lejohet. Mund ta refuzoni gjithsesi."
+            "value": "Ky aplikacion nuk lejon plotësimin e një hyrjeje të ruajtur, ndaj ky hap nuk mund të lejohet. Mund ta refuzoni gjithsesi."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo popunjavanje ne može da se pročita, pa ne može da se dozvoli. I dalje možete da ga odbijete."
+            "value": "Ova aplikacija ne dozvoljava popunjavanje sačuvane prijave, pa ovaj korak ne može da se dozvoli. I dalje možete da ga odbijete."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อ่านการกรอกนี้ไม่ได้ จึงอนุญาตไม่ได้ คุณยังปฏิเสธได้"
+            "value": "แอปนี้ไม่อนุญาตให้กรอกข้อมูลลงชื่อเข้าใช้ที่บันทึกไว้ จึงอนุญาตขั้นตอนนี้ไม่ได้ คุณยังปฏิเสธได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurmany okap bolmaýar, şonuň üçin oňa rugsat berip bolmaýar. Ony henizem ret edip bilersiňiz."
+            "value": "Bu programma ýatda saklanan giriş maglumatyny doldurmaga rugsat bermeýär, şonuň üçin bu ädime rugsat berip bolmaýar. Ony henizem ret edip bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu doldurma okunamıyor, bu yüzden izin verilemez. Yine de reddedebilirsiniz."
+            "value": "Bu uygulama kayıtlı bir oturum açma bilgisinin doldurulmasına izin vermez, bu yüzden bu adıma izin verilemez. Yine de reddedebilirsiniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔"
+            "value": "یہ ایپ محفوظ کردہ سائن اِن بھرنے کی اجازت نہیں دیتی، اس لیے اس مرحلے کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không đọc được lần điền này nên không thể cho phép. Bạn vẫn có thể từ chối."
+            "value": "Ứng dụng này không cho phép điền thông tin đăng nhập đã lưu nên không thể cho phép bước này. Bạn vẫn có thể từ chối."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法讀取這次填入，因此無法允許。你仍可拒絕。"
+            "value": "此應用程式不允許填入已儲存的登入資訊，因此無法允許這個步驟。你仍可拒絕。"
           }
         }
       }
@@ -229842,6 +231157,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@的 Card"
+          }
+        }
+      }
+    },
+    "coach.card_other_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج هذا إلى إصدار أحدث من tafs. افتحه على جهاز آخر، أو حدّث التطبيق."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun üçün tafs-ın daha yeni versiyası lazımdır. Onu başqa cihazda açın və ya tətbiqi yeniləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това изисква по-нова версия на tafs. Отворете го на друго устройство или актуализирайте приложението."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর জন্য tafs-এর নতুন সংস্করণ দরকার। এটি অন্য ডিভাইসে খুলুন, অথবা অ্যাপ আপডেট করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Això necessita una versió més nova de tafs. Obre-ho en un altre dispositiu o actualitza l'aplicació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K tomu je potřeba novější verze tafs. Otevřete to na jiném zařízení, nebo aktualizujte aplikaci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür braucht es eine neuere Version von tafs. Öffne es auf einem anderen Gerät oder aktualisiere die App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs a newer tafs. Open it on another device, or update the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto necesita una versión más nueva de tafs. Ábrelo en otro dispositivo o actualiza la app."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selleks on vaja uuemat tafs-versiooni. Ava see mõnes teises seadmes või uuenda rakendust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut une version plus récente de tafs. Ouvrez-le sur un autre appareil, ou mettez l'app à jour."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדרשת גרסה חדשה יותר של tafs. יש לפתוח זאת בהתקן אחר, או לעדכן את האפליקציה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ehhez a tafs újabb verziója kell. Nyisd meg egy másik eszközön, vagy frissítsd az alkalmazást."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սրա համար պետք է tafs-ի ավելի նոր տարբերակ։ Բացեք այն մեկ այլ սարքում կամ թարմացրեք հավելվածը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini memerlukan tafs versi yang lebih baru. Buka di perangkat lain, atau perbarui aplikasi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve una versione più recente di tafs. Aprilo su un altro dispositivo o aggiorna l'app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これには新しいバージョンの tafs が必要です。別のデバイスで開くか、アプリをアップデートしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამისთვის საჭიროა tafs-ის უფრო ახალი ვერსია. გახსენით სხვა მოწყობილობაზე ან განაახლეთ აპი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះត្រូវការ tafs កំណែថ្មីជាងនេះ។ បើកវានៅលើឧបករណ៍ផ្សេង ឬអាប់ដេតកម្មវិធី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전의 tafs가 필요합니다. 다른 기기에서 열거나 앱을 업데이트하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອັນນີ້ຕ້ອງໃຊ້ tafs ລຸ້ນໃໝ່ກວ່າ. ເປີດມັນໃນອຸປະກອນອື່ນ, ຫຼື ອັບເດດແອັບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam reikia naujesnės tafs versijos. Atidarykite tai kitame įrenginyje arba atnaujinkite programėlę."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam vajadzīga jaunāka tafs versija. Atver to citā ierīcē vai atjaunini lietotni."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За ова е потребна понова верзија на tafs. Отвори го на друг уред или ажурирај ја апликацијата."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнд tafs-ын шинэ хувилбар хэрэгтэй. Үүнийг өөр төхөөрөмж дээр нээх эсвэл аппыг шинэчилнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसका लागि tafs को नयाँ संस्करण चाहिन्छ। यसलाई अर्को उपकरणमा खोल्नुहोस्, वा एप अपडेट गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiervoor is een nieuwere versie van tafs nodig. Open het op een ander apparaat of werk de app bij."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wymaga nowszej wersji tafs. Otwórz to na innym urządzeniu lub zaktualizuj aplikację."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto precisa de uma versão mais recente do tafs. Abra noutro dispositivo ou atualize a app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso precisa de uma versão mais nova do tafs. Abra em outro dispositivo ou atualize o app."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru asta este nevoie de o versiune mai nouă de tafs. Deschideți pe alt dispozitiv sau actualizați aplicația."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na toto je potrebná novšia verzia tafs. Otvorte to na inom zariadení alebo aktualizujte aplikáciu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za to potrebujete novejšo različico tafs. Odprite to na drugi napravi ali posodobite aplikacijo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo kërkon një version më të ri të tafs. Hapeni në një pajisje tjetër ose përditësoni aplikacionin."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za ovo je potrebna novija verzija tafs. Otvorite to na drugom uređaju ili ažurirajte aplikaciju."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องใช้ tafs เวอร์ชันใหม่กว่านี้ เปิดในอุปกรณ์อื่น หรืออัปเดตแอป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Munuň üçin tafs-yň täze wersiýasy gerek. Ony başga enjamda açyň ýa-da programmany täzeläň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun için daha yeni bir tafs sürümü gerekiyor. Başka bir cihazda açın veya uygulamayı güncelleyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کے لیے tafs کا نیا ورژن چاہیے۔ اسے کسی اور ڈیوائس پر کھولیں، یا ایپ اپ ڈیٹ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này cần phiên bản tafs mới hơn. Hãy mở trên một thiết bị khác, hoặc cập nhật ứng dụng."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這需要較新版本的 tafs。請在另一部裝置上開啟，或更新 App。"
           }
         }
       }
@@ -294163,6 +295741,269 @@
         }
       }
     },
+    "connect.apps.ask_coach_first_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعدني في توصيل %1$@ لـ taf."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf üçün %1$@ qoşmağa kömək et."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помогни ми да свържа %1$@ за taf."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি taf-এর জন্য %1$@ সংযুক্ত করতে আমাকে সাহায্য করো।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda'm a connectar %1$@ per a un taf."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoz mi připojit %1$@ pro taf."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilf mir, %1$@ für einen taf zu verbinden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me connect %1$@ for a taf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayúdame a conectar %1$@ para un taf."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aita mul ühendada %1$@ ühe tafi jaoks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide-moi à connecter %1$@ pour un taf."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עזור לי לחבר את %1$@ עבור taf."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक taf के लिए %1$@ जोड़ने में मेरी मदद करो।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozi mi povezati %1$@ za taf."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segíts csatlakoztatni a(z) %1$@ alkalmazást egy tafhoz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Օգնիր ինձ միացնել %1$@-ը taf-ի համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bantu saya menghubungkan %1$@ untuk sebuah taf."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiutami a collegare %1$@ per un taf."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafのために%1$@を接続するのを手伝って。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამეხმარე %1$@-ის დაკავშირებაში taf-ისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ជួយខ្ញុំភ្ជាប់ %1$@ សម្រាប់ taf មួយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf에 쓸 %1$@ 연결을 도와줘."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຊ່ວຍຂ້ອຍເຊື່ອມຕໍ່ %1$@ ສຳລັບ taf ໜຶ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padėk man prijungti %1$@ taf'ui."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palīdzi man pievienot %1$@ kādam taf."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помогни ми да го поврзам %1$@ за еден taf."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэг taf-д %1$@-ийг холбоход надад туслаач."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एउटा taf का लागि %1$@ जडान गर्न मलाई मद्दत गर।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me %1$@ te verbinden voor een taf."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomóż mi połączyć %1$@ dla tafa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda-me a ligar %1$@ para um taf."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me ajude a conectar %1$@ para um taf."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajută-mă să conectez %1$@ pentru un taf."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomôž mi pripojiť %1$@ pre taf."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomagaj mi povezati %1$@ za taf."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më ndihmo të lidh %1$@ për një taf."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozi mi da povežem %1$@ za taf."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่วยฉันเชื่อมต่อ %1$@ สำหรับ taf หนึ่งตัว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf üçin %1$@ birikdirmäge kömek et."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf için %1$@ uygulamasını bağlamama yardım et."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایک taf کے لیے %1$@ منسلک کرنے میں میری مدد کرو۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giúp tôi kết nối %1$@ cho một taf."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幫我為一個 taf 連接 %1$@。"
+          }
+        }
+      }
+    },
     "connect.apps.clearing": {
       "extractionState": "manual",
       "localizations": {
@@ -298630,6 +300471,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用者：%1$@"
+          }
+        }
+      }
+    },
+    "connect.apps.why_through_coach": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتصل التطبيقات عبر Coach: فهو يرشدك، فلا يحصل كل taf إلا على الإجراءات التي تحتاجها مهمته، وليس على كل ما في حسابك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tətbiqlər Coach vasitəsilə qoşulur: o sizə yol göstərir ki, hər taf hesabınızdakı hər şeyi deyil, yalnız işinə lazım olan əməliyyatları alsın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложенията се свързват чрез Coach: той ви води, така че всеки taf получава само действията, които са нужни за работата му, а не всичко в акаунта ви."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যাপগুলো Coach-এর মাধ্যমে সংযুক্ত হয়: Coach আপনাকে পথ দেখায়, তাই প্রতিটি taf শুধু তার কাজের জন্য দরকারি কাজগুলোই পায়, আপনার অ্যাকাউন্টের সবকিছু নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps es connecten a través de Coach: et guia perquè cada taf tingui només les accions que necessita la seva feina, no tot el que hi ha al teu compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikace se připojují přes Coache: provede vás, aby každý taf dostal jen akce, které jeho práce potřebuje, ne všechno ve vašem účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps werden über Coach verbunden: Coach führt dich, damit jeder taf nur die Aktionen bekommt, die seine Aufgabe braucht, nicht alles in deinem Konto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps se conectan a través de Coach: te guía para que cada taf tenga solo las acciones que necesita su trabajo, no todo lo que hay en tu cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rakendused ühendatakse Coachi kaudu: see juhendab sind, nii et iga taf saab ainult need toimingud, mida tema töö vajab, mitte kõike sinu kontol."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps se connectent via Coach : il vous guide pour que chaque taf n'ait que les actions dont son travail a besoin, pas tout ce qui se trouve dans votre compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציות מתחברות דרך Coach: הוא מדריך אותך, כך שכל taf מקבל רק את הפעולות שהעבודה שלו צריכה, ולא את כל מה שיש בחשבון שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप्स Coach के ज़रिए जुड़ते हैं: वह आपको रास्ता दिखाता है, ताकि हर taf को सिर्फ़ वही कार्रवाइयाँ मिलें जो उसके काम को चाहिए, आपके खाते की हर चीज़ नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povezuju putem Coacha: vodi vas kako bi svaki taf dobio samo radnje koje mu trebaju za posao, a ne sve na vašem računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az alkalmazások a Coachon keresztül csatlakoznak: végigvezet, így minden taf csak azokat a műveleteket kapja meg, amelyekre a feladatához szüksége van, nem mindent a fiókodban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հավելվածները միանում են Coach-ի միջոցով. այն ձեզ ուղղորդում է, որպեսզի յուրաքանչյուր taf ստանա միայն այն գործողությունները, որոնք անհրաժեշտ են իր աշխատանքի համար, ոչ թե ձեր հաշվի ամբողջ բովանդակությունը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi terhubung melalui Coach: Coach memandu Anda, sehingga setiap taf hanya mendapat tindakan yang diperlukan tugasnya, bukan semua yang ada di akun Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le app si collegano tramite Coach: ti guida, così ogni taf ha solo le azioni che servono al suo lavoro, non tutto quello che c'è nel tuo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリはCoachを通じて接続します。Coachが案内するので、各tafが得るのはアカウントのすべてではなく、その仕事に必要な操作だけです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აპები Coach-ის მეშვეობით უკავშირდება: ის გიხელმძღვანელებთ, რომ თითოეულმა taf-მა მიიღოს მხოლოდ ის მოქმედებები, რაც მის საქმეს სჭირდება, და არა ყველაფერი თქვენს ანგარიშში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កម្មវិធីភ្ជាប់តាមរយៈ Coach៖ វាណែនាំអ្នក ដូច្នេះ taf នីមួយៗទទួលបានតែសកម្មភាពដែលការងាររបស់វាត្រូវការប៉ុណ្ណោះ មិនមែនអ្វីៗទាំងអស់ក្នុងគណនីរបស់អ្នកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱은 Coach를 통해 연결됩니다. Coach가 안내하므로 각 taf는 계정의 모든 것이 아니라 그 일에 필요한 행동만 받습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແອັບເຊື່ອມຕໍ່ຜ່ານ Coach: ມັນແນະນຳທ່ານ, ດັ່ງນັ້ນແຕ່ລະ taf ຈະໄດ້ຮັບພຽງແຕ່ການກະທຳທີ່ວຽກຂອງມັນຕ້ອງການ, ບໍ່ແມ່ນທຸກຢ່າງໃນບັນຊີຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programėlės prijungiamos per Coach: jis jus veda, kad kiekvienas taf gautų tik tuos veiksmus, kurių reikia jo darbui, o ne viską jūsų paskyroje."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lietotnes tiek pievienotas caur Coach: tas tevi vada, lai katrs taf saņemtu tikai tās darbības, kas vajadzīgas tā darbam, nevis visu tavā kontā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апликациите се поврзуваат преку Coach: ве води, така што секој taf ги добива само дејствата што му требаат за работата, а не сè во вашата сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аппууд Coach-аар дамжин холбогдоно: Coach таныг чиглүүлдэг тул taf бүр таны бүртгэл дэх бүх зүйлийг биш, зөвхөн ажилд нь хэрэгтэй үйлдлүүдийг авна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एपहरू Coach मार्फत जडान हुन्छन्: Coach ले तपाईंलाई मार्गदर्शन गर्छ, त्यसैले हरेक taf ले आफ्नो कामलाई चाहिने कार्यहरू मात्र पाउँछ, तपाईंको खाताको सबै कुरा होइन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps worden via Coach verbonden: Coach begeleidt je, zodat elk taf alleen de acties krijgt die zijn werk nodig heeft, niet alles in je account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacje łączą się przez Coacha: prowadzi Cię, więc każdy taf dostaje tylko akcje potrzebne do swojej pracy, a nie wszystko na Twoim koncie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As apps ligam-se através do Coach: ele orienta-o, para que cada taf tenha apenas as ações de que o seu trabalho precisa, e não tudo o que está na sua conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os apps se conectam por meio do Coach: ele orienta você, para que cada taf tenha só as ações de que o trabalho dele precisa, e não tudo o que está na sua conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicațiile se conectează prin Coach: vă ghidează, astfel încât fiecare taf să primească doar acțiunile de care are nevoie munca lui, nu tot ce este în contul dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikácie sa pripájajú cez Coacha: prevedie vás, aby každý taf dostal len akcie, ktoré jeho práca potrebuje, nie všetko vo vašom účte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povežejo prek Coacha: vodi vas, zato vsak taf dobi le dejanja, ki jih potrebuje za svoje delo, ne pa vsega v vašem računu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacionet lidhen përmes Coach: ai ju udhëzon, që çdo taf të marrë vetëm veprimet që i nevojiten për punën e tij, jo gjithçka në llogarinë tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povezuju preko Coacha: vodi vas, tako da svaki taf dobija samo radnje koje su mu potrebne za posao, a ne sve na vašem nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แอปเชื่อมต่อผ่าน Coach ซึ่งจะแนะนำคุณ เพื่อให้แต่ละ taf ได้รับเฉพาะการกระทำที่งานของมันต้องใช้ ไม่ใช่ทุกอย่างในบัญชีของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programmalar Coach arkaly birikdirilýär: ol size ýol görkezýär, şonuň üçin her taf hasabyňyzdaky ähli zady däl-de, diňe işine gerek bolan hereketleri alýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamalar Coach üzerinden bağlanır: Coach size yol gösterir, böylece her taf hesabınızdaki her şeyi değil, yalnızca işinin gerektirdiği eylemleri alır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایپس Coach کے ذریعے منسلک ہوتی ہیں: Coach آپ کی رہنمائی کرتا ہے، تاکہ ہر taf کو صرف وہی اعمال ملیں جو اس کے کام کو چاہییں، آپ کے اکاؤنٹ کی ہر چیز نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ứng dụng kết nối qua Coach: Coach hướng dẫn bạn, để mỗi taf chỉ có những hành động mà công việc của nó cần, không phải mọi thứ trong tài khoản của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "應用程式透過 Coach 連接：Coach 會引導您，讓每個 taf 只取得它的工作所需的動作，而不是您帳戶中的所有內容。"
           }
         }
       }
@@ -306724,6 +308828,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "此連線%1$@：%2$@"
+          }
+        }
+      }
+    },
+    "connect.connection_not_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاتصال غير موجود على هذا الهاتف."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu qoşulma bu telefonda yoxdur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази връзка не е на този телефон."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সংযোগটি এই ফোনে নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta connexió no és en aquest telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto připojení není v tomto telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Verbindung ist nicht auf diesem Telefon."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This connection isn't on this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conexión no está en este teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda ühendust pole selles telefonis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion n'est pas sur ce téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור הזה לא נמצא בטלפון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कनेक्शन इस फ़ोन पर नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ove veze nema na ovom telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a kapcsolat nincs ezen a telefonon."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս կապը այս հեռախոսում չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi ini tidak ada di ponsel ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo collegamento non è su questo telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この接続はこのスマートフォンにありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კავშირი ამ ტელეფონზე არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연결은 이 휴대폰에 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຊື່ອມຕໍ່ນີ້ບໍ່ຢູ່ໃນໂທລະສັບນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio ryšio nėra šiame telefone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī savienojuma nav šajā tālrunī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа врска не е на овој телефон."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ холболт энэ утсанд алга."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो जडान यो फोनमा छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze koppeling staat niet op deze telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego połączenia nie ma na tym telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ligação não está neste telefone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conexão não está neste telefone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conexiune nu este pe acest telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto pripojenie nie je v tomto telefóne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te povezave ni v tem telefonu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo lidhje nuk është në këtë telefon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ove veze nema na ovom telefonu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเชื่อมต่อนี้ไม่อยู่บนโทรศัพท์เครื่องนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu birikme bu telefonda ýok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantı bu telefonda yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کنکشن اس فون پر نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối này không có trên điện thoại này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個連線不在這部手機上。"
           }
         }
       }
@@ -454433,7 +456800,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · rispondi entro le %2$@"
+            "value": "%1$@ · rispondi entro %2$@"
           }
         },
         "ja": {
@@ -454511,13 +456878,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · responda até às %2$@"
+            "value": "%1$@ · responda até %2$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · responda até às %2$@"
+            "value": "%1$@ · responda até %2$@"
           }
         },
         "ro": {
@@ -468173,7 +470540,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento číselník nahradil novější."
+            "value": "Novější číselník nahradil tento."
           }
         },
         "de": {
@@ -468317,7 +470684,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To pokrętło zastąpiło nowsze."
+            "value": "Nowsze pokrętło zastąpiło to."
           }
         },
         "pt": {
@@ -468341,7 +470708,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento číselník nahradil novší."
+            "value": "Novší číselník nahradil tento."
           }
         },
         "sl": {
@@ -490473,7 +492840,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "rispondi entro le %1$@"
+            "value": "rispondi entro %1$@"
           }
         },
         "ja": {
@@ -490551,13 +492918,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "responda até às %1$@"
+            "value": "responda até %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "responda até às %1$@"
+            "value": "responda até %1$@"
           }
         },
         "ro": {
@@ -833368,259 +835735,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك."
+            "value": "Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir."
+            "value": "Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение."
+            "value": "Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই সংস্করণের Card নতুন কিছুর অনুমতি দেয় না। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।"
+            "value": "এই সংস্করণের Card নতুন কিছুর অনুমতি দেয় না। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El Card d'aquesta versió no permet res de nou. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació."
+            "value": "El Card d'aquesta versió no permet res de nou. El teu taf no pot llegir, escriure ni gastar res que abans no pogués."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení."
+            "value": "Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung."
+            "value": "Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval."
+            "value": "This version's Card allows nothing new. It can't read, write or spend anything it couldn't before."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación."
+            "value": "La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust."
+            "value": "Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Card de cette version n'autorise rien de nouveau. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant, et tout ce qu'il écrirait attend toujours votre approbation."
+            "value": "La Card de cette version n'autorise rien de nouveau. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ה-Card של הגרסה הזו לא מתיר שום דבר חדש. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך."
+            "value": "ה-Card של הגרסה הזו לא מתיר שום דבר חדש. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।"
+            "value": "इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+            "value": "Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár."
+            "value": "Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս տարբերակի Card-ը ոչ մի նոր բան չի թույլատրում։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։"
+            "value": "Այս տարբերակի Card-ը ոչ մի նոր բան չի թույլատրում։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card versi ini tidak mengizinkan hal baru apa pun. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda."
+            "value": "Card versi ini tidak mengizinkan hal baru apa pun. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Card di questa versione non consente nulla di nuovo. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione."
+            "value": "La Card di questa versione non consente nulla di nuovo. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。"
+            "value": "このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ ვერსიის Card ახალს არაფერს უშვებს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება."
+            "value": "ამ ვერსიის Card ახალს არაფერს უშვებს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។"
+            "value": "Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 버전의 Card는 새로 허용하는 것이 없습니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없으며, 쓰려는 모든 것은 여전히 내 승인을 기다립니다."
+            "value": "이 버전의 Card는 새로 허용하는 것이 없습니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ."
+            "value": "Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo."
+            "value": "Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šīs versijas Card neatļauj neko jaunu. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu."
+            "value": "Šīs versijas Card neatļauj neko jaunu. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување."
+            "value": "Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна."
+            "value": "Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो संस्करणको Card ले कुनै नयाँ कुरा अनुमति दिँदैन। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन, र यसले लेख्ने सबै कुरा अझै तपाईंको स्वीकृतिको प्रतीक्षामा रहन्छ।"
+            "value": "यो संस्करणको Card ले कुनै नयाँ कुरा अनुमति दिँदैन। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring."
+            "value": "De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie."
+            "value": "Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Card desta versão não permite nada de novo. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação."
+            "value": "O Card desta versão não permite nada de novo. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação."
+            "value": "O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs."
+            "value": "Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie."
+            "value": "Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev."
+            "value": "Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj."
+            "value": "Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card ove verzije ne dozvoljava ništa novo. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+            "value": "Card ove verzije ne dozvoljava ništa novo. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ"
+            "value": "Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar."
+            "value": "Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu sürümün Card'ı yeni hiçbir şeye izin vermez. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler."
+            "value": "Bu sürümün Card'ı yeni hiçbir şeye izin vermez. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ورژن کا Card کسی نئی چیز کی اجازت نہیں دیتا۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔"
+            "value": "اس ورژن کا Card کسی نئی چیز کی اجازت نہیں دیتا۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Card của phiên bản này không cho phép điều gì mới. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt."
+            "value": "Card của phiên bản này không cho phép điều gì mới. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。"
+            "value": "這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事。"
           }
         }
       }
@@ -833631,259 +835998,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك."
+            "value": "هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir."
+            "value": "Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение."
+            "value": "Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই সংস্করণ শুধু সেই নির্দেশনাগুলো বদলায় যা আপনার taf মেনে চলে। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।"
+            "value": "এই সংস্করণ শুধু সেই নির্দেশনাগুলো বদলায় যা আপনার taf মেনে চলে। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquesta versió només canvia les instruccions que segueix el teu taf. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació."
+            "value": "Aquesta versió només canvia les instruccions que segueix el teu taf. El teu taf no pot llegir, escriure ni gastar res que abans no pogués."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení."
+            "value": "Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung."
+            "value": "Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval."
+            "value": "This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación."
+            "value": "Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust."
+            "value": "See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette version change seulement les instructions que suit votre taf. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant, et tout ce qu'il écrirait attend toujours votre approbation."
+            "value": "Cette version change seulement les instructions que suit votre taf. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הגרסה הזו משנה רק את ההוראות שה-taf שלך פועל לפיהן. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך."
+            "value": "הגרסה הזו משנה רק את ההוראות שה-taf שלך פועל לפיהן. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।"
+            "value": "यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+            "value": "Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár."
+            "value": "Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս տարբերակը փոխում է միայն այն հրահանգները, որոնց հետևում է ձեր taf-ը։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։"
+            "value": "Այս տարբերակը փոխում է միայն այն հրահանգները, որոնց հետևում է ձեր taf-ը։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versi ini hanya mengubah instruksi yang diikuti taf Anda. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda."
+            "value": "Versi ini hanya mengubah instruksi yang diikuti taf Anda. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa versione cambia solo le istruzioni che segue il tuo taf. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione."
+            "value": "Questa versione cambia solo le istruzioni che segue il tuo taf. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。"
+            "value": "このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ეს ვერსია ცვლის მხოლოდ იმ მითითებებს, რომლებსაც თქვენი taf მისდევს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება."
+            "value": "ეს ვერსია ცვლის მხოლოდ იმ მითითებებს, რომლებსაც თქვენი taf მისდევს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។"
+            "value": "កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 버전은 taf가 따르는 지시만 바꿉니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없으며, 쓰려는 모든 것은 여전히 내 승인을 기다립니다."
+            "value": "이 버전은 taf가 따르는 지시만 바꿉니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ."
+            "value": "ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo."
+            "value": "Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šī versija maina tikai norādījumus, kurus ievēro tavs taf. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu."
+            "value": "Šī versija maina tikai norādījumus, kurus ievēro tavs taf. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување."
+            "value": "Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна."
+            "value": "Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो संस्करणले तपाईंको taf ले पालना गर्ने निर्देशनहरू मात्र परिवर्तन गर्छ। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन, र यसले लेख्ने सबै कुरा अझै तपाईंको स्वीकृतिको प्रतीक्षामा रहन्छ।"
+            "value": "यो संस्करणले तपाईंको taf ले पालना गर्ने निर्देशनहरू मात्र परिवर्तन गर्छ। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring."
+            "value": "Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie."
+            "value": "Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta versão altera apenas as instruções que o seu taf segue. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação."
+            "value": "Esta versão altera apenas as instruções que o seu taf segue. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação."
+            "value": "Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs."
+            "value": "Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie."
+            "value": "Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev."
+            "value": "Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj."
+            "value": "Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova verzija menja samo uputstva koja vaš taf sledi. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+            "value": "Ova verzija menja samo uputstva koja vaš taf sledi. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ"
+            "value": "เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar."
+            "value": "Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu sürüm yalnızca taf'ınızın izlediği talimatları değiştirir. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler."
+            "value": "Bu sürüm yalnızca taf'ınızın izlediği talimatları değiştirir. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ ورژن صرف وہ ہدایات بدلتا ہے جن پر آپ کا taf عمل کرتا ہے۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔"
+            "value": "یہ ورژن صرف وہ ہدایات بدلتا ہے جن پر آپ کا taf عمل کرتا ہے۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phiên bản này chỉ thay đổi các chỉ dẫn mà taf của bạn làm theo. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt."
+            "value": "Phiên bản này chỉ thay đổi các chỉ dẫn mà taf của bạn làm theo. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。"
+            "value": "這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事。"
           }
         }
       }

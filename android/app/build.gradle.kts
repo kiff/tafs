@@ -12,8 +12,8 @@ android {
     applicationId = "dev.kiff.tafs"
     minSdk = 30
     targetSdk = 37
-    versionCode = 198
-    versionName = "1.98.0"
+    versionCode = 200
+    versionName = "1.100.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -38,13 +38,7 @@ android {
   }
 
   buildTypes {
-    debug {
-      // K5, row 39 (docs/onboarding.md): the onboarding and the sign-in inside tafs, on in every build since the owner's yes.
-      buildConfigField("boolean", "K5", "true")
-    }
     release {
-      // On in every build for Play, as in debug: the onboarding and the sign-in inside tafs.
-      buildConfigField("boolean", "K5", "true")
       if (uploadKeystore != null) signingConfig = signingConfigs.getByName("upload")
       // R8 keeps only the code the app reaches: most of Bouncy Castle goes. app/proguard-rules.pro keeps what's
       // looked up by name. A release build's receipt check on a phone is the test for these rules.

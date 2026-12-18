@@ -152,6 +152,24 @@ class ReconnectTest {
     assertTrue("no connection is started", transport.requests.none { it.method == "POST" && it.url.contains("/connect/apps") })
   }
 
+<<<<<<< HEAD
+=======
+  // A list read earlier still says it needs signing in again, but it was signed in again since: only a fresh read counts.
+  @Test fun aListReadEarlierNeverStartsTheSignInOnlyAFreshReadDoes() = runTest {
+    val m = model(backgroundScope)
+    transport.answer(apps, 200, listing())
+    m.loadConnectApps()
+    assertEquals("the earlier read says it needs signing in again", "needs_reconnect", m.state.value.connectApps?.apps?.first()?.state)
+    transport.answer(apps, 200, """{"apps":[{"entry":"outlook@1","vendor":"Outlook","title":"Outlook","state":"connected","grant":"g_out"}]}""")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    runCurrent()
+    advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
+    runCurrent()
+    assertNull("the fresh read says connected: nothing starts", m.state.value.listApproval)
+    assertTrue(transport.requests.none { it.method == "POST" && it.url.contains("/connect/apps") })
+  }
+
+>>>>>>> pr3731
   @Test fun closingConnectAppsEndsTheWaitSoNothingOpensLater() = runTest {
     val m = model(backgroundScope)
     m.signInAgainOnConnectApps("outlook@1", "taf_1")

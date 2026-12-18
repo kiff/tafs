@@ -112,7 +112,8 @@ apart from strangers' knocks on the door's own screen. A door shows tafs cloud's
 **An email door's answer settings** (`DoorAnswerSettings`, design/door-switches-apple-mockup): on an
 email door that proves who writes, "Answers any proven address" (`proven_senders`) and "Sends its
 replies by itself" (`replies: auto`), each a row of tafs cloud's title and line, its ⓘ sheet and its
-switch, drawn only with its title, line and `on_prompt`. Turning either on is signed over the exact
+switch, drawn only with its title, line and `on_prompt`. **Pair someone** has its own ⓘ beside it, tafs cloud's
+`words.pair_sheet`, read whole or not at all, as on Android: a door without it draws no ⓘ. Turning either on is signed over the exact
 `PATCH …/doors/{door}` (`TafsCloud.doorAnswersBody`, only the fields that change) behind Face ID or
 Touch ID, in `on_prompt`'s words (`DoorsModel.setAnswers`, as the api door's acts); turning off is a
 tap with the session. The switch shows the door tafs cloud last answered: a refusal or a cancel leaves
@@ -663,6 +664,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   words. The bubble shows tafs cloud's words and **Resume**, which opens that Halt screen: the account's, in Coach's
   chat too, or the taf's own. Resuming there is the person's act behind Face ID; the bubble resumes nothing by itself.
   Retry then sends the message.
+- **Halt all's words** (`HaltScreen` with no taf): tafs cloud serves its ⓘ sheet (`sheet`) and, when mail or app events
+  wait, Resume's line on what runs first (`held_line`) beside `halt` in `GET /v1/halt`, and the app reads both from there
+  (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
+  neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
   amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps
@@ -1079,8 +1084,8 @@ through reads the preview again, so the next try signs KIFF's new lines.
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
-someone outside"). Both show on the taf's Activity (`TafKnocksPanel`) and in its Doors tab, before the knocks, only to
-someone who manages the taf, and every word is tafs cloud's: an item without its words isn't drawn.
+someone outside"). Both show on the taf's door page (`DoorsView`), before the knocks, only to
+someone who manages the taf (Activity is the record, with no buttons: "Activity's record in sections" below), and every word is tafs cloud's: an item without its words isn't drawn.
 
 - **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
   would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
@@ -1095,8 +1100,8 @@ someone who manages the taf, and every word is tafs cloud's: an item without its
   own word: tafs cloud sends none for it yet), behind Face ID with tafs cloud's prompt, signs `{action: "send", text,
   text_sha256}`: the text exactly as typed and the phone's own hash of it. Send stays off while the field is blank, and
   a refusal keeps the writer and says why. **Ignore** signs nothing.
-- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening it on
-  Activity, beside its knocks.
+- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening the
+  taf's door page, where the reply is (its Setup, where its doors are listed, before its doors are read).
 
 `DoorsModel.send`, `discard`, `answer`, `ignore`. As on Android. Tests: `HeldReplyTests`.
 
@@ -1501,7 +1506,7 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
 
 - **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
   port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
-  new Card and extra room; tafs cloud's for a version's switch, go-back and live, and a trial's install). The path is read as
+  new Card and extra room; tafs cloud's for a version's switch and live, and a trial's install). The path is read as
   written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
 - **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
   draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
@@ -1724,7 +1729,7 @@ as the Mac keeps them (`RunResult.unique`).
   only when the iPad's layout changes. When a pull request touches the screens,
   it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag, or a
   manual run on main started with `upload` on (it's off unless a release passes it; a run on any other branch never uploads), also uploads to TestFlight: Team at once, and the external Beta testers after
-  Apple's review unless the run turns that off; a run that turns it off still sets the build's "What to Test"
+  Apple's review only when the run turns `external` on (a tag always does); a run that leaves it off still sets the build's "What to Test"
   (`ios/WhatToTest.txt`) for the Team, with nothing else touched (`WHAT_TO_TEST_ONLY` in `asc-beta.rb`). A manual run skips each kind of test main
   already passed at an earlier commit with nothing changed since that it tests (the app for
   the unit tests, the screens for the UI tests, the iPad's layout for the iPad's), so an
@@ -1902,7 +1907,7 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
-**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **on** as planque's
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): as planque's
 watch is (`PLANQUE_WATCH`: the covered picture of the latest step, never a payment page, nothing kept). On a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
 manages the taf. It opens a view-only sheet with the
 covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words. The picture is drawn only while the app is in front and the screen isn't captured: in the app switcher's snapshot, or while the screen is recorded, mirrored or on AirPlay, a plain cover takes its place, so nothing of the page is kept (`RunWatchView.showsPicture`).
@@ -1955,8 +1960,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 A held Chrome step whose `browser` block carries `sealed_fill` (or a plain `fill`) is a sign-in fill. Allowing it takes a
 release signed by the phone's approval key (docs/chrome.md, "never an allowing answer without its release"), and iPhone
 and iPad don't draw the release card yet. So such a hold offers **no Approve once, no Extra room and no "Allow this from
-now on"**, only Refuse, with `chrome.release_unreadable` ("This fill can't be read, so it can't be allowed. You can still
-refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
+now on"**, only Refuse, with `chrome.release_unreadable` ("This app doesn't allow filling a saved sign-in, so this step
+can't be allowed. You can still refuse it."). `CardException.BrowserBlock` reads the fill apart from the step card, so a fill is known even when its card
 can't be drawn, and a block of the wrong shape never fails the hold. KIFF's `can_approve_once` doesn't override it
 (`KIFFMapping.held`; `HoldAllow.allowable`, the one rule behind Allow, its sheet's open and confirm; `AppModel.answer`, which signs no allowing answer for a fill whoever asks). A `browser` block that isn't an object counts as a fill: never allowed on a guess. Before sign-in fills are turned on, the server refuses an allow without a release too, from any client. Tests: `BrowserStepCardTests.testASignInFillOffersNoApproveOnceUntilTheReleaseCardExists`,
 `AllowFromNowOnTests.testAHeldCallKeepsItsAgentAndItsBreaches`,
@@ -2239,3 +2244,23 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   (`car_locked`, docs/voice.md).
 - The car can connect before the phone's window (the phone in a pocket): its lists fill once `TafsApp` sets
   `CarScene.model`.
+
+## Activity's record in sections
+
+For whoever manages a taf, its Activity starts with its record, as on Android (tafs#3576): tafs cloud's sections, its
+cases then senders its door doesn't know (`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, by the taf's tafs
+cloud id), each under tafs cloud's title and grouped by the served `day_title`, with each row's `time`
+(`RecordSectionsView`, `TafsCloud.ActivitySection`).
+
+- **No buttons.** A row opens where its item is: a case's thread on Activity (Back returns to the record), or the
+  door's page, where Do it, Pair and Ignore are, in a sheet. A case waiting on the person carries tafs cloud's `link`
+  ("Answer in Refunds's chat"), which opens the taf's chat.
+- **20 rows a page**, each section with its own cursor, the next read as the section's end comes into view: one read at a
+  time for each, each row once across pages (`ActivitySection.join`: its newest read wins), and a `next` that's a cursor
+  already read ends that section's paging. A failed page says so in the section with Try again.
+- **Every word is tafs cloud's**, drawn without direction characters; a row that doesn't read is left out, never the
+  section.
+- **Where tafs cloud serves no sections yet** (either answers 404), Activity draws the door's case list as before,
+  button-free. Held replies, unanswered writers and knocks are on the door page with their buttons, and the knocks are
+  in the chat at their times, so Activity no longer draws them.
+

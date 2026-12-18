@@ -1,0 +1,1 @@
+- **tafs cloud: a refused money lookup tells Coach to take it off every other Card,** the reads' Card included, so a lookup kept beside a plain read is fixed in one redraft.

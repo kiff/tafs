@@ -19,12 +19,14 @@ YANG ANDA LIHAT
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
 BARU DI 1.3.4
-• Yang sedang ditangani taf: setelah tafs cloud mengaktifkannya untuk akun Anda, satu baris di chat taf menyebutkan apa yang sedang dikerjakannya dan bagaimana sebuah jalannya yang tidak mengatakan apa pun berakhir, serta membuka seluruh daftar, 20 sekaligus.
+• Setelah tafs cloud mengaktifkannya untuk akun Anda, persetujuan Coach menampilkan apa yang boleh dilakukan taf dalam empat kelompok KIFF.
+• Persetujuan uang menampilkan jumlah yang dibaca KIFF, atau bahwa KIFF tidak bisa membacanya.
+• Aplikasi yang sesinya berakhir kini muncul di Menunggu Anda dan Ringkasan Anda, keduanya dengan Masuk lagi.
+• Aktivitas taf adalah catatannya: kasusnya dulu, lalu pengirim yang belum dikenalnya, per hari.
+• Taf menampilkan Bekerja hanya saat berjalan. Di antaranya, taf menampilkan kapan berjalan lagi.
+• Memasang versi dari Coach menjawab permintaannya, jadi tidak lagi menunggu di Menunggu Anda.
+• Pasangkan seseorang dan Bekukan semua punya ⓘ penjelasan. Setelah dibekukan, satu baris menyebut apa yang jalan dulu saat dilanjutkan.
+• Menunggu Anda: balasan yang ditahan taf untuk Anda kirim bisa disisihkan, tanpa ada yang terkirim.
+• Pintu email yang memverifikasi pengirim menampilkan dua pengaturan balasannya, masing-masing dengan status aktif atau tidak, dan ⓘ penjelasan.
+• Yang sedang ditangani taf: setelah tafs cloud mengaktifkannya untuk akun Anda, satu baris di chat taf menyebut apa yang dikerjakannya dan bagaimana jalannya tanpa pesan berakhir, serta membuka seluruh daftar, 20 sekaligus.
 • Komputer yang Anda tambahkan dari perangkat ini meminta perangkat ini menyetujui hal yang tidak bisa disetujuinya sendiri, dan perangkat ini menampilkan persis apa yang Anda tanda tangani.
-• Unduh data saya menampilkan Siap meski ukuran file belum diketahui.
-
-BARU DI 1.3.3
-• Bicara memutar nada singkat saat mulai mendengarkan, dan ketukan lembut selama taf bekerja.
-• Saat Anda menyetujui penyiapan, alat yang tidak dikenal KIFF ditandai "tidak diketahui". Jika aplikasinya menandainya hanya-baca, Anda bisa bilang "Hanya membaca".
-• Dengan CarPlay, mengetuk taf kini memulai panggilannya meski tafs dibuka oleh mobil. Jika tidak bisa, layar mobil memberi tahu alasannya.
-• Unduh data saya memberi tahu jika sesi Anda berakhir saat sedang disiapkan, dan menamai file dengan tanggal permintaan Anda.

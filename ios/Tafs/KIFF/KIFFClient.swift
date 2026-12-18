@@ -152,8 +152,33 @@ final class KIFFClient {
         return opened
     }
 
-    /// Closes the held window, signed by the device key (`signedBy`): the app was away, or the
-    /// screen locked. Forgotten here either way.
+    /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
+    /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
+    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. So is one a 200 answers closed, or as
+    /// another window. Any other failure leaves it as it was. Answers KIFF's words for the window still held, as it said them.
+    @discardableResult
+    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async -> String? {
+        guard let held = window else { return nil }
+        do {
+            let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
+            guard window?.id == held.id else { return nil }
+            guard let now = read.window, now.id == held.id, now.open else {
+                window = nil
+                return nil
+            }
+            window = now
+            return now.words
+        } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
+            if window?.id == held.id { window = nil }
+        } catch KIFFError.windowRefused {
+            if window?.id == held.id { window = nil }
+        } catch {}
+        return nil
+    }
+
+    /// Closes the held window, signed by the device key (`signedBy`): the screen locked, a step that takes its own Face ID
+    /// is next (a new connection, another taf's step, a drive's start), or a routine or connect call ended. Forgotten here
+    /// either way.
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil
@@ -194,7 +219,7 @@ final class KIFFClient {
     static func signsSetup(_ path: String) -> Bool {
         if signedSetupPaths.contains(path) { return true }
         // Opening an approval window, and closing it (kiff/tafs#494).
-        if path == windowPath || (path.hasPrefix(windowPath + "/") && path.hasSuffix("/close")) { return true }
+        if path == windowPath || (path.hasPrefix(windowPath + "/") && (path.hasSuffix("/close") || path.hasSuffix("/renew"))) { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         // Groups and sharing: each change is the person's act behind Face ID.
         // A group, renamed or deleted (/v1/groups/{id}), or its people
@@ -792,6 +817,8 @@ final class KIFFClient {
         var detailsField: LenientItem<[String]>? = nil
         /// KIFF couldn't read the held gateway call's arguments: nobody can see what it would send.
         var argumentsUnavailableField: LenientItem<Bool>? = nil
+        /// What a held money call moves, as KIFF read it (`moves`, cloud#736): read apart, never failing the hold.
+        var movesField: HeldMovesItem? = nil
         /// KIFF sent `arguments` that aren't an object, so the app has none to write out (`HeldArgumentsReader.apart`).
         var argumentsUnread = false
 
@@ -889,6 +916,7 @@ final class KIFFClient {
             case lastAt = "last_at"
             case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
             case argumentsUnavailableField = "arguments_unavailable"
+            case movesField = "moves"
         }
     }
 
@@ -1399,15 +1427,11 @@ final class KIFFClient {
 
     private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
 
-    /// The held list as KIFF sends it, each call's arguments read from KIFF's own bytes (`HeldArgumentsReader`), so a
-    /// number keeps every digit sent; a call whose bytes don't read keeps what `JSONDecoder` read.
-    /// Each held call is read on its own: one of a shape this app doesn't read is left out, never the others, so Needs
-    /// you never loses every call KIFF holds (nor the whole refresh) to one. Only a body that isn't KIFF's list throws.
-    static func heldList(_ data: Data) throws -> [CardException] {
-        try heldRead(data).calls
-    }
-
-    /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// The held list as KIFF sends it, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// Each call's arguments are read from KIFF's own bytes (`HeldArgumentsReader`), so a number keeps every digit sent; a
+    /// call whose bytes don't read keeps what `JSONDecoder` read. Each held call is read on its own: one of a shape this app
+    /// doesn't read is left out, never the others, so Needs you never loses every call KIFF holds (nor the whole refresh)
+    /// to one. Only a body that isn't KIFF's list throws.
     static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
         struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
         let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(data)
@@ -1588,9 +1612,48 @@ final class KIFFClient {
         /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
+        /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
+        /// category and served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before. Only
+        /// that key, as tafs-windows#556 and tafs-linux#319: KIFF no longer serves a draft's top-level `lines`.
+        var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
+            case mayDo = "category_lines"
+        }
+
+        /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
+        /// is kept, and the approval draws the Cards' lines instead, so no permission is ever left unread. The draft still
+        /// reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
+        struct MayDoLines: Decodable, Equatable {
+            enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
+            struct Line: Equatable { let group: Group; let category: String; let words: String }
+            var lines: [Line] = []
+
+            init(_ lines: [Line]) { self.lines = lines }
+            init(from decoder: Decoder) throws {
+                struct Raw: Decodable { let group: String?; let category: String?; let words: String? }
+                struct Lenient: Decodable {
+                    let raw: Raw?
+                    init(from decoder: Decoder) throws { raw = try? Raw(from: decoder) }
+                }
+                let all = (try? [Lenient](from: decoder)) ?? []
+                let read: [Line?] = all.map { item in
+                    guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
+                          let category = raw.category?.trimmingCharacters(in: .whitespaces), !category.isEmpty,
+                          let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !words.isEmpty else { return nil }
+                    return Line(group: group, category: category, words: words)
+                }
+                // One line that doesn't read and none are kept: never a list with a permission missing.
+                lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
+            }
+
+            /// The groups that have a line, in the approval's order, each with its lines as served.
+            var groups: [(Group, [Line])] { Group.allCases.compactMap { g in
+                let ls = lines.filter { $0.group == g }
+                return ls.isEmpty ? nil : (g, ls)
+            } }
+            var isEmpty: Bool { lines.isEmpty }
         }
         struct Retired: Decodable, Equatable {
             let id: String
@@ -2046,9 +2109,10 @@ final class KIFFClient {
                         message: Self.requestMessage(tenant: tenant, method: method, uri: uri, body: body, signedAt: signedAt), gateway: gateway)
     }
 
-    /// Sends Coach's tools batch, prepared and signed together with its draft.
-    func connectBatch(_ prepared: Prepared, signatureHeader: String) async throws {
-        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader)
+    /// Sends Coach's tools batch, prepared and signed together with its draft; naming `ask` when it answers a computer's.
+    func connectBatch(_ prepared: Prepared, signatureHeader: String, ask: String? = nil) async throws {
+        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader,
+                                      ask: ask)
     }
 
     /// Sends Coach's draft, prepared and signed together with its batch: KIFF answers the draft,
@@ -2104,8 +2168,31 @@ final class KIFFClient {
 
     /// Gives Coach's tools their connections: tafs cloud's batch (`tools.connect.body`), sent
     /// to the gateway as these bytes and signed. The phone builds none of it (docs/coach.md).
-    func connectBatch(_ body: Data) async throws {
-        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL)
+    func connectBatch(_ body: Data, ask: String? = nil) async throws {
+        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL, ask: ask)
+    }
+
+    /// KIFF's own words for a draft as `draft`'s exact bytes would submit it, storing nothing
+    /// (`POST /v1/me/agent-drafts/preview`, as Android's `previewDraft`): its Cards with their lines and its digests, which
+    /// the shown = signed check holds those same bytes to before the phone signs them. Read with this phone's own session,
+    /// never signed: it grants nothing.
+    func previewDraft(_ draft: Data) async throws -> Data {
+        let answer: RawBody = try await send("POST", "/v1/me/agent-drafts/preview", body: RawJSON(data: draft))
+        return answer.data
+    }
+
+    /// KIFF's own words for `draft` as it would read once `connections` are connected, connecting and storing nothing
+    /// (`POST /v1/connections/batch/preview` on the gateway, `{connections, draft}`, as Android's `previewBatch`): a first
+    /// start's Cards over the tools the same signature connects. The preview's body isn't signed, so it's built here from the
+    /// two bodies' own values; the bytes signed are sent apart.
+    func previewBatch(connections: Data, draft: Data) async throws -> Data {
+        guard case .object(let batch)? = try? JCS.parse(connections), let list = batch["connections"],
+              case .object(let draftKeys)? = try? JCS.parse(draft) else {
+            throw KIFFError.server(status: 0, message: Words.Error.badPath)
+        }
+        let body = try JCS.canonical(.object(["connections": list, "draft": .object(draftKeys)]))
+        let answer: RawBody = try await send("POST", "/v1/connections/batch/preview", body: RawJSON(data: body), base: gatewayURL)
+        return answer.data
     }
 
     /// Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from
@@ -2601,3 +2688,37 @@ extension KIFFClient.ActivityCall {
         payment = try c.decodeIfPresent(Bool.self, forKey: .payment)
     }
 }
+
+/// What a held money call moves, as KIFF served it (`moves`, cloud#736): `read` with KIFF's own `text` ("€20.00"), or not read,
+/// when KIFF couldn't read an amount in a currency. Read only in KIFF's shape, as Android's `HeldMoves`: anything else is none,
+/// and the card is as before. The text is drawn without direction characters, as every line the person signs from.
+struct HeldMoves: Codable, Hashable {
+    let read: Bool
+    let text: String?
+
+    /// A `moves` KIFF sent: its reading, or "couldn't read" for any other shape; nil only when none was sent (or null).
+    static func present(_ value: JSONValue?) -> HeldMoves? {
+        guard let value, value != .null else { return nil }
+        return read(value) ?? HeldMoves(read: false, text: nil)
+    }
+
+    /// KIFF's `moves` object, or nil for any other shape.
+    static func read(_ value: JSONValue?) -> HeldMoves? {
+        guard case .object(let o)? = value, case .bool(let read)? = o["read"] else { return nil }
+        if !read { return HeldMoves(read: false, text: nil) }
+        guard case .number(let minor)? = o["minor"], minor >= 0, minor == minor.rounded(),
+              case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
+              case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
+              case .string(let raw)? = o["text"] else { return nil }
+        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : HeldMoves(read: true, text: text)
+    }
+}
+
+/// `moves` read apart, never failing the hold, and failing closed: a `moves` KIFF sent that doesn't read in its shape is
+/// "couldn't read", so no figure worked out here is ever drawn for a money call. JSON null is no `moves`.
+struct HeldMovesItem: Decodable, Equatable {
+    let value: HeldMoves?
+    init(from decoder: Decoder) throws { value = HeldMoves.present(try? JSONValue(from: decoder)) }
+}
+

@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -367,12 +368,19 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
     listOf(words.lines.allows, words.lines.asks, words.lines.sign, words.lines.stop).forEach {
       Text(it, style = scaled(14, color = Theme.soft))
     }
-    // Coach's tools in plain words: each group, each tool with what it does and its limit.
+    // KIFF's own lines for the exact bytes Give signs, from this phone's preview ([bot.tafs.app.kiff.SignCheck]). With no check
+    // that passed, no figure is drawn anywhere on the step: not the Cards, and not a tool's line, which carries its Card's limit
+    // in tafs cloud's words until that goes (docs/coach.md); and Give isn't offered.
+    val checked = chats.draftCheck?.collectAsState()?.value
+    val signs = checked?.out as? bot.tafs.app.kiff.SignCheck.Out.Sign
+    // Coach's tools in plain words: each group, each tool with what it does.
     tools.step?.groups?.forEach { g ->
       Text(g.name, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 4.dp))
       g.tools.forEach { t ->
         Text(t.name, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        if (t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
+        // Only a tool whose Card this draft signs: an item tool's line is its Card's figure alone (`in_draft: false`, signed on each
+        // taf's own Card), held by nothing on this step.
+        if (signs != null && start.cardStepSigns && t.inDraft != false && t.does.isNotBlank()) Text(t.does, style = scaled(13, color = Theme.soft))
       }
     }
     // Exactly what the fingerprint signs: the Cards in KIFF's own words, folded.
@@ -381,17 +389,14 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
       style = scaled(13, FontWeight.SemiBold, Theme.amberText),
       modifier = Modifier.heightIn(min = 44.dp).tapping { folded = !folded }.padding(vertical = 10.dp).testTag(CARD_STEP_EXACT),
     )
-    if (!folded) tools.card?.let { card ->
-      card.cardTitle?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
-      card.words.forEach { (title, lines) ->
-        if (title.isNotEmpty()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
-        lines.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
-      }
+    if (!folded) signs?.let { s ->
+      tools.card?.cardTitle?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+      s.lines.forEach { lines -> lines.forEach { Text(it, style = scaled(13, color = Theme.soft)) } }
     }
     // Why the last Approve didn't go ("Sign in with KIFF again…"), above the button: under it, inside this capped scroll, it was
     // drawn off screen and Approve looked like it did nothing.
     StepError(state)
-    if (start.cardStepSigns) {
+    if (start.cardStepSigns && signs != null) {
       bot.tafs.app.design.PrimaryButton(
         if (state.startingCoach) Words.Common.starting else words.give(biometry),
         { scope.launch { chats.giveTools() } },
@@ -561,11 +566,27 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
     "app_event" -> AppEventCard(c, state, answered, error, actions)
-    // Coach's drafted door "From another application" (ApiDoorViews.kt), behind its switch.
-    "door" -> if (bot.tafs.app.kiff.ApiDoorFeature.on) DoorDraftCard(c, state, actions)
+    // Coach's drafted door "From another application" (ApiDoorViews.kt): drawn whenever tafs cloud sends one. Its switch
+    // (`TAFS_API_DOORS`, per account) is tafs cloud's alone: off, Coach drafts no door.
+    "door" -> DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
     "phone_line" -> c.phoneLine?.let { PhoneLineCardView(it, answered, actions.openRoute) }
+    // A kind this app doesn't know: never nothing, since it may wait on the person. Once answered, it's left out.
+    else -> if (c.type !in bot.tafs.app.kiff.SetupComponent.KINDS && answered == null) UnknownCard(c)
+  }
+}
+
+const val UNKNOWN_CARD = "coach-unknown-card"
+const val UNKNOWN_CARD_BY = "coach-unknown-card-by"
+
+/** A card of a kind this app can't draw: that it's there, to open on another device or after an update, and when it stops waiting. */
+@Composable
+internal fun UnknownCard(c: SetupComponent) {
+  val by = c.expires?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(UNKNOWN_CARD)) {
+    Text(Words.Coach.cardOtherDevice, style = scaled(14, color = Theme.soft))
+    by?.let { Text(Words.NeedsYou.answerBy(bot.tafs.app.model.answerByWords(it)), style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(UNKNOWN_CARD_BY)) }
   }
 }
 
@@ -601,7 +622,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+      if (open) DraftCardsView(draft) else if (signed) DraftLinesFolded(draft, scaled(13, color = Theme.soft))
     }
     return
   }
@@ -668,11 +689,12 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             val picked = picking.picked(kindKey)
             DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
-            ToolKindsSection(
+            // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+            if (reaskCard.asksToolKinds) ToolKindsSection(
               // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
               bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
               picks = picking.picks[kindKey].orEmpty(),
-              onPick = if (bot.tafs.app.model.KindPicking.ON) ({ action, kind -> picking.pick(kindKey, kindRows, action, kind) }) else null,
+              onPick = { action, kind -> picking.pick(kindKey, kindRows, action, kind) },
             )
           }
         } else if (c.draft != null && draft?.confirmed != true) {
@@ -689,12 +711,13 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
-                  ToolKindsSection(
+                  // With KIFF's lines, those say what it may do, by category: no row per tool under them (design/card-lines.md).
+                  if (draft.asksToolKinds) ToolKindsSection(
                     // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
                     bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
                     picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
-                    // The change sheet only while it's on and the draft isn't confirmed: a pick is signed with the confirm.
-                    onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(bot.tafs.app.model.ToolKinds.pickKey(draft), kindRows, action, kind) }) else null,
+                    // The change sheet only while the draft isn't confirmed: a pick is signed with the confirm.
+                    onPick = if (draft.confirmed != true) ({ action, kind -> picking.pick(bot.tafs.app.model.ToolKinds.pickKey(draft), kindRows, action, kind) }) else null,
                   )
                 }
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
@@ -704,7 +727,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             }
             c.signs?.words?.isNotBlank() == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
-              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
+              draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
           }
         } else if (c.draft == null && c.signs?.card != true && done == null) {

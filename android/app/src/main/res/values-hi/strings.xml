@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">आपके फ़ोन पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
-    <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
-    <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
+    <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
+    <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
@@ -811,10 +811,15 @@
     <string name="chrome_pair_type_instead">इसके बजाय कोड लिखें</string>
     <string name="chrome_paired">%1$s जुड़ गया।</string>
     <string name="chrome_paired_setup">आपका Chrome जुड़ गया है। आपके taf वहाँ उन साइटों पर काम कर सकते हैं जिन्हें आप मंज़ूर करते हैं। आपको Chrome में कुछ भी बदलने की ज़रूरत नहीं।</string>
+    <string name="chrome_pictures_admin_off">एक एडमिन ने इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद कर दी हैं।</string>
+    <string name="chrome_pictures_deleting">रखी गई तस्वीरें मिटाई जा रही हैं…</string>
     <string name="chrome_pictures_not_yet">आपके taf अभी Chrome में तस्वीरें नहीं लेते।</string>
     <string name="chrome_pictures_off">पेजों की तस्वीरें: बंद</string>
+    <string name="chrome_pictures_off_all">हर Chrome के लिए बंद करें</string>
+    <string name="chrome_pictures_off_all_note">इस खाते के हर Chrome के लिए पेजों की तस्वीरें बंद हो जाती हैं, और रखी गई तस्वीरें मिटा दी जाती हैं।</string>
     <string name="chrome_pictures_on">पेजों की तस्वीरें: चालू</string>
-    <string name="chrome_pictures_stop">इन्हें रोकने के लिए %1$s में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।</string>
+    <string name="chrome_pictures_this_chrome">इस Chrome से तस्वीरें</string>
+    <string name="chrome_pictures_this_chrome_note">इसे बंद करने पर इस Chrome में रखी गई तस्वीरें भी मिट जाती हैं।</string>
     <string name="chrome_pictures_turn_on">इन्हें चालू करने के लिए %1$s पर जाएँ।</string>
     <string name="chrome_profile_note">tafs अपनी ही Chrome प्रोफ़ाइल में काम करता है। वहाँ केवल उन्हीं साइटों में साइन इन करें जिन्हें आप अपने taf से उपयोग करवाना चाहते हैं।</string>
     <string name="chrome_refused">इस कोड का उपयोग किसी और Chrome ने किया, इसलिए कुछ नहीं जुड़ा। फिर शुरू करें।</string>
@@ -829,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s के लिए उपयोगकर्ता नाम दें</string>
     <string name="chrome_release_sensitive">यह एक संवेदनशील साइट है जिसकी आपने इस Chrome के लिए अनुमति नहीं दी है, इसलिए इसकी अनुमति नहीं दी जा सकती।</string>
     <string name="chrome_release_title">सहेजा गया साइन-इन भरें?</string>
-    <string name="chrome_release_unreadable">भरने का यह अनुरोध पढ़ा नहीं जा सकता, इसलिए इसकी अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।</string>
+    <string name="chrome_release_unreadable">यह ऐप सहेजे गए साइन-इन को भरने की अनुमति नहीं देता, इसलिए इस चरण की अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।</string>
     <string name="chrome_release_username">उपयोगकर्ता नाम या ईमेल</string>
     <string name="chrome_remove">जोड़ी हटाएँ</string>
     <string name="chrome_remove_named">%1$s की जोड़ी हटाएँ</string>
@@ -931,6 +936,7 @@
     <string name="coach_card_answer_not_sent">आपका उत्तर नहीं भेजा गया। %1$s</string>
     <string name="coach_card_draft_not_read">इस Card का KIFF का मसौदा पढ़ा नहीं जा सका। %1$s</string>
     <string name="coach_card_of">%1$s का Card</string>
+    <string name="coach_card_other_device">इसके लिए tafs का नया संस्करण चाहिए। इसे किसी और डिवाइस पर खोलें, या ऐप अपडेट करें।</string>
     <string name="coach_chats_archive">संग्रहित करें</string>
     <string name="coach_chats_archive_body">यह आपके सभी डिवाइस पर इस सूची से चला जाता है। आप इसे संग्रहित में पाएँगे, जहाँ इसे खोल या वापस रख सकते हैं।</string>
     <string name="coach_chats_archive_title">इस बातचीत को संग्रहित करें?</string>
@@ -1186,6 +1192,7 @@
     <string name="connect_apps_all">सभी</string>
     <string name="connect_apps_also_on_many">%1$s के Card पर भी</string>
     <string name="connect_apps_also_on_one">%1$s के Card पर भी</string>
+    <string name="connect_apps_ask_coach_first_message">एक taf के लिए %1$s जोड़ने में मेरी मदद करो।</string>
     <string name="connect_apps_clearing">साफ़ हो रहा है…</string>
     <string name="connect_apps_column_app">ऐप</string>
     <string name="connect_apps_column_how">कैसे जुड़ता है</string>
@@ -1203,6 +1210,7 @@
     <string name="connect_apps_search">ऐप खोजें</string>
     <string name="connect_apps_title">ऐप जोड़ें</string>
     <string name="connect_apps_used_by">%1$s उपयोग करते हैं</string>
+    <string name="connect_apps_why_through_coach">ऐप्स Coach के ज़रिए जुड़ते हैं: वह आपको रास्ता दिखाता है, ताकि हर taf को सिर्फ़ वही कार्रवाइयाँ मिलें जो उसके काम को चाहिए, आपके खाते की हर चीज़ नहीं।</string>
     <string name="connect_apps_your_connections">आपके %1$s कनेक्शन</string>
     <string name="connect_apps_yours">आपका</string>
     <string name="connect_apps_connect_taf_make_one">ऐप किसी taf के लिए जुड़ते हैं। पहले एक बनाएँ, फिर उसके ऐप यहाँ जोड़ें।</string>
@@ -1239,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" फिर जोड़ने पर आपसे मंज़ूर करने और फिर साइन इन करने को कहा जाता है।"</string>
     <string name="connect_connection_is">यह कनेक्शन %1$s है।</string>
     <string name="connect_connection_is_because">यह कनेक्शन %1$s है: %2$s</string>
+    <string name="connect_connection_not_on_phone">यह कनेक्शन इस फ़ोन पर नहीं है।</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" उसके %1$s ऐप की पहुँच हटाई नहीं जा सकी: उसे ऐप जोड़ें में हटाएँ।"</string>
     <string name="connect_connections_disconnected">" ऐप तक उसकी पहुँच हटा दी गई।"</string>
     <string name="connect_could_not_cleared_try_again">%1$s साफ़ नहीं हो सका। फिर कोशिश करें।</string>
@@ -3325,8 +3334,8 @@
     <string name="version_start_trying">आज़माना शुरू करें</string>
     <string name="version_stop_and_install">इसे रोकें और इंस्टॉल करें</string>
     <string name="version_switch_not_cancelled">बदलाव रद्द नहीं हुआ। %1$s</string>
-    <string name="version_tap_narrow">इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
-    <string name="version_tap_words">यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
+    <string name="version_tap_narrow">इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।</string>
+    <string name="version_tap_words">यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था।</string>
     <string name="version_that_taf">वह taf</string>
     <string name="version_title">संस्करण</string>
     <string name="version_trial_badge">ट्रायल</string>

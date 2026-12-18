@@ -464,7 +464,7 @@ final class KIFFTests: XCTestCase {
     /// numbers through `Double` and would round them.
     func testAHeldCallsNumbersAreReadAsSent() throws {
         let json = #"{"exceptions":[{"id":"ce_1","subject":"a","action":"x","entity_id":"e","status":"held","breaches":[],"created_at":"2026-11-27T16:00:00Z","arguments":{"long":0.12345678901234567890,"id_like":12345678901234567.89,"big":98765432109876543210987,"huge":1e400,"small":1e-400,"neg":-1E+400,"zero":0e500,"to":"first","to":"last","n":{"a":1.50,"a":2.0}}}]}"#
-        let held = try XCTUnwrap(KIFFClient.heldList(Data(json.utf8)).first)
+        let held = try XCTUnwrap(KIFFClient.heldRead(Data(json.utf8)).calls.first)
         XCTAssertEqual(KIFFMapping.details(of: held), [
             "big: 98765432109876543210987", "huge: 1e400", "id_like: 12345678901234567.89", "long: 0.1234567890123456789",
             "n:", "  a: 2", "neg: -1E+400", "small: 1e-400", "to: last", "zero: 0",
@@ -489,9 +489,9 @@ final class KIFFTests: XCTestCase {
         let breach = try XCTUnwrap(read.calls.first?.breaches.first)
         XCTAssertEqual([breach.outcome, breach.quantity, breach.window], ["limit_reached", "count", "day"])
         XCTAssertEqual([breach.limit, breach.used, breach.draw], [10, 10, 1])
-        XCTAssertEqual(try KIFFClient.heldList(Data(("{\"exceptions\":[" + odd + "]}").utf8)), [], "none read: an empty list, never an error")
+        XCTAssertEqual(try KIFFClient.heldRead(Data(("{\"exceptions\":[" + odd + "]}").utf8)).calls, [], "none read: an empty list, never an error")
         // A body that isn't KIFF's list still fails the read, so it's never taken for "nothing held".
-        XCTAssertThrowsError(try KIFFClient.heldList(Data(#"{"error":"unavailable"}"#.utf8)))
+        XCTAssertThrowsError(try KIFFClient.heldRead(Data(#"{"error":"unavailable"}"#.utf8)).calls)
     }
 
     /// A held call is approved only when everything the owner must see before saying yes reads: KIFF's line, amount, every
@@ -643,6 +643,39 @@ final class KIFFTests: XCTestCase {
         let blank = try taf(#""work":{"status":"idle","line":"  "},"#)
         XCTAssertEqual(blank.now, Words.Taf.Now.worksFromChat, "a blank line is none")
         XCTAssertNil(blank.workLine, "so its runs say the app's own words")
+    }
+
+    /// After any install the taf list is read again, not only after one that brought a Card: a dial-only version changes
+    /// when the taf runs, and Home must show its new next run at once (the owner saw "Next run 19:00" after a */15 install).
+    func testEveryInstallReadsTheTafListAgain() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(src.range(of: "checksNotMoved[tafID] = live.notMoved.map"))
+        let end = try XCTUnwrap(src.range(of: "if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n)"))
+        let after = String(src[start.upperBound..<end.lowerBound])
+        XCTAssertTrue(after.contains("await refresh()"), "the list is read again after the install")
+        XCTAssertFalse(after.contains("if sw.draft != nil {"), "for every install, not only one with a Card")
+    }
+
+    /// "Working" only while a run is open (tafs cloud's (2b)): a scheduled taf that's on between runs reads ready, in tafs
+    /// cloud's `work.line`; one with a run open reads working; a list without `work` keeps `state` as before.
+    func testAScheduledTafReadsWorkingOnlyWhileARunIsOpen() throws {
+        func taf(_ work: String) throws -> Taf {
+            let json = #"""
+            {"id":"taf-4","name":"Digest","job":"digest","kiff_agent":"digest-k1","status":"active","next_run":null,"last_run":null,
+             "color":1,"state":"working","waiting":0,\#(work)
+             "card":{"ids":["m1"],"active":true,"expires":null,"tools":[],"rules":[],"used":{},"usage_unknown":[]}}
+            """#
+            return KIFFMapping.taf(try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8)), id: UUID(), owner: "You")
+        }
+        let between = try taf(#""work":{"status":"idle","line":"Next run Thu 19:00"},"#)
+        XCTAssertEqual(between.state, .idle)
+        XCTAssertEqual(between.now, "Next run Thu 19:00")
+        XCTAssertEqual(try taf(#""work":{"status":"working","line":"Running now"},"#).state, .working)
+        XCTAssertEqual(try taf("").state, .working, "no work: as before")
+        XCTAssertEqual(try taf(#""work":"busy","#).state, .working, "a work that doesn't read: as before")
+        XCTAssertFalse(KIFFMapping.betweenRuns(nil))
+        XCTAssertTrue(KIFFMapping.betweenRuns(TafsCloud.TafWork.Summary(status: "idle")))
     }
 }
 

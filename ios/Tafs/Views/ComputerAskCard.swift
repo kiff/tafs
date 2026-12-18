@@ -29,6 +29,8 @@ struct ComputerAskCard: View {
                         Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     }
                     if let draft { lines(draft.lines) }
+                case .lines(let shown):
+                    lines(shown)
                 case nil:
                     EmptyView()
                 }
@@ -80,10 +82,9 @@ struct ComputerAskCard: View {
             case .confirmDraft, .newCard: return Words.Version.newCard
             case .extraRoom: return Words.NeedsYou.extraRoom
             case .approveOnce: return Words.NeedsYou.approveOnce
+            case .coachTools: return Words.Coach.Prompt.connectTools
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
-            case .goBack(let taf, let n):
-                return model.askTafName(taf).map { Words.Version.goBackBody(version: "\(n)", taf: $0) }
             case .trialInstall(let taf):
                 return model.askTafName(taf).map { _ in Words.Version.startTrying }
             }

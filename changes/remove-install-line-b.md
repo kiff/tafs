@@ -1,0 +1,1 @@
+- **Install line B is removed:** Coach installing a version itself, with a Go back for 24 hours, never went on, and its code, route and words are gone. Every install is the owner's, as it always was in practice.

@@ -60,7 +60,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `coach-result-fields.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `cloud.test.ts` | — | — |
 | `coach-wider.json` | `ContractTests.swift` | `ContractTests.swift` | `CoachContractTests.cs` | `coach.rs`<br>`at_the_pin.rs` | `ContractAppsTest.kt` | — | `approval.test.ts` | — | — |
 | `coach-wording.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `coach-wording.test.ts` | — | — |
-| `commerce-v1.json` | — | `CommerceTests.swift`<br>`ContractTests.swift` | — | — | `CommerceContractTest.kt` | — | `commerce-contract.test.ts` | — | — |
+| `commerce-v1.json` | — | `CommerceTests.swift`<br>`ContractTests.swift` | — | — | — | — | `commerce-contract.test.ts` | — | — |
 | `connect-apps-next.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | — | `connect.rs` | — | — | `cloud.test.ts` | — | — |
 | `connect-apps-removed.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | — | `connect.rs`<br>`connections.rs` | — | — | `cloud.test.ts` | — | — |
 | `connect-apps-saved-sign-ins.json` | — | not yet (`ContractTests.swift`) | `SavedSignInsTests.cs` | `browser_ways.rs` | — | — | `cloud.test.ts` | — | — |

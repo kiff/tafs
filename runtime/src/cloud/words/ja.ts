@@ -20,10 +20,6 @@ export const ja: Words = {
   hold_run_ended: "その実行はすでに終了していたため、何も実行されませんでした。",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "このバージョンをインストールしたため、あなたの回答を待っていたものが停止しました。保留中の呼び出しは取り下げられ、メッセージは実行されませんでした。もう一度送信できます。",
-  push_installed_unattended: (taf: string, n: number) => `${taf}はバージョン${n}になりました`,
-  push_installed_unattended_body: "Coachがインストールしました。変わったのは指示だけで、Cardは同じです。24時間以内なら元に戻せます。ただし、その前にこのバージョンかそのCardが変わった場合は戻せません。",
-  go_back_label: "元に戻す",
-  go_back_refused: (n: number) => `元に戻ったものはありません。代わりに「バージョン」からバージョン${n}をインストールしてください。`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `バージョン${n}を基に作成`,
   version_built_on_missing: (n: number, missing: number[]) => `バージョン${n}を基に作成：${missing.length === 1 ? `バージョン${missing[0]}の変更は含まれていません` : `バージョン${new Intl.ListFormat("ja", { type: "conjunction" }).format(missing.map((x) => String(x)))}の変更は含まれていません`}`,
@@ -165,6 +161,7 @@ export const ja: Words = {
   approval_cards_unread: "Cardをまだ確認できていません。もう一度読んでから承認してください。",
   approval_uncovered: (tool: string) => `このCardはtafに与えられた「${tool}」を対象にしていないため、その呼び出しはすべて拒否されます。何も承認されていません。Coachが下書きを作り直します。`,
   approval_ask_refused: (tool: string) => `このCardでは、KIFFが先にあなたに確認する「${tool}」の呼び出しがすべて拒否されます。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_ask_refused_rules: (tool: string) => `あなたが合意したルールでは、KIFFが先にあなたに確認する「${tool}」の呼び出しがすべて拒否されます。何も承認されておらず、ルールは変わっていません。上限内の呼び出しをあなたの確認待ちにするかどうか、Coachがあなたに尋ねます。`,
   approval_items_not_ready: "このCardではtafが項目を保存できますが、アカウントの項目ツールはまだ準備ができていません。何も承認されていません。",
   approval_item_cards: "この下書きの項目用Cardは、tafs cloudが渡すものと異なります。何も承認されていません。Coachが下書きを作り直します。",
   approval_stray: (tool: string) => `このCardでは、tafのどの接続も提供していない「${tool}」までtafが使えるようになります。何も承認されていません。Coachが下書きを作り直します。`,
@@ -172,7 +169,7 @@ export const ja: Words = {
   approval_kind_lowered: (tool: string) => `このCardでは、「${tool}」の確認がKIFFの定める水準より少なくなります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_browse_act_opens: (tool: string) => `このCardには、KIFFがそうするように「${tool}」が入力やクリックのたびにスマートフォンで確認することが書かれていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_no_card: `このCardの下書きにはCardがないため、tafのツールを何も対象にしていません。何も承認されていません。Coachが下書きを作り直します。`,
-  approval_registered_name: (asked: string, given: string) => `このCardには「${asked}」と書かれていますが、接続はそのツールを「${given}」としてtafに提供しています。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_registered_name: (tool: string) => `このCardは「${tool}」を別の接続での名前で書いていて、tafの接続が付けている名前ではありません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_lifetime_cap: (tool: string) => `このCardでは、「${tool}」を項目ごとではなく、すべての項目を通して、これまでの合計で決まった回数しか使えなくなります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_lifetime_sum: (tool: string) => `このCardでは、「${tool}」にすべての項目を通した全期間の合計金額の上限が設定されますが、これは合意されていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_day_total_twice: (tool: string) => `このCardでは「${tool}」に1日の合計が2つ設定されるため、上限を超えたときに合意と異なる判断がされる可能性があります。何も承認されていません。Coachが下書きを作り直します。`,
@@ -181,7 +178,7 @@ export const ja: Words = {
   approval_rules_missing: (tool: string) => `あなたが合意したルールには、「${tool}」が上限を超えたときにどうするかが書かれていません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_unpinned: (tool: string) => `あなたが合意したルールには、接続が「${tool}」のルールを保持すると書かれていますが、実際には保持していません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_figures: (tool: string) => `このCardには、あなたが合意したルールとは異なる「${tool}」の上限があります。何も承認されていません。Coachが下書きを作り直します。`,
-  approval_card_lines: "このCardの文言が、このCardで許可される内容と一致していませんでした。何も承認されていません。Coachが下書きを作り直します。",
+  approval_rules_line_figure: (figure: string) => `あなたが合意したルールには${figure}と書かれていますが、その中に${figure}という上限はないため、どのCardもそれを守りません。何も承認されていません。Coachがルールをもう一度表示するので、先に合意してください。`,
   approval_rules_unsaid: "あなたが合意したルールには、このCardのすべての上限が書かれていませんでした。何も承認されていません。Coachが各上限を含めたルールをもう一度表示するので、先に合意してください。",
   approval_rules_unagreed: "Coachは、表示したルールにあなたが合意する前にこれを作成しました。何も承認されていません。先にルールに合意すると、Coachが下書きを作り直します。",
   approval_rules_required: "Coachは、合意するルールを表示せずにこれを作成しました。何も承認されていません。Coachが先にルールを表示します。",
@@ -1317,13 +1314,15 @@ export const ja: Words = {
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}を接続しました（読み取り専用）` : `${vendor}を接続しました`),
   // The AI-data consent (docs/accounts.md, "Your data and the AI"): legal consent text, line for line with the English.
   ai_consent_title: "あなたのデータとAI",
-  ai_consent_lines: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。", "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。", "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。", "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトのテキストと画像。", "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。", "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。", "許可するまで何も送信されません。「アカウント」で撤回できます。"],
+  ai_consent_lines: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。", "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。", "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。", "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、あなたが承認した読み取りで接続済みのアプリがCoachに返す内容と、tafの作業中にtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトのテキストと画像。", "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。", "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。", "許可するまで何も送信されません。「アカウント」で撤回できます。"],
+  ai_consent_lines_v4: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。", "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。", "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。", "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトのテキストと画像。", "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。", "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。", "許可するまで何も送信されません。「アカウント」で撤回できます。"],
   ai_consent_lines_v3: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。", "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。", "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。", "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトの画像。", "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。", "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。", "許可するまで何も送信されません。「アカウント」で撤回できます。"],
   // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
   ai_consent_lines_v2: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。","Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。","CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。","送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容。","送信されないもの：接続済みのアプリが使用するパスワードとキー、および指紋。","Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。","許可するまで何も送信されません。「アカウント」で撤回できます。"],
   // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
   ai_consent_whats_new: "新機能：tafsはウェブサイトの画像をAIに送れるようになり、AIはページの見た目も確認できます。「今はしない」を選んでも、tafsは画像なしで動き続けます。AIはtafやCoachがあなたのために開いたウェブサイトのテキストをすでに読んでおり、送信される内容の行でそのことを明記しました。",
   ai_consent_whats_new_v3: "より明確に：AIは、tafやCoachがあなたのために開いたウェブサイトの画像に加えてテキストも読みます。送信される内容はこれまでと変わりません。",
+  ai_consent_whats_new_v4: "より明確に：あなたが承認した読み取りで接続済みのアプリがCoachに返す内容も、AIに送信されます。Coachがアプリを読むのは、あなたがその読み取りを承認したときだけです。",
   ai_consent_now_anthropic: "現在：Anthropic自身（米国およびその他の国）。",
   ai_consent_now_bedrock: "現在：Amazon Web Services（EU内）。",
   ai_consent_now_vertex: "現在：Google Cloud（EU内、不正利用の確認のためAnthropicと共有されることがあります）。",

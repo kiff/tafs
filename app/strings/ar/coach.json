@@ -49,6 +49,7 @@
   "coach.card_answer_not_sent": "لم يُرسل ردك. {why}",
   "coach.card_draft_not_read": "تعذّرت قراءة مسودة KIFF لهذه الـ Card. {why}",
   "coach.card_of": "Card الخاصة بـ {owner}",
+  "coach.card_other_device": "يحتاج هذا إلى إصدار أحدث من tafs. افتحه على جهاز آخر، أو حدّث التطبيق.",
   "coach.chats.archive": "أرشفة",
   "coach.chats.archive_body": "تختفي من هذه القائمة على جميع أجهزتك. ستجدها ضمن «المؤرشفة»، حيث يمكنك فتحها أو إعادتها.",
   "coach.chats.archive_title": "أرشفة هذه المحادثة؟",

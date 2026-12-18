@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppModel
@@ -182,11 +184,6 @@ val LocalCoachInstalls = staticCompositionLocalOf<CoachInstalls?> { null }
 /** "Allow this from now on" on a held call (docs/allow-from-now-on.md): opens its sheet; null where it isn't offered. */
 val LocalAllowHold = staticCompositionLocalOf<((HeldCall) -> Unit)?> { null }
 
-/**
- * The phone's own checks on a sealed fill's release (docs/chrome.md, "The phone's release card"): why it won't sign, or null. Only
- * read while [bot.tafs.app.kiff.SealedRelease.ENABLED]; the card says why and offers Refuse only.
- */
-val LocalFillRefusal = staticCompositionLocalOf<((HeldCall) -> bot.tafs.app.kiff.SealedRelease.Refusal?)?> { null }
 
 /**
  * Approve once on a held purchase (docs/purchases.md), with the case its card drew: the model approves only when that's the case
@@ -210,6 +207,10 @@ fun NeedsYouView(
   onSetAside: ((String?) -> Unit)? = null,
   /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
+  /** Sets a taf's newest held reply aside (tafs cloud's Set aside, nothing sent). Null where it can't be done: no Set aside. */
+  onSetAsideReply: ((String) -> Unit)? = null,
+  /** A Set aside that didn't go, by taf: why, in the person's words. */
+  setAsideErrors: Map<String, String> = emptyMap(),
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
@@ -341,7 +342,11 @@ fun NeedsYouView(
       // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
       if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
       // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
-      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf -> KnockedRow(taf, taf.heldReplyLine!!, "replying-") { onOpenKnocks(taf.id) } }
+      if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
+        // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
+        val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
+      }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
     items(state.unsure, key = { "u|" + it.proposal }) { call ->
@@ -426,7 +431,19 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase whose words can't be read: said so, never drawn as an ordinary call, never approved.
         Text(Words.Purchase.unreadable, style = scaled(14, color = Theme.soft))
       } else {
-        call.proposed.amount?.let { Text(it.formatted, style = scaled(44, FontWeight.Bold, Theme.ink, display = true)) }
+        // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency, said as "Amount: …"; when KIFF
+        // couldn't, that's said in its place, never a figure worked out here. With no `moves`, as before.
+        val moves = call.moves
+        val amountStyle = scaled(44, FontWeight.Bold, Theme.ink, display = true)
+        when {
+          moves?.read == true && moves.text != null -> Text(
+            moves.text,
+            style = amountStyle,
+            modifier = Modifier.testTag("held-amount").semantics { contentDescription = Words.NeedsYou.moves(moves.text) },
+          )
+          moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
+          else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
+        }
         Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
@@ -450,13 +467,9 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     }
     // A step in the owner's Chrome: the site large, the origin small, planque's action words, what the page showed, a checkout's
     // lines, and which Chrome. Under KIFF's amount and reason, never in their place (docs/chrome.md, "The phone approval card").
-    val fill = call.browser?.takeIf { bot.tafs.app.kiff.SealedRelease.ENABLED && it.fill != null }
-    val fillRefused = fill?.let { LocalFillRefusal.current?.invoke(call) }
-    // A sealed fill while the card is off: drawn as any step, and only Refuse, since it can't be allowed without its release.
-    // Over a total, Extra room would let a sealed fill go on with no release: Refuse only there too.
-    val fillOff = call.needsRelease && (fill == null || !call.approvableOnce)
-    if (fill != null) SealedFillBlock(fill, fillRefused) else if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
-    if (fillOff) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
+    // A step that fills a sign-in value in the person's Chrome: drawn as any step, with only Refuse, since the phone never allows one.
+    if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
+    if (call.needsRelease) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
     // The taf's line on why, under its own heading: the taf's words, from text a customer wrote, drawn as plain text and never in
     // place of KIFF's amount, rule or action above.
     if (!call.isPurchase && (call.tafAbout != null || call.tafSays != null)) {
@@ -494,8 +507,8 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
-          install = if (installs != null) ::install else null, fill = fill != null,
+          call, state, refuseOnly = lasting != null || keyLost || call.needsRelease || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
+          install = if (installs != null) ::install else null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
         // A third answer: change the Card so calls like this go on their own. Shown by the app's own rule, from the call as KIFF
@@ -543,7 +556,6 @@ private fun Answers(
   sending: Boolean,
   send: (Answer) -> Unit,
   install: (() -> Unit)?,
-  fill: Boolean = false,
   approvePurchase: (() -> Unit)? = null,
 ) {
   val biometry = LocalBiometry.current
@@ -569,12 +581,8 @@ private fun Answers(
         if (call.kiffId != null && call.kiffId in state.roomGiven) {
           Text(SecondStep.words(call.reason), style = scaled(13, color = Theme.amberText))
         }
-        // A sealed fill's Allow: the release's fingerprint, then the answer's, each prompt naming what it signs.
         ApprovalGate {
-          PrimaryButton(
-            if (fill) Words.Chrome.releaseAllow else Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) },
-            if (fill) Modifier.confirms() else Modifier, enabled = !sending,
-          )
+          PrimaryButton(Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) }, Modifier, enabled = !sending)
         }
       } else {
         // Over a total the Card keeps across calls: approving once can't pass it (kiff/tafs#138, item 49). Extra room
@@ -755,6 +763,9 @@ private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
   line: String = Words.NeedsYou.knocks(count = taf.knocks),
   tag: String = "knocked-",
+  /** A second action under the line, in tafs cloud's words: a held reply's Set aside. */
+  setAside: Pair<String, () -> Unit>? = null,
+  setAsideError: String? = null,
   open: () -> Unit,
 ) {
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag(tag + taf.id).tapping(onClickLabel = Words.NeedsYou.opensWhereYouAnswer(taf = taf.name)) { open() }) {
@@ -765,6 +776,14 @@ private fun KnockedRow(
         Text(line, style = scaled(14, color = Theme.soft))
       }
       bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
+    }
+    setAside?.let { (words, act) ->
+      Text(
+        words,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.testTag("set-aside-reply-" + taf.id).heightIn(min = 44.dp).tapping(onClickLabel = words) { act() },
+      )
+      setAsideError?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag("set-aside-error-" + taf.id)) }
     }
   }
 }
@@ -808,10 +827,11 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.ExtraRoom -> Words.NeedsYou.extraRoom
   is bot.tafs.app.kiff.AskAct.Switch -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
-  is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
   // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
   is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
+  // Coach's tools step: the words this phone's own Coach start uses for the same step.
+  bot.tafs.app.kiff.AskAct.CoachTools -> Words.Coach.Prompt.connectTools
 }
 
 /**
@@ -1038,48 +1058,24 @@ internal fun BrowserStepBlock(step: bot.tafs.app.model.BrowserStep) {
   }
 }
 
+const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
+const val BROWSER_STEP = "needs-you.browser-step"
+
 /**
- * A sealed fill's card (docs/chrome.md, "The phone's release card"), in the design's order: what it asks, the site large and the
- * origin small, which Chrome, which part (read from the handle, never planque's words), the page's title as page words (plain
- * text, never a link or anything to tap), and the fixed line that the value never leaves Chrome. [refused]: the phone's own
- * checks won't sign it, said here.
+ * A connection a taf uses that needs its owner to sign in again: tafs cloud's title and line, and Sign in again, which opens
+ * Connect apps and that app's sign-in there (AppModel.signInAgainOnConnectApps). Every word is tafs cloud's, the brief's own.
  */
 @Composable
-internal fun SealedFillBlock(step: bot.tafs.app.model.BrowserStep, refused: bot.tafs.app.kiff.SealedRelease.Refusal?) {
-  val fill = step.fill ?: return
-  val part = bot.tafs.app.kiff.SealedRelease.part(fill.sealed)
-  Column(Modifier.fillMaxWidth().testTag(SEALED_FILL), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(Words.Chrome.releaseTitle, style = scaled(16, FontWeight.SemiBold, Theme.ink))
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(step.site, style = scaled(20, FontWeight.Bold, Theme.ink))
-      if (step.origin.isNotEmpty()) Text(step.origin, style = scaled(12, color = Theme.soft, mono = true))
-      step.chrome?.let { Text(Words.Chrome.heldIn(name = it), style = scaled(13, color = Theme.soft)) }
-    }
-    // An unreadable handle names no part: nothing is said about one, and the line below says why it can't be allowed.
-    part?.let {
-      Text(
-        if (it == bot.tafs.app.kiff.SealedRelease.Part.PASSWORD) Words.Chrome.releasePassword else Words.Chrome.releaseUsername,
-        style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(SEALED_FILL_PART),
-      )
-    }
-    step.pageTitle?.let { title ->
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(Words.Chrome.heldPage, style = scaled(12, FontWeight.SemiBold, Theme.soft))
-        Text(title, style = scaled(14, color = Theme.ink))
-      }
-    }
-    Text(Words.Chrome.releaseNeverLeaves, style = scaled(13, color = Theme.soft))
-    refused?.let(bot.tafs.app.kiff.SealedRelease::refusalWords)?.let {
-      Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(SEALED_FILL_REFUSED))
-    }
+internal fun ReconnectPanel(item: bot.tafs.app.kiff.HomeReconnect, onSignInAgain: (bot.tafs.app.kiff.HomeReconnect) -> Unit) {
+  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(RECONNECT_ROW)) {
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.line), style = scaled(14, color = Theme.soft))
+    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(item.words.signIn), { onSignInAgain(item) }, Modifier.testTag(RECONNECT_SIGN_IN))
   }
 }
 
-const val SEALED_FILL = "needs-you.sealed-fill"
-const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
-const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
-const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
-const val BROWSER_STEP = "needs-you.browser-step"
+const val RECONNECT_ROW = "needs-you.reconnect"
+const val RECONNECT_SIGN_IN = "needs-you.reconnect.sign-in"
 
 /**
  * A connection a taf uses that needs its owner to sign in again: tafs cloud's title and line, and Sign in again, which opens

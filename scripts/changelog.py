@@ -18,7 +18,11 @@ internal names, out of the public tree.
         it would rewrite that entry, so it fails. Dependabot's pull requests
         are exempt. A fragment renamed whole (removed, and added under a new
         name with the same bytes) is the same entry: allowed, and its new
-        name is read as an added one's is. A
+        name is read as an added one's is. An added fragment's text, like its
+        name, says nothing the public tree doesn't (public_text.named). Another
+        pull request's fragment may be changed only to take out what the public
+        tree doesn't say: its old text says it, its new text doesn't, and it
+        keeps its lines (kiff/tafs's fragments that named a lane). A
         release branch (release/...) carries the fold instead: CHANGELOG.md
         edited and fragments only removed, none added or changed.
     changelog.py fold [--release "1.8.0 (2026-11-12)"]
@@ -56,17 +60,42 @@ def name_says(path: str) -> str | None:
     return None
 
 
+def text_says(text: str) -> str | None:
+    """What in a fragment's text the public tree mustn't say (public_text.named, line by line), or None. public_text
+    skips changes/ (its SKIP_DIRS), so a fragment's text is read here, when it's added or changed."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import public_text
+
+    for line in text.splitlines():
+        if said := public_text.named(line):
+            return said
+    return None
+
+
+def cleared_of(old: str, new: str) -> bool:
+    """Whether a fragment changed from old to new only takes out what the public tree doesn't say: old says it, new
+    doesn't, and the entry keeps its lines."""
+    return bool(text_says(old)) and not text_says(new) and len(old.splitlines()) == len(new.splitlines())
+
+
+def blob_text(blob: str, cwd: str = ROOT) -> str:
+    return git("cat-file", "-p", blob, cwd=cwd)
+
+
 def git(*args: str, cwd: str = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
 
 def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = False, filled_on_base: bool = False,
-          renamed: list[tuple[str, str]] = ()) -> list[str]:
+          renamed: list[tuple[str, str]] = (), cleared: tuple[str, ...] | list[str] | set[str] = (),
+          says: dict[str, str] | None = None) -> list[str]:
     """What's wrong with a pull request's changes ((status, path) pairs against its base).
 
     empty_on_base: the branch's own fragment is already on the base, and empty.
     filled_on_base: it's already on the base, holding an earlier pull request's entry.
-    renamed: (old, new) fragments whose text is unchanged (git's 100% renames): the same entry under a new name."""
+    renamed: (old, new) fragments whose text is unchanged (git's 100% renames): the same entry under a new name.
+    cleared: other pull requests' fragments changed only to take out what the public tree doesn't say (cleared_of).
+    says: an added fragment's path and what its text says that the public tree doesn't (text_says)."""
     if branch.startswith("dependabot/"):
         return []
     is_fragment = lambda path: path.startswith(CHANGES + "/") and path.endswith(".md") and path != f"{CHANGES}/README.md"
@@ -87,7 +116,9 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
     if any(path == CHANGELOG for _, path in changed):
         errors.append(f"{CHANGELOG} is edited: put the entry in a new fragment under {CHANGES}/ instead")
     added = [path for status, path in fragments if status.startswith("A")]
-    others = [path for status, path in fragments if not status.startswith("A")]
+    # Another pull request's entry is never rewritten, except to take out a name the public tree doesn't say.
+    others = [path for status, path in fragments if not status.startswith("A")
+              and not (status.startswith("M") and path in cleared)]
     want = fragment_name(branch)
     if empty_on_base and not any(path == want and status.startswith("D") for status, path in fragments):
         # The name came back after its pull request merged, and its empty fragment waits for the
@@ -110,6 +141,8 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         if path != want or not (empty_on_base or filled_on_base):
             if said := name_says(path):
                 errors.append(f"{path}'s name says '{said}', which the public tree doesn't (scripts/public_text.py): name it for the change")
+        if said := (says or {}).get(path):
+            errors.append(f"{path} says '{said}', which the public tree doesn't (scripts/public_text.py): say the change itself")
     if len(added) != 1:
         found = ", ".join(added) or "none"
         errors.append(f"add exactly one fragment under {CHANGES}/, named for the change (such as {CHANGES}/plan-words.md)"
@@ -204,9 +237,22 @@ def main(argv: list[str]) -> int:
     if args.cmd == "check":
         out = git("diff", "--name-status", "--no-renames", f"{args.base}...HEAD")
         changed = [tuple(line.split("\t", 1)) for line in out.splitlines() if line]
-        renamed = renamed_whole(git("diff", "--raw", "--no-renames", "--abbrev=40", f"{args.base}...HEAD"))
+        raw = git("diff", "--raw", "--no-renames", "--abbrev=40", f"{args.base}...HEAD")
+        renamed = renamed_whole(raw)
+        cleared, says = [], {}
+        for line in raw.splitlines():
+            meta, _, path = line.partition("\t")
+            fields = meta.split()
+            if len(fields) < 5 or not (path.startswith(CHANGES + "/") and path.endswith(".md")):
+                continue
+            old_blob, new_blob, status = fields[2], fields[3], fields[4]
+            if status.startswith("M") and cleared_of(blob_text(old_blob), blob_text(new_blob)):
+                cleared.append(path)
+            elif status.startswith("A") and (said := text_says(blob_text(new_blob))):
+                says[path] = said
         size = own_fragment_size(args.base, args.branch)
-        errors = check(changed, args.branch, empty_on_base=size == 0, filled_on_base=(size or 0) > 0, renamed=renamed)
+        errors = check(changed, args.branch, empty_on_base=size == 0, filled_on_base=(size or 0) > 0, renamed=renamed,
+                       cleared=cleared, says=says)
         for e in errors:
             print(f"::error::{e}")
         return 1 if errors else 0

@@ -88,8 +88,8 @@
     <string name="approval_ask_declined_on_unnamed">បានបដិសេធនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="approval_ask_no_answer">គ្មានចម្លើយពី %1$s។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="approval_ask_no_answer_unnamed">គ្មានចម្លើយពីទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
-    <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។</string>
-    <string name="approval_ask_paused_unnamed">កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។</string>
+    <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។</string>
+    <string name="approval_ask_paused_unnamed">កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។</string>
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
@@ -777,10 +777,15 @@
     <string name="chrome_pair_type_instead">វាយលេខកូដជំនួសវិញ</string>
     <string name="chrome_paired">%1$s ត្រូវបានផ្គូផ្គង។</string>
     <string name="chrome_paired_setup">Chrome របស់អ្នកត្រូវបានផ្គូផ្គង។ taf របស់អ្នកអាចធ្វើការនៅទីនោះលើគេហទំព័រដែលអ្នកយល់ព្រម។ អ្នកមិនចាំបាច់ផ្លាស់ប្ដូរអ្វីក្នុង Chrome ទេ។</string>
+    <string name="chrome_pictures_admin_off">អ្នកគ្រប់គ្រងបានបិទរូបភាពទំព័រសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។</string>
+    <string name="chrome_pictures_deleting">កំពុងលុបរូបភាពដែលបានរក្សាទុក…</string>
     <string name="chrome_pictures_not_yet">taf របស់អ្នកមិនទាន់ថតរូបក្នុង Chrome នៅឡើយទេ។</string>
     <string name="chrome_pictures_off">រូបភាពទំព័រ៖ បិទ</string>
+    <string name="chrome_pictures_off_all">បិទសម្រាប់ Chrome ទាំងអស់</string>
+    <string name="chrome_pictures_off_all_note">រូបភាពទំព័រឈប់សម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ ហើយរូបភាពដែលបានរក្សាទុកត្រូវបានលុប។</string>
     <string name="chrome_pictures_on">រូបភាពទំព័រ៖ បើក</string>
-    <string name="chrome_pictures_stop">ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$s។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។</string>
+    <string name="chrome_pictures_this_chrome">រូបភាពពី Chrome នេះ</string>
+    <string name="chrome_pictures_this_chrome_note">ការបិទវានឹងលុបរូបភាពដែល Chrome នេះបានរក្សាទុកផងដែរ។</string>
     <string name="chrome_pictures_turn_on">ដើម្បីបើកវា សូមចូលទៅ %1$s។</string>
     <string name="chrome_profile_note">tafs ធ្វើការនៅក្នុងប្រូហ្វាល Chrome ផ្ទាល់ខ្លួនរបស់វា។ ចូលនៅទីនោះតែទៅគេហទំព័រដែលអ្នកចង់ឱ្យ taf របស់អ្នកប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_refused">Chrome ផ្សេងបានប្រើលេខកូដនេះ ដូច្នេះគ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ សូមចាប់ផ្តើមឡើងវិញ។</string>
@@ -795,7 +800,7 @@
     <string name="chrome_release_prompt_username">ផ្តល់ឈ្មោះអ្នកប្រើសម្រាប់ %1$s</string>
     <string name="chrome_release_sensitive">នេះជាគេហទំព័ររសើបដែលអ្នកមិនបានអនុញ្ញាតសម្រាប់ Chrome នេះ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។</string>
     <string name="chrome_release_title">បំពេញការចូលគណនីដែលបានរក្សាទុកឬ?</string>
-    <string name="chrome_release_unreadable">មិនអាចអានការបំពេញនេះបានទេ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
+    <string name="chrome_release_unreadable">កម្មវិធីនេះមិនអនុញ្ញាតឱ្យបំពេញព័ត៌មានចូលគណនីដែលបានរក្សាទុកទេ ដូច្នេះមិនអាចអនុញ្ញាតជំហាននេះបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
     <string name="chrome_release_username">ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល</string>
     <string name="chrome_remove">ឈប់ផ្គូផ្គង</string>
     <string name="chrome_remove_named">ឈប់ផ្គូផ្គង %1$s</string>
@@ -897,6 +902,7 @@
     <string name="coach_card_answer_not_sent">ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ។ %1$s</string>
     <string name="coach_card_draft_not_read">មិនអាចអានសេចក្តីព្រាងរបស់ KIFF នៃ Card នេះបានទេ។ %1$s</string>
     <string name="coach_card_of">Card របស់ %1$s</string>
+    <string name="coach_card_other_device">នេះត្រូវការ tafs កំណែថ្មីជាងនេះ។ បើកវានៅលើឧបករណ៍ផ្សេង ឬអាប់ដេតកម្មវិធី។</string>
     <string name="coach_chats_archive">រក្សាទុកក្នុងបណ្ណសារ</string>
     <string name="coach_chats_archive_body">វាចាកចេញពីបញ្ជីនេះលើឧបករណ៍ទាំងអស់របស់អ្នក។ អ្នកនឹងរកវាឃើញក្រោម «បណ្ណសារ» ដែលអ្នកអាចបើក ឬដាក់ត្រឡប់វិញ។</string>
     <string name="coach_chats_archive_title">រក្សាទុកការសន្ទនានេះក្នុងបណ្ណសារឬ?</string>
@@ -1146,6 +1152,7 @@
     <string name="connect_apps_all">ទាំងអស់</string>
     <string name="connect_apps_also_on_many">ក៏មាននៅលើ Card របស់ %1$s</string>
     <string name="connect_apps_also_on_one">ក៏មាននៅលើ Card របស់ %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">ជួយខ្ញុំភ្ជាប់ %1$s សម្រាប់ taf មួយ។</string>
     <string name="connect_apps_clearing">កំពុងសម្អាត…</string>
     <string name="connect_apps_column_app">កម្មវិធី</string>
     <string name="connect_apps_column_how">របៀបភ្ជាប់</string>
@@ -1163,6 +1170,7 @@
     <string name="connect_apps_search">ស្វែងរកកម្មវិធី</string>
     <string name="connect_apps_title">ភ្ជាប់កម្មវិធី</string>
     <string name="connect_apps_used_by">ប្រើដោយ %1$s</string>
+    <string name="connect_apps_why_through_coach">កម្មវិធីភ្ជាប់តាមរយៈ Coach៖ វាណែនាំអ្នក ដូច្នេះ taf នីមួយៗទទួលបានតែសកម្មភាពដែលការងាររបស់វាត្រូវការប៉ុណ្ណោះ មិនមែនអ្វីៗទាំងអស់ក្នុងគណនីរបស់អ្នកទេ។</string>
     <string name="connect_apps_your_connections">ការតភ្ជាប់ %1$s របស់អ្នក</string>
     <string name="connect_apps_yours">របស់អ្នក</string>
     <string name="connect_apps_connect_taf_make_one">កម្មវិធីភ្ជាប់សម្រាប់ taf។ បង្កើតមួយជាមុន បន្ទាប់មកភ្ជាប់កម្មវិធីរបស់វានៅទីនេះ។</string>
@@ -1196,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" ការភ្ជាប់ម្តងទៀតសុំអ្នកអនុម័ត និងចូលម្តងទៀត។"</string>
     <string name="connect_connection_is">ការតភ្ជាប់នេះ %1$s។</string>
     <string name="connect_connection_is_because">ការតភ្ជាប់នេះ %1$s៖ %2$s</string>
+    <string name="connect_connection_not_on_phone">ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" មិនអាចដកការចូលប្រើកម្មវិធី %1$s របស់វាបានទេ៖ ដកវាក្នុង «ភ្ជាប់កម្មវិធី»។"</string>
     <string name="connect_connections_disconnected">" ការចូលប្រើកម្មវិធីរបស់វាត្រូវបានដកចេញ។"</string>
     <string name="connect_could_not_cleared_try_again">មិនអាចសម្អាត %1$s បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
@@ -3234,8 +3243,8 @@
     <string name="version_start_trying">ចាប់ផ្តើមសាកល្បង</string>
     <string name="version_stop_and_install">បញ្ឈប់វា រួចដំឡើង</string>
     <string name="version_switch_not_cancelled">ការផ្លាស់ប្តូរមិនត្រូវបានបោះបង់ទេ។ %1$s</string>
-    <string name="version_tap_narrow">Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។</string>
-    <string name="version_tap_words">កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។</string>
+    <string name="version_tap_narrow">Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។</string>
+    <string name="version_tap_words">កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ។</string>
     <string name="version_that_taf">taf នោះ</string>
     <string name="version_title">កំណែ</string>
     <string name="version_trial_badge">សាកល្បង</string>

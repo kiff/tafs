@@ -83,7 +83,7 @@ class PhoneConnectTest {
     assertNotNull(parse(connectStep()))
     assertNotNull(parse(cardStep()))
     assertNotNull(parse(claimStep))
-    assertEquals("+5716011234", parse(claimStep)?.checked?.number)
+    assertEquals("+5716011234", parse(claimStep)?.line?.number)
     assertNull("no title", parse(noticeStep.replace("A phone line for Support desk", "")))
     assertNull("no number", parse(claimStep.replace("+5716011234", "")))
     assertNull("no credits", parse(claimStep.replace("\"credits\":2000", "\"credits\":0")))
@@ -129,6 +129,11 @@ class PhoneConnectTest {
     reads()
     transport.answer(doors, 200, read(cardStep()))
     transport.answer(doors, 200, read(cardStep()))
+    // KIFF's own preview of the draft's exact bytes, asked by the phone when the step is read and again before it signs.
+    repeat(2) {
+      transport.answer("POST /v1/me/agent-drafts/preview", 200,
+        """{"agent_id":"desk-ab12","cards":[{"id":"phone-line-de5c0000000000000000","lines":["Claims +57 601 1234 only, up to 2,000 credits"]}]}""")
+    }
     transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"drf_1","agent_id":"desk-ab12","status":"confirmed","version":"v1"}""")
     transport.answer(doors, 200, read(claimStep))
     val m = model()
