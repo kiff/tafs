@@ -111,7 +111,7 @@ describe("a checkout pay's rows, from the owner's answers on its rule and the wa
     const [r] = rulesOf(notice({ ...pay, currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] }))!;
     expect(r).toMatchObject({ currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] });
     // Not a currency code, or a kind of shop that isn't a name: not read, so the pay stays unanswered.
-    for (const bad of [{ currency: "eur" }, { currency: "EURO" }, { categories: [] }, { categories: ["Stationery shops"] }, { categories: "x" }]) {
+    for (const bad of [{ currency: "eur" }, { currency: "EURO" }, { categories: [] }, { categories: ["Stationery shops"] }, { categories: "x" }, { categories: Array.from({ length: 21 }, (_, i) => `kind_${i}`) }]) {
       const [x] = rulesOf(notice({ ...pay, currency: "EUR", categories: ["books"], ...bad }))!;
       expect(x!.currency !== undefined && x!.categories !== undefined, JSON.stringify(bad)).toBe(false);
     }

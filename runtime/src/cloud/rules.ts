@@ -57,9 +57,9 @@ function currencyGiven(v: unknown): string | undefined {
   return typeof v === "string" && /^[A-Z]{3}$/.test(v) ? v : undefined;
 }
 
-/** A pay rule's kinds of shop as given, read whole: at least one name, each a merchant category's, else none. */
+/** A pay rule's kinds of shop as given, read whole: 1 to 20 names (KIFF's most on a purchase rule), each a merchant category's, else none. */
 function categoriesGiven(v: unknown): string[] | undefined {
-  if (!Array.isArray(v) || !v.length || v.length > 50) return undefined;
+  if (!Array.isArray(v) || !v.length || v.length > 20) return undefined;
   return v.every((c) => typeof c === "string" && /^[a-z0-9_]{1,80}$/.test(c)) ? [...new Set(v as string[])] : undefined;
 }
 
@@ -780,6 +780,15 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       // Paid only the ways the owner agreed, in their order: a way they didn't pick is never drafted, nor one left off.
       const draftedWays = drafted.ways === undefined ? [] : waysGiven(drafted.ways);
       if (!draftedWays || !sameWays(draftedWays, wanted.ways)) return { kind: "purchase", tool, want: wanted };
+      // In the owner's currency, at the kinds of shop they named, where their rule carries them: never another the draft
+      // brought (the rule is what they agreed; Coach's words for each kind were said back on the notice).
+      const rule = ruleOf(t, suffix, rules);
+      if (rule?.currency && drafted.currency !== rule.currency) return { kind: "purchase", tool, want: wanted };
+      if (rule?.categories) {
+        const given = Array.isArray(drafted.categories) ? (drafted.categories as unknown[]) : [];
+        const same = given.length === rule.categories.length && given.every((c) => typeof c === "string" && rule.categories!.includes(c)) && new Set(given).size === given.length;
+        if (!same) return { kind: "purchase", tool, want: wanted };
+      }
     }
   }
   return undefined;

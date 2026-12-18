@@ -526,6 +526,20 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({}, [{ quantity: "sum(amount)", limit: 1500, window: "calendar_day" }]), agreed)?.kind).toBe("total");
   });
 
+  // The owner's currency and kinds of shop, where the pay's rule carries them: the drafted purchase holds exactly those, so
+  // a Card in another currency, or open to a kind of shop they didn't name, isn't signed. A rule without them checks
+  // nothing more, as before.
+  it("holds the drafted purchase's currency and kinds of shop to the rule's, where it carries them", () => {
+    const answered: AgreedRule[] = [agreed[0]!, { ...agreed[1]!, currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] }];
+    const refusing = (pay: Record<string, unknown> = {}) => card(pay).map((c, i) => (i === 1 ? { ...c, on_exceed: "refuse" } : c));
+    expect(payRulesOff([grant], refusing(), answered)).toBeUndefined();
+    for (const other of [{ currency: "USD" }, { categories: ["book_stores"] }, { categories: ["stationery_stores_office_and_school_supply_stores", "book_stores"] }, { currency: undefined }, { categories: undefined }]) {
+      expect(payRulesOff([grant], refusing(other), answered), JSON.stringify(other)).toMatchObject({ kind: "purchase", tool: "browse_pay_vqdf" });
+    }
+    // A rule that carries neither: the draft's own, as before.
+    expect(payRulesOff([grant], refusing({ currency: "USD" }), agreed)).toBeUndefined();
+  });
+
   // Tries 4 and 5 (15 Dec): Coach asked a pay's mode and its cap, never how the owner pays, and went on to the
   // connection. A paying Card is drafted only from the ways the owner agreed on the rules notice, in their order.
   it("refuses a pay whose agreed rule names no way to pay, before any Card is drafted", () => {
