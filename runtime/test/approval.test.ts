@@ -4839,6 +4839,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // The calls that hand out are refused and every other one asks: ok.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("closed", { gate_why: "access", gate_else: "asks" })];
     expect(await check()).toMatchObject({ outcome: "ok" });
+    // Every other call asks, but the calls that hand out run unasked (gate "none"): refused, saying that gate.
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("none", { gate_why: "access", gate_else: "asks" })];
+    const handsOut = await check();
+    expect(handsOut).toMatchObject({ code: "rules_ask_unheld" });
+    expect(String(handsOut.answer)).toContain('its gate on the draft is "none"');
     // No gate served (KIFF has no class stored under that name, as when planque and KIFF's gateway name the tool apart):
     // unproved, refused, and Coach hears to name the tool as KIFF's list does.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup()];

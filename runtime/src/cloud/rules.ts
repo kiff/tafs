@@ -674,7 +674,10 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
       const tool = t.title || t.name || t.tool || name;
       if (covering.some((x) => !fold(x.gate))) return { tool, action: name, gate: "" };
       const off = covering[0]!;
-      return { tool, action: name, gate: fold(off.gate_why) === "access" ? fold(off.gate_else) : fold(off.gate) };
+      // The gate that lets calls run unasked: for an access tool, the other calls' (gate_else) where they don't ask, else
+      // the handing-out calls' own.
+      const unasked = fold(off.gate_why) === "access" && fold(off.gate_else) !== "asks" ? fold(off.gate_else) : fold(off.gate);
+      return { tool, action: name, gate: unasked };
     }
   }
   return undefined;
