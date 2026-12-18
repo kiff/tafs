@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appConnections, appKey, type CatalogApp, ConnectError, listApps, oneRowPerApp, routeHolder, startApp } from "../src/cloud/connect.js";
+import { appConnections, appKey, type CatalogApp, ConnectError, listApps, oneRowPerApp, routeHolder, signedOutEntries, startApp } from "../src/cloud/connect.js";
 
 const BASE = "https://planque.test";
 
@@ -243,13 +243,37 @@ describe("Connect apps", () => {
       const own = app("gmail@1", "Gmail", "Gmail");
       const managed = app("connector:p:gmail", "gmail", "Gmail", { state: "connected", grant: "g1" });
       expect(oneRowPerApp([own, managed])[0]).toMatchObject({ entry: "connector:p:gmail", state: "connected", grant: "g1" });
-      // Two connections: connected before one to sign in again, and both are listed with their grants.
+      // Two connections, one signed out: the row is the one to sign in again, never "Connected" (the owner's findings,
+      // 18 Dec), and both are listed with their grants.
       const again = { ...own, state: "needs_reconnect" as const, grant: "g0" };
-      const row = oneRowPerApp([again, managed])[0]!;
-      expect(row.route).toBe("connector:p:gmail");
-      expect(row.routes.map((r) => [r.entry, r.grant])).toEqual([["connector:p:gmail", "g1"], ["gmail@1", "g0"]]);
+      for (const order of [[again, managed], [managed, again]]) {
+        const row = oneRowPerApp(order)[0]!;
+        expect(row).toMatchObject({ route: "gmail@1", state: "needs_reconnect", grant: "g0" });
+        expect(row.routes.map((r) => [r.entry, r.grant])).toEqual([["gmail@1", "g0"], ["connector:p:gmail", "g1"]]);
+      }
       // Between two the same, our own.
       expect(oneRowPerApp([{ ...managed }, { ...own, state: "connected", grant: "g2" }])[0]!.route).toBe("gmail@1");
+    });
+
+    // 18 Dec (the owner's findings): two Outlook connections on one route, one signed out, and planque's entry said
+    // connected, so the row read "Connected". A live taf's grant to sign in again makes its entry one to sign in again.
+    it("makes an entry one to sign in again when a taf's grant on it is, whatever the entry says", () => {
+      const outlook = app("connector:p:outlook", "outlook", "Outlook", { state: "connected", grant: "g1" });
+      const gmail = app("gmail@1", "Gmail", "Gmail", { state: "connected", grant: "g2" });
+      const tafOf = (agent: string) => (agent === "rae" || agent === "max" ? { id: agent, name: agent } : undefined);
+      const grants = [
+        { entry: "connector:p:outlook", status: "connected", request: { agent: "rae" } },
+        { entry: "connector:p:outlook", status: "needs_reconnect", request: { agent: "max" } },
+        // A removed taf's grant changes nothing.
+        { entry: "gmail@1", status: "needs_reconnect", request: { agent: "gone" } },
+      ] as Parameters<typeof signedOutEntries>[1];
+      const lifted = signedOutEntries([outlook, gmail], grants, tafOf);
+      expect(lifted.map((a) => a.state)).toEqual(["needs_reconnect", "connected"]);
+      expect(oneRowPerApp(lifted)[0]).toMatchObject({ app: "outlook", state: "needs_reconnect", grant: "g1" });
+      // Without the grants read, the entries are planque's.
+      expect(signedOutEntries([outlook, gmail], undefined, tafOf)).toEqual([outlook, gmail]);
+      // An app an operator has to set up stays so.
+      expect(signedOutEntries([{ ...outlook, state: "needs_setup" }], grants, tafOf)[0]!.state).toBe("needs_setup");
     });
 
     it("offers a sign-in first, before a key, whether or not a check proved the key", () => {

@@ -1,0 +1,1 @@
+- **tafs cloud, every app:** an app with a connection to sign in again reads as one to sign in again on Connect apps, never Connected, even beside a second connection that still works; and a taf that uses it says "‹App› needs you to sign in again" in place of Ready or its next run ([api.md](docs/api.md)).
