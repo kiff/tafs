@@ -1,1 +1,3 @@
 - **Versions:** a version whose refund (or any money write) Card no longer opens money is refused at try, switch and going live, with what to draft again, instead of every call being refused after it is installed ([coach](../docs/coach.md)).
+- **Coach:** when KIFF refuses one of Setup's own reads, Coach goes on without it and says so, never asking you to approve the app a second time for it ([coach](../docs/coach.md)).
+- **Coach:** when Coach tells you a payment read now asks you each time, it says so in plain words, never the class name KIFF gives it ([coach](../docs/coach.md)).
