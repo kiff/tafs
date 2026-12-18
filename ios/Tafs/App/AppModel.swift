@@ -12009,63 +12009,6 @@ final class AppModel: ObservableObject {
         return p.grant == grant && p.body.digest == shownDigest && k.draft == draft && k.version == shownDraft
     }
 
-    /// Tools added to a connected app and the taf's Card over them, under one Face ID
-    /// (`tools_and_cards`, docs/secure-connection.md). The phone checks the ask is this card's, for
-    /// what the person was shown, builds planque's approve and KIFF's confirm itself with one
-    /// `signed_at`, and signs their two hashes once with the approval key. It sends the approve
-    /// first, and the confirm only once planque says the app is connected with the tools: a Card
-    /// is never confirmed over tools that aren't in. Nil when nothing was sent: the card's note says why.
-    private func approveToolsAndCard(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
-                                     shown: String?, shownDraft: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
-        let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
-        guard let grant, let shown, let shownDraft, let draftID = component.draft,
-              let body = try? PlanqueClient.approveBody(grant, words: words),
-              Self.toolsAndCardIsThisCards(ask, grant: grant.id, body: body, shownDigest: shown, draft: draftID, shownDraft: shownDraft) else {
-            // An ask for another grant or draft isn't this card's. One for this card at a digest or a
-            // version the phone didn't read is out of date: the card is read again, and nothing is signed.
-            let sameCard = ask.planque?.grant == component.grant && ask.kiff?.draft == component.draft
-            cardNotes[component.id] = sameCard ? Words.Version.outOfDateCard : Self.askNotThisCards
-            if sameCard {
-                await refreshConnections()
-                if let id = component.draft, let draft = try? await kiff.draft(id: id), gen == accountGeneration { setupDrafts[id] = draft }
-            }
-            return nil
-        }
-        let signedAt = SigningTime.next()
-        let approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
-        let kinds = kindsToSign(draftID, version: shownDraft)
-        let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt, kinds: kinds)
-        let approveHash = RequestsTogether.hash(approveRequest.message), confirmHash = RequestsTogether.hash(confirm.message)
-        let signature: String
-        do {
-            signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, approveHash, confirmHash), reason: ask.reason)
-        } catch {
-            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
-            return nil
-        }
-        guard gen == accountGeneration else { return nil }
-        // The tools first, then the Card.
-        let tools: Came
-        do {
-            let approved = try await planque.approve(approveRequest, signature: signature, with: confirmHash)
-            // No window while the person is at the vendor's page: only the confirm after it opens one (in `connectedAfter`).
-            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
-        } catch VendorSignIn.SignInError.cancelled {
-            return Came(result: "sign_in_closed")
-        } catch {
-            return Came(result: "failed", why: error.localizedDescription)
-        }
-        guard tools.result == "connected", gen == accountGeneration else { return tools }
-        do {
-            _ = try await kiff.confirmDraft(confirm, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: approveHash))
-            await keepKIFFAlerts(tenant: tenant, gen: gen)
-            return Came(result: "confirmed")
-        } catch {
-            if kinds != nil { await readKindsAgain(draftID, version: shownDraft) }
-            return Came(result: "failed", why: error.localizedDescription)
-        }
-    }
-
     /// tafs cloud's Cards built from what the owner agreed, as one request (`built_cards`, docs/secure-connection.md, 3.2
     /// step 4), as Android's `builtCards`. The phone is the last check: the ask must be KIFF's draft route on KIFF's own API
     /// (`builtCardsRequest`); the phone writes its body as its own canonical JSON, asks KIFF itself for its words for exactly
@@ -12073,8 +12016,9 @@ final class AppModel: ObservableObject {
     /// draft's agent on it and on every Card, KIFF's digests, every Card worded, KIFF's title). tafs cloud's relayed preview is
     /// never drawn. KIFF's words go on their own sheet (`builtCards`), and only that sheet's Approve signs: the approval key,
     /// behind a Face ID of its own, over `kiff.request.v1` and exactly those bytes, sent to KIFF. What came of it names KIFF's new
-    /// draft. A refused ask is reported failed and never signed. Nil when nothing was sent and nothing is reported: Cancel, or a
-    /// Face ID that didn't confirm (the card says so).
+    /// draft. An ask refused before anything is signed says why on the card and is never signed or reported, as Android; only a
+    /// failure after the signature is reported. Nil when nothing was sent and nothing is reported: a refusal, Cancel, or a Face ID
+    /// that didn't confirm (the card says so).
     private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, gen: Int) async -> Came? {
         let signer = self.signer
         let notThis = Words.Coach.askNotThisCards
@@ -12225,6 +12169,63 @@ final class AppModel: ObservableObject {
         asked.answer(ok)
     }
 
+    /// Tools added to a connected app and the taf's Card over them, under one Face ID
+    /// (`tools_and_cards`, docs/secure-connection.md). The phone checks the ask is this card's, for
+    /// what the person was shown, builds planque's approve and KIFF's confirm itself with one
+    /// `signed_at`, and signs their two hashes once with the approval key. It sends the approve
+    /// first, and the confirm only once planque says the app is connected with the tools: a Card
+    /// is never confirmed over tools that aren't in. Nil when nothing was sent: the card's note says why.
+    private func approveToolsAndCard(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
+                                     shown: String?, shownDraft: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
+        let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
+        guard let grant, let shown, let shownDraft, let draftID = component.draft,
+              let body = try? PlanqueClient.approveBody(grant, words: words),
+              Self.toolsAndCardIsThisCards(ask, grant: grant.id, body: body, shownDigest: shown, draft: draftID, shownDraft: shownDraft) else {
+            // An ask for another grant or draft isn't this card's. One for this card at a digest or a
+            // version the phone didn't read is out of date: the card is read again, and nothing is signed.
+            let sameCard = ask.planque?.grant == component.grant && ask.kiff?.draft == component.draft
+            cardNotes[component.id] = sameCard ? Words.Version.outOfDateCard : Self.askNotThisCards
+            if sameCard {
+                await refreshConnections()
+                if let id = component.draft, let draft = try? await kiff.draft(id: id), gen == accountGeneration { setupDrafts[id] = draft }
+            }
+            return nil
+        }
+        let signedAt = SigningTime.next()
+        let approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
+        let kinds = kindsToSign(draftID, version: shownDraft)
+        let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt, kinds: kinds)
+        let approveHash = RequestsTogether.hash(approveRequest.message), confirmHash = RequestsTogether.hash(confirm.message)
+        let signature: String
+        do {
+            signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, approveHash, confirmHash), reason: ask.reason)
+        } catch {
+            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        // The tools first, then the Card.
+        let tools: Came
+        do {
+            let approved = try await planque.approve(approveRequest, signature: signature, with: confirmHash)
+            // No window while the person is at the vendor's page: only the confirm after it opens one (in `connectedAfter`).
+            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
+        } catch VendorSignIn.SignInError.cancelled {
+            return Came(result: "sign_in_closed")
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard tools.result == "connected", gen == accountGeneration else { return tools }
+        do {
+            _ = try await kiff.confirmDraft(confirm, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: approveHash))
+            await keepKIFFAlerts(tenant: tenant, gen: gen)
+            return Came(result: "confirmed")
+        } catch {
+            if kinds != nil { await readKindsAgain(draftID, version: shownDraft) }
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+    }
+
     /// Whether Coach's card drew the Card it would sign: the draft was read, the card shows its
     /// lines (KIFF's lines by category when it serves them, else the Cards' own `lines`, limits and all: none means
     /// nothing drawn), and it's at the version shown.
@@ -12241,16 +12242,16 @@ final class AppModel: ObservableObject {
         return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards, RequestsTogether.builtCards].contains(step)
     }
 
-    /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
-    /// an app's tools and its Card from Coach's card, and tafs cloud's Cards built from what the owner agreed
-    /// (`built_cards`, behind KIFF's preview and a Face ID of their own, so the card is marked as taking it); and draw tafs
-    /// cloud's mark of what a fingerprint signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
     /// The steps an approval offers to sign with a drawn Card: `built_cards` only off the owner's own Chrome.
     nonisolated static func canSign(ownChrome: Bool) -> [String] {
         ownChrome ? [RequestsTogether.toolsAndCards, RequestsTogether.signs]
                   : [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
     }
 
+    /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
+    /// an app's tools and its Card from Coach's card, and tafs cloud's Cards built from what the owner agreed
+    /// (`built_cards`, behind KIFF's preview and a Face ID of their own, so the card is marked as taking it); and draw tafs
+    /// cloud's mark of what a fingerprint signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
     nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
 
     /// Whether a `tools_and_cards` ask is this card's, for what the person was shown: its grant,
