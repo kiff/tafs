@@ -38,7 +38,7 @@
   "approval.check_timed_out": "A verificação da impressão digital esgotou o tempo. Tente novamente.",
   "approval.continue_without": "Continuar sem aprovações",
   "approval.device_can_not_approve_approve": "Este dispositivo não pode aprovar. Aprove noutro dispositivo com sessão iniciada na sua conta.",
-  "approval.device_can_not_approve_phone": "Este dispositivo não pode aprovar isto. Aprove-o no telemóvel.",
+  "approval.device_can_not_approve_phone": "Este dispositivo não pode aprovar isto. Aprove-o no seu telefone.",
   "approval.did_not_recognise_you_nothing": "O reconhecimento por {either} falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ou Touch ID",

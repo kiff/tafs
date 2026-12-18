@@ -24495,7 +24495,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este pedido mudou depois de %1$@ o ter pedido. Nada foi aprovado: peça de novo a partir de %1$@ para ver o novo."
+            "value": "Este pedido mudou depois que %1$@ pediu. Nada foi aprovado: peça de novo em %1$@ para ver o novo."
           }
         },
         "ro": {
@@ -24758,7 +24758,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O pedido mudou enquanto esperava no seu telefone. Nada foi aprovado: peça de novo para ver o novo."
+            "value": "O pedido mudou enquanto esperava no seu celular. Nada foi aprovado: peça de novo para ver o novo."
           }
         },
         "ro": {
@@ -29342,7 +29342,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät kann das nicht genehmigen. Genehmige es auf deinem Handy."
+            "value": "Dieses Gerät kann das nicht genehmigen. Genehmige es auf deinem Telefon."
           }
         },
         "en": {
@@ -29486,7 +29486,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo não pode aprovar isto. Aprove-o no telemóvel."
+            "value": "Este dispositivo não pode aprovar isto. Aprove-o no seu telefone."
           }
         },
         "pt-BR": {
