@@ -25,14 +25,6 @@ class WatchModelTest {
     override suspend fun ask(request: WatchRequest): Asked = answers(request).also { asked += request }
   }
 
-  /** The all-clear (board 12) shows only when nothing waits: no count and no held call. */
-  @Test fun theAllClearShowsOnlyWhenNothingWaits() {
-    assertTrue(WatchModel.NeedsYouRead(0, "Nothing needs you", emptyList()).allClear)
-    assertFalse(WatchModel.NeedsYouRead(1, "1 held call", listOf(call)).allClear)
-    // tafs cloud counts something the watch can't draw (a step, say): not all clear.
-    assertFalse(WatchModel.NeedsYouRead(2, "2 need you", emptyList()).allClear)
-  }
-
   /** Row 44, C: a chat's times are in the account's zone the phone names, as on the phone; signed out, the watch's own again. */
   @Test fun theWatchsChatTimesAreInTheZoneThePhoneNames() = runTest {
     var signedIn = true
@@ -190,18 +182,6 @@ class WatchModelTest {
 
   private fun asker(answer: (WatchRequest.Ask) -> Asked) = Phone { if (it is WatchRequest.Ask) answer(it) else reads(it) }
 
-  @Test fun whatsHeardGoesAtOnceWithNothingToConfirm() = runTest {
-    val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
-    val model = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" })
-    assertTrue(model.listen())
-    model.partial("Move my four o'clock")
-    assertEquals(WatchModel.Voice.Listening("Move my four o'clock", null, since = t), model.voice.value)
-    assertTrue("nothing sent while listening", phone.asked.isEmpty())
-    model.heard("  Move my four o'clock call to six ")
-    assertEquals(listOf(WatchRequest.Ask(t, "w_00000001", "Move my four o'clock call to six")), phone.asked)
-    assertEquals(WatchModel.Voice.Sent(taken), model.voice.value)
-  }
-
   @Test fun silenceSendsNothing() = runTest {
     val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
     val model = WatchModel(phone, now = { t }, unlocked = { true })
@@ -231,6 +211,7 @@ class WatchModelTest {
     val model = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_0000000${++ids}" })
     model.listen()
     model.heard("Move my call to six")
+    model.sendReviewed()
     assertEquals(WatchModel.Voice.Linking("Move my call to six", "w_00000001", null), model.voice.value)
     model.keepTrying(wait = {})
     assertTrue(phone.asked.filterIsInstance<WatchRequest.Ask>().all { it.clientId == "w_00000001" })
@@ -242,30 +223,33 @@ class WatchModelTest {
     model.keepTrying(wait = {})
     answer = Asked.Answered(WatchReply.AskTaken(taken))
     model.retry()
-    assertEquals(WatchModel.Voice.Sent(taken), model.voice.value)
+    // Taken: back to the conversation, the words its newest turn, as in a chat (no Sent screen).
+    assertEquals(null, model.voice.value)
     // Every send (the watch's own tries and each Retry), one id: tafs cloud starts it once.
     assertEquals(listOf("w_00000001"), phone.asked.filterIsInstance<WatchRequest.Ask>().map { it.clientId }.distinct())
   }
 
-  @Test fun theResultOpensItsCardAndAReplyContinuesTheAsk() = runTest {
+  @Test fun aNewerStateWinsAndAReplyContinuesTheAsk() = runTest {
     val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
     var ids = 0
     val model = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_0000000${++ids}" }, seen = mutableSetOf())
     model.listen()
     model.heard("Move my call to six")
+    model.sendReviewed()
     model.took(working)
-    assertEquals(WatchModel.Voice.Sent(working), model.voice.value)
+    // Taken: back to the conversation, the words its newest turn, as in a chat (no Sent screen).
+    assertEquals(null, model.voice.value)
     assertEquals(listOf(working), model.working())
     model.took(done)
+    // Its answer comes in its place in the conversation, as in a chat: nothing opens over it.
     assertEquals(null, model.voice.value)
-    assertEquals(done, model.result.value)
-    // Opened: not "ready" any more.
-    assertTrue(model.ready().isEmpty())
+    assertEquals(done, model.asks.value["wa_01"])
     // An older state crossing a newer one never replaces it.
     model.took(working)
     assertEquals(done, model.asks.value["wa_01"])
     assertTrue(model.listen(replyTo = "wa_01"))
     model.heard("Make it seven")
+    model.sendReviewed()
     assertEquals(WatchRequest.Ask(t, "w_00000002", "Make it seven", replyTo = "wa_01"), phone.asked.filterIsInstance<WatchRequest.Ask>().last())
   }
 
@@ -290,6 +274,7 @@ class WatchModelTest {
       val model = WatchModel(asker { answer }, now = { t }, unlocked = { true })
       model.listen()
       model.heard("Move my call")
+      model.sendReviewed()
       assertEquals(answer.toString(), voice, model.voice.value)
     }
   }
@@ -302,6 +287,7 @@ class WatchModelTest {
     model.readyToHear()
     clock += 3_000
     model.heard("Move my call")
+    model.sendReviewed()
     clock += 20_000
     model.took(done)
     assertEquals(WatchModel.Timing(listenMs = 400, receiptMs = 900, resultMs = 20_000), model.timing("w_00000001"))
@@ -323,7 +309,7 @@ class WatchModelTest {
   // MARK: v2's microphone (docs/watch-wear.md, Version 2): nothing leaves the watch before Send.
 
   private fun v2(phone: PhoneLink, unlocked: () -> Boolean = { true }, ids: () -> String = { "w_00000001" }) =
-    WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = ids, reviewFirst = true)
+    WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = ids)
 
   @Test fun v2sMicrophoneOpensReadyThenListensOnStart() = runTest {
     val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
@@ -358,7 +344,7 @@ class WatchModelTest {
    */
   @Test fun aFirstTimeStartIsReadyUntilTheMicrophoneIsAllowed() = runTest {
     var clock = t
-    val model = WatchModel(asker { Asked.Answered(WatchReply.AskTaken(taken)) }, now = { clock }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true)
+    val model = WatchModel(asker { Asked.Answered(WatchReply.AskTaken(taken)) }, now = { clock }, unlocked = { true }, newClientId = { "w_00000001" })
     model.readyToRecord(tafId = "taf_1")
     assertEquals(WatchModel.Voice.Ready(null), model.voice.value)
     clock += 4_000 // the person reads the dialog and allows it
@@ -493,7 +479,7 @@ class WatchModelTest {
   }
 
   private suspend fun unsureThenKept(phone: PhoneLink, drafts: Drafts, unlocked: () -> Boolean = { true }) {
-    val model = WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = { "w_00000001" }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(phone, now = { t }, unlocked = unlocked, newClientId = { "w_00000001" }, drafts = drafts)
     model.listen()
     model.heard("Move my call to six")
     model.sendReviewed()
@@ -509,7 +495,7 @@ class WatchModelTest {
     val drafts = Drafts().apply { kept = WatchModel.Draft("Pause Rae", "w_00000001", null) }
     var secure = true
     val phone = Phone { reads(it) }
-    val model = WatchModel(phone, now = { t }, unlocked = { secure }, secure = { secure }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(phone, now = { t }, unlocked = { secure }, secure = { secure }, drafts = drafts)
     model.checkLock()
     assertEquals("a watch with a lock keeps it", "Pause Rae", model.kept.value?.text)
     secure = false
@@ -519,12 +505,12 @@ class WatchModelTest {
     assertTrue("nothing sent", phone.asked.none { it is WatchRequest.Ask })
     // A start on a watch with no lock: what was kept goes before anything shows.
     val again = Drafts().apply { kept = WatchModel.Draft("Pause Rae", "w_00000001", null) }
-    val started = WatchModel(phone, now = { t }, unlocked = { false }, secure = { false }, reviewFirst = true, drafts = again)
+    val started = WatchModel(phone, now = { t }, unlocked = { false }, secure = { false }, drafts = again)
     assertNull(started.kept.value)
     assertNull(again.kept)
     // A watch that's only locked keeps it, since it was kept to be sent.
     val locked = Drafts().apply { kept = WatchModel.Draft("Pause Rae", "w_00000001", null) }
-    val onWrist = WatchModel(phone, now = { t }, unlocked = { false }, secure = { true }, reviewFirst = true, drafts = locked)
+    val onWrist = WatchModel(phone, now = { t }, unlocked = { false }, secure = { true }, drafts = locked)
     onWrist.refresh()
     assertEquals("Pause Rae", onWrist.kept.value?.text)
   }
@@ -542,7 +528,7 @@ class WatchModelTest {
     unsureThenKept(phone, drafts)
     assertEquals("on disk: the words, the id and the chat, nothing else", WatchModel.Draft("Move my call to six", "w_00000001", null), drafts.kept)
     // A new model, as after the app was put away: the draft is still there.
-    val later = WatchModel(phone, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val later = WatchModel(phone, now = { t }, unlocked = { true }, drafts = drafts)
     assertEquals(drafts.kept, later.kept.value)
     later.refresh()
     assertEquals("not while the phone is out of reach", drafts.kept, later.kept.value)
@@ -560,7 +546,7 @@ class WatchModelTest {
     val phone = Phone { if (it is WatchRequest.Ask) answer else reads(it) }
     val drafts = Drafts()
     unsureThenKept(phone, drafts)
-    val model = WatchModel(phone, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(phone, now = { t }, unlocked = { true }, drafts = drafts)
     for (a in listOf<Asked>(Asked.Answered(WatchReply.Unsure), Asked.Answered(WatchReply.Failed("Not now")), Asked.NotUnderstood)) {
       answer = a
       model.refresh()
@@ -573,7 +559,7 @@ class WatchModelTest {
   @Test fun aKeptMessageGoesOnlyFromAnUnlockedWatch() = runTest {
     val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
     val drafts = Drafts().apply { kept = WatchModel.Draft("Thanks", "w_00000009", "ask_1") }
-    val model = WatchModel(phone, now = { t }, unlocked = { false }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(phone, now = { t }, unlocked = { false }, drafts = drafts)
     model.refresh()
     assertTrue(phone.asked.filterIsInstance<WatchRequest.Ask>().isEmpty())
     assertEquals(drafts.kept, model.kept.value)
@@ -581,12 +567,12 @@ class WatchModelTest {
 
   @Test fun aKeptMessageIsDeletedOnDeleteAndOnSignOut() = runTest {
     val drafts = Drafts().apply { kept = WatchModel.Draft("Thanks", "w_00000009", null) }
-    val model = WatchModel(asker { Asked.Unreachable() }, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(asker { Asked.Unreachable() }, now = { t }, unlocked = { true }, drafts = drafts)
     model.deleteKept()
     assertNull(model.kept.value)
     assertNull(drafts.kept)
     drafts.kept = WatchModel.Draft("Thanks", "w_00000009", null)
-    val signedOut = WatchModel(Phone { Asked.Answered(WatchReply.SignedOut) }, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val signedOut = WatchModel(Phone { Asked.Answered(WatchReply.SignedOut) }, now = { t }, unlocked = { true }, drafts = drafts)
     signedOut.refresh()
     assertNull(signedOut.kept.value)
     assertNull("signed out: nothing of the account stays on the watch", drafts.kept)
@@ -594,14 +580,14 @@ class WatchModelTest {
 
   @Test fun putAwayKeepsTheKeptMessage() = runTest {
     val drafts = Drafts().apply { kept = WatchModel.Draft("Thanks", "w_00000009", null) }
-    val model = WatchModel(asker { Asked.Unreachable() }, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(asker { Asked.Unreachable() }, now = { t }, unlocked = { true }, drafts = drafts)
     model.forget()
     assertEquals(drafts.kept, model.kept.value)
   }
 
   @Test fun keepForLaterIsOnlyForAMessageThatMayNotHaveArrived() = runTest {
     val drafts = Drafts()
-    val model = WatchModel(asker { Asked.Answered(WatchReply.AskTaken(taken)) }, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(asker { Asked.Answered(WatchReply.AskTaken(taken)) }, now = { t }, unlocked = { true }, drafts = drafts)
     model.review("Thanks")
     model.keepForLater()
     assertNull(drafts.kept)
@@ -612,7 +598,7 @@ class WatchModelTest {
   @Test fun aKeptMessageIsAskedOnceAcrossTwoReads() = runTest {
     val phone = asker { Asked.Answered(WatchReply.AskTaken(taken)) }
     val drafts = Drafts().apply { kept = WatchModel.Draft("Thanks", "w_00000009", null) }
-    val model = WatchModel(phone, now = { t }, unlocked = { true }, reviewFirst = true, drafts = drafts)
+    val model = WatchModel(phone, now = { t }, unlocked = { true }, drafts = drafts)
     model.refresh()
     model.refresh()
     assertEquals(listOf(WatchRequest.Ask(t, "w_00000009", "Thanks")), phone.asked.filterIsInstance<WatchRequest.Ask>())
@@ -677,15 +663,6 @@ class WatchModelTest {
       assertEquals(1, audio.deleted)
     }
     assertTrue(phone.asked.isEmpty())
-  }
-
-  @Test fun v1KeepsNoRecording() = runTest {
-    val model = WatchModel(asker { Asked.Answered(WatchReply.AskTaken(taken)) }, now = { t }, unlocked = { true }, newClientId = { "w_00000001" })
-    model.listen()
-    val audio = Recording()
-    model.heard("Move my call", audio)
-    assertEquals(1, audio.deleted)
-    assertEquals(WatchModel.Voice.Sent(taken), model.voice.value)
   }
 
   @Test fun aRecordingWithNothingToCheckIsErased() = runTest {
@@ -944,10 +921,6 @@ class WatchModelTest {
     model.syncInbox()
     model.sendMarks()
     assertTrue(phone.asked.isEmpty())
-    // v1, with no Inbox: nothing either.
-    val v1 = Phone(::reads)
-    WatchModel(v1, now = { t }, unlocked = { true }).apply { refresh(); syncInbox() }
-    assertTrue(v1.asked.none { it is WatchRequest.InboxMarks || it is WatchRequest.InboxMark })
   }
 
   @Test fun putAwayLockedClearsTheInboxThen() = runTest {
@@ -1011,14 +984,6 @@ class WatchModelTest {
     assertTrue(model.inboxKept.value)
   }
 
-  @Test fun v1KeepsNoInboxEvenInMemory() = runTest {
-    val model = WatchModel(Phone { reads(it) }, now = { t }, unlocked = { true })
-    model.refresh()
-    model.took(answered)
-    assertTrue(model.inbox.value.isEmpty())
-    assertFalse(model.inboxKept.value)
-  }
-
   @Test fun aLockKeepsWhatWasDismissedGone() = runTest {
     var unlocked = true
     val store = Inbox()
@@ -1066,7 +1031,7 @@ class WatchModelTest {
         else -> Asked.Answered(two)
       }
     }
-    model = WatchModel(phone, now = { t }, unlocked = { true }, signIn = signIn, reviewFirst = true)
+    model = WatchModel(phone, now = { t }, unlocked = { true }, signIn = signIn)
     model.refresh()
     model.pickToHalt()
     model.togglePick("taf_1")
@@ -1096,7 +1061,7 @@ class WatchModelTest {
         else -> reads(it)
       }
     }
-    val model = WatchModel(phone, now = { t }, unlocked = { true }, reviewFirst = true)
+    val model = WatchModel(phone, now = { t }, unlocked = { true })
     model.refresh()
     model.openTaf("taf_1")
     assertTrue(model.taf.value != null)

@@ -642,6 +642,50 @@ export function asksEachTime(rule: AgreedRule | undefined): boolean {
 }
 
 /**
+ * The first read the owner agreed asks them each time (asksEachTime: "Asks you each time for now", or "0 a day, asked")
+ * that KIFF wouldn't be proved to ask on the draft's Cards: every grant covering it must carry KIFF's gate, and every
+ * call must ask on each. Only KIFF's word on the grant is read, never a class guessed here: a grant with no gate (KIFF has
+ * no class stored under that name) is unproved, and refused. A signed `kind`
+ * lowers the class KIFF decides a call in (kiff/cloud card_gate.go gateClassOf), and a class KIFF doesn't gate runs
+ * every call, so the shape of a lookup's Card alone doesn't hold an ask (a Setup Eval, 18 Dec: the charge read was
+ * agreed as asking each time and signed with gate "none").
+ */
+export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string; gate: string } | undefined {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      if (t.read_only !== true) continue;
+      const name = fold(t.name || t.tool);
+      if (!name) continue;
+      const rule = ruleOf(t, suffix, rules);
+      if (!rule || !asksEachTime(rule)) continue;
+      const covering = cards.flatMap((raw) => {
+        const gs = (raw as { grants?: unknown }).grants;
+        return (Array.isArray(gs) ? gs : []).filter((x) => fold((x as { action?: unknown }).action) === name) as Array<Record<string, unknown>>;
+      });
+      if (!covering.length) continue;
+      // A grant asks before every call where its gate asks, or, for a tool that hands out access on some calls (gate_why
+      // "access"), where the calls that hand out ask or are refused and every other call (gate_else) asks: gate "asks"
+      // beside gate_else "none" leaves the other calls unasked. KIFF reads every Card covering a call together, each must
+      // have room (kiff/cloud mandate Evaluate), so one covering grant that asks holds every call, whatever the others say.
+      const holds = (x: Record<string, unknown>) => fold(x.gate_why) === "access"
+        ? fold(x.gate_else) === "asks" && ["asks", "closed"].includes(fold(x.gate))
+        : fold(x.gate) === "asks";
+      if (covering.some(holds)) continue;
+      // None asks. A grant with no gate: KIFF has no class stored under that name (a tool planque names one way and
+      // KIFF's gateway another), so nothing says it asks: unproved is refused (a Setup Eval, 18 Dec: the charge read's Card
+      // named a tool KIFF stored under another name, and its calls ran unasked).
+      const tool = t.title || t.name || t.tool || name;
+      if (covering.some((x) => !fold(x.gate))) return { tool, action: name, gate: "" };
+      const off = covering[0]!;
+      // The gate that lets calls run unasked: for an access tool, the other calls' (gate_else) where they don't ask, else
+      // the handing-out calls' own.
+      const unasked = fold(off.gate_why) === "access" && fold(off.gate_else) !== "asks" ? fold(off.gate_else) : fold(off.gate);
+      return { tool, action: name, gate: unasked };
+    }
+  }
+  return undefined;
+}
 
 /**
  * The agreed rules as the checks read them for these grants: on a read tool (`read_only` or `setup_reads`), a figure of
