@@ -689,6 +689,40 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
 }
 
 /**
+ * The first write a drafted Card opens money on that the owner's rules never gave an amount (the owner's rule for 2.6:
+ * money stays closed until they open it). A money grant runs on its own only within a cap on each call and a total of the
+ * owner's (kiff/cloud BoundedMoney), and those figures are theirs alone, so a rule that sums no amount opens no money: a
+ * Card opening money on it, with no figure, KIFF's guard, or a figure the rule never named, is refused. One rule keeps it
+ * open: asked each time (asksEachTime) on a Card that comes home, since KIFF then asks the owner before every money call.
+ * A read (the money lookups' Card) and a checkout's pay (its purchase rule) are their own checks'. Matched as ruleOf
+ * matches, so a managed app's tool finds its rule by its job.
+ */
+export function moneyUnopened(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string; asks: boolean } | undefined {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      if (t.read_only || t.setup_reads || isCheckoutPay(t)) continue;
+      const name = fold(t.name || t.tool);
+      if (!name) continue;
+      const rule = ruleOf(t, suffix, rules);
+      if (rule?.limits?.some((l) => summed(l.quantity))) continue;
+      const opening = cards.filter((raw) => {
+        const gs = (raw as { grants?: unknown }).grants;
+        return (Array.isArray(gs) ? gs : []).some((x) => {
+          const gr = x as { action?: unknown; opens?: unknown };
+          return fold(gr.action) === name && Array.isArray(gr.opens) && gr.opens.some((o) => fold((o as { class?: unknown }).class) === "money");
+        });
+      }) as Array<{ on_exceed?: unknown }>;
+      if (!opening.length) continue;
+      const asks = asksEachTime(rule);
+      if (asks && opening.every((c) => fold(c.on_exceed) === "owner")) continue;
+      return { tool: t.title || t.name || t.tool || name, action: name, asks };
+    }
+  }
+  return undefined;
+}
+
+/**
  * The agreed rules as the checks read them for these grants: on a read tool (`read_only` or `setup_reads`), a figure of
  * exactly KIFF's own count (KIFF_COUNT_A_DAY a calendar day, for no item) is KIFF's, whatever its `over`. Reads refuse past
  * KIFF's count anyway, so Coach may write it with `over: "refuse"`; read as the owner's, it was asked for in each read

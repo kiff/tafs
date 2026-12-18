@@ -1,0 +1,1 @@
+- **Setup:** a refund or other money tool you agreed with no amount stays closed: Coach never drafts its Card open without your figures, and asks you for them first ([coach.md](docs/coach.md)).

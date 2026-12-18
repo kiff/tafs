@@ -696,7 +696,11 @@ things (`runtime/src/cloud/approval.ts`):
   it carries KIFF's `gate` and none asks (`gate: asks`, or `gate_else: asks` past a hand-out). KIFF's gate
   is the one word read: a signed `kind` that lowers the class, or a tool KIFF classes as a read, runs every
   call unasked, whatever the Card's shape (a Setup Eval, 18 Dec: the charge read agreed as asking, signed
-  with gate `none`). One covering Card that asks is enough (KIFF reads every Card covering a call together, each must have room); with none that asks, a grant with no gate (KIFF has no class stored under that name) proves nothing and is refused too, with the answer to name the tool as KIFF's connection list does. A read agreed as going ahead is never this check's. The same notice shown again with another figure's `over` is other rules. **A limit the
+  with gate `none`). One covering Card that asks is enough (KIFF reads every Card covering a call together, each must have room); with none that asks, a grant with no gate (KIFF has no class stored under that name) proves nothing and is refused too, with the answer to name the tool as KIFF's connection list does. A read agreed as going ahead is never this check's. The same notice shown again with another figure's `over` is other rules. **Money stays closed until the
+  owner gives it an amount** (`rules_money_unopened`, checked before any figure to drop): a write whose rule sums no amount
+  is never signed on a Card that opens money, bare, with KIFF's count, or with a total the rule never named. Coach hears to
+  draft it closed (KIFF then refuses its money calls) or to ask the owner for each call's cap and a total; asked each time,
+  money opens only on Cards that come home, where KIFF asks before each money call. **A limit the
   owner never agreed is refused** (`rules_unagreed_figure`): on a tool whose rule has figures, any
   figure a Card adds for a quantity and window the rule doesn't name, in any window (each call's, a
   day's, `rolling_1h`, `rolling_24h`, `rolling_7d`, `lifetime`). Coach hears that one figure, and to

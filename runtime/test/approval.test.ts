@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD } from "../src/cloud/approval.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
@@ -4375,9 +4375,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
     { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
   const cards = (refund: string) => [
-    { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [] },
+    // The refund's rule names no amount, so its Card keeps money closed (2.6: moneyUnopened): these rows are about
+    // on_exceed and the notice, never about opening money.
+    { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3" }], aggregates: [] },
     { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
+  /** The refund's grant opening money, for a row whose rule sums its amount. */
+  const OPEN_REFUND = [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }];
   async function setUp(refund: string, theTools: unknown[] = tools) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
@@ -4581,7 +4585,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         const money = ("cards" in built ? built.cards : []).map((c) => ({ ...c, aggregates: c.aggregates.map(inUnit),
           grants: c.grants.map((g) => ({ ...g, ...(g.per_action_max ? { per_action_max: g.per_action_max.map(inUnit) } : {}) })) }));
         t.s.drafts.drf_1.cards = [...money, (t.s.drafts.drf_1.cards as unknown[])[1]];
-      } else Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ ...day, ...(unit ? { unit, scale: 2 } : {}) }] });
+      } else Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ ...day, ...(unit ? { unit, scale: 2 } : {}) }] });
       t.rules("rules-1", list, true, asks ? "Every refund asks you first; refunds over €5 each ask you, and are refused past €50 a day." : "Every refund asks you first, and refunds are refused past €50 a day.");
       const r = await t.w.call("GET", CHAT);
       expect(r.status).toBe(200);
@@ -4645,6 +4649,42 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // And the Card it must leave, by id, with what else it covers.
     expect(String(onTwo.answer)).toMatch(/As drafted, Card "[^"]+": also covers "[^"]+"(, "[^"]+")*, to move to another Card/);
     expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
+  });
+
+  // E1 L2 B24 (2.6, money closed until the owner opens it; qa-kiff 18 Dec): a refund agreed with no amount, as refusing,
+  // never signs a Card opening money, bare, with KIFF's count or with a total it never named, and Coach hears to keep it
+  // closed or ask for figures, never to drop a figure and send it again open. Closed, it's signed. Agreed as asking each
+  // time, money opens only on a Card that comes home (KIFF asks before each money call).
+  it("B24: a refund agreed with no amount never signs a Card opening money; asked each time, only one that comes home", async () => {
+    const open = (on_exceed: string, aggregates: unknown[]) => [{ id: "c1", subject: "refunds-x", domain: "gateway", on_exceed, grants: OPEN_REFUND, aggregates },
+      { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const day = { quantity: "sum(amount)", limit: 20000, window: "calendar_day" };
+    for (const [why, cards] of [["bare", open("refuse", [])], ["KIFF's count", open("refuse", [guard])], ["an unagreed day", open("refuse", [day])]] as const) {
+      const t = await setUp("refuse");
+      t.s.drafts.drf_1.cards = cards as unknown[];
+      t.rules("rules-1", RULES);
+      const r = await t.tap();
+      expect(r, why).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(r.answer), why).toContain(MONEY_UNOPENED("Refund a charge", "refund_charge_k3", false));
+      expect(String(r.answer), why).not.toContain("Draft it again without that one");
+      expect(t.s.checks, why).toEqual([]);
+    }
+    expect(REDRAFT_CODES.has("rules_money_unopened")).toBe(true);
+    const closed = await setUp("refuse");
+    closed.rules("rules-1", RULES);
+    expect(await closed.tap()).toMatchObject({ outcome: "sign" });
+    const asks = [{ tool: "refund_charge", over: "ask" }, { tool: "list_charges", over: "refuse" }];
+    const refusing = await setUp("refuse");
+    refusing.s.drafts.drf_1.cards = open("refuse", []);
+    refusing.rules("rules-1", asks);
+    const r = await refusing.tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(String(r.answer)).not.toContain("draft opens money");
+    const home = await setUp("owner");
+    home.s.drafts.drf_1.cards = open("owner", []);
+    home.rules("rules-1", asks);
+    expect(String((await home.tap()).answer ?? "")).not.toContain("draft opens money");
   });
 
   it("a Card whose on_exceed is the agreed rule's is signed; one that isn't is refused, and Coach hears the fix", async () => {
@@ -4947,13 +4987,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     unagreed.rules("rules-1", RULES, false);
     expect(await check(unagreed.w, { conversation: events(unagreed.w) })).toMatchObject({ outcome: "answered", code: "rules_unagreed", redraft: true });
     const unsaid = await setUp("refuse");
-    Object.assign((unsaid.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
+    Object.assign((unsaid.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
     unsaid.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds only refunds charges.");
     expect(await check(unsaid.w, { conversation: events(unsaid.w) })).toMatchObject({ outcome: "answered", code: "rules_unsaid", redraft: true });
     // A notice whose words state a figure its rules don't carry (work#1319 §4 (b)): the owner would agree to €30 each,
     // and no Card would hold it. Refused, to redraft; the same notice without that figure is agreed.
     const stated = (text: string) => setUp("refuse").then((t) => {
-      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
+      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
       t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, text);
       return t;
     });
