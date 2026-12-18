@@ -160,7 +160,7 @@ export function rulesFirstAnswer(answer: string): boolean {
  * no day's total, Coach drafted the held Card with none, KIFF refused it, and Coach told the owner KIFF couldn't hold
  * "ask past €5 a refund, refuse past €50 a day", which the owner then changed to refuse past €5.
  */
-export const KIFFS_OWN_TOTAL = `A held per-action limit's Card keeps one total, KIFF's own count, never the owner's: quantity "count", limit ${KIFF_COUNT_A_DAY}, window "calendar_day", origin "guard", no per. The day's total goes once, on the refused Card. Those two Cards hold the owner's rules as agreed: never tell them KIFF can't, and never ask them to change a rule for it.`;
+export const KIFFS_OWN_TOTAL = `A held per-action limit's Card keeps no total: KIFF adds its own count to it, never the owner's, so draft none there. The day's total goes once, on the refused Card. Those two Cards hold the owner's rules as agreed: never tell them KIFF can't, and never ask them to change a rule for it.`;
 /** A count_on_amount refusal's: the count was never the owner's, so Coach drops it without asking them again. */
 export const COUNT_NEVER_A_RULE = "A count of calls on a tool with an amount limit is never one of the owner's rules: drop it without asking them.";
 
@@ -256,7 +256,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
   const shown = readsCountShown(draft.cards, [grant, ...others]);
   if (shown) {
-    return withTheRest({ outcome: "answered" as const, answer: `failed: the Card for "${shown}" counts ${KIFF_COUNT_A_DAY.toLocaleString("en")} calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft it as KIFF marks it (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"), which KIFF never draws. Draft it again that way, and change nothing else.`, note: W.rulesFigures(shown), code: "rules_figures" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: the Card for "${shown}" counts ${KIFF_COUNT_A_DAY.toLocaleString("en")} calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft no total there, since KIFF adds its own count on accept, never the owner's. Draft it again without it, and change nothing else.`, note: W.rulesFigures(shown), code: "rules_figures" }, await alsoFailing(grant, others, draft, ctx));
   }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
@@ -315,14 +315,14 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     }
     const left = uncoveredTool(grant, draft.cards, inForce);
     if (left) {
-      return { outcome: "answered", answer: `failed: no Card covers "${left}", which the taf's connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${left}" on a Card (a read goes on the reads' Card, which carries KIFF's own count, marked as KIFF's (count, ${READS_A_DAY}, calendar_day, origin "guard"), never the owner's).`, note: W.uncovered(left), code: "uncovered" };
+      return { outcome: "answered", answer: `failed: no Card covers "${left}", which the taf's connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${left}" on a Card (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(left), code: "uncovered" };
     }
     // Every tool the taf will hold, not only this connection's (Eval 43657637947): each of the same taf's other
     // connected apps is covered too, by the draft or by a Card in force, or the taf would hold a tool KIFF refuses,
     // and a refused read stops its session before the write that was allowed.
     const elsewhere = uncoveredElsewhere(grant, others, draft.cards, inForce);
     if (elsewhere) {
-      return { outcome: "answered", answer: `failed: no Card covers "${elsewhere.tool}", which the taf's ${elsewhere.vendor} connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${elsewhere.tool}" on a Card too (a read goes on the reads' Card, which carries KIFF's own count, marked as KIFF's (count, ${READS_A_DAY}, calendar_day, origin "guard"), never the owner's).`, note: W.uncovered(elsewhere.tool), code: "uncovered_elsewhere" };
+      return { outcome: "answered", answer: `failed: no Card covers "${elsewhere.tool}", which the taf's ${elsewhere.vendor} connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${elsewhere.tool}" on a Card too (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(elsewhere.tool), code: "uncovered_elsewhere" };
     }
     // A money tool's Cards are the ones its agreed rules give (rules.ts, cardsFromRules), before the checks below, which
     // each name one thing to change: Coach hears the whole Cards at once, to draft as they are.
@@ -467,7 +467,7 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
       return { outcome: "answered", answer: `failed: the rules the owner agreed give "${off.tool}" ${l.limit} on ${l.quantity} per ${l.window || "no window"}${per}, which a pay's purchase rule can't hold: it holds each purchase's amount, a day's amount, and the purchases a day or in any hour. Ask the owner which of those they want instead, show the rules again with it, and draft once they tap agree. Never put it in the taf's instructions. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_rules_unheld" };
     }
     case "total":
-      return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"). Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
+      return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card has no total: KIFF adds its own count there. Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
     case "ways":
       return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and the rules the owner agreed don't say how they pay, so no paying Card is drafted. Ask the owner how they pay, as its own question: shop_system (a card made for this order, through the shop's system) and card_on_page (the same, on its page), both ticked, then chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), with "If none of these fits, I'll ask you first." as a fixed line, never a choice. Show the rules again with the ways they pick on "${off.tool}"'s rule (ways, in their order), and draft once they tap agree, with those ways in its purchase rule. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
     case "ways_unasked":
@@ -758,7 +758,7 @@ export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "coun
  * also says the lookup leaves every other Card: on its own right Card and still on the reads' Card, it was "shared" twice
  * (Setup Eval 50168392323).
  */
-export const LOOKUP_CARD_WHOLE = (tool: string) => `Its whole Card: "${tool}" on one Card of the money lookups only, off every other Card (KIFF reads each Card that covers it); each grant opens [{class: "money"}] only, no per_action_max; its one total KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"); on_exceed "owner".`;
+export const LOOKUP_CARD_WHOLE = (tool: string) => `Its whole Card: "${tool}" on one Card of the money lookups only, off every other Card (KIFF reads each Card that covers it); each grant opens [{class: "money"}] only, no per_action_max; no total: KIFF adds its own count there; on_exceed "owner".`;
 
 /** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
 export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
@@ -772,8 +772,8 @@ export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => 
  * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go): a tool
  * planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is refused
  * unless every Card covering it opens money for it, and a call past a count above 0 can't be approved. It sits on a Card of
- * the money lookups alone, its grant opening money and nothing else, whose only total is KIFF's own count (isKiffsGuard),
- * never shown. A refund's Card never covers it. KIFF asks the owner before every money-class call, and a Card set to refuse
+ * the money lookups alone, its grant opening money and nothing else, with no total of the owner's: KIFF adds its own
+ * count on accept (isKiffsGuard), never shown. A refund's Card never covers it. KIFF asks the owner before every money-class call, and a Card set to refuse
  * refuses that ask (mandate withOwnerAsk), so the Card holds for the owner: each lookup waits for them. Setup alone 16 Dec:
  * set to refuse, every charge lookup was refused and the taf never reached the refund. Until a charge read that leaves its
  * receipt link out runs as a plain read, this one ask per lookup stands in for the owner's "lookups go ahead".
@@ -809,8 +809,9 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
     if (other) return { tool, kind: "shared" };
     const card = raw as { on_exceed?: unknown; aggregates?: unknown };
     const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
-    // KIFF's own count alone: KIFF needs a total on every Card, and that one is never the owner's nor shown to them.
-    if (totals.length !== 1 || !isKiffsGuard(totals[0])) return { tool, kind: "count" };
+    // No total of the owner's: KIFF adds its own count on accept (its rule 2), never shown to them. A draft KIFF already
+    // gave it, exactly as KIFF marks it, is the same Card.
+    if (totals.length > 1 || (totals.length === 1 && !isKiffsGuard(totals[0]))) return { tool, kind: "count" };
     if (card.on_exceed !== "owner") return { tool, kind: "on_exceed" };
   }
   return undefined;
@@ -845,7 +846,8 @@ export function moneyLookupFaults(cards: unknown[], grants: readonly ApprovalGra
     const others = gs.filter((g) => !isLookup(g)).map(name);
     if (others.length) said.push(`also covers ${others.map((t) => `"${t}"`).join(", ")}, to move to another Card`);
     const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
-    if (totals.length !== 1 || !isKiffsGuard(totals[0])) said.push("totals other than KIFF's count alone");
+    // No total of the owner's: none (KIFF adds its count on accept, 2.4 (b)), or KIFF's own exactly as KIFF marks it.
+    if (totals.length > 1 || (totals.length === 1 && !isKiffsGuard(totals[0]))) said.push("a total of its own, where KIFF adds its count");
     if (card.on_exceed !== "owner") said.push(`on_exceed ${JSON.stringify(card.on_exceed ?? null)}`);
     if (said.length) out.push(`${typeof card.id === "string" && card.id ? `Card "${card.id}"` : `Card ${i + 1}`}: ${said.join(", ")}`);
   });
