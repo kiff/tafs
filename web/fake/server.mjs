@@ -210,6 +210,13 @@ export function handler(state) {
       // A yes at an earlier version: what's new, until the person answers it (Allow, or Not now kept by upgrade-seen).
       const earlier = cases.find((c) => c.name === "an earlier yes, with what's new").body;
       const seen = () => { const b = structuredClone(earlier); delete b.consent.upgrade; return b; };
+      // Withdraw: from now on, not given.
+      if (req.method === "DELETE") {
+        state.sent.push({ route: "ai-consent-withdraw" });
+        state.aiConsent = "withdrawn";
+        return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
+      }
+      if (req.method === "GET" && state.aiConsent === "withdrawn") return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
       if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
         : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
       const b = JSON.parse(raw || "{}");
@@ -240,6 +247,22 @@ export function handler(state) {
       delete kept.consent.upgrade;
       return json(res, 200, kept);
     }
+    // Connect apps, from its contracts: the first page, the provider's next page, a search.
+    if (p === "/fake/cloud/v1/connect/apps" && req.method === "GET") {
+      const q = url.searchParams;
+      state.sent.push({ route: "connect-apps", query: Object.fromEntries(q) });
+      if (state.appsFail) return json(res, 503, { error: "unavailable" });
+      const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
+      if (!file) return json(res, 400, { error: "bad_cursor" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    // A chat by its session (`/conversation/{session}`): a new conversation's only messages are its own.
+    const one = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/conversation\/([^/]+)$/.exec(p);
+    if (one) {
+      const c = state.chats.get(decodeURIComponent(one[1]));
+      const session = decodeURIComponent(one[2]);
+      return json(res, 200, { messages: (c?.messages ?? []).filter((m) => m.session === session), components: [] });
+    }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {
       const id = decodeURIComponent(chat[1]);
@@ -253,8 +276,10 @@ export function handler(state) {
         return json(res, 403, cases.find((c) => c.name === "a turn refused for want of it").body);
       }
       if (chat[2] === "messages") {
-        c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session: "s1" });
-        return json(res, 200, { session: "s1" });
+        // A new conversation's first message starts a chat of its own.
+        const session = body.new_chat ? "s_new" + c.messages.length : "s1";
+        c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session });
+        return json(res, 200, { session });
       }
       if (chat[2] === "steer") return json(res, 200, { sent: true });
       const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));

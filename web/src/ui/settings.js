@@ -1,0 +1,56 @@
+// Account (docs/web.md, "Account"; tafs-macos Sources/App/account/AccountView.swift): the macOS 12 app's page, in its order,
+// with what a browser signed in with KIFF has: your account, view only (with Add this computer), the language, AI use (tafs
+// cloud's own words), the version, and Sign out, asked first.
+
+import { h } from "./dom.js";
+
+const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2", {}, title) : null, h("div", { class: "panel" }, rows));
+const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
+
+export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
+  onBack, onPair, onApps, onLanguage, onConsent, onWithdraw, onSignOut }) {
+  const parts = [
+    h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
+    group(w("settings.your_account"),
+      row(w("settings.mode"), w("settings.mode_kiff")),
+      row(w("settings.kiff_account"), me?.tenant ?? "", { id: "kiff-account" }),
+      typeof me?.email === "string" && me.email ? row(w("settings.signed_in_as"), me.email) : null),
+  ];
+  // Exactly when KIFF says this session asks no phone: the shared line for a computer with a software key, and adding it.
+  // Add this computer only where KIFF takes the browser's pairing (`hosts.pairing`).
+  if (!asksPhone) {
+    parts.push(group(w("pair.view_only.title"),
+      h("p", { class: "soft row" }, w("settings.devices.pair_software_key")),
+      onPair ? h("button", { class: "row link amber", id: "add-this", onclick: onPair }, w("pair.view_only.add", { device })) : null));
+  }
+  // People & apps: Connect apps, as the Mac's row.
+  if (onApps) parts.push(group(w("settings.people_apps"), h("button", { class: "row link", id: "connect-apps", onclick: onApps }, w("connect.apps.title"))));
+  // The language tafs's lines are in, by its own name, and the page's own list to change it.
+  const own = (tag) => { try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; } };
+  const pick = h("select", { id: "language", "aria-label": w("settings.change_language"), onchange: (e) => onLanguage(e.target.value) },
+    languages.map((tag) => h("option", { value: tag, selected: tag === language }, own(tag))));
+  parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
+  // The AI-data consent: given, with Withdraw; not given, its screen. tafs cloud's words, as sent.
+  if (consent) {
+    const rows = consent.given
+      ? [h("p", { class: "row", id: "consent-given" }, consent.words.given),
+         consent.words.withdraw?.trim() ? h("button", { class: "row link no", id: "consent-withdraw", disabled: consentBusy, onclick: onWithdraw }, consent.words.withdraw) : null]
+      : [h("button", { class: "row link amber", id: "consent-open", disabled: consentBusy, onclick: onConsent }, consent.words.title)];
+    if (consentNote) rows.push(h("p", { class: "note row", role: "alert" }, consentNote));
+    parts.push(group(null, ...rows));
+  }
+  parts.push(group(w("settings.about"), row(w("settings.version"), version)));
+  parts.push(group(null, h("button", { class: "row link no", id: "sign-out", onclick: onSignOut }, w("settings.sign_out"))));
+  return h("main", { class: "settings" }, parts);
+}
+
+/** Sign out, asked first, as the Mac asks it. */
+export function signOutConfirmView({ w, device, onCancel, onConfirm }) {
+  return h("div", { class: "consent-screen", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "sign-out-title",
+    onkeydown: (e) => { if (e.key === "Escape") onCancel(); } },
+    h("h2", { id: "sign-out-title" }, w("settings.sign_out_of_kiff.title")),
+    h("p", {}, w("settings.sign_out_of_kiff.body_device", { device })),
+    h("div", { class: "actions" },
+      h("button", { class: "quiet", id: "sign-out-cancel", type: "button", onclick: onCancel }, w("common.cancel")),
+      h("button", { class: "no", id: "sign-out-confirm", type: "button", onclick: onConfirm }, w("settings.sign_out"))));
+}
