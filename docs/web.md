@@ -307,6 +307,14 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
     short (`max-age=300`, as now), since module paths carry no version.
 - **The way back:** KIFF sends the person back to `https://tafs.kiff.dev/` with `?code=&state=`. The site serves
   `index.html` for `/` with any query string.
+- **Publishing** is the hosting owner's step, once it's approved, from a merged `main`, never from a branch:
+  1. `node web/scripts/package.mjs web/dist` on that commit (it fails, writing nothing, if a file is missing).
+  2. Upload `web/dist/` to the bucket, replacing its files: each file's content type set by its extension as above,
+     `index.html` with `no-cache`. A file from an earlier version that's gone from the package is deleted, so nothing
+     stale stays served.
+  3. Invalidate the distribution's `/*`, then read the site back: `/` answers the app's `index.html` with the headers
+     above, `src/app.js` as `text/javascript`, and a sign-in reaches KIFF's page.
+  4. **Rollback:** publish the previous `main` commit's package the same way.
 
 ## Preview and tests
 
