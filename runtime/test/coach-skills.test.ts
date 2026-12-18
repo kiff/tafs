@@ -46,6 +46,20 @@ describe("Coach's skills, as files", () => {
     expect(body).not.toMatch(/`(?!card-refund|invoices|support-desk|kiff_domain_draft|lines|lines_error)[a-z]+(-[a-z]+)*`/);
   });
 
+  // KIFF words a built domain only from the names it's given (cloud#814's walk): template, lead and the are asked for, a
+  // lines_error is never a question for the owner, and a built domain holds no amount to ask a currency for.
+  it("has build-a-domain send every name KIFF words a domain with, and tell a lines_error apart from a question", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "build-a-domain")!.body.replace(/\s+/g, " ");
+    for (const field of ["`template`", "`lead`", "`the`", "`states` by key, with `\"\"` for a new one", "`actions` by key", "`roles`: `agent` (the taf) and `person` (the owner)"]) {
+      expect(body).toContain(field);
+    }
+    expect(body).toContain("(`lines_error`), say that in one sentence and offer nothing to agree to");
+    expect(body).toContain("never ask the owner for a currency or a unit");
+    // The owner's names go into a draft they sign: in their language only, never names Coach made up in another.
+    expect(body).toContain("`names`, under the owner's language code only");
+    expect(body).not.toContain("for each language");
+  });
+
   it("serves exactly what skills/coach/*/*/SKILL.md says: the generated module matches the files, and the lock their versions", () => {
     const fromFiles = readSkills(ROOT);
     expect(readFileSync(MODULE, "utf8")).toBe(render(fromFiles));

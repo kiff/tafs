@@ -218543,7 +218543,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحفظ خطوات العمل…"
+            "value": "جارٍ حفظ خطوات العمل…"
           }
         },
         "az": {
@@ -218717,7 +218717,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapisuję kroki pracy…"
+            "value": "Zapisywanie kroków pracy…"
           }
         },
         "pt": {
