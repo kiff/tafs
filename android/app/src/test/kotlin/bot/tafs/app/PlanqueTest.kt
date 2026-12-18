@@ -1114,7 +1114,7 @@ class PlanqueTest {
   private val reaskGrant get() = grant("g1", "connected", extra = ""","setup_reads_ask":{"tools":["list_charges","other_list"],"digest":"$askDigest"}""")
   private val previewRoute = "GET /v1/me/setup-reads/preview"
   private val reaskCard =
-    """{"id":"setup-reads-g1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"list_charges","tool_class":"read"}]}"""
+    """{"id":"setup-reads-g1","lines":["Other list: reads, as you set it","List charges: reads"],"grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"list_charges","tool_class":"read"}]}"""
   private fun signReask(key: String = "critical") = """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","key":"$key","message":"tafs.connect.v1|t_01|g1|$askDigest","reason":"Let Setup read Stripe again",""" +
     """"planque":{"grant":"g1","body":{"digest":"$askDigest"}}}}"""
 

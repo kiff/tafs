@@ -61,7 +61,7 @@ class MappingTest {
 
   private val heldGateway = """
     {"exceptions":[{"id":"ce_1","subject":"refunds-k5j6m5qx","action":"create_refund","title":"Refund a payment","entity_id":"tc-bc422e3c",
-      "status":"held","breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
+      "status":"held","reason_text":"150.00 EUR is above the 100.00 EUR limit for one call","breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
       "parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
       "arguments":{"payment_intent":"pi_3USLXh","amount":15000,"kiff_operation_id":"op_1"},
       "created_at":"2026-10-19T19:00:00.000Z","expires_at":"2026-10-19T19:10:00Z"}]}
@@ -273,9 +273,11 @@ class MappingTest {
     assertTrue(lines.none { "Owner asked" in it })
   }
 
-  @Test fun aHoldKiffsWordsAreTheLastResort() {
+  /** KIFF's machine `reason` is never drawn: with no `reason_text` and no breach, the hold is "outside the Card", Refuse only. */
+  @Test fun aHoldsMachineReasonIsNeverDrawn() {
     val e = exceptions("""{"exceptions":[{"id":"ce_7","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z","reason":"Ask first"}]}""")[0]
-    assertEquals("Ask first", KiffMapping.held(e).reason)
+    assertEquals("Outside the Card", KiffMapping.held(e).reason)
+    assertTrue(KiffMapping.held(e).unreadable)
     val none = exceptions("""{"exceptions":[{"id":"ce_8","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z"}]}""")[0]
     assertEquals("Outside the Card", KiffMapping.held(none).reason)
   }

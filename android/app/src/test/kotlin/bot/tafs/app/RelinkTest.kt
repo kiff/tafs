@@ -123,7 +123,7 @@ class RelinkTest {
     transport.answer(token, 200, relinked(signer.approvalPublicKeyDER))
     m.relink()
     // Its own held call, now: approving is asked of the approval key, behind a fingerprint.
-    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[{"id":"ce_1","subject":"a-1","action":"create_refund","accounting_version":1,"created_at":"2026-10-28T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"}]}""")
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[{"id":"ce_1","subject":"a-1","action":"create_refund","accounting_version":1,"reason_text":"Over the Card's limit for one action","created_at":"2026-10-28T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"}]}""")
     transport.answer("POST /v1/me/card-exceptions/ce_1/approve-once", 200, "{}")
     m.refresh()
     auth.fingerprints.clear()
