@@ -195,3 +195,19 @@ test("Approve once clicked twice sends one ask", async () => {
   await p.click("[data-cancel=exc_refund_1]");
   await ctx.close();
 });
+
+test("an ask that runs out is never sent again by itself: no answer, Ask again shown, still one ask", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  const asks = fake.state.asks.size;
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await fetch(`${fake.url}/fake/phone/answer?status=expired`);
+  await p.waitForFunction(() => /no answer/i.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""), null, { timeout: 10000 });
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 1, "Ask again is offered");
+  // Long enough for two of the page's 2-second reads: nothing is sent again.
+  await p.waitForTimeout(4500);
+  assert.equal(fake.state.asks.size, asks + 1, "one ask, never re-sent by itself");
+  await ctx.close();
+});
