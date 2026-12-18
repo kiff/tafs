@@ -719,8 +719,6 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     // The provider's API: Resend's unless the secret names another (email_api_base, https only). One it names that isn't
     // a usable https URL turns the email door off, never back to Resend with the other provider's key.
     const emailBase = emailAPIBase(k.email_api_base);
-    // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
-    cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
     // Whether the owner's own door message goes to their run at work (doors/steer.ts): off unless set, some accounts or all.
     cfg.ownerSteer = doorSteerFrom(process.env);
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {

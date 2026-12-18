@@ -953,13 +953,11 @@ reads `{cases: []}`.
   with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
   get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
   AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
-- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on` (kept across a rerun of
-  `infra/aws.sh`), which waits for the privacy page and the doors' impact assessment to name them, and for each app
-  (Android, iPhone and iPad, Mac, Windows, Linux) to draw a proposal's `concerns` above Send on the thread, with a
-  contract test. The account export
-  gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
-  draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
-  the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
+- **Kept for every account:** the privacy page and the doors' impact assessment name them, and each app (Android,
+  iPhone and iPad, Mac, Windows, Linux) draws a proposal's `concerns` above Send on the thread, with a contract test.
+  The account export gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)),
+  and a build that draws no cases still sees what they cover (above). Held replies and knocks still work through their
+  own routes too.
 - **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of

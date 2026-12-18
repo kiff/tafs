@@ -19,8 +19,7 @@ import { HIDDEN_IN_NAMES, INVISIBLE, line } from "../plain.js";
  * knock, the run that answers a key's message and the reply sent all go on one timeline. Its status and its actions
  * are tafs cloud's: the apps draw buttons only from `actions`, never from the status, and never from the taf's words.
  *
- * Cases are kept only where they're switched on (DoorsConfig.keepCases), once the privacy page, the door's DPIA and
- * the account export name what a case keeps. Until then no door message makes a case, and the case routes list none.
+ * Cases are kept for every account: the privacy page, the door's DPIA and the account export name what a case keeps.
  */
 
 /**
@@ -107,11 +106,6 @@ export function caseID(door: string, from: string, threadKey: string): string {
   return `c-${createHash("sha256").update(["case", door, from.toLowerCase(), threadKey].join("\u0000")).digest("base64url").slice(0, 22)}`;
 }
 
-/** Whether cases are kept here at all: off, no door message makes or changes a case, and the routes list none. */
-export async function casesOn(ctx: DoorsContext): Promise<boolean> {
-  return (await ctx.doors.config()).keepCases === true;
-}
-
 /** A timeline kept to its newest CASE_MESSAGES, with the count of older ones it no longer has. */
 function keptMessages(c: Case, messages: CaseMessage[]): void {
   const over = messages.length - CASE_MESSAGES;
@@ -134,7 +128,6 @@ async function mayDrop(ctx: DoorsContext, tenant: string, taf: string, id: strin
 }
 
 async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: string, change: (c: Case | undefined) => Case | undefined): Promise<Case | undefined> {
-  if (!(await casesOn(ctx))) return undefined;
   const { store } = ctx.doors;
   const until = addDays(ctx.now, DOOR.threadDays);
   const next = await update<Case>(store, doorKeys.case(tenant, taf, id), change, until);
@@ -159,7 +152,6 @@ async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: str
  * key's message whose run answers it (`run`, added once the run started). A new message opens a closed case again.
  */
 export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival, link: { knock?: string; run?: string }): Promise<{ id: string; message: string } | undefined> {
-  if (!(await casesOn(ctx))) return undefined;
   const id = caseID(door.id, a.from, a.threadKey);
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
   // On every door, a file's name and the subject lose HIDDEN_IN_NAMES's characters, which can turn a name around or hide part of it.
@@ -253,13 +245,12 @@ export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, d
 }
 
 /**
- * What the taf's cases cover while they're kept: each run and knock with its case's id, and the cases' ids. Every read
+ * What the taf's cases cover: each run and knock with its case's id, and the cases' ids. Every read
  * that also lists held replies, writers or knocks (the doors read, the taf's chat) marks such an item with its case
  * (doors.ts withCase), so an app that draws cases leaves it to its case and a build that draws none still sees it.
- * Empty when off.
  */
 export async function onCases(ctx: DoorsContext, tenant: string, taf: string): Promise<{ runs: Map<string, string>; knocks: Map<string, string>; ids: Set<string> }> {
-  const kept = await casesOn(ctx) ? await casesOf(ctx, tenant, taf) : [];
+  const kept = await casesOf(ctx, tenant, taf);
   return {
     runs: new Map(kept.flatMap((c) => c.runs.map((r) => [r, c.id] as const))),
     knocks: new Map(kept.flatMap((c) => c.knocks.map((k) => [k, c.id] as const))),
@@ -619,7 +610,6 @@ export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Pr
 }
 
 async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
-  if (!(await casesOn(ctx))) return [];
   const w = wordsIn(ctx.lang ?? "en");
   const all = await casesOf(ctx, owner.tenant, taf.id);
   const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
@@ -658,7 +648,6 @@ export interface ExportedCase {
  * a draft's hash. Behind the same switch as every case route: off, there are none to give.
  */
 export async function exportedCases(ctx: DoorsContext, tenant: string, taf: string): Promise<ExportedCase[]> {
-  if (!(await casesOn(ctx))) return [];
   const all = await casesOf(ctx, tenant, taf);
   if (!all.length) return [];
   const { knocks } = await doorStateOf(ctx, tenant, taf, []);
@@ -685,7 +674,7 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
 
 /** One case's thread: its messages as mail, the taf's proposal, and the actions allowed now. */
 export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id: string) {
-  const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
+  const c = (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const w = wordsIn(ctx.lang ?? "en");
   const d = await doorStateOf(ctx, owner.tenant, taf.id, [c]);
@@ -710,7 +699,7 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
  */
 export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
   const key = doorKeys.case(owner.tenant, taf.id, id);
-  const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(key)) as Case | undefined;
+  const c = (await ctx.doors.store.get(key)) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const action = body.action;
   if (typeof action !== "string" || !(CASE_ACTIONS as readonly string[]).includes(action)) throw new DoorError(400, `action is one of ${CASE_ACTIONS.join(", ")}`);
