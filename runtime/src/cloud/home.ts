@@ -99,6 +99,13 @@ export interface Total<T> {
   extra_room?: T;
   base_limit?: T;
   room_window_end?: string;
+  /**
+   * What's left of limit in this window, as KIFF says it (`remaining`): never below zero, and never worked out here from
+   * limit and used, which past a refused call's pending use can read negative. Absent where used is null or KIFF doesn't say.
+   */
+  remaining?: T;
+  /** When a calendar-day window resets, as KIFF says it (`window_end`); absent for a rolling window, which has no reset. */
+  window_end?: string;
   /** What of its use is from calls the tool refused, which count until KIFF can confirm nothing moved, in KIFF's words; absent without any. */
   pending_text?: string;
   /** Why the amount has no currency, in KIFF's words: a tool the Card grants isn't connected. Absent otherwise. */
@@ -179,6 +186,10 @@ export interface Mandate {
   aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null; origin?: string | null }[] | null;
   limits?: {
     quantity: string; window?: string | null; limit: number; used?: number | null; status?: string | null; unit?: string | null; scale?: number | null;
+    /** What's left of limit, never below zero, with status "ok". */
+    remaining?: number | null;
+    /** When a calendar-day window resets; absent for a rolling one. */
+    window_end?: string | null;
     /** The Card's own limit, without extra room; limit is the ceiling now. */
     base_limit?: number | null;
     /** The extra room active now, given on a held call. */
@@ -457,6 +468,9 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
       total.base_limit = money(r.base, unit, scale);
       if (r.ends) total.room_window_end = r.ends;
     }
+    // What's left and when the day resets, as KIFF says them: the apps draw these, never limit minus used.
+    if (total.used && typeof line?.remaining === "number") total.remaining = money(line.remaining, unit, scale);
+    if (ok && line?.window_end) total.window_end = line.window_end;
     // Passed through as KIFF says it: the apps show it, never their own words.
     if (ok && line?.pending_text) total.pending_text = line.pending_text;
     // Why its amount has no currency: about the Card, not its use, so whatever the read's status.
@@ -481,6 +495,8 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
       calls.base_limit = r.base;
       if (r.ends) calls.room_window_end = r.ends;
     }
+    if (typeof calls.used === "number" && typeof line?.remaining === "number") calls.remaining = line.remaining;
+    if (ok && line?.window_end) calls.window_end = line.window_end;
     if (ok && line?.pending_text) calls.pending_text = line.pending_text;
   }
   const environment = (m.environment ?? "").trim();
