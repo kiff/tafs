@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Zeitüberschreitung bei der Fingerabdruckprüfung. Versuch es erneut.</string>
     <string name="approval_continue_without">Ohne Genehmigungen fortfahren</string>
     <string name="approval_device_can_not_approve_approve">Dieses Gerät kann nicht genehmigen. Genehmige auf einem anderen Gerät, das bei deinem Konto angemeldet ist.</string>
+    <string name="approval_device_can_not_approve_phone">Dieses Gerät kann das nicht genehmigen. Genehmige es auf deinem Handy.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s hat dich nicht erkannt, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID oder Touch ID</string>

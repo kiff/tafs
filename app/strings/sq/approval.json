@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.",
   "approval.continue_without": "Vazhdoni pa miratime",
   "approval.device_can_not_approve_approve": "Kjo pajisje nuk mund të miratojë. Miratoni në një pajisje tjetër të hyrë në llogarinë tuaj.",
+  "approval.device_can_not_approve_phone": "Kjo pajisje nuk mund ta miratojë këtë. Miratojeni në telefonin tuaj.",
   "approval.did_not_recognise_you_nothing": "{either} nuk ju njohu, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ose Touch ID",

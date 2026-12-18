@@ -235,6 +235,8 @@ enum Words {
         static var continueWithout: String { Words.line("approval.continue_without") }
         /// This device can't approve. Approve on another device signed in to your account.
         static var deviceCanNotApproveApprove: String { Words.line("approval.device_can_not_approve_approve") }
+        /// This device can't approve this. Approve it on your phone.
+        static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
         /// Face ID

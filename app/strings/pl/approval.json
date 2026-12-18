@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.",
   "approval.continue_without": "Kontynuuj bez zatwierdzeń",
   "approval.device_can_not_approve_approve": "To urządzenie nie może zatwierdzać. Zatwierdź na innym urządzeniu zalogowanym na Twoje konto.",
+  "approval.device_can_not_approve_phone": "To urządzenie nie może tego zatwierdzić. Zatwierdź to na telefonie.",
   "approval.did_not_recognise_you_nothing": "{either} Cię nie rozpoznało, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID lub Touch ID",

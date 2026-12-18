@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">S\'ha esgotat el temps de la comprovació de l\'empremta. Torna-ho a provar.</string>
     <string name="approval_continue_without">Continua sense aprovacions</string>
     <string name="approval_device_can_not_approve_approve">Aquest dispositiu no pot aprovar. Aprova en un altre dispositiu amb la sessió iniciada al teu compte.</string>
+    <string name="approval_device_can_not_approve_phone">Aquest dispositiu no pot aprovar això. Aprova-ho al telèfon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s no t\'ha reconegut, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>

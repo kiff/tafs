@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Մատնահետքի ստուգման ժամանակը սպառվեց։ Փորձեք նորից։</string>
     <string name="approval_continue_without">Շարունակեք առանց հաստատումների</string>
     <string name="approval_device_can_not_approve_approve">Այս սարքը չի կարող հաստատել։ Հաստատեք ձեր հաշվում մուտք գործած մեկ այլ սարքում։</string>
+    <string name="approval_device_can_not_approve_phone">Այս սարքը չի կարող սա հաստատել։ Հաստատեք այն ձեր հեռախոսով։</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s-ը ձեզ չճանաչեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID կամ Touch ID</string>

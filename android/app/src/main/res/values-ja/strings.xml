@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">指紋の確認がタイムアウトしました。もう一度お試しください。</string>
     <string name="approval_continue_without">承認なしで続ける</string>
     <string name="approval_device_can_not_approve_approve">このデバイスでは承認できません。アカウントにサインインしている別のデバイスで承認してください。</string>
+    <string name="approval_device_can_not_approve_phone">このデバイスではこれを承認できません。スマートフォンで承認してください。</string>
     <string name="approval_did_not_recognise_you_nothing">%1$sであなたを認識できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face IDまたはTouch ID</string>

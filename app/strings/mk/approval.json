@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Проверката на отисокот истече. Обиди се повторно.",
   "approval.continue_without": "Продолжи без одобрувања",
   "approval.device_can_not_approve_approve": "Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.",
+  "approval.device_can_not_approve_phone": "Овој уред не може да го одобри ова. Одобри го на телефонот.",
   "approval.did_not_recognise_you_nothing": "{either} не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID или Touch ID",

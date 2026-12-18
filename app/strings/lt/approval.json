@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.",
   "approval.continue_without": "Tęsti be patvirtinimų",
   "approval.device_can_not_approve_approve": "Šis įrenginys negali tvirtinti. Tvirtinkite kitame įrenginyje, prisijungusiame prie jūsų paskyros.",
+  "approval.device_can_not_approve_phone": "Šis įrenginys negali to patvirtinti. Patvirtinkite telefone.",
   "approval.did_not_recognise_you_nothing": "Jūsų neatpažino ({either}), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID arba Touch ID",

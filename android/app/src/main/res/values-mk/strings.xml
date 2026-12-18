@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Проверката на отисокот истече. Обиди се повторно.</string>
     <string name="approval_continue_without">Продолжи без одобрувања</string>
     <string name="approval_device_can_not_approve_approve">Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.</string>
+    <string name="approval_device_can_not_approve_phone">Овој уред не може да го одобри ова. Одобри го на телефонот.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>

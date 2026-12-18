@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Sõrmejälje kontrollimise aeg sai otsa. Proovi uuesti.",
   "approval.continue_without": "Edasi ilma kinnitusteta",
   "approval.device_can_not_approve_approve": "See seade ei saa kinnitada. Kinnita mõnes teises seadmes, mis on sinu kontole sisse logitud.",
+  "approval.device_can_not_approve_phone": "See seade ei saa seda kinnitada. Kinnita see oma telefonis.",
   "approval.did_not_recognise_you_nothing": "Tuvastamine ei õnnestunud ({either}), seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID või Touch ID",

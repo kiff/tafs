@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">지문 확인 시간이 초과되었습니다. 다시 시도하세요.</string>
     <string name="approval_continue_without">승인 없이 계속</string>
     <string name="approval_device_can_not_approve_approve">이 기기에서는 승인할 수 없습니다. 내 계정으로 로그인한 다른 기기에서 승인하세요.</string>
+    <string name="approval_device_can_not_approve_phone">이 기기에서는 이것을 승인할 수 없습니다. 휴대폰에서 승인하세요.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s이(가) 나를 인식하지 못해 승인된 것은 없습니다. 요청은 남아 있으니 준비되면 다시 승인하세요.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID 또는 Touch ID</string>

@@ -109,6 +109,7 @@
     <string name="approval_check_timed_out">Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.</string>
     <string name="approval_continue_without">Turpināt bez apstiprinājumiem</string>
     <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts.</string>
+    <string name="approval_device_can_not_approve_phone">Šī ierīce nevar to apstiprināt. Apstiprini to savā tālrunī.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>

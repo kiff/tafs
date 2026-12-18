@@ -110,6 +110,7 @@
     <string name="approval_check_timed_out">Čas za preverjanje prstnega odtisa je potekel. Poskusite znova.</string>
     <string name="approval_continue_without">Nadaljuj brez odobritev</string>
     <string name="approval_device_can_not_approve_approve">Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.</string>
+    <string name="approval_device_can_not_approve_phone">Ta naprava tega ne more odobriti. Odobrite v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ali Touch ID</string>

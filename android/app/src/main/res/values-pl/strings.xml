@@ -110,6 +110,7 @@
     <string name="approval_check_timed_out">Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.</string>
     <string name="approval_continue_without">Kontynuuj bez zatwierdzeń</string>
     <string name="approval_device_can_not_approve_approve">To urządzenie nie może zatwierdzać. Zatwierdź na innym urządzeniu zalogowanym na Twoje konto.</string>
+    <string name="approval_device_can_not_approve_phone">To urządzenie nie może tego zatwierdzić. Zatwierdź to na telefonie.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s Cię nie rozpoznało, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID lub Touch ID</string>

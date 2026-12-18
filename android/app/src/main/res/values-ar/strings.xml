@@ -112,6 +112,7 @@
     <string name="approval_check_timed_out">انتهت مهلة التحقق من البصمة. حاول مرة أخرى.</string>
     <string name="approval_continue_without">المتابعة بدون موافقات</string>
     <string name="approval_device_can_not_approve_approve">لا يستطيع هذا الجهاز الموافقة. وافق على جهاز آخر مسجّل الدخول إلى حسابك.</string>
+    <string name="approval_device_can_not_approve_phone">لا يستطيع هذا الجهاز الموافقة على هذا. وافق عليه من هاتفك.</string>
     <string name="approval_did_not_recognise_you_nothing">لم يتعرف عليك %1$s، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID أو Touch ID</string>

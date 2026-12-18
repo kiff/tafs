@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">ການກວດລາຍນິ້ວມືໝົດເວລາ. ລອງໃໝ່.</string>
     <string name="approval_continue_without">ສືບຕໍ່ໂດຍບໍ່ມີການອະນຸມັດ</string>
     <string name="approval_device_can_not_approve_approve">ອຸປະກອນນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດໃນອຸປະກອນອື່ນທີ່ເຂົ້າສູ່ລະບົບບັນຊີຂອງທ່ານ.</string>
+    <string name="approval_device_can_not_approve_phone">ອຸປະກອນນີ້ອະນຸມັດສິ່ງນີ້ບໍ່ໄດ້. ອະນຸມັດມັນໃນໂທລະສັບຂອງທ່ານ.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s ຈື່ທ່ານບໍ່ໄດ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ຫຼື Touch ID</string>

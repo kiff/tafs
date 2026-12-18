@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Timpul pentru verificarea amprentei a expirat. Încercați din nou.",
   "approval.continue_without": "Continuați fără aprobări",
   "approval.device_can_not_approve_approve": "Acest dispozitiv nu poate aproba. Aprobați pe alt dispozitiv conectat la contul dvs.",
+  "approval.device_can_not_approve_phone": "Acest dispozitiv nu poate aproba asta. Aprobați pe telefon.",
   "approval.did_not_recognise_you_nothing": "{either} nu v-a recunoscut, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID sau Touch ID",

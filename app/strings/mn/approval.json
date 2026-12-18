@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Хурууны хээний шалгалтын хугацаа хэтэрсэн. Дахин оролдоно уу.",
   "approval.continue_without": "Зөвшөөрөлгүйгээр үргэлжлүүлэх",
   "approval.device_can_not_approve_approve": "Энэ төхөөрөмж зөвшөөрч чадахгүй. Таны бүртгэлд нэвтэрсэн өөр төхөөрөмж дээр зөвшөөрнө үү.",
+  "approval.device_can_not_approve_phone": "Энэ төхөөрөмж үүнийг зөвшөөрч чадахгүй. Утсан дээрээ зөвшөөрнө үү.",
   "approval.did_not_recognise_you_nothing": "{either} таныг таньсангүй тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID эсвэл Touch ID",

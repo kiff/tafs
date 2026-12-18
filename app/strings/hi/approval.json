@@ -35,6 +35,7 @@
   "approval.check_timed_out": "फ़िंगरप्रिंट जाँच का समय खत्म हो गया। फिर कोशिश करें।",
   "approval.continue_without": "मंज़ूरियों के बिना जारी रखें",
   "approval.device_can_not_approve_approve": "यह डिवाइस मंज़ूर नहीं कर सकता। अपने खाते में साइन इन किसी और डिवाइस पर मंज़ूर करें।",
+  "approval.device_can_not_approve_phone": "यह डिवाइस इसे मंज़ूर नहीं कर सकता। इसे अपने फ़ोन पर मंज़ूर करें।",
   "approval.did_not_recognise_you_nothing": "{either} ने आपको नहीं पहचाना, इसलिए कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID या Touch ID",

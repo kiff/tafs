@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">การตรวจลายนิ้วมือหมดเวลา ลองอีกครั้ง</string>
     <string name="approval_continue_without">ดำเนินการต่อโดยไม่มีการอนุมัติ</string>
     <string name="approval_device_can_not_approve_approve">อุปกรณ์นี้อนุมัติไม่ได้ ให้อนุมัติบนอุปกรณ์อื่นที่เข้าสู่ระบบบัญชีของคุณ</string>
+    <string name="approval_device_can_not_approve_phone">อุปกรณ์นี้อนุมัติรายการนี้ไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s จำคุณไม่ได้ จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID หรือ Touch ID</string>

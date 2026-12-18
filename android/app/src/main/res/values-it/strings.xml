@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Il controllo dell\'impronta è scaduto. Riprova.</string>
     <string name="approval_continue_without">Continua senza approvazioni</string>
     <string name="approval_device_can_not_approve_approve">Questo dispositivo non può approvare. Approva su un altro dispositivo connesso al tuo account.</string>
+    <string name="approval_device_can_not_approve_phone">Questo dispositivo non può approvarlo. Approvalo sul telefono.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>

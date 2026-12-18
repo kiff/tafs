@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Se agotó el tiempo de la comprobación de huella. Vuelve a intentarlo.",
   "approval.continue_without": "Continuar sin aprobaciones",
   "approval.device_can_not_approve_approve": "Este dispositivo no puede aprobar. Aprueba en otro dispositivo con la sesión iniciada en tu cuenta.",
+  "approval.device_can_not_approve_phone": "Este dispositivo no puede aprobar esto. Apruébalo en tu teléfono.",
   "approval.did_not_recognise_you_nothing": "{either} no te reconoció, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID o Touch ID",

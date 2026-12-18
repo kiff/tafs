@@ -110,6 +110,7 @@
     <string name="approval_check_timed_out">Čas na ověření otisku vypršel. Zkuste to znovu.</string>
     <string name="approval_continue_without">Pokračovat bez schvalování</string>
     <string name="approval_device_can_not_approve_approve">Toto zařízení nemůže schvalovat. Schvalte na jiném zařízení přihlášeném k vašemu účtu.</string>
+    <string name="approval_device_can_not_approve_phone">Toto zařízení tohle nemůže schválit. Schvalte to v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID nebo Touch ID</string>

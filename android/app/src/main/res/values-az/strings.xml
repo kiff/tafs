@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Barmaq izi yoxlamasının vaxtı bitdi. Yenidən cəhd edin.</string>
     <string name="approval_continue_without">Təsdiqlər olmadan davam edin</string>
     <string name="approval_device_can_not_approve_approve">Bu cihaz təsdiq edə bilmir. Hesabınıza daxil olmuş başqa cihazda təsdiq edin.</string>
+    <string name="approval_device_can_not_approve_phone">Bu cihaz bunu təsdiq edə bilmir. Telefonunuzda təsdiq edin.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s sizi tanımadı, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID və ya Touch ID</string>

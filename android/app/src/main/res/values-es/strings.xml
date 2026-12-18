@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Se agotó el tiempo de la comprobación de huella. Vuelve a intentarlo.</string>
     <string name="approval_continue_without">Continuar sin aprobaciones</string>
     <string name="approval_device_can_not_approve_approve">Este dispositivo no puede aprobar. Aprueba en otro dispositivo con la sesión iniciada en tu cuenta.</string>
+    <string name="approval_device_can_not_approve_phone">Este dispositivo no puede aprobar esto. Apruébalo en tu teléfono.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s no te reconoció, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>

@@ -35,6 +35,7 @@
   "approval.check_timed_out": "فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔",
   "approval.continue_without": "منظوریوں کے بغیر جاری رکھیں",
   "approval.device_can_not_approve_approve": "یہ آلہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور آلے پر منظور کریں۔",
+  "approval.device_can_not_approve_phone": "یہ آلہ اسے منظور نہیں کر سکتا۔ اسے اپنے فون پر منظور کریں۔",
   "approval.did_not_recognise_you_nothing": "{either} نے آپ کو نہیں پہچانا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID یا Touch ID",

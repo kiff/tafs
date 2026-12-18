@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_continue_without">Tassyklamasyz dowam ediň</string>
     <string name="approval_device_can_not_approve_approve">Bu enjam tassyklap bilmeýär. Hasabyňyza giren başga enjamda tassyklaň.</string>
+    <string name="approval_device_can_not_approve_phone">Bu enjam muny tassyklap bilmeýär. Ony telefonyňyzda tassyklaň.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s sizi tanamady, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ýa-da Touch ID</string>

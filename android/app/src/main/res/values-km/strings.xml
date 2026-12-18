@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">ការពិនិត្យស្នាមម្រាមដៃអស់ពេល។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="approval_continue_without">បន្តដោយគ្មានការអនុម័ត</string>
     <string name="approval_device_can_not_approve_approve">ឧបករណ៍នេះមិនអាចអនុម័តបានទេ។ អនុម័តនៅលើឧបករណ៍ផ្សេងដែលបានចូលគណនីរបស់អ្នក។</string>
+    <string name="approval_device_can_not_approve_phone">ឧបករណ៍នេះមិនអាចអនុម័តការនេះបានទេ។ សូមអនុម័តវានៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s មិនស្គាល់អ្នកទេ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ឬ Touch ID</string>

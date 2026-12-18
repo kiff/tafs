@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">The fingerprint check timed out. Try again.</string>
     <string name="approval_continue_without">Continue without approvals</string>
     <string name="approval_device_can_not_approve_approve">This device can\'t approve. Approve on another device signed in to your account.</string>
+    <string name="approval_device_can_not_approve_phone">This device can\'t approve this. Approve it on your phone.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s didn\'t recognise you, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID or Touch ID</string>

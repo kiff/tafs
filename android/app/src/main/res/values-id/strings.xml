@@ -107,6 +107,7 @@
     <string name="approval_check_timed_out">Pemeriksaan sidik jari kehabisan waktu. Coba lagi.</string>
     <string name="approval_continue_without">Lanjutkan tanpa persetujuan</string>
     <string name="approval_device_can_not_approve_approve">Perangkat ini tidak dapat menyetujui. Setujui di perangkat lain yang masuk ke akun Anda.</string>
+    <string name="approval_device_can_not_approve_phone">Perangkat ini tidak dapat menyetujui ini. Setujui di ponsel Anda.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tidak mengenali Anda, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID atau Touch ID</string>

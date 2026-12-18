@@ -35,6 +35,7 @@
   "approval.check_timed_out": "Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.",
   "approval.continue_without": "Tassyklamasyz dowam ediň",
   "approval.device_can_not_approve_approve": "Bu enjam tassyklap bilmeýär. Hasabyňyza giren başga enjamda tassyklaň.",
+  "approval.device_can_not_approve_phone": "Bu enjam muny tassyklap bilmeýär. Ony telefonyňyzda tassyklaň.",
   "approval.did_not_recognise_you_nothing": "{either} sizi tanamady, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ýa-da Touch ID",

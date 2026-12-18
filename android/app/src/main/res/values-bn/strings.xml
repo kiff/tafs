@@ -108,6 +108,7 @@
     <string name="approval_check_timed_out">আঙুলের ছাপ যাচাইয়ের সময় শেষ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="approval_continue_without">অনুমোদন ছাড়া চালিয়ে যান</string>
     <string name="approval_device_can_not_approve_approve">এই ডিভাইস অনুমোদন করতে পারে না। আপনার অ্যাকাউন্টে সাইন ইন করা অন্য ডিভাইসে অনুমোদন করুন।</string>
+    <string name="approval_device_can_not_approve_phone">এই ডিভাইস এটি অনুমোদন করতে পারে না। আপনার ফোনে এটি অনুমোদন করুন।</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s আপনাকে চিনতে পারেনি, তাই কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID বা Touch ID</string>

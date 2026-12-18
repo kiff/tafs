@@ -109,6 +109,7 @@
     <string name="approval_check_timed_out">Isteklo je vrijeme za provjeru otiska prsta. Pokušajte ponovno.</string>
     <string name="approval_continue_without">Nastavite bez odobrenja</string>
     <string name="approval_device_can_not_approve_approve">Ovaj uređaj ne može odobravati. Odobrite na drugom uređaju prijavljenom na vaš račun.</string>
+    <string name="approval_device_can_not_approve_phone">Ovaj uređaj to ne može odobriti. Odobrite to na telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">Prepoznavanje nije uspjelo (%1$s) pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ili Touch ID</string>
