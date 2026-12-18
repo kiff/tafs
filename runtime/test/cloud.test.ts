@@ -6195,6 +6195,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     draft([{ grants: [{ action: "create_refund_aaa1" }], aggregates: day, on_exceed: "owner" }], "confirmed");
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body.code).toBe("money_write_closed");
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // An opening of another class isn't money's: KIFF still closes the refund, and so does this check.
+    draft([{ grants: [{ action: "create_refund_aaa1", opens: [{ class: "write" }] }], aggregates: day, on_exceed: "owner" }]);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.code).toBe("money_write_closed");
     // The read beside it opens nothing, as a plain read does; the refund's grant opens money: the switch begins.
     draft([{ grants: [{ action: "create_refund_aaa1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }, { action: "get_charge_aaa1" }], aggregates: day, on_exceed: "owner" }]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
