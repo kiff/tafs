@@ -151,9 +151,10 @@ enum KIFFMapping {
                     rules: c.rules.map(rule),
                     total: c.total.flatMap { t in amount(t.limit).map { CardTotal(limit: $0, used: amount(t.used), window: window(t.window, t.windowWords),
                                                                                           extra: amount(t.extraRoom), base: amount(t.baseLimit), roomEnds: t.roomWindowEnd, pending: t.pendingText,
-                                                                                          unitWords: t.unitWords) } },
+                                                                                          unitWords: t.unitWords, remaining: amount(t.remaining)) } },
                     calls: c.calls.map { CardTotal(limit: $0.limit, used: $0.used, window: window($0.window, $0.windowWords),
-                                                   extra: $0.extraRoom, base: $0.baseLimit, roomEnds: $0.roomWindowEnd, pending: $0.pendingText) },
+                                                   extra: $0.extraRoom, base: $0.baseLimit, roomEnds: $0.roomWindowEnd, pending: $0.pendingText,
+                                                   remaining: $0.remaining) },
                     counted: c.counted?.map { CardCounted(tool: $0.tool, title: $0.title, lines: $0.lines) },
                     eachItem: c.eachItem?.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                     lines: signedLines(c))
