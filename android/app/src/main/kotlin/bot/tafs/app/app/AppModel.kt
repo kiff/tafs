@@ -1890,7 +1890,7 @@ class AppModel(
   }
 
   /**
-   * Signing in once, inside tafs (docs/onboarding.md, behind [bot.tafs.app.model.ONBOARDING_ON]): KIFF's page in a Custom Tab
+   * Signing in once, inside tafs (docs/onboarding.md): KIFF's page in a Custom Tab
    * with a fresh PKCE attempt, then its code traded with the device's keys, as [startSignIn] sends them, for today's session.
    * [termsVersion] is the version the welcome showed when the person ticked. A link back that isn't this attempt's is never
    * used ([AppSignInRefused] `state_mismatch`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
@@ -5036,7 +5036,7 @@ class AppModel(
    * claims the draft's key. With every tool connected, [start] carries the draft alone, signed on its own. A draft refused after the batch
    * went in comes back on the next read as the draft alone. True once Coach is started; why not is in `coachToolsError`.
    */
-  private suspend fun startCoachTogether(start: bot.tafs.app.kiff.CoachStart): Boolean {
+  private suspend fun startCoachTogether(start: bot.tafs.app.kiff.CoachStart, asked: bot.tafs.app.kiff.Ask? = null): Boolean {
     val tenant = kiffTenant
     val failed: (String) -> Unit = { words -> _state.update { it.copy(coachToolsError = words) } }
     if (!_state.value.sessionHasKey || tenant == null) {
@@ -5100,7 +5100,9 @@ class AppModel(
         // One fingerprint for both, the time taken once the person approved: inside the prompt's success.
         val signature = signer.signApproval(Words.Coach.Prompt.start) {
           val signedAt = kiff.nextSignedAt()
-          val b = kiff.prepare(connectRequest.method, connectRequest.path, connectRequest.body, gateway = true, signedAt = signedAt)
+          // A computer's ask for this step ([asked]): its stored batch, byte for byte, which [coachToolsAsked] held to this start.
+          val b = asked?.let { kiff.prepare(connectRequest.method, connectRequest.path, it.body.toByteArray(), gateway = true, signedAt = signedAt) }
+            ?: kiff.prepare(connectRequest.method, connectRequest.path, connectRequest.body, gateway = true, signedAt = signedAt)
           val c = kiff.prepare(draftRequest.method, draftRequest.path, draftBytes.toByteArray(), gateway = false, signedAt = signedAt)
           batch = b
           cards = c
@@ -5112,7 +5114,7 @@ class AppModel(
         if (!enrolForCoach(failed)) return false
         if (generation != accountGeneration) return false
         // The batch first: KIFF refuses a Card naming an action no tool declares yet.
-        kiff.sendTogether(b, signature, with = c.hash)
+        kiff.sendTogether(b, signature, with = c.hash, ask = asked?.id)
         if (generation != accountGeneration) return false
         KiffClient.json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), String(kiff.sendTogether(c, signature, with = b.hash)).ifEmpty { "{}" })
       } else {
@@ -6137,6 +6139,8 @@ class AppModel(
         is bot.tafs.app.kiff.AskAct.Switch -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
         is bot.tafs.app.kiff.AskAct.Live -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
         is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
+        // Coach's tools step: drawn from this phone's own start and KIFF's own lines for its draft, never from the ask.
+        bot.tafs.app.kiff.AskAct.CoachTools -> coachToolsAsked(ask)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -6144,6 +6148,23 @@ class AppModel(
     } catch (_: Exception) {
       null
     }
+  }
+
+  /**
+   * A computer's ask for Coach's tools step, drawn only as this phone's own start would sign it: a start that signs the batch
+   * and the draft together and passes its own checks (the step's lines, the batch only the step's tools), KIFF's own lines for
+   * the draft in hand, and the ask's batch the very JSON of this start's. Its frame is KIFF's lines; anything else, no frame.
+   */
+  private fun coachToolsAsked(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+    val start = _state.value.coachStart ?: return null
+    if (_state.value.coachCloudId != null || !start.startable || !start.together) return null
+    // As this phone's own start signs it (startCoachTogether): where tafs cloud draws the step, both its checks hold.
+    if (start.words?.title?.isNotBlank() == true && (!start.cardStepSigns || !start.batchSigns(cloud.mcpUrl))) return null
+    val own = start.connect?.body ?: return null
+    val asked = runCatching { KiffClient.json.parseToJsonElement(ask.body) }.getOrNull() ?: return null
+    if (asked != own) return null
+    val lines = (_coachDraftCheck.value?.out as? bot.tafs.app.kiff.SignCheck.Out.Sign)?.lines?.flatten()?.filter { it.isNotBlank() }
+    return lines?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
   }
 
   /** The stored body asks for nothing beyond the act itself: every field absent, null or false. */
@@ -6159,7 +6180,7 @@ class AppModel(
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
-  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl)
+  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl)
 
   /**
    * Approves [ask]: the stored request, sent by this phone byte for byte, signed with the approval key behind a fingerprint
@@ -6172,6 +6193,16 @@ class AppModel(
     if (_askFrames.value[ask.id] == null) return false
     val tenant = kiffTenant ?: return false
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
+    // Coach's tools step goes through this phone's own Coach start, with the ask's batch, only while it still matches.
+    if (act is bot.tafs.app.kiff.AskAct.CoachTools) {
+      val start = _state.value.coachStart ?: return false
+      if (coachToolsAsked(ask) == null) return false
+      _askError.value = null
+      val done = startCoachTogether(start, asked = ask)
+      if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed
+      loadAsks()
+      return done
+    }
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null

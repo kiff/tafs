@@ -1352,6 +1352,7 @@
     <string name="connect_apps_all">الكل</string>
     <string name="connect_apps_also_on_many">موجود أيضًا في Cards: %1$s</string>
     <string name="connect_apps_also_on_one">موجود أيضًا في Card الخاصة بـ %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">ساعدني في توصيل %1$s لـ taf.</string>
     <string name="connect_apps_clearing">جارٍ المسح…</string>
     <string name="connect_apps_column_app">التطبيق</string>
     <string name="connect_apps_column_how">كيف يرتبط</string>
@@ -1369,6 +1370,7 @@
     <string name="connect_apps_search">البحث في التطبيقات</string>
     <string name="connect_apps_title">ربط التطبيقات</string>
     <string name="connect_apps_used_by">يستخدمه %1$s</string>
+    <string name="connect_apps_why_through_coach">تتصل التطبيقات عبر Coach: فهو يرشدك، فلا يحصل كل taf إلا على الإجراءات التي تحتاجها مهمته، وليس على كل ما في حسابك.</string>
     <string name="connect_apps_your_connections">اتصالاتك بـ %1$s</string>
     <string name="connect_apps_yours">لك</string>
     <string name="connect_apps_connect_taf_make_one">تُربط التطبيقات من أجل taf. أنشئ واحدًا أولًا، ثم اربط تطبيقاته هنا.</string>

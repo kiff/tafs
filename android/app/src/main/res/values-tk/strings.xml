@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Hemmesi</string>
     <string name="connect_apps_also_on_many">%1$s Card-laryndada hem bar</string>
     <string name="connect_apps_also_on_one">%1$s üçin Card-da hem bar</string>
+    <string name="connect_apps_ask_coach_first_message">Bir taf üçin %1$s birikdirmäge kömek et.</string>
     <string name="connect_apps_clearing">Arassalanýar…</string>
     <string name="connect_apps_column_app">Programma</string>
     <string name="connect_apps_column_how">Nähili birigýär</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Programma gözläň</string>
     <string name="connect_apps_title">Programmalary birikdiriň</string>
     <string name="connect_apps_used_by">%1$s ulanýar</string>
+    <string name="connect_apps_why_through_coach">Programmalar Coach arkaly birikdirilýär: ol size ýol görkezýär, şonuň üçin her taf hasabyňyzdaky ähli zady däl-de, diňe işine gerek bolan hereketleri alýar.</string>
     <string name="connect_apps_your_connections">Siziň %1$s birikmeleriňiz</string>
     <string name="connect_apps_yours">Siziňki</string>
     <string name="connect_apps_connect_taf_make_one">Programmalar taf üçin birikdirilýär. Ilki birini dörediň, soňra onuň programmalaryny şu ýerde birikdiriň.</string>

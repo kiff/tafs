@@ -295741,6 +295741,269 @@
         }
       }
     },
+    "connect.apps.ask_coach_first_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعدني في توصيل %1$@ لـ taf."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf üçün %1$@ qoşmağa kömək et."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помогни ми да свържа %1$@ за taf."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি taf-এর জন্য %1$@ সংযুক্ত করতে আমাকে সাহায্য করো।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda'm a connectar %1$@ per a un taf."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoz mi připojit %1$@ pro taf."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilf mir, %1$@ für einen taf zu verbinden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me connect %1$@ for a taf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayúdame a conectar %1$@ para un taf."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aita mul ühendada %1$@ ühe tafi jaoks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide-moi à connecter %1$@ pour un taf."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עזור לי לחבר את %1$@ עבור taf."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक taf के लिए %1$@ जोड़ने में मेरी मदद करो।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozi mi povezati %1$@ za taf."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segíts csatlakoztatni a(z) %1$@ alkalmazást egy tafhoz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Օգնիր ինձ միացնել %1$@-ը taf-ի համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bantu saya menghubungkan %1$@ untuk sebuah taf."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiutami a collegare %1$@ per un taf."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafのために%1$@を接続するのを手伝って。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამეხმარე %1$@-ის დაკავშირებაში taf-ისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ជួយខ្ញុំភ្ជាប់ %1$@ សម្រាប់ taf មួយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf에 쓸 %1$@ 연결을 도와줘."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຊ່ວຍຂ້ອຍເຊື່ອມຕໍ່ %1$@ ສຳລັບ taf ໜຶ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padėk man prijungti %1$@ taf'ui."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palīdzi man pievienot %1$@ kādam taf."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Помогни ми да го поврзам %1$@ за еден taf."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэг taf-д %1$@-ийг холбоход надад туслаач."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एउटा taf का लागि %1$@ जडान गर्न मलाई मद्दत गर।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me %1$@ te verbinden voor een taf."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomóż mi połączyć %1$@ dla tafa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda-me a ligar %1$@ para um taf."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me ajude a conectar %1$@ para um taf."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajută-mă să conectez %1$@ pentru un taf."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomôž mi pripojiť %1$@ pre taf."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomagaj mi povezati %1$@ za taf."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më ndihmo të lidh %1$@ për një taf."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozi mi da povežem %1$@ za taf."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่วยฉันเชื่อมต่อ %1$@ สำหรับ taf หนึ่งตัว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf üçin %1$@ birikdirmäge kömek et."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf için %1$@ uygulamasını bağlamama yardım et."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایک taf کے لیے %1$@ منسلک کرنے میں میری مدد کرو۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giúp tôi kết nối %1$@ cho một taf."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幫我為一個 taf 連接 %1$@。"
+          }
+        }
+      }
+    },
     "connect.apps.clearing": {
       "extractionState": "manual",
       "localizations": {
@@ -300208,6 +300471,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用者：%1$@"
+          }
+        }
+      }
+    },
+    "connect.apps.why_through_coach": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتصل التطبيقات عبر Coach: فهو يرشدك، فلا يحصل كل taf إلا على الإجراءات التي تحتاجها مهمته، وليس على كل ما في حسابك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tətbiqlər Coach vasitəsilə qoşulur: o sizə yol göstərir ki, hər taf hesabınızdakı hər şeyi deyil, yalnız işinə lazım olan əməliyyatları alsın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложенията се свързват чрез Coach: той ви води, така че всеки taf получава само действията, които са нужни за работата му, а не всичко в акаунта ви."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যাপগুলো Coach-এর মাধ্যমে সংযুক্ত হয়: Coach আপনাকে পথ দেখায়, তাই প্রতিটি taf শুধু তার কাজের জন্য দরকারি কাজগুলোই পায়, আপনার অ্যাকাউন্টের সবকিছু নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps es connecten a través de Coach: et guia perquè cada taf tingui només les accions que necessita la seva feina, no tot el que hi ha al teu compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikace se připojují přes Coache: provede vás, aby každý taf dostal jen akce, které jeho práce potřebuje, ne všechno ve vašem účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps werden über Coach verbunden: Coach führt dich, damit jeder taf nur die Aktionen bekommt, die seine Aufgabe braucht, nicht alles in deinem Konto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps se conectan a través de Coach: te guía para que cada taf tenga solo las acciones que necesita su trabajo, no todo lo que hay en tu cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rakendused ühendatakse Coachi kaudu: see juhendab sind, nii et iga taf saab ainult need toimingud, mida tema töö vajab, mitte kõike sinu kontol."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps se connectent via Coach : il vous guide pour que chaque taf n'ait que les actions dont son travail a besoin, pas tout ce qui se trouve dans votre compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציות מתחברות דרך Coach: הוא מדריך אותך, כך שכל taf מקבל רק את הפעולות שהעבודה שלו צריכה, ולא את כל מה שיש בחשבון שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप्स Coach के ज़रिए जुड़ते हैं: वह आपको रास्ता दिखाता है, ताकि हर taf को सिर्फ़ वही कार्रवाइयाँ मिलें जो उसके काम को चाहिए, आपके खाते की हर चीज़ नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povezuju putem Coacha: vodi vas kako bi svaki taf dobio samo radnje koje mu trebaju za posao, a ne sve na vašem računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az alkalmazások a Coachon keresztül csatlakoznak: végigvezet, így minden taf csak azokat a műveleteket kapja meg, amelyekre a feladatához szüksége van, nem mindent a fiókodban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հավելվածները միանում են Coach-ի միջոցով. այն ձեզ ուղղորդում է, որպեսզի յուրաքանչյուր taf ստանա միայն այն գործողությունները, որոնք անհրաժեշտ են իր աշխատանքի համար, ոչ թե ձեր հաշվի ամբողջ բովանդակությունը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi terhubung melalui Coach: Coach memandu Anda, sehingga setiap taf hanya mendapat tindakan yang diperlukan tugasnya, bukan semua yang ada di akun Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le app si collegano tramite Coach: ti guida, così ogni taf ha solo le azioni che servono al suo lavoro, non tutto quello che c'è nel tuo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリはCoachを通じて接続します。Coachが案内するので、各tafが得るのはアカウントのすべてではなく、その仕事に必要な操作だけです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აპები Coach-ის მეშვეობით უკავშირდება: ის გიხელმძღვანელებთ, რომ თითოეულმა taf-მა მიიღოს მხოლოდ ის მოქმედებები, რაც მის საქმეს სჭირდება, და არა ყველაფერი თქვენს ანგარიშში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កម្មវិធីភ្ជាប់តាមរយៈ Coach៖ វាណែនាំអ្នក ដូច្នេះ taf នីមួយៗទទួលបានតែសកម្មភាពដែលការងាររបស់វាត្រូវការប៉ុណ្ណោះ មិនមែនអ្វីៗទាំងអស់ក្នុងគណនីរបស់អ្នកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱은 Coach를 통해 연결됩니다. Coach가 안내하므로 각 taf는 계정의 모든 것이 아니라 그 일에 필요한 행동만 받습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແອັບເຊື່ອມຕໍ່ຜ່ານ Coach: ມັນແນະນຳທ່ານ, ດັ່ງນັ້ນແຕ່ລະ taf ຈະໄດ້ຮັບພຽງແຕ່ການກະທຳທີ່ວຽກຂອງມັນຕ້ອງການ, ບໍ່ແມ່ນທຸກຢ່າງໃນບັນຊີຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programėlės prijungiamos per Coach: jis jus veda, kad kiekvienas taf gautų tik tuos veiksmus, kurių reikia jo darbui, o ne viską jūsų paskyroje."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lietotnes tiek pievienotas caur Coach: tas tevi vada, lai katrs taf saņemtu tikai tās darbības, kas vajadzīgas tā darbam, nevis visu tavā kontā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апликациите се поврзуваат преку Coach: ве води, така што секој taf ги добива само дејствата што му требаат за работата, а не сè во вашата сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аппууд Coach-аар дамжин холбогдоно: Coach таныг чиглүүлдэг тул taf бүр таны бүртгэл дэх бүх зүйлийг биш, зөвхөн ажилд нь хэрэгтэй үйлдлүүдийг авна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एपहरू Coach मार्फत जडान हुन्छन्: Coach ले तपाईंलाई मार्गदर्शन गर्छ, त्यसैले हरेक taf ले आफ्नो कामलाई चाहिने कार्यहरू मात्र पाउँछ, तपाईंको खाताको सबै कुरा होइन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps worden via Coach verbonden: Coach begeleidt je, zodat elk taf alleen de acties krijgt die zijn werk nodig heeft, niet alles in je account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacje łączą się przez Coacha: prowadzi Cię, więc każdy taf dostaje tylko akcje potrzebne do swojej pracy, a nie wszystko na Twoim koncie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As apps ligam-se através do Coach: ele orienta-o, para que cada taf tenha apenas as ações de que o seu trabalho precisa, e não tudo o que está na sua conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os apps se conectam por meio do Coach: ele orienta você, para que cada taf tenha só as ações de que o trabalho dele precisa, e não tudo o que está na sua conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicațiile se conectează prin Coach: vă ghidează, astfel încât fiecare taf să primească doar acțiunile de care are nevoie munca lui, nu tot ce este în contul dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikácie sa pripájajú cez Coacha: prevedie vás, aby každý taf dostal len akcie, ktoré jeho práca potrebuje, nie všetko vo vašom účte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povežejo prek Coacha: vodi vas, zato vsak taf dobi le dejanja, ki jih potrebuje za svoje delo, ne pa vsega v vašem računu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacionet lidhen përmes Coach: ai ju udhëzon, që çdo taf të marrë vetëm veprimet që i nevojiten për punën e tij, jo gjithçka në llogarinë tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacije se povezuju preko Coacha: vodi vas, tako da svaki taf dobija samo radnje koje su mu potrebne za posao, a ne sve na vašem nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แอปเชื่อมต่อผ่าน Coach ซึ่งจะแนะนำคุณ เพื่อให้แต่ละ taf ได้รับเฉพาะการกระทำที่งานของมันต้องใช้ ไม่ใช่ทุกอย่างในบัญชีของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programmalar Coach arkaly birikdirilýär: ol size ýol görkezýär, şonuň üçin her taf hasabyňyzdaky ähli zady däl-de, diňe işine gerek bolan hereketleri alýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamalar Coach üzerinden bağlanır: Coach size yol gösterir, böylece her taf hesabınızdaki her şeyi değil, yalnızca işinin gerektirdiği eylemleri alır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایپس Coach کے ذریعے منسلک ہوتی ہیں: Coach آپ کی رہنمائی کرتا ہے، تاکہ ہر taf کو صرف وہی اعمال ملیں جو اس کے کام کو چاہییں، آپ کے اکاؤنٹ کی ہر چیز نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ứng dụng kết nối qua Coach: Coach hướng dẫn bạn, để mỗi taf chỉ có những hành động mà công việc của nó cần, không phải mọi thứ trong tài khoản của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "應用程式透過 Coach 連接：Coach 會引導您，讓每個 taf 只取得它的工作所需的動作，而不是您帳戶中的所有內容。"
           }
         }
       }
