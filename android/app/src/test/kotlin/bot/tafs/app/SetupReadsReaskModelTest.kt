@@ -48,7 +48,7 @@ class SetupReadsReaskModelTest {
     """{"id":"g1","status":"$status","vendor":"Gmail","text":"Connect Gmail.","digest":"${digestOf(request)}","request":$request,"setup_reads_ask":$askJson}"""
   private val preview = "GET /v1/me/setup-reads/preview"
   private val card =
-    """{"id":"setup-reads-g1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"list_accounts","tool_class":"read"}]}"""
+    """{"id":"setup-reads-g1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]},{"action":"list_accounts","tool_class":"read","kind_choices":["read","irreversible","delete"]}]}"""
 
   /** A grant that uses the owner's own paired Chrome, limited to [sites]. */
   private fun ownChrome(sites: String = """["shop.example","paypal.com"]""") {

@@ -1859,7 +1859,9 @@ the same action, never from the unpicked one. The kind, its choices and the sign
 a pick can be changed or taken back. On 14 Dec a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the
 unpicked **closed**, while KIFF served `unknown` for that pick (`ToolKindsTest.afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes`).
 Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
-grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
+grant with no class isn't drawn). The kinds a row offers are KIFF's `kind_choices` for the grant, in its order
+(`ToolKinds.choices`), never worked out here: with none served, or one with a kind the app doesn't know, the row offers no
+change. A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
 it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
 (`ToolKindRow.mayBeSaidToRead`) on a card that may still change, and "it asks you each time" otherwise, a confirmed

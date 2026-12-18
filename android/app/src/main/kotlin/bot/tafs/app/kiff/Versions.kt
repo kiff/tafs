@@ -255,6 +255,8 @@ data class DraftGrant(
   @SerialName("tool_class") val toolClassValue: JsonElement? = null,
   @SerialName("kind") val kindValue: JsonElement? = null,
   @SerialName("kind_floor") val kindFloorValue: JsonElement? = null,
+  /** The kinds the person may sign the grant as, in order (KIFF's `kind_choices`): served, never worked out here. */
+  @SerialName("kind_choices") val kindChoicesValue: JsonElement? = null,
   @SerialName("kind_known") val kindKnownValue: JsonElement? = null,
   /** KIFF doesn't know what the tool does (`ToolClass.Unknown`): display only, never a decision on the phone. */
   @SerialName("kind_unknown") val kindUnknownValue: JsonElement? = null,
@@ -275,6 +277,9 @@ data class DraftGrant(
   val toolClass: String? get() = text(toolClassValue)
   val kind: String? get() = text(kindValue)
   val kindFloor: String? get() = text(kindFloorValue)
+  /** KIFF's [kindChoicesValue] as its words; null when absent or when any entry isn't text, so nothing is offered from it. */
+  val kindChoices: List<String>? get() = (kindChoicesValue as? kotlinx.serialization.json.JsonArray)
+    ?.map { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: return null }
   val gate: String? get() = text(gateValue)
   val gateWhen: String? get() = text(gateWhenValue)
   val gateWhy: String? get() = text(gateWhyValue)
