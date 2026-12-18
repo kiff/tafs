@@ -354,6 +354,7 @@ export const he: Partial<Words> = {
   setup_versions_original: "רץ לפי ההגדרה המקורית שלו",
   setup_custody_provider: "ההתחברות שלך נשמרת אצל שותף ההתחברות שלנו; ה-taf אף פעם לא רואה אותה.",
   setup_custody_planque: "ההתחברות שלך נשמרת חתומה אצל tafs; ה-taf אף פעם לא רואה אותה.",
+  setup_custody_chrome: "ההתחברות שלך נשארת ב-Chrome שלך; tafs לא שומר אותה.",
   setup_site_sign_in_title: "התחברות לאתר",
   setup_site_sign_in_words: "ההתחברות נעשית על ידך, בתצוגה חיה של הדפדפן של ה-taf. מה שמקלידים הולך לאתר, אף פעם לא ל-taf. יש להקיש על בוצע אחרי הכניסה.",
   browse_cloud_title: "דפדפן ענן",
