@@ -87,6 +87,8 @@ this one origin. Until then the page runs against the local fake (below).
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
 (`chrome/src/coach.js`; `web/src/chat.js`, `web/src/ui/chat.js`; tafs-macos `docs/coach.md` and `docs/taf.md`).
 
+- **The message box** wraps and grows to six lines, then scrolls, as the Mac's composer: Return sends, Shift-Return or
+  Option-Return adds a line, and a key that ends an input method's composition never sends.
 - **Read:** Coach's chat is `GET /v1/setup`, then `GET /v1/tafs/{coach}/conversation`; a taf's is
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
@@ -183,6 +185,20 @@ up first shows tafs cloud's line and no button.
 
 The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
 `web/src/ui/needsyou.js`; tafs-macos `docs/approvals.md`). Home's amber line and the **Needs you** button open it.
+
+- **Home's parts, before the held calls, in the Mac's order** (`web/src/needsparts.js`; tafs-macos `NeedsYou.swift`),
+  read from `GET /v1/home?can=reconnect` with the held calls: **Your step** first (`your_steps`, `web/src/yourstep.js`:
+  the taf, tafs cloud's line, the taf's why in its own box, its link only as tafs cloud vouched for it (https, its host
+  apart), and Done and Skip it, which read KIFF's hand-off for its version, then answer it at KIFF signed with the device
+  key over `kiff.handoff.v1`; answering grants nothing, and an answered or expired one leaves the list), then Coach's
+  chats waiting on the person (`coach_waiting`:
+  its line and Open, which opens Coach), a taf's question waiting for a reply (`replies_waiting`: the taf, its line, the
+  question in its own box, and Reply, which opens the taf's chat), and an app to sign in again (`reconnects`: its title,
+  line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
+  out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833). **Not yet on the web:** Coach's
+  Set aside, sign-ins to renew (planque), Your turn and held sends (planque); each needs its route reachable from
+  tafs.kiff.dev first.
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
@@ -317,6 +333,13 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   3. Invalidate the distribution's `/*`, then read the site back: `/` answers the app's `index.html` with the headers
      above, `src/app.js` as `text/javascript`, and a sign-in reaches KIFF's page.
   4. **Rollback:** publish the previous `main` commit's package the same way.
+
+## Accessibility
+
+`web/e2e/a11y.e2e.test.js` walks every screen against the fake (the welcome, connected, Home, a taf's chat, Coach's,
+Needs you, Refuse asked first, Add this computer) and checks what a screen reader needs: each control a person can
+reach has a name, one main landmark, a heading, no `tabindex` above 0, every dialog named, and the page's language set.
+The VoiceOver check on the published page follows it.
 
 ## Preview and tests
 
