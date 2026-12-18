@@ -94,6 +94,9 @@
     <string name="approval_ask_paused">Šis kompiuteris kol kas negali prašyti įrenginio %1$s.</string>
     <string name="approval_ask_paused_row">Pristabdyta: per valandą trys jo prašymai buvo atmesti, liko neatsakyti arba buvo atšaukti.</string>
     <string name="approval_ask_paused_unnamed">Šis kompiuteris kol kas negali prašyti jūsų telefono.</string>
+    <string name="approval_ask_stale">Užklausa pasikeitė, kol laukė įrenginyje %1$s. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.</string>
+    <string name="approval_ask_stale_asker">Ši užklausa pasikeitė po to, kai jos paprašė įrenginys %1$s. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio %1$s, kad pamatytumėte naują.</string>
+    <string name="approval_ask_stale_unnamed">Užklausa pasikeitė, kol laukė jūsų telefone. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.</string>
     <string name="approval_ask_wait_left">Patvirtinkite veidu arba piršto atspaudu. Liko %1$s.</string>
     <string name="approval_asked_from_device">Prašymą atsiuntė įrenginys %1$s.</string>
     <string name="approval_biometry_face">atrakinimas veidu</string>
@@ -111,6 +114,7 @@
     <string name="approval_check_timed_out">Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.</string>
     <string name="approval_continue_without">Tęsti be patvirtinimų</string>
     <string name="approval_device_can_not_approve_approve">Šis įrenginys negali tvirtinti. Tvirtinkite kitame įrenginyje, prisijungusiame prie jūsų paskyros.</string>
+    <string name="approval_device_can_not_approve_phone">Šis įrenginys negali to patvirtinti. Patvirtinkite telefone.</string>
     <string name="approval_did_not_recognise_you_nothing">Jūsų neatpažino (%1$s), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID arba Touch ID</string>
