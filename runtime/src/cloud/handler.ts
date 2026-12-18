@@ -4412,7 +4412,10 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
     const brief = briefOf(agent, ours as unknown as BriefGrant[], classes, rules, payOf(rules, waysTicked(events as ReadonlyArray<{ kind: string; run?: string; body: unknown }>)));
     const draft = noticeDraft(brief);
     if ("error" in draft) return shown(c, withError(notice, draft.error));
-    const key = `${me.tenantID}#${JSON.stringify(draft.body)}`;
+    // KIFF words the rows in the reader's language (every KIFF call carries the app's Accept-Language, withKIFFLanguage),
+    // so they're kept, and an Agree's rows rebuilt, per language: the digest compares the rows the person read.
+    const lang = langOf(event);
+    const key = `${me.tenantID}#${lang}#${JSON.stringify(draft.body)}`;
     let kept = noticePreviews.get(key);
     if (!kept || now - kept.at > NOTICE_PREVIEW_MS) {
       const preview = await previewDraft(token, draft.body, deps.fetch, deps.kiffBase).catch(() => undefined);
@@ -4884,10 +4887,11 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
-  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is dropped.
+  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is
+  // dropped. No app draws them yet: the owner reads the notice's text, Coach's (docs/coach.md).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    // A money tool's words are its limit lines alone: the notice's own lines about one are dropped (withoutMoneyLines).
+    // The notice's own lines about a money tool are dropped from what's sent (withoutMoneyLines); its text keeps them.
     const rest = withoutMoneyLines(given);
     const lines = noticeLimitLines(rest, lang);
     return lines ? { ...rest, limit_lines: lines } : rest;

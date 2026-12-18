@@ -144,7 +144,11 @@ function net(s: Services) {
       const body = JSON.parse(String(init?.body)) as { cards: Array<{ id: string }> };
       (s.previews ??= []).push(body);
       if (s.previewDown) return new Response("{}", { status: s.previewDown });
-      return new Response(JSON.stringify({ card_title: "Refunds", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF: ${c.id}`] })) }), { status: 200 });
+      // KIFF words the rows in the request's language (its replyLanguage), English when none is sent.
+      const h = init?.headers;
+      const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
+      const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
+      return new Response(JSON.stringify({ card_title: "Refunds", cards: body.cards.map((c) => ({ id: c.id, lines: [`${said}: ${c.id}`] })) }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
@@ -267,7 +271,9 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
     for (let i = list.length - 1; i >= 0; i--) if (mine(list[i]!)) list.splice(i, 1);
     if (list.some((e) => e.kind === "component" && (e.body as { type?: string; rules?: unknown })?.type === "notice" && Array.isArray((e.body as { rules?: unknown }).rules))) return;
     if (!rules) return;
-    const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.limit} ${l.quantity} a ${l.window}`)).join("; ") || "The rules.";
+    // Each figure as the owner reads it: an amount with its currency, a count as a number (rules_line_figure holds each
+    // to its own kind).
+    const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : l.limit} a ${l.window}`)).join("; ") || "The rules.";
     agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, rules });
     agents.show(run, { type: "confirm", id: `ok-${FIXTURE}`, text: "Agree?", agrees: FIXTURE, options: [{ value: "agree", label: "Agree" }] });
     list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `ok-${FIXTURE}`, type: "confirm", answer: "agree", words: "Agree" } } as never);
@@ -4137,7 +4143,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
     // asked and ticked first, as Coach's skill has it; `asked` ticks others, and null asks nothing.
-    const rules = (id: string, list: unknown, agree = true, text = "Every refund asks you first; refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[], asked?: string[] | null) => {
+    // By default the words state the list's own figures and no other (rules_line_figure: every figure a line states is one a
+    // rule carries), €5 a refund and €50 a day when it has those; KIFF's own count is never written as a figure.
+    const saying = (list: unknown) => {
+      const figures = (list as Array<{ limits?: Array<{ quantity: string; limit: number }> }>).flatMap((r) => r.limits ?? [])
+        .filter((l) => !(l.quantity === "count" && l.limit === 10000))
+        .map((l) => (l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : `${l.limit} refunds`));
+      return `Every refund asks you first${figures.length ? `; its limits: ${[...new Set(figures)].join(", ")}` : ""}.`;
+    };
+    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null) => {
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
       w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) });
@@ -4209,6 +4223,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       t.s.previewDown = undefined;
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+      // In French: KIFF is asked in the reader's language, and its French rows are kept apart from the English ones.
+      const fr = await notice({ "accept-language": "fr" });
+      const frCards = fr.cards as Array<{ id: string; lines: string[] }>;
+      expect(frCards.every((c) => c.lines[0] === `KIFF (fr): ${c.id}`)).toBe(true);
+      expect(fr.rows_digest).not.toBe(on.rows_digest);
+      expect((await notice()).rows_digest).toBe(on.rows_digest);
+      // The Agree's rows are rebuilt in the language the app reads in: the French rows drawn pass in French, the English
+      // ones don't.
+      const agreeIn = (lang: string, digest: unknown) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: digest }, { "accept-language": lang });
+      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agreeIn("fr", fr.rows_digest)).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     } finally {
       delete process.env.TAFS_NOTICE_ROWS;
       forgetNoticePreviews();
@@ -4543,6 +4568,19 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     Object.assign((unsaid.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
     unsaid.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds only refunds charges.");
     expect(await check(unsaid.w, { conversation: events(unsaid.w) })).toMatchObject({ outcome: "answered", code: "rules_unsaid", redraft: true });
+    // A notice whose words state a figure its rules don't carry (work#1319 §4 (b)): the owner would agree to €30 each,
+    // and no Card would hold it. Refused, to redraft; the same notice without that figure is agreed.
+    const stated = (text: string) => setUp("refuse").then((t) => {
+      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
+      t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, text);
+      return t;
+    });
+    const more = await stated("Refunds are refused past €50 a day, and over €30 each.");
+    const moreAnswer = await check(more.w, { conversation: events(more.w) });
+    expect(moreAnswer).toMatchObject({ outcome: "answered", code: "rules_line_figure", redraft: true });
+    expect(String(moreAnswer.answer)).toContain("30 isn't a limit in any of the rules");
+    const kept = await stated("Refunds are refused past €50 a day.");
+    expect(await check(kept.w, { conversation: events(kept.w) })).toMatchObject({ outcome: "ok" });
     // No rules shown: refused with the conversation, ok without it (as before).
     const none = await setUp("refuse");
     expect(await check(none.w, { conversation: [] })).toMatchObject({ outcome: "answered", code: "rules_required", redraft: true });

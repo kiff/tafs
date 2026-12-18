@@ -179,21 +179,3 @@ export function briefOf(agent: string, grants: readonly BriefGrant[], classes: R
   }
   return { agent, tools, rules, ...(pay ? { pay } : {}) };
 }
-
-/**
- * A drafted Card set with the built Cards in place of every grant they cover: the built Cards replace, never sit beside,
- * since KIFF applies every Card that covers a call, and a drafted grant left for a tool the builder covers would be
- * another Card on it (a lookup's leftover reads as shared, the same cause as the Setup Eval's third run). A drafted Card
- * left with no grant goes; a drafted Card over other tools keeps them.
- */
-export function withBuilt(drafted: readonly unknown[], built: ReadonlyArray<{ grants: ReadonlyArray<{ action: string }> }>): unknown[] {
-  const covered = new Set(built.flatMap((c) => c.grants.map((g) => fold(g.action))));
-  const kept = drafted.flatMap((raw) => {
-    const card = (raw ?? {}) as { grants?: unknown };
-    if (!Array.isArray(card.grants)) return [raw];
-    const grants = card.grants.filter((g) => !covered.has(fold((g as { action?: unknown })?.action as string | undefined)));
-    if (!grants.length) return [];
-    return [grants.length === card.grants.length ? raw : { ...card, grants }];
-  });
-  return [...kept, ...built];
-}

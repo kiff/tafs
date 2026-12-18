@@ -172,6 +172,7 @@ export const id: Words = {
   approval_rules_unpinned: (tool: string) => `Aturan yang Anda setujui menyebut koneksi menyimpan aturan untuk "${tool}", tetapi tidak. Tidak ada yang disetujui. Coach menampilkan aturannya lagi kepada Anda.`,
   approval_rules_figures: (tool: string) => `Card ini punya batas untuk "${tool}" yang bukan batas dalam aturan yang Anda setujui. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_card_lines: "Kata-kata Card ini tidak sesuai dengan yang diizinkannya. Tidak ada yang disetujui. Coach menyusunnya lagi.",
+  approval_rules_line_figure: (figure: string) => `Aturan yang Anda setujui menyebut ${figure}, tetapi tidak ada batas di dalamnya yang ${figure}, jadi tidak ada Card yang akan memegangnya. Tidak ada yang disetujui. Coach menampilkan aturannya lagi, agar Anda menyetujuinya dulu.`,
   approval_rules_unsaid: "Aturan yang Anda setujui tidak menyebut setiap batas yang dimuat Card ini. Tidak ada yang disetujui. Coach menampilkan aturannya lagi dengan setiap batas di dalamnya, agar Anda menyetujuinya dulu.",
   approval_rules_unagreed: "Coach menyusun ini sebelum Anda menyetujui aturan yang ditampilkannya. Tidak ada yang disetujui. Setujui aturannya dulu, lalu Coach menyusunnya lagi.",
   approval_rules_required: "Coach menyusun ini tanpa menampilkan aturan untuk Anda setujui. Tidak ada yang disetujui. Coach menampilkan aturannya dulu kepada Anda.",
