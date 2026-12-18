@@ -193,6 +193,14 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     const asked = cardsFromRules([stripe], [{ tool: "create_refund", over: "ask", limits: [{ ...EACH, over: "ask" }, { ...five, over: "ask" }] }], AGENT)[0] as { cards: MoneyCard[] };
     expect(asked.cards.map((c) => [c.on_exceed, c.aggregates])).toEqual([["owner", [{ quantity: "count", limit: 5, window: "calendar_day" }]]]);
     expect(kiffDecides(asked.cards, "create_refund", 100, { sum: 0, count: 5 })).toBe("held");
+    // Approve takes the count only as the owner agreed it: the tool, the window and the figure. Another figure or window
+    // on the same tool is still a count nobody agreed (count_on_amount), and with no agreement read, every count is.
+    const agreed = [{ tool: "create_refund", over: "refuse" as const, limits: [EACH, five] }];
+    const withCount = (aggregates: unknown[]) => built.cards.map((c) => ({ ...c, aggregates }));
+    expect(countOnAmountWrite(stripe, built.cards, agreed)).toBeUndefined();
+    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 50, window: "calendar_day" }]), agreed)).toMatchObject({ limit: 50, window: "calendar_day" });
+    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 5, window: "rolling_1h" }]), agreed)).toMatchObject({ limit: 5, window: "rolling_1h" });
+    expect(countOnAmountWrite(stripe, built.cards, [])).toMatchObject({ limit: 5, window: "calendar_day" });
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {
