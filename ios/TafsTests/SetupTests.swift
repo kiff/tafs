@@ -3047,29 +3047,29 @@ final class SetupTests: XCTestCase {
     /// card of another kind under that id. A confirm that agrees to nothing is drawn as before.
     /// Agree under a rules notice stands only when the notice carries a `rules` list and has a non-blank row for each rule,
     /// and at least one, as tafs cloud checks at Agree: so the 5 Dec notice (one lead-in row over two rules) holds it back.
-    func testAgreeStandsOnlyWithARowForEachRule() throws {
+    /// The rows agreed to are KIFF's, never Coach's text (the seat): Agree stands only when KIFF worded every Card the
+    /// notice's rules make, with no `lines_error`. Coach's text, however many rows it has, never stands in for them.
+    func testAgreeStandsOnlyOnKIFFsRowsForEveryCard() throws {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
                                      component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + "}"))
-        func agrees(text: String, rules: String?) throws -> Bool {
-            let rulesPart = rules.map { #","rules":"# + $0 } ?? ""
+        func agrees(_ rest: String) throws -> Bool {
             let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
-                                        component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"# + text + rulesPart + "}"))
+                                        component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"Its rules are below.""# + rest + "}"))
             var thread = SetupThread()
             thread.components = [notice, confirm]
             return thread.mayAgree(confirm)
         }
-        let two = #"[{"tool":"browse_pay"},{"tool":"door_send"}]"#
-        XCTAssertFalse(try agrees(text: #""Its rules are below.""#, rules: two), "one row over two rules")
-        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\nSends mail: asks you each time""#, rules: two), "a row for each rule")
-        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\r\nSends mail: asks you each time""#, rules: two), "rows written with \\r\\n")
-        XCTAssertFalse(try agrees(text: #""Buys: asks you each time\n \n\n""#, rules: two), "blank rows aren't rules")
-        XCTAssertTrue(try agrees(text: #""It uses no tools.""#, rules: "[]"), "rules: [] needs one readable row")
-        XCTAssertFalse(try agrees(text: #"" \n""#, rules: "[]"), "and none isn't enough")
-        for rules in [nil, #""two""#, "{}"] as [String?] {
-            XCTAssertFalse(try agrees(text: #""Buys: asks you each time""#, rules: rules), rules ?? "no rules list")
-        }
+        let rules = #","rules":[{"tool":"browse_pay"},{"tool":"door_send"}]"#
+        let worded = #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2","lines":["Sends mail: asks you each time"]}]"#
+        XCTAssertTrue(try agrees(rules + worded), "KIFF worded every Card")
+        XCTAssertTrue(try agrees(worded), "KIFF's rows stand without tafs cloud's rules list")
+        XCTAssertFalse(try agrees(rules), "no Cards from KIFF: Coach's text alone never stands")
+        XCTAssertFalse(try agrees(rules + #","cards":[]"#), "no Cards")
+        XCTAssertFalse(try agrees(rules + #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2","lines":[" "]}]"#), "a Card KIFF left blank")
+        XCTAssertFalse(try agrees(rules + #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2"}]"#), "a Card with no lines")
+        XCTAssertFalse(try agrees(rules + worded + #","lines_error":"kiff_unavailable""#), "KIFF couldn't word them")
     }
 
     func testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove() throws {
@@ -3080,7 +3080,7 @@ final class SetupTests: XCTestCase {
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
         XCTAssertEqual(confirm.component.agrees, "rules-1")
-        let words = #""text":"At most 3 purchases a day (in its instructions)","rules":[{"tool":"browse_pay"}]"#
+        let words = #""text":"Its rules","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["At most 3 purchases a day"]}]"#
         var thread = SetupThread()
         let cases: [(String, [ShownComponent])] = [
             ("no notice", [confirm]),
@@ -3123,8 +3123,8 @@ final class SetupTests: XCTestCase {
     /// again with the same words, or any other card shown again, stays where it first appeared.
     func testARulesNoticeShownAgainWithOtherWordsMovesToItsNewTime() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase","rules":[{"tool":"browse_pay"}]}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}]}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
         let plan = try SetupTests.component(#"{"type":"steps","id":"plan","steps":[{"label":"Read","status":"done"}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let folded = SetupThread.fold([
@@ -3155,8 +3155,8 @@ final class SetupTests: XCTestCase {
     /// same card, but it moves to its new time, under the rules shown again, and offers Agree there.
     func testARulesConfirmShownAgainUnansweredMovesUnderTheRulesShownAgain() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}]}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}]}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         for keyed in [true, false] {
             let folded = SetupThread.fold([
@@ -3180,8 +3180,8 @@ final class SetupTests: XCTestCase {
     /// old one's, and offers Agree; the old one keeps its answer.
     func testTheRetrysConfirmIsANewCardUnderTheRulesShownAgain() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}]}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}]}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let changed = TafsCloud.CardAnswer(words: "Change something")
         let folded = SetupThread.fold([
@@ -3212,7 +3212,7 @@ final class SetupTests: XCTestCase {
         }
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","#+options+"}", 10)
-        let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}]}"#, 5)
+        let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"]}]}"#, 5)
         let empty = try shown(#"{"type":"notice","id":"rules-1","text":"  "}"#, 5)
         let unnamed = try shown(#"{"type":"confirm","id":"agree-2","text":"Agree?","#+options+"}", 10)
         let plain = try shown(#"{"type":"confirm","id":"go","text":"Go on?","options":[{"value":"yes","label":"Yes"}]}"#, 10)
