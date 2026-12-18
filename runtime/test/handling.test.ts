@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chatHandlingAccess, HANDLING_MAX, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage, type OpenCase } from "../src/cloud/handling.js";
+import { HANDLING_MAX, handlingCountOf, HandlingCursorError, handlingOf, handlingPage, type OpenCase } from "../src/cloud/handling.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 import type { RunStatus } from "../src/cloud/agents.js";
 
@@ -68,36 +67,6 @@ describe("handlingOf (what I'm handling)", () => {
   it("words each line in the person's language, from tafs cloud's own words", () => {
     const de = wordsIn("de");
     expect(handlingOf([{ id: "c1", status: "waiting_on_you", at: at(1) }], [], new Set(), de).handling[0]!.line).toBe(de.case_state_waiting_on_you);
-  });
-});
-
-describe("who gets the running list (TAFS_CHAT_HANDLING, TAFS_CHAT_HANDLING_TENANTS)", () => {
-  it("reads the switch and the accounts, \";\" between them, as voice's list is read", () => {
-    expect(chatHandlingAccess({})).toEqual({ on: false });
-    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on" })).toEqual({ on: true });
-    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "yes" })).toEqual({ on: false });
-    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " t_a ; ;t_b " })).toEqual({ on: true, tenants: ["t_a", "t_b"] });
-    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " ; " })).toEqual({ on: true });
-  });
-
-  it("is what tafs cloud runs with: the lambda reads both settings, never the bare switch alone", () => {
-    const lambda = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
-    expect(lambda).toMatch(/chatHandling: chatHandlingAccess\(process\.env\)/);
-    expect(lambda).not.toMatch(/chatHandling: process\.env\.TAFS_CHAT_HANDLING/);
-  });
-
-  it("gives it to a listed account only, to every account with no list, and to none while the switch is off", () => {
-    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_a")).toBe(true);
-    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_b")).toBe(false);
-    // A listed tenant lets in that tenant alone: no prefix, suffix or substring match.
-    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_ab")).toBe(false);
-    expect(handlingFor({ on: true, tenants: ["t_ab"] }, "t_a")).toBe(false);
-    expect(handlingFor({ on: true, tenants: ["a"] }, "t_a")).toBe(false);
-    expect(handlingFor({ on: true, tenants: ["t_a"] }, "")).toBe(false);
-    expect(handlingFor({ on: true }, "t_b")).toBe(true);
-    expect(handlingFor({ on: false, tenants: ["t_a"] }, "t_a")).toBe(false);
-    expect(handlingFor(undefined, "t_a")).toBe(false);
-    expect(handlingFor(true, "t_a")).toBe(true);
   });
 });
 

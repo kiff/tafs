@@ -6592,14 +6592,14 @@ describe("the taf's state lines", () => {
     expect(after).toHaveLength(1);
     expect(after[0]).toMatchObject({ id: first[0]!.id, item: id, kind: "done", words: "Closed" });
     // The running list drops it; the line stays, done, so the chat says what happened.
-    expect((await read(w, true, "ana", { chatHandling: true })).handling).toEqual([]);
+    expect((await read(w, true)).handling).toEqual([]);
   });
 
-  it("serves it with the running list off, and the running list is whole with it off: neither block reads the other", async () => {
+  it("serves it beside the running list, and the running list is whole with it off: neither block reads the other", async () => {
     const w = await heldCase();
     const lines = await read(w, true);
-    expect(lines).not.toHaveProperty("handling");
-    const list = await read(w, false, "ana", { chatHandling: true });
+    expect(lines.handling).toHaveLength(1);
+    const list = await read(w, false);
     expect(list).not.toHaveProperty("chat_lines");
     expect(list.handling).toHaveLength(1);
   });
@@ -6619,10 +6619,10 @@ describe("the taf's state lines", () => {
 });
 
 describe("the taf's running list", () => {
-  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana", lang?: string) {
+  async function read(w: World, token = "ana", lang?: string) {
     const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } },
       headers: { Authorization: `Bearer ${token}`, ...(lang ? { "accept-language": lang } : {}) } },
-      { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
+      depsOf(w));
     return JSON.parse(r.body) as Record<string, any>;
   }
   async function heldCase() {
@@ -6634,24 +6634,10 @@ describe("the taf's running list", () => {
     return w;
   }
 
-  it("serves nothing while its switch is off, and nothing else in the chat changes", async () => {
-    const w = await heldCase();
-    const off = await read(w, false);
-    const on = await read(w, true);
-    expect(off).not.toHaveProperty("handling");
-    expect(off).not.toHaveProperty("more");
-    expect(off).not.toHaveProperty("handling_count");
-    const { handling, more, handling_count: count, ...rest } = on;
-    expect(rest).toEqual(off);
-    expect(handling).toHaveLength(1);
-    expect(more).toBe(0);
-    expect(count.open).toBe(1);
-  });
-
   it("lists an open case by its id, in tafs cloud's own words, never the writer's name, subject or words", async () => {
     const w = await heldCase();
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
-    const { handling } = await read(w, true);
+    const { handling } = await read(w);
     expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email" }]);
     expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
   });
@@ -6661,7 +6647,7 @@ describe("the taf's running list", () => {
   it("names a case's door in the person's language, as the case list does, and never the writer's address", async () => {
     const w = await heldCase();
     for (const lang of ["ar", "de"]) {
-      const { handling } = await read(w, true, "ana", lang);
+      const { handling } = await read(w, "ana", lang);
       const cases = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana", headers: { "accept-language": lang } })).body.cases as Array<Record<string, unknown>>;
       expect(handling[0].door).toBe(wordsIn(lang).door_name("email", "email"));
       expect(cases[0]!.source_line).toContain(handling[0].door);
@@ -6671,48 +6657,40 @@ describe("the taf's running list", () => {
     }
   });
 
-  it("serves it only to an account in TAFS_CHAT_HANDLING_TENANTS when there's a list, and to none while the switch is off", async () => {
-    const w = await heldCase();
-    expect((await read(w, { on: true, tenants: ["t_acme"] })).handling).toHaveLength(1);
-    expect(await read(w, { on: true, tenants: ["t_other"] })).not.toHaveProperty("handling");
-    expect(await read(w, { on: false, tenants: ["t_acme"] })).not.toHaveProperty("handling");
-  });
-
   it("gives someone who doesn't manage the taf an empty list", async () => {
     const w = await heldCase();
-    expect((await read(w, true, "viewer")).handling).toEqual([]);
+    expect((await read(w, "viewer")).handling).toEqual([]);
   });
 
   it("drops a case once it's handled, on the next read: nothing is kept", async () => {
     const w = await heldCase();
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
-    expect((await read(w, true)).handling).toEqual([]);
+    expect((await read(w)).handling).toEqual([]);
   });
 
   // The chat's line is tafs cloud's, whole: no app joins plurals or applies a zero rule, and it never depends on the
   // first HANDLING_MAX items.
   it("counts every open item and those that need the person, with the chat's line in the person's language", async () => {
     const w = await heldCase();
-    expect((await read(w, true)).handling_count).toEqual({ open: 1, need_you: 1, line: "Handling 1 · 1 needs you" });
-    expect((await read(w, true, "ana", "fr")).handling_count.line).toBe(wordsIn("fr").handling_line(1, 1, plural("fr", 1), plural("fr", 1)));
-    expect(await read(w, false)).not.toHaveProperty("handling_count");
-    expect(await read(w, true, "viewer")).not.toHaveProperty("handling_count");
+    expect((await read(w)).handling_count).toEqual({ open: 1, need_you: 1, line: "Handling 1 · 1 needs you" });
+    expect((await read(w, "ana", "fr")).handling_count.line).toBe(wordsIn("fr").handling_line(1, 1, plural("fr", 1), plural("fr", 1)));
+    expect(await read(w, "viewer")).not.toHaveProperty("handling_count");
   });
 
   it("serves no line once nothing is open", async () => {
     const w = await heldCase();
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
-    expect(await read(w, true)).not.toHaveProperty("handling_count");
+    expect(await read(w)).not.toHaveProperty("handling_count");
   });
 });
 
 describe("the running list's full page", () => {
-  async function page(w: World, on: boolean | { on: boolean; tenants?: string[] }, opts: { token?: string; lang?: string; query?: string } = {}) {
+  async function page(w: World, opts: { token?: string; lang?: string; query?: string } = {}) {
     const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/handling`, ...(opts.query ? { rawQueryString: opts.query } : {}), requestContext: { http: { method: "GET" } },
       headers: { Authorization: `Bearer ${opts.token ?? "ana"}`, ...(opts.lang ? { "accept-language": opts.lang } : {}) } },
-      { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
+      depsOf(w));
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   }
   async function heldCase() {
@@ -6728,7 +6706,7 @@ describe("the running list's full page", () => {
   it("puts what needs the person first, under tafs cloud's title, each row opening its case, and never the writer", async () => {
     const w = await heldCase();
     const id = await caseID(w);
-    const { status, body } = await page(w, true);
+    const { status, body } = await page(w);
     expect(status).toBe(200);
     expect(body).toEqual({ groups: [{ group: "need_you", title: "Needs you", items: [
       { item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email", open: { screen: "case", taf: REFUNDS, case: id } },
@@ -6741,7 +6719,7 @@ describe("the running list's full page", () => {
     const w = await heldCase();
     const id = await caseID(w);
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
-    const { body } = await page(w, true, { lang: "de" });
+    const { body } = await page(w, { lang: "de" });
     const de = wordsIn("de");
     expect(body.groups).toEqual([{ group: "today", title: de.act_today, items: [expect.objectContaining({ item: id, state: "closed", line: de.case_state_closed })] }]);
     contract("taf-handling-closed", "GET /v1/tafs/{id}/handling in German, once the case is closed: no `need_you` group, the case in `today` with the closed state and its line. The case id is a placeholder.", JSON.parse(JSON.stringify(body).replaceAll(id, "c-0000000000000000000000")));
@@ -6751,17 +6729,15 @@ describe("the running list's full page", () => {
     const w = await heldCase();
     const id = await caseID(w);
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
-    expect((await page(w, true, { query: "limit=0" })).body.groups[0].items).toHaveLength(1);
-    expect((await page(w, true, { query: "limit=500" })).status).toBe(200);
-    expect((await page(w, true, { query: "cursor=bm90LWEtY3Vyc29y" })).status).toBe(400);
+    expect((await page(w, { query: "limit=0" })).body.groups[0].items).toHaveLength(1);
+    expect((await page(w, { query: "limit=500" })).status).toBe(200);
+    expect((await page(w, { query: "cursor=bm90LWEtY3Vyc29y" })).status).toBe(400);
   });
 
-  it("is there only while the running list is on for the account, and empty for someone who doesn't manage the taf", async () => {
+  it("is there for every account, and empty for someone who doesn't manage the taf", async () => {
     const w = await heldCase();
-    expect((await page(w, false)).status).toBe(404);
-    expect((await page(w, { on: true, tenants: ["t_other"] })).status).toBe(404);
-    expect((await page(w, { on: true, tenants: ["t_acme"] })).body.groups).toHaveLength(1);
-    expect((await page(w, true, { token: "viewer" })).body).toEqual({ groups: [] });
+    expect((await page(w)).body.groups).toHaveLength(1);
+    expect((await page(w, { token: "viewer" })).body).toEqual({ groups: [] });
   });
 });
 
