@@ -1,0 +1,1 @@
+- **Coach:** it calls a limit its own proposal only where you gave none, and never says you gave none when you did ([coach](../docs/coach.md)).

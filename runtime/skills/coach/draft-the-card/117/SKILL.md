@@ -47,6 +47,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   call" only if the connection fixes it on every tool; else name the tools it holds for. A
   limit the owner already gave, in their first message or later, is that
   limit: put it in the rules as they said it, never another in its place.
+  Call a limit your proposal only where they gave none for it, and say which one; never say they gave none when they gave it.
   Ask about each limit they didn't give, but a held write's (below).
   **Ways first:** this skill alone asks a pay's questions, in one message, how they pay first: one question whose options are all four ways, always, each once, in this order, whatever fits the shop: shop_system (a card for this order alone, via the shop's system), card_on_page (the same, on its page), chrome_ready (their Chrome, they pay), shop_page (its page, they pay); shop_system and card_on_page come ticked, with "If none of these fits, I'll ask you first." as a fixed line, never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer. If they tick none, draft no paying Card: say a pay needs one way, and ask again.
   Then set the tools (planque tools). When planque says declared: true, draft the Card
