@@ -1,0 +1,1 @@
+- **A money rule can count its calls:** "€50 each, 5 a day" for refunds is built as Cards and signed, as KIFF bounds a money call by a count of its calls as well as by an amount. Before, Coach told the owner a money tool couldn't have a count.

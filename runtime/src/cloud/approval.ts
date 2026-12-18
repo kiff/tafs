@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 import { type CardLine, cardLinesOff, cardLinesOn, linesOffWords } from "./card-lines.js";
 /**
@@ -377,7 +377,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // agreed cap would wait for the owner). Never signed. A count of 0 held (asking each time) is kept, and so is the owner's
     // limit for each item, in its one shape; any other count per item is one nobody set (a live test's "1 a day for each
     // payment intent" on a money tool).
-    const counted = countOnAmountWrite(grant, draft.cards);
+    // A count the owner agreed on the tool is theirs (KIFF bounds a money call by a count as by a sum, BoundedMoney), and
+    // the rules' own Cards check holds it as agreed: only a count nobody agreed is refused here.
+    const agreed = ctx.rulesAgreement ? await ctx.rulesAgreement().catch(() => undefined) : undefined;
+    const counted = countOnAmountWrite(grant, draft.cards, agreed?.state === "agreed" ? agreed.rules : []);
     if (counted) {
       const each = counted.per ? ` for each ${counted.per}` : "";
       return { outcome: "answered", answer: `failed: the draft counts "${counted.tool}"'s calls (${counted.limit} per ${counted.window}${each}) beside its amount limits. A write with an amount limit has only the agreed amounts, each call's and the day's total: no count of its calls. Draft it again without the count.${counted.held ? ` ${KIFFS_OWN_TOTAL}` : ""}`, note: W.countOnAmount(counted.tool), code: "count_on_amount" };
@@ -459,8 +462,7 @@ async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft:
 export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   refused_total: "its refused limits have no total over a window, and KIFF needs one on every Card: the rules need a day's total that is refused",
   held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
-  held_total: "its held limits have no total, and no refused day's total on the amount stands beside them for KIFF's own count: the rules need a day's total on the amount",
-  count: "the rules count its calls, and a money tool is limited by its amounts: each call's and a day's total, no count of calls but 0 (every call asks)",
+  held_total: "its held limits have no total, and no refused day's total (on the amount, or a count of its calls) stands beside them for KIFF's own count: the rules need a day's total",
   unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };
 
@@ -554,8 +556,11 @@ async function rulesRefuseAsk(tool: string, grant: ApprovalGrant, others: Approv
  * is KIFF's safety ceiling as KIFF marks it, in its own shape (isKiffsGuard): an owner's count mis-marked as it is still theirs.
  * The tool is named as the connection titles it, with the count's limit, window and item.
  */
-export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { tool: string; limit: number; window: string; per?: string; held?: true } | undefined {
+export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[], agreed: readonly AgreedRule[] = []): { tool: string; limit: number; window: string; per?: string; held?: true } | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  // The counts the owner's agreed rules give each tool, on the Cards built from them (cardsFromRules): theirs, never refused.
+  const ownCounts = new Set(cardsFromRules([grant], agreed, "").flatMap((m) => "cards" in m
+    ? m.cards.flatMap((c) => c.aggregates.filter((a) => a.quantity === "count" && !a.origin && !a.per).map((a) => `${fold(m.action)}|${fold(a.window)}|${a.limit}`)) : []));
   // A checkout pay's limits are its purchase rule (payRulesOff), never a count beside an amount.
   const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads && !isCheckoutPay(t));
   type Aggregate = { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
@@ -580,6 +585,7 @@ export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { to
       const held = eachCall && fold(card.on_exceed) !== "refuse" ? { held: true as const } : {};
       for (const a of aggregates) {
         if (isKiffsGuard(a) || kiffsOwnCount(cards, card, a)) continue;
+        if (fold(a.quantity) === "count" && !fold(a.per) && ownCounts.has(`${name}|${fold(a.window)}|${a.limit}`)) continue;
         if (fold(a.quantity).startsWith("sum(")) amount = true;
         const limit = typeof a.limit === "number" ? a.limit : 0;
         if (count || fold(a.quantity) !== "count" || limit <= 0) continue;

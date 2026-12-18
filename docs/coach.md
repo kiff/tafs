@@ -533,10 +533,11 @@ things (`runtime/src/cloud/approval.ts`):
   held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
   number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
   A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
-  and also counts its calls (`count`, a limit above 0), on the same Card or another, is
-  answered `failed: …` too (`count_on_amount`), naming the tool, the count and its item if it
-  has one: the owner agreed the amounts, and a count beside them holds calls those amounts allow
-  (1,001 one-cent refunds under a €50 cap). A count per item is refused the same way unless it's
+  and also counts its calls (`count`, a limit above 0) that the owner's agreed rules don't state, on the
+  same Card or another, is answered `failed: …` too (`count_on_amount`), naming the tool, the count and its
+  item if it has one: a count nobody agreed holds calls the agreed amounts allow (1,001 one-cent refunds under
+  a €50 cap). A count the owner agreed ("€50 each, 5 a day") is theirs: the rules build it as the Card's day
+  total, as KIFF bounds money by a count as by a sum (kiff/cloud `BoundedMoney`). A count per item is refused the same way unless it's
   the shape of the owner's limit for each item: `lifetime` or `rolling_7d`, `per` the tool's own
   `resource_argument` ("one refund per charge, ever"). So "1 a day for each payment intent" on a
   refund is refused, and so is a count per another argument, or any count per item on a tool
@@ -617,13 +618,13 @@ things (`runtime/src/cloud/approval.ts`):
   from the app's own terms (`card.window.*`, `card.held.each_call_asks`). A figure with no line, or a notice not read whole, keeps the notice's own check (`rules_unsaid`), which stays
   until every app draws the lines. Any `limit_lines` a notice brings is dropped, so only tafs cloud's are sent. No app
   draws them yet. A money tool (a rule with a figure on an amount, a checkout's pay aside) whose
-  figures bound each call twice, a cap on each call's amount and a total on it above 0 over all its calls (never per item),
+  figures bound each call twice, a cap on each call's amount and a total above 0 over all its calls (on that amount, or a count of its calls; never per item),
   has its figures said as any rule's ("Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to €50.00 a
   day; past that, it's refused"): KIFF runs a money call on its own within the Cards covering it where they hold both,
   read together (kiff/cloud `BoundedMoney`), and each money opening says `within` (`opens: [{class: "money", within:
   true}]`), which every money Card tafs cloud builds carries, so a Card signed before these lines keeps asking until it's
-  signed again. The Card is the rule. KIFF takes a count of calls as that total too, but tafs cloud
-  builds no money Card with one (`moneyCardsOf`: `count`), so the lines never say a count's rule as bounded. A sum bounds the
+  signed again. The Card is the rule. KIFF takes a count of calls as that total too, and tafs cloud
+  builds it as the Card's day total (`moneyCardsOf`), so a rule with a cap and a count is said as bounded ("Refunds: up to 10 a day; past that, it's refused"). A sum bounds the
   call only on the argument the connection's tool carries its amount under (`amount_argument`, which KIFF reads as the
   gateway's `amount_arg`; rules.ts `amountArgOf`): a cap or a total on a fee bounds nothing, nor does any sum on a tool
   that names no amount, and then KIFF asks before every call, so the lines say so. A figure on a number that isn't the call's amount (or any figure, where the tool names none) names that number before the figure, after the title's own separator, as KIFF's Card names a cap on a side number (kiff/cloud `cardwords` Lines): "Refunds: fee up to €9.00 each time; past that, it asks you", and a 0 on it is its figure, never "never", so it never reads as a figure on the money. Under a money rule without both, KIFF asks the owner

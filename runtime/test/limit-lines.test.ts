@@ -289,10 +289,10 @@ describe("a money figure's line takes its Card's unit", () => {
     expect(say([{ ...each, over: "refuse" }, { ...day, limit: 0 }], [])).toEqual(["Refunds: every one is refused"]);
   });
 
-  it("reads a count of calls as no money rule's second bound, since the rules build no money Card with one", () => {
-    // KIFF would take a count of calls beside a cap on each call's amount as bounding the money, but the rules build no
-    // money Card with a count (moneyCardsOf: "count"), so a notice that said its figures would promise Cards never built:
-    // the rule reads as one not bounded twice, and the notice never says a maximum.
+  it("reads a count of calls as a money rule's second bound, as KIFF does and the rules build it", () => {
+    // KIFF takes a count of calls beside a cap on each call's amount as bounding the money (kiff/cloud BoundedMoney: a
+    // count, or a sum the call carries), and the rules build the count as the Card's day total (moneyCardsOf), so the rule
+    // is bounded twice and its figures are said as any rule's: the owner's "up to 10 a day" is what the Card holds.
     const capCard = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }] }] };
     const countCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
     const say = (limits: unknown[], cards: unknown[], lang: never = "en" as never) => {
@@ -301,9 +301,10 @@ describe("a money figure's line takes its Card's unit", () => {
     };
     const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" };
     const ten = { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" };
-    expect(cardsFromRules([grant], [{ ...refunds, limits: [each, ten] } as never], "refunds-x")[0]).toMatchObject({ unbuilt: "count" });
-    expect(say([each, ten], [capCard, countCard])).toEqual(["Refunds: every one asks you first", "Refunds: up to 10 a day; each one asks you first; past that, it's refused"]);
-    for (const lang of LANGUAGES as readonly never[]) expect(say([each, ten], [capCard, countCard], lang)?.join(" "), lang).not.toMatch(/€50/);
+    expect(cardsFromRules([grant], [{ ...refunds, limits: [each, ten] } as never], "refunds-x")[0]).toHaveProperty("cards");
+    expect(say([each, ten], [capCard, countCard])).toEqual(["Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to 10 a day; past that, it's refused"]);
+    // A count of 0 (every call asks) is no total: the rule isn't bounded twice, and every refund asks.
+    expect(say([each, { ...ten, limit: 0, over: "ask" }], [capCard])?.[0]).toBe("Refunds: every one asks you first");
   });
 
   it("reads a money rule bounded only by sums on the amount the tool's call carries, as KIFF does", () => {

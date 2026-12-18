@@ -871,7 +871,7 @@ export interface MoneyCard {
  * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or Cards that wouldn't hold the
  * rule's figures as stated (cardsKeepRule).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "count" | "unkept";
+export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "unkept";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -949,7 +949,6 @@ export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): bo
 
 export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
-  if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
   // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney), and each money opening says `within`, the
   // figures being the limits under which it runs: every Card built here says it. Otherwise it asks the owner before every call
@@ -984,7 +983,8 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
       caps.push(...copied);
     }
     if (!totals.length) {
-      if (!refused.some((l) => l.window !== "call" && summed(l.quantity) && !l.per)) return "held_total";
+      // A refused day's total stands beside them: on the amount, or a count of its calls, as KIFF bounds money by either.
+      if (!refused.some((l) => l.window !== "call" && (summed(l.quantity) || l.quantity === "count") && l.limit > 0 && !l.per)) return "held_total";
       totals.push({ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" });
     }
     out.push(card("held", caps, totals));
