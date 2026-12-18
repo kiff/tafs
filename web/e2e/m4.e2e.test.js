@@ -142,3 +142,42 @@ test("Connect apps that doesn't read says so, with Try again", async () => {
   await p.waitForSelector("[data-app]");
   await ctx.close();
 });
+
+test("Connect apps: a newer search wins over an older one that answers late", async () => {
+  fake.state.appsSlowFor = "slow";
+  const { ctx, p } = await account();
+  await p.click("#connect-apps");
+  await p.waitForSelector("[data-app]");
+  await p.fill("#apps-search", "slow");
+  await p.press("#apps-search", "Enter");
+  await p.fill("#apps-search", "mail");
+  await p.press("#apps-search", "Enter");
+  await p.waitForTimeout(1500);
+  assert.equal(await p.locator("[data-app]").count(), 1, "the newer search's one app, not the late answer's");
+  fake.state.appsSlowFor = undefined;
+  await ctx.close();
+});
+
+test("a new conversation whose send answer names no chat shows the live chat, never an empty page", async () => {
+  fake.state.noSessionInAnswer = true;
+  const { ctx, p } = await account();
+  await p.click("#connect-apps");
+  await p.waitForSelector("#not-listed");
+  await p.click("#not-listed");
+  await p.waitForSelector("#message");
+  await p.fill("#message", "Connect my shop");
+  await p.click("#send");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => /Connect my shop/.test(m.textContent)), null, { timeout: 10000 });
+  fake.state.noSessionInAnswer = false;
+  await ctx.close();
+});
+
+test("Withdraw that tafs cloud took reads not given, even when the read after it fails", async () => {
+  fake.state.readFailsAfterWithdraw = true;
+  const { ctx, p } = await account();
+  await p.click("#consent-withdraw");
+  await p.waitForSelector("#consent-open");
+  assert.equal(await p.locator("[role=alert]").count(), 0, "no error for a withdrawal that was taken");
+  fake.state.readFailsAfterWithdraw = false;
+  await ctx.close();
+});

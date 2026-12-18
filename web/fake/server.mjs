@@ -214,8 +214,11 @@ export function handler(state) {
       if (req.method === "DELETE") {
         state.sent.push({ route: "ai-consent-withdraw" });
         state.aiConsent = "withdrawn";
+        // A test may have the read after it fail.
+        if (state.readFailsAfterWithdraw) state.consentReadFails = true;
         return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
       }
+      if (req.method === "GET" && state.consentReadFails) { state.consentReadFails = false; return json(res, 503, { error: "unavailable" }); }
       if (req.method === "GET" && state.aiConsent === "withdrawn") return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
       if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
         : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
@@ -252,6 +255,11 @@ export function handler(state) {
       const q = url.searchParams;
       state.sent.push({ route: "connect-apps", query: Object.fromEntries(q) });
       if (state.appsFail) return json(res, 503, { error: "unavailable" });
+      // A test may have one search answer late, after a newer one.
+      if (state.appsSlowFor && q.get("q") === state.appsSlowFor) {
+        await new Promise((r) => setTimeout(r, 800));
+        return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "connect-apps.json"), "utf8")).answer);
+      }
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
@@ -279,7 +287,8 @@ export function handler(state) {
         // A new conversation's first message starts a chat of its own.
         const session = body.new_chat ? "s_new" + c.messages.length : "s1";
         c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session });
-        return json(res, 200, { session });
+        // A test may have the answer name no chat.
+        return json(res, 200, state.noSessionInAnswer ? {} : { session });
       }
       if (chat[2] === "steer") return json(res, 200, { sent: true });
       const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));
