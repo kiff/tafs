@@ -89,6 +89,7 @@
     <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
     <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も送信されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
+    <string name="approval_ask_paused_row">一時停止中：1時間以内に、このコンピュータからの依頼が3回拒否されたか、応答がありませんでした。</string>
     <string name="approval_ask_paused_unnamed">このコンピュータは現在スマートフォンに依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
@@ -122,6 +123,7 @@
     <string name="approval_key_lost">このスマートフォンから承認するには、もう一度KIFFでサインインしてください。</string>
     <string name="approval_key_not_accepted">KIFFがこのデバイスの承認キーを受け付けませんでした。もう一度お試しください。</string>
     <string name="approval_key_not_accepted_support">それでもうまくいかない場合は、support@kiff.devまでご連絡ください。</string>
+    <string name="approval_let_ask_again">このコンピュータからの依頼をもう一度許可</string>
     <string name="approval_locked_after_too_many_tries">試行回数が多すぎるため、%1$sがロックされています。この%2$sをロックし、パスコードでロックを解除してから、もう一度確認してください。</string>
     <string name="approval_locked_unlock_device">試行回数が多すぎるため、%1$sがロックされています。パスコードでこのデバイスのロックを解除してから、もう一度お試しください。</string>
     <string name="approval_new_fingerprint">後で別の指紋を追加すると、もう一度承認するまで、このスマートフォンでの承認は停止します。</string>

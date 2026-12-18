@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
+    <string name="approval_ask_paused_row">Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi və ya cavabsız qaldı.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Bu telefondan təsdiq etmək üçün KIFF ilə yenidən daxil olun.</string>
     <string name="approval_key_not_accepted">KIFF bu cihazın təsdiq açarını qəbul etmədi. Yenidən cəhd edin.</string>
     <string name="approval_key_not_accepted_support">Hələ də işləmir? support@kiff.dev ünvanına yazın.</string>
+    <string name="approval_let_ask_again">Bu kompüterə yenidən istəməyə icazə verin</string>
     <string name="approval_locked_after_too_many_tries">%1$s çox cəhddən sonra kilidləndi. Bu cihazı (%2$s) kilidləyin, parolla kilidini açın, sonra yenidən yoxlayın.</string>
     <string name="approval_locked_unlock_device">%1$s çox cəhddən sonra kilidləndi. Bu cihazın kilidini parolla açın, sonra yenidən cəhd edin.</string>
     <string name="approval_new_fingerprint">Sonradan başqa barmaq izi əlavə etsəniz, bu telefonda təsdiq yenidən təsdiq edənə qədər dayanır.</string>

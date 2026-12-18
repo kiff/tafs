@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
+    <string name="approval_ask_paused_row">Saklandy: bir sagadyň içinde onuň üç soragy ret edildi ýa-da jogapsyz galdy.</string>
     <string name="approval_ask_paused_unnamed">Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Bu telefondan tassyklamak üçin KIFF bilen täzeden giriň.</string>
     <string name="approval_key_not_accepted">KIFF bu enjamyň tassyklama açaryny kabul etmedi. Täzeden synanyşyň.</string>
     <string name="approval_key_not_accepted_support">Henizem işlemeýärmi? support@kiff.dev salgysyna ýazyň.</string>
+    <string name="approval_let_ask_again">Bu kompýutere täzeden soramaga rugsat beriň</string>
     <string name="approval_locked_after_too_many_tries">%1$s gaty köp synanyşykdan soň gulplandy. Bu %2$s-i gulplaň, ony paroly bilen açyň, soňra täzeden barlaň.</string>
     <string name="approval_locked_unlock_device">%1$s gaty köp synanyşykdan soň gulplandy. Bu enjamy paroly bilen açyň, soňra täzeden synanyşyň.</string>
     <string name="approval_new_fingerprint">Soňra başga barmak yzy goşsaňyz, bu telefonda tassyklamak siz täzeden tassyklaýançaňyz durýar.</string>
