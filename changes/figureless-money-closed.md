@@ -1,1 +1,1 @@
-- **Setup:** a refund or other money tool you agreed with no amount stays closed: Coach never drafts its Card open without your figures, and asks you for them first ([coach.md](docs/coach.md)).
+- **Setup:** a refund or other money tool you agreed with no amount stays closed: Coach never drafts its Card open without your figures, and asks you for them first. A tool you agreed asks you each time, a write or a money tool as much as a read, is signed only on Cards where KIFF holds every call for you ([coach.md](docs/coach.md)).

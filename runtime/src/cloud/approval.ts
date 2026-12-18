@@ -954,7 +954,7 @@ export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner befor
  * Said when a Card opens money on a write the owner's rules gave no amount (moneyUnopened): the owner opens money with
  * their own figures, so Coach never drafts it open without them, and never adds one of its own.
  */
-export const MONEY_UNOPENED = (tool: string, action: string, asks: boolean) => `failed: the draft opens money on "${tool}" (${action}), but the rules the owner agreed give it no amount, so its money stays closed: ${asks ? `they agreed it asks them each time, and a Card set to refuse never asks. Open money on it only on Cards with on_exceed "owner"` : `no Card opens money on it until they agree its figures. Draft its Card without opening money (KIFF then refuses its money calls), or ask the owner for each call's cap and a total over a window, show the rules again with them, and draft once they tap agree`}. Never add a figure, a total or KIFF's count the owner didn't agree, and change nothing else.`;
+export const MONEY_UNOPENED = (tool: string, action: string) => `failed: the draft opens money on "${tool}" (${action}), but the rules the owner agreed give it no amount, so its money stays closed: no Card opens money on it until they agree its figures. Draft its Card without opening money (KIFF then refuses its money calls), or ask the owner for each call's cap and a total over a window, show the rules again with them, and draft once they tap agree. Never add a figure, a total or KIFF's count the owner didn't agree, and change nothing else.`;
 
 export const ASK_UNHELD = (tool: string, action: string, gate: string) => `failed: the rules the owner agreed say "${tool}" asks them each time, but ${gate ? `KIFF would run calls of "${action}" on these Cards without asking (its gate on the draft is "${gate}")` : `KIFF has no class stored for "${action}" on these Cards, so nothing proves it asks: name it on the Card as KIFF's connection list names the tool`}, so the Card isn't what they agreed. Keep the ask: every Card covering "${action}" holds each call for the owner (on the money lookups' Card, its grant opening [{class: "money"}] alone, with no kind of its own, no total, on_exceed "owner"; or a count of 0 a day on a Card with on_exceed "owner"), and draft it again changing nothing else. Never show it to the owner as a read that goes ahead unless they ask for that.`;
 
@@ -1648,10 +1648,10 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (!off) {
     // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
     // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
-    // Money stays closed until the owner opens it with an amount (2.6): a figureless rule never signs a Card opening money,
+    // Money stays closed until the owner opens it with an amount: a figureless rule never signs a Card opening money,
     // checked before any figure to drop, so no refusal's words lead to a draft that opens it bare.
     const closed = moneyUnopened([grant, ...others], cards, rules);
-    if (closed) return { outcome: "answered", answer: MONEY_UNOPENED(closed.tool, closed.action, closed.asks), note: W.rulesFigures(closed.tool), code: "rules_money_unopened" };
+    if (closed) return { outcome: "answered", answer: MONEY_UNOPENED(closed.tool, closed.action), note: W.rulesFigures(closed.tool), code: "rules_money_unopened" };
     const unheld = askUnheld([grant, ...others], cards, rules);
     if (unheld) return { outcome: "answered", answer: ASK_UNHELD(unheld.tool, unheld.action, unheld.gate), note: W.rulesOnExceed(unheld.tool), code: "rules_ask_unheld" };
     // A limit the owner never agreed, in any window, is never signed (Eval 43927756622: an hour's €50 held, beside the

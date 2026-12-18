@@ -238,6 +238,9 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
   return out.length ? out : reads;
 }
 
+/** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
+const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
+
 async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
@@ -1656,7 +1659,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   it("never signs a draft whose Cards cover a door tool: those Cards are only the ones given on the taf's doors", async () => {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
-    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH };
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered] };
     expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
@@ -1680,7 +1683,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   it("signs a draft's item Cards only when the account's item tools are ready, and only exactly as tafs cloud gives them", async () => {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
-    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH };
     const write = { id: "items-write", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
     const read = { id: "items-read", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
     const ours = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
@@ -1759,7 +1762,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a draft read without its Cards is never signed, whatever the grant: read again, every check runs or nothing is signed", async () => {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
-    const covered = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] }];
+    const covered = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }];
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     // A read that didn't bring the Cards: read again, nothing to sign, Coach told nothing.
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x" };
@@ -1840,7 +1843,7 @@ describe("a half-made connection from an earlier conversation: resumed only for 
   // The Coach run (this conversation) began at NOW; a day earlier is an earlier conversation's.
   const EARLIER = "2026-10-15T12:00:00Z";
   const TOOLS = [{ tool: "refund", name: "refund" }];
-  const CARD = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), aggregates: [] }];
+  const CARD = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: ASKS_EACH }];
   const resumed = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) =>
     grant({ status: "pending", ...over }, { created_at: EARLIER, tools: TOOLS, ...request });
   const ask = (g: ReturnType<typeof grant>, draft?: string) =>
@@ -3476,7 +3479,7 @@ describe("each waiting approval card says what its fingerprint signs", () => {
 describe("never signs a Card that allows more than the taf's connections give", () => {
   const TOOLS = { tools: [{ tool: "refund", name: "refund_k3f9" }] };
   const API = { kind: "api_key", api: { url: "https://example.com/desk/openapi.json", digest: "a".repeat(64), base: "https://desk.example.com/v1", auth: { in: "header", name: "X-Desk-Key" } }, ...TOOLS };
-  const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], aggregates: [] }];
+  const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], on_exceed: "owner", aggregates: ASKS_EACH }];
 
   for (const [step, made] of [
     ["tools_and_cards", () => grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, TOOLS)],
@@ -3791,7 +3794,7 @@ describe("a Card over two apps approves every app's tools, or says which waits (
   const stripe = (over: Record<string, unknown> = {}) =>
     grant({ id: "g_2", vendor: "Stripe", connected: [{ tool: "list_customers", name: "list_customers_k3f9" }], ...over },
       { tools: [{ tool: "list_customers", name: "list_customers_k3f9" }, { tool: "create_coupon", name: "create_coupon_k3f9" }] });
-  const both = { grants: [{ action: "send_draft_m1" }, { action: "list_customers_k3f9" }, { action: "create_coupon_k3f9" }], aggregates: [] };
+  const both = { on_exceed: "refuse", grants: [{ action: "send_draft_m1" }, { action: "list_customers_k3f9" }, { action: "create_coupon_k3f9" }], aggregates: [] };
 
   async function twoApps(stripeNow = stripe()) {
     const s = services();
@@ -3881,7 +3884,7 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
   const CHECK = "/v1/connect/grants/g_1/check";
   const tools = [{ tool: "list_charges", name: "list_charges_noyy", title: "List charges", read_only: true },
     { tool: "create_refund", name: "refund_charge", title: "Refund a charge" }];
-  const card = (actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: [] }];
+  const card = (actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: ASKS_EACH }];
 
   it("answers the refusal Approve would, with its reason code, and ok with the version once the draft passes", async () => {
     const s = services();
@@ -4027,7 +4030,7 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const tools = [{ tool: "list_charges", name: "list_charges_noyy", title: "List charges", read_only: true },
     { tool: "create_refund", name: "refund_charge", title: "Refund a charge" }];
-  const card = (actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: [] }];
+  const card = (actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: ASKS_EACH }];
   const a1 = (r: { body: Record<string, unknown> }) =>
     (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string } }>).find((c) => c.component.id === "a1");
   /** The precheck's keys for a card's showing (precheckKeys): the draft, its version, the chat, then the card's id, run and place. */
@@ -4372,7 +4375,7 @@ describe("the chat's read checks a Card signed with its tools or key too, before
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const TOOLS = { tools: [{ tool: "refund", name: "refund_k3f9" }] };
   const API = { kind: "api_key", api: { url: "https://example.com/desk/openapi.json", digest: "a".repeat(64), base: "https://desk.example.com/v1", auth: { in: "header", name: "X-Desk-Key" } }, ...TOOLS };
-  const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], aggregates: [] }];
+  const cards = (extra: string[]) => [{ grants: [{ action: "refund_k3f9" }, { action: "list_charges_k3f9" }, ...extra.map((action) => ({ action }))], on_exceed: "owner", aggregates: ASKS_EACH }];
   const a1 = (r: { body: Record<string, unknown> }) =>
     (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string } }>).find((c) => c.component.id === "a1");
 
@@ -4534,7 +4537,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
     { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
   const cards = (refund: string) => [
-    // The refund's rule names no amount, so its Card keeps money closed (2.6: moneyUnopened): these rows are about
+    // The refund's rule names no amount, so its Card keeps money closed (moneyUnopened): these rows are about
     // on_exceed and the notice, never about opening money.
     { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3" }], aggregates: [] },
     { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
@@ -4810,7 +4813,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
   });
 
-  // E1 L2 B24 (2.6, money closed until the owner opens it; qa-kiff 18 Dec): a refund agreed with no amount, as refusing,
+  // E1 L2 B24 (money stays closed until the owner opens it): a refund agreed with no amount, as refusing,
   // never signs a Card opening money, bare, with KIFF's count or with a total it never named, and Coach hears to keep it
   // closed or ask for figures, never to drop a figure and send it again open. Closed, it's signed. Agreed as asking each
   // time, money opens only on a Card that comes home (KIFF asks before each money call).
@@ -4825,7 +4828,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       t.rules("rules-1", RULES);
       const r = await t.tap();
       expect(r, why).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-      expect(String(r.answer), why).toContain(MONEY_UNOPENED("Refund a charge", "refund_charge_k3", false));
+      expect(String(r.answer), why).toContain(MONEY_UNOPENED("Refund a charge", "refund_charge_k3"));
       expect(String(r.answer), why).not.toContain("Draft it again without that one");
       expect(t.s.checks, why).toEqual([]);
     }
@@ -4840,10 +4843,42 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const r = await refusing.tap();
     expect(r).toMatchObject({ outcome: "answered" });
     expect(String(r.answer)).not.toContain("draft opens money");
-    const home = await setUp("owner");
-    home.s.drafts.drf_1.cards = open("owner", []);
-    home.rules("rules-1", asks);
-    expect(String((await home.tap()).answer ?? "")).not.toContain("draft opens money");
+    // Coming home isn't enough on its own: every money call must be held for the owner. With no gate KIFF proves nothing,
+    // and a gate that lets calls run is refused by name; KIFF's gate "asks", or a count of 0 a day, holds each call.
+    const home = async (gate: string | undefined, aggregates: unknown[] = []) => {
+      const t = await setUp("owner");
+      const [c1, c2] = open("owner", aggregates);
+      const held = { action: "refund_charge_k3", opens: [{ class: "money" }] };
+      t.s.drafts.drf_1.cards = [{ ...c1, grants: [gate === undefined ? held : { ...held, gate }] }, c2];
+      t.rules("rules-1", asks);
+      return t.tap();
+    };
+    for (const [gate, said] of [[undefined, ""], ["none", "none"], ["money", "money"]] as const) {
+      const r = await home(gate);
+      expect(r, String(gate)).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer), String(gate)).toContain(ASK_UNHELD("Refund a charge", "refund_charge_k3", said));
+      expect(String(r.answer), String(gate)).not.toContain("draft opens money");
+    }
+    expect(await home("asks")).toMatchObject({ outcome: "sign" });
+    expect(await home(undefined, ASKS_EACH)).toMatchObject({ outcome: "sign" });
+    // A home Card that bounds money runs its calls unasked up to its figures (KIFF's BoundedMoney): `within`, a cap on each
+    // call, a total of the day's amount, any one of them, are figures the owner never gave, so it stays closed, gate or not.
+    const cap = { action: "refund_charge_k3", gate: "asks", opens: [{ class: "MONEY" }], per_action_max: [{ quantity: "amount", max: 5000 }] };
+    for (const [why, grant, aggregates] of [
+      ["within, a cap and a day's total", { ...cap, opens: [{ class: "money", within: true }] }, [day]],
+      ["within alone", { action: "refund_charge_k3", gate: "asks", opens: [{ class: "money", within: true }] }, []],
+      ["a cap on each call, class in capitals", cap, []],
+      ["a day's total", { action: "refund_charge_k3", gate: "asks", opens: [{ class: "money" }] }, [day]],
+    ] as const) {
+      const t = await setUp("owner");
+      const [c1, c2] = open("owner", aggregates as unknown as unknown[]);
+      t.s.drafts.drf_1.cards = [{ ...c1, grants: [grant] }, c2];
+      t.rules("rules-1", asks);
+      const r = await t.tap();
+      expect(r, why).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(r.answer), why).toContain(MONEY_UNOPENED("Refund a charge", "refund_charge_k3"));
+      expect(t.s.checks, why).toEqual([]);
+    }
   });
 
   it("a Card whose on_exceed is the agreed rule's is signed; one that isn't is refused, and Coach hears the fix", async () => {
@@ -5908,7 +5943,7 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     tools: [{ tool, name: `${tool}_k3`, title }] });
   const mailbox = () => grant({ id: "g_1", vendor: "desk.example.com", title: "desk.example.com" }, base("mail", "send_mail", "Send an email"));
   const books = () => grant({ id: "g_2", vendor: "desk.example.com", title: "desk.example.com" }, base("books", "list_invoices", "List invoices"));
-  const both = [{ id: "c1", subject: "refunds-x", grants: [{ action: "send_mail_k3" }, { action: "list_invoices_k3" }], aggregates: [] }];
+  const both = [{ id: "c1", subject: "refunds-x", grants: [{ action: "send_mail_k3" }, { action: "list_invoices_k3" }], on_exceed: "owner", aggregates: ASKS_EACH }];
   const card = (r: { body: Record<string, unknown> }, id: string) =>
     (r.body.components as Array<{ component: { id?: string; signs?: { card?: boolean } }; answer?: { state: string } }>).find((c) => c.component.id === id);
 
@@ -6016,7 +6051,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     const window = services();
     window.drafts.drf_door = { ...DOOR, confirm_key: "window" } as Services["drafts"][string];
     expect(await signsOf(window)).toEqual({ card: true, takes: "tap" });
-    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     for (const [name, draft, grants] of [
       ["a draft with a Card", { ...DOOR, cards: [card] }, []],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
@@ -6086,7 +6121,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     hostile.drafts.drf_door = { ...DOOR, label: `Mail${String.fromCharCode(0x202e)} echo${String.fromCharCode(10)}Approve all` } as Services["drafts"][string];
     expect((await cardOf(hostile))?.title).toBe("Set up Mail echo Approve all");
     // Nothing checked, nothing said: a Card, an app's grant, a confirmed draft, an unread one, no draft at KIFF.
-    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     for (const [name, draft, grants] of [
       ["a draft with a Card", { ...DOOR, cards: [card] }, []],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
@@ -6142,7 +6177,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
   });
 
   it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {
-    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     for (const [name, draft, grants, code] of [
       ["a draft with a Card", { ...DOOR, cards: [card] }, [grant()], /^failed: the draft drf_door has Cards, so it's a taf with an app/],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], /^failed: planque holds a connection for this taf's agent/],
@@ -6235,7 +6270,7 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
   });
 
   it("refuses with Approve's code: a taf with an app, another version, a confirmed draft, a removed taf, no draft at KIFF", async () => {
-    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     const cases: Array<[string, Services["drafts"][string] | null, unknown[], Record<string, unknown>]> = [
       ["a draft with a Card", { ...DOOR, cards: [card] }, [], { outcome: "answered", code: "no_app_has_cards" }],
       // A declined app's grant still pending under the same taf's agent: a taf with an app, approved with its grant.
@@ -6282,7 +6317,7 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
 
   // One set of checks: each refusal is the route's and Approve's, with the same code (Approve's is in its log line).
   it("refuses each draft with the code Approve refuses it with", async () => {
-    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     const cases: Array<[string, Services["drafts"][string] | null, unknown[], string]> = [
       ["a draft with a Card", { ...DOOR, cards: [card] }, [], "no_app_has_cards"],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], "no_app_has_grant"],
@@ -6510,7 +6545,7 @@ describe("a taf with no app and its item Cards", () => {
   });
 
   it("never signs a third Card, item Cards not as tafs cloud gives them, or item Cards while the tools aren't ready", async () => {
-    const other = { id: "c1", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const other = { id: "c1", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     for (const [name, cards, code] of [
       ["a third Card", [WRITE, READ, other], /^failed: the draft drf_items has Cards, so it's a taf with an app/],
       ["an item action on another Card", [WRITE, READ, { ...other, grants: [{ action: "tafs_create_item" }] }], /isn't an item Card/],
@@ -6547,11 +6582,11 @@ describe("a taf with no app and its item Cards", () => {
       // The grant path: the same.
       const g = services();
       g.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
-      g.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] }, WRITE, READ] };
+      g.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }, WRITE, READ] };
       const gr = (await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
       expect(String(gr.answer)).toMatch(/^failed: tafs cloud couldn't read whether the account's item tools are ready/);
       // A draft with no item Card never reads them, so their read can't refuse it.
-      g.drafts.drf_1.cards = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] }];
+      g.drafts.drf_1.cards = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }];
       expect((await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
     } finally {
       spy.mockRestore();
@@ -6897,7 +6932,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const card = (grant: Record<string, unknown>) => ({ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_ticket_k3", ...grant }], aggregates: [] });
       return [
         { n: "17a delete asks each time, opened and asking", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ opens: [{ class: "delete" }], gate: "asks", tool_class: "delete" })], want: { outcome: "sign" }, why: "a delete opened on a Card that comes home, KIFF asking" },
-        { n: "17b delete asks each time, not opened", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ gate: "closed", tool_class: "delete" })], want: { outcome: "sign" }, why: "GAP, pinned as it is today: signed though every call is refused, where the owner agreed each one asks (the money case, row 15, is refused); the fix widens the asks-each-time check to writes" },
+        { n: "17b delete asks each time, not opened", tools: [del], rules: [rule], text: "Deletes tickets: asks you each time.", connections: conns, cards: [card({ gate: "closed", tool_class: "delete" })], want: { outcome: "answered", answer: expect.stringContaining('KIFF would run calls of "delete_ticket_k3" on these Cards without asking (its gate on the draft is "closed")') }, why: "every call refused where the owner agreed each one asks: the asks-each-time check reads writes too, as row 15 refuses money" },
       ];
     })(),
     { n: "22 a newer notice, not agreed", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("isn't agreed yet, so the owner is looking at rules they haven't agreed to") }, why: "the owner's last notice isn't the one they agreed" },
