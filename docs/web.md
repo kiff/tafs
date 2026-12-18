@@ -9,8 +9,9 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, Home, the chats (a taf's and Coach's), and Needs you with asking the phone.** Settings and
-Connected apps, and the hosting follow, each in its own batch.
+**Built so far: signing in, adding the browser with a phone, Home, the chats (a taf's and Coach's, and Coach's start),
+Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
+approval (see Hosting).
 
 ## Signing in
 
