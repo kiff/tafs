@@ -1,6 +1,7 @@
 """runner_pick.py: our runner while one is free, GitHub's once the pool is full."""
 import io
 import os
+import re
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
@@ -71,18 +72,51 @@ class Main(unittest.TestCase):
 
     @mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "kiff/tafs", "GITHUB_RUN_ID": "7"})
     def test_this_run_is_left_out(self):
+        asked = []
+
         def gh(path):
+            asked.append(path)
             if "/workflows/" in path:
                 return {"workflow_runs": [{"id": 7}, {"id": 8}] if "in_progress" in path else []}
-            self.assertNotIn("/runs/7/", path)
             return {"jobs": [job("in_progress", MAC)]}
         with mock.patch.object(runner_pick, "gh", side_effect=gh):
-            where, _ = self.run_main(["x", "cloud-mac", "2", "ios.yml"])
+            where, why = self.run_main(["x", "cloud-mac", "2", "ios.yml"])
         self.assertEqual(where, "own")
+        self.assertIn("1 of 2", why)  # run 8's job only; run 7 (this run) would make it 2 of 2
+        self.assertFalse([p for p in asked if "/runs/7/" in p])
 
     def test_bad_usage_exits(self):
         with self.assertRaises(SystemExit):
             runner_pick.main(["x", "cloud-mac", "two", "ios.yml"])
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def block(workflow, job):
+    with open(os.path.join(HERE, "..", ".github", "workflows", workflow), encoding="utf-8") as f:
+        text = f.read()
+    # The job's lines, up to the next job (a line at two spaces' indent: a key or a comment).
+    return re.split(r"\n\n  (?=[a-z#])", text.split("\n  %s:\n" % job, 1)[1], 1)[0]
+
+
+class Wiring(unittest.TestCase):
+    def test_ios_overflows_only_a_pull_request(self):
+        b = block("ios.yml", "mac-label")
+        self.assertIn('[ "$EVENT" = pull_request ]', b)
+        self.assertNotIn('"$EVENT" = push', b)
+        self.assertNotIn("workflow_dispatch", b.split("run: |", 1)[1])
+        self.assertIn("ref: main", b)
+
+    def test_android_pick_keeps_its_guard_and_the_pc_on_a_failed_pick(self):
+        pick = block("android.yml", "pc-pick")
+        self.assertIn("vars.PC_CI == 'on' && github.event_name == 'pull_request'", pick)
+        self.assertIn("head.repo.full_name == 'kiff/tafs'", pick)
+        self.assertIn("dependabot[bot]", pick)
+        self.assertIn("working-directory: .", pick)
+        self.assertIn("ref: main", pick)
+        rb = block("android.yml", "release-build")
+        self.assertIn("needs.pc-pick.result == 'skipped' || needs.pc-pick.outputs.where == 'github'", rb)
 
 
 if __name__ == "__main__":

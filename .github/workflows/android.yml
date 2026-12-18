@@ -77,7 +77,7 @@ jobs:
           fetch-depth: 0
       - name: The gate's own tests
         working-directory: .
-        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py
+        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py scripts/test_runner_pick.py
       - id: diff
         working-directory: .
         env:
@@ -99,7 +99,7 @@ jobs:
   # The unit tests (the app's logic against a fake KIFF and tafs cloud, no phone), and a
   # debug build of the app and of its UI tests.
   test:
-    # On GitHub's runner, always. The PC runner (pc-ci, docs/android-app.md "The PC runner") takes `release-build` alone, so
+    # On GitHub's runner, always. The PC runner (pc-ci, docs/android-app.md "The PC runner") takes `release-build` alone (while it's free), so
     # a pull request's two build jobs split between the two and run side by side: one runner taking both left pull
     # requests queued behind each other. pc-ci's job-started hook (ci/pc-ci/job-started.sh) still allows this job, and
     # refuses any other job, workflow, event or repository.
@@ -214,25 +214,34 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: The PC, or GitHub's runner while the PC is full
         id: pick
+        # At the root: the file's default working directory (android/) isn't in this sparse checkout.
+        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           SLOTS: ${{ vars.PC_CI_SLOTS || '1' }}
         run: |
           where=own
-          [ -f scripts/runner_pick.py ] && where=$(python3 scripts/runner_pick.py pc-ci "$SLOTS" android.yml)
+          # A minute at most; a slow read keeps the PC.
+          if [ -f scripts/runner_pick.py ]; then
+            where=$(timeout 60 python3 scripts/runner_pick.py pc-ci "$SLOTS" android.yml) || where=own
+          fi
+          [ "$where" = github ] || where=own
           echo "where=$where" >> "$GITHUB_OUTPUT"
 
   # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
   # the one started on an emulator (release-start): built once, tested as built.
   release-build:
-    # On pc-ci for a same-repository pull request a person opened, PC_CI on; `test` runs beside it on GitHub's runner. So
+    # On pc-ci for a same-repository pull request a person opened, PC_CI on, while the PC is free (pc-pick, above); else
+    # GitHub's runner. `test` runs beside it on GitHub's runner. So
     # one of a pull request's two build jobs leaves GitHub's runners to main and the UI shards. Unsigned, and it reads only
     # GOOGLE_SERVICES_JSON, as `test` does; on a pull request its Gradle cache is read-only, so nothing it does
     # reaches main. Its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners.
     # A pull request of words, docs or images only skips it (`changes`), and `release-start` with it.
     needs: [changes, pc-pick]
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.app != 'false') }}
-    runs-on: ${{ needs.pc-pick.outputs.where == 'own' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    # GitHub's runner when pc-pick didn't run (its guard: PC_CI off, not a pull request, a fork's, Dependabot's) or said
+    # "github"; a pick that ran and failed keeps the PC, as before this job existed.
+    runs-on: ${{ (needs.pc-pick.result == 'skipped' || needs.pc-pick.outputs.where == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","pc-ci"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -319,11 +319,12 @@ jobs:
         run: |
           one() { if [ "$OWN" = true ] && [ "$2" = on ]; then echo "$1-$(openssl rand -hex 16)"; else echo macos-26; fi; }
           ci=$(one cloud-mac "$CLOUD_MAC")
-          # Fluid, not fixed: a pull request's or a push's tests go to GitHub's macos-26 while every cloud Mac
-          # (CLOUD_MAC_HOSTS) is taken, so they never queue behind ours while GitHub's sit free. A dispatch always waits
-          # for a cloud Mac: a release's tests build with the Xcode it ships with. A failed read keeps the cloud Mac.
-          if [ "$ci" != macos-26 ] && { [ "$EVENT" = pull_request ] || [ "$EVENT" = push ]; } && [ -f scripts/runner_pick.py ] \
-            && [ "$(python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" ios.yml ios-k5.yml mac-testflight.yml)" = github ]; then
+          # Fluid, not fixed: a pull request's tests go to GitHub's macos-26 while every cloud Mac (CLOUD_MAC_HOSTS) is
+          # taken, so they never queue behind ours while GitHub's sit free. A push to main and a dispatch always wait for
+          # a cloud Mac: a release can skip `test` on main's passed run (changes.tested), and a release's tests build with
+          # the Xcode it ships with. A failed or slow read (a minute at most) keeps the cloud Mac.
+          if [ "$ci" != macos-26 ] && [ "$EVENT" = pull_request ] && [ -f scripts/runner_pick.py ] \
+            && [ "$(timeout 60 python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" ios.yml ios-k5.yml mac-testflight.yml)" = github ]; then
             ci=macos-26
           fi
           echo "ci=$ci" >> "$GITHUB_OUTPUT"

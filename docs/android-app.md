@@ -398,9 +398,12 @@ push to main never runs there: main's caches (Gradle's, and the emulator's image
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed.
+
 **Only while the PC is free.** A first job, `pc-pick`, counts the `pc-ci` jobs already queued or running
 (`scripts/runner_pick.py`, main's copy, with a read-only token). While there are `PC_CI_SLOTS` of them (1 when unset), the
-next `release-build` goes to GitHub's `ubuntu-latest` instead of queuing behind the PC. A failed read keeps the PC. The runner takes one job at a time and never keeps anything between jobs:
+next `release-build` goes to GitHub's `ubuntu-latest` instead of queuing behind the PC. A failed or slow read keeps
+the PC.
+ The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
   job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
