@@ -75,7 +75,7 @@ describe("the Chrome extension's side panel routes (extension-cors.ts)", () => {
 // origin exactly, its own routes, its bearer in a header, never `*`, never credentials.
 describe("tafs on the web's routes (extension-cors.ts)", () => {
   const WEB = "https://tafs.kiff.dev";
-  const WEB_ROUTES = ["/v1/home", "/v1/tafs", "/v1/recipes", "/v1/usage/balance", "/v1/halt", "/v1/setup", "/v1/tafs/taf-1/conversation",
+  const WEB_ROUTES = ["/v1/home", "/v1/setup", "/v1/tafs/taf-1/conversation",
     "/v1/tafs/taf-1/conversation/s-1", "/v1/tafs/taf-1/messages", "/v1/tafs/taf-1/steer", "/v1/tafs/taf-1/components/c-1/answer", "/v1/me/ai-consent"];
 
   it("answer its preflight from its one address: 204, GET and POST, its bearer, JSON, its zone and app headers, no credentials", () => {
@@ -99,7 +99,8 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
       expect(extensionPreflight(ev("OPTIONS", "/v1/home", o)), o).toBeUndefined();
       expect(withExtensionCORS(ev("GET", "/v1/home", o), answer()).headers["access-control-allow-origin"], o).toBeUndefined();
     }
-    for (const path of ["/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x"]) {
+    // Nor a route the web doesn't call yet: the batch that first calls it adds it.
+    for (const path of ["/v1/recipes", "/v1/usage/balance", "/v1/halt", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x"]) {
       expect(extensionPreflight(ev("OPTIONS", path, WEB)), path).toBeUndefined();
       expect(withExtensionCORS(ev("GET", path, WEB), answer()).headers["access-control-allow-origin"], path).toBeUndefined();
     }

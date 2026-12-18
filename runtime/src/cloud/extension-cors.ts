@@ -32,16 +32,12 @@ const EXTENSION_ROUTES = [
 const WEB_ORIGIN = "https://tafs.kiff.dev";
 
 /**
- * The routes tafs on the web calls: Home, the account's tafs, the recipes, the balance and the halt (sign-in and Home);
- * Coach's and a taf's conversation, a message, a steer and a card's answer, and the AI consent (a taf's chat). Archiving and
- * files stay the apps'.
+ * The routes tafs on the web calls, and no more: Home (sign-in and Home); Coach's and a taf's conversation, a message, a
+ * steer and a card's answer, and the AI consent (a taf's chat). A route goes on this list with the web's change that first
+ * calls it, so none is open before it's used. Archiving and files stay the apps'.
  */
 const WEB_ROUTES = [
   /^\/v1\/home$/,
-  /^\/v1\/tafs$/,
-  /^\/v1\/recipes$/,
-  /^\/v1\/usage\/balance$/,
-  /^\/v1\/halt$/,
   /^\/v1\/setup$/,
   /^\/v1\/tafs\/[^/]+\/conversation$/,
   /^\/v1\/tafs\/[^/]+\/conversation\/[^/]+$/,
