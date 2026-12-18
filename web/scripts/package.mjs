@@ -7,7 +7,7 @@
 //   node web/scripts/package.mjs [out]   (default: web/dist)
 
 import { readFile, writeFile, mkdir, rm, access } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FILES } from "../src/words.js";
 
@@ -77,11 +77,23 @@ export async function check(list) {
   return missing;
 }
 
+/**
+ * Whether `out` may hold the package. It's emptied first, so it must be a folder of its own: never the repository, a
+ * folder that holds it, or one of the repository's folders other than web/dist. Reads nothing and writes nothing.
+ */
+export function outputOK(out) {
+  const target = resolve(out);
+  const holdsRepo = !relative(target, ROOT).startsWith("..");
+  const inRepo = !relative(ROOT, target).startsWith("..");
+  return !holdsRepo && (!inRepo || target === resolve(ROOT, "web/dist"));
+}
+
 /** Writes the package to `out`, after checking it. Returns the served paths. */
 export async function pack(out) {
   const list = await files();
   const missing = await check(list);
   if (missing.length) throw new Error(`the package misses: ${missing.join(", ")}`);
+  if (!outputOK(out)) throw new Error(`${out}: the package goes into a folder of its own, or web/dist`);
   await rm(out, { recursive: true, force: true });
   for (const { from, to } of list) {
     // Every write stays inside `out`.
