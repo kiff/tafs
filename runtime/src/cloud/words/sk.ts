@@ -173,6 +173,7 @@ export const sk: Words = {
   approval_rules_unpinned: (tool: string) => `Pravidlá, s ktorými ste súhlasili, hovoria, že pripojenie drží pravidlo pre „${tool}“, ale nedrží. Nič nebolo schválené. Coach vám pravidlá ukáže znova.`,
   approval_rules_figures: (tool: string) => `Táto Card má pre „${tool}“ limit, ktorý nie je ten z pravidiel, s ktorými ste súhlasili. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_card_lines: "Slová tejto Card nezodpovedali tomu, čo povoľuje. Nič nebolo schválené. Coach ju pripraví znova.",
+  approval_rules_line_figure: (figure: string) => `Pravidlá, s ktorými ste súhlasili, uvádzajú ${figure}, ale žiadny limit v nich nie je ${figure}, takže by ho žiadna Card nedodržala. Nič nebolo schválené. Coach pravidlá ukáže znova, aby ste s nimi najprv súhlasili.`,
   approval_rules_unsaid: "Pravidlá, s ktorými ste súhlasili, neuvádzali každý limit, ktorý táto Card obsahuje. Nič nebolo schválené. Coach pravidlá ukáže znova s každým limitom, aby ste s nimi najprv súhlasili.",
   approval_rules_unagreed: "Coach to pripravil skôr, než ste súhlasili s pravidlami, ktoré ukázal. Nič nebolo schválené. Najprv s pravidlami súhlaste a Coach to pripraví znova.",
   approval_rules_required: "Coach to pripravil bez toho, aby vám ukázal pravidlá, s ktorými máte súhlasiť. Nič nebolo schválené. Coach vám najprv ukáže pravidlá.",

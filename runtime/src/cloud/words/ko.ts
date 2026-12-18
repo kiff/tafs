@@ -177,6 +177,7 @@ export const ko: Words = {
   approval_rules_unpinned: (tool: string) => `내가 합의한 규칙에는 연결이 "${tool}"에 대한 규칙을 유지한다고 되어 있지만, 실제로는 그렇지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 줍니다.`,
   approval_rules_figures: (tool: string) => `이 Card에 있는 "${tool}"의 한도가 내가 합의한 규칙의 한도와 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_card_lines: "이 Card의 문구가 이 Card가 허용하는 내용과 맞지 않았습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
+  approval_rules_line_figure: (figure: string) => `내가 합의한 규칙에는 ${figure}(이)라고 되어 있지만, 그 안에 ${figure}인 한도가 없어 어떤 Card도 이를 지키지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 주니, 먼저 합의하세요.`,
   approval_rules_unsaid: "내가 합의한 규칙에 이 Card의 모든 한도가 나와 있지 않았습니다. 승인된 것은 없습니다. Coach가 각 한도를 담은 규칙을 다시 보여 주니, 먼저 합의하세요.",
   approval_rules_unagreed: "Coach가 보여 준 규칙에 내가 합의하기 전에 이 초안을 작성했습니다. 승인된 것은 없습니다. 먼저 규칙에 합의하면 Coach가 다시 초안을 작성합니다.",
   approval_rules_required: "Coach가 합의할 규칙을 보여 주지 않고 이 초안을 작성했습니다. 승인된 것은 없습니다. Coach가 먼저 규칙을 보여 줍니다.",

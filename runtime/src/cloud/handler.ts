@@ -4811,10 +4811,11 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
-  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is dropped.
+  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is
+  // dropped. No app draws them yet: the owner reads the notice's text, Coach's (docs/coach.md).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    // A money tool's words are its limit lines alone: the notice's own lines about one are dropped (withoutMoneyLines).
+    // The notice's own lines about a money tool are dropped from what's sent (withoutMoneyLines); its text keeps them.
     const rest = withoutMoneyLines(given);
     const lines = noticeLimitLines(rest, lang);
     return lines ? { ...rest, limit_lines: lines } : rest;
