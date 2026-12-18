@@ -948,6 +948,7 @@
     <string name="coach_improve_cant_find_work">វារកមិនឃើញការងារដែលវាគួរធ្វើ</string>
     <string name="coach_improve_how_is_it_going">តើវាដំណើរការយ៉ាងដូចម្តេច?</string>
     <string name="coach_improve_why_refused">ហេតុអ្វីបានជាមានអ្វីមួយត្រូវបានបដិសេធ ឬផ្អាកទុក?</string>
+    <string name="coach_improve_a_taf">កែលម្អ taf</string>
     <string name="coach_improve_line">ប្រាប់ពីអ្វីដែលគួរផ្លាស់ប្តូរ ឬសួរថាវាដំណើរការយ៉ាងណា។ របៀប Coach ចាប់ផ្តើមពីអ្វីដែល %1$s បានធ្វើ និងអ្វីដែល Card របស់វាអនុញ្ញាត។</string>
     <string name="coach_improve_no_files">ឯកសារទៅជាមួយសារបន្ទាប់របស់អ្នក៖ ផ្ញើសារនេះជាមុន បន្ទាប់មកភ្ជាប់ពួកវា។</string>
     <string name="coach_improve_taf">កែលម្អ %1$s</string>
@@ -2379,6 +2380,7 @@
     <string name="record_extra_room">កន្លែងបន្ថែមដោយអ្នក · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card របស់វាបានទទួលកន្លែងសម្រាប់សរុបនេះ រហូតដល់វាកំណត់ឡើងវិញ។ ប្រសិនបើលើសដែនកំណត់សម្រាប់ការហៅមួយផងដែរ ការហៅត្រូវបានផ្អាកទុកម្តងទៀតសម្រាប់នោះ</string>
     <string name="record_filter_all">ទាំងអស់</string>
+    <string name="record_filter_all_activity">សកម្មភាពទាំងអស់</string>
     <string name="record_filter_done">បានធ្វើ</string>
     <string name="record_filter_held">ផ្អាកទុក</string>
     <string name="record_filter_money_moved">លុយបានផ្លាស់ទី</string>

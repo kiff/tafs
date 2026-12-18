@@ -1016,6 +1016,7 @@
     <string name="coach_improve_cant_find_work">הוא לא מוצא את העבודה שהוא אמור לעשות</string>
     <string name="coach_improve_how_is_it_going">איך זה מתקדם?</string>
     <string name="coach_improve_why_refused">למה משהו נדחה או הוחזק?</string>
+    <string name="coach_improve_a_taf">שיפור taf</string>
     <string name="coach_improve_line">אפשר לומר מה צריך להשתנות, או לשאול איך זה מתקדם. מצב Coach מתחיל ממה ש-%1$s עשה ומה שה-Card שלו מתיר.</string>
     <string name="coach_improve_no_files">קבצים הולכים עם ההודעה הבאה שלך: קודם לשלוח את זו, ואז לצרף אותם.</string>
     <string name="coach_improve_taf">שיפור %1$s</string>
@@ -2535,6 +2536,7 @@
     <string name="record_extra_room">מקום נוסף על ידך · %1$s · %2$s</string>
     <string name="record_extra_room_detail">ה-Card שלו קיבל את המקום לסכום הכולל הזה, עד שיתאפס. אם הקריאה חורגת גם ממגבלה לקריאה אחת, היא מוחזקת שוב בגללה</string>
     <string name="record_filter_all">הכול</string>
+    <string name="record_filter_all_activity">כל הפעילות</string>
     <string name="record_filter_done">בוצע</string>
     <string name="record_filter_held">מוחזק</string>
     <string name="record_filter_money_moved">כסף הועבר</string>

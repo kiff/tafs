@@ -982,6 +982,7 @@
     <string name="coach_improve_cant_find_work">Хийх ёстой ажлаа олохгүй байна</string>
     <string name="coach_improve_how_is_it_going">Хэрхэн явж байна вэ?</string>
     <string name="coach_improve_why_refused">Яагаад ямар нэг зүйлээс татгалзсан эсвэл түр барьсан бэ?</string>
+    <string name="coach_improve_a_taf">Taf-ыг сайжруулах</string>
     <string name="coach_improve_line">Юу өөрчлөгдөх ёстойг хэлээрэй, эсвэл хэрхэн явж байгааг асуугаарай. Coach горим %1$s-ийн хийсэн зүйл болон түүний Card-ын зөвшөөрсөн зүйлээс эхэлнэ.</string>
     <string name="coach_improve_no_files">Файлууд таны дараагийн мессежтэй хамт явна: эхлээд үүнийг илгээгээд дараа нь хавсаргана уу.</string>
     <string name="coach_improve_taf">%1$s-ыг сайжруулах</string>
@@ -2457,6 +2458,7 @@
     <string name="record_extra_room">Та нэмэлт зай өгсөн · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Түүний Card энэ нийт дүнд зай авсан, шинэчлэгдэх хүртэл. Нэг дуудлагын хязгаараас бас хэтэрсэн бол дуудлагыг түүний төлөө дахин түр барина</string>
     <string name="record_filter_all">Бүгд</string>
+    <string name="record_filter_all_activity">Бүх үйл ажиллагаа</string>
     <string name="record_filter_done">Хийгдсэн</string>
     <string name="record_filter_held">Түр барьсан</string>
     <string name="record_filter_money_moved">Мөнгө шилжсэн</string>

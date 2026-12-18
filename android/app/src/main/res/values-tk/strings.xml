@@ -982,6 +982,7 @@
     <string name="coach_improve_cant_find_work">Ol etmeli işini tapyp bilmeýär</string>
     <string name="coach_improve_how_is_it_going">Işler nähili barýar?</string>
     <string name="coach_improve_why_refused">Näme üçin bir zat ret edildi ýa-da saklandy?</string>
+    <string name="coach_improve_a_taf">Bir taf-y kämilleşdiriň</string>
     <string name="coach_improve_line">Näme üýtgemelidigini aýdyň, ýa-da işleriň nähili barýandygyny soraň. Coach rejimi %1$s-yň eden zadyndan we Card-yň rugsat berýänindan başlaýar.</string>
     <string name="coach_improve_no_files">Faýllar indiki habaryňyz bilen gidýär: ilki muny iberiň, soňra olary goşuň.</string>
     <string name="coach_improve_taf">%1$s-y kämilleşdiriň</string>
@@ -2457,6 +2458,7 @@
     <string name="record_extra_room">Siz goşmaça ýer berdiňiz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Onuň Card-y bu jem üçin, täzeden başlanýança, ýer aldy. Bir çagyryş üçin çäkden hem artyk bolsa, çagyryş ol üçin täzeden saklanýar</string>
     <string name="record_filter_all">Hemmesi</string>
+    <string name="record_filter_all_activity">Ähli işjeňlik</string>
     <string name="record_filter_done">Edildi</string>
     <string name="record_filter_held">Saklanan</string>
     <string name="record_filter_money_moved">Pul geçdi</string>

@@ -982,6 +982,7 @@
     <string name="coach_improve_cant_find_work">Չի գտնում այն աշխատանքը, որ պետք է անի</string>
     <string name="coach_improve_how_is_it_going">Ինչպե՞ս է ընթանում։</string>
     <string name="coach_improve_why_refused">Ինչու՞ մերժվեց կամ պահվեց ինչ-որ բան։</string>
+    <string name="coach_improve_a_taf">Բարելավեք taf-ը</string>
     <string name="coach_improve_line">Ասեք, թե ինչ պետք է փոխվի, կամ հարցրեք, թե ինչպես է ընթանում։ Coach-ի ռեժիմը սկսվում է նրանից, ինչ արեց %1$s-ը և ինչ թույլատրում է նրա Card-ը։</string>
     <string name="coach_improve_no_files">Ֆայլերը գնում են ձեր հաջորդ հաղորդագրության հետ․ նախ ուղարկեք սա, ապա կցեք դրանք։</string>
     <string name="coach_improve_taf">Բարելավեք %1$s-ը</string>
@@ -2457,6 +2458,7 @@
     <string name="record_extra_room">Լրացուցիչ տարածք՝ ձեր կողմից · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Նրա Card-ը ստացավ տարածք այս ընդհանուրի համար, մինչև վերակայումը։ Եթե գերազանցում է նաև մեկ զանգի սահմանաչափը, զանգը նորից պահվում է դրա համար</string>
     <string name="record_filter_all">Բոլորը</string>
+    <string name="record_filter_all_activity">Ամբողջ գործունեությունը</string>
     <string name="record_filter_done">Կատարված</string>
     <string name="record_filter_held">Պահված</string>
     <string name="record_filter_money_moved">Գումարը տեղափոխվեց</string>

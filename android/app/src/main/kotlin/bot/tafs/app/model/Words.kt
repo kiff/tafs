@@ -1016,6 +1016,7 @@ object Words {
       val howIsItGoing: String get() = Res.s(R.string.coach_improve_how_is_it_going)
       val whyRefused: String get() = Res.s(R.string.coach_improve_why_refused)
     }
+    val improveATaf: String get() = Res.s(R.string.coach_improve_a_taf)
     fun improveLine(name: String): String = Res.s(R.string.coach_improve_line, name)
     val improveNoFiles: String get() = Res.s(R.string.coach_improve_no_files)
     fun improveTaf(taf: String): String = Res.s(R.string.coach_improve_taf, taf)
@@ -2568,6 +2569,7 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
+      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)
