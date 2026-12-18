@@ -651,8 +651,12 @@ final class ApprovalWindowTests: XCTestCase {
     }
 
     private func closes() -> [URLRequest] { sent("POST", "/v1/me/window/\(win)/close") }
+    private func renews() -> [URLRequest] { sent("POST", "/v1/me/window/\(win)/renew") }
 
-    func testTheWindowClosesAtOnceWhenTheAppLeavesOrTheScreenLocks() async throws {
+    /// The fingerprint session outlasts leaving the app (a vendor's sign-in page, the share sheet, a call), as on Android:
+    /// back on screen, the window is read again and the next approval is a tap. Only the screen locking (or KIFF's clock)
+    /// closes it, at once.
+    func testTheWindowStaysWhenTheAppLeavesAndClosesAtOnceWhenTheScreenLocks() async throws {
         let signer = TwoKeySigner()
         let now = WindowBox(Date(timeIntervalSince1970: 1_800_000_000))
         let model = await model(signer, clock: { now.value })
@@ -664,32 +668,89 @@ final class ApprovalWindowTests: XCTestCase {
         // The window asked for runs five minutes from the Face ID, by this phone's clock.
         XCTAssertEqual(json(sent("POST", "/v1/me/window").first)["expires"] as? String, "2027-01-15T08:05:00Z")
 
-        // Leaving the app closes it at once, device-signed, and its words go.
-        model.wentToBackground()
-        // Its words and its taf go before KIFF answers: back on screen at once, no card says Approve is a tap.
+        // Away and back (a vendor's page): nothing is closed, KIFF's words are read again, and the next approval is a tap.
+        model.cameToForeground()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertTrue(closes().isEmpty, "leaving the app closes nothing")
+        XCTAssertNotNil(model.kiff.window)
+        XCTAssertNotNil(model.windowWords(forTaf: "taf-setup"))
+        let prompted = signer.currentPrompted.count
+        try await approveCard(model)
+        XCTAssertEqual(signer.currentPrompted.count, prompted, "a tap in the window still held")
+
+        // The screen locks: closed at once, device-signed, and its words go before KIFF answers.
+        model.screenLocked()
         XCTAssertNil(model.windowWords)
         XCTAssertNil(model.windowTaf)
         XCTAssertNil(model.windowWords(forTaf: "taf-setup"))
-        try await waitFor { !self.closes().isEmpty && model.windowWords == nil }
+        try await waitFor { self.closes().count == 1 && model.windowWords == nil }
         let closed = try XCTUnwrap(closes().first)
         XCTAssertTrue(closed.value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false)
         XCTAssertNil(model.kiff.window)
-        XCTAssertNil(model.windowTaf)
 
-        // Back on screen, nothing is held: the next approval takes Face ID again.
+        // Back on screen after the lock, nothing is held: the next approval takes Face ID again.
         model.cameToForeground()
+        let before = signer.currentPrompted.count
+        try await approveCard(model)
+        XCTAssertEqual(signer.currentPrompted.count, before + 1)
+    }
+
+    /// Using the app renews the window held (the fingerprint session: five minutes from the last use, no cap), device-signed,
+    /// at most every 30 seconds; a window KIFF says has ended is forgotten, its words with it. Fails when the pacing goes
+    /// (plant: the 30-second check in `usedApp`).
+    func testUsingTheAppRenewsTheWindowAtMostEveryThirtySeconds() async throws {
+        let signer = TwoKeySigner()
+        let now = WindowBox(Date(timeIntervalSince1970: 1_800_000_000))
+        let model = await model(signer, clock: { now.value })
+        StubProtocol.responses[askRoute] = (200, ask(key: "window"))
+        StubProtocol.responses["POST /v1/me/window"] = (201, windowOpened)
+        StubProtocol.responses["GET /v1/me/window"] = (200, windowOpened)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened)
+        try await approveCard(model)
+        model.usedApp()
+        try await waitFor { self.renews().count == 1 }
+        XCTAssertTrue(renews()[0].value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false, "device-signed")
+        model.usedApp()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(renews().count, 1, "at most every 30 seconds")
+        XCTAssertNotNil(model.kiff.window)
+
+        // A renewal KIFF answers with new words: those are drawn, not the opening's.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened.replacingOccurrences(of: "No fingerprint for the next 5 minutes", with: "No Face ID until 10:05"))
+        model.usedApp()
+        try await waitFor { self.renews().count == 2 && model.windowWords == "No Face ID until 10:05" }
+        XCTAssertNotNil(model.kiff.window)
+
+        // Past 30 seconds the next touch renews again; KIFF says the window ended: it's forgotten, and its words go.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (409, #"{"error":"window_required"}"#)
+        model.usedApp()
+        try await waitFor { self.renews().count == 3 && model.kiff.window == nil }
+        XCTAssertNil(model.windowWords)
+        XCTAssertTrue(closes().isEmpty, "nothing closed: KIFF ended it")
+        // The next approval asks for Face ID again: no tap in a window KIFF ended.
         let prompted = signer.currentPrompted.count
         try await approveCard(model)
         XCTAssertEqual(signer.currentPrompted.count, prompted + 1)
-        XCTAssertEqual(closes().count, 1)
 
-        // A new window, then the screen locks: closed at once.
-        try await approveCard(model)
-        model.screenLocked()
-        XCTAssertNil(model.windowWords(forTaf: "taf-setup"))
-        try await waitFor { self.closes().count == 2 && model.windowWords == nil }
-        XCTAssertEqual(closes().count, 2)
+        // A 200 that answers the window closed: forgotten too, never kept as held.
+        now.value = now.value.addingTimeInterval(31)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened.replacingOccurrences(of: #""open":true"#, with: #""open":false"#))
+        model.usedApp()
+        try await waitFor { self.renews().count == 4 && model.kiff.window == nil }
         XCTAssertNil(model.windowWords)
+        StubProtocol.responses["POST /v1/me/window/\(win)/renew"] = (200, windowOpened)
+        try await approveCard(model)
+        XCTAssertNotNil(model.kiff.window, "a window held again, for sign-out")
+
+        // Signed out, a touch renews nothing: the window is the session's.
+        now.value = now.value.addingTimeInterval(31)
+        await model.signOut()
+        let before = renews().count
+        model.usedApp()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(renews().count, before, "nothing after sign-out")
     }
 
     /// The window is the taf's whose step opened it: that taf's next step is a tap,
@@ -744,7 +805,6 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertNil(model.kiff.window)
         // Nothing of the last session's window is closed or signed afterwards.
         model.screenLocked()
-        model.wentToBackground()
         try await Task.sleep(nanoseconds: 50_000_000)
         XCTAssertTrue(closes().isEmpty)
     }
