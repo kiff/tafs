@@ -29,7 +29,7 @@ import { stepPushLine } from "./step-push-words.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
@@ -435,8 +435,6 @@ export interface Deps {
    * that taf's own chat. Read only once watchAsk is on; off or missing, such a request is 404 `watch_taf_chat_off`.
    */
   watchTafChat?: boolean | readonly string[];
-  /** How the apps move the mascot (TAFS_MASCOT_MOTION, home.ts): served on Home as `look.mascot_motion`; `simple` when unset. */
-  mascotMotion?: MascotMotion;
   /** The apps' served words, by language (app-words.ts): missing, the packs bundled with this runtime. */
   appWords?: (lang: string) => Promise<WordsPack | undefined>;
   /** How logos are fetched and drawn (logos.ts): the real ones when missing. */
@@ -4813,10 +4811,11 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
-  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is dropped.
+  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is
+  // dropped. No app draws them yet: the owner reads the notice's text, Coach's (docs/coach.md).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    // A money tool's words are its limit lines alone: the notice's own lines about one are dropped (withoutMoneyLines).
+    // The notice's own lines about a money tool are dropped from what's sent (withoutMoneyLines); its text keeps them.
     const rest = withoutMoneyLines(given);
     const lines = noticeLimitLines(rest, lang);
     return lines ? { ...rest, limit_lines: lines } : rest;
@@ -12924,7 +12923,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const labels = labelSet ? labelsView(labelSet, listed, labelsOf, langOf(event)) : [];
   return { tafs: withRelevance, headline, setting_up: settingUp, others, removing, limits,
     // How every app moves the mascot, so it changes without an app release.
-    look: { mascot_motion: deps.mascotMotion ?? "simple" },
+    look: { mascot_motion: MASCOT_MOTION },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
     ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }

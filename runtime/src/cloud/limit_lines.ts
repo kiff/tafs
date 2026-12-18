@@ -7,8 +7,9 @@ import { line } from "./plain.js";
  * Coach's prose: one line per figure, in the owner's language and number format, so the words the owner agrees to and the
  * figures a Card holds come from one source. Coach gives only the names a figure can't carry (the tool's `title`, a
  * per-item figure's `per_label`); a `sum` figure's currency is its Card's unit. A figure missing what it needs gets no line, and the notice keeps
- * today's check (`rules_unsaid`). Every app language has its lines, the partly translated ones too, since a money tool's
- * notice lines are these alone (withoutMoneyLines).
+ * today's check (`rules_unsaid`). Every app language has its lines, the partly translated ones too.
+ * No app draws these lines yet: the owner reads the notice's `text`, which is Coach's (docs/coach.md, "What the owner
+ * reads on a rules notice, today"). They go once the notice's rows are KIFF's own lines and every app draws those.
  */
 
 /** What a line needs beyond its figure: the tool's name in the notice's words, and the names its figure can't carry. */
@@ -340,8 +341,7 @@ const WORDS: Partial<Record<Lang, LineWords>> = {
     moneyRefused: (title) => `${title}: ہر بار مسترد ہو جاتا ہے`,
     join: "؛ ",
   },
-  // The partly translated languages (tafs cloud's own lines are English there): a money tool's lines are these alone since
-  // its notice lines are dropped (withoutMoneyLines), so each says them in its app terms (card.held.each_call_asks,
+  // The partly translated languages (tafs cloud's own lines are English there): each says its lines in its app terms (card.held.each_call_asks,
   // card.rule.at_most_each_refused_above) and register. The per label goes after a colon, as Polish; Catalan after "per".
   el: {
     upTo: (title, amount, window, per) => `${title}: έως ${amount} ${win("el", window)}${per ? ` (χωριστά για καθένα: ${per})` : ""}`,
@@ -560,10 +560,11 @@ function moneyOf(minor: number, currency: string | undefined, lang: Lang): strin
 
 
 /**
- * A rules notice with its own lines about a money tool taken out: a money tool's words on the notice are tafs cloud's
- * alone, its limit lines (noticeLimitLines), so nothing Coach writes about one reaches the owner, whatever it says. A
- * money tool is one whose rule has a figure on an amount, a checkout's pay aside, as noticeLimitLines reads it. Any line
- * naming one goes, whatever its `kept` says (Coach writes that too): only what the owner is shown changes, and Approve
+ * A rules notice with its own lines about a money tool taken out of what tafs cloud sends, meant to leave its limit
+ * lines (noticeLimitLines) as the only words for it. They aren't yet: no app draws `lines` or `limit_lines`, and the
+ * notice's `text`, which the apps draw, was written from every line before this runs, so the owner still reads what
+ * Coach wrote about the tool (docs/coach.md, "What the owner reads on a rules notice, today"). A money tool is one whose rule has a figure on an amount, a checkout's pay aside, as noticeLimitLines reads it. Any line
+ * naming one goes, whatever its `kept` says (Coach writes that too): only what tafs cloud sends changes, and Approve
  * still reads the notice as stored, a connection's line held to the grant's pins (rules.ts unpinnedConnection). Unchanged
  * when nothing goes.
  */
@@ -580,7 +581,7 @@ export function withoutMoneyLines(notice: Record<string, unknown>): Record<strin
   return lines.length === notice.lines.length ? notice : { ...notice, lines };
 }
 
-/** One limit line on a rules notice, for the apps to draw under its rule: the tool it limits, and the line. */
+/** One limit line on a rules notice, meant for the apps to draw under its rule (none does yet): the tool it limits, and the line. */
 export interface NoticeLimitLine { tool: string; line: string }
 
 /**
@@ -615,8 +616,8 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     // Where KIFF asks on every call (a rule not bounded twice, below), its figures say each call asks only where a held
     // Card comes home, a figure that asks (rules.ts moneyCardsOf): under a rule whose figures all refuse, KIFF's refused
     // Card refuses the money call's ask (kiff/cloud withOwnerAsk), so no line says it asks, and that draft stops at Approve
-    // (ask_refused_rules), where the owner is asked. A money tool's lines
-    // are these alone: the notice's own lines naming it are dropped (handler.ts), so the owner reads no other words for it.
+    // (ask_refused_rules), where the owner is asked. The notice's own
+    // lines naming it are dropped (handler.ts), but the text the apps draw keeps Coach's words for it (withoutMoneyLines).
     const moneyTool = !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("));
     // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
     // on each call's amount and an owner's total above 0 over all its calls, never one per item (kiff/cloud

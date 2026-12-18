@@ -691,15 +691,8 @@ function grouped(cards: Mandate[], together: string[][]): Mandate[][] {
 }
 
 /**
- * How the apps move the mascot, one setting for every app, read from Home so it changes without an app release: `simple`
- * (the still per state moved by the app's own animation code, the default), `rich` (the video loops, on top of simple) or
- * `still` (the still alone). Reduced motion on the device is always `still`, whatever this says.
+ * How the apps move the mascot, served on Home as `look.mascot_motion`: `rich` for every account (the owner's choice,
+ * 17 Dec), the mascot's body motion and its video loops on top of the app's own animation. Reduced motion on the device
+ * is always the still alone, the person's own choice, whatever this says.
  */
-export const MASCOT_MOTIONS = ["simple", "rich", "still"] as const;
-export type MascotMotion = (typeof MASCOT_MOTIONS)[number];
-
-/** The setting as tafs cloud is configured (TAFS_MASCOT_MOTION): unset or anything else is `simple`. */
-export function mascotMotionOf(value: string | undefined): MascotMotion {
-  const v = (value ?? "").trim().toLowerCase();
-  return (MASCOT_MOTIONS as readonly string[]).includes(v) ? (v as MascotMotion) : "simple";
-}
+export const MASCOT_MOTION = "rich";

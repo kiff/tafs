@@ -177,10 +177,6 @@ object ToolKinds {
     return if (kind == row.kind) picks - action else picks + (action to kind)
   }
 
-  /** The rows with each picked kind in place of the drafted one (what the confirm would carry); the screen still groups by the drafted kind. */
-  fun withPicks(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<ToolKindRow> =
-    rows.map { r -> picks[r.action]?.takeIf { it in r.choices }?.let { r.copy(kind = it) } ?: r }
-
   /**
    * The picks that lower a kind below what Coach drafted: each one is said on its own line before the fingerprint, and goes to KIFF
    * signed as the person's (`kind_from: person`). A stricter pick lowers nothing.

@@ -594,7 +594,7 @@ type GrantTool = NonNullable<ApprovalGrant["request"]["tools"]>[number];
  * app's `tool` is its connector's id, which no rule names (the owner's phone, 18 Nov: a Gmail write refused three times
  * though every notice named it).
  */
-function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): AgreedRule | undefined {
+export function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): AgreedRule | undefined {
   const name = fold(t.name || t.tool);
   const before = fold(t.tool || t.name);
   const job = jobOf(name, suffix);
@@ -660,6 +660,35 @@ export type PayOff =
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
+ * A checkout pay's purchase rule from its agreed rule and the ways the owner ticked, or why there is none: no rule, no
+ * ways, ways the owner didn't pick, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
+ * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
+ * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
+ */
+export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: readonly Way[]): { want: PayPurchase } | PayOff {
+  if (!rule) return { kind: "missing", tool };
+  if (!rule.ways?.length) return { kind: "ways", tool };
+  // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
+  // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
+  if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
+  let asks = rule.over === "ask";
+  const want: Omit<PayPurchase, "mode"> = {};
+  for (const l of rule.limits ?? []) {
+    const q = fold(l.quantity), w = fold(l.window);
+    if ((l.over ?? rule.over) === "ask") asks = true;
+    if (fold(l.per)) return { kind: "unheld", tool, limit: l };
+    if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
+    else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
+    else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
+    else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
+    else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
+    else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
+    else return { kind: "unheld", tool, limit: l };
+  }
+  return { want: { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways } };
+}
+
+/**
  * The first checkout pay whose drafted Cards aren't the purchase rule its agreed rules give, or undefined. An agreed
  * figure maps to the pay's purchase rule (30 Nov, a test purchase: the rules check built sum(amount) Cards for a pay, which KIFF
  * refused, and moved "3 purchases a day" into the taf's instructions): an amount for each call is per_purchase, a
@@ -680,27 +709,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const covering = cards.filter((raw) => covers(raw, name));
       if (!covering.length) continue;
       const tool = t.title || t.name || t.tool || name;
-      const rule = ruleOf(t, suffix, rules);
-      if (!rule) return { kind: "missing", tool };
-      if (!rule.ways?.length) return { kind: "ways", tool };
-      // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
-      // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
-      if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
-      let asks = rule.over === "ask";
-      const want: Omit<PayPurchase, "mode"> = {};
-      for (const l of rule.limits ?? []) {
-        const q = fold(l.quantity), w = fold(l.window);
-        if ((l.over ?? rule.over) === "ask") asks = true;
-        if (fold(l.per)) return { kind: "unheld", tool, limit: l };
-        if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
-        else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
-        else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
-        else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
-        else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
-        else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
-        else return { kind: "unheld", tool, limit: l };
-      }
-      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways };
+      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool, ticked);
+      if ("kind" in purchase) return purchase;
+      const wanted = purchase.want;
       let drafted: Record<string, unknown> | undefined;
       let grantsOnPay = 0;
       for (const raw of covering) {
@@ -865,18 +876,18 @@ export function cardsKeepRule(rule: AgreedRule, cards: readonly MoneyCard[]): bo
   return rest.every((t) => t.startsWith("call\u0000") && refused.includes(t));
 }
 
-function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
+export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): MoneyCard[] | MoneyUnbuilt {
   const limits = rule.limits ?? [];
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
   // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney), and each money opening says `within`, the
-  // owner having read the figures as the limits under which it runs (limit_lines.ts): every Card built here says it. Otherwise it asks the owner before every call
+  // figures being the limits under which it runs: every Card built here says it. Otherwise it asks the owner before every call
   // where a Card covering it comes home (proposals_class.go: a money call's owner ask, on any custody); with none, its
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
-  // from the rule alone, never from the notice's words: what the owner reads about a money tool is tafs cloud's own limit
-  // lines (limit_lines.ts), which say its figures where they bound it twice, and otherwise that every call asks, or every
-  // one is refused; the notice's own lines about it are dropped (withoutMoneyLines).
+  // from the rule alone, never from the notice's words. What the owner reads about a money tool is still Coach's text,
+  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"); tafs cloud's limit lines
+  // (limit_lines.ts) say its figures but no app draws them yet.
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });

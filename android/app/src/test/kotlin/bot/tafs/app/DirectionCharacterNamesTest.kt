@@ -19,7 +19,6 @@ class DirectionCharacterNamesTest {
   @Test fun quotedMessagesAndNamesCarryNone() {
     assertEquals("Card declined", KiffMapping.quotable("Card\u202E declined"))
     assertEquals("create refund", KiffMapping.toolWords("stripe.create\u2066_refund"))
-    assertEquals("Stripe", KiffMapping.vendorWords("mcp.str\u202Eipe.com"))
     assertEquals("Pay now", KiffMapping.name("x", "Pay\u202E now"))
     val (_, words) = KiffMapping.executed(ToolOutcome("not_sent", message = "Bank\u202E said no"), approved = false)
     assertFalse(words, hasDirection(words))

@@ -1605,16 +1605,6 @@ class CoachStartTest {
     assertNull(card(""","wider":{"words":3}""").wider)
   }
 
-  // Which grants a card waits on: an unanswered approval or sign-in card's, while planque doesn't list it.
-  @Test fun theGrantsCardsWaitOn() {
-    val connect = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"approval","id":"connect","grant":"g1","title":"Connect Stripe"}""")
-    val signIn = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"sign_in","id":"again","grant":"g2","title":"Sign in"}""")
-    val notice = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"notice","id":"n","grant":"g4","title":"Note"}""")
-    val shown = { c: SetupComponent, answer: bot.tafs.app.kiff.CardAnswer? -> bot.tafs.app.kiff.ShownComponent(t0, "s1", "r1", c, answer) }
-    val cards = listOf(shown(connect, null), shown(signIn, null), shown(connect.copy(id = "done", grant = "g3"), bot.tafs.app.kiff.CardAnswer(words = "Approved")), shown(notice, null))
-    assertEquals(setOf("g1", "g2"), AppModel.grantsCardsWaitOn(cards, emptyList()))
-    assertEquals(setOf("g2"), AppModel.grantsCardsWaitOn(cards, listOf(bot.tafs.app.kiff.Grant(id = "g1"))))
-  }
 
   // Which drafts a card waits on: an unanswered approval card's, while KIFF hasn't given it to this phone.
   @Test fun theDraftsCardsWaitOn() {

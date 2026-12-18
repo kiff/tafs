@@ -45,6 +45,8 @@ class TafsApplication : Application() {
     }
     // The platform's currency data the watch relay strips amounts with, read once in the background.
     java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
+    // Files a gone feature left on phones that had it, deleted once, off the main thread (LeftoverPrefs).
+    java.util.concurrent.ForkJoinPool.commonPool().execute { LeftoverPrefs.clear(this) }
     // The lines that name this device say tablet on a large screen, as Android's own sw600dp does.
     bot.tafs.app.model.ThisDevice.tablet = resources.configuration.smallestScreenWidthDp >= 600
     // Times of day follow the device's 12- or 24-hour clock, as the chat's stamps do (kiff/tafs#2195).

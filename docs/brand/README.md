@@ -25,5 +25,5 @@
   each soft edge is unmixed from it, the thin rings, rays and sparkles around a state are left out (the apps draw those in
   code), and the eyes are kept solid. Look at each one on a light and a dark surface when you change it.
 - How they move is in [`vectors/mascot-motion.json`](../../vectors/mascot-motion.json): with `mascot_motion` at
-  `simple`, the default, each app moves the still with its own animation code (a float and breathing, plus a ring pulse,
+  `rich`, which tafs cloud serves for every account, each app adds the body motion to what `simple` does: it moves the still with its own animation code (a float and breathing, plus a ring pulse,
   turning dots, a glow or one bounce by state), and under reduced motion it shows the still alone.
