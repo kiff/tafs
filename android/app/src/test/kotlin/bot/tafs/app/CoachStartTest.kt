@@ -279,12 +279,10 @@ class CoachStartTest {
     assertEquals(KiffClient.json.parseToJsonElement(cardBody), KiffClient.json.parseToJsonElement(String(card.body!!)))
   }
 
-  /**
-   * Shown = signed: the step read again between the draw and the tap, with the same batch but another draft, signs nothing,
-   * since its lines aren't the ones the person saw. Two checks hold it, at Approve and in Give after its own read; fails when
-   * both hold the ask only to the batch (plant: both frame comparisons dropped).
-   */
-  @Test fun aComputersAskWhoseStepChangedSinceItWasShownSignsNothing() = runTest {
+  private val reworded get() = toGive.replace("Always asks you", "Goes ahead, up to 5 a day")
+
+  /** The ask drawn once Coach exists, from the start's step: what both shown-frame tests start from. */
+  private suspend fun drawnAsk(): Pair<AppModel, bot.tafs.app.kiff.Ask> {
     reads()
     startAnswers()
     val m = model()
@@ -294,15 +292,46 @@ class CoachStartTest {
     m.loadAsks()
     val ask = m.asks.value.single()
     assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Always asks you")), m.askFrames.value[ask.id])
-    // tafs cloud's step, read again: the same batch, its Card now worded otherwise.
+    return m to ask
+  }
+
+  /**
+   * Shown = signed, Approve's own check alone: the step is reworded (the same batch, another draft) between the draw and the
+   * tap, while Give's own read would still bring the drawn lines. Approve signs nothing and draws the new frame. Fails when
+   * Approve's frame comparison is dropped (plant), whatever Give's does.
+   */
+  @Test fun aComputersAskWhoseStepWasRewordedBeforeTheTapSignsNothingAndIsDrawnAgain() = runTest {
+    val (m, ask) = drawnAsk()
     transport.reset()
-    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":${toGive.replace("Always asks you", "Goes ahead, up to 5 a day")}}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$reworded}""")
     m.loadCoachTools()
+    // Give's own read, were it reached, would bring the drawn lines back.
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$toGive}""")
+    transport.answer("POST /v1/connections/batch", 200)
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_2","status":"confirmed"}""")
     val before = auth.asked.size
     assertFalse(m.approveAsk(ask, "Give Coach its Card"))
     assertEquals("no fingerprint asked", before, auth.asked.size)
     assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Goes ahead, up to 5 a day")), m.askFrames.value[ask.id])
+  }
+
+  /**
+   * Shown = signed, Give's own check alone: the step is as drawn at the tap, and reworded only in Give's own read. Nothing is
+   * signed, and the new frame is drawn. Fails when Give's frame comparison is dropped (plant), whatever Approve's does.
+   */
+  @Test fun aComputersAskWhoseStepWasRewordedInGivesOwnReadSignsNothingAndIsDrawnAgain() = runTest {
+    val (m, ask) = drawnAsk()
+    transport.reset()
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$reworded}""")
+    transport.answer("POST /v1/connections/batch", 200)
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_2","status":"confirmed"}""")
+    transport.answer("GET /v1/me/asks", 200, askFor(connectBody))
+    assertFalse(m.approveAsk(ask, "Give Coach its Card"))
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Goes ahead, up to 5 a day")), m.askFrames.value[m.asks.value.single().id])
   }
 
   /** Once Coach exists, a computer's ask for another batch than the step's is never drawn or sent: Decline only. */

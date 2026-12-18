@@ -6237,7 +6237,12 @@ class AppModel(
     if (act is bot.tafs.app.kiff.AskAct.CoachTools) {
       // Shown = signed: the step as it reads now must still draw the very frame the person saw, never another draft's lines.
       val shown = _askFrames.value[ask.id]
-      if (coachToolsAsked(ask)?.let { it == shown } != true) return false
+      val now = coachToolsAsked(ask)
+      if (now != shown || now == null) {
+        // Drawn again as the step reads now (or with no frame, Decline only), and nothing asked or sent.
+        _askFrames.update { frames -> if (now == null) frames - ask.id else frames + (ask.id to now) }
+        return false
+      }
       _askError.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
