@@ -92,6 +92,39 @@ class DevicesTest {
     assertFalse(KiffClient.grantsAuthority("DELETE", "/v1/me/devices/dev_2/extra"))
   }
 
+  /** KIFF's `ask_paused`, read leniently: only a JSON true is paused; absent, false, a string or a number offer nothing. */
+  @Test fun aComputersPausedAsksAreKiffsWordAndReadOnlyAsATrue() {
+    fun read(field: String) = KiffClient.json.decodeFromString(bot.tafs.app.kiff.Device.serializer(), """{"id":"dev_3"$field}""").askPaused
+    assertTrue(read(""","ask_paused":true"""))
+    assertFalse(read(""","ask_paused":false"""))
+    assertFalse("absent", read(""))
+    assertFalse("a string isn't a boolean", read(""","ask_paused":"true""""))
+    assertFalse("a number isn't a boolean", read(""","ask_paused":1"""))
+  }
+
+  /**
+   * Letting a paused computer ask again is signed by the approval key behind its fingerprint, never inside an approval window,
+   * as a device's removal is, with an empty body to the one device's lift (`POST /v1/me/devices/{id}/lift-ask-pause`).
+   */
+  @Test fun liftingAComputersPauseIsSignedByTheApprovalKeyNeverInAWindow() = runTest {
+    transport.answer("POST /v1/me/devices/dev_3/lift-ask-pause", 204, "")
+    val signed = mutableListOf<String>()
+    val c = KiffClient(transport, token = "tok").also {
+      it.tenant = "t_01"
+      it.setupSigner = { m -> signed += "device:" + String(m).lines().first(); "dev" }
+      it.approvalSigner = { built -> signed += "approval:" + String(built()).lines().first(); "app" }
+      it.window = bot.tafs.app.kiff.ApprovalWindow("win_abcdefghijklmnopqrstuvwxyz", open = true)
+    }
+    c.liftAskPause("dev_3")
+    assertEquals(listOf("approval:kiff.request.v1"), signed)
+    assertEquals("{}", String(transport.requestsTo("POST /v1/me/devices/dev_3/lift-ask-pause").single().body!!))
+    assertTrue(KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/lift-ask-pause"))
+    assertTrue(KiffClient.signsSetup("/v1/me/devices/dev_3/lift-ask-pause"))
+    assertFalse("no device", KiffClient.grantsAuthority("POST", "/v1/me/devices//lift-ask-pause"))
+    assertFalse("nothing after the lift", KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/lift-ask-pause/x"))
+    assertFalse("only the lift", KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/other"))
+  }
+
   @Test fun aSessionWithNoApprovalKeyConfirmsHereAndTheDeviceKeySigns() = runTest {
     transport.answer("GET /v1/me/devices", 200, devices)
     transport.answer("DELETE /v1/me/devices/dev_2", 204, "")
