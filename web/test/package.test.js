@@ -16,3 +16,19 @@ test("the package's output is never the repository, a folder holding it, or anot
   assert.equal(outputOK(join(ROOT, "web/dist")), true);
   assert.equal(outputOK(join(tmpdir(), "tafs-web-package")), true);
 });
+
+import { mkdtempSync, symlinkSync, rmSync } from "node:fs";
+
+test("a link into the repository is the repository: the package never empties it through one", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tafs-web-link-"));
+  try {
+    symlinkSync(ROOT, join(dir, "repo"));
+    symlinkSync(join(ROOT, "chrome"), join(dir, "chrome"));
+    assert.equal(outputOK(join(dir, "repo")), false);
+    assert.equal(outputOK(join(dir, "chrome")), false);
+    assert.equal(outputOK(join(dir, "repo", "web", "dist")), true, "web/dist through a link is still web/dist");
+    assert.equal(outputOK(join(dir, "out")), true, "a new folder beside the links");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
