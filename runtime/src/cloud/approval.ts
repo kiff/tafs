@@ -818,7 +818,7 @@ export function asksEachCallLine(tools: readonly string[], list: readonly unknow
   }
   const named = tools.filter((t) => why.has(t.trim().toLowerCase()));
   if (!named.length) return "";
-  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}" (${why.get(t.trim().toLowerCase())})`).join(", ")}: a read or a write among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools, its line saying that reason in the owner's words.`;
+  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}" (${why.get(t.trim().toLowerCase())})`).join(", ")}: a read among them, or a write KIFF hasn't reviewed, is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
