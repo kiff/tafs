@@ -1839,7 +1839,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 });
 
-// looks-ahead (design/2026-12-17-looks-ahead.md in kiff/work, the owner's 17 Dec answer): a skill Coach reads when its
+// looks-ahead: a skill Coach reads when its
 // judgment says, never loaded at a start, with few rules: no menu, a read only after a yes, no idea for a clear goal, and
 // nothing kept past the conversation.
 describe("looks-ahead: a skill Coach uses with judgment", () => {
