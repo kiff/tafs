@@ -419,7 +419,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   assert.match(await p.textContent("#coach-start"), /Sent to Ana's iPhone/);
   const asked = [...fake.state.asks.values()].at(-1);
   const { SETUP_START } = await import("../test/coachstart.test.js");
-  assert.deepEqual(JSON.parse(asked.start), SETUP_START.start.requests.find((r) => r.id === "connect").body, "the batch as tafs cloud wrote it");
+  assert.deepEqual(JSON.parse(asked.start), SETUP_START.start.requests.find((r) => r.id === "connect").body, "the batch tafs cloud described");
   // Cancel withdraws it; Start asks again.
   await p.click("#coach-start-cancel");
   await p.waitForFunction(() => document.querySelector("#coach-start-ask")?.textContent === "Start");

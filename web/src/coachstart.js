@@ -1,6 +1,7 @@
 // Coach's start, asked of the phone (docs/web.md, "Coach's start"; tafs-macos `CoachStart.FirstStart`, `Ask.coachTools`,
 // tafs-macos#496): a browser can't approve, so for an account with no Coach it asks the phone it was added with for the
-// first start's tools batch, exactly as tafs cloud wrote it. The phone draws the step only from its own read of the same
+// first start's tools batch tafs cloud described, read and written again with its keys in order (not its bytes; a number
+// spelled another way may differ, and the phone then refuses). The phone draws the step only from its own read of the same
 // start, matches the asked batch to its own (JCS), adds the draft with its Cards in KIFF's words, and signs the pair; this
 // page then follows Coach's chat once the phone has started it. The ask grants nothing, so the device key signs it.
 

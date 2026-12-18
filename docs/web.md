@@ -114,7 +114,8 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
     `control: true`, a JSON boolean). Anything else offers no Start.
   - **Start** reads the start again, then asks the phone (`POST /v1/me/asks`, signed by the device key with nothing asked
     of the person) for that batch alone: `{"method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":…}`,
-    the body as tafs cloud wrote it, with its keys in order. The phone draws it only from its own read of the same start,
+    the body read from tafs cloud's text and written again with its keys in order (not its bytes: a number spelled
+    another way, such as `1.0`, may come out different, and then the phone's match fails and it refuses). The phone draws it only from its own read of the same start,
     matches the asked batch to its own (JCS), adds the draft with its Cards in KIFF's words, and signs the pair.
   - While it waits: "Sent to {phone}" and **Cancel**, which withdraws it (Start again). Once it's over: its outcome, and
     **Ask again** where the shared words offer it. When the phone has signed, Coach's chat is read.
