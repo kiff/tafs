@@ -97,6 +97,25 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       .flatMap((c) => c.aggregates).some((a) => (a as { measure?: string }).measure === "effects")).toBe(false);
   });
 
+  // B22. What the asking Card and the count Cards never take, under a rule that asks each time or counts: a tool planque
+  // marks read-only, whatever KIFF classes it (a read only by its class, B2/B3); the browser's fill and click (its own Card,
+  // B15); a checkout pay (its purchase rule, B14); an item tool (Coach's item Cards, B18). Each guard in plainWrite, one row.
+  it("B22: a read-only tool, a fill and click, a pay and an item tool are never on the asking or count Cards", () => {
+    const asks = (tool: string): AgreedRule => ({ tool, over: "ask" });
+    const counts = (tool: string): AgreedRule => ({ tool, over: "refuse", limits: [count("calendar_day", 5)] });
+    for (const rule of [asks, counts]) {
+      for (const cls of ["delete", "write", "irreversible"]) {
+        expect(cardsFor(brief([{ name: "purge_cache", readOnly: true, kiffClass: cls }], [rule("purge_cache")])), `read-only ${cls}`).toEqual([]);
+      }
+      expect(cardsFor(brief([{ name: "browse_pay_hxqb", readOnly: false, kiffClass: "write" }], [rule("browse_pay_hxqb")])), "a pay").toEqual([]);
+      expect(cardsFor(brief([{ name: "tafs_create_item", readOnly: false, kiffClass: "write" }], [rule("tafs_create_item")])), "an item tool").toEqual([]);
+      // The fill and click is built once, as its own Card asking every call, never on the asking or a count Card.
+      expect(cardsFor({ agent: "shop-x", tools: [{ name: "browse_act_hxqb", readOnly: false, kiffClass: "irreversible" }], rules: [rule("browse_act_hxqb")] })).toEqual([{
+        id: expect.any(String), subject: "shop-x", domain: "gateway", on_exceed: "owner",
+        grants: [{ action: "browse_act_hxqb", opens: [{ class: "irreversible" }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }]);
+    }
+  });
+
   // B4. The owner's rule for 2.6 (18 Dec): most actions flow; asking is only for money, delete, the irreversible and over a
   // limit. A read KIFF classes read, with no rule or one agreed as going ahead, gets no Card: KIFF's floor runs it.
   it("B4: a plain read flows: no Card is built for it, with no rule or one that goes ahead", () => {
