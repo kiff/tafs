@@ -933,7 +933,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // An issued draft of this agent that isn't the set signed (an older one, in force already): never approved, so Coach
     // never hears "approved" while the owner's new limits never reached KIFF.
     s.drafts.drf_old = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: [] };
-    expect(((await reportOn("drf_old")).body as { answer: string }).answer).toMatch(/^failed: /);
+    const old = (await reportOn("drf_old")).body as { answer: string; note: string };
+    expect(old.answer).toMatch(/^failed: /);
+    // KIFF has that draft, issued: the owner reads what it is, never that KIFF has none.
+    expect(old.note).toBe(WORDS.cardsNotIssued(WORDS.draftIs("confirmed")));
     s.drafts.drf_moved = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c, i) => (i ? c : { ...c, on_exceed: c.on_exceed === "owner" ? "refuse" : "owner" })) };
     expect(((await reportOn("drf_moved")).body as { answer: string }).answer).toMatch(/^failed: /);
     // Coach's own draft, issued by another path once the ask was made, is never this approval: it was never signed here.
@@ -973,6 +976,25 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
 
   // A grant planque lists with no agent of its own gives the brief none of its tools: nothing to build from, so it's the cards
   // step over Coach's draft, never Coach's set signed as though tafs cloud built it.
+  // A money write whose agreed figures give no Card KIFF signs is the owner's to answer: nothing was drafted, so
+  // the owner reads that the rules leave it out, never that a Card's limit differs from the rules.
+  it("built_cards: agreed figures that give a money write no Card ask the owner, and say nothing was drafted", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    const cards = ruled(s.grants, [each, reads]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    // The draft's own checks meet it first (money_rules); the built set's backstop (built_ask) says the same to the owner.
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
+    expect(s.previewed ?? []).toEqual([]);
+  });
+
   it("built_cards: a built set the checks refuse is never signed", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },

@@ -2220,7 +2220,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     if (stepFor(grant, ask) === "built_cards") {
       const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
       if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
-      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesFigures(built.tool), code: "built_ask" };
+      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
       if (built) {
         // The built set meets every check Coach's draft met above, read over its own Cards: a set they refuse is never signed.
         const builtChecked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, false, built.cards);
@@ -2688,7 +2688,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
       return { answer: "approved" };
     }
     if (draft && issued(draft.status) && draft.agent === pending.agent) {
-      return { answer: `failed: ${W.cardsNotIssued(W.noDraft)}`, note: W.cardsNotIssued(W.noDraft) };
+      // KIFF has the draft, issued, but not with the Cards signed: say what it is, never that there's none.
+      return { answer: `failed: ${W.cardsNotIssued(W.draftIs(draft.status))}`, note: W.cardsNotIssued(W.draftIs(draft.status)) };
     }
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
     return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
