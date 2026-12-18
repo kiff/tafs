@@ -27,10 +27,13 @@ struct ShareLine: View {
                     .foregroundColor(Theme.ink)
                     .accessibilityIdentifier("share-taf")
                 }
-                Text(Self.sharedWith(shares, model)).scaledFont(14).foregroundColor(Theme.soft).oneLineUnlessLarge()
+                // The model's kept copy at once (the Overview's read), so the line isn't blank while it's read again.
+                Text(Self.sharedWith(shares ?? model.sharesByAgent[agent], model)).scaledFont(14).foregroundColor(Theme.soft).oneLineUnlessLarge()
             }
             .padding(.top, 2)
-            .task(id: model.groups) { shares = await model.refreshShares(agent: agent, force: true) }
+            // Read again only once the kept copy is older than the freshness window (the owner's ask: no read per visit);
+            // after this device changes a share, the sheet's dismiss below reads it fresh.
+            .task(id: model.groups) { shares = await model.refreshShares(agent: agent) }
             .task { if model.groups.isEmpty && model.people.isEmpty { await model.refreshPeople() } }
             // Share, asked for by name (`AppModel.requestedTafPage`).
             .onAppear { take(model.requestedTafPage) }

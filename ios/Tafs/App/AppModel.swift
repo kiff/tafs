@@ -4216,7 +4216,20 @@ final class AppModel: ObservableObject {
     @Published private(set) var knobs: [UUID: TafsCloud.Knob] = [:]
 
     /// Reads the taf's dial from tafs cloud.
+    /// The dial reads in flight, by taf: every knob or app-event card in a chat asks for its taf's dial when it appears, and
+    /// those asking while one read runs share it (the owner's ask: one call, not one per card). A read that has ended is never
+    /// reused, so a card that appears later reads the dial as it is then.
+    private var knobReads: [UUID: Task<Void, Never>] = [:]
+
     func loadKnob(_ tafID: UUID) async {
+        if let running = knobReads[tafID] { await running.value; return }
+        let read = Task { await readKnob(tafID) }
+        knobReads[tafID] = read
+        await read.value
+        knobReads[tafID] = nil
+    }
+
+    private func readKnob(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         let gen = accountGeneration, presentation = presentationGeneration
         do {
