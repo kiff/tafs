@@ -1,0 +1,1 @@
+- **Android: the onboarding switch is gone.** The welcome with its one tick, the sign-in inside tafs, the cards and the first Home have been on in every build; the code for the switch being off, and the hand-run debug build that turned it on, are removed. Nothing a person sees changes.

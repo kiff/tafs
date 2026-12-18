@@ -1890,7 +1890,7 @@ class AppModel(
   }
 
   /**
-   * Signing in once, inside tafs (docs/onboarding.md, behind [bot.tafs.app.model.ONBOARDING_ON]): KIFF's page in a Custom Tab
+   * Signing in once, inside tafs (docs/onboarding.md): KIFF's page in a Custom Tab
    * with a fresh PKCE attempt, then its code traded with the device's keys, as [startSignIn] sends them, for today's session.
    * [termsVersion] is the version the welcome showed when the person ticked. A link back that isn't this attempt's is never
    * used ([AppSignInRefused] `state_mismatch`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
