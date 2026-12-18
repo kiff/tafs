@@ -10,8 +10,8 @@ const raw = () => JSON.parse(readFileSync(FILE, "utf8")) as Record<string, any>;
 
 describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   it("is KIFF's file byte for byte, and its digest is the one KIFF serves", () => {
-    // The sha-256 of kiff/cloud's contract/cardgrammar.json (main 3f53e25). When KIFF's file changes, this copy and both
-    // hashes change with it.
+    // The sha-256 of kiff/cloud's contract/cardgrammar.json as cloud#842 merged it (cloud main 3f53e25, live since KIFF
+    // 474369b). When KIFF's file changes, this copy and both hashes change with it.
     expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("84a88562ae07bab8c32f9bf5a163e0c26679e42ac6a5f2b896d3e6a7a7ae4d80");
     // KIFF-Grammar-SHA256 and the route's ETag: the sha-256 of the file's canonical form (RFC 8785).
     expect(sha256(raw())).toBe(GRAMMAR_SHA256);
@@ -28,6 +28,23 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   });
 
   it("says what tafs cloud's checks read, each pinned as a literal here", () => {
+    // The whole grammar as one literal: any change to KIFF's file, a bound included, is read here first.
+    expect(GRAMMAR).toEqual({
+      quantities: [{ id: "count", parameter: false, per_action: false }, { id: "sum", parameter: true, per_action: true }],
+      windows: [
+        { id: "calendar_day", resets: "midnight_local", minutes: 1440 }, { id: "rolling_1h", resets: "rolling", minutes: 60 },
+        { id: "rolling_24h", resets: "rolling", minutes: 1440 }, { id: "rolling_7d", resets: "rolling", minutes: 10080 },
+        { id: "lifetime", resets: "never" },
+      ],
+      measures: [{ id: "attempts", default_for: "count" }, { id: "effects", default_for: "sum" }],
+      on_exceed: [{ id: "owner", held_for_owner: true }, { id: "refuse", held_for_owner: false }],
+      guard: { quantity: "count", limit: 10000, window: "calendar_day", measure: "attempts", per_card_max: 1 },
+      bounds: {
+        grants_min: 1, totals_min: 1, per_action_max_min: 1, zero_count_asks_every_call_on: "owner", hold_expiry_min_seconds: 60,
+        hold_expiry_max_seconds: 604800, title_max_characters: 60, holders_max: 20, resource_values_max: 100,
+        resource_value_max_bytes: 256, opens_max: 6, opening_value_max_bytes: 64,
+      },
+    });
     // A change to any of these is a change to what KIFF signs: it comes with KIFF's file, and this test says it.
     expect(KIFF_GUARD).toEqual({ quantity: "count", limit: 10000, window: "calendar_day", measure: "attempts", per_card_max: 1 });
     expect(KIFF_COUNT_A_DAY).toBe(10000);
@@ -46,7 +63,7 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   it("takes KIFF's own count only in the guard's shape", () => {
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
     expect(isKiffsGuard(guard)).toBe(true);
-    for (const other of [{ limit: 9999 }, { window: "rolling_24h" }, { quantity: "sum(amount)" }, { per: "customer" }, { origin: "owner" }]) {
+    for (const other of [{ limit: 9999 }, { limit: 10001 }, { window: "rolling_24h" }, { quantity: "sum(amount)" }, { per: "customer" }, { origin: "owner" }]) {
       expect(isKiffsGuard({ ...guard, ...other }), JSON.stringify(other)).toBe(false);
     }
   });
