@@ -12184,6 +12184,19 @@ class AppModel(
   suspend fun liftAskPause(device: Device): Boolean {
     val tenant = kiffTenant
     if (_state.value.mode != Mode.kiff || tenant == null || device.thisDevice || !device.askPaused || !_state.value.sessionHasKey) return false
+    // One at a time for a device: a second call while one is on its way asks for no second fingerprint and sends nothing.
+    if (!liftingAskPause.add(device.id)) return false
+    try {
+      return liftAskPauseOnce(device, tenant)
+    } finally {
+      liftingAskPause.remove(device.id)
+    }
+  }
+
+  /** The devices whose asks are being let back now ([liftAskPause]). */
+  private val liftingAskPause = mutableSetOf<String>()
+
+  private suspend fun liftAskPauseOnce(device: Device, tenant: String): Boolean {
     val generation = accountGeneration
     val what = Words.Approval.letAskAgain
     kiff.tenant = tenant

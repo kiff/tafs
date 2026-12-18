@@ -1399,7 +1399,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           { scope.launch { model.addPasskey(android.os.Build.MODEL) { json -> bot.tafs.app.app.makePasskey(activity, json) } } }
         },
         removePasskey = model::removePasskey,
-        liftAskPause = model::liftAskPause,
+        // Only where it can run, as Add a device: a KIFF account, and a session holding this phone's key. Elsewhere, no button.
+        liftAskPause = model::liftAskPause.takeIf { state.mode == bot.tafs.app.app.Mode.kiff && state.sessionHasKey },
       )
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {

@@ -2621,7 +2621,9 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   never this phone's own, says so in KIFF's sense (`approval.ask_paused_row`) and offers **Let this computer ask again**
   (`approval.let_ask_again`). The tap signs `POST /v1/me/devices/{id}/lift-ask-pause` with `{}` with the approval key
   behind the fingerprint, never an approval window (`KiffClient.liftAskPause`, `AppModel.liftAskPause`). It's offered only
-  signed in to KIFF with this phone's key. Once KIFF takes it, Devices is read again. If KIFF refuses, Devices is read
+  signed in to KIFF with this phone's key: elsewhere the row has no button (`RootView` passes the action only there, as Add a
+  device). One at a time per computer: while one is on its way the button is dimmed and a second tap, or call, sends nothing and
+  asks for no second fingerprint. Once KIFF takes it, Devices is read again. If KIFF refuses, Devices is read
   first, then the refusal is said above the rows. A fingerprint not given sends nothing and says so. KIFF decides whether
   the pause lifts; the app only draws its `ask_paused`.
 - **The visible alert** (frame A1): tafs cloud's alert naming `computer_ask` (the ask's id) shows tafs cloud's words, which

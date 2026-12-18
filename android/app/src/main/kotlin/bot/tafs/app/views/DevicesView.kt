@@ -71,9 +71,12 @@ fun DevicesSheet(
   cancelPair: () -> Unit = {},
   addPasskey: (() -> Unit)? = null,
   removePasskey: suspend (Passkey) -> Boolean = { false },
-  liftAskPause: suspend (Device) -> Boolean = { false },
+  /** "Let this computer ask again": given only where it can run (a KIFF account, a session with this phone's key); none, no button. */
+  liftAskPause: (suspend (Device) -> Boolean)? = null,
 ) {
   val scope = rememberCoroutineScope()
+  // The device whose asks are being let back, while its one fingerprint and KIFF's answer are on their way: a second tap waits.
+  var lifting by remember { mutableStateOf<String?>(null) }
   var removing by remember { mutableStateOf<Device?>(null) }
   var removingPasskey by remember { mutableStateOf<Passkey?>(null) }
   // The device whose QR was read, while the person compares its code, and what came of it: the model's, so the sheet rebuilt
@@ -125,11 +128,16 @@ fun DevicesSheet(
             // KIFF paused this computer's asks to this phone: its line, and "Let this computer ask again" (one fingerprint).
             if (device.askPaused && !device.thisDevice) {
               Text(Words.Approval.askPausedRow, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(top = 4.dp).testTag(DEVICE_ASK_PAUSED))
-              Text(
-                Words.Approval.letAskAgain,
-                style = scaled(15, FontWeight.SemiBold, Theme.ink),
-                modifier = Modifier.heightIn(min = 44.dp).testTag(DEVICE_LET_ASK_AGAIN).confirms().tapping { scope.launch { liftAskPause(device) } }.padding(top = 10.dp),
-              )
+              liftAskPause?.let { lift ->
+                Text(
+                  Words.Approval.letAskAgain,
+                  style = scaled(15, FontWeight.SemiBold, if (lifting == null) Theme.ink else Theme.dim),
+                  modifier = Modifier.heightIn(min = 44.dp).testTag(DEVICE_LET_ASK_AGAIN).confirms().tapping(enabled = lifting == null) {
+                    lifting = device.id
+                    scope.launch { try { lift(device) } finally { lifting = null } }
+                  }.padding(top = 10.dp),
+                )
+              }
             }
           }
         }
