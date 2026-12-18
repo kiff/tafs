@@ -5,9 +5,17 @@ import XCTest
 /// in the approval's order (design/card-lines-apple-mockup).
 @MainActor
 final class CardLinesTests: XCTestCase {
-    private func draft(_ lines: String) throws -> KIFFClient.AgentDraft {
-        let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","lines":\#(lines)}"#
+    private func draft(_ lines: String, key: String = "category_lines") throws -> KIFFClient.AgentDraft {
+        let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1",""# + key + #"":\#(lines)}"#
         return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
+    }
+
+    /// KIFF serves the lines as `category_lines`, and only those are read: a top-level `lines`, which KIFF no longer serves,
+    /// is not (as Windows and Linux).
+    func testTheLinesAreReadFromCategoryLinesOnly() throws {
+        let line = #"[{"group":"goes_ahead","category":"read","words":"Read product pages"}]"#
+        XCTAssertEqual(try draft(line).mayDo?.lines.map(\.words), ["Read product pages"], "category_lines")
+        XCTAssertNil(try draft(line, key: "lines").mayDo, "only lines: no lines, the Cards' are drawn")
     }
 
     func testTheLinesAreReadInTheApprovalsOrder() throws {

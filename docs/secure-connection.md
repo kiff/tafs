@@ -226,6 +226,29 @@ card does (planque's title, the app's name, its vendor: a browser grant's sites)
 each read of a connected grant rewrites it (`refreshConnected`), so one kept before planque renamed a grant heals on
 its next read. A mark that names a cloud's host (a worker's address under `on.aws`) is never drawn.
 
+## The Cards tafs cloud builds, signed as one request (`built_cards`)
+
+A connected app's Card can be approved over the Cards tafs cloud builds from the brief, never the ones Coach drafted
+(`approval.ts`: `briefAtApproval`, `builtAtApproval`; `cards.ts`: `cardsFor`, `builtDraftRequest`). Off for every phone until
+its app says it can sign it.
+
+- **Only to a phone that says so.** Approve sends `can: ["built_cards"]`; any other phone gets the `cards` step as before
+  (`stepFor`). An answer to `built_cards` from an ask that wasn't one is refused like any unknown ask.
+- **Checks first.** Coach's draft goes through every check of the `cards` step (`cardsReady`). Then tafs cloud reads the
+  brief where the phone's proof is: the taf's grants as planque lists them to that proof, each tool's class as KIFF's
+  connection list serves it, and the rules agreed in the card's chat. With no rules agreed, it's the `cards` step. A brief
+  it can't read is "read again", never a guess.
+- **What's signed.** The built set, in place of every Card of Coach's draft it covers (`withBuilt`), as one request:
+  `POST /v1/me/agent-drafts` with `{agent_id, label, cards}` and what KIFF previewed them over (`openings_digest`). The
+  phone signs `kiff.request.v1` over it exactly as given, with the fingerprint, as it signs Coach's own start. KIFF takes a
+  signed draft as given, so there is no confirm after it.
+- **What's shown.** KIFF's own preview of exactly that body (`POST /v1/me/agent-drafts/preview`), served beside the
+  request as `preview`; the app shows that and nothing else. No preview, nothing to sign: read again.
+- **A question instead.** Where the agreed figures give a money write no Card KIFF signs, nothing is signed: Coach hears the
+  one question to ask the owner (`not drafted: …`), and the rules go back to them.
+- **The report.** It names the draft KIFF made (`draft`, an id). It's approved only when KIFF's own record says that draft
+  is issued for this taf's agent; anything else is failed, and it never reads as a connection's report.
+
 ## Lanes
 
 | Lane | What it builds |
