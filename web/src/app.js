@@ -2,10 +2,11 @@
 // origin's IndexedDB (the key not extractable, the session never in localStorage), signs in with KIFF when there's no
 // session, and draws Home once there is.
 
-import { hostsFor } from "./config.js";
+import { hostsFor, HOSTS } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
+const read_ = read;
 import { cloudGet } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
@@ -13,12 +14,22 @@ import { browserName } from "./names.js";
 import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
 import { homeView } from "./ui/home.js";
+import { chatView, consentView } from "./ui/chat.js";
+import { readConsent, allow, readUpgrade, upgradeSeen } from "./consent.js";
+import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
+import { readHolds, refuse, timeLeft } from "./held.js";
+import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
+import { startPairing, keepPaired } from "./pair.js";
+import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
+import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
 
 const root = document.getElementById("app");
 const hosts = hostsFor(location);
+// An ask's url is on the host of the service that owns the route, as the phone checks it: KIFF's own, whatever the page reads.
+const KIFF_PUBLIC = HOSTS.kiff;
 const store = indexedStore;
 const STRINGS = new URL("../../app/strings", import.meta.url).href;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -29,7 +40,7 @@ let lang, w;
 try {
   const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
   lang = pickLanguage(navigator.languages ?? [navigator.language], languages);
-  w = makeWords(await loadTable(fetch, STRINGS, lang), lang);
+  w = makeWords(await loadTable(fetch, STRINGS, lang, languages.variants), lang);
 } catch {
   root.replaceChildren(h("main", {}, h("p", { role: "alert" }, "tafs"), h("button", { id: "reload", onclick: () => location.reload() }, "↻")));
   throw new Error("words unreadable");
@@ -39,7 +50,7 @@ document.documentElement.dir = direction(lang);
 
 const device = w("device.linux");
 const name = browserName(navigator.userAgent);
-const keyPair = await deviceKey(store);
+let keyPair = await deviceKey(store);
 const watch = sessionWatch({ store, onEnded: () => signIn(w("error.signed_out")) });
 const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
@@ -65,7 +76,10 @@ function signIn(note) {
 
 /** The way back from KIFF's page: the code traded for a view-only session, or the welcome again with why. */
 async function signInReturned(back) {
-  if (back.declined) return signIn();
+  // KIFF's page said no: a decline says nothing; app sign-in being off says so; anything else says it didn't work.
+  if (back.declined === "access_denied") return signIn();
+  if (back.declined === "unsupported_client") return signIn(w("sign_in.in_app_not_on"));
+  if (back.declined) return signIn(w("sign_in.didnt_work"));
   const r = await exchange({ fetch, kiff: hosts.kiff, body: await tokenBody({ ...back, redirect: hosts.back, keyPair, name }) }).catch(() => ({ error: "offline" }));
   if (r.session) {
     await watch.keep(r.session);
@@ -86,15 +100,309 @@ async function showHome() {
   const r = await cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home", lang, timeZone }).catch(() => ({ status: 0 }));
   if (await watch.read(r.status, session.token)) return;
   const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
-  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut }));
+  lastTafs = home.tafs ?? lastTafs;
+  const drawn = homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
+  draw(drawn);
+  if (!upgradeAnswered) offerUpgrade(session, drawn);
+}
+
+// What's new on the AI-data consent, answered (Allow or Not now) on this page: not asked again until it's loaded again.
+// tafs cloud keeps Not now for the person (`upgrade-seen`), so the next load, or another device, doesn't ask either.
+let upgradeAnswered = false;
+
+/**
+ * A yes given to an earlier version of the consent's words: what's new, over Home, as the other apps show it at launch.
+ * Allow answers the current version; Not now keeps the yes as it is. Each waits for its answer, as in the chat.
+ */
+async function offerUpgrade(session, home) {
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const first = await readUpgrade(ctx).catch(() => undefined);
+  // Only over the Home it was read for: one opened since (a chat, Needs you, a sign-out) is left alone.
+  if (!first || upgradeAnswered || !home.isConnected) return;
+  const state = { screen: first, busy: false, keys: { tabbed: false, lastKey: "" }, note: undefined };
+  let dialog = null;
+  const close = () => { upgradeAnswered = true; dialog?.remove(); };
+  const redraw = () => {
+    if (!home.isConnected) return dialog?.remove();
+    const focusedID = document.activeElement?.id;
+    state.keys.redrawing = true;
+    const next = consentView({ screen: state.screen, busy: state.busy, keys: state.keys, onAllow, onNotNow });
+    if (state.note) next.append(h("p", { class: "note", role: "alert" }, state.note));
+    if (dialog) dialog.replaceWith(next); else root.append(next);
+    const target = !dialog ? "consent-not-now" : focusedID === "consent-allow" || focusedID === "consent-not-now" ? focusedID : null;
+    dialog = next;
+    if (target) document.getElementById(target)?.focus();
+    state.keys.redrawing = false;
+  };
+  // An answer: done, the words again when they changed (409), or a note that it didn't go (and the screen stays).
+  const answered = (r, again) => {
+    state.busy = false;
+    if (!home.isConnected) return dialog?.remove();
+    if (r.done) return close();
+    if (r.status === 409) {
+      if (!again) return close();
+      state.screen = again;
+      state.note = undefined;
+    } else state.note = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
+    redraw();
+  };
+  async function onAllow() {
+    if (state.busy) return;
+    state.busy = true;
+    redraw();
+    const r = await allow(ctx, state.screen.version).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    answered(r.given ? { done: true } : r, r.upgrade);
+  }
+  async function onNotNow() {
+    if (state.busy) return;
+    state.busy = true;
+    redraw();
+    const r = await upgradeSeen(ctx, state.screen.version).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    // A tafs cloud that doesn't keep Not now yet (404) still closes it for this page.
+    answered(r.seen || r.status === 404 ? { done: true } : r, r.screen);
+  }
+  redraw();
+}
+
+let lastTafs = [];
+
+/**
+ * Needs you: KIFF's held calls, read again after every refusal (KIFF's list is the truth, not the screen's), with each
+ * card's time left drawn every second. Refuse asks first, then the device key signs it.
+ */
+async function showNeedsYou() {
+  stopChat();
+  const session = watch.get();
+  let list = null, note, confirming = null, tick;
+  const onBack = () => { stopChat(); showHome(); };
+  const redraw = () => root.replaceChildren(...[
+    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), asks, lineOf: (st) => askLine(st, w), onBack, onPair: hosts.pairing ? showPair : undefined,
+      onRefuse: (hold) => { confirming = hold; redraw(); }, onAsk: ask, onCancelAsk: cancel }),
+    confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
+      const hold = confirming;
+      confirming = null;
+      const r = await refuse({ fetch, base: hosts.kiff, session, keyPair, hold }).catch(() => ({ status: 0 }));
+      if (!r.ok && (await watch.read(r.status, session.token))) return;
+      // A refusal KIFF doesn't take stays on the card with KIFF's reason, and the call stays listed.
+      note = r.ok ? undefined : r.words ?? w("needs_you.answer_not_taken");
+      read();
+    } }),
+  ].filter(Boolean));
+  // The asks this browser made, by hold: each read again every 2 seconds while it waits (to its end and 30 s past it).
+  const asks = {};
+  const ask = async (hold) => {
+    // One ask at a time: a second click while this one is on its way, or while any ask waits, sends nothing.
+    if (Object.values(asks).some((s) => s?.kind === "sending" || s?.kind === "waiting")) return;
+    asks[hold.id] = { kind: "sending" };
+    redraw();
+    const r = await sendAsk({ fetch, base: hosts.kiff, session, keyPair, body: approveOnceAsk(KIFF_PUBLIC, hold.id) }).catch(() => ({ refused: "offline" }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    asks[hold.id] = askState(r);
+    redraw();
+    follow(hold);
+  };
+  const follow = async (hold) => {
+    while (!left && asks[hold.id]?.kind === "waiting") {
+      await new Promise((r) => setTimeout(r, 2000));
+      const st = asks[hold.id];
+      if (left || st?.kind !== "waiting") return;
+      const c = await checkAsk({ fetch, base: hosts.kiff, session, ask: st.ask }).catch(() => ({ status: 0 }));
+      if (c.ask) asks[hold.id] = askState({ ask: c.ask });
+      else if (Date.parse(st.ask.expiresAt) + 30_000 < Date.now()) asks[hold.id] = { kind: "no_answer", phone: st.phone };
+      if (asks[hold.id].kind === "done") return read();
+      redraw();
+    }
+  };
+  const cancel = async (hold) => {
+    const st = asks[hold.id];
+    if (st?.ask) await cancelAsk({ fetch, base: hosts.kiff, session, keyPair, ask: st.ask }).catch(() => false);
+    asks[hold.id] = { kind: "cancelled" };
+    redraw();
+  };
+  let left = false;
+  const read = async () => {
+    const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 }));
+    if (await watch.read(r.status, session.token)) return;
+    list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
+    redraw();
+  };
+  stopChat = () => { left = true; clearInterval(tick); };
+  tick = setInterval(() => {
+    for (const el of document.querySelectorAll(".clock[data-expires]")) {
+      const left = timeLeft(el.dataset.expires);
+      el.textContent = left ? w("needs_you.left", { time: left }) : w("needs_you.expired");
+    }
+  }, 1000);
+  redraw();
+  read();
+}
+
+let stopChat = () => {};
+
+/**
+ * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
+ * after a send, every 30 s otherwise) until the person leaves it.
+ */
+async function showChat(taf) {
+  stopChat();
+  const session = watch.get();
+  const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
+  const title = taf ? taf.name : w("coach.title");
+  let thread = null, note, sending = false, sentAt = 0, timer, left = false;
+  // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
+  const redraw = () => {
+    const box = document.getElementById("message");
+    const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
+    const focusedID = document.activeElement?.id;
+    if (consent) consent.keys.redrawing = true;
+    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
+    const again = document.getElementById("message");
+    if (kept && again && !cleared) {
+      again.value = kept.value;
+      if (kept.focused && !consent) {
+        again.focus();
+        again.setSelectionRange(kept.start, kept.end);
+      }
+    }
+    cleared = false;
+    if (consent) {
+      // Not now takes focus only when the screen first opens; after that, focus stays where the person put it.
+      const target = consent.opened && (focusedID === "consent-allow" || focusedID === "consent-not-now") ? focusedID : consent.opened ? null : "consent-not-now";
+      if (target) document.getElementById(target)?.focus();
+      consent.opened = true;
+      consent.keys.redrawing = false;
+    }
+  };
+  let cleared = false;
+  const onBack = () => { stopChat(); showHome(); };
+  stopChat = () => { left = true; clearTimeout(timer); };
+  const read = async () => {
+    try {
+      thread = taf ? await coach.tafThread(taf.id) : await coach.thread();
+      if (!thread && !taf) note = w("extension.coach_not_started");
+      else note = undefined;
+    } catch (e) {
+      if (await watch.read(e.status, session.token)) return;
+      note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
+    }
+    if (left) return;
+    redraw();
+    const next = pollDelay({ view: { fresh: false }, working: Boolean(thread?.working), sentAt });
+    timer = setTimeout(read, next);
+  };
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  // tafs cloud's consent screen, while it's up, and the message it waits to send: part of the chat, so a read drawing the
+  // chat again keeps it.
+  let consent = null;
+  const consentDrawn = () => consent && consentView({
+    screen: consent.screen,
+    busy: Boolean(consent.busy),
+    keys: consent.keys,
+    onNotNow: () => { if (consent?.busy) return; consent = null; redraw(); },
+    onAllow: async () => {
+      // One answer at a time: a second click while the first is on its way does nothing.
+      if (!consent || consent.busy) return;
+      const asked = consent;
+      asked.busy = true;
+      redraw();
+      const { screen, words, id } = asked;
+      const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
+      // The person left the chat meanwhile (Back, or another screen): nothing more is drawn or sent from here.
+      if (left || consent !== asked) return;
+      // Not reached (offline): the screen stays, and Allow works again.
+      if (!r.given && !r.screen && r.status === 0) {
+        asked.busy = false;
+        note = w("error.offline");
+        return redraw();
+      }
+      consent = r.screen ? { screen: r.screen, words, id, keys: { tabbed: false, lastKey: "" } } : null;
+      if (r.given) return onSend(words, id);
+      if (!r.screen) note = w("error.cloud_answered", { status: r.status });
+      redraw();
+    },
+  });
+  // A message keeps the id it was given at Send through the consent and any retry, so tafs cloud keeps it once.
+  const onSend = async (words, id = clientID()) => {
+    if (sending) return;
+    sending = true;
+    redraw();
+    try {
+      if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
+      else if (taf) await coach.sendToTaf(taf.id, words, id);
+      else await coach.send(words, { clientID: id });
+      sentAt = Date.now();
+      note = undefined;
+      // Sent: the box empties once, at the next draw.
+      cleared = true;
+    } catch (e) {
+      if (await watch.read(e.status, session.token)) return;
+      sending = false;
+      if (e.code === "ai_consent_required") {
+        const screen = await readConsent(ctx).catch(() => undefined);
+        // A consent without its words is no screen: the refusal is then shown as a failure.
+        if (screen) { consent = { screen, words, id, keys: { tabbed: false, lastKey: "" } }; return redraw(); }
+      }
+      note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
+    }
+    sending = false;
+    clearTimeout(timer);
+    read();
+  };
+  const onAnswer = async (q, choice) => {
+    try {
+      await coach.answerQuestion(taf ? taf.id : await coach.coach(), q.id, choice.value, q.session);
+    } catch (e) {
+      note = e.words ?? w("error.cloud_answered", { status: e.status ?? 0 });
+    }
+    clearTimeout(timer);
+    read();
+  };
+  redraw();
+  read();
+}
+
+/**
+ * Adds this browser with the phone: a new key's QR, renewed silently, claimed until the phone signs it. Once the new session
+ * is handed over, it and its key are kept first, then the old view-only session is signed out. Cancel, or a pairing that
+ * doesn't happen, changes nothing: the old key and session stay.
+ */
+function showPair() {
+  stopChat();
+  const old = watch.get();
+  let stop = () => {};
+  const back = () => { stop(); showNeedsYou(); };
+  const begin = () => {
+    stop();
+    draw(pairView({ w, device, name, onCancel: back }));
+    stop = startPairing({
+      fetch, base: hosts.kiff, name, expect: { tenant: old.tenant, subject: old.subject },
+      show: (p) => draw(pairView({ w, device, name, p, onCancel: back })),
+      failed: (why) => draw(pairView({ w, device, name, failure: why, onCancel: back, onTryAgain: begin })),
+      done: async (p, session) => {
+        // The new key and session are kept together, or neither, and only then is the old session signed out.
+        const r = await keepPaired({ fetch, base: hosts.kiff, store, watch, keyPair: p.keyPair, old, oldKey: keyPair, session });
+        if (!r.kept) return draw(pairView({ w, device, name, failure: { kind: "offline" }, onCancel: back, onTryAgain: begin }));
+        keyPair = p.keyPair;
+        showNeedsYou();
+      },
+    });
+  };
+  stopChat = () => stop();
+  begin();
 }
 
 async function signOut() {
+  stopChat();
   const session = watch.get();
   const { ended, status } = await signOutAt({ fetch, base: hosts.kiff, session });
   // Not ended at KIFF: the session stays, so one KIFF still holds is never forgotten here while it goes on working.
   if (!ended) return root.prepend(h("p", { class: "no", role: "alert" }, w("sign_in.not_signed_out_device", { device, why: status || w("error.offline") })));
   await watch.forget();
+  // A computer may be shared: the next sign-in here is a new device, with a new key.
+  await store.forget("device_key");
+  keyPair = await deviceKey(store);
   signIn();
 }
 

@@ -60,13 +60,27 @@ test("every key the web names is an English line, in a file it reads", async () 
 
 test("every shipped language fills every line the web names, with no brace left", async () => {
   const keys = namedKeys();
-  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP" };
+  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP", what: "X" };
   for (const lang of languages.shipped) {
     const w = makeWords(await loadTable(fsFetch, new URL("app/strings", ROOT).href, lang), lang);
     for (const k of keys) {
-      const line = w(k, values);
+      // A count key is filled through its plural form, as the code names it with `w.count`.
+      const line = w(k, values) === k && typeof w.count === "function" && w.count(k, 2, values) !== k ? w.count(k, 2, values) : w(k, values);
       assert.notEqual(line, k, `${lang}: ${k}`);
       if (!["onboarding.consent_tick", "onboarding.privacy_links"].includes(k)) assert.ok(!/\{[a-z_]+\}/.test(line), `${lang}: ${k} → ${line}`);
+    }
+  }
+});
+
+test("a variant reads its base language under it: no named line is English where the language or its base has its own", async () => {
+  const base = new URL("app/strings", ROOT).href;
+  const keys = namedKeys();
+  const en = await loadTable(fsFetch, base, "en");
+  for (const [variant, of] of Object.entries(languages.variants ?? {})) {
+    const table = await loadTable(fsFetch, base, variant, languages.variants);
+    const own = { ...(await loadTable(fsFetch, base, of)) };
+    for (const k of keys) {
+      if (own[k] !== undefined && JSON.stringify(own[k]) !== JSON.stringify(en[k])) assert.notDeepEqual(table[k], en[k], `${variant}: ${k} reads as English`);
     }
   }
 });
