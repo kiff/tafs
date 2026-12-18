@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
     <string name="approval_ask_paused_row">Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
+    <string name="approval_ask_stale">İstek %1$s cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
+    <string name="approval_ask_stale_asker">Bu istek %1$s cihazı istedikten sonra değişti. Hiçbir şey onaylanmadı: yenisini görmek için %1$s cihazından yeniden isteyin.</string>
+    <string name="approval_ask_stale_unnamed">İstek telefonunuzda beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">Parmak izi kontrolü zaman aşımına uğradı. Tekrar deneyin.</string>
     <string name="approval_continue_without">Onaysız devam et</string>
     <string name="approval_device_can_not_approve_approve">Bu cihaz onay veremez. Hesabınızda oturum açık olan başka bir cihazdan onaylayın.</string>
+    <string name="approval_device_can_not_approve_phone">Bu cihaz bunu onaylayamaz. Telefonunuzdan onaylayın.</string>
     <string name="approval_did_not_recognise_you_nothing">Tanıma başarısız (%1$s), bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID veya Touch ID</string>
