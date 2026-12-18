@@ -19,7 +19,7 @@ import { readConsent, allow, readUpgrade, upgradeSeen } from "./consent.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
 import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
-import { startPairing, endOld } from "./pair.js";
+import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
@@ -193,6 +193,10 @@ async function showNeedsYou() {
   // The asks this browser made, by hold: each read again every 2 seconds while it waits (to its end and 30 s past it).
   const asks = {};
   const ask = async (hold) => {
+    // One ask at a time: a second click while this one is on its way, or while any ask waits, sends nothing.
+    if (Object.values(asks).some((s) => s?.kind === "sending" || s?.kind === "waiting")) return;
+    asks[hold.id] = { kind: "sending" };
+    redraw();
     const r = await sendAsk({ fetch, base: hosts.kiff, session, keyPair, body: approveOnceAsk(KIFF_PUBLIC, hold.id) }).catch(() => ({ refused: "offline" }));
     if (r.status === 401 && (await watch.read(401, session.token))) return;
     asks[hold.id] = askState(r);
@@ -373,23 +377,14 @@ function showPair() {
     stop();
     draw(pairView({ w, device, name, onCancel: back }));
     stop = startPairing({
-      fetch, base: hosts.kiff, name, expect: old.tenant && old.subject ? { tenant: old.tenant, subject: old.subject } : undefined,
+      fetch, base: hosts.kiff, name, expect: { tenant: old.tenant, subject: old.subject },
       show: (p) => draw(pairView({ w, device, name, p, onCancel: back })),
       failed: (why) => draw(pairView({ w, device, name, failure: why, onCancel: back, onTryAgain: begin })),
       done: async (p, session) => {
-        // The new key and session are kept together, or neither: a session kept with the other one's key couldn't sign.
-        const oldKey = keyPair;
-        try {
-          await store.set("device_key", p.keyPair);
-          await watch.keep(session);
-        } catch {
-          await store.set("device_key", oldKey).catch(() => {});
-          await watch.keep(old).catch(() => {});
-          await endOld({ fetch, base: hosts.kiff, session });
-          return draw(pairView({ w, device, name, failure: { kind: "offline" }, onCancel: back, onTryAgain: begin }));
-        }
+        // The new key and session are kept together, or neither, and only then is the old session signed out.
+        const r = await keepPaired({ fetch, base: hosts.kiff, store, watch, keyPair: p.keyPair, old, oldKey: keyPair, session });
+        if (!r.kept) return draw(pairView({ w, device, name, failure: { kind: "offline" }, onCancel: back, onTryAgain: begin }));
         keyPair = p.keyPair;
-        await endOld({ fetch, base: hosts.kiff, session: old });
         showNeedsYou();
       },
     });

@@ -32,7 +32,7 @@ export function needsYouView({ w, list, tafs, note, now = Date.now(), device, as
       hold.reason ? h("span", { class: "pill" }, hold.reason) : null,
       hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "eyebrow" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", {}, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       h("p", { class: "soft small" }, w("needs_you.nothing_sent")),
-      askPart({ w, hold, asksPhone, state: asks[hold.id], lineOf, onAsk, onCancelAsk }),
+      askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }
   return h("main", {}, parts);
@@ -53,13 +53,16 @@ export function refuseConfirmView({ w, hold, onConfirm, onCancel }) {
  * Approve once on this browser: it asks the phone it was added with (a purchase never; the phone answers). Without one, it
  * says this device can't approve. While an ask waits, its line and the time left, and Cancel; after, its outcome.
  */
-function askPart({ w, hold, asksPhone, state, lineOf, onAsk, onCancelAsk }) {
-  if (!asksPhone || hold.purchase) return h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve"));
+function askPart({ w, hold, asksPhone, state, waiting, lineOf, onAsk, onCancelAsk }) {
+  // Only on a hold the phone can read whole and approve (`approveOnce`, the Mac's `HeldAsk.offers`).
+  if (!asksPhone || !hold.approveOnce) return h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve"));
+  // One ask at a time: while another card's ask waits, this one offers nothing yet.
+  if (!state && waiting) return null;
   if (!state) return h("button", { class: "approve", "data-ask": hold.id, onclick: () => onAsk(hold) }, w("needs_you.approve_once"));
   const line = lineOf(state);
   return h("div", { class: "ask" },
     h("p", { class: state.kind === "waiting" ? "needs-you" : "soft", "aria-live": "polite" }, line.text),
     state.kind === "waiting" && state.ask ? h("span", { class: "clock", "data-expires": state.ask.expiresAt }, "") : null,
     line.cancel ? h("button", { class: "quiet", "data-cancel": hold.id, onclick: () => onCancelAsk(hold) }, w("common.cancel")) : null,
-    line.again ? h("button", { class: "approve", "data-ask": hold.id, onclick: () => onAsk(hold) }, w("approval.ask_again")) : null);
+    line.again && !waiting ? h("button", { class: "approve", "data-ask": hold.id, onclick: () => onAsk(hold) }, w("approval.ask_again")) : null);
 }

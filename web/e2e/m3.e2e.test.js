@@ -146,3 +146,52 @@ test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused
   fake.state.askRefusal = undefined;
   await ctx.close();
 });
+
+test("one ask at a time: while one card's ask waits, the others offer no Approve once; a hold no app asks for offers none", async () => {
+  const holds = defaultHolds();
+  holds.push({ ...holds[0], id: "exc_refund_2", created_at: "2026-12-18T04:02:00Z" });
+  holds.push({ ...holds[0], id: "exc_install_1", action: "version_install", created_at: "2026-12-18T04:03:00Z" });
+  fake.state.holds = holds;
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  await p.waitForSelector("[data-ask=exc_refund_2]");
+  assert.equal(await p.locator("[data-hold=exc_install_1] [data-ask]").count(), 0, "an install is never asked from here");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  assert.equal(await p.locator("[data-hold=exc_refund_2] [data-ask]").count(), 0, "no second ask while one waits");
+  await p.click("[data-cancel=exc_refund_1]");
+  await p.waitForSelector("[data-ask=exc_refund_2]");
+  await ctx.close();
+});
+
+test("a phone on another account never switches this browser: its session is signed out at KIFF, the old one stays", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.pairTenant = "01othertenant000000000000";
+  const { ctx, p } = await signedIn();
+  const before = fake.state.sessions.size;
+  await p.click("#needs-you");
+  const offers = fake.state.offers.size;
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
+  await fetch(`${fake.url}/fake/phone/approve`);
+  await p.waitForSelector("#pair-again", { timeout: 15000 });
+  assert.match(await p.textContent("[role=alert]"), /Your phone couldn't add this computer/);
+  assert.equal(fake.state.sessions.has(fake.state.claimed.at(-1)), false, "the other account's session is signed out");
+  assert.equal(fake.state.sessions.size, before, "the old session stays");
+  fake.state.pairTenant = undefined;
+  await ctx.close();
+});
+
+test("Approve once clicked twice sends one ask", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  const asks = fake.state.asks.size;
+  await p.dblclick("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await p.waitForTimeout(300);
+  assert.equal(fake.state.asks.size, asks + 1);
+  await p.click("[data-cancel=exc_refund_1]");
+  await ctx.close();
+});

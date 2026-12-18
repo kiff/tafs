@@ -103,3 +103,37 @@ test("a failed pairing says why in words: the network's line, a refusal's served
   assert.equal(failureWords(w, { kind: "invalid_grant", status: 400 }), 'error.kiff_answered{"status":400}');
   assert.equal(failureWords(w, undefined), "error.offline");
 });
+
+test("with no account or person to compare, a pairing fails closed: the claimed session is signed out, never switched to", async () => {
+  for (const expect of [undefined, { tenant: "t1" }, { subject: "s1" }]) {
+    const seen = [];
+    let done = 0, why;
+    startPairing({ fetch: handsOver({ tenant: "t1", subject: "s1" }, seen), base: "https://k", name: "x", expect, show: () => {}, done: () => done++, failed: (w) => { why = w; }, sleep: async () => {} });
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(done, 0);
+    assert.equal(why.kind, "another_account");
+    assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
+  }
+});
+
+import { keepPaired } from "../src/pair.js";
+
+test("a pairing keeps the new key and session first, then signs the old session out; a failed keep puts both back and signs the new one out", async () => {
+  const run = async (failAt) => {
+    const order = [];
+    const store = { set: async (k, v) => { order.push(`store ${v}`); if (failAt === "store" && v === "newKey") throw new Error("x"); } };
+    const watch = { keep: async (s) => { order.push(`keep ${s.token}`); if (failAt === "keep" && s.token === "new") throw new Error("x"); } };
+    const fetch = async (url, init) => { order.push(`logout ${init.headers.authorization}`); return new Response(null, { status: 204 }); };
+    const r = await keepPaired({ fetch, base: "https://k", store, watch, keyPair: "newKey", oldKey: "oldKey", old: { token: "old" }, session: { token: "new" } });
+    return { r, order };
+  };
+  const ok = await run();
+  assert.deepEqual(ok.r, { kept: true });
+  assert.deepEqual(ok.order, ["store newKey", "keep new", "logout Bearer old"], "the old session ends only after the new one is kept");
+  for (const at of ["store", "keep"]) {
+    const bad = await run(at);
+    assert.deepEqual(bad.r, { kept: false });
+    assert.deepEqual(bad.order.slice(-3), ["store oldKey", "keep old", "logout Bearer new"], `${at}: both put back, the new session ended`);
+    assert.ok(!bad.order.includes("logout Bearer old"), "the old session stays");
+  }
+});

@@ -66,3 +66,34 @@ test("a sealed fill isn't refused from here: its answer signs a browser block th
   assert.equal(refusable({ version: 1, purchase: true }), false);
   assert.equal(refusable({}), false);
 });
+
+import { asksOnce } from "../src/held.js";
+
+test("Approve once is offered only where the Mac and Android offer it: each case that leaves it out fails closed", () => {
+  const base = { id: "a", created_at: "2026-12-18T07:00:00Z", accounting_version: 3, action: "refund", summary: "Refund", details: ["x"] };
+  assert.equal(asksOnce(base), true);
+  for (const [why, extra] of [
+    ["KIFF says no", { can_approve_once: false }],
+    ["not a Boolean", { can_approve_once: "yes" }],
+    ["no accounting version", { accounting_version: undefined }],
+    ["a fill in Chrome", { browser: { fill: { site: "x" } } }],
+    ["a sealed fill", { browser: { sealed_fill: {} } }],
+    ["a browser block that doesn't read", { browser: "x" }],
+    ["a purchase", { purchase: { case_id: "c" } }],
+    ["an unreadable purchase", { purchase: "x" }],
+    ["an install", { action: "version_install" }],
+    ["a summary not read", { summary: 3 }],
+    ["details not read", { details: [1] }],
+    ["arguments without details", { arguments: { a: 1 }, details: undefined }],
+    ["parameters not read", { parameters: { n: 1.5 } }],
+    ["units without a scale", { parameter_units: { n: { unit: "EUR" } } }],
+    ["arguments unavailable", { arguments_unavailable: true }],
+  ]) assert.equal(asksOnce({ ...base, ...extra }), false, why);
+  assert.equal(asksOnce({ ...base, can_approve_once: true, browser: { site: "x" } }), true, "a browser block with no fill");
+  assert.equal(readHolds({ exceptions: [{ ...base, askable: true, can_approve_once: false }] }).holds[0].approveOnce, false);
+  // KIFF's own rule decides first: without its `askable: true`, no ask, however the card reads.
+  assert.equal(readHolds({ exceptions: [{ ...base, askable: true }] }).holds[0].approveOnce, true);
+  assert.equal(readHolds({ exceptions: [base] }).holds[0].approveOnce, false);
+  assert.equal(readHolds({ exceptions: [{ ...base, askable: false, askable_reason: "expired" }] }).holds[0].approveOnce, false);
+  assert.equal(readHolds({ exceptions: [{ ...base, askable: "true" }] }).holds[0].approveOnce, false);
+});

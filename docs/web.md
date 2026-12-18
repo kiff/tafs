@@ -197,7 +197,13 @@ the phone"). The phone's signature grants; the ask grants nothing, so the device
 person.
 
 - **Approve once** on a card sends `POST /v1/me/asks` with the ask `{"method":"POST","url":"https://api.kiff.dev/v1/me/card-exceptions/{id}/approve-once","body":""}`:
-  no body, since the phone reads the hold itself by its id. A purchase is never asked from here.
+  no body, since the phone reads the hold itself by its id. It's offered only where KIFF says the hold can be asked
+  (`askable: true`, served on every held call: held, in time, approvable once, not an install, not one only the phone
+  answers such as a purchase or a sealed fill) **and** the card read whole here (the Mac's `HeldAsk.offers`: no fill in
+  Chrome, no purchase, nothing sent but not read). Without KIFF's yes, no ask.
+- **One ask at a time:** a click sends one ask (a second click while it's on its way, or while any ask waits, sends
+  nothing), and other cards offer no Approve once until it's answered. An ask KIFF doesn't take (`ask_open`, or
+  unavailable) says it didn't go through, with Ask again.
 - **While it waits:** "Sent to {phone}. Approve it there." (KIFF's `phone_name`, cleaned and capped at 64), the time left
   to KIFF's end, read again every 2 seconds and for 30 seconds past the end, and **Cancel**
   (`POST /v1/me/asks/{id}/cancel`, signed, no body).
