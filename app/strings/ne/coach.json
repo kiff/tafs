@@ -154,6 +154,7 @@
   "coach.result.see_version": "संस्करण {version} हेर्नुहोस्",
   "coach.result.set_up": "सेट भयो · {taf}",
   "coach.result.version_made": "संस्करण {version} बनाइयो।",
+  "coach.rules_not_agreeable": "यी नियमहरूमा अहिले सहमति दिन सकिँदैन।",
   "coach.rules_not_shown": "नियमहरू आइपुगेनन्, त्यसैले अहिले सहमति दिनुपर्ने केही छैन।",
   "coach.send_when_answer_done": "यो जवाफ सकिएपछि पठाउनुहोस्",
   "coach.setting_up": "{name} सेट गर्दैछ…",

@@ -154,6 +154,7 @@
   "coach.result.see_version": "Zobraziť verziu {version}",
   "coach.result.set_up": "Nastavené · {taf}",
   "coach.result.version_made": "Verzia {version} je vytvorená.",
+  "coach.rules_not_agreeable": "S týmito pravidlami zatiaľ nie je možné súhlasiť.",
   "coach.rules_not_shown": "Pravidlá neprišli, takže zatiaľ nie je s čím súhlasiť.",
   "coach.send_when_answer_done": "Odoslať, keď bude táto odpoveď hotová",
   "coach.setting_up": "Nastavujem {name}…",

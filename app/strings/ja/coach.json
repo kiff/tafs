@@ -154,6 +154,7 @@
   "coach.result.see_version": "バージョン{version}を見る",
   "coach.result.set_up": "設定完了・{taf}",
   "coach.result.version_made": "バージョン{version}を作成しました。",
+  "coach.rules_not_agreeable": "これらのルールにはまだ同意できません。",
   "coach.rules_not_shown": "ルールを受け取れなかったため、まだ同意するものはありません。",
   "coach.send_when_answer_done": "この回答が終わったら送信",
   "coach.setting_up": "{name}を設定しています…",

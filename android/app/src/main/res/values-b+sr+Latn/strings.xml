@@ -1075,6 +1075,7 @@
     <string name="coach_result_see_version">Pogledajte verziju %1$s</string>
     <string name="coach_result_set_up">Podešeno · %1$s</string>
     <string name="coach_result_version_made">Verzija %1$s je napravljena.</string>
+    <string name="coach_rules_not_agreeable">Sa ovim pravilima još nije moguće složiti se.</string>
     <string name="coach_rules_not_shown">Pravila nisu stigla, pa još nema sa čim da se složite.</string>
     <string name="coach_send_when_answer_done">Pošaljite kad ovaj odgovor završi</string>
     <string name="coach_setting_up">Podešavanje: %1$s…</string>
