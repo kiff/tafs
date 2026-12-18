@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { briefOf, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
-import { moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
-import { cardsFromRules, type AgreedRule } from "../src/cloud/rules.js";
+import { briefAtApproval, moneyLookupsOff, type ApprovalGrant, type DecideContext } from "../src/cloud/approval.js";
+import { cardsFromRules, type AgreedRule, type RulesAgreement } from "../src/cloud/rules.js";
 
 // The Eval's Setup (run 50168392323): a refund write, a plain read and the charge lookup, on planque's managed Stripe.
 const AGENT = "refunds-x";
@@ -61,5 +61,29 @@ describe("the brief tafs cloud builds from on Agree (briefOf), and the built Car
     // Beside instead of in place: the leftover lookup on the reads' Card is refused (its opening, then shared).
     const beside = [reads, refund, ...built].map((c) => ({ ...c, grants: (c as typeof reads).grants.map((g) => ({ ...g, tool_class: CLASSES.get(g.action) })) }));
     expect(["opens", "shared"]).toContain(moneyLookupsOff(beside, grants)?.kind);
+  });
+});
+
+describe("the brief read at the approval (briefAtApproval), where the phone's proof is", () => {
+  const OTHER: BriefGrant = { id: "grt_q9yy0002", request: { agent: "invoices-y", tools: [{ tool: "create_invoice", name: "create_invoice_q9yy" }] } };
+  const conns = [{ name: "create_refund_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }, { name: "read_charge_k3zz", class: "money" },
+    { name: "create_invoice_q9yy", class: "money" }];
+  const ctxOf = (agreement: () => Promise<RulesAgreement>, list: unknown = { connections: conns }): DecideContext => ({
+    tenant: "t", taf: "", component: "", token: "tok", proof: "p", store: {} as DecideContext["store"], planqueBase: "", kiffGateway: "https://gw.test",
+    now: new Date(0), newID: () => "", rulesAgreement: agreement,
+    fetch: (async (url: string) => (String(url).endsWith("/v1/connections") && list ? new Response(JSON.stringify(list), { status: 200 }) : new Response("{}", { status: 503 }))) as DecideContext["fetch"],
+  });
+  const agreed = async (): Promise<RulesAgreement> => ({ state: "agreed", notice: "n1", rules: RULES, text: "", connection: [] });
+
+  it("builds from the taf's own grants, KIFF's served classes and the agreed rules: what briefOf builds", async () => {
+    const brief = await briefAtApproval(ctxOf(agreed), [GRANT, OTHER] as unknown as ApprovalGrant[], AGENT);
+    expect(brief).toEqual(briefOf(AGENT, [GRANT], CLASSES, RULES));
+  });
+
+  it("builds nothing before the rules are agreed, and never from a guess: an unread chat or class list says unread", async () => {
+    expect(await briefAtApproval(ctxOf(async () => ({ state: "none" })), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBeUndefined();
+    expect(await briefAtApproval(ctxOf(async () => ({ state: "unagreed", notice: "n1" })), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBeUndefined();
+    expect(await briefAtApproval(ctxOf(async () => { throw new Error("down"); }), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBe("unread");
+    expect(await briefAtApproval(ctxOf(agreed, null), [GRANT] as unknown as ApprovalGrant[], AGENT)).toBe("unread");
   });
 });

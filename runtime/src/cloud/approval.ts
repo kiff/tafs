@@ -2,6 +2,7 @@ import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemC
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { type Brief, briefOf, type BriefGrant } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -799,6 +800,28 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
  */
 async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
   return classesOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined));
+}
+
+/**
+ * The brief tafs cloud builds a taf's Cards from at the approval (3.2 step 4), read where the phone's proof is: its grants for
+ * the taf's agent, as planque lists them to that proof; each tool's class as KIFF's connection list serves it; and the rules the
+ * owner agreed in the card's chat. Undefined while no rules are agreed (nothing to build from), and "unread" when the chat or
+ * KIFF's classes can't be read: never a brief from a guess.
+ */
+export async function briefAtApproval(ctx: DecideContext, grants: readonly ApprovalGrant[], agent: string): Promise<Brief | "unread" | undefined> {
+  if (!ctx.rulesAgreement) return undefined;
+  let agreement: RulesAgreement;
+  try {
+    agreement = await ctx.rulesAgreement();
+  } catch {
+    return "unread";
+  }
+  if (agreement.state !== "agreed") return undefined;
+  const list = await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined);
+  if (!list) return "unread";
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const own = grants.filter((g) => fold((g.request as { agent?: unknown } | undefined)?.agent) === fold(agent));
+  return briefOf(agent, own as unknown as BriefGrant[], classesOf(list), agreement.rules);
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
