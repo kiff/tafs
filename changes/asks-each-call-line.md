@@ -1,1 +1,1 @@
-- **Coach:** when an app's tools are approved, Coach hears apart which of them KIFF classes money and which it hasn't reviewed yet, so neither reaches you as the other.
+- **Coach:** when an app's tools are approved, Coach hears which of them KIFF classes money, each by its own name.

@@ -9,17 +9,15 @@ describe("the tools KIFF asks before each call of, said beside a connection's ap
     expect(line).toBe(`KIFF asks the owner before each call of "create_refund_k3zz", "list_charges_k3zz" (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`);
   });
 
-  // The owner's rule for 2.6 (18 Dec): a tool KIFF can't tell is listed once with KIFF's best guess for the owner to
-  // confirm, never a rule asked each call. Each in its own sentence, so an unreviewed ticket read never reaches the owner as
-  // a payment lookup, nor the other way.
-  it("names a tool KIFF hasn't reviewed apart from a money one: listed once for the owner to confirm, never asked each call", () => {
+  // The owner's rule for 2.6 (18 Dec) lists a tool KIFF can't tell once, with KIFF's best guess: until KIFF runs that, the
+  // line says nothing of an unreviewed tool, never a flow KIFF doesn't run.
+  it("names only the money tools: a tool KIFF hasn't reviewed isn't named", () => {
     const line = asksEachCallLine(["list_tickets_q9", "list_charges_q9", "read_ticket_q9"],
       [{ name: "list_tickets_q9", class: "read", class_unknown: true }, { name: "list_charges_q9", class: "money" }, { name: "read_ticket_q9", class: "read" }]);
     expect(line).toContain(`KIFF asks the owner before each call of "list_charges_q9" (it moves or shows money)`);
-    expect(line).toContain(`KIFF hasn't reviewed "list_tickets_q9" yet: it judges each by its evidence, and one it still can't tell is listed once on the setup Card with KIFF's best guess, for the owner to confirm; never a rule asked each call.`);
+    expect(line).not.toContain("list_tickets_q9");
     expect(line).not.toContain("read_ticket_q9");
-    // Unreviewed alone: no money sentence.
-    expect(asksEachCallLine(["list_tickets_q9"], [{ name: "list_tickets_q9", class: "read", class_unknown: true }])).not.toContain("before each call");
+    expect(asksEachCallLine(["list_tickets_q9"], [{ name: "list_tickets_q9", class: "read", class_unknown: true }])).toBe("");
   });
 
   it("never tells Coach to ask every call of a money write: it keeps the owner's own figures and when it asks", () => {

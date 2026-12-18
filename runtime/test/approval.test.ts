@@ -1411,17 +1411,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // What Coach hears at the tools' approval (asksEachCallLine) names a tool KIFF hasn't reviewed, listed once for the owner
-  // to confirm (the owner's rule for 2.6). Until KIFF's evidence decides it, KIFF still holds its calls: a draft whose Card
-  // for it comes home is signed, and ask_refused never fires (the redraft loop that made the Card signed differ from the
-  // one agreed).
-  it("a tool KIFF hasn't reviewed, named at the approval, on a Card that comes home: signed with no ask_refused", async () => {
+  // A tool KIFF hasn't reviewed isn't named at the tools' approval (asksEachCallLine names money alone, until KIFF runs the
+  // owner's rule for 2.6). KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
+  // fires (the redraft loop that made the Card signed differ from the one agreed).
+  it("a tool KIFF hasn't reviewed, on a Card that comes home: signed with no ask_refused", async () => {
     const s = services();
     const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
     const line = asksEachCallLine(["list_boards", "get_card"], [{ name: "list_boards", class: "read", class_unknown: true }, { name: "get_card", class: "read" }]);
-    expect(line).toContain('"list_boards"');
-    expect(line).not.toContain('"get_card"');
+    expect(line).toBe("");
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
       { id: "reads", subject: "refunds-x", grants: [{ action: "get_card", tool_class: "read" }], on_exceed: "refuse", aggregates: [guard] },
