@@ -401,8 +401,8 @@ export interface AlertDeps {
   /** The taf a KIFF agent runs, by its agent id: its id and name, for a signed-out connection's alert. */
   tafOf?(tenant: string, agent: string): Promise<{ id: string; name: string } | undefined>;
   /**
-   * Whether a held call's alert waits for the account's brief instead of coming at once (heldWaitsForBrief, behind
-   * `TAFS_BRIEF_HELD_WAIT`). Left out, or false, the alert comes at once, as always.
+   * Whether a held call's alert waits for the account's brief instead of coming at once (heldWaitsForBrief). Left out
+   * (no store to read the brief's times from), or false, the alert comes at once.
    */
   heldWaits?(tenant: string, hold: AlertBody["hold"]): Promise<boolean>;
 }
@@ -519,7 +519,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   } else {
     const holdID = typeof body.hold?.id === "string" ? body.hold.id : "";
     if (!eventID || !holdID) throw new PushError(400, "an alert names its event and its held call");
-    // A held call that can wait goes in the account's brief, not on the phones now (`TAFS_BRIEF_HELD_WAIT`). Its answer
+    // A held call that can wait goes in the account's brief, not on the phones now. Its answer
     // (a background push) still goes, so a phone that showed it earlier drops it.
     if (outcome === HELD && deps.heldWaits && await deps.heldWaits(tenant, body.hold).catch(() => false)) return { waiting_for_brief: holdID };
     // A held call already past its time can't be answered: no phone shows it, late or at once. kiff/agents still had it.

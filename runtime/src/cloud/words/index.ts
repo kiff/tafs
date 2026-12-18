@@ -229,7 +229,7 @@ const ONE_LANGUAGE = " Write the whole answer in that one language, from its fir
 /** How a reply's language is chosen, said to Coach and to every taf (docs/languages.md). */
 function replyRule(lang: Lang): string {
   const name = LANGUAGE_NAMES[lang];
-  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message; if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
+  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
 /**
