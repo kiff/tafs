@@ -501,9 +501,8 @@ final class PlanqueClient {
         struct Response: Decodable { let grants: [Lenient] }
         let data = try await raw("GET", "grants", body: nil, signer: readSigner)
         let read = try KIFFClient.decoder.decode(Response.self, from: data).grants
-        if read.contains(where: { $0.grant == nil }) {
-            DriveDiagnostics.shared.error("planque grants: \(read.filter { $0.grant == nil }.count) of \(read.count) not read")
-        }
+        let unread = read.filter { $0.grant == nil }.count
+        if unread > 0 { DriveDiagnostics.shared.error("planque grants not read: \(unread) of \(read.count)") }
         // The request as planque sent it, numbers as written, so the digest is planque's.
         let raws = (try? JCS.parse(data))?["grants"]?.array ?? []
         // Each grant with planque's entry at its own position, never looked up by id: two entries with one id
@@ -512,7 +511,7 @@ final class PlanqueClient {
         // another length, pairs nothing: no grant matches, and nothing is signed.
         // Positions are planque's own, the grants left out included, so each read grant meets its own entry.
         let ids = read.compactMap { $0.grant?.id }
-        let paired = raws.count == ids.count && Set(ids).count == ids.count // PLANT R: pairs against the list with the unreadable left out
+        let paired = raws.count == ids.count && Set(ids).count == ids.count // PLANT R
         return read.indices.compactMap { i in
             guard var grant = read[i].grant else { return nil }
             guard paired, raws[i]["id"]?.string == grant.id, let request = raws[i]["request"] else { return grant }

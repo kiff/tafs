@@ -1077,22 +1077,6 @@ internal fun ReconnectPanel(item: bot.tafs.app.kiff.HomeReconnect, onSignInAgain
 const val RECONNECT_ROW = "needs-you.reconnect"
 const val RECONNECT_SIGN_IN = "needs-you.reconnect.sign-in"
 
-/**
- * A connection a taf uses that needs its owner to sign in again: tafs cloud's title and line, and Sign in again, which opens
- * Connect apps and that app's sign-in there (AppModel.signInAgainOnConnectApps). Every word is tafs cloud's, the brief's own.
- */
-@Composable
-internal fun ReconnectPanel(item: bot.tafs.app.kiff.HomeReconnect, onSignInAgain: (bot.tafs.app.kiff.HomeReconnect) -> Unit) {
-  bot.tafs.app.design.Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(RECONNECT_ROW)) {
-    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.line), style = scaled(14, color = Theme.soft))
-    bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(item.words.signIn), { onSignInAgain(item) }, Modifier.testTag(RECONNECT_SIGN_IN))
-  }
-}
-
-const val RECONNECT_ROW = "needs-you.reconnect"
-const val RECONNECT_SIGN_IN = "needs-you.reconnect.sign-in"
-
 /** A proposed phone line that waits: tafs cloud's title and line, and its button, which opens the taf's doors step by its route. */
 @Composable
 internal fun PhoneLinePanel(line: bot.tafs.app.kiff.HomePhoneLine, onOpenRoute: (String) -> Unit) {

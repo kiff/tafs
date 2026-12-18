@@ -1717,16 +1717,10 @@ only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has 
 
 **Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
 names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
-<<<<<<< HEAD
-signing in again, the approval sheet on the grant it has, over Connect apps). Connect apps reads its list as it opens, so the
-app waits for that list to hold the entry as one that needs signing in again, on its grant, at most 15 seconds
-(`SIGN_IN_AGAIN_WAIT_MS`): a row signed in again elsewhere is no longer one, so Sign in again never starts a new connection. A
-=======
 signing in again, the approval sheet on the grant it has, over Connect apps). It reads tafs cloud's list afresh for the tap,
 never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and starts only if that read lists the entry as one
 that needs signing in again, on its grant: a row signed in again elsewhere is no longer one, so Sign in again never starts a
 new connection. A
->>>>>>> pr3731
 second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
 screen. With no entry, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
 answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does

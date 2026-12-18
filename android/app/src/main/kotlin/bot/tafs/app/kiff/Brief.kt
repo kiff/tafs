@@ -140,10 +140,7 @@ data class Brief(
       cantWait = c.text("now_why") ?: c.text("cant_wait"),
       note = c.text("note"),
       ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty(), it.text("entry")?.takeIf(String::isNotBlank)) } ?: Ref(),
-<<<<<<< HEAD
-=======
       moves = bot.tafs.app.model.HeldMoves.read(c["moves"]),
->>>>>>> pr3731
     )
 
     private fun done(c: JsonObject) = Done(
