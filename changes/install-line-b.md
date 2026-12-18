@@ -4,5 +4,4 @@
   service, through kiff/agents' new read of the Cards in force and the gateway's tools, where a tool only reads with a
   relay's vendor name. It never changes a Card. The owner's phones are told in their own language, with a one-use Go back for 24 hours
   (`POST /v1/tafs/{id}/versions/{n}/go-back`), signed as any install is, which does nothing once the install isn't the
-  latest or its Cards changed
-  ([coach-grant.md](docs/coach-grant.md#install-line-b)).
+  latest or its Cards changed.
