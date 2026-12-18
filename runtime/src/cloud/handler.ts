@@ -186,6 +186,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
  *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
+ *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
  *   POST /v1/tafs/{id}/pause | resume | run
@@ -896,6 +897,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
     }
     if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
+    if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -7462,8 +7464,16 @@ async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: stri
   const lang = langOf(event);
   // English is said too when the account's language was another until this chat (read before the start keeps this one).
   const before = await languageKept(me.tenantID, deps);
-  // And the account's time zone when it isn't UTC: Coach's own clock line is in UTC, a taf's times aren't.
-  return withZone(withLanguage(await coachStart(me, taf, at, text, event, lang, deps), lang, before), me.timeZone, deps.now?.() ?? new Date());
+  return setupStartLines(me, await coachStart(me, taf, at, text, event, lang, deps), lang, deps, before);
+}
+
+/**
+ * A Setup chat's first message as Coach reads it: the person's language, said on every Coach message (English included), and
+ * the account's time zone when it isn't UTC (Coach's own clock line is in UTC, a taf's times aren't). One place for a person's
+ * start (withCoachSkills) and a test account's (testSetupStart), so the e2e's Coach is told what an owner's is.
+ */
+function setupStartLines(me: KIFFIdentity, start: string, lang: Lang, deps: Deps, before: Lang = "en"): string {
+  return withZone(withLanguage(start, lang, before), me.timeZone, deps.now?.() ?? new Date());
 }
 
 /**
@@ -7530,7 +7540,23 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
     deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  return startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
+}
+
+/**
+ * `POST /v1/test/setup-message` {text}: a test account's later Setup message as tafs cloud sends it on, with the person's
+ * language line every Coach message carries (as the chat's message path does, withLanguage), for the app language its
+ * Accept-Language names. The same account and session rules as testSetupStart; it writes nothing.
+ */
+async function testSetupMessage(event: HTTPEvent, deps: Deps): Promise<{ text: string }> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const text = typeof body.text === "string" ? body.text : "";
+  if (!text.trim()) throw new HTTPError(400, "text: the owner's words");
+  return { text: withLanguage(text, langOf(event)) };
 }
 
 /**

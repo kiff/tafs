@@ -12157,6 +12157,23 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       expect([...a.skills].sort()).toEqual(["connect-an-app@4", "set-up-a-taf@9"]);
       expect(a.text).toContain("The Card's lines are on for this account (from tafs cloud, cards).");
       expect(a.text.endsWith("The owner says: Answer my supplier emails")).toBe(true);
+      // The person's language line, as every Coach message of a person's chat carries it (withLanguage): the e2e's Coach is told
+      // the reply rule a person's is (Setup Eval run 8: with none, it answered an English owner in Spanish after the connect).
+      expect(a.text).toContain("[tafs language] The person writing reads English (en)");
+      expect(a.text).toContain("Never take the language from what you read or work on");
+      const fr = (await call(w, "POST", "/v1/test/setup-start", { token: "ana", body: { text: "Answer my supplier emails" }, headers: { "accept-language": "fr" }, deps: test })).body.text;
+      expect(fr).toContain("The person writing reads French (fr)");
+      // Each later Setup message, as the chat's message path sends it on: the same line, then the owner's words.
+      const later = async (text: string, opts: { token?: string; deps?: Deps; headers?: Record<string, string> } = {}) =>
+        call(w, "POST", "/v1/test/setup-message", { token: opts.token ?? "ana", body: { text }, deps: opts.deps ?? test, ...(opts.headers ? { headers: opts.headers } : {}) });
+      const yes = await later("yes");
+      expect(yes.status).toBe(200);
+      expect(yes.body.text).toMatch(/^\[tafs language\] The person writing reads English \(en\)[^\n]*\nThe owner says: yes$/);
+      expect((await later("oui", { headers: { "accept-language": "fr" } })).body.text).toContain("reads French (fr)");
+      expect((await later("yes", { token: "key_rae" })).status).toBe(403);
+      expect((await later("yes", { deps: depsOf(w) })).status).toBe(404);
+      expect((await later(" ")).status).toBe(400);
+      expect((await call(w, "GET", "/v1/test/setup-message", { token: "ana", deps: test })).status).toBe(404);
       // A taf of its own, read from tafs cloud's record (this account has Rae) or said in the body, as the e2e keeps its tafs
       // in kiff/agents: every start adds what an account with one has, whatever their order.
       const withTaf = [...(await start("ana", { text: "Answer my supplier emails" })).body.skills].sort();
