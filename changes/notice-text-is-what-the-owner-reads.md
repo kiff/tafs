@@ -1,0 +1,1 @@
+- **Docs:** a rules notice's docs and comments say what the owner reads today: the notice's text, which Coach writes, held to the rules by checks. tafs cloud's limit lines are sent but no app draws them yet.
