@@ -202,6 +202,7 @@ export const hu: Words = {
   setup_versions_original: "Az eredeti meghatározás szerint fut",
   setup_custody_provider: "A bejelentkezésedet a bejelentkezési partnerünk őrzi; a taf soha nem látja.",
   setup_custody_planque: "A bejelentkezésedet a tafs lezárva őrzi; a taf soha nem látja.",
+  setup_custody_chrome: "A bejelentkezésed a saját Chrome-odban marad; a tafs nem őrzi.",
   setup_site_sign_in_title: "Bejelentkezés egy oldalra",
   setup_site_sign_in_words: "Te magad jelentkezel be, a taf böngészőjének élő nézetében. Amit beírsz, az az oldalhoz kerül, soha nem a tafhoz. Koppints a Kész gombra, ha bent vagy.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

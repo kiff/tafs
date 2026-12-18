@@ -208,6 +208,7 @@ export const it: Words = {
   setup_versions_original: "Funziona con la sua definizione originale",
   setup_custody_provider: "Il tuo accesso è custodito dal nostro partner per l'accesso; il taf non lo vede mai.",
   setup_custody_planque: "Il tuo accesso è custodito sigillato da tafs; il taf non lo vede mai.",
+  setup_custody_chrome: "Il tuo accesso resta nel tuo Chrome; tafs non lo custodisce.",
   setup_site_sign_in_title: "Accedi a un sito",
   setup_site_sign_in_words: "Accedi tu stesso, in una vista dal vivo del browser del taf. Ciò che scrivi va al sito, mai al taf. Tocca Fatto quando sei dentro.",
   // Browser batch 2: English until the language review's lines replace them.

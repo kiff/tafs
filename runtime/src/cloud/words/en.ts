@@ -234,6 +234,7 @@ export const en = {
   setup_versions_original: "Runs its original definition",
   setup_custody_provider: "Your sign-in is kept by our sign-in partner; the taf never sees it.",
   setup_custody_planque: "Your sign-in is kept sealed by tafs; the taf never sees it.",
+  setup_custody_chrome: "Your sign-in stays in your own Chrome; tafs doesn't keep it.",
   setup_site_sign_in_title: "Sign in to a site",
   setup_site_sign_in_words: "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): the two ways a taf browses, named by what the owner gets.

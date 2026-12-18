@@ -202,6 +202,7 @@ export const ro: Words = {
   setup_versions_original: "Rulează definiția sa inițială",
   setup_custody_provider: "Conectarea dvs. este păstrată de partenerul nostru de conectare; taful nu o vede niciodată.",
   setup_custody_planque: "Conectarea dvs. este păstrată sigilat de tafs; taful nu o vede niciodată.",
+  setup_custody_chrome: "Conectarea dvs. rămâne în propriul Chrome; tafs nu o păstrează.",
   setup_site_sign_in_title: "Conectați-vă la un site",
   setup_site_sign_in_words: "Vă conectați singur, într-o vedere în direct a browserului tafului. Ce tastați ajunge la site, niciodată la taf. Atingeți Gata când sunteți înăuntru.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

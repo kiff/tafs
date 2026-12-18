@@ -209,6 +209,7 @@ export const ja: Words = {
   setup_versions_original: "元の定義で実行しています",
   setup_custody_provider: "サインイン情報はサインインパートナーが保管し、tafが見ることはありません。",
   setup_custody_planque: "サインイン情報はtafsが封印して保管し、tafが見ることはありません。",
+  setup_custody_chrome: "サインイン情報はご自身のChromeに残り、tafsは保管しません。",
   setup_site_sign_in_title: "サイトにサインイン",
   setup_site_sign_in_words: "tafのブラウザのライブ画面で、あなた自身がサインインします。入力した内容はサイトにだけ送られ、tafには送られません。サインインできたら「完了」をタップしてください。",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

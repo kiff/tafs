@@ -202,6 +202,7 @@ export const sl: Words = {
   setup_versions_original: "Deluje po prvotni opredelitvi",
   setup_custody_provider: "Vašo prijavo hrani naš partner za prijavo; taf je nikoli ne vidi.",
   setup_custody_planque: "Vašo prijavo zapečateno hrani tafs; taf je nikoli ne vidi.",
+  setup_custody_chrome: "Vaša prijava ostane v vašem Chromu; tafs je ne hrani.",
   setup_site_sign_in_title: "Prijava na spletno mesto",
   setup_site_sign_in_words: "Prijavite se sami, v pogledu v živo brskalnika tafa. Kar vtipkate, gre spletnemu mestu, nikoli tafu. Ko ste noter, tapnite Opravljeno.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

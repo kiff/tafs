@@ -202,6 +202,7 @@ export const vi: Words = {
   setup_versions_original: "Chạy theo định nghĩa ban đầu",
   setup_custody_provider: "Phiên đăng nhập của bạn do đối tác đăng nhập của chúng tôi giữ; taf không bao giờ thấy nó.",
   setup_custody_planque: "Phiên đăng nhập của bạn được tafs giữ niêm phong; taf không bao giờ thấy nó.",
+  setup_custody_chrome: "Phiên đăng nhập của bạn ở lại trong Chrome của chính bạn; tafs không giữ nó.",
   setup_site_sign_in_title: "Đăng nhập vào một trang web",
   setup_site_sign_in_words: "Bạn tự đăng nhập, trong chế độ xem trực tiếp trình duyệt của taf. Những gì bạn nhập đi tới trang web, không bao giờ tới taf. Chạm Xong khi bạn đã vào.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

@@ -157,6 +157,7 @@ export const ptBR: Words = {
   setup_versions_original: "Funciona com sua definição original",
   setup_custody_provider: "Seu login é salvo pelo nosso parceiro de login; o taf nunca o vê.",
   setup_custody_planque: "Seu login fica salvo e selado no tafs; o taf nunca o vê.",
+  setup_custody_chrome: "Seu login fica no seu próprio Chrome; o tafs não o guarda.",
   setup_site_sign_in_title: "Entrar em um site",
   setup_site_sign_in_words: "Entre você mesmo, em uma vista ao vivo do navegador do taf. O que escrever vai para o site, nunca para o taf. Toque em Concluído quando tiver entrado.",
   // Browser batch 2: English until the language review's lines replace them.
