@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -1917,8 +1917,8 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
     keep: (key, until) => deps.slots.keep(key, until),
     release: (key) => deps.slots.release(key),
     now,
-    // Held calls that can wait for the brief go in it, not on the phones now: off until the owner turns it on.
-    ...(process.env.TAFS_BRIEF_HELD_WAIT === "on" && deps.coach ? {
+    // Held calls that can wait for the brief go in it, not on the phones now (the owner's choice, 17 Dec).
+    ...(deps.coach ? {
       heldWaits: async (t: string, hold: Parameters<typeof heldWaitsForBrief>[0]) => {
         const kept = (await deps.coach!.get(briefZoneKey(t)).catch(() => undefined)) as { zone?: unknown } | undefined;
         return heldWaitsForBrief(hold, typeof kept?.zone === "string" ? kept.zone : undefined, now);
@@ -9965,7 +9965,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   const off = payShapeOff(read);
   if (!off) return lookupsHold(event, n, read, deps);
   const its = n ? `version ${n}'s Card` : "this version's Card";
-  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard", no per): the checkout's describe and its pay are each a call under that Card.`;
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card has no total of its own (KIFF adds its count): the checkout's describe and its pay are each a call under that Card.`;
   const what = off.kind === "per_action_max"
     ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
     : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;

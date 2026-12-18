@@ -828,8 +828,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.uncovered("Read a charge") });
     expect(String(r.answer)).toMatch(/^failed: no Card covers "Read a charge", which the taf's Stripe reads connection gives it.*no_mandate_issued/);
-    // The reads' Card's one count, as draft-the-card names it: KIFF's, never the owner's.
-    expect(String(r.answer)).toContain(`the reads' Card, which carries KIFF's own count, marked as KIFF's (count, ${READS_A_DAY}, calendar_day, origin "guard"), never the owner's`);
+    // The reads' Card has no total of its own, as draft-the-card says: KIFF adds its count there (2.4 (b)), never the owner's.
+    expect(String(r.answer)).toContain(`the reads' Card, with no total: KIFF adds its own count there, never the owner's`);
     // The draft covering it, or a Card of the agent's in force: signed. Setup's own read (fields_ab) is never asked for.
     s.drafts.drf_1.cards = [{ ...card, grants: [...card.grants, { action: " GET_CHARGE " }] }];
     expect(await ask()).toMatchObject({ outcome: "sign" });
@@ -1092,7 +1092,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     draft([each([count(10_000)]), daily([day(20_000)]), others]);
     const unmarked = await ask(agreed);
     expect(unmarked).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    expect(String(unmarked.answer)).toContain('"origin":"guard"');
+    // The Cards it prescribes carry no ceiling: KIFF adds its own count on accept (2.4 (b)).
+    expect(String(unmarked.answer)).not.toContain('"origin":"guard"');
     // Where they don't, the shape check reads the draft: on the refused Card, beside another total, or at another figure,
     // not signed.
     // Alone, with no Card bounding the refunds' amount: 10,000 refunds under the cap a day would pass unasked.
@@ -1162,8 +1163,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(second).toMatchObject({ outcome: "answered", note: WORDS.dayTotalTwice("Refund a charge") });
     expect(String(second.answer)).toContain(`5000 on one whose on_exceed is "owner", and 5000 on one whose on_exceed is "refuse"`);
     expect(String(second.answer)).toContain(KIFFS_OWN_TOTAL);
-    // What both say: the held Card's total is KIFF's, in its one shape, and the owner's rules stay as agreed.
-    expect(KIFFS_OWN_TOTAL).toContain(`quantity "count", limit 10000, window "calendar_day", origin "guard", no per`);
+    // What both say: the held Card's total is KIFF's to add, never drafted, and the owner's rules stay as agreed.
+    expect(KIFFS_OWN_TOTAL).toContain("KIFF adds its own count to it, never the owner's, so draft none there");
     expect(KIFFS_OWN_TOTAL).toContain("The day's total goes once, on the refused Card.");
     expect(KIFFS_OWN_TOTAL).toContain("never tell them KIFF can't, and never ask them to change a rule for it");
     // 3. The two Cards they describe, as the owner's rules give them (KIFF's count marked as KIFF's): signed.
@@ -1360,10 +1361,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       draw([reads, refund, lookups({}, [lookup("list_payments"), lookup("get_charge", g)])]);
       await refused("get_charge", "opens");
     }
-    // 2. On its own: KIFF's own count is its only total. Each call asking (a count of 0), a count the owner would see, an
-    // amount, a count per item, none, or a guard mark on any other figure: refused.
+    // 2. On its own, with no total of the owner's: none (KIFF adds its count on accept, 2.4 (b)), or KIFF's own exactly as
+    // KIFF marks it. Each call asking (a count of 0), a count the owner would see, an amount, a count per item, or a guard
+    // mark on any other figure: refused.
+    for (const aggregates of [[], [guard]]) {
+      draw([reads, refund, lookups({ aggregates })]);
+      expect(await ask(), JSON.stringify(aggregates)).toMatchObject({ outcome: "sign" });
+    }
     for (const aggregates of [[day(0)], [guard, day(0)], [day(20)], [guard, day(20)], [guard, { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }],
-      [day(10000, { origin: "guard", per: "charge" })], [day(5000, { origin: "guard" })], [day(10000)], [], [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
+      [day(10000, { origin: "guard", per: "charge" })], [day(5000, { origin: "guard" })], [day(10000)], [guard, guard], [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
       draw([reads, refund, lookups({ aggregates })]);
       await refused("list_payments", "count");
     }
@@ -1399,10 +1405,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // The owner's rulings (16 Dec): no counts shown that nobody asked them for. KIFF draws an unmarked count as a limit the
-  // owner set ("10,000 calls a day"), and a read's rule has none ("KIFF adds it"): the reads' Card carries KIFF's own count
-  // as KIFF marks it, which it never draws. A read's count the owner set themselves is any other figure: the rules checks'.
-  it("signs the reads' Card only with KIFF's own count marked as KIFF's, never drawn as the owner's", async () => {
+  // The owner's rulings (16 Dec): no counts shown that nobody asked them for. The reads' Card carries KIFF's own count as
+  // KIFF marks it (origin "guard"), which KIFF never draws. The same count unmarked is KIFF's to refuse, at the draft itself
+  // (kiff/cloud unmarkedCeilingRefusal, with KIFF_GUARD_ON_ACCEPT on), so it never reaches Approve and tafs keeps no copy.
+  it("signs the reads' Card with KIFF's own count marked as KIFF's, and leaves an unmarked one to KIFF", async () => {
     const s = services();
     const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true },
       { tool: "list_orders", name: "list_orders", title: "List orders", read_only: true }];
@@ -1413,12 +1419,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
     draw([reads([day(10000, { origin: "guard" })])]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
+    // Unmarked, tafs cloud says nothing of its own about it: KIFF refuses that draft before it is ever read here.
     draw([reads([day(10000)])]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Look up customers") });
-    expect(String(r.answer)).toContain(`failed: the Card for "list_customers" counts 10,000 calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft it as KIFF marks it (count, 10000, calendar_day, origin "guard"), which KIFF never draws.`);
-    // Any other count on a read isn't KIFF's own 10,000: it's the rules checks' (an owner's own limit, held to the notice).
-    draw([reads([day(500)])]);
     expect((await ask()).answer ?? "").not.toContain("with no mark");
   });
 
@@ -5071,7 +5073,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       aggregates: [{ quantity: "sum(amount)", limit: day, window: "calendar_day" }], on_exceed: "refuse" });
     const HELD_CARD = (max: number) => ({ id: "refunds-x-refund_charge_k3-held", subject: "refunds-x", domain: "gateway",
       grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max }] }],
-      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], on_exceed: "owner" });
+      aggregates: [], on_exceed: "owner" });
     const KIFFS_COUNT = { quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" };
     const MONEY_CARDS = (cards: unknown[]) => `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "refund_charge_k3", the other Cards as they are, and nothing else changed: ${JSON.stringify(cards)}.`;
 

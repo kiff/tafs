@@ -2219,7 +2219,7 @@ Sheets account. Google Sheets may ask for broader access than this job needs, â€
 The approve flow asks with `signs` in `can` too, only from a card that carries the mark: a card read without
 it (no read proof, or tafs cloud's read timed out) never says it draws what it signs. Once the ask is back, and before any signature, a step
 that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card: true` takes only
-`cards`, `key_and_cards` or `tools_and_cards`, and `card: false` only another step. On a mismatch the card says
+`cards`, `key_and_cards`, `tools_and_cards` or `built_cards`, and `card: false` only another step. On a mismatch the card says
 "What you're asked to approve changed since it was shown. Read it again, then approve." and the thread
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
@@ -2270,6 +2270,22 @@ both hashes once (`AppModel.toolsAndCards`) and sends the approve, then, only on
 `connected`, the confirm. Any other answer is the steps as before. The phone doesn't check the draft's
 tools against the connection: a Card can span several of the agent's connections, and KIFF refuses a
 draft over tools that aren't declared.
+
+**The Cards tafs cloud built from the agreed rules** (`built_cards`, 3.2 step 4, docs/secure-connection.md). Approve's
+`can` names `built_cards` beside `tools_and_cards`, under the same conditions (a Card's draft, the approval key held and not
+lost, not a grant in the owner's own Chrome). When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
+message and one `request`, which
+must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); anything else is never signed. The phone is the
+last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
+canonical bytes (RFC 8785). It asks KIFF itself for its words for exactly those bytes (`KiffClient.previewDraft`), never using
+tafs cloud's `preview`, and holds them to that preview (`SignCheck.draft`): only a draft's keys, that agent at the top and on
+every Card, KIFF's digests, and every Card worded. Anything else says "not this card" and signs nothing. KIFF's words then go on
+their own screen, after the card's Approve: KIFF's `card_title` (with none, nothing is shown or signed) and each Card's lines
+(`AppModel.askBuiltCards`, drawn in `RootView`). Cancel, or dismissing it, signs nothing and reports nothing. Its **Approve**
+has the approval key sign `kiff.request.v1` over the route and those bytes behind the fingerprint, as Coach's own start is
+signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the id KIFF answered>}`, or `failed` with why; tafs
+cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
+approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
 
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed
