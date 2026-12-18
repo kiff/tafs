@@ -7,6 +7,7 @@
 //   node web/scripts/package.mjs [out]   (default: web/dist)
 
 import { readFile, writeFile, mkdir, rm, access } from "node:fs/promises";
+import { realpathSync } from "node:fs";
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FILES } from "../src/words.js";
@@ -82,10 +83,22 @@ export async function check(list) {
  * folder that holds it, or one of the repository's folders other than web/dist. Reads nothing and writes nothing.
  */
 export function outputOK(out) {
-  const target = resolve(out);
-  const holdsRepo = within(target, ROOT);
-  const inRepo = within(ROOT, target);
-  return !holdsRepo && (!inRepo || target === resolve(ROOT, "web/dist"));
+  // Where it really is: a link is followed (as far as the path exists), so a link into the repository is the repository.
+  const root = real(ROOT);
+  const target = real(resolve(out));
+  const holdsRepo = within(target, root);
+  const inRepo = within(root, target);
+  return !holdsRepo && (!inRepo || target === join(root, "web", "dist"));
+}
+
+/** A path with its links followed: the nearest part that exists, made real, and the rest as written. */
+function real(path) {
+  try {
+    return realpathSync(path);
+  } catch {
+    const parent = dirname(path);
+    return parent === path ? path : join(real(parent), relative(parent, path));
+  }
 }
 
 /** Whether `path` is `dir` or inside it, by whole path segments (a folder named "..cache" is inside, not out). */
