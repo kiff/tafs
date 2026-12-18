@@ -1,0 +1,1 @@
+- **Coach:** when an app's tools are approved, Coach also hears which of them KIFF asks about before each call because it hasn't reviewed them, so each is its own rule from the start.

@@ -802,15 +802,21 @@ async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
 }
 
 /**
- * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read at
- * that moment, never a name or a table of tafs'. Coach proposes the rules after this, so a money lookup is its own rule in the
- * notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a
- * shared reads total, then refused onto a Card of its own). Empty when none is money, or when KIFF's list can't be read.
+ * What Coach hears beside a connection's approval: the tools of it KIFF asks the owner before each call of, by KIFF's own
+ * connection list read at that moment, never a name or a table of tafs'. KIFF asks before every money-class call and every
+ * call of a class it hasn't reviewed (`class_unknown`), so each such tool is a rule of its own in the notice from the start,
+ * and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a shared reads total, then
+ * refused onto a Card of its own). Empty when none asks, or when KIFF's list can't be read.
  */
-export function moneyClassLine(tools: readonly string[], classes: ReadonlyMap<string, string>): string {
-  const money = tools.filter((t) => classes.get(t.trim().toLowerCase()) === "money");
-  if (!money.length) return "";
-  return `KIFF classes ${money.map((t) => `"${t}"`).join(", ")} money: a read among them is a money lookup, a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
+export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
+  const asks = new Set<string>();
+  for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown; class_unknown?: unknown }>) {
+    if (typeof k.name !== "string") continue;
+    if (k.class_unknown === true || (typeof k.class === "string" && k.class.trim().toLowerCase() === "money")) asks.add(k.name.trim().toLowerCase());
+  }
+  const named = tools.filter((t) => asks.has(t.trim().toLowerCase()));
+  if (!named.length) return "";
+  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}"`).join(", ")} (money, or a class it hasn't reviewed): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
