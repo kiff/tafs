@@ -172,7 +172,8 @@ class TheJobsReadTheGate(unittest.TestCase):
         for job in ("ui-shard", "release-build"):
             with self.subTest(job=job):
                 block = text.split("\n  %s:\n" % job, 1)[1].split("\n  steps:", 1)[0].split("\n    steps:", 1)[0]
-                self.assertIn("needs: changes", block)
+                # release-build also needs pc-pick (which runner it takes); `changes` is still among its needs.
+                self.assertRegex(block, r"needs: (changes|\[changes(, [a-z-]+)*\])\n")
                 # A failed `changes` leaves `app` empty: only an explicit 'false' skips, never a missing answer.
                 self.assertIn("needs.changes.outputs.app != 'false'", block)
                 self.assertIn("!cancelled()", block)

@@ -29,6 +29,7 @@
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
+import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
@@ -354,12 +355,10 @@ function linesKeyOf(c: Record<string, unknown>): string {
 export const RULES_MAX = 64;
 /** At most this many figures on a rule, as kiff/agents' schema takes them: one for each quantity and window. */
 export const LIMITS_MAX = 4;
-/** A figure's quantity, as a Card writes it and kiff/agents' schema takes it: a count of calls, or the sum of one argument. */
-const QUANTITY = /^(count|sum\([A-Za-z0-9_.]{1,64}\))$/;
 /** A total for each item's `per`, as a Card's aggregate writes it: the argument each item is counted by. */
 const PER = /^[A-Za-z0-9_.]{1,64}$/;
-/** The windows of a Card's aggregate, as kiff/agents' drafts take them: a total for each item may be over any of them. */
-const PER_WINDOWS: ReadonlySet<string> = new Set(["calendar_day", "rolling_1h", "rolling_24h", "rolling_7d", "lifetime"]);
+/** The windows a total for each item may be over: any of a Card's, as KIFF's grammar names them. */
+const PER_WINDOWS: ReadonlySet<string> = CARD_WINDOWS;
 /** The value of the confirm's option by which the owner agrees. */
 export const AGREE = "agree";
 
@@ -1157,7 +1156,7 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
   const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
   const within = (v: unknown, fields: ReadonlySet<string>): v is Record<string, unknown> => isObject(v) && Object.keys(v).every((k) => fields.has(k));
   if (!within(raw, CARD_FIELDS) || raw.subject !== agent || raw.domain !== "gateway") return undefined;
-  if (raw.on_exceed !== undefined && raw.on_exceed !== "owner" && raw.on_exceed !== "refuse") return undefined;
+  if (raw.on_exceed !== undefined && (typeof raw.on_exceed !== "string" || !ON_EXCEED.has(raw.on_exceed))) return undefined;
   if (!Array.isArray(raw.grants) || !Array.isArray(raw.aggregates)) return undefined;
   const grants: string[] = [];
   for (const g of raw.grants) {
@@ -1175,7 +1174,7 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
   const totals: string[] = [];
   for (const a of raw.aggregates) {
     if (!within(a, TOTAL_FIELDS) || typeof a.quantity !== "string") return undefined;
-    if (a.measure !== undefined && a.measure !== (a.quantity.trim() === "count" ? "attempts" : "effects")) return undefined;
+    if (a.measure !== undefined && a.measure !== defaultMeasure(a.quantity)) return undefined;
     // Whose total it is counts too: KIFF's count drafted as the owner's would be shown and said as a limit they set.
     if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard") return undefined;
     // KIFF's own count, exactly as KIFF marks it, is KIFF's to place (it adds it on accept): read on neither side. Any
@@ -1183,7 +1182,7 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (isKiffsGuard(a)) continue;
     totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" ? "guard" : "owner"]));
   }
-  return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? "owner"]);
+  return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? ON_EXCEED_OWNER]);
 }
 
 /**
@@ -1192,8 +1191,9 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
  * it, and so does a held Card whose only figure is each call's: "ask past €5 a refund, refuse past €50 a day" is that
  * Card beside a refused one with the day's €50, since KIFF's Cards are conjunctive (Eval 43975057022, Setup run 3:
  * refused as a count beside the amount, the held Card had no total left, and Coach changed the agreed rule to get out).
+ * The figure is KIFF's grammar's guard (KIFF_GUARD), never a copy here.
  */
-export const KIFF_COUNT_A_DAY = 10_000;
+export const KIFF_COUNT_A_DAY: number = KIFF_GUARD.limit;
 
 /**
  * Whether a total is KIFF's safety ceiling as KIFF marks it (`origin: "guard"`), never the owner's: KIFF takes that mark
@@ -1209,7 +1209,7 @@ export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | nul
  */
 export function isKiffsGuard(a: unknown): boolean {
   const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
-  return isGuard(a) && fold(x.quantity) === "count" && fold(x.window) === "calendar_day" && !fold(x.per) && x.limit === KIFF_COUNT_A_DAY;
+  return isGuard(a) && fold(x.quantity) === KIFF_GUARD.quantity && fold(x.window) === KIFF_GUARD.window && !fold(x.per) && x.limit === KIFF_GUARD.limit;
 }
 
 /**
