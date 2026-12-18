@@ -96,6 +96,9 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(rowsDigest(a)).toBe(rowsDigest(JSON.parse(JSON.stringify(a))));
     expect(rowsDigest([{ ...a[0], lines: ["Up to €60 a refund"] }])).not.toBe(rowsDigest(a));
     expect(rowsDigest([{ ...a[0], rule: 0 }])).not.toBe(rowsDigest(a));
+    // The same rows with their keys in another order (an app or a JSON library that writes them otherwise): one digest,
+    // since it's over the rows' canonical JSON (JCS), never their bytes as written.
+    expect(rowsDigest([{ rule: 1, lines: ["Up to €50 a refund"], id: "c1" }])).toBe(rowsDigest(a));
   });
 });
 
