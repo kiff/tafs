@@ -1,0 +1,34 @@
+Każdego dnia piętrzą się te same zadania. Zgłoszenie zostawione na noc zamienia się w zdenerwowanego klienta. Lead, który czeka dzień, kupuje gdzie indziej. Spóźniona paczka, o której nikt nie wspomni, zamienia się w prośbę o zwrot pieniędzy.
+
+Z tafs oddajesz te zadania. Opisz Coachowi zadanie własnymi słowami albo wybierz gotowe. Coach, asystent AI w tafs, łączy Twoje aplikacje i tworzy tafa: agenta AI, czyli współpracownika AI, który codziennie wykonuje to zadanie. Ty poświęcasz czas pracy, którą naprawdę lubisz.
+
+DLACZEGO MOŻESZ MU ZAUFAĆ
+Każdy taf działa według Card, którą podpisujesz: co robi sam, o co najpierw pyta Ciebie i czego nigdy nie robi. KIFF sprawdza każdą akcję względem jego Card, poza AI, zanim dotrze ona do Twoich aplikacji. Żaden prompt nie zmienia limitu, nawet podstęp w e-mailu. Wszystko, co ważne, czeka na Twoje tak, za pomocą Face ID lub Touch ID. Brak odpowiedzi oznacza nie.
+
+ZADANIA, KTÓRE ODDASZ JUŻ DZIŚ
+• Żadne zgłoszenie nie czeka: potwierdza każde zgłoszenie do supportu tego samego dnia, a wszystko, co obiecuje pieniądze, przekazuje Tobie.
+• Nie trać leadów przez wolną odpowiedź: z każdego nowego zgłoszenia z formularza tworzy szansę sprzedaży i wysyła pierwszą odpowiedź w ciągu godziny.
+• Uprzedź klientów, zanim zapytają: ostrzega ich, gdy paczka się spóźnia. Ponowna wysyłka czeka na Twoje tak.
+• Zatrzymaj klientów, którzy rezygnują: proponuje to, na co pozwala Twoja Card, a wszystko więcej czeka na Ciebie.
+Kolejne w drodze: odpowiadanie na pytania o zamówienia z Twojego sklepu, nadawanie aplikacji nowym osobom i odbieranie ich odchodzącym, rezerwacje i paragony. Każdy limit zmieniasz sam.
+
+CO WIDZISZ
+• Czeka na Ciebie: to, co czeka na Twoje tak.
+• Rejestr: wszystko, co zrobiły Twoje tafs, od najnowszych, z potwierdzeniem dla każdej akcji, która przeszła.
+• Czat: zapytaj tafa, co zrobił, albo powiedz mu, co ma robić inaczej, i śledź jego pracę na bieżąco.
+• To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
+
+NOWOŚCI W WERSJI 1.3.5
+• Logowanie do aplikacji z Coacha działa teraz także na nowym koncie: najpierw to urządzenie zostaje skonfigurowane dla Twojego konta, jednym Face ID lub Touch ID, a potem otwiera się logowanie aplikacji.
+• Pierwsze uruchomienie Coacha pokazuje tylko wiersze, które KIFF napisał dokładnie dla tego, co zatwierdzasz, i podpisuje tylko je. Jeśli coś się różni, nic nie zostanie wysłane.
+• Przeczytaj na głos przy wyniku jest teraz słyszalne, także po dyktowaniu.
+• „Odpowiedz do” podaje dzień, gdy to nie jest dziś.
+• Krok, który wypełniłby zapisane logowanie, podaje teraz prawdziwy powód, dla którego dostępne jest tylko Odrzuć: tafs nie pozwala wypełniać zapisanych logowań.
+
+NOWOŚCI W WERSJI 1.3.4
+• Gdy tafs cloud włączy to dla Twojego konta, zatwierdzenie w Coachu pokaże, co taf może robić, w czterech grupach KIFF.
+• Zatwierdzenie płatności pokazuje kwotę odczytaną przez KIFF albo mówi, że KIFF nie mógł jej odczytać.
+• Aplikacja, której logowanie wygasło, pojawia się teraz w Czeka na Ciebie i na ekranie Twój przegląd, w obu miejscach z Zaloguj się ponownie.
+• Aktywność tafa to jego rejestr: najpierw jego sprawy, potem nadawcy, których jeszcze nie zna, według dni.
+• Czeka na Ciebie: odpowiedzi, które Twoje tafs wstrzymują do wysłania przez Ciebie. Każdą można odłożyć na bok i nic nie zostanie wysłane.
+• Komputer dodany z tego urządzenia prosi je o zatwierdzenie tego, czego sam nie może zatwierdzić, a to urządzenie pokazuje dokładnie, co podpisujesz.

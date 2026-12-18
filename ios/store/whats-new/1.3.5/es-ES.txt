@@ -1,0 +1,34 @@
+Cada día se acumulan las mismas tareas. Un ticket que se queda sin respuesta de un día para otro acaba en un cliente enfadado. Un contacto que espera un día compra en otro sitio. Un paquete con retraso del que nadie avisa acaba en una solicitud de reembolso.
+
+Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya hecha. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea cada día. Así dedicas tu tiempo al trabajo que de verdad te gusta.
+
+POR QUÉ PUEDES DEJARLO HACER
+Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que te pregunta primero y lo que nunca hace. KIFF comprueba cada acción contra su Card, fuera de la IA, antes de que llegue a tus apps. Ningún prompt cambia un límite, ni siquiera un truco en un correo. Todo lo importante espera tu sí, con Face ID o Touch ID. Sin respuesta, es un no.
+
+TAREAS QUE PUEDES DELEGAR HOY
+• Ningún ticket espera: acusa recibo de cada ticket de soporte el mismo día y te pasa todo lo que prometa dinero.
+• No pierdas ni un contacto por responder tarde: convierte cada nueva entrada del formulario en una oportunidad y envía una primera respuesta en menos de una hora.
+• Avisa a los clientes antes de que pregunten: les avisa cuando un paquete va con retraso. Un reenvío espera tu sí.
+• Conserva a los clientes que cancelan: ofrece lo que tu Card permite, y todo lo demás te espera.
+Vienen más: responder preguntas sobre pedidos de tu tienda, dar sus apps a quien entra y quitárselas a quien se va, reservas y recibos. Cada límite lo cambias tú.
+
+LO QUE VES
+• Te necesita: lo que espera tu sí.
+• Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
+• Chat: pregunta a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
+• Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
+
+NOVEDADES DE LA 1.3.5
+• Iniciar sesión en una app desde Coach ahora funciona en una cuenta nueva: primero se prepara este dispositivo para tu cuenta, con un solo Face ID o Touch ID, y luego se abre el inicio de sesión de la app.
+• El primer inicio de Coach muestra solo las líneas que KIFF escribió para exactamente lo que apruebas, y firma solo esas. Si algo no coincide, no se envía nada.
+• Leer en voz alta en un resultado ahora se oye, incluso después de dictar.
+• «Responde antes de» dice el día cuando no es hoy.
+• Un paso que rellenaría un inicio de sesión guardado ahora da el motivo real por el que solo se ofrece Rechazar: tafs no permite rellenar un inicio de sesión guardado.
+
+NOVEDADES DE LA 1.3.4
+• Cuando tafs cloud lo active para tu cuenta, la aprobación de Coach mostrará lo que un taf puede hacer, en los cuatro grupos de KIFF.
+• Una aprobación de dinero muestra el importe que KIFF leyó, o dice que KIFF no pudo leerlo.
+• Una app cuya sesión terminó ahora aparece en Te necesita y en Tu resumen, con Volver a iniciar sesión en los dos.
+• La Actividad de un taf es su registro: primero sus casos y luego los remitentes que aún no conoce, por día.
+• Te necesita: las respuestas que tus tafs retienen para que las envíes tú. Cada una se puede dejar de lado, y no se envía nada.
+• Un ordenador que añadiste desde este dispositivo le pide aprobar lo que no puede aprobar por sí mismo, y este dispositivo muestra exactamente lo que firmas.
