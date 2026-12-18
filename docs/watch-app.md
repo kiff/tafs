@@ -154,9 +154,9 @@ shows Needs you, as it always has.
 
 ## Version 2 (on since 19 Nov)
 
-Watch v2 follows the owner-approved mockup v2.1, as Wear OS's does (`docs/watch-wear.md`), built one step at a time behind
-`WatchV2.on` (`ios/TafsWatch/WatchPages.swift`). It's `true` since 19 Nov, once every step was in and the privacy text for
-Sign out on this watch was live in 8 languages; turned off, a watch shows v1 whole.
+Watch v2 follows the owner-approved mockup v2.1, as Wear OS's does (`docs/watch-wear.md`). It was built one step at a time
+behind a switch, on since 19 Nov once every step was in and the privacy text for Sign out on this watch was live in 8
+languages; the switch and v1 (its three tabs and v1's Coach screen) are gone since, so every watch shows v2.
 
 **Step (ii), the pages and Coach's home** (`WatchPagesView`, tested in `WatchPagesTests`):
 - **The pages,** one under the other, moved between with the crown or a swipe: Coach (home), Inbox, Your tafs and
@@ -523,7 +523,7 @@ can't be one capture on the watch as they are on Wear OS (docs/watch-wear.md, Pl
 - **Privacy:** the watch now makes a recording, and it goes to the person's own iPhone; no new recipient. The Apple Watch
   sentence ("It makes no recording") changes with it, held for the owner's yes with the build. New words:
   the watch app's microphone prompt (`NSMicrophoneUsageDescription`) and the three "can't" lines.
-- **Switches:** behind `WatchV2.on` (off); v1 and the system's dictation are unchanged.
+- **Switches:** its own, off until the owner's yes; the system's dictation is unchanged.
 
 ## Ask tafs: the plan for the Apple Watch (not built yet)
 

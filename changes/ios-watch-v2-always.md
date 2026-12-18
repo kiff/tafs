@@ -1,0 +1,1 @@
+- Apple Watch: no change you can see; the switch that kept the first watch design (and its Coach screen) available is removed, as every watch has shown the current design since 19 Nov.
