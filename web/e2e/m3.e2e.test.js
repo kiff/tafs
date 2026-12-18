@@ -327,3 +327,66 @@ test("sign-ins on Needs you: Why? in place; Skip this run and Later each answere
   fake.state.holds = defaultHolds();
   await ctx.close();
 });
+
+test("Your turn and held sends: Open signs at planque and opens its view in its own tab; Not now and OK end them; a view off planque's origin opens nothing", async () => {
+  const { TURN, SEND, NOT_SHOWN } = await import("../test/hands.test.js");
+  fake.state.holds = [];
+  fake.state.homeNeeds = { your_turns: [structuredClone(TURN)], held_sends: [structuredClone(SEND), structuredClone(NOT_SHOWN)] };
+  fake.state.planque = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-turn=hnd_1]");
+  assert.match(await p.textContent("[data-turn=hnd_1]"), /Your turn on portal\.example.*Type the code from your letter.*Open until 18:30/s);
+  assert.equal(await p.locator("[data-turn=hnd_3] [data-turn-open]").count(), 0, "one planque couldn't show has its OK only");
+  // Open: a new tab, given planque's view, on planque's origin.
+  const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-turn-open=hnd_1]")]);
+  await tab.waitForURL(/\/fake\/planque\/view\/hnd_1$/);
+  assert.equal(await tab.evaluate(() => window.opener), null, "no opener");
+  await tab.close();
+  // Not now on the held send, and OK on the one not shown: each signed, and each row goes.
+  await p.click("[data-turn-not-now=hnd_2]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_2]"));
+  await p.click("[data-turn-ok=hnd_3]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_3]"));
+  assert.deepEqual(fake.state.planque, ["view hnd_1", "decline hnd_2", "decline hnd_3"]);
+  // Plant: planque's answer names another origin, so the tab it made closes and nothing opens.
+  fake.state.planqueOffOrigin = true;
+  const opened = [];
+  ctx.on("page", (pg) => opened.push(pg));
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForSelector("[data-turn=hnd_1] [role=alert]");
+  assert.match(await p.textContent("[data-turn=hnd_1] [role=alert]"), /It changed in the meantime/);
+  for (const pg of opened) assert.ok(pg.isClosed() || !/evil\.example/.test(pg.url()), "never the other origin");
+  fake.state.planqueOffOrigin = false;
+  // planque wants the phone: said as a device that can't approve.
+  fake.state.planqueWindow = true;
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForFunction(() => /can't approve/.test(document.querySelector("[data-turn=hnd_1] [role=alert]")?.textContent ?? ""));
+  fake.state.planqueWindow = false;
+  // A hand no longer waiting (410): the row goes on the next read.
+  fake.state.homeNeeds.your_turns = [];
+  await p.click("[data-turn-open=hnd_1]");
+  await p.waitForFunction(() => !document.querySelector("[data-turn=hnd_1]"));
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("a sign-in's Sign in again opens planque's sign-in view in its own tab, signed by the device key", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.planque = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in-open='grt_cloud/shop.example']");
+  assert.equal(await p.textContent("[data-sign-in-open='grt_cloud/shop.example']"), "Sign in again");
+  const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-sign-in-open='grt_cloud/shop.example']")]);
+  await tab.waitForURL(/\/fake\/planque\/view\/grt_cloud$/);
+  await tab.close();
+  assert.deepEqual(fake.state.planque, ["sign-in grt_cloud"]);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});

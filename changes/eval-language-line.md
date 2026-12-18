@@ -1,0 +1,1 @@
+- **Coach:** the Setup Eval's Coach now gets the language line a person's Coach gets on every message: the test start carries it with the time zone, and a new test route gives each later message its line.
