@@ -2140,9 +2140,9 @@ class PlanqueTest {
   /** KIFF's own preview of exactly those bytes, asked for by this phone. */
   private val builtPreview = """{"openings_digest":"od1","card_title":"Refunds","cards":[{"id":"c-refund","lines":["May refund up to 5.00 EUR a call","Past that it's refused"]}]}"""
 
-  private fun builtReads(preview: String = builtPreview, body: String = builtBody, draftRead: Pair<Int, String> = 200 to draft) {
+  private fun builtReads(preview: String = builtPreview, body: String = builtBody, draftRead: Pair<Int, String> = 200 to draft, held: String = grant()) {
     reads()
-    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(grants, 200, """{"grants":[$held]}""")
     transport.answer(askRoute, 200, builtAsk.replace("BODY", body))
     transport.answer("GET /v1/me/agent-drafts/dr_1", draftRead.first, draftRead.second)
     transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
@@ -2256,6 +2256,24 @@ class PlanqueTest {
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
     assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
+  /**
+   * A grant this phone doesn't hold yet (not in planque's list) says nothing about its browser, so the built set is never asked
+   * for it, and tafs cloud answering `built_cards` anyway signs nothing. Fails when an unheld grant reads as not own Chrome
+   * (plant: `builtOffered` back to `!ownChrome`).
+   */
+  @Test fun builtCardsForAGrantThePhoneDoesntHoldAreNeverAskedOrSigned() = runTest {
+    builtReads(held = "")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+    val can = bodyOf(transport.requestsTo(askRoute).single())["can"].toString()
+    assertFalse(can, can.contains("built_cards") || can.contains("built_combined"))
+    assertNull(m.builtCardsShown.value)
+    assertTrue("no fingerprint", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
   }
 
   /** A second Approve on the screen does nothing: one fingerprint, one draft sent. Fails when an answer can be taken twice. */

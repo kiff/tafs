@@ -7769,10 +7769,13 @@ class AppModel(
           noApp -> emptyList()
           // `built_combined`: either combined step may carry tafs cloud's built set in place of Coach's draft (3.2 step 4), signed
           // with planque's part under the one fingerprint. Only for a card with a draft, whose agent the built set must be for.
-          together != null -> listOf("key_and_cards") + (if (c.draft != null) listOf("built_combined") else emptyList()) + drawsSigns
+          together != null -> listOf("key_and_cards") + (if (c.draft != null && builtOffered(grantId)) listOf("built_combined") else emptyList()) + drawsSigns
           // Not for a grant that uses the owner's own Chrome: its sites take the approval key's one signature behind the fingerprint.
           // `built_cards` beside it: where rules were agreed, tafs cloud may offer the Cards it built from them in place of Coach's.
-          c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) -> listOf("tools_and_cards", "built_cards", "built_combined") + drawsSigns
+          // The built set only for a grant this phone holds and that isn't the owner's own Chrome (`builtOffered`): one it hasn't
+          // listed yet can't be told apart from an own-Chrome one.
+          c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) ->
+            listOf("tools_and_cards") + (if (builtOffered(grantId)) listOf("built_cards", "built_combined") else emptyList()) + drawsSigns
           else -> emptyList()
         }
         if (can.isNotEmpty()) put("can", kotlinx.serialization.json.buildJsonArray { can.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
@@ -8077,7 +8080,7 @@ class AppModel(
   ): Pair<bot.tafs.app.kiff.BuiltRequest, ByteArray>? {
     // Only where this phone asked for it (`can`): the approval key held and not lost, and not a grant in the owner's own Chrome.
     // tafs cloud answering the step anyway never makes it signed.
-    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || ownChrome(grantId)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
+    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || !builtOffered(grantId)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val r = asked.request ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val draftId = cardDraft ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     kiff.tenant = tenant
@@ -8574,6 +8577,13 @@ class AppModel(
       if (gen == accountGeneration) refreshConnections()
     }
   }
+
+  /**
+   * Whether tafs cloud's built set may be offered and signed for [grantId]: only a grant this phone holds, whose browser isn't the
+   * owner's own Chrome. A grant not yet in its list says nothing about its browser, so it's never offered (as the iPhone's
+   * `builtOffered` and the computers' do).
+   */
+  private fun builtOffered(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.let { !it.request.usesOwnChrome } == true
 
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
