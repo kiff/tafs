@@ -12,7 +12,7 @@ export interface GrantView {
   /** The day the connection was asked for (YYYY-MM-DD), as planque says it. */
   since?: string;
   /** Who holds the sign-in, as planque says: the connection provider, or planque itself (kiff/planque#87). */
-  custody?: "provider" | "planque";
+  custody?: "provider" | "planque" | "chrome";
   /** The app's sign-in was set up on the owner's pick, not by an operator. */
   on_demand?: boolean;
   /** planque's provider for the connection: `browser` for a browser grant (kiff/planque#86). */
@@ -61,6 +61,8 @@ export function custodyWords(custody: GrantView["custody"], lang: Lang = "en"): 
     // In the owner's words: who keeps it (a third party, said plainly), never an internal service ("the connection service").
     case "provider": return w.setup_custody_provider;
     case "planque": return w.setup_custody_planque;
+    // The owner's own Chrome keeps its sign-ins, held by neither planque nor a provider: said as that, never "kept by tafs".
+    case "chrome": return w.setup_custody_chrome;
     default: return undefined;
   }
 }

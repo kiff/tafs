@@ -209,6 +209,7 @@ export const de: Words = {
   setup_versions_original: "Läuft mit seiner ursprünglichen Definition",
   setup_custody_provider: "Deine Anmeldung wird von unserem Anmeldepartner aufbewahrt; der taf sieht sie nie.",
   setup_custody_planque: "Deine Anmeldung wird von tafs versiegelt aufbewahrt; der taf sieht sie nie.",
+  setup_custody_chrome: "Deine Anmeldung bleibt in deinem eigenen Chrome; tafs bewahrt sie nicht auf.",
   setup_site_sign_in_title: "Bei einer Website anmelden",
   setup_site_sign_in_words: "Du meldest dich selbst an, in einer Live-Ansicht des Browsers des tafs. Was du eingibst, geht an die Website, nie an den taf. Tippe auf Erledigt, wenn du drin bist.",
   // Browser batch 2: English until the language review's lines replace them.
