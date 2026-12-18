@@ -76,9 +76,14 @@ test("a message refused for want of the AI-data consent opens tafs cloud's scree
   await p.waitForSelector(".consent-screen");
   assert.equal(await p.textContent("#consent-title"), "Your data and the AI");
   const before = fake.state.sent.filter((s) => s.route === "messages").length;
-  // Return on the screen answers nothing: consent is always a deliberate click.
+  // No key answers it: Return, Space, or Tab to Allow and then Space or Return. Consent is always a click.
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "consent-not-now", "the screen opens on Not now");
+  await p.focus("#consent-allow");
+  await p.keyboard.press(" ");
   await p.keyboard.press("Enter");
+  await p.waitForTimeout(300);
   assert.equal(fake.state.aiConsent, "not");
+  assert.ok(!fake.state.sent.some((s) => s.route === "ai-consent"));
   await p.click("#consent-allow");
   await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Hello Coach")));
   assert.deepEqual(fake.state.sent.find((s) => s.route === "ai-consent").body, { version: "5" });
@@ -98,6 +103,48 @@ test("Not now allows nothing and sends nothing more", async () => {
   await p.waitForFunction(() => !document.querySelector(".consent-screen"));
   assert.equal(fake.state.aiConsent, "not");
   assert.ok(!fake.state.sent.some((s) => s.route === "messages" && s.body.text === "Not yet" && fake.state.chats.get("coach-1").messages.some((m) => m.text === "Not yet")));
+  fake.state.aiConsent = "given";
+  await ctx.close();
+});
+
+test("a half-typed message survives the chat being read again", async () => {
+  const { ctx, p } = await signedIn();
+  await p.click("tr[data-taf]");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "First words");
+  await p.click("#send");
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("First words")));
+  assert.equal(await p.inputValue("#message"), "", "a sent message leaves the box");
+  await p.click("#message");
+  await p.keyboard.type("Half a thou");
+  const reads = fake.state.calls.length;
+  // Just after a send the chat is read again every 4 seconds.
+  await p.waitForTimeout(5000);
+  assert.ok(fake.state.calls.length > reads, "the chat was read again");
+  assert.equal(await p.inputValue("#message"), "Half a thou");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "message", "the caret stays in the box");
+  await ctx.close();
+});
+
+test("two quick clicks on Allow send the message once, with the id it had at Send", async () => {
+  const { ctx, p } = await signedIn();
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Only once");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  const refused = fake.state.sent.filter((s) => s.route === "messages" && s.body.text === "Only once");
+  const consentsBefore = fake.state.sent.filter((s) => s.route === "ai-consent").length;
+  await p.click("#consent-allow", { clickCount: 2, delay: 10 });
+  await p.waitForFunction(() => [...document.querySelectorAll(".msg.mine")].some((m) => m.textContent.includes("Only once")));
+  await p.waitForTimeout(500);
+  const sent = fake.state.sent.filter((s) => s.route === "messages" && s.body.text === "Only once");
+  const kept = fake.state.chats.get("coach-1").messages.filter((m) => m.text === "Only once");
+  assert.equal(kept.length, 1, "tafs cloud keeps it once");
+  assert.equal(fake.state.sent.filter((s) => s.route === "ai-consent").length - consentsBefore, 1, "one consent");
+  assert.ok(sent.every((s) => s.body.client_message_id === sent[0].body.client_message_id), "one id, from Send");
+  assert.equal(sent.length, refused.length + 1);
   fake.state.aiConsent = "given";
   await ctx.close();
 });

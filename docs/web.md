@@ -97,7 +97,8 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   and choices; and "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the person's signature,
   which is answered on the phone, never here.
 - **Sent:** the message box ("Write the next message", at most 2,000 characters) sends words with a fresh
-  `client_message_id`. To a taf's run at work they're written to that run (`POST /v1/tafs/{id}/steer` with
+  `client_message_id`. What the person is typing (its words, the caret and focus) survives every read that draws the chat
+  again; a sent message empties it. To a taf's run at work they're written to that run (`POST /v1/tafs/{id}/steer` with
   `hold: true`); otherwise they're a message (`POST /v1/tafs/{id}/messages`, Coach's always). A choice answers its
   question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`): words, never an approval. A refusal says
   tafs cloud's words.
@@ -112,7 +113,10 @@ cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its
 - **Allow** sends the version of the words that were read (`POST /v1/me/ai-consent {version}`), then the message. Words
   that changed since (409) show the new screen.
 - **Not now** allows nothing and sends nothing more.
-- **No key allows:** Return on the screen answers nothing, so consent is always a click. Esc is Not now.
+- **No key allows:** the screen opens with Not now in focus, and Allow takes only a pointer's click (a key's click carries
+  none), so Return or Space never gives the consent. Esc is Not now.
+- **One answer at a time:** a second click on Allow while the first is on its way does nothing, and the message keeps the
+  `client_message_id` it was given at Send, so tafs cloud keeps it once.
 - A consent without its words is no screen: the refusal is then shown as a failure.
 
 ## Words and languages
