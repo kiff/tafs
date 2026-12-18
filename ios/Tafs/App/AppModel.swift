@@ -1902,7 +1902,11 @@ final class AppModel: ObservableObject {
     /// Unpairs a Chrome: planque deletes its key at once, and the extension wipes itself at its next connect. Removing
     /// takes power away, so this phone's own signature is enough.
     func removeChrome(_ chrome: PlanqueClient.Chrome) async {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return }
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\($0)") }
+            return
+        }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1918,7 +1922,7 @@ final class AppModel: ObservableObject {
     /// this phone's own signature, the phone signs those sites for that Chrome under one Face ID (`ChromePairing.switchBytes`), then planque's `PUT …/grants/{grant}/chrome` moves it. Its sites
     /// and Card stay. Says why when it didn't go through (`chromesError`); true when planque moved it.
     func switchChrome(_ grant: PlanqueClient.Grant, to chrome: PlanqueClient.Chrome) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
         if approvalViewOnly { chromesError = approvalKeyLostWords; return false }
         chromesError = nil
         let signer = self.signer
@@ -1926,6 +1930,11 @@ final class AppModel: ObservableObject {
         guard let sites = ChromeSwitch.signedSites(of: grant, phoneKey: signer.approvalPublicKeyDER) else {
             chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))",
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
+            return false
+        }
+        // Set up only once the move can be signed here: the sites verify under this device's own key.
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))", why: "\($0)") }
             return false
         }
         let gen = accountGeneration
@@ -4177,7 +4186,7 @@ final class AppModel: ObservableObject {
     }
 
     func giveKey(grantID: String, shown: String?, key: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant else {
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return false
         }
@@ -4191,6 +4200,8 @@ final class AppModel: ObservableObject {
             return false
         }
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        // A device that lists this connection but never set itself up is set up first (`setUpForWrite`).
+        guard await setUpForWrite(tenant: tenant) else { return false }
         do {
             _ = try await signer.sign(Data("tafs.connect.v1|\(tenant)|\(grant.id)|\(grant.digest)".utf8),
                                       reason: giveKeyPrompt(grant), grants: true)
@@ -8733,6 +8744,15 @@ final class AppModel: ObservableObject {
         return planqueReady || planqueReadFor == tenant
     }
 
+    /// Before one of planque's writes from a list this device reads (`planqueReads`): a device that never set itself up is set
+    /// up first, behind its own Face ID, as Pair a Chrome and a sign-in's approval set it up, so no button it draws does
+    /// nothing. True when it's set up; a declined Face ID stops quietly (`quietStop`), a failure says why (`lastError`).
+    private func setUpForWrite(tenant: String) async -> Bool {
+        if planqueReady { return true }
+        lastError = nil
+        return await enrolThisPhone(tenant: tenant)
+    }
+
     /// A taf's connections: the grants made for its KIFF agent that are connected, whose
     /// sign-in planque holds while Setup chooses the tools, so the owner can end it, or that
     /// its vendor signed out, so the owner signs in again.
@@ -9371,7 +9391,7 @@ final class AppModel: ObservableObject {
     func clearRemovedConnections(_ ids: [String]) async -> Bool {
         let plan = Self.clearPlan(ids, grants: grants, listed: removedListed)
         let asked = plan.ending.count + plan.keptFor.count
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
         let keptNames = plan.keptFor.flatMap { $0 }.map(\.name)
         guard !plan.ending.isEmpty else {
             clearNote = ConnectionGroupWords.cleared(done: 0, kept: plan.keptFor.count, keptFor: keptNames, left: 0)
@@ -9381,6 +9401,7 @@ final class AppModel: ObservableObject {
         clearingRemoved = true
         clearNote = nil
         defer { if gen == accountGeneration { clearingRemoved = false } }
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(plan.ending.map(\.id).joined(separator: ","))".utf8),
                                       reason: ConnectionGroupWords.clearTitle(plan.ending.count))
@@ -9441,8 +9462,9 @@ final class AppModel: ObservableObject {
     /// Disconnects a vendor: planque removes its tools from KIFF and revokes the sign-in at
     /// the vendor. Asks for Face ID.
     func disconnect(grantID: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(grantID)".utf8), reason: DisconnectWords.title(grant.vendor, taf: tafOf(grant), alsoStops: alsoStops(grant)))
         } catch { return false }
@@ -12612,10 +12634,14 @@ final class AppModel: ObservableObject {
     /// and they replace the connection's. Until then the old files stay. Closing the page without picking changes nothing.
     @discardableResult
     func changePicked(_ grant: PlanqueClient.Grant) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
         if approvalViewOnly { pickedErrors[grant.id] = approvalKeyLostWords; return false }
         pickedErrors[grant.id] = nil
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else {
+            pickedErrors[grant.id] = lastError
+            return false
+        }
         let ask = Words.Connect.Picked.change
         do {
             _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask, grants: true)

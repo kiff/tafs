@@ -1755,4 +1755,61 @@ extension PlanqueTests {
         XCTAssertEqual(order.last, "pairing")
         Keychain.delete(AppModel.planqueAccount)
     }
+
+    /// Disconnect on a device that lists the account's connections but never set itself up: no button it draws does nothing.
+    /// It's set up first, behind its own Face ID, then the disconnect asks its own; a declined set-up sends planque nothing.
+    func testDisconnectOnADeviceNotSetUpItselfSetsItUpFirst() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer, vendor: StubVendor())
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON(status: "connected"))]}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/chromes"] = (200, #"{"chromes":[]}"#)
+        _ = await model.refreshConnections()
+        XCTAssertTrue(model.readsConnections)
+        XCTAssertFalse(model.planqueReady)
+
+        // Declined: nothing set up, nothing removed, and no "start from Connected apps first".
+        signer.refuse = true
+        StubProtocol.sent = []
+        let declined = await model.disconnect(grantID: "g_01")
+        XCTAssertFalse(declined)
+        XCTAssertFalse(model.planqueReady)
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.host == "planque.test" && $0.httpMethod != "GET" }.isEmpty, "nothing written to planque")
+        XCTAssertNil(model.lastError, "a declined Face ID is quiet")
+
+        signer.refuse = false
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"dev_phone01","kept":true}"#)
+        StubProtocol.responses["DELETE /v1/accounts/t_01/grants/g_01"] = (200, grantJSON(status: "disconnected"))
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON(status: "disconnected"))]}"#)
+        StubProtocol.sent = []
+        let done = await model.disconnect(grantID: "g_01")
+        XCTAssertTrue(done, model.lastError ?? "")
+        XCTAssertTrue(model.planqueReady, "set up on the way")
+        XCTAssertEqual(signer.prompts.first, "tafs.setup.v1|t_01", "the set-up's own Face ID first")
+        XCTAssertEqual(signer.prompts.last, "tafs.disconnect.v1|t_01|g_01", "then the disconnect's")
+        let order = StubProtocol.sent.compactMap { r -> String? in
+            guard r.url?.host == "planque.test", let p = r.url?.path else { return nil }
+            return r.httpMethod == "POST" && p.hasSuffix("/enrolment") ? "enrolment" : r.httpMethod == "DELETE" ? "disconnect" : nil
+        }
+        XCTAssertEqual(order, ["enrolment", "disconnect"])
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Every planque write a listing device draws a button for reads `planqueReads` and sets the device up first
+    /// (`setUpForWrite`): Disconnect, a key's Sign in again, Change files, Clear removed, and a Chrome's Remove and Switch.
+    /// None is left behind `planqueReady` alone, where an iPad not set up would tap it and nothing would happen.
+    func testEveryWriteAListingDeviceDrawsSetsItUpFirst() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift")
+        let app = try String(contentsOf: url, encoding: .utf8)
+        for name in ["func disconnect(grantID: String)", "func giveKey(grantID:", "func changePicked(_ grant:",
+                     "func clearRemovedConnections(_ ids:", "func removeChrome(_ chrome:", "func switchChrome(_ grant:"] {
+            let start = try XCTUnwrap(app.range(of: name), name)
+            let rest = app[start.upperBound...]
+            let body = String(rest[..<(rest.range(of: "\n    func ")?.lowerBound ?? rest.endIndex)])
+            XCTAssertTrue(body.contains("planqueReads"), "\(name) reads as a listing device does")
+            XCTAssertFalse(body.contains("planqueReady,"), "\(name) isn't gated on enrolment alone")
+            XCTAssertTrue(body.contains("await setUpForWrite(tenant: tenant)"), "\(name) sets a device not set up first")
+        }
+    }
 }
