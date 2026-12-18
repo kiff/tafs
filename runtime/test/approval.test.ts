@@ -1114,6 +1114,30 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
         expect(r).toMatchObject({ outcome: "answered" });
       });
     }
+    // What's signed is the built set with Coach's Cards for tools the builder doesn't build kept beside it (withBuilt), so
+    // those Cards meet every shape check too: here a write agreed with no figure and no ask, which the builder leaves to
+    // Coach, on a Card counting it once in its whole life (lifetime_cap). Refused on both steps, never signed.
+    for (const step of [...steps.map((x) => x.step), "built_cards"] as const) {
+      it(`${step}: a Card of Coach's kept beside the built set meets every check: a shape it fails is refused`, async () => {
+        const s = services();
+        const send = { tool: "send_reply", name: "send_reply_g1", title: "Send a reply" };
+        const g0 = step === "built_cards" ? grant({ status: "connected" }, { tools }) : steps.find((x) => x.step === step)!.g();
+        const g = { ...g0, request: { ...g0.request, tools: [...tools, send] } };
+        g.digest = sha256(g.request);
+        s.grants = [g];
+        s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }, { name: "send_reply_g1", class: "write" }];
+        const agreed = ruled(s.grants, [each, daily, reads, { id: "send", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_reply_g1" }], aggregates: [] }]);
+        // Coach's draft as agreed in every other Card, so the one lifetime cap is what's left to refuse.
+        const capped = agreed.map((c) => ((c as { id: string }).id === "send" ? { ...(c as object), aggregates: [{ quantity: "count", limit: 1, window: "lifetime" }] } : c));
+        s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: capped };
+        const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+        const can = step === "built_cards" ? ["built_cards"] : [step, "built_combined"];
+        const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can })).body;
+        expect(r).toMatchObject({ outcome: "answered" });
+        expect(String(r.answer)).toContain("in its whole life");
+        expect(s.previewed ?? []).toEqual([]);
+      });
+    }
     it("approves the report only with the connection in and KIFF's new draft holding every term signed", async () => {
       const { s, w, r } = await asked(steps[0], ["built_combined"]);
       const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
