@@ -1,0 +1,1 @@
+- **tafs cloud: Coach's per-chat grants are gone** (the owner's choice): no app gave or read one, and KIFF's Cards stay the one check on what Coach's tools may do. The grant routes (`/v1/coach/grant`, `/grant/stop`, `/grant/steps`), Coach's settings (`/v1/coach/settings`), the step log, `TAFS_COACH_GRANT` and the `coach-grant` vector go ([api.md](../docs/api.md)).

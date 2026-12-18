@@ -419,14 +419,10 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
 /**
  * Coach's own tools on KIFF's list, connected by KIFF's gateway with no new signature once the account's first consent gave
  * Coach its tools (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
- * nothing was connected. The gateway then has KIFF grow Coach's Cards signed with the ceiling: `grown` names what it added.
+ * nothing was connected. Each tool's own Card is still asked for: no Card of Coach's grows by itself.
  */
-export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ grown: string[] }> {
-  const out = await ask<{ cards?: unknown }>(token, "POST", "/v1/connections/coach", body, doFetch, base);
-  // The tools KIFF then added to Coach's Cards signed with the ceiling (`cards: [{id, added}]`): none when it couldn't
-  // (`cards_error`), and they are asked for as Cards, as before.
-  const cards = Array.isArray(out.cards) ? (out.cards as Array<{ added?: unknown }>) : [];
-  return { grown: cards.flatMap((c) => (Array.isArray(c?.added) ? c.added.filter((a): a is string => typeof a === "string").map((a) => a.trim().toLowerCase()) : [])) };
+export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
+  await ask<unknown>(token, "POST", "/v1/connections/coach", body, doFetch, base);
 }
 
 /**
