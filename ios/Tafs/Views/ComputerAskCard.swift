@@ -31,6 +31,9 @@ struct ComputerAskCard: View {
                     if let draft { lines(draft.lines) }
                 case .lines(let shown):
                     lines(shown)
+                case .grant(let grant):
+                    // planque's own words for the request, from this phone's own read: what Face ID approves.
+                    Text(grant.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 case nil:
                     EmptyView()
                 }

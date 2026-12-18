@@ -3618,6 +3618,8 @@ final class AppModel: ObservableObject {
         case held(HeldCall)
         /// Coach's tools step: KIFF's own lines for this phone's own first start, never the computer's copy.
         case lines([String])
+        /// A connection's approve (3.1): the grant as this phone's own read of planque has it, never the computer's copy.
+        case grant(PlanqueClient.Grant)
     }
 
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
@@ -3681,9 +3683,15 @@ final class AppModel: ObservableObject {
                 if setupTaf == nil, coachStart == nil, coachTools == nil { await loadSetup() }
                 else if setupTaf != nil, coachTools == nil { await loadCoachTools() }
                 return coachToolsAskFrame(ask)
-            // A connection's approve (3.1): drawn from this phone's own read of planque once that step lands; until then it's
-            // one this phone can't approve here, Decline only.
-            case .newCard, .extraRoom, .trialInstall, .planqueGrant:
+            case .planqueGrant(let tenant, let id):
+                // This phone's own read of planque, on its own account: a request nobody answered, its digest planque's, and
+                // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
+                guard tenant == kiffTenant else { return nil }
+                await refreshConnections()
+                guard let grant = grants.first(where: { $0.id == id }), grant.status == "pending", grant.digestMatches,
+                      (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
+                return .grant(grant)
+            case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
         } catch {
@@ -3827,6 +3835,16 @@ final class AppModel: ObservableObject {
             return done
         }
         if case .coachTools? = askAct(ask) { return await approveCoachToolsAsk(ask, reason: reason) }
+        if case .planqueGrant(_, let id)? = askAct(ask) {
+            // Through the connection's own approval, as this phone's own card would approve it: its Face ID, its vendor
+            // sign-in, here. The grant's digest is the one drawn.
+            guard case .grant(let drawn)? = askFrames[ask.id], drawn.id == id else { return false }
+            askError = nil
+            let connected = await connect(grantID: id, shown: drawn.digest, ask: ask)
+            if connected == nil, let why = lastError { askError = why }
+            await loadAsks()
+            return connected != nil
+        }
         // planque's grant approve is never sent to KIFF or tafs cloud: it has its own way to planque, or none.
         guard let act = askAct(ask), !act.onPlanque, askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
               let parts = URLComponents(string: ask.url) else { return false }
@@ -8907,8 +8925,10 @@ final class AppModel: ObservableObject {
     /// signed.
     /// `again`: sign in again (gap 13). A connected grant goes through its vendor's sign-in again,
     /// kept apart by planque until this phone confirms it.
+    /// `ask`: a computer asked this phone for this approve. It then goes as the ask's own bytes, naming the ask, signed with
+    /// the approval key and never in a window, and only while this phone's own approve body is the ask's, byte for byte.
     func connect(grantID: String, shown: String?, draftID: String? = nil, shownDraft: String? = nil, again: Bool = false,
-                 fresh: Bool = false) async -> PlanqueClient.Grant? {
+                 fresh: Bool = false, ask: Ask? = nil) async -> PlanqueClient.Grant? {
         guard sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return nil
@@ -9008,6 +9028,14 @@ final class AppModel: ObservableObject {
             termsChanged()
             return nil
         }
+        // Asked by a computer: only the approve this phone would send itself, byte for byte. Anything else is never signed.
+        if let ask {
+            guard !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
+                  (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else {
+                termsChanged()
+                return nil
+            }
+        }
         // A connection with a profile is approved only with KIFF's words for it shown.
         let words = shownWords(for: grant)
         if grant.profile != nil, words == nil {
@@ -9033,7 +9061,8 @@ final class AppModel: ObservableObject {
         // a drive, or with a KIFF without windows (404, 405), they go as before. Any other refusal of the open
         // stops here, with nothing sent to planque. The connection's window is closed when it ends.
         var windowed = false
-        if windowAvailable {
+        // An asked approve never opens a window: KIFF closes the ask only on the approval key's signature.
+        if windowAvailable, ask == nil {
             kiff.setupSigner = { try signer.signConfirmed($0) }
             do {
                 windowed = try await openWindow()
@@ -9076,6 +9105,7 @@ final class AppModel: ObservableObject {
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
                 if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words) }
+                if let ask { return try await planque.approveAsked(grant, ask: ask.id) }
                 return try await planque.approve(grant, words: words)
             }
             guard let signInURL = approved.signInURL else {

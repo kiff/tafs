@@ -184,6 +184,22 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
     }
 
+    /// A computer's ask for a connection's approve (3.1) carries this phone's own approve body in its JCS bytes: the digest
+    /// alone for a grant with no profile, and nothing for one whose digest doesn't match. KIFF closes the ask on those bytes.
+    func testAnAskedApproveBodyIsThisPhonesOwnInJCSBytes() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(Self.grantJSONFor("g_01"))]}"#)
+        let grant = try XCTUnwrap(try await planque.grants().first)
+        XCTAssertTrue(grant.digestMatches)
+        XCTAssertEqual(String(decoding: try PlanqueClient.askedApproveBody(grant), as: UTF8.self), #"{"digest":"\#(Self.digest)"}"#)
+        var unmatched = grant
+        unmatched.digestMatches = false
+        XCTAssertThrowsError(try PlanqueClient.askedApproveBody(unmatched), "a digest that doesn't match is never asked")
+    }
+
     /// A v2 grant matches only with the words and language it was signed over; a v1 grant beside it
     /// still matches as before, so a grant issued before the switch keeps working.
     func testAV2GrantWhoseWordsOrLanguageChangedIsRefused() async throws {

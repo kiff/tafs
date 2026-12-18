@@ -646,6 +646,21 @@ final class PlanqueClient {
         return try KIFFClient.decoder.decode(Grant.self, from: data)
     }
 
+    /// A grant's approve body as a computer's ask carries it (3.1): this phone's own `approveBody`, in its JCS bytes, which
+    /// KIFF closes the ask on. A grant with a profile isn't asked yet, so none for it.
+    static func askedApproveBody(_ grant: Grant) throws -> Data {
+        guard grant.profile == nil else { throw PlanqueError.wordsUnread }
+        return try JCS.canonical(try JSONEncoder().encode(try approveBody(grant, words: nil)))
+    }
+
+    /// Approves `grant` for a computer's ask (3.1): exactly `askedApproveBody`'s bytes, naming the ask (`Kiff-Ask`), so planque
+    /// has KIFF close that ask when it checks the signature. Signed with the approval key, never in a window.
+    func approveAsked(_ grant: Grant, ask: String) async throws -> Approved {
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: try Self.askedApproveBody(grant),
+                                 headers: [Asks.header: ask])
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
+    }
+
     /// Approves `grant` as shown, with KIFF's words for its profile when it has one.
     func approve(_ grant: Grant, words: ProfileWords? = nil) async throws -> Approved {
         try await send("POST", "grants/\(escaped(grant.id))/approve", body: try Self.approveBody(grant, words: words))
