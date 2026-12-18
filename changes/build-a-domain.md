@@ -1,0 +1,1 @@
+- **Coach:** when none of the standard domains fits, Coach walks you through your own (the record, its states and actions, and which ask you first) and shows KIFF's lines for you to sign in the app.
