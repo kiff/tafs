@@ -210,7 +210,7 @@
      {
       "id": "refunds-reads",
       "lines": [
-       "‫List charges‬: reads only"
+       "\u202bList charges\u202c: reads only"
       ]
      }
     ],
@@ -220,7 +220,7 @@
    "out": {
     "sign": [
      [
-      "‫List charges‬: reads only"
+      "\u202bList charges\u202c: reads only"
      ]
     ]
    }
