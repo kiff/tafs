@@ -1054,14 +1054,22 @@ final class PlanqueTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
-    func testConnectingNeedsPlanqueSetUp() async {
+    /// Connecting on a phone not set up for the account asks the set-up's own Face ID first (never a dead end that
+    /// sends the person to Connect apps); declined, nothing at all is sent.
+    func testConnectingOnAPhoneNotSetUpAsksItsSetUpFirst() async {
         let signer = FaceIDSigner()
         let model = await model(signer: signer, vendor: StubVendor())
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        signer.refuse = true
         StubProtocol.sent = []
         let connected = await model.connect(grantID: "g_01", shown: Self.digest)
         XCTAssertNil(connected)
-        XCTAssertTrue(signer.prompts.isEmpty)
-        XCTAssertTrue(StubProtocol.sent.isEmpty)
+        XCTAssertTrue(signer.prompts.isEmpty, "declined: nothing signed")
+        XCTAssertTrue(StubProtocol.sent.isEmpty, "declined: nothing sent")
+        signer.refuse = false
+        _ = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertEqual(signer.prompts.first, "tafs.setup.v1|t_01", "the set-up is asked first")
+        Keychain.delete(AppModel.planqueAccount)
     }
 
     /// Refunds asked for g_01; Chargebacks, when listed, draws on its refund tool through its own Card.
