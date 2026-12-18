@@ -33,6 +33,12 @@ struct ConnectAppsView: View {
                 // The two ways a taf can use websites, then each saved sign-in with its health (docs/api.md, "How a taf uses
                 // websites"), at the top as on the Mac: only what tafs cloud sends, in its words.
                 BrowserWaysSections(apps: apps, managing: $managingChrome)
+                // Why apps connect through Coach: once, for every app, above the rows, as on Android.
+                if query.isEmpty {
+                    Text(Words.Connect.Apps.whyThroughCoach)
+                        .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                        .accessibilityIdentifier("connect.whyThroughCoach")
+                }
                 if !parts.yours.isEmpty {
                     Section {
                         if table { columns }
@@ -59,7 +65,7 @@ struct ConnectAppsView: View {
                     .accessibilityIdentifier("connect.more")
                 }
                 if apps.byKey {
-                    Button(Words.Connect.Apps.notListed) { model.openCoach() }
+                    Button(Words.Connect.Apps.notListed) { model.askCoachToConnect(nil) }
                         .accessibilityIdentifier("connect.askCoach")
                 }
             } else {
@@ -298,7 +304,7 @@ struct ConnectAppsView: View {
     private func connect(_ app: TafsCloud.ConnectApps.App) {
         switch route(app) {
         case .taf, .ask: connecting = app
-        case .askCoach: model.openCoach()
+        case .askCoach: model.askCoachToConnect(app.displayName)
         case .noTaf: break
         }
     }

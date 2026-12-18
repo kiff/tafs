@@ -9713,6 +9713,18 @@ final class AppModel: ObservableObject {
         coachOpen = true
     }
 
+    /// Connected apps' Ask Coach: a new Coach conversation with "Help me connect {app} for a taf." in the box, for the person
+    /// to edit and send; nothing is sent. With no app named (an app not listed), a new conversation, empty. Coach is the
+    /// guided way to connect: it sets up the taf the app is for, and its Card names only what the job needs. As Android's
+    /// `askCoachToConnect`. Someone who may not use Coach gets Coach as it opens anywhere else.
+    func askCoachToConnect(_ app: String?) {
+        guard mode == .kiff, mayUseCoach else { openCoach(); return }
+        let name = (app ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        newSetupChat()
+        setupDraft = name.isEmpty ? "" : Words.Connect.Apps.askCoachFirstMessage(app: name)
+        coachOpen = true
+    }
+
     /// What a not-done call's next step does on this taf's Activity row (kiff/tafs#476, gap 10).
     func nextStep(_ next: TafsCloud.NextStep, tafID: UUID, fallback: String) -> NextStepWords.Action {
         NextStepWords.action(next, agent: cloudTaf(for: tafID)?.kiffAgent, grants: grants, fallback: fallback)
