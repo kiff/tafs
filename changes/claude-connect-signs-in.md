@@ -1,0 +1,1 @@
+- **Connected apps:** beside Connect, a line says what connecting does: it signs you in, and nothing runs on the app until you approve a Card that lets it.
