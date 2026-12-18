@@ -323,7 +323,7 @@ describe("Coach's skills, as files", () => {
     // Setup alone 49794504345: show refused the notice for "currency" on a limit, then for two rules on create_refund.
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A rules notice has one rule per tool: every limit on that tool goes in that rule's limits, each with its own over");
-    expect(body).toContain("a money rule's currency goes on the rule, beside tool: never on a limit, a line or the notice itself, or show refuses the notice");
+    expect(body).toContain("a currency goes only on a rule with an amount limit (sum) or a pay's, beside tool: never on a limit, a line or the notice itself, and never on a money lookup's rule, which counts no amount, or show refuses the notice");
   });
 
   it("puts a pay's currency on its rule too, and tells a money read in its line's words, never KIFF's class name", () => {
@@ -332,7 +332,7 @@ describe("Coach's skills, as files", () => {
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("with its currency on the rule, beside tool, never on a limit, a line or the notice, each line kept card");
     expect(body).toContain("A refusal that says a read is money is told in that line's words, what the read does for them, never KIFF's name for its class");
-    expect(body.match(/currency goes on the rule|currency on the rule/g)).toHaveLength(2);
+    expect(body.match(/currency goes only on a rule|currency on the rule/g)).toHaveLength(2);
   });
 
   it("never says a money lookup can't move money: KIFF's line for it, \"May move money\", is true", () => {
