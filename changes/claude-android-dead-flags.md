@@ -1,1 +1,2 @@
 - **Android: a door "From another application" is drawn wherever tafs cloud sends one.** The app's own always-on switch for it is gone; tafs cloud's per-account switch alone decides, as before.
+- **Android: KIFF answering a fingerprint window closed forgets it at once,** so the next approval asks for the fingerprint instead of trying a window that's over.
