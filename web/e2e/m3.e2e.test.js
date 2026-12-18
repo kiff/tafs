@@ -71,10 +71,9 @@ test("add this browser with the phone: a new key's QR, the phone signs, the new 
   assert.match(await p.textContent("#check-code"), /^[A-Z2-7]{6}$/);
   assert.match(await p.textContent("h1"), /Add this computer with your phone/);
   // The QR is offered to KIFF once the page claims it; the phone then signs it.
-  await p.waitForFunction(() => true);
   for (let i = 0; i < 20 && !fake.state.offers.size; i++) await p.waitForTimeout(250);
   const signed = await (await fetch(`${fake.url}/fake/phone/approve`)).json();
-  assert.equal(JSON.parse(JSON.stringify(signed.offer)).pub.length > 40, true);
+  assert.ok(signed.offer.pub.length > 40, "the phone signed this browser's new key");
   await p.waitForSelector("[data-hold=exc_refund_1]", { timeout: 15000 });
   assert.equal(await p.locator("#pair").count(), 0, "it asks its phone now: no Add");
   assert.ok(!fake.state.sessions.has(oldToken), "the old view-only session is ended at KIFF");
