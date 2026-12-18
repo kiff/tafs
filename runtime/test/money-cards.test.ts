@@ -172,6 +172,11 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(of([{ quantity: "sum(amount)", window: "call", limit: 500 }])).toMatchObject({ unbuilt: "held_total" });
     // A count of a money tool's calls that asks past it, with no cap on each amount: the held Card would limit no amount.
     expect(of([{ quantity: "count", window: "calendar_day", limit: 3 }, DAY])).toMatchObject({ unbuilt: "held_bound" });
+    // KIFF's count goes on the held Card only beside a refused total over all items: one with a figure, not one per item.
+    const ASK_EACH = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" as const };
+    expect(of([ASK_EACH, { ...DAY, per: "customer" }], "refuse")).toMatchObject({ unbuilt: "held_total" });
+    expect(of([ASK_EACH, { ...DAY, limit: 0 }], "refuse")).toMatchObject({ unbuilt: "held_total" });
+    expect(of([ASK_EACH, DAY], "refuse")).not.toHaveProperty("unbuilt");
   });
 
   // The owner's Refunds example: "€50 each, 5 a day". KIFF bounds a money call by a cap on its amount and an owner's total
@@ -300,6 +305,11 @@ describe("a draft's money Cards are the built ones, compared on what limits them
     const drafted = (origin?: unknown) => moneyCardsOff([stripe], [readsCard, refused, { ...held, aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", ...(origin === undefined ? {} : { origin }) }] }], split, AGENT);
     expect(drafted("guard")).toBeUndefined();
     for (const origin of [undefined, "owner", "Guard", " guard", "kiff"]) expect(drafted(origin), String(origin)).toMatchObject({ action: "create_refund", cards: [refused, held] });
+    // A guard mark on a count of another shape isn't KIFF's own count: it still keys, so it isn't the built Card.
+    for (const other of [{ limit: 500 }, { window: "rolling_24h" }, { quantity: "sum(amount)" }, { per: "customer" }]) {
+      const aggregates = [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard", ...other }];
+      expect(moneyCardsOff([stripe], [readsCard, refused, { ...held, aggregates }], split, AGENT), JSON.stringify(other)).toMatchObject({ action: "create_refund" });
+    }
     // The owner's own figure stays theirs: a guard mark on it isn't the Card the rules give either.
     expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "guard" }] }, held], split, AGENT)).toMatchObject({ action: "create_refund" });
     expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "owner" }] }, held], split, AGENT)).toBeUndefined();
