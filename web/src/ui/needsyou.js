@@ -8,8 +8,20 @@ import { timeLeft, refusable } from "../held.js";
 import { anyPart } from "../needsparts.js";
 
 /** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, then apps to sign in again. */
-function partsView(w, home, { onOpenCoach, onOpenTaf, onApps }) {
+function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {} }) {
   const out = [];
+  // Your step first, as the Mac lists it: tafs cloud's words, the taf's own in a box, Done and Skip it, and its link when
+  // tafs cloud vouched for one.
+  for (const s of home.steps) {
+    const busy = Boolean(stepBusy[s.handoff]);
+    out.push(h("section", { class: "hold part", "data-step": s.handoff }, h("div", { class: "hold-top" }, h("span", {}, s.taf.name), h("span", { class: "soft" }, s.words.title)),
+      h("p", {}, s.words.line), s.why ? h("div", { class: "taf-says" }, h("p", {}, s.why)) : null,
+      s.link ? h("a", { href: s.link, target: "_blank", rel: "noopener noreferrer" }, s.words.open) : null,
+      stepNotes[s.handoff] ? h("p", { class: "no", role: "alert" }, stepNotes[s.handoff]) : null,
+      h("div", { class: "actions" },
+        h("button", { class: "approve", "data-done": s.handoff, disabled: busy, onclick: () => onStep(s, "done") }, s.words.done),
+        h("button", { class: "quiet", "data-skip": s.handoff, disabled: busy, onclick: () => onStep(s, "skipped") }, s.words.skip))));
+  }
   for (const c of home.coach) {
     out.push(h("section", { class: "hold part", "data-coach": c.session }, h("p", {}, c.line),
       h("button", { class: "approve", onclick: () => onOpenCoach(c) }, c.open)));
@@ -27,7 +39,7 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps }) {
   return out;
 }
 
-export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps }) {
+export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy }) {
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
@@ -36,7 +48,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   const parts = [top];
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
-  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps }));
+  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy }));
   if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
   // "Nothing needs you" only when every list is empty.
   if (!list.holds.length && !anyPart(home)) {

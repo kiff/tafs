@@ -187,13 +187,18 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 `web/src/ui/needsyou.js`; tafs-macos `docs/approvals.md`). Home's amber line and the **Needs you** button open it.
 
 - **Home's parts, before the held calls, in the Mac's order** (`web/src/needsparts.js`; tafs-macos `NeedsYou.swift`),
-  read from `GET /v1/home?can=reconnect` with the held calls: Coach's chats waiting on the person (`coach_waiting`:
+  read from `GET /v1/home?can=reconnect` with the held calls: **Your step** first (`your_steps`, `web/src/yourstep.js`:
+  the taf, tafs cloud's line, the taf's why in its own box, its link only as tafs cloud vouched for it (https, its host
+  apart), and Done and Skip it, which read KIFF's hand-off for its version, then answer it at KIFF signed with the device
+  key over `kiff.handoff.v1`; answering grants nothing, and an answered or expired one leaves the list), then Coach's
+  chats waiting on the person (`coach_waiting`:
   its line and Open, which opens Coach), a taf's question waiting for a reply (`replies_waiting`: the taf, its line, the
   question in its own box, and Reply, which opens the taf's chat), and an app to sign in again (`reconnects`: its title,
   line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
   out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
-  held calls. **Not yet on the web:** Your step (Done/Skip, signed at KIFF), Coach's Set aside, sign-ins to renew
-  (planque), Your turn and held sends (planque); each needs its route reachable from tafs.kiff.dev first.
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#831). **Not yet on the web:** Coach's
+  Set aside, sign-ins to renew (planque), Your turn and held sends (planque); each needs its route reachable from
+  tafs.kiff.dev first.
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never

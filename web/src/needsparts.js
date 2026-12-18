@@ -4,6 +4,8 @@
 // apps); nothing is sent from here. Every word is tafs cloud's, in the person's language. An item that doesn't read whole
 // is left out, never drawn half.
 
+import { readSteps } from "./yourstep.js";
+
 const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
 const tafOf = (t) => (t && text(t.id) && text(t.name) ? { id: t.id, name: t.name } : undefined);
 
@@ -33,8 +35,8 @@ function reconnects(list) {
 
 /** Home's parts of Needs you, as the page draws them. */
 export function needsParts(home) {
-  return { coach: coachWaiting(home?.coach_waiting), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
+  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
 }
 
 /** Whether any part has something waiting. */
-export const anyPart = (p) => Boolean(p && (p.coach.length || p.replies.length || p.reconnects.length));
+export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.reconnects.length));
