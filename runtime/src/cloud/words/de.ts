@@ -25,7 +25,7 @@ export const de: Words = {
   your_step_skip: "Überspringen",
   your_step_open: (vendor: string) => `In ${vendor} öffnen`,
   your_step_line: (what: string) => `Dein Schritt: ${what}`,
-  your_turn_title: (site: string) => `Sie sind dran auf ${site}`,
+  your_turn_title: (site: string) => `Du bist dran auf ${site}`,
   your_turn_ask: (words: string) => `„${words}“`,
   your_turn_until: (hm: string) => `Offen bis ${hm}`,
   your_turn_open: "Öffnen",

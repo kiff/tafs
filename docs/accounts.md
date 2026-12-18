@@ -112,6 +112,12 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   asked for on its own, with the app and the read named, so nothing more is sent. A yes at 4 still counts and still
   allows pictures. It is shown its own lines and `ai_consent_whats_new_v4` ("Said more clearly…") once, with Allow
   (moves the yes to 5) and Not now (keeps it at 4). A yes at 2 or 3 is shown its own what's-new, then version 5's.
+- **What's new, drawn by the app.** Android draws a served `upgrade` once: at launch, over a yes tafs cloud still
+  counts, the sheet shows `whats_new`, then the upgrade's `lines`, with Allow (sends the current `version`) and Not now
+  (no yes is sent; the yes stays, and the app sends `POST /v1/me/ai-consent/upgrade-seen {version}`, so tafs cloud
+  keeps it for the person and serves no `upgrade` for that version again; not kept, it shows once more at the next
+  launch). An `upgrade` missing its what's new or lines isn't drawn. iPhone, iPad, Mac, Windows and Linux follow; until then they show the yes as
+  given, as tafs cloud expects of an app that doesn't draw it.
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
   the next yes at 3 a manager gives takes its place. Its holder is among the people a manager's read checks against
