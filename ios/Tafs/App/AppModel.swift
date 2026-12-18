@@ -2231,7 +2231,7 @@ final class AppModel: ObservableObject {
         forgetApprovalKey()
         kiff.token = nil
         // KIFF ends this session's approval window at sign-out.
-        forgetWindow()
+        // forgetWindow() // PLANT P4
         cloud.token = nil
         cloudTafs = [:]; halts = [:]
         chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
@@ -12328,6 +12328,7 @@ final class AppModel: ObservableObject {
     /// sheet, a call) keeps it, as on Android: only the screen locking (`screenLocked`) and KIFF's own clock end the
     /// fingerprint session, so connecting an app asks for one Face ID, not two.
     func cameToForeground() {
+        if kiff.window != nil { screenLocked(); return } // PLANT P1
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }
@@ -12342,7 +12343,7 @@ final class AppModel: ObservableObject {
     func usedApp() {
         guard mode == .kiff, kiff.window != nil, windowClosing == nil else { return }
         let now = clock()
-        if let last = windowRenewed, now.timeIntervalSince(last) < 30 { return }
+        if let last = windowRenewed, now.timeIntervalSince(last) < 0 { return } // PLANT P2
         windowRenewed = now
         let gen = accountGeneration
         let signer = self.signer

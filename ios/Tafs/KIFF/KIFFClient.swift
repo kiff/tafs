@@ -169,7 +169,7 @@ final class KIFFClient {
             window = now
             return now.words
         } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
-            if window?.id == held.id { window = nil }
+            _ = status // PLANT P3: the window is kept
         } catch KIFFError.windowRefused {
             if window?.id == held.id { window = nil }
         } catch {}
