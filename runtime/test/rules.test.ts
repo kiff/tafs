@@ -534,7 +534,9 @@ describe("a checkout pay's rules are its purchase rule", () => {
     const refusing = (pay: Record<string, unknown> = {}) => card(pay).map((c, i) => (i === 1 ? { ...c, on_exceed: "refuse" } : c));
     expect(payRulesOff([grant], refusing(), answered)).toBeUndefined();
     for (const other of [{ currency: "USD" }, { categories: ["book_stores"] }, { categories: ["stationery_stores_office_and_school_supply_stores", "book_stores"] }, { currency: undefined }, { categories: undefined }]) {
-      expect(payRulesOff([grant], refusing(other), answered), JSON.stringify(other)).toMatchObject({ kind: "purchase", tool: "browse_pay_vqdf" });
+      // The refusal names the owner's currency and kinds of shop, so Coach drafts exactly those, not the same again.
+      expect(payRulesOff([grant], refusing(other), answered), JSON.stringify(other)).toMatchObject({ kind: "purchase", tool: "browse_pay_vqdf",
+        want: { currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] } });
     }
     // A rule that carries neither: the draft's own, as before.
     expect(payRulesOff([grant], refusing({ currency: "USD" }), agreed)).toBeUndefined();

@@ -757,6 +757,10 @@ export interface PayPurchase {
   deliver_to?: CardAddress;
   /** How the owner pays, as they agreed it: the drafted purchase rule carries exactly these, in this order. */
   ways?: Way[];
+  /** The currency the owner gave, where their rule carries one: the drafted purchase rule carries exactly it. */
+  currency?: string;
+  /** The kinds of shop the owner named (merchant category names), where their rule carries them: exactly these, in any order. */
+  categories?: string[];
 }
 
 /** Why a pay's drafted Cards aren't its agreed rules (payRulesOff). */
@@ -798,7 +802,8 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: 
     else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
     else return { kind: "unheld", tool, limit: l };
   }
-  return { want: { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways } };
+  return { want: { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways,
+    ...(rule.currency ? { currency: rule.currency } : {}), ...(rule.categories ? { categories: rule.categories } : {}) } };
 }
 
 /**
@@ -853,11 +858,10 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       if (!draftedWays || !sameWays(draftedWays, wanted.ways)) return { kind: "purchase", tool, want: wanted };
       // In the owner's currency, at the kinds of shop they named, where their rule carries them: never another the draft
       // brought (the rule is what they agreed; Coach's words for each kind were said back on the notice).
-      const rule = ruleOf(t, suffix, rules);
-      if (rule?.currency && drafted.currency !== rule.currency) return { kind: "purchase", tool, want: wanted };
-      if (rule?.categories) {
+      if (wanted.currency && drafted.currency !== wanted.currency) return { kind: "purchase", tool, want: wanted };
+      if (wanted.categories) {
         const given = Array.isArray(drafted.categories) ? (drafted.categories as unknown[]) : [];
-        const same = given.length === rule.categories.length && given.every((c) => typeof c === "string" && rule.categories!.includes(c)) && new Set(given).size === given.length;
+        const same = given.length === wanted.categories.length && given.every((c) => typeof c === "string" && wanted.categories!.includes(c)) && new Set(given).size === given.length;
         if (!same) return { kind: "purchase", tool, want: wanted };
       }
     }
