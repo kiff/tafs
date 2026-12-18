@@ -291,9 +291,14 @@ final class DevicesTests: XCTestCase {
         XCTAssertEqual(Words.Settings.Devices.passkeyAddOnPhone, "To add a passkey, use your phone: Account › Devices.")
         XCTAssertNil(DevicesView.addElsewhere(kind: "iPhone"))
         XCTAssertNil(DevicesView.addElsewhere(kind: "Mac"))
+        // A member's iPad says only owners and admins add one, never "use your phone", which would refuse them too.
+        XCTAssertTrue(DevicesView.mayAddPasskey(role: "owner") && DevicesView.mayAddPasskey(role: "admin"))
+        XCTAssertFalse(DevicesView.mayAddPasskey(role: "member"))
+        XCTAssertFalse(DevicesView.mayAddPasskey(role: nil))
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/DevicesView.swift"), encoding: .utf8)
         XCTAssertTrue(source.contains("} else if let elsewhere = Self.addElsewhere(kind: ThisDevice.kind) {"))
+        XCTAssertTrue(source.contains("} else if !Self.mayAddPasskey(role: model.me?.role) {"), "the role comes before where to add one")
         XCTAssertTrue(source.contains(".accessibilityIdentifier(\"devices.passkey.on-phone\")"))
         XCTAssertTrue(source.contains("if ThisDevice.isPhone {\n                if model.canAddPasskey {"), "Add stays the phone's")
     }
