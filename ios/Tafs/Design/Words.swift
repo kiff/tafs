@@ -195,6 +195,8 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// Paused: three of its asks in an hour were declined or went unanswered.
+        static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
@@ -267,6 +269,8 @@ enum Words {
         static var keyNotAccepted: String { Words.line("approval.key_not_accepted") }
         /// Still not working? Write to support@kiff.dev.
         static var keyNotAcceptedSupport: String { Words.line("approval.key_not_accepted_support") }
+        /// Let this computer ask again
+        static var letAskAgain: String { Words.line("approval.let_ask_again") }
         /// {either} is locked after too many tries. Lock this {device}, unlock it with its passcode, then check again.
         static func lockedAfterTooManyTries(either: String, device: String) -> String { Words.line("approval.locked_after_too_many_tries", either, device, Words.demonstrative(device)) }
         /// {either} is locked after too many tries. Unlock this device with its passcode, then try again.

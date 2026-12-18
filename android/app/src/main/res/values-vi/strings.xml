@@ -89,6 +89,7 @@
     <string name="approval_ask_no_answer">Không có phản hồi từ %1$s. Chưa gửi gì cả.</string>
     <string name="approval_ask_no_answer_unnamed">Không có phản hồi từ điện thoại của bạn. Chưa gửi gì cả.</string>
     <string name="approval_ask_paused">Máy tính này tạm thời không thể gửi yêu cầu đến %1$s. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
+    <string name="approval_ask_paused_row">Đã tạm dừng: trong một giờ, ba yêu cầu của máy tính này bị từ chối hoặc không được trả lời.</string>
     <string name="approval_ask_paused_unnamed">Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
     <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
@@ -122,6 +123,7 @@
     <string name="approval_key_lost">Hãy đăng nhập lại bằng KIFF để phê duyệt từ điện thoại này.</string>
     <string name="approval_key_not_accepted">KIFF không chấp nhận khóa phê duyệt của thiết bị này. Hãy thử lại.</string>
     <string name="approval_key_not_accepted_support">Vẫn không được? Hãy viết đến support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Cho phép máy tính này yêu cầu lại</string>
     <string name="approval_locked_after_too_many_tries">%1$s bị khóa sau quá nhiều lần thử. Hãy khóa %2$s này, mở bằng mật mã của nó, rồi kiểm tra lại.</string>
     <string name="approval_locked_unlock_device">%1$s bị khóa sau quá nhiều lần thử. Hãy mở khóa thiết bị này bằng mật mã của nó, rồi thử lại.</string>
     <string name="approval_new_fingerprint">Nếu sau này bạn thêm một vân tay khác, việc phê duyệt trên điện thoại này sẽ dừng cho đến khi bạn phê duyệt lại.</string>

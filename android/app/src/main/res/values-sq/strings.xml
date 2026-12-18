@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
+    <string name="approval_ask_paused_row">Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan ose mbetën pa përgjigje.</string>
     <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
@@ -123,6 +124,7 @@
     <string name="approval_key_lost">Hyni sërish me KIFF për të miratuar nga ky telefon.</string>
     <string name="approval_key_not_accepted">KIFF nuk e pranoi çelësin e miratimit të kësaj pajisjeje. Provoni sërish.</string>
     <string name="approval_key_not_accepted_support">Ende nuk funksionon? Shkruani te support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Lejojeni këtë kompjuter të kërkojë përsëri</string>
     <string name="approval_locked_after_too_many_tries">%1$s është kyçur pas shumë përpjekjesh. Kyçeni këtë pajisje (%2$s), zhbllokojeni me kodin e saj, pastaj kontrolloni sërish.</string>
     <string name="approval_locked_unlock_device">%1$s është kyçur pas shumë përpjekjesh. Zhbllokojeni këtë pajisje me kodin e saj, pastaj provoni sërish.</string>
     <string name="approval_new_fingerprint">Nëse shtoni një gjurmë gishti tjetër më vonë, miratimi në këtë telefon ndalon derisa ta miratoni sërish.</string>
