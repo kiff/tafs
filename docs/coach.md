@@ -1419,8 +1419,8 @@ with the-job").
 have no clear goal: it asks once, offers one idea at a time in a sentence, never a list, reads an app only for something to
 set up and only with the owner's yes, and keeps nothing apart from the chat. No start loads it, so `START_MAX` is unchanged.
 It is stored with Setup's definition but held (`HELD` in `cloud/coach-skills.ts`): named-only, so it is out of Coach's map
-and `read_skill` never reads it. Taking it off `HELD` is its switch, for everyone at once, once the AI consent that names
-Coach's reads is live.
+and `read_skill` never reads it. Taking it off `HELD` is its switch, for everyone at once, once both the AI consent that
+names Coach's reads and the Privacy page that says the same are live.
 
 Which skills a conversation loads is tafs cloud's decision, never the model's
 (`runtime/src/cloud/coach-skills.ts`): by the entry point and the account's state before the

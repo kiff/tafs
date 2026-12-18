@@ -26,7 +26,7 @@ export type CoachEntry = "improve" | "recipe" | "door" | "coach_lines" | "delive
 /**
  * Skills stored with Setup's definition but held off until their go: named-only (below), and no start names
  * them, so no conversation has them. Taking a name off this list is its switch: it then joins Coach's map.
- * looks-ahead waits for the AI consent that names Coach's reads to be live first.
+ * looks-ahead waits for two to be live first: the AI consent that names Coach's reads, and the Privacy page that says the same.
  */
 export const HELD: readonly string[] = ["looks-ahead"];
 
