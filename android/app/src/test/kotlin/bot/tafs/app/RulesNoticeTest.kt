@@ -93,6 +93,17 @@ class RulesNoticeTest {
   }
 
   /**
+   * KIFF couldn't word the Cards (`lines_error`): KIFF's card title isn't drawn as if they were worded, the lead-in still is,
+   * and every row served is still drawn under its rule, never left out or shown as whole.
+   */
+  @Test fun aNoticeWhoseLinesKiffCouldntWordDrawsNoCardTitle() {
+    compose.setContent { TafsTheme { CoachCard(shown(rowsNotice(""","rows_digest":"d1","lines_error":"KIFF couldn't word one Card"""")), AppState(), actions) } }
+    compose.onNodeWithText("Here's what Refunds may do.").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).fetchSemanticsNodes().size)
+    assertEquals(4, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_ROW).fetchSemanticsNodes().size)
+  }
+
+  /**
    * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`), which also needs the rows (no `lines_error`,
    * a digest, a line on each Card): the app draws the rows either way and never judges them itself (no copy of the rule here).
    */
