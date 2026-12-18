@@ -112,6 +112,12 @@ export function handler(state) {
         if (a.status !== "open") return json(res, 409, { error: "ask_not_open" });
         a.status = "cancelled";
         state.calls.push("cancelled " + a.id);
+      } else if (state.askReadDelay) {
+        // A read held on its way: it answers with the ask as it was when asked.
+        const then = { ...a };
+        state.askReadsHeld = (state.askReadsHeld ?? 0) + 1;
+        await new Promise((r) => setTimeout(r, state.askReadDelay));
+        return json(res, 200, then);
       }
       return json(res, 200, a);
     }

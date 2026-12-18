@@ -509,6 +509,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       const st = startState;
       if (left || st?.kind !== "waiting") return;
       const c = await checkAsk({ fetch, base: hosts.kiff, session, ask: st.ask }).catch(() => ({ status: 0 }));
+      // Cancelled (or asked again) while this read was on its way: its answer is for an ask no longer shown.
+      if (left || startState !== st) return;
       if (c.ask) startState = askState({ ask: c.ask });
       else if (Date.parse(st.ask.expiresAt) + 30_000 < Date.now()) startState = { kind: "no_answer", phone: st.phone };
       if (startState.kind === "done") { clearTimeout(timer); return read(); }
@@ -517,6 +519,9 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   };
   const cancelStart = async () => {
     const st = startState;
+    // Off the screen at once, so a read still on its way drops its answer.
+    startState = { kind: "sending" };
+    redraw();
     if (st?.ask) await cancelAsk({ fetch, base: hosts.kiff, session, keyPair, ask: st.ask }).catch(() => false);
     // Nothing was sent: Start asks again, as on the Mac.
     startState = undefined;

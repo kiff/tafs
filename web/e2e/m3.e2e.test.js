@@ -420,10 +420,17 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   const asked = [...fake.state.asks.values()].at(-1);
   const { SETUP_START } = await import("../test/coachstart.test.js");
   assert.deepEqual(JSON.parse(asked.start), SETUP_START.start.requests.find((r) => r.id === "connect").body, "the batch tafs cloud described");
-  // Cancel withdraws it; Start asks again.
+  // Cancel withdraws it; Start asks again. A read already on its way when Cancel is pressed doesn't bring "Sent to" back.
+  fake.state.askReadDelay = 1500;
+  fake.state.askReadsHeld = 0;
+  while (!fake.state.askReadsHeld) await new Promise((r) => setTimeout(r, 50));
   await p.click("#coach-start-cancel");
   await p.waitForFunction(() => document.querySelector("#coach-start-ask")?.textContent === "Start");
   assert.equal([...fake.state.asks.values()].at(-1).status, "cancelled");
+  await new Promise((r) => setTimeout(r, 2500));
+  assert.equal(await p.locator("#coach-start-cancel").count(), 0, "the held read's answer is dropped");
+  assert.equal(await p.textContent("#coach-start-ask"), "Start");
+  fake.state.askReadDelay = undefined;
   await p.click("#coach-start-ask");
   await p.waitForSelector("#coach-start-cancel");
   // The phone signs the pair: Coach starts, and the chat is read.
