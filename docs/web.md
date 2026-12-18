@@ -118,7 +118,7 @@ cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its
   nothing. A pointer's click on Allow allows; Return or Space on Allow allows only once the person has Tabbed to it
   themselves, so the keyboard alone can give it. Esc is Not now.
 - **One answer at a time:** a second click on Allow while the first is on its way does nothing (an Allow that doesn't
-  reach tafs cloud says so and works again), and the message keeps the
+  reach tafs cloud says so and works again; Not now pressed while Allow is on its way stands, and nothing is sent), and the message keeps the
   `client_message_id` it was given at Send, so tafs cloud keeps it once.
 - A consent without its words is no screen: the refusal is then shown as a failure.
 

@@ -159,12 +159,15 @@ async function showChat(taf) {
     onAllow: async () => {
       // One answer at a time: a second click while the first is on its way does nothing.
       if (!consent || consent.busy) return;
-      consent.busy = true;
-      const { screen, words, id } = consent;
-      // Not reached (offline): the screen stays, and Allow works again.
+      const asked = consent;
+      asked.busy = true;
+      const { screen, words, id } = asked;
       const r = await allow(ctx, screen.version).catch(() => ({ status: 0 }));
+      // Not now pressed while Allow was on its way: the person's last answer stands, and nothing is sent.
+      if (consent !== asked) return;
+      // Not reached (offline): the screen stays, and Allow works again.
       if (!r.given && !r.screen && r.status === 0) {
-        consent.busy = false;
+        asked.busy = false;
         note = w("error.offline");
         return redraw();
       }

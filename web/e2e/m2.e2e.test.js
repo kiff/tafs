@@ -206,3 +206,28 @@ test("a re-read while the consent screen is up keeps the person's focus and thei
   assert.equal(fake.state.aiConsent, "given");
   await ctx.close();
 });
+
+test("Not now pressed while Allow is on its way: nothing is sent, and the page doesn't break", async () => {
+  const { ctx, p } = await signedIn();
+  const problems = [];
+  p.on("pageerror", (e) => problems.push(String(e)));
+  fake.state.aiConsent = "not";
+  await p.click("#ask-coach");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Changed my mind");
+  await p.click("#send");
+  await p.waitForSelector(".consent-screen");
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
+  await p.click("#consent-allow");
+  await p.click("#consent-not-now");
+  release();
+  await p.waitForTimeout(800);
+  assert.equal(await p.locator(".consent-screen").count(), 0);
+  assert.ok(!fake.state.chats.get("coach-1").messages.some((m) => m.text === "Changed my mind"));
+  assert.deepEqual(problems, []);
+  await p.unroute("**/fake/cloud/v1/me/ai-consent");
+  fake.state.aiConsent = "given";
+  await ctx.close();
+});
