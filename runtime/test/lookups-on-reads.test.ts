@@ -76,6 +76,11 @@ describe("a money lookup on the reads Card, read by KIFF's served class", () => 
     expect(said).toMatch(/; and \d+ more Cards like it\.$/);
     // The refusal's own part, rule and whole Card with it, stays well inside agents' 2,000.
     expect([...`${MONEY_LOOKUP_OFF.opens("list_charges_rfnd")} ${said} ${LOOKUP_CARD_WHOLE("list_charges_rfnd")}`].length).toBeLessThan(1000);
+    // One Card's faults alone past the bound: still named, cut to fit, never dropped.
+    const huge = `Card "x": ${"y".repeat(600)}`;
+    const cut = LOOKUP_FAULTS([huge, `Card "z": on_exceed "refuse"`]);
+    expect(cut).toMatch(/^As drafted, Card "x": y+\.\.\.; and 1 more Card like it\.$/);
+    expect([...cut].length).toBeLessThanOrEqual(LOOKUP_FAULTS_MAX);
     // An opening's shape is cut short, never said whole.
     const odd = { ...card, grants: [{ action: "read_charge_rfnd", opens: [{ class: "money", argument: "x".repeat(300) }] }] };
     expect(moneyLookupFaults([odd], [wide], classes)[0]).toMatch(/opens \[\{"class":"money","argument":"x+\.\.\./);

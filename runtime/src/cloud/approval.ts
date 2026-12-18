@@ -865,7 +865,9 @@ export const LOOKUP_FAULTS = (faults: readonly string[]) => {
     if ([...`As drafted, ${[...kept, f].join("; ")}.`].length > LOOKUP_FAULTS_MAX) break;
     kept.push(f);
   }
-  if (!kept.length) return "";
+  if (!faults.length) return "";
+  // One Card's faults alone past the bound: that Card's, cut to fit, so a field is still named.
+  if (!kept.length) kept.push(`${[...faults[0]!].slice(0, LOOKUP_FAULTS_MAX - 60).join("")}...`);
   const left = faults.length - kept.length;
   return `As drafted, ${kept.join("; ")}${left ? `; and ${left} more Card${left > 1 ? "s" : ""} like it` : ""}.`;
 };
