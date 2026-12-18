@@ -1,0 +1,1 @@
+- **Coach:** an argument at a nested path is named in `arguments` under its own name, and `resource_argument`, `amount_argument` and `unit_lookup`'s argument give that name, never the path; a read names no `resource_argument` (connect-an-app@49). A charge read narrowed this way is classed a read by KIFF, where one left open stays money.
