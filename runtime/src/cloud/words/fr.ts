@@ -168,7 +168,7 @@ export const fr: Words = {
   approval_kind_lowered: (tool: string) => `Cette Card laisserait « ${tool} » vous demander moins que ce que prévoit KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_browse_act_opens: (tool: string) => `Cette Card ne dirait pas que « ${tool} » vous demande sur votre téléphone avant chaque saisie ou clic, comme le fait KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_no_card: `Ce brouillon ne contient aucune Card : il ne couvre aucun outil du taf. Rien n'a été approuvé. Coach le rédige à nouveau.`,
-  approval_registered_name: (asked: string, given: string) => `Cette Card nomme « ${asked} », mais la connexion donne cet outil au taf sous le nom « ${given} ». Rien n'a été approuvé. Coach la rédige à nouveau.`,
+  approval_registered_name: (tool: string) => `Cette Card nomme « ${tool} » du nom d'une autre connexion, pas de celui que lui donne la connexion du taf. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_lifetime_cap: (tool: string) => `Cette Card ne laisserait « ${tool} » s'exécuter qu'un nombre fixe de fois au total, pour tous les éléments et non pour chacun. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_lifetime_sum: (tool: string) => `Cette Card plafonnerait « ${tool} » à un montant total pour toujours, pour tous les éléments, ce qui n'a pas été convenu. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_day_total_twice: (tool: string) => `Cette Card fixerait deux totaux par jour pour « ${tool} », et l'un pourrait décider au-delà de la limite autrement que convenu. Rien n'a été approuvé. Coach la rédige à nouveau.`,
@@ -209,6 +209,7 @@ export const fr: Words = {
   setup_versions_original: "Fonctionne avec sa définition d'origine",
   setup_custody_provider: "Votre connexion est conservée par notre partenaire de connexion ; le taf ne la voit jamais.",
   setup_custody_planque: "Votre connexion est conservée scellée par tafs ; le taf ne la voit jamais.",
+  setup_custody_chrome: "Votre connexion reste dans votre propre Chrome ; tafs ne la conserve pas.",
   setup_site_sign_in_title: "Se connecter à un site",
   setup_site_sign_in_words: "Vous vous connectez vous-même, dans une vue en direct du navigateur du taf. Ce que vous saisissez va au site, jamais au taf. Touchez Terminé une fois connecté.",
   // Browser batch 2: English until the language review's lines replace them.

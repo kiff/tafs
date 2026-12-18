@@ -162,7 +162,7 @@ export const hr: Words = {
   approval_kind_lowered: (tool: string) => `Ovaj Card bi dopustio da vas „${tool}“ pita manje nego što određuje KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_no_card: "Ovaj nacrt Carda nema Card, pa ne pokriva nijedan alat tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
-  approval_registered_name: (asked: string, given: string) => `Ovaj Card navodi „${asked}“, ali veza tafu taj alat daje kao „${given}“. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
+  approval_registered_name: (tool: string) => `Ovaj Card navodi „${tool}“ imenom iz druge veze, a ne onim koje mu daje veza tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_lifetime_cap: (tool: string) => `Ovaj Card bi alat „${tool}“ dopustio koristiti samo određeni broj puta ukupno, za sve stavke zajedno, a ne za svaku. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_lifetime_sum: (tool: string) => `Ovaj Card bi alat „${tool}“ ograničio ukupnim iznosom za cijeli njegov vijek, za sve stavke zajedno, o čemu nije bilo dogovora. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_day_total_twice: (tool: string) => `Ovaj Card bi za alat „${tool}“ postavio dva dnevna zbroja, pa bi jedan mogao o prekoračenju ograničenja odlučiti drukčije nego što je dogovoreno. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
@@ -203,6 +203,7 @@ export const hr: Words = {
   setup_versions_original: "Radi prema izvornoj definiciji",
   setup_custody_provider: "Vašu prijavu čuva naš partner za prijavu; taf je nikad ne vidi.",
   setup_custody_planque: "Vašu prijavu zapečaćenu čuva tafs; taf je nikad ne vidi.",
+  setup_custody_chrome: "Vaša prijava ostaje u vašem vlastitom Chromeu; tafs je ne čuva.",
   setup_site_sign_in_title: "Prijava na web-mjesto",
   setup_site_sign_in_words: "Prijavljujete se sami, u prikazu uživo preglednika tafa. Ono što upišete ide web-mjestu, nikad tafu. Dodirnite Gotovo kad ste unutra.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

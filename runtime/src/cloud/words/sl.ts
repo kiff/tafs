@@ -162,7 +162,7 @@ export const sl: Words = {
   approval_kind_lowered: (tool: string) => `Ta Card bi „${tool}“ dovolil, da vas sprašuje manj, kot določa KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_browse_act_opens: (tool: string) => `Ta Card ne bi povedal, da vas „${tool}“ pred vsakim izpolnjevanjem ali klikom vpraša na telefonu, kot to počne KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_no_card: "Ta osnutek Card nima Card, zato ne pokriva nobenega orodja tafa. Nič ni bilo odobreno. Coach ga pripravi znova.",
-  approval_registered_name: (asked: string, given: string) => `Ta Card navaja „${asked}“, a povezava tafu to orodje daje kot „${given}“. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_registered_name: (tool: string) => `Ta Card navaja „${tool}“ z imenom iz druge povezave, ne s tistim, ki mu ga daje povezava tafa. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_lifetime_cap: (tool: string) => `Ta Card bi orodje „${tool}“ dovolil uporabiti le določeno število krat skupaj, čez vse elemente, ne za vsakega posebej. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_lifetime_sum: (tool: string) => `Ta Card bi orodje „${tool}“ omejil s skupnim zneskom čez vso njegovo življenjsko dobo, čez vse elemente, o čemer ni bilo dogovora. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_day_total_twice: (tool: string) => `Ta Card bi za orodje „${tool}“ nastavil dva dnevna seštevka, zato bi eden lahko o preseganju omejitve odločil drugače, kot je bilo dogovorjeno. Nič ni bilo odobreno. Coach ga pripravi znova.`,
@@ -203,6 +203,7 @@ export const sl: Words = {
   setup_versions_original: "Deluje po prvotni opredelitvi",
   setup_custody_provider: "Vašo prijavo hrani naš partner za prijavo; taf je nikoli ne vidi.",
   setup_custody_planque: "Vašo prijavo zapečateno hrani tafs; taf je nikoli ne vidi.",
+  setup_custody_chrome: "Vaša prijava ostane v vašem Chromu; tafs je ne hrani.",
   setup_site_sign_in_title: "Prijava na spletno mesto",
   setup_site_sign_in_words: "Prijavite se sami, v pogledu v živo brskalnika tafa. Kar vtipkate, gre spletnemu mestu, nikoli tafu. Ko ste noter, tapnite Opravljeno.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

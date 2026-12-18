@@ -169,7 +169,7 @@ export const ja: Words = {
   approval_kind_lowered: (tool: string) => `このCardでは、「${tool}」の確認がKIFFの定める水準より少なくなります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_browse_act_opens: (tool: string) => `このCardには、KIFFがそうするように「${tool}」が入力やクリックのたびにスマートフォンで確認することが書かれていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_no_card: `このCardの下書きにはCardがないため、tafのツールを何も対象にしていません。何も承認されていません。Coachが下書きを作り直します。`,
-  approval_registered_name: (asked: string, given: string) => `このCardには「${asked}」と書かれていますが、接続はそのツールを「${given}」としてtafに提供しています。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_registered_name: (tool: string) => `このCardは「${tool}」を別の接続での名前で書いていて、tafの接続が付けている名前ではありません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_lifetime_cap: (tool: string) => `このCardでは、「${tool}」を項目ごとではなく、すべての項目を通して、これまでの合計で決まった回数しか使えなくなります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_lifetime_sum: (tool: string) => `このCardでは、「${tool}」にすべての項目を通した全期間の合計金額の上限が設定されますが、これは合意されていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_day_total_twice: (tool: string) => `このCardでは「${tool}」に1日の合計が2つ設定されるため、上限を超えたときに合意と異なる判断がされる可能性があります。何も承認されていません。Coachが下書きを作り直します。`,
@@ -210,6 +210,7 @@ export const ja: Words = {
   setup_versions_original: "元の定義で実行しています",
   setup_custody_provider: "サインイン情報はサインインパートナーが保管し、tafが見ることはありません。",
   setup_custody_planque: "サインイン情報はtafsが封印して保管し、tafが見ることはありません。",
+  setup_custody_chrome: "サインイン情報はご自身のChromeに残り、tafsは保管しません。",
   setup_site_sign_in_title: "サイトにサインイン",
   setup_site_sign_in_words: "tafのブラウザのライブ画面で、あなた自身がサインインします。入力した内容はサイトにだけ送られ、tafには送られません。サインインできたら「完了」をタップしてください。",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

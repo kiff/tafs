@@ -162,7 +162,7 @@ export const sk: Words = {
   approval_kind_lowered: (tool: string) => `Táto Card by „${tool}“ dovolila pýtať sa vás menej, než určuje KIFF. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_browse_act_opens: (tool: string) => `Táto Card by nehovorila, že sa „${tool}“ pred každým vyplnením alebo kliknutím pýta na vašom telefóne, ako to robí KIFF. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_no_card: "Tento návrh Card žiadnu Card neobsahuje, takže nepokrýva žiadny nástroj tafu. Nič nebolo schválené. Coach ju pripraví znova.",
-  approval_registered_name: (asked: string, given: string) => `Táto Card uvádza „${asked}“, ale pripojenie dáva tafu tento nástroj ako „${given}“. Nič nebolo schválené. Coach ju pripraví znova.`,
+  approval_registered_name: (tool: string) => `Táto Card uvádza „${tool}“ názvom z iného pripojenia, nie tým, ktorý mu dáva pripojenie tafu. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_lifetime_cap: (tool: string) => `Táto Card by nástroj „${tool}“ povolila len určitý početkrát celkom, naprieč všetkými položkami, nie pre každú zvlášť. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_lifetime_sum: (tool: string) => `Táto Card by nástroj „${tool}“ obmedzila celkovou sumou za celý jeho život, naprieč všetkými položkami, čo nebolo dohodnuté. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_day_total_twice: (tool: string) => `Táto Card by pre nástroj „${tool}“ nastavila dva denné súčty, takže by jeden mohol o prekročení limitu rozhodnúť inak, než bolo dohodnuté. Nič nebolo schválené. Coach ju pripraví znova.`,
@@ -203,6 +203,7 @@ export const sk: Words = {
   setup_versions_original: "Beží podľa pôvodnej definície",
   setup_custody_provider: "Vaše prihlásenie uchováva náš prihlasovací partner; taf ho nikdy nevidí.",
   setup_custody_planque: "Vaše prihlásenie uchováva tafs zapečatené; taf ho nikdy nevidí.",
+  setup_custody_chrome: "Vaše prihlásenie zostáva vo vašom vlastnom Chrome; tafs ho neuchováva.",
   setup_site_sign_in_title: "Prihlásiť sa na web",
   setup_site_sign_in_words: "Prihlasujete sa sami, v živom zobrazení prehliadača tafu. To, čo napíšete, ide webu, nikdy tafu. Keď budete vnútri, klepnite na Hotovo.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

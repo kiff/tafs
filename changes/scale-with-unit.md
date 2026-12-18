@@ -1,0 +1,1 @@
+- **Coach:** Coach names a money tool's currency whenever it names its decimal places, so your approval no longer fails on a refund tool KIFF can't register ([coach](../docs/coach.md)).

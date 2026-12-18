@@ -115,10 +115,17 @@ test("Sign out ends the session at KIFF and forgets it here", async () => {
   await signIn(p);
   await p.click("#lets-go");
   await p.waitForSelector("tr[data-taf]");
-  await p.click("text=Sign out");
+  const keyBefore = fake.state.tokens.at(-1).public_key;
+  await p.click("#account");
+  await p.click("#sign-out");
+  await p.click("#sign-out-confirm");
   await p.waitForSelector("#continue");
   await p.reload();
   await p.waitForSelector("#continue");
+  // The next sign-in on this computer is a new device: a new key.
+  await signIn(p);
+  await p.waitForSelector("#lets-go");
+  assert.notEqual(fake.state.tokens.at(-1).public_key, keyBefore);
   await ctx.close();
 });
 
@@ -148,5 +155,23 @@ test("words that can't be read leave a line and a way to try again, never a blan
   await p.goto(`${fake.url}/web/?fake`);
   await p.waitForSelector("#reload");
   assert.equal(await p.textContent("[role=alert]"), "tafs");
+  await ctx.close();
+});
+
+test("KIFF's page sending back a refusal: off says so, a decline says nothing", async () => {
+  const { ctx, p } = await page();
+  fake.state.authorizeError = "unsupported_client";
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.waitForSelector("[role=alert]");
+  assert.match(await p.textContent("[role=alert]"), /isn't on yet/);
+  assert.equal(new URL(p.url()).search, "?fake");
+  fake.state.authorizeError = "access_denied";
+  await p.check("#consent");
+  await Promise.all([p.waitForURL(/[?&]error=access_denied/), p.click("#continue")]);
+  await p.waitForFunction(() => new URL(location.href).search === "?fake" && document.querySelector("#continue"));
+  assert.equal(await p.locator("[role=alert]").count(), 0);
+  fake.state.authorizeError = undefined;
   await ctx.close();
 });

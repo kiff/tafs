@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moneyLookupsOff } from "../src/cloud/approval.js";
+import { LOOKUP_FAULTS, moneyLookupFaults, moneyLookupsOff } from "../src/cloud/approval.js";
 
 // The Play review account's Refunds, version 4 (18 Dec): Coach put "Lists recent charges" and "Looks up a charge" on the
 // reads Card, with KIFF's count, as plain reads. KIFF decides both as money at the call, and that Card opens none, so every
@@ -39,5 +39,25 @@ describe("a money lookup on the reads Card, read by KIFF's served class", () => 
     // A write KIFF classes money is a refund's, never a lookup.
     const refund = { id: "r", on_exceed: "refuse", grants: [{ action: "create_refund_rfnd" }], aggregates: [] };
     expect(moneyLookupsOff([refund], [grant], new Map([["create_refund_rfnd", "money"]]))).toBeUndefined();
+  });
+
+  // A Setup Eval, 18 Dec: the refusal named the rule, not the field, and Coach's redraft of the charge read missed it twice.
+  // Every fault on every Card covering a lookup is said, as the draft has it beside what it needs, by Card id.
+  it("says each field a lookup's Card gets wrong, as drafted, on every Card at once", () => {
+    const lookups = { id: "lookups", subject: "agt_refunds", domain: "gateway", on_exceed: "refuse",
+      grants: [{ action: "list_charges_rfnd", opens: [{ class: "money" }] }, { action: "read_charge_rfnd", opens: [{ class: "money", argument: "amount" }], per_action_max: [{ quantity: "count", max: 1 }] }],
+      aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] };
+    // The reads Card: both lookups open nothing, it shares them with a plain read, and it refuses past its count.
+    // The lookups' Card: the charge read's opening and cap, the owner's total, and refuse.
+    expect(moneyLookupFaults([reads, lookups], [grant], classes)).toEqual([
+      `Card "reads": "list_charges_rfnd" opens null, "read_charge_rfnd" opens null, also covers "list_customers_rfnd", to move to another Card, on_exceed "refuse"`,
+      `Card "lookups": "read_charge_rfnd" opens [{"class":"money","argument":"amount"}], "read_charge_rfnd" has a per_action_max, totals other than KIFF's count alone, on_exceed "refuse"`,
+    ]);
+    expect(LOOKUP_FAULTS([`Card "a": on_exceed "refuse"`, `Card 2: also covers "x", to move to another Card`])).toBe(`As drafted, Card "a": on_exceed "refuse"; Card 2: also covers "x", to move to another Card.`);
+    // A lookups' Card as it must be has no fault, and says nothing.
+    const right = { ...lookups, on_exceed: "owner", grants: lookups.grants.map((g) => ({ action: g.action, opens: [{ class: "money" }] })),
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+    expect(moneyLookupFaults([{ ...reads, grants: [{ action: "list_customers_rfnd" }] }, right], [grant], classes)).toEqual([]);
+    expect(LOOKUP_FAULTS([])).toBe("");
   });
 });

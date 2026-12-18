@@ -162,7 +162,7 @@ export const lv: Words = {
   approval_kind_lowered: (tool: string) => `Šī Card ļautu „${tool}” jautāt jums retāk, nekā nosaka KIFF. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_browse_act_opens: (tool: string) => `Šī Card neteiktu, ka „${tool}” pirms katras aizpildīšanas vai klikšķa jautā jūsu tālrunī, kā to dara KIFF. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_no_card: "Šajā Card melnrakstā nav Card, tāpēc tas neaptver nevienu taf rīku. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
-  approval_registered_name: (asked: string, given: string) => `Šī Card min „${asked}”, bet savienojums šo rīku taf dod kā „${given}”. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_registered_name: (tool: string) => `Šī Card min „${tool}” ar cita savienojuma nosaukumu, nevis ar to, ko tam dod taf savienojums. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_lifetime_cap: (tool: string) => `Šī Card ļautu rīku „${tool}” izmantot tikai noteiktu reižu skaitu kopumā, visiem ierakstiem kopā, nevis katram atsevišķi. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_lifetime_sum: (tool: string) => `Šī Card ierobežotu rīku „${tool}” ar kopējo summu visā tā darbības laikā, visiem ierakstiem kopā, par ko nebija vienošanās. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_day_total_twice: (tool: string) => `Šī Card rīkam „${tool}” iestatītu divas dienas kopsummas, tāpēc viena varētu lēmumu par limita pārsniegšanu pieņemt citādi, nekā bija vienots. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
@@ -203,6 +203,7 @@ export const lv: Words = {
   setup_versions_original: "Darbojas pēc sākotnējās definīcijas",
   setup_custody_provider: "Tavu pierakstīšanos glabā mūsu pierakstīšanās partneris; taf to nekad neredz.",
   setup_custody_planque: "Tavu pierakstīšanos noslēgtu glabā tafs; taf to nekad neredz.",
+  setup_custody_chrome: "Tava pierakstīšanās paliek tavā Chrome; tafs to neglabā.",
   setup_site_sign_in_title: "Pierakstīties vietnē",
   setup_site_sign_in_words: "Tu pierakstāties pats, taf pārlūka tiešraides skatā. Tas, ko ievadi, nonāk vietnē, nekad pie taf. Pieskaries Gatavs, kad esi iekšā.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

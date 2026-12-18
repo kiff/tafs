@@ -168,7 +168,7 @@ export const it: Words = {
   approval_kind_lowered: (tool: string) => `Questa Card lascerebbe che «${tool}» ti chieda meno di quanto indica KIFF. Non è stato approvato nulla. Coach la riscrive.`,
   approval_browse_act_opens: (tool: string) => `Questa Card non direbbe che «${tool}» ti chiede sul telefono prima di ogni compilazione o clic, come fa KIFF. Non è stato approvato nulla. Coach la riscrive.`,
   approval_no_card: `Questa bozza non ha nessuna Card, quindi non copre nessuno strumento del taf. Non è stato approvato nulla. Coach la riscrive.`,
-  approval_registered_name: (asked: string, given: string) => `Questa Card nomina «${asked}», ma il collegamento dà quello strumento al taf come «${given}». Non è stato approvato nulla. Coach la riscrive.`,
+  approval_registered_name: (tool: string) => `Questa Card nomina «${tool}» con il nome di un altro collegamento, non con quello che gli dà il collegamento del taf. Non è stato approvato nulla. Coach la riscrive.`,
   approval_lifetime_cap: (tool: string) => `Questa Card permetterebbe a «${tool}» di funzionare solo un numero fisso di volte in tutto, per tutti gli elementi e non per ciascuno. Non è stato approvato nulla. Coach la riscrive.`,
   approval_lifetime_sum: (tool: string) => `Questa Card limiterebbe «${tool}» a un importo totale per sempre, per tutti gli elementi, cosa che non era stata concordata. Non è stato approvato nulla. Coach la riscrive.`,
   approval_day_total_twice: (tool: string) => `Questa Card fisserebbe due totali giornalieri per «${tool}», e uno potrebbe decidere oltre il limite diversamente da quanto concordato. Non è stato approvato nulla. Coach la riscrive.`,
@@ -209,6 +209,7 @@ export const it: Words = {
   setup_versions_original: "Funziona con la sua definizione originale",
   setup_custody_provider: "Il tuo accesso è custodito dal nostro partner per l'accesso; il taf non lo vede mai.",
   setup_custody_planque: "Il tuo accesso è custodito sigillato da tafs; il taf non lo vede mai.",
+  setup_custody_chrome: "Il tuo accesso resta nel tuo Chrome; tafs non lo custodisce.",
   setup_site_sign_in_title: "Accedi a un sito",
   setup_site_sign_in_words: "Accedi tu stesso, in una vista dal vivo del browser del taf. Ciò che scrivi va al sito, mai al taf. Tocca Fatto quando sei dentro.",
   // Browser batch 2: English until the language review's lines replace them.

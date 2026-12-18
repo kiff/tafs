@@ -162,7 +162,7 @@ export const th: Words = {
   approval_kind_lowered: (tool: string) => `Card นี้จะให้ "${tool}" ถามคุณน้อยกว่าที่ KIFF กำหนด ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_browse_act_opens: (tool: string) => `Card นี้จะไม่บอกว่า "${tool}" จะถามคุณบนโทรศัพท์ก่อนการกรอกหรือการคลิกแต่ละครั้ง อย่างที่ KIFF ทำ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_no_card: "ฉบับร่าง Card นี้ไม่มี Card จึงไม่ครอบคลุมเครื่องมือใดของ taf ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่",
-  approval_registered_name: (asked: string, given: string) => `Card นี้ระบุ "${asked}" แต่การเชื่อมต่อให้เครื่องมือนั้นแก่ taf ในชื่อ "${given}" ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
+  approval_registered_name: (tool: string) => `Card นี้ระบุ "${tool}" ด้วยชื่อจากการเชื่อมต่ออื่น ไม่ใช่ชื่อที่การเชื่อมต่อของ taf ให้ไว้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_lifetime_cap: (tool: string) => `Card นี้จะอนุญาตให้ใช้ "${tool}" ได้เพียงจำนวนครั้งที่กำหนดโดยรวม ในทุกรายการรวมกัน ไม่ใช่ต่อรายการ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_lifetime_sum: (tool: string) => `Card นี้จะจำกัด "${tool}" ด้วยยอดรวมตลอดอายุการใช้งาน ในทุกรายการรวมกัน ซึ่งไม่ได้ตกลงกันไว้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_day_total_twice: (tool: string) => `Card นี้จะตั้งยอดรวมรายวันสองรายการสำหรับ "${tool}" ทำให้รายการหนึ่งอาจตัดสินเมื่อเกินขีดจำกัดต่างจากที่ตกลงกันไว้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
@@ -203,6 +203,7 @@ export const th: Words = {
   setup_versions_original: "ทำงานตามคำนิยามเดิม",
   setup_custody_provider: "การลงชื่อเข้าใช้ของคุณถูกเก็บโดยพาร์ตเนอร์การลงชื่อเข้าใช้ของเรา taf ไม่เคยเห็นมัน",
   setup_custody_planque: "การลงชื่อเข้าใช้ของคุณถูก tafs เก็บแบบปิดผนึก taf ไม่เคยเห็นมัน",
+  setup_custody_chrome: "การลงชื่อเข้าใช้ของคุณอยู่ใน Chrome ของคุณเอง tafs ไม่ได้เก็บไว้",
   setup_site_sign_in_title: "ลงชื่อเข้าใช้เว็บไซต์",
   setup_site_sign_in_words: "คุณลงชื่อเข้าใช้เอง ในมุมมองสดของเบราว์เซอร์ของ taf สิ่งที่คุณพิมพ์จะไปที่เว็บไซต์ ไม่เคยไปที่ taf แตะเสร็จแล้วเมื่อคุณเข้าไปแล้ว",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.
