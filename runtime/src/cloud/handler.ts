@@ -4509,7 +4509,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
         const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
         if (mine >= 0) components.splice(mine, 1);
-        components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: withLine(e.body, lang, titles, (g) => steps.appOf(g)) });
+        const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g));
+        // A confirm says whether its Agree is taken, by the same check the answer meets: the apps draw no Agree that
+        // tafs cloud would refuse, and keep no copy of the rule (2.8).
+        const confirm = shown as { type?: unknown; agrees?: unknown } | undefined;
+        const served = confirm?.type === "confirm" ? { ...confirm, agreeable: !(typeof confirm.agrees === "string" && confirm.agrees && blindAgree(r.events, confirm.agrees)) } : shown;
+        components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served });
         continue;
       }
       if (e.kind === "answered") {
@@ -7241,12 +7246,20 @@ async function blindRulesAgree(me: KIFFIdentity, card: { session: string; agrees
   if (!card.agrees || answer !== "agree") return false;
   const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
   if (!read) throw new HTTPError(503, "the chat couldn't be read to check these rules, so nothing was agreed: try again", { code: "chat_unread" });
+  return blindAgree(read.events ?? [], card.agrees);
+}
+
+/**
+ * The check itself, on a chat's events: whether an Agree to the notice `agrees` names would be blind. The conversation read
+ * serves its answer on each confirm as `agreeable`, so what the apps draw is what tafs cloud takes (2.8).
+ */
+export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string): boolean {
   let notice: { rules?: unknown; text?: unknown } | undefined;
   let app = false;
-  for (const e of read.events ?? []) {
+  for (const e of events) {
     if (e.kind === "component") {
       const c = (e.body ?? {}) as { id?: unknown; type?: unknown; rules?: unknown; text?: unknown; grant?: unknown };
-      if (c.id === card.agrees && c.type === "notice") notice = c;
+      if (c.id === agrees && c.type === "notice") notice = c;
       if (c.type === "sign_in" || (c.type === "approval" && typeof c.grant === "string" && c.grant)) app = true;
     }
     if (e.kind === "tool_call") {
@@ -7258,6 +7271,21 @@ async function blindRulesAgree(me: KIFFIdentity, card: { session: string; agrees
   const rows = String(notice.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
   if (rows < notice.rules.length) return true;
   return app && notice.rules.length === 0;
+}
+
+/**
+ * Whether an Agree to the notice `agrees` names is taken, read from the chat as the answer will read it: undefined when
+ * the chat can't be read, and the stream then says nothing of it (the conversation read has it).
+ */
+type AgreeReader = (run: string, session: string, agrees: string) => Promise<boolean | undefined>;
+
+function agreeReader(me: KIFFIdentity, deps: Deps, taf: Taf): AgreeReader {
+  return async (run, session, agrees) => {
+    const chat = session || (run ? await deps.agents.getRun(me.tenantID, taf.id, run).then((r) => r.session, () => undefined) : undefined);
+    if (!chat) return undefined;
+    const read = await deps.agents.session(me.tenantID, chat, ownerKey(me)).catch(() => undefined);
+    return read ? !blindAgree(read.events ?? [], agrees) : undefined;
+  };
 }
 
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
@@ -11510,7 +11538,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       throw err;
     }
     // Once the answer ends, what the person wrote that waited for it goes (docs/chat.md).
-    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC")), () => settleChats(event, me, taf, deps));
+    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC", agreeReader(me, deps, taf))), () => settleChats(event, me, taf, deps));
     return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
   } catch (err) {
     const status = err instanceof HTTPError || err instanceof KIFFError || err instanceof PushError ? err.status : 500;
@@ -11562,7 +11590,7 @@ async function answeredStream(me: KIFFIdentity, taf: Taf, answered: Run, deps: D
   async function* body(): AsyncGenerator<string> {
     yield sse("session", { session: answered.session, new_session: false, run: answered.id });
     yield sse("taken", {});
-    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC");
+    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC", agreeReader(me, deps, taf));
   }
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: body() };
 }
@@ -11726,7 +11754,7 @@ async function resumeStream(event: HTTPEvent, tafID: string, runID: string, deps
   } catch (err) {
     throw agentsFailure(err);
   }
-  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC"), () => settleChats(event, me, taf, deps));
+  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf)), () => settleChats(event, me, taf, deps));
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
 }
 
@@ -12043,13 +12071,32 @@ function actionOf(sent: string | undefined): string {
 /** KIFF's tool classes (its gateway's `dev.kiff/class`): the worst class any call of the tool can take. */
 const KIFF_CLASSES: ReadonlySet<string> = new Set(["read", "write", "irreversible", "delete", "money"]);
 
-async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC"): AsyncGenerator<string> {
+async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC", agreeOf?: AgreeReader): AsyncGenerator<string> {
   const steps = new Steps(titles, lang);
   const pace = new Pace(now);
   let turns = 0; // a resumed run's model turns so far
   // What it's doing, in a few words: only these, never the call's arguments.
   const toolOf = new Map<string, string>(); // call id → tool, for a failed step's reason
   let runID = resumed;
+  let chat = keep?.session ?? ""; // the stream's chat, as its run says it
+  // Each confirm's `agreeable`, read before it's sent (served): the stream says it as the conversation does (2.8).
+  const agreeing = new Map<RunStreamEvent, boolean>();
+  const served = (e: RunStreamEvent, component: unknown): unknown => {
+    const c = component as { type?: unknown } | undefined;
+    if (c?.type !== "confirm") return component;
+    const ok = agreeing.get(e);
+    return ok === undefined ? component : { ...c, agreeable: ok };
+  };
+  const learn = async (e: RunStreamEvent): Promise<void> => {
+    const d = (e.data ?? {}) as Record<string, unknown>;
+    if (e.event === "run" && typeof d.session === "string" && d.session) chat = d.session;
+    const c = (e.event === "delta" && d.kind === "component" ? d.component : e.event === "event" && d.kind === "component" ? d.body : undefined) as { type?: unknown; agrees?: unknown } | undefined;
+    if (c?.type !== "confirm") return;
+    if (typeof c.agrees !== "string" || !c.agrees) { agreeing.set(e, true); return; }
+    const run = typeof d.run === "string" && d.run ? d.run : runID;
+    const ok = agreeOf ? await agreeOf(run, chat, c.agrees).catch(() => undefined) : undefined;
+    if (ok !== undefined) agreeing.set(e, ok);
+  };
   // A step that failed is held, not sent: Coach often retries, and a retry that goes through
   // shouldn't have shown the owner "failed" meanwhile. A later call of the
   // same tool drops the held failure (its own outcome stands); the run's end sends what's
@@ -12168,7 +12215,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "text" && typeof d.text === "string") return sse("text", { text: d.text });
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
         if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id, d.class);
-        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: withLine(d.component, lang, undefined, (g) => steps.appOf(g)) });
+        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: served(e, withLine(d.component, lang, undefined, (g) => steps.appOf(g))) });
         // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
         if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
         if (d.kind === "owner_message") return sse("taken", {}); // the app has the text: it wrote it
@@ -12182,7 +12229,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "tool_call" && typeof b.tool === "string") return call(b.tool, b.input, b.call_id);
         if (d.kind === "tool_result") return ended(b.call_id, b, b.not_made === true);
         if (d.kind === "agent_message" || d.kind === "report") return sse("said", {});
-        if (d.kind === "component") return sse("component", { component: withLine(d.body, lang, undefined, (g) => steps.appOf(g)) });
+        if (d.kind === "component") return sse("component", { component: served(e, withLine(d.body, lang, undefined, (g) => steps.appOf(g))) });
         if (d.kind === "result") { const result = checkedResult(d.body); return result && typeof d.run === "string" ? sse("result", { id: `result.${d.run}`, result }) : undefined; }
         if (d.kind === "usage") {
           // The first turn after a pause starts a part: what came before it is in the
@@ -12289,10 +12336,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   };
   try {
     if (first && !first.done) {
+      await learn(first.value);
       const s = step(first.value);
       if (s) yield s;
     }
     for await (const e of run) {
+      await learn(e);
       const s = step(e);
       if (s) yield s;
     }
@@ -17243,7 +17292,7 @@ async function streamAgain(event: HTTPEvent, me: KIFFIdentity, taf: Taf, run: Ru
     throw agentsFailure(err);
   }
   const opening = sse("session", { ...messageAnswer(event, run), repeat: true });
-  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC"), () => settleChats(event, me, taf, deps));
+  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf)), () => settleChats(event, me, taf, deps));
   const body = (async function* () {
     yield opening;
     yield* rest;

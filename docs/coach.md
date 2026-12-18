@@ -558,7 +558,10 @@ things (`runtime/src/cloud/approval.ts`):
   or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
   connection's approval shown, or a connection asked of planque), where it lists nothing the taf
   may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
-  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. From
+  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The conversation
+  read and the message stream serve each confirm's `agreeable` from the same check (`blindAgree`): `false` where
+  its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
+  leaves it out when it can't read the conversation, and the conversation read has it. From
   `draft-the-card@87`, a tool KIFF doesn't know (its class rests on "unknown is closed" alone) that its app marks
   read-only gets its irreversible opening on its grant and a Card that counts its calls, so the approval can offer
   the person "It only reads" (KIFF shows `kind_floor: read` only there). Coach never signs that kind: only the person

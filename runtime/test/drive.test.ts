@@ -316,8 +316,14 @@ describe("a drive, from the phone", () => {
       const answer = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "agree1")?.result as { answer?: unknown } | undefined;
       return { w, answer };
     };
+    // What the apps draw is what tafs cloud takes (2.8): the conversation serves `agreeable` on the confirm, exactly as Agree
+    // would answer it, so no app keeps its own copy of the rule.
+    const agreeable = async (w: Awaited<ReturnType<typeof world>>) =>
+      ((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>)
+        .find((c) => c.component.id === "agree1")?.component.agreeable;
     for (const app of ["sign_in", "planque"] as const) {
       const { w, answer } = await blank(app);
+      expect(await agreeable(w), app).toBe(false);
       expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session }), app).toMatchObject({ status: 409, body: { code: "rules_blank" } });
       expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session }), app).toMatchObject({ status: 409, body: { code: "rules_blank" } });
       expect(answer()).toBeUndefined();
@@ -327,8 +333,34 @@ describe("a drive, from the phone", () => {
     }
     // A taf with no app: `rules: []` is agreed as before.
     const { w, answer } = await blank("none");
+    expect(await agreeable(w)).toBe(true);
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
     expect(answer()).toMatchObject({ answer: "agree" });
+  });
+
+  // The stream says it as the conversation does, read from the chat as the answer will read it: an app draws the confirm
+  // as it comes, and never decides it itself.
+  it("streams a confirm with whether its Agree is taken", async () => {
+    const streamed = async (app: "sign_in" | "none", confirm: Record<string, unknown>) => {
+      const w = await world();
+      const run = await w.agents.api.startRun(T, COACH, "Set up Inbox summaries", { requester: { kind: "member", id: ANA }, session: w.session });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      if (app === "sign_in") w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Outlook", answer: "signed in" });
+      w.agents.show(stored, { type: "notice", id: "n1", text: "What Inbox summaries may do in your Outlook.", rules: [] });
+      stored.status = "COMPLETED";
+      w.agents.streamed.push({ event: "delta", data: { kind: "component", component: confirm } });
+      const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify({ text: "Go on", session: w.session }) }, w.deps);
+      let raw = "";
+      for await (const chunk of r.body) raw += chunk;
+      expect(r.statusCode, raw).toBe(200);
+      const line = raw.split("\n\n").find((b) => b.startsWith("event: component"))!;
+      return (JSON.parse(line.split("\n").find((l) => l.startsWith("data: "))!.slice(6)) as { component: Record<string, unknown> }).component;
+    };
+    const agree = { type: "confirm", id: "agree1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] };
+    expect(await streamed("sign_in", agree)).toMatchObject({ id: "agree1", agreeable: false });
+    expect(await streamed("none", agree)).toMatchObject({ id: "agree1", agreeable: true });
+    // A confirm that agrees to no rules: nothing to refuse.
+    expect(await streamed("sign_in", { type: "confirm", id: "c2", text: "Send it?", options: [{ label: "Send", value: "send" }] })).toMatchObject({ id: "c2", agreeable: true });
   });
 
   // 5 Dec, the OPPO, as it was: the rules notice held two read rules, but its rule lines never reached its text, so the
@@ -350,8 +382,12 @@ describe("a drive, from the phone", () => {
       return { w, answer };
     };
     // The owner's: one row (a lead-in) over two rules.
+    const agreeable = async (w: Awaited<ReturnType<typeof world>>) =>
+      ((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>)
+        .find((c) => c.component.id === "agree1")?.component.agreeable;
     for (const text of ["Here is what Inbox summaries may do.", undefined]) {
       const { w, answer } = await shown(text);
+      expect(await agreeable(w), String(text)).toBe(false);
       expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
       expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
       expect(answer()).toBeUndefined();
@@ -359,6 +395,7 @@ describe("a drive, from the phone", () => {
     }
     // A row a rule: Agree goes.
     const drawn = await shown("List your messages, up to 200 a day (KIFF adds it)\nRead a message, up to 200 a day (KIFF adds it)");
+    expect(await agreeable(drawn.w)).toBe(true);
     expect((await drawn.w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: drawn.w.session })).status).toBe(200);
     expect(drawn.answer()).toMatchObject({ answer: "agree" });
     // A chat that can't be read: 503, nothing agreed.
