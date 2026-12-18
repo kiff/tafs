@@ -1,0 +1,51 @@
+// A chat (docs/web.md, "Chats"; tafs-macos docs/coach.md and docs/taf.md): its name and Back, the messages (the taf's in the
+// apps' Markdown, the person's as written), the work in progress, a turn that failed in tafs cloud's words, a taf's question
+// with its choices, a card that waits on the phone, and the message box.
+
+import { h } from "./dom.js";
+import { render } from "../../../chrome/src/chatmd.js";
+import { setWords } from "../../../chrome/src/paragraphs.js";
+import { direction } from "../../../chrome/src/direction.js";
+
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }) {
+  const screen = direction(w.lang);
+  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
+  if (!thread) return h("main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
+  const list = h("ol", { class: "messages", "aria-live": "polite" });
+  for (const m of thread.messages) {
+    const body = h("div", { class: "body" });
+    if (m.from === "taf") body.append(render(document, m.text, screen));
+    else setWords(document, body, m.text, screen);
+    list.append(h("li", { class: `msg ${m.from === "owner" ? "mine" : "theirs"}`, "data-message": m.id }, body));
+  }
+  const parts = [top, list];
+  if (thread.working) parts.push(h("p", { class: "soft working" }, w("chat.working")));
+  if (thread.failed?.words) parts.push(h("p", { class: "no", role: "alert" }, thread.failed.words));
+  if (thread.waitsOnPhone) parts.push(h("p", { class: "needs-you" }, w("coach.needs_you_approve")));
+  if (thread.question) {
+    const q = thread.question;
+    parts.push(h("section", { class: "question" },
+      h("p", { class: "needs-you" }, w("coach.needs_you_question")),
+      q.title ? h("p", { class: "q-title" }, q.title) : null,
+      q.text ? h("p", {}, q.text) : null,
+      h("div", { class: "choices" }, q.choices.map((c) => h("button", { class: "quiet choice", onclick: () => onAnswer(q, c) }, c.label)))));
+  }
+  if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
+  const box = h("textarea", { id: "message", rows: 2, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next") });
+  const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
+    box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
+  parts.push(form);
+  return h("main", { class: "chat" }, parts);
+}
+
+/** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
+export function consentView({ screen, onAllow, onNotNow }) {
+  const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
+    onkeydown: (e) => { if (e.key === "Escape") onNotNow(); if (e.key === "Enter") e.preventDefault(); } },
+    h("h2", { id: "consent-title" }, screen.title),
+    screen.lines.map((l) => h("p", {}, l)),
+    h("div", { class: "actions" },
+      h("button", { class: "quiet", id: "consent-not-now", onclick: onNotNow }, screen.notNow),
+      h("button", { id: "consent-allow", type: "button", onclick: onAllow }, screen.allow)));
+  return dialog;
+}

@@ -13,6 +13,9 @@ import { browserName } from "./names.js";
 import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
 import { homeView } from "./ui/home.js";
+import { chatView, consentView } from "./ui/chat.js";
+import { readConsent, allow } from "./consent.js";
+import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { h } from "./ui/dom.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
@@ -39,7 +42,7 @@ document.documentElement.dir = direction(lang);
 
 const device = w("device.linux");
 const name = browserName(navigator.userAgent);
-const keyPair = await deviceKey(store);
+let keyPair = await deviceKey(store);
 const watch = sessionWatch({ store, onEnded: () => signIn(w("error.signed_out")) });
 const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
@@ -65,7 +68,10 @@ function signIn(note) {
 
 /** The way back from KIFF's page: the code traded for a view-only session, or the welcome again with why. */
 async function signInReturned(back) {
-  if (back.declined) return signIn();
+  // KIFF's page said no: a decline says nothing; app sign-in being off says so; anything else says it didn't work.
+  if (back.declined === "access_denied") return signIn();
+  if (back.declined === "unsupported_client") return signIn(w("sign_in.in_app_not_on"));
+  if (back.declined) return signIn(w("sign_in.didnt_work"));
   const r = await exchange({ fetch, kiff: hosts.kiff, body: await tokenBody({ ...back, redirect: hosts.back, keyPair, name }) }).catch(() => ({ error: "offline" }));
   if (r.session) {
     await watch.keep(r.session);
@@ -86,15 +92,103 @@ async function showHome() {
   const r = await cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home", lang, timeZone }).catch(() => ({ status: 0 }));
   if (await watch.read(r.status, session.token)) return;
   const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
-  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut }));
+  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null) }));
+}
+
+let stopChat = () => {};
+
+/**
+ * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
+ * after a send, every 30 s otherwise) until the person leaves it.
+ */
+async function showChat(taf) {
+  stopChat();
+  const session = watch.get();
+  const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
+  const title = taf ? taf.name : w("coach.title");
+  let thread = null, note, sending = false, sentAt = 0, timer, left = false;
+  const redraw = () => {
+    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
+    if (consent) document.getElementById("consent-allow")?.focus();
+  };
+  const onBack = () => { stopChat(); showHome(); };
+  stopChat = () => { left = true; clearTimeout(timer); };
+  const read = async () => {
+    try {
+      thread = taf ? await coach.tafThread(taf.id) : await coach.thread();
+      if (!thread && !taf) note = w("extension.coach_not_started");
+      else note = undefined;
+    } catch (e) {
+      if (await watch.read(e.status, session.token)) return;
+      note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
+    }
+    if (left) return;
+    redraw();
+    const next = pollDelay({ view: { fresh: false }, working: Boolean(thread?.working), sentAt });
+    timer = setTimeout(read, next);
+  };
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  // tafs cloud's consent screen, while it's up, and the message it waits to send: part of the chat, so a read drawing the
+  // chat again keeps it.
+  let consent = null;
+  const consentDrawn = () => consent && consentView({
+    screen: consent.screen,
+    onNotNow: () => { consent = null; redraw(); },
+    onAllow: async () => {
+      const { screen, words } = consent;
+      const r = await allow(ctx, screen.version);
+      consent = r.screen ? { screen: r.screen, words } : null;
+      if (r.given) return onSend(words);
+      if (!r.screen) note = w("error.cloud_answered", { status: r.status });
+      redraw();
+    },
+  });
+  const onSend = async (words) => {
+    sending = true;
+    redraw();
+    try {
+      if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, clientID());
+      else if (taf) await coach.sendToTaf(taf.id, words, clientID());
+      else await coach.send(words, { clientID: clientID() });
+      sentAt = Date.now();
+      note = undefined;
+    } catch (e) {
+      if (await watch.read(e.status, session.token)) return;
+      sending = false;
+      if (e.code === "ai_consent_required") {
+        const screen = await readConsent(ctx).catch(() => undefined);
+        // A consent without its words is no screen: the refusal is then shown as a failure.
+        if (screen) { consent = { screen, words }; return redraw(); }
+      }
+      note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
+    }
+    sending = false;
+    clearTimeout(timer);
+    read();
+  };
+  const onAnswer = async (q, choice) => {
+    try {
+      await coach.answerQuestion(taf ? taf.id : await coach.coach(), q.id, choice.value, q.session);
+    } catch (e) {
+      note = e.words ?? w("error.cloud_answered", { status: e.status ?? 0 });
+    }
+    clearTimeout(timer);
+    read();
+  };
+  redraw();
+  read();
 }
 
 async function signOut() {
+  stopChat();
   const session = watch.get();
   const { ended, status } = await signOutAt({ fetch, base: hosts.kiff, session });
   // Not ended at KIFF: the session stays, so one KIFF still holds is never forgotten here while it goes on working.
   if (!ended) return root.prepend(h("p", { class: "no", role: "alert" }, w("sign_in.not_signed_out_device", { device, why: status || w("error.offline") })));
   await watch.forget();
+  // A computer may be shared: the next sign-in here is a new device, with a new key.
+  await store.forget("device_key");
+  keyPair = await deviceKey(store);
   signIn();
 }
 
