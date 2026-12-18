@@ -122,7 +122,7 @@ struct CoachHome: View {
                 if WatchTalkSwitch.on, let tafs { WatchTalkFirst(tafs: tafs) }
                 // W4: Ask Coach as one conversation, oldest first, so the newest turn sits just over the microphone. A header
                 // where a day starts and every time in the account's zone, as a taf's chat and Wear OS read (row 44, C).
-                // The thread's stored copy first (the owner's call 1, behind `WatchThreads.on`), then this visit's turns.
+                // The thread's stored copy first (the owner's call 1, `WatchThreads`), then this visit's turns.
                 let days = coach.history.map(\.at) + coach.turns.map(\.at)
                 ForEach(Array(coach.history.enumerated()), id: \.element.id) { i, line in
                     if ChatTime.startsDay(days, at: i, calendar: coach.calendar) { WatchChatDay(date: line.at, calendar: coach.calendar) }
