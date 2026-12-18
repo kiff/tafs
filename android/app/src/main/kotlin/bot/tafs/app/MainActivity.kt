@@ -1399,6 +1399,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           { scope.launch { model.addPasskey(android.os.Build.MODEL) { json -> bot.tafs.app.app.makePasskey(activity, json) } } }
         },
         removePasskey = model::removePasskey,
+        liftAskPause = model::liftAskPause,
       )
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {

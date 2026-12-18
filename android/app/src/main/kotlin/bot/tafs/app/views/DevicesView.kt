@@ -71,6 +71,7 @@ fun DevicesSheet(
   cancelPair: () -> Unit = {},
   addPasskey: (() -> Unit)? = null,
   removePasskey: suspend (Passkey) -> Boolean = { false },
+  liftAskPause: suspend (Device) -> Boolean = { false },
 ) {
   val scope = rememberCoroutineScope()
   var removing by remember { mutableStateOf<Device?>(null) }
@@ -120,6 +121,15 @@ fun DevicesSheet(
               } else {
                 Text(Words.Settings.Devices.signOut, style = scaled(15, FontWeight.SemiBold, Theme.no), modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { removing = device }.padding(top = 8.dp))
               }
+            }
+            // KIFF paused this computer's asks to this phone: its line, and "Let this computer ask again" (one fingerprint).
+            if (device.askPaused && !device.thisDevice) {
+              Text(Words.Approval.askPausedRow, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(top = 4.dp).testTag(DEVICE_ASK_PAUSED))
+              Text(
+                Words.Approval.letAskAgain,
+                style = scaled(15, FontWeight.SemiBold, Theme.ink),
+                modifier = Modifier.heightIn(min = 44.dp).testTag(DEVICE_LET_ASK_AGAIN).confirms().tapping { scope.launch { liftAskPause(device) } }.padding(top = 10.dp),
+              )
             }
           }
         }
@@ -252,3 +262,5 @@ internal const val PAIR_LINE = "devices.pair.line"
 internal const val PASSKEY_BUTTON = "devices.passkey.add"
 internal const val PASSKEY_REMOVE_LAST = "devices.passkey.remove_last"
 internal const val PASSKEY_LINE = "devices.passkey.line"
+internal const val DEVICE_ASK_PAUSED = "devices.ask-paused"
+internal const val DEVICE_LET_ASK_AGAIN = "devices.let-ask-again"
