@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { attachWhys, coachGuard, trialWouldAsk, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
+const WORDS_EN = wordsIn("en") as unknown as Record<string, string>;
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
   it("names a vendor from its server's host, and none from a cloud's own URL", () => {
@@ -23,6 +24,10 @@ describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
     expect(s.call("planque", { action: "grants" })).toBe("Looking up your connections…");
     expect(s.call("kiff_draft", { action: "submit" })).toBe("Drafting the Card…");
     expect(s.call("kiff_card", { agent: "a" })).toBe("Reading the taf's Card…");
+    // A domain saved for the owner (build-a-domain, pick-a-domain): its own words, never "Working…" (qa-review 7831256589).
+    expect(WORDS_EN.doing_domain, "doing_domain is worded").toEqual(expect.stringMatching(/…$/));
+    expect(s.call("kiff_domain_draft", { template: "booking" })).toBe(WORDS_EN.doing_domain);
+    expect(s.call("kiff_domain_built", { thing: "booking" })).toBe(WORDS_EN.doing_domain);
     expect(s.call("taf_task", {})).toBe("Handing the task over…");
     expect(s.call("show", {})).toBe("Showing you a card…");
     expect(s.call("create_refund", null)).toBeUndefined();
