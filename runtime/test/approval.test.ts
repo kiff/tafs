@@ -1411,10 +1411,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // The owner's rulings (16 Dec): no counts shown that nobody asked them for. KIFF draws an unmarked count as a limit the
-  // owner set ("10,000 calls a day"), and a read's rule has none ("KIFF adds it"): the reads' Card carries KIFF's own count
-  // as KIFF marks it, which it never draws. A read's count the owner set themselves is any other figure: the rules checks'.
-  it("signs the reads' Card only with KIFF's own count marked as KIFF's, never drawn as the owner's", async () => {
+  // The owner's rulings (16 Dec): no counts shown that nobody asked them for. The reads' Card carries KIFF's own count as
+  // KIFF marks it (origin "guard"), which KIFF never draws. The same count unmarked is KIFF's to refuse, at the draft itself
+  // (kiff/cloud unmarkedCeilingRefusal, with KIFF_GUARD_ON_ACCEPT on), so it never reaches Approve and tafs keeps no copy.
+  it("signs the reads' Card with KIFF's own count marked as KIFF's, and leaves an unmarked one to KIFF", async () => {
     const s = services();
     const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true },
       { tool: "list_orders", name: "list_orders", title: "List orders", read_only: true }];
@@ -1425,12 +1425,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
     draw([reads([day(10000, { origin: "guard" })])]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
+    // Unmarked, tafs cloud says nothing of its own about it: KIFF refuses that draft before it is ever read here.
     draw([reads([day(10000)])]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Look up customers") });
-    expect(String(r.answer)).toContain(`failed: the Card for "list_customers" counts 10,000 calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft no total there, since KIFF adds its own count on accept, never the owner's.`);
-    // Any other count on a read isn't KIFF's own 10,000: it's the rules checks' (an owner's own limit, held to the notice).
-    draw([reads([day(500)])]);
     expect((await ask()).answer ?? "").not.toContain("with no mark");
   });
 
@@ -5497,6 +5493,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         const r = await off.tap();
         expect(r, name).toMatchObject({ outcome: "answered" });
         expect(String(r.answer), name).toContain("failed: the rules notice the owner agreed writes KIFF's own count");
+        // The rules name the tool as planque lists it ("create_invoice"); the person's note names it by its title.
+        expect(r, name).toMatchObject({ note: WORDS.rulesFigures("Create a draft invoice") });
         expect(off.s.checks, name).toEqual([]);
       }
     });
