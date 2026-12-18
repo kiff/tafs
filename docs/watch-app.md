@@ -720,11 +720,11 @@ and never to tafs cloud directly.
 
 - **In memory only:** the list, the amounts and Coach's answers. They go when the app leaves the
   screen, and are read again when it's back.
-- **v2, behind its switch (step iv):** the Inbox's lines (each held call's taf and what it asks, never its amount, and
+- **Kept on the watch (step iv):** the Inbox's lines (each held call's taf and what it asks, never its amount, and
   Coach's answers, also with no amount) are kept on the watch until dismissed (a held call also until it's answered or lapses),
   only while it has a passcode, in a file with complete file protection, and cleared on sign-out. The count of what waits
   and each held call's end time are held in memory only.
-- **v2, behind its switch:** after Sign out on this watch, one empty file, `tafs.signed_out_here`, until Sign in with your
+- **Signed out on this watch:** after Sign out here, one empty file, `tafs.signed_out_here`, until Sign in with your
   phone.
 - **Keep for later (on, no switch since; row 8, as Wear OS's):** `tafs.draft.json`, one message to
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
