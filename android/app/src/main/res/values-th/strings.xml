@@ -89,7 +89,7 @@
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
-    <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธหรือไม่ได้รับคำตอบ</string>
+    <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>

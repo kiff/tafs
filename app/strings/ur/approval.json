@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "{device} سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔",
   "approval.ask_no_answer_unnamed": "آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔",
   "approval.ask_paused": "یہ کمپیوٹر ابھی {device} سے نہیں مانگ سکتا۔",
-  "approval.ask_paused_row": "روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں یا ان کا جواب نہیں ملا۔",
+  "approval.ask_paused_row": "روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں، ان کا جواب نہیں ملا یا وہ منسوخ ہوئیں۔",
   "approval.ask_paused_unnamed": "یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔",
   "approval.ask_wait_left": "چہرے یا فنگر پرنٹ سے تصدیق کریں۔ {time} باقی۔",
   "approval.asked_from_device": "یہ {device} سے آئی ہے۔",

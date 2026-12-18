@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "Zařízení {device} neodpovědělo. Nic se neodeslalo.",
   "approval.ask_no_answer_unnamed": "Váš telefon neodpověděl. Nic se neodeslalo.",
   "approval.ask_paused": "Tento počítač zatím nemůže žádat zařízení {device}.",
-  "approval.ask_paused_row": "Pozastaveno: během hodiny byly tři jeho žádosti odmítnuty nebo zůstaly bez odpovědi.",
+  "approval.ask_paused_row": "Pozastaveno: během hodiny byly tři jeho žádosti odmítnuty, zůstaly bez odpovědi nebo byly zrušeny.",
   "approval.ask_paused_unnamed": "Tento počítač zatím nemůže žádat váš telefon.",
   "approval.ask_wait_left": "Potvrďte to obličejem nebo otiskem prstu. Zbývá {time}.",
   "approval.asked_from_device": "Žádá o to zařízení {device}.",

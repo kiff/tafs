@@ -195,7 +195,7 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
-        /// Paused: three of its asks in an hour were declined or went unanswered.
+        /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }

@@ -89,7 +89,7 @@
     <string name="approval_ask_no_answer">ບໍ່ມີຄຳຕອບຈາກ %1$s. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="approval_ask_no_answer_unnamed">ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="approval_ask_paused">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$s ບໍ່ໄດ້.</string>
-    <string name="approval_ask_paused_row">ຢຸດໄວ້ຊົ່ວຄາວ: ພາຍໃນໜຶ່ງຊົ່ວໂມງ ຄຳຂໍສາມຄັ້ງຂອງມັນຖືກປະຕິເສດ ຫຼື ບໍ່ມີຄຳຕອບ.</string>
+    <string name="approval_ask_paused_row">ຢຸດໄວ້ຊົ່ວຄາວ: ພາຍໃນໜຶ່ງຊົ່ວໂມງ ຄຳຂໍສາມຄັ້ງຂອງມັນຖືກປະຕິເສດ, ບໍ່ມີຄຳຕອບ ຫຼື ຖືກຍົກເລີກ.</string>
     <string name="approval_ask_paused_unnamed">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້.</string>
     <string name="approval_ask_wait_left">ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$s.</string>
     <string name="approval_asked_from_device">ຄຳຂໍນີ້ມາຈາກ %1$s.</string>

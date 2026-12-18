@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։</string>
-    <string name="approval_ask_paused_row">Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են կամ մնացել են անպատասխան։</string>
+    <string name="approval_ask_paused_row">Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են, մնացել են անպատասխան կամ չեղարկվել են։</string>
     <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>

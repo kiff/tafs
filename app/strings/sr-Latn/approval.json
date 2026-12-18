@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "Nema odgovora sa uređaja {device}. Ništa nije poslato.",
   "approval.ask_no_answer_unnamed": "Nema odgovora sa vašeg telefona. Ništa nije poslato.",
   "approval.ask_paused": "Ovaj računar zasad ne može da traži od uređaja {device}.",
-  "approval.ask_paused_row": "Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena ili su ostala bez odgovora.",
+  "approval.ask_paused_row": "Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena, ostala su bez odgovora ili su otkazana.",
   "approval.ask_paused_unnamed": "Ovaj računar zasad ne može da traži od vašeg telefona.",
   "approval.ask_wait_left": "Potvrdite licem ili otiskom prsta. Preostalo: {time}.",
   "approval.asked_from_device": "Traži ga uređaj {device}.",

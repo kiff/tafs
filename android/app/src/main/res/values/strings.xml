@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
     <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was sent.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now.</string>
-    <string name="approval_ask_paused_row">Paused: three of its asks in an hour were declined or went unanswered.</string>
+    <string name="approval_ask_paused_row">Paused: three of its asks in an hour were declined, went unanswered or were cancelled.</string>
     <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>

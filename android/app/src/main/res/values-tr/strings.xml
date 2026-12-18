@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
-    <string name="approval_ask_paused_row">Duraklatıldı: bir saat içinde üç isteği reddedildi veya yanıtsız kaldı.</string>
+    <string name="approval_ask_paused_row">Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>

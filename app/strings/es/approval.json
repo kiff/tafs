@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "Sin respuesta de {device}. No se envió nada.",
   "approval.ask_no_answer_unnamed": "Sin respuesta de tu teléfono. No se envió nada.",
   "approval.ask_paused": "Este ordenador no puede pedir nada a {device} por ahora.",
-  "approval.ask_paused_row": "En pausa: en una hora, tres de sus peticiones se rechazaron o quedaron sin respuesta.",
+  "approval.ask_paused_row": "En pausa: en una hora, tres de sus peticiones se rechazaron, quedaron sin respuesta o se cancelaron.",
   "approval.ask_paused_unnamed": "Este ordenador no puede pedir nada a tu teléfono por ahora.",
   "approval.ask_wait_left": "Confírmalo con tu cara o tu huella. Quedan {time}.",
   "approval.asked_from_device": "Esto viene de {device}.",

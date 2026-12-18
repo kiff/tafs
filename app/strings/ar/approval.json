@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "لا رد من {device}. لم يُرسل شيء.",
   "approval.ask_no_answer_unnamed": "لا رد من هاتفك. لم يُرسل شيء.",
   "approval.ask_paused": "لا يستطيع هذا الكمبيوتر أن يطلب من {device} حاليًا.",
-  "approval.ask_paused_row": "متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا.",
+  "approval.ask_paused_row": "متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا أو أُلغيت.",
   "approval.ask_paused_unnamed": "لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا.",
   "approval.ask_wait_left": "أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي {time}.",
   "approval.asked_from_device": "يأتي هذا الطلب من {device}.",

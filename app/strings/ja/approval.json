@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "{device} から応答がありません。何も送信されていません。",
   "approval.ask_no_answer_unnamed": "スマートフォンから応答がありません。何も送信されていません。",
   "approval.ask_paused": "このコンピュータは現在 {device} に依頼できません。",
-  "approval.ask_paused_row": "一時停止中：1時間以内に、このコンピュータからの依頼が3回拒否されたか、応答がありませんでした。",
+  "approval.ask_paused_row": "一時停止中：1時間以内に、このコンピュータからの依頼が3回、拒否されたか、応答がなかったか、取り消されました。",
   "approval.ask_paused_unnamed": "このコンピュータは現在スマートフォンに依頼できません。",
   "approval.ask_wait_left": "顔または指紋で確認してください。残り{time}。",
   "approval.asked_from_device": "{device} からのリクエストです。",

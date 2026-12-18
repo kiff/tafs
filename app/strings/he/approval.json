@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "אין תשובה מ-{device}. שום דבר לא נשלח.",
   "approval.ask_no_answer_unnamed": "אין תשובה מהטלפון שלך. שום דבר לא נשלח.",
   "approval.ask_paused": "המחשב הזה לא יכול לבקש מ-{device} כרגע.",
-  "approval.ask_paused_row": "מושהה: תוך שעה, שלוש מהבקשות שלו נדחו או לא נענו.",
+  "approval.ask_paused_row": "מושהה: תוך שעה, שלוש מהבקשות שלו נדחו, לא נענו או בוטלו.",
   "approval.ask_paused_unnamed": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע.",
   "approval.ask_wait_left": "יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו {time}.",
   "approval.asked_from_device": "הבקשה מגיעה מ-{device}.",

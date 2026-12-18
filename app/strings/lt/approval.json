@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "Įrenginys {device} neatsakė. Niekas neišsiųsta.",
   "approval.ask_no_answer_unnamed": "Jūsų telefonas neatsakė. Niekas neišsiųsta.",
   "approval.ask_paused": "Šis kompiuteris kol kas negali prašyti įrenginio {device}.",
-  "approval.ask_paused_row": "Pristabdyta: per valandą trys jo prašymai buvo atmesti arba liko neatsakyti.",
+  "approval.ask_paused_row": "Pristabdyta: per valandą trys jo prašymai buvo atmesti, liko neatsakyti arba buvo atšaukti.",
   "approval.ask_paused_unnamed": "Šis kompiuteris kol kas negali prašyti jūsų telefono.",
   "approval.ask_wait_left": "Patvirtinkite veidu arba piršto atspaudu. Liko {time}.",
   "approval.asked_from_device": "Prašymą atsiuntė įrenginys {device}.",
