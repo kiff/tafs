@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "{device} cihazından cavab gəlmədi. Heç nə göndərilmədi.",
   "approval.ask_no_answer_unnamed": "Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.",
   "approval.ask_paused": "Bu kompüter hələlik {device} cihazından istəyə bilməz.",
-  "approval.ask_paused_row": "Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi və ya cavabsız qaldı.",
+  "approval.ask_paused_row": "Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi.",
   "approval.ask_paused_unnamed": "Bu kompüter hələlik telefonunuzdan istəyə bilməz.",
   "approval.ask_wait_left": "Üzünüz və ya barmaq izinizlə təsdiq edin. {time} qalıb.",
   "approval.asked_from_device": "Bu sorğu {device} cihazından gəlir.",

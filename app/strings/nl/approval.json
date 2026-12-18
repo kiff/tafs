@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "Geen antwoord van {device}. Er is niets verstuurd.",
   "approval.ask_no_answer_unnamed": "Geen antwoord van je telefoon. Er is niets verstuurd.",
   "approval.ask_paused": "Deze computer kan {device} voorlopig niets vragen.",
-  "approval.ask_paused_row": "Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd of onbeantwoord gebleven.",
+  "approval.ask_paused_row": "Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd.",
   "approval.ask_paused_unnamed": "Deze computer kan je telefoon voorlopig niets vragen.",
   "approval.ask_wait_left": "Bevestig het met je gezicht of vingerafdruk. Nog {time}.",
   "approval.asked_from_device": "Dit komt van {device}.",

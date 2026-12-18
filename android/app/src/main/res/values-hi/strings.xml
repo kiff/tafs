@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
-    <string name="approval_ask_paused_row">रोका गया: एक घंटे में इसके तीन अनुरोध अस्वीकार हुए या उनका कोई जवाब नहीं मिला।</string>
+    <string name="approval_ask_paused_row">रोका गया: एक घंटे में इसके तीन अनुरोध अस्वीकार हुए, उनका कोई जवाब नहीं मिला या वे रद्द हुए।</string>
     <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>

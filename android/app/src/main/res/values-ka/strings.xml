@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">პასუხი არ მოსულა მოწყობილობიდან: %1$s. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_no_answer_unnamed">პასუხი არ მოსულა თქვენი ტელეფონიდან. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_paused">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$s.</string>
-    <string name="approval_ask_paused_row">შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა ან უპასუხოდ დარჩა.</string>
+    <string name="approval_ask_paused_row">შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა, უპასუხოდ დარჩა ან გაუქმდა.</string>
     <string name="approval_ask_paused_unnamed">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე.</string>
     <string name="approval_ask_wait_left">დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
     <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>

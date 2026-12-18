@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "No answer from {device}. Nothing was sent.",
   "approval.ask_no_answer_unnamed": "No answer from your phone. Nothing was sent.",
   "approval.ask_paused": "This computer can't ask {device} for now.",
-  "approval.ask_paused_row": "Paused: three of its asks in an hour were declined or went unanswered.",
+  "approval.ask_paused_row": "Paused: three of its asks in an hour were declined, went unanswered or were cancelled.",
   "approval.ask_paused_unnamed": "This computer can't ask your phone for now.",
   "approval.ask_wait_left": "Confirm it with your face or fingerprint. {time} left.",
   "approval.asked_from_device": "This comes from {device}.",

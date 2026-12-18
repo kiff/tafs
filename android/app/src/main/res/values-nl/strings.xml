@@ -90,7 +90,7 @@
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets verstuurd.</string>
     <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets verstuurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen.</string>
-    <string name="approval_ask_paused_row">Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd of onbeantwoord gebleven.</string>
+    <string name="approval_ask_paused_row">Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd.</string>
     <string name="approval_ask_paused_unnamed">Deze computer kan je telefoon voorlopig niets vragen.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>

@@ -17,7 +17,7 @@
   "approval.ask_no_answer": "{device} 沒有回應。未傳送任何內容。",
   "approval.ask_no_answer_unnamed": "您的手機沒有回應。未傳送任何內容。",
   "approval.ask_paused": "這部電腦暫時無法向 {device} 請求。",
-  "approval.ask_paused_row": "已暫停：一小時內，這部電腦有三次請求遭拒或未獲回應。",
+  "approval.ask_paused_row": "已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。",
   "approval.ask_paused_unnamed": "這部電腦暫時無法向您的手機請求。",
   "approval.ask_wait_left": "請使用臉部或指紋確認。剩餘 {time}。",
   "approval.asked_from_device": "此請求來自 {device}。",

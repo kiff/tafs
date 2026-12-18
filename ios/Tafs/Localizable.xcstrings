@@ -23783,259 +23783,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا."
+            "value": "متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا أو أُلغيت."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi və ya cavabsız qaldı."
+            "value": "Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спряно: за един час три негови искания бяха отказани или останаха без отговор."
+            "value": "Спряно: за един час три негови искания бяха отказани, останаха без отговор или бяха отменени."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে বা কোনো উত্তর পায়নি।"
+            "value": "থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে, কোনো উত্তর পায়নি বা বাতিল হয়েছে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pausa: en una hora, tres de les seves peticions s'han rebutjat o no han tingut resposta."
+            "value": "En pausa: en una hora, tres de les seves peticions s'han rebutjat, no han tingut resposta o s'han cancel·lat."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozastaveno: během hodiny byly tři jeho žádosti odmítnuty nebo zůstaly bez odpovědi."
+            "value": "Pozastaveno: během hodiny byly tři jeho žádosti odmítnuty, zůstaly bez odpovědi nebo byly zrušeny."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausiert: Drei seiner Anfragen wurden innerhalb einer Stunde abgelehnt oder blieben unbeantwortet."
+            "value": "Pausiert: Drei seiner Anfragen wurden innerhalb einer Stunde abgelehnt, blieben unbeantwortet oder wurden abgebrochen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paused: three of its asks in an hour were declined or went unanswered."
+            "value": "Paused: three of its asks in an hour were declined, went unanswered or were cancelled."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pausa: en una hora, tres de sus peticiones se rechazaron o quedaron sin respuesta."
+            "value": "En pausa: en una hora, tres de sus peticiones se rechazaron, quedaron sin respuesta o se cancelaron."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Peatatud: tunni jooksul lükati kolm selle küsimust tagasi või jäid need vastuseta."
+            "value": "Peatatud: tunni jooksul lükati kolm selle küsimust tagasi, jäeti vastuseta või tühistati."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pause : en une heure, trois de ses demandes ont été refusées ou sont restées sans réponse."
+            "value": "En pause : en une heure, trois de ses demandes ont été refusées, sont restées sans réponse ou ont été annulées."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מושהה: תוך שעה, שלוש מהבקשות שלו נדחו או לא נענו."
+            "value": "מושהה: תוך שעה, שלוש מהבקשות שלו נדחו, לא נענו או בוטלו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "रोका गया: एक घंटे में इसके तीन अनुरोध अस्वीकार हुए या उनका कोई जवाब नहीं मिला।"
+            "value": "रोका गया: एक घंटे में इसके तीन अनुरोध अस्वीकार हुए, उनका कोई जवाब नहीं मिला या वे रद्द हुए।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauzirano: u jednom satu tri su njegova zahtjeva odbijena ili su ostala bez odgovora."
+            "value": "Pauzirano: u jednom satu tri su njegova zahtjeva odbijena, ostala bez odgovora ili otkazana."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Szüneteltetve: egy órán belül három kérését elutasították, vagy nem kapott rájuk választ."
+            "value": "Szüneteltetve: egy órán belül három kérését elutasították, nem kapott rájuk választ, vagy visszavonták őket."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են կամ մնացել են անպատասխան։"
+            "value": "Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են, մնացել են անպատասխան կամ չեղարկվել են։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dijeda: dalam satu jam, tiga permintaannya ditolak atau tidak dijawab."
+            "value": "Dijeda: dalam satu jam, tiga permintaannya ditolak, tidak dijawab, atau dibatalkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In pausa: in un'ora, tre sue richieste sono state rifiutate o sono rimaste senza risposta."
+            "value": "In pausa: in un'ora, tre sue richieste sono state rifiutate, sono rimaste senza risposta o sono state annullate."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一時停止中：1時間以内に、このコンピュータからの依頼が3回拒否されたか、応答がありませんでした。"
+            "value": "一時停止中：1時間以内に、このコンピュータからの依頼が3回、拒否されたか、応答がなかったか、取り消されました。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა ან უპასუხოდ დარჩა."
+            "value": "შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა, უპასუხოდ დარჩა ან გაუქმდა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានផ្អាក៖ ក្នុងរយៈពេលមួយម៉ោង សំណើបីរបស់វាត្រូវបានបដិសេធ ឬមិនបានឆ្លើយតប។"
+            "value": "បានផ្អាក៖ ក្នុងរយៈពេលមួយម៉ោង សំណើបីរបស់វាត្រូវបានបដិសេធ មិនបានឆ្លើយតប ឬត្រូវបានលុបចោល។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일시 중지됨: 1시간 안에 이 컴퓨터의 요청 3건이 거부되었거나 응답을 받지 못했습니다."
+            "value": "일시 중지됨: 1시간 안에 이 컴퓨터의 요청 3건이 거부되었거나 응답을 받지 못했거나 취소되었습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຢຸດໄວ້ຊົ່ວຄາວ: ພາຍໃນໜຶ່ງຊົ່ວໂມງ ຄຳຂໍສາມຄັ້ງຂອງມັນຖືກປະຕິເສດ ຫຼື ບໍ່ມີຄຳຕອບ."
+            "value": "ຢຸດໄວ້ຊົ່ວຄາວ: ພາຍໃນໜຶ່ງຊົ່ວໂມງ ຄຳຂໍສາມຄັ້ງຂອງມັນຖືກປະຕິເສດ, ບໍ່ມີຄຳຕອບ ຫຼື ຖືກຍົກເລີກ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pristabdyta: per valandą trys jo prašymai buvo atmesti arba liko neatsakyti."
+            "value": "Pristabdyta: per valandą trys jo prašymai buvo atmesti, liko neatsakyti arba buvo atšaukti."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apturēts: stundas laikā trīs tā lūgumi tika noraidīti vai palika bez atbildes."
+            "value": "Apturēts: stundas laikā trīs tā lūgumi tika noraidīti, palika bez atbildes vai tika atcelti."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Паузирано: за еден час, три негови барања беа одбиени или останаа без одговор."
+            "value": "Паузирано: за еден час, три негови барања беа одбиени, останаа без одговор или беа откажани."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Түр зогссон: нэг цагийн дотор түүний гурван хүсэлтийг татгалзсан эсвэл хариу өгөөгүй."
+            "value": "Түр зогссон: нэг цагийн дотор түүний гурван хүсэлтийг татгалзсан, хариу өгөөгүй эсвэл цуцалсан."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "रोकिएको छ: एक घण्टाभित्र यसका तीन अनुरोध अस्वीकार भए वा तिनको जवाफ आएन।"
+            "value": "रोकिएको छ: एक घण्टाभित्र यसका तीन अनुरोध अस्वीकार भए, तिनको जवाफ आएन वा ती रद्द भए।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd of onbeantwoord gebleven."
+            "value": "Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wstrzymano: w ciągu godziny trzy jego prośby zostały odrzucone lub pozostały bez odpowiedzi."
+            "value": "Wstrzymano: w ciągu godziny trzy jego prośby zostały odrzucone, pozostały bez odpowiedzi lub zostały anulowane."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Em pausa: numa hora, três pedidos dele foram recusados ou ficaram sem resposta."
+            "value": "Em pausa: numa hora, três pedidos dele foram recusados, ficaram sem resposta ou foram cancelados."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausado: em uma hora, três pedidos dele foram recusados ou ficaram sem resposta."
+            "value": "Pausado: em uma hora, três pedidos dele foram recusados, ficaram sem resposta ou foram cancelados."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "În pauză: într-o oră, trei dintre cererile lui au fost refuzate sau au rămas fără răspuns."
+            "value": "În pauză: într-o oră, trei dintre cererile lui au fost refuzate, au rămas fără răspuns sau au fost anulate."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté alebo zostali bez odpovede."
+            "value": "Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté, zostali bez odpovede alebo boli zrušené."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Začasno ustavljeno: v eni uri so bile tri njegove prošnje zavrnjene ali so ostale brez odgovora."
+            "value": "Začasno ustavljeno: v eni uri so bile tri njegove prošnje zavrnjene, so ostale brez odgovora ali so bile preklicane."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan ose mbetën pa përgjigje."
+            "value": "Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan, mbetën pa përgjigje ose u anuluan."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena ili su ostala bez odgovora."
+            "value": "Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena, ostala su bez odgovora ili su otkazana."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธหรือไม่ได้รับคำตอบ"
+            "value": "หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saklandy: bir sagadyň içinde onuň üç soragy ret edildi ýa-da jogapsyz galdy."
+            "value": "Saklandy: bir sagadyň içinde onuň üç soragy ret edildi, jogapsyz galdy ýa-da ýatyryldy."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duraklatıldı: bir saat içinde üç isteği reddedildi veya yanıtsız kaldı."
+            "value": "Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں یا ان کا جواب نہیں ملا۔"
+            "value": "روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں، ان کا جواب نہیں ملا یا وہ منسوخ ہوئیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã tạm dừng: trong một giờ, ba yêu cầu của máy tính này bị từ chối hoặc không được trả lời."
+            "value": "Đã tạm dừng: trong một giờ, ba yêu cầu của máy tính này bị từ chối, không được trả lời hoặc bị hủy."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已暫停：一小時內，這部電腦有三次請求遭拒或未獲回應。"
+            "value": "已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。"
           }
         }
       }
