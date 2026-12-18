@@ -295,7 +295,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Test or live is the owner's choice, never yours");
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
-    expect(flat).toContain("A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules notice");
+    expect(flat).toContain("A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it. When the connection doesn't report it, say once, in the rules notice");
     expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
     // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
     // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
@@ -341,7 +341,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has a read that lists or searches the items it acts on, not only one that reads an item by its id: an owner's message names the customer or the amount, not the vendor's id.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).
@@ -380,7 +380,7 @@ describe("Setup's definition on kiff/agents", () => {
     // The owner installed a version Coach made: the plan ends, never "install it" again.
     expect(flat).toContain(`A line "[taf <name> version N live]" says the owner installed it: if you made it here, show its plan with the last step done`);
     expect(flat).toContain("Then make it as the taf's next version, never as a new taf");
-    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, with only the agreed change");
+    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, every grant's opens kept as they are, with only the agreed change");
     // Option values are ids, the words go in the label: show refuses "EUR" (kiff/tafs#323).
     expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     // A change that can add or replace asks which (kiff/tafs#236, item 31).
