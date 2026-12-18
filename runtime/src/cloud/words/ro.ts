@@ -163,7 +163,7 @@ export const ro: Words = {
   approval_kind_lowered: (tool: string) => `Acest Card ar lăsa „${tool}” să vă întrebe mai rar decât stabilește KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_browse_act_opens: (tool: string) => `Acest Card nu ar spune că „${tool}” vă întreabă pe telefon înainte de fiecare completare sau clic, așa cum face KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_no_card: "Această ciornă de Card nu are niciun Card, așa că nu acoperă niciun instrument al tafului. Nu s-a aprobat nimic. Coach o redactează din nou.",
-  approval_registered_name: (asked: string, given: string) => `Acest Card numește „${asked}”, dar conexiunea îi dă tafului acest instrument ca „${given}”. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_registered_name: (tool: string) => `Acest Card numește „${tool}” cu numele dintr-o altă conexiune, nu cu cel pe care i-l dă conexiunea tafului. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_lifetime_cap: (tool: string) => `Acest Card ar permite folosirea instrumentului „${tool}” doar de un număr stabilit de ori în total, pentru toate elementele la un loc, nu pentru fiecare. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_lifetime_sum: (tool: string) => `Acest Card ar limita instrumentul „${tool}” la o sumă totală pe toată durata lui de viață, pentru toate elementele la un loc, lucru asupra căruia nu s-a convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_day_total_twice: (tool: string) => `Acest Card ar stabili două totaluri zilnice pentru „${tool}”, astfel încât unul ar putea decide depășirea limitei altfel decât s-a convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,

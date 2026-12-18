@@ -65,6 +65,7 @@
   "connect.connecting_again_asks_you_approve": " Pievienojot vēlreiz, tev būs vēlreiz jāapstiprina un jāpierakstās.",
   "connect.connection_is": "Šī savienojuma statuss: {status}.",
   "connect.connection_is_because": "Šī savienojuma statuss: {status}: {reason}",
+  "connect.connection_not_on_phone": "Šī savienojuma nav šajā tālrunī.",
   "connect.connections_could_not_disconnected_disconnect": " Piekļuvi daļai tā lietotņu ({left}) nevarēja noņemt: noņem to sadaļā “Pievienot lietotnes”.",
   "connect.connections_disconnected": " Tā piekļuve lietotnēm ir noņemta.",
   "connect.could_not_cleared_try_again": "{left} nevarēja notīrīt. Mēģini vēlreiz.",

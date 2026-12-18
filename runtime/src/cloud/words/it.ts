@@ -169,7 +169,7 @@ export const it: Words = {
   approval_kind_lowered: (tool: string) => `Questa Card lascerebbe che «${tool}» ti chieda meno di quanto indica KIFF. Non è stato approvato nulla. Coach la riscrive.`,
   approval_browse_act_opens: (tool: string) => `Questa Card non direbbe che «${tool}» ti chiede sul telefono prima di ogni compilazione o clic, come fa KIFF. Non è stato approvato nulla. Coach la riscrive.`,
   approval_no_card: `Questa bozza non ha nessuna Card, quindi non copre nessuno strumento del taf. Non è stato approvato nulla. Coach la riscrive.`,
-  approval_registered_name: (asked: string, given: string) => `Questa Card nomina «${asked}», ma il collegamento dà quello strumento al taf come «${given}». Non è stato approvato nulla. Coach la riscrive.`,
+  approval_registered_name: (tool: string) => `Questa Card nomina «${tool}» con il nome di un altro collegamento, non con quello che gli dà il collegamento del taf. Non è stato approvato nulla. Coach la riscrive.`,
   approval_lifetime_cap: (tool: string) => `Questa Card permetterebbe a «${tool}» di funzionare solo un numero fisso di volte in tutto, per tutti gli elementi e non per ciascuno. Non è stato approvato nulla. Coach la riscrive.`,
   approval_lifetime_sum: (tool: string) => `Questa Card limiterebbe «${tool}» a un importo totale per sempre, per tutti gli elementi, cosa che non era stata concordata. Non è stato approvato nulla. Coach la riscrive.`,
   approval_day_total_twice: (tool: string) => `Questa Card fisserebbe due totali giornalieri per «${tool}», e uno potrebbe decidere oltre il limite diversamente da quanto concordato. Non è stato approvato nulla. Coach la riscrive.`,

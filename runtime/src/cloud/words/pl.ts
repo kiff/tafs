@@ -169,7 +169,7 @@ export const pl: Words = {
   approval_kind_lowered: (tool: string) => `Ta Card pozwoliłaby „${tool}” pytać cię rzadziej, niż ustala KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_no_card: `Ten szkic nie ma żadnej Card, więc nie obejmuje żadnego narzędzia tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
-  approval_registered_name: (asked: string, given: string) => `Ta Card wymienia „${asked}”, ale połączenie daje tafowi to narzędzie jako „${given}”. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
+  approval_registered_name: (tool: string) => `Ta Card wymienia „${tool}” pod nazwą z innego połączenia, a nie pod tą, którą nadaje mu połączenie tafa. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_lifetime_cap: (tool: string) => `Ta Card pozwoliłaby „${tool}” działać tylko ustaloną liczbę razy łącznie, dla wszystkich pozycji, a nie dla każdej z osobna. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_lifetime_sum: (tool: string) => `Ta Card ograniczyłaby „${tool}” do łącznej kwoty na zawsze, dla wszystkich pozycji, czego nie ustalono. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_day_total_twice: (tool: string) => `Ta Card ustaliłaby dwa dzienne limity dla „${tool}”, więc jeden mógłby po przekroczeniu limitu zdecydować inaczej, niż ustalono. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,

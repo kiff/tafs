@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
-    <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
-    <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
+    <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
+    <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Tekrar bağlamak, onaylamanızı ve tekrar oturum açmanızı ister."</string>
     <string name="connect_connection_is">Bu bağlantı: %1$s.</string>
     <string name="connect_connection_is_because">Bu bağlantı: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Bu bağlantı bu telefonda yok.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Uygulamalarından %1$s tanesine erişim kaldırılamadı: Uygulamaları bağla\'dan kaldırın."</string>
     <string name="connect_connections_disconnected">" Uygulamalara erişimi kaldırıldı."</string>
     <string name="connect_could_not_cleared_try_again">%1$s temizlenemedi. Tekrar deneyin.</string>

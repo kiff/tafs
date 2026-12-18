@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Sinu telefonis keelduti. Midagi ei saadetud.</string>
     <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
     <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei saadetud.</string>
-    <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
-    <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
+    <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida.</string>
+    <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida.</string>
     <string name="approval_ask_wait_left">Kinnita see näo või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
     <string name="approval_biometry_face">näoga avamise</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Uuesti ühendamisel pead uuesti kinnitama ja sisse logima."</string>
     <string name="connect_connection_is">Selle ühenduse olek: %1$s.</string>
     <string name="connect_connection_is_because">Selle ühenduse olek: %1$s. Põhjus: %2$s</string>
+    <string name="connect_connection_not_on_phone">Seda ühendust pole selles telefonis.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Juurdepääsu %1$s selle rakendusele ei õnnestunud eemaldada: eemalda see vaates Ühenda rakendused."</string>
     <string name="connect_connections_disconnected">" Selle juurdepääs rakendustele on eemaldatud."</string>
     <string name="connect_could_not_cleared_try_again">%1$s ühendust ei õnnestunud eemaldada. Proovi uuesti.</string>

@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">तपाईंको फोनमा अस्वीकार गरियो। केही पठाइएन।</string>
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
     <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही पठाइएन।</string>
-    <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
-    <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
+    <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन।</string>
+    <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।</string>
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" फेरि जडान गर्दा तपाईंलाई स्वीकृत गरेर फेरि साइन इन गर्न भनिन्छ।"</string>
     <string name="connect_connection_is">यो जडान %1$s छ।</string>
     <string name="connect_connection_is_because">यो जडान %1$s छ: %2$s</string>
+    <string name="connect_connection_not_on_phone">यो जडान यो फोनमा छैन।</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" यसका %1$s एपको पहुँच हटाउन सकिएन: एप जडानमा हटाउनुहोस्।"</string>
     <string name="connect_connections_disconnected">" यसको एपहरूमा पहुँच हटाइयो।"</string>
     <string name="connect_could_not_cleared_try_again">%1$s हटाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>

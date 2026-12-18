@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">आपके फ़ोन पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
-    <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
-    <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
+    <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
+    <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" फिर जोड़ने पर आपसे मंज़ूर करने और फिर साइन इन करने को कहा जाता है।"</string>
     <string name="connect_connection_is">यह कनेक्शन %1$s है।</string>
     <string name="connect_connection_is_because">यह कनेक्शन %1$s है: %2$s</string>
+    <string name="connect_connection_not_on_phone">यह कनेक्शन इस फ़ोन पर नहीं है।</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" उसके %1$s ऐप की पहुँच हटाई नहीं जा सकी: उसे ऐप जोड़ें में हटाएँ।"</string>
     <string name="connect_connections_disconnected">" ऐप तक उसकी पहुँच हटा दी गई।"</string>
     <string name="connect_could_not_cleared_try_again">%1$s साफ़ नहीं हो सका। फिर कोशिश करें।</string>

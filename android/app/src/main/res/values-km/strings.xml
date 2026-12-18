@@ -88,8 +88,8 @@
     <string name="approval_ask_declined_on_unnamed">បានបដិសេធនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="approval_ask_no_answer">គ្មានចម្លើយពី %1$s។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="approval_ask_no_answer_unnamed">គ្មានចម្លើយពីទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
-    <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។</string>
-    <string name="approval_ask_paused_unnamed">កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។</string>
+    <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។</string>
+    <string name="approval_ask_paused_unnamed">កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។</string>
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
@@ -1205,6 +1205,7 @@
     <string name="connect_connecting_again_asks_you_approve">" ការភ្ជាប់ម្តងទៀតសុំអ្នកអនុម័ត និងចូលម្តងទៀត។"</string>
     <string name="connect_connection_is">ការតភ្ជាប់នេះ %1$s។</string>
     <string name="connect_connection_is_because">ការតភ្ជាប់នេះ %1$s៖ %2$s</string>
+    <string name="connect_connection_not_on_phone">ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" មិនអាចដកការចូលប្រើកម្មវិធី %1$s របស់វាបានទេ៖ ដកវាក្នុង «ភ្ជាប់កម្មវិធី»។"</string>
     <string name="connect_connections_disconnected">" ការចូលប្រើកម្មវិធីរបស់វាត្រូវបានដកចេញ។"</string>
     <string name="connect_could_not_cleared_try_again">មិនអាចសម្អាត %1$s បានទេ។ សូមព្យាយាមម្តងទៀត។</string>

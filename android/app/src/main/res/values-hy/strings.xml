@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Մերժվեց ձեր հեռախոսում։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
-    <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
-    <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
+    <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։</string>
+    <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Նորից միացնելը խնդրում է ձեզ հաստատել և նորից մուտք գործել։"</string>
     <string name="connect_connection_is">Այս կապը %1$s է։</string>
     <string name="connect_connection_is_because">Այս կապը %1$s է՝ %2$s</string>
+    <string name="connect_connection_not_on_phone">Այս կապը այս հեռախոսում չէ։</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Նրա %1$s հավելվածի հասանելիությունը չկարողացավ հեռացվել․ հեռացրեք «Հավելվածների միացում»-ում։"</string>
     <string name="connect_connections_disconnected">" Հավելվածների նրա հասանելիությունը հեռացված է։"</string>
     <string name="connect_could_not_cleared_try_again">%1$s-ը չկարողացավ մաքրվել։ Փորձեք նորից։</string>

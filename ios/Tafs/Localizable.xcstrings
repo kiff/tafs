@@ -23520,259 +23520,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من %1$@ حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى."
+            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من %1$@ حاليًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompüter hələlik %1$@ cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin."
+            "value": "Bu kompüter hələlik %1$@ cihazından istəyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Засега този компютър не може да иска от %1$@. На телефона отворете Устройства и разрешете на този компютър да иска отново."
+            "value": "Засега този компютър не може да иска от %1$@."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই কম্পিউটার এখন %1$@-এর কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।"
+            "value": "এই কম্পিউটার এখন %1$@-এর কাছে চাইতে পারবে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ara per ara, aquest ordinador no pot demanar res a %1$@. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar."
+            "value": "Ara per ara, aquest ordinador no pot demanar res a %1$@."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatím nemůže žádat zařízení %1$@. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat."
+            "value": "Tento počítač zatím nemůže žádat zařízení %1$@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Computer kann %1$@ vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen."
+            "value": "Dieser Computer kann %1$@ vorerst nicht fragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This computer can't ask %1$@ for now. On the phone, open Devices and let this computer ask again."
+            "value": "This computer can't ask %1$@ for now."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este ordenador no puede pedir nada a %1$@ por ahora. En el teléfono, abre Dispositivos y deja que este ordenador vuelva a pedir."
+            "value": "Este ordenador no puede pedir nada a %1$@ por ahora."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See arvuti ei saa praegu seadmelt %1$@ küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida."
+            "value": "See arvuti ei saa praegu seadmelt %1$@ küsida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur ne peut plus rien demander à l'appareil %1$@ pour l'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau."
+            "value": "Cet ordinateur ne peut plus rien demander à l'appareil %1$@ pour l'instant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המחשב הזה לא יכול לבקש מ-%1$@ כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב."
+            "value": "המחשב הזה לא יכול לבקש מ-%1$@ כרגע."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कंप्यूटर अभी %1$@ से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।"
+            "value": "यह कंप्यूटर अभी %1$@ से नहीं माँग सकता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo računalo zasad ne može tražiti uređaj %1$@. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži."
+            "value": "Ovo računalo zasad ne može tražiti uređaj %1$@."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a számítógép egyelőre nem kérhet ettől: %1$@. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen."
+            "value": "Ez a számítógép egyelőre nem kérhet ettől: %1$@."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս համակարգիչը հիմա չի կարող խնդրել %1$@ սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։"
+            "value": "Այս համակարգիչը հիմա չի կարող խնդրել %1$@ սարքից։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer ini untuk sementara tidak dapat meminta ke %1$@. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi."
+            "value": "Komputer ini untuk sementara tidak dapat meminta ke %1$@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo computer per ora non può chiedere a %1$@. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo."
+            "value": "Questo computer per ora non può chiedere a %1$@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このコンピュータは現在 %1$@ に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。"
+            "value": "このコンピュータは現在 %1$@ に依頼できません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$@. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს."
+            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$@."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$@ បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។"
+            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$@ បានទេសម្រាប់ពេលនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금은 이 컴퓨터가 %1$@에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요."
+            "value": "지금은 이 컴퓨터가 %1$@에 요청할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$@ ບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ."
+            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$@ ບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis kompiuteris kol kas negali prašyti įrenginio %1$@. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti."
+            "value": "Šis kompiuteris kol kas negali prašyti įrenginio %1$@."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis dators pagaidām nevar lūgt ierīcei %1$@. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt."
+            "value": "Šis dators pagaidām nevar lūgt ierīcei %1$@."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер засега не може да бара од %1$@. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара."
+            "value": "Овој компјутер засега не може да бара од %1$@."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ компьютер одоогоор %1$@-аас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү."
+            "value": "Энэ компьютер одоогоор %1$@-аас хүсэх боломжгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो कम्प्युटरले अहिलेलाई %1$@ सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।"
+            "value": "यो कम्प्युटरले अहिलेलाई %1$@ सँग माग्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze computer kan %1$@ voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen."
+            "value": "Deze computer kan %1$@ voorlopig niets vragen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten komputer na razie nie może prosić urządzenia %1$@. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić."
+            "value": "Ten komputer na razie nie może prosić urządzenia %1$@."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada a %1$@ por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada a %1$@ por agora."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada a %1$@ por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada a %1$@ por enquanto."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deocamdată, acest computer nu poate cere nimic de la %1$@. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou."
+            "value": "Deocamdată, acest computer nu poate cere nimic de la %1$@."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatiaľ nemôže žiadať zariadenie %1$@. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať."
+            "value": "Tento počítač zatiaľ nemôže žiadať zariadenie %1$@."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta računalnik zaenkrat ne more prositi naprave %1$@. V telefonu odprite Naprave in temu računalniku znova dovolite prositi."
+            "value": "Ta računalnik zaenkrat ne more prositi naprave %1$@."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky kompjuter nuk mund t'i kërkojë pajisjes %1$@ për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri."
+            "value": "Ky kompjuter nuk mund t'i kërkojë pajisjes %1$@ për momentin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj računar zasad ne može da traži od uređaja %1$@. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži."
+            "value": "Ovaj računar zasad ne može da traži od uređaja %1$@."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$@ ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง"
+            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$@ ไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompýuter häzirlikçe %1$@ enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň."
+            "value": "Bu kompýuter häzirlikçe %1$@ enjamyndan sorap bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bilgisayar şimdilik %1$@ cihazından onay isteyemez. Telefonda Cihazlar'ı açın ve bu bilgisayarın yeniden istemesine izin verin."
+            "value": "Bu bilgisayar şimdilik %1$@ cihazından onay isteyemez."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کمپیوٹر ابھی %1$@ سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔"
+            "value": "یہ کمپیوٹر ابھی %1$@ سے نہیں مانگ سکتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến %1$@. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại."
+            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến %1$@."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部電腦暫時無法向 %1$@ 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。"
+            "value": "這部電腦暫時無法向 %1$@ 請求。"
           }
         }
       }
@@ -23783,259 +23783,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى."
+            "value": "لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompüter hələlik telefonunuzdan istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin."
+            "value": "Bu kompüter hələlik telefonunuzdan istəyə bilməz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Засега този компютър не може да иска от телефона ви. На телефона отворете Устройства и разрешете на този компютър да иска отново."
+            "value": "Засега този компютър не може да иска от телефона ви."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।"
+            "value": "এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ara per ara, aquest ordinador no pot demanar res al teu telèfon. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar."
+            "value": "Ara per ara, aquest ordinador no pot demanar res al teu telèfon."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatím nemůže žádat váš telefon. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat."
+            "value": "Tento počítač zatím nemůže žádat váš telefon."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Computer kann dein Telefon vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen."
+            "value": "Dieser Computer kann dein Telefon vorerst nicht fragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again."
+            "value": "This computer can't ask your phone for now."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este ordenador no puede pedir nada a tu teléfono por ahora. En el teléfono, abre Dispositivos y deja que este ordenador vuelva a pedir."
+            "value": "Este ordenador no puede pedir nada a tu teléfono por ahora."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See arvuti ei saa praegu sinu telefonilt küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida."
+            "value": "See arvuti ei saa praegu sinu telefonilt küsida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur ne peut plus rien demander à votre téléphone pour l'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau."
+            "value": "Cet ordinateur ne peut plus rien demander à votre téléphone pour l'instant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב."
+            "value": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।"
+            "value": "यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo računalo zasad ne može tražiti vaš telefon. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži."
+            "value": "Ovo računalo zasad ne može tražiti vaš telefon."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a számítógép egyelőre nem kérhet a telefonodtól. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen."
+            "value": "Ez a számítógép egyelőre nem kérhet a telefonodtól."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։"
+            "value": "Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi."
+            "value": "Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo computer per ora non può chiedere al tuo telefono. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo."
+            "value": "Questo computer per ora non può chiedere al tuo telefono."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このコンピュータは現在スマートフォンに依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。"
+            "value": "このコンピュータは現在スマートフォンに依頼できません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს."
+            "value": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។"
+            "value": "កុំព្យូទ័រនេះមិនអាចស្នើទៅទូរសព្ទរបស់អ្នកបានទេសម្រាប់ពេលនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요."
+            "value": "지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ."
+            "value": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis kompiuteris kol kas negali prašyti jūsų telefono. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti."
+            "value": "Šis kompiuteris kol kas negali prašyti jūsų telefono."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis dators pagaidām nevar lūgt tavam tālrunim. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt."
+            "value": "Šis dators pagaidām nevar lūgt tavam tālrunim."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер засега не може да бара од твојот телефон. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара."
+            "value": "Овој компјутер засега не може да бара од твојот телефон."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ компьютер одоогоор таны утаснаас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү."
+            "value": "Энэ компьютер одоогоор таны утаснаас хүсэх боломжгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।"
+            "value": "यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze computer kan je telefoon voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen."
+            "value": "Deze computer kan je telefoon voorlopig niets vragen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten komputer na razie nie może prosić Twojego telefonu. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić."
+            "value": "Ten komputer na razie nie może prosić Twojego telefonu."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada ao seu telefone por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada ao seu telefone por agora."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este computador não pode pedir nada ao seu celular por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo."
+            "value": "Este computador não pode pedir nada ao seu celular por enquanto."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou."
+            "value": "Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať."
+            "value": "Tento počítač zatiaľ nemôže žiadať váš telefón."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta računalnik zaenkrat ne more prositi vašega telefona. V telefonu odprite Naprave in temu računalniku znova dovolite prositi."
+            "value": "Ta računalnik zaenkrat ne more prositi vašega telefona."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky kompjuter nuk mund t'i kërkojë telefonit tuaj për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri."
+            "value": "Ky kompjuter nuk mund t'i kërkojë telefonit tuaj për momentin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj računar zasad ne može da traži od vašeg telefona. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži."
+            "value": "Ovaj računar zasad ne može da traži od vašeg telefona."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง"
+            "value": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň."
+            "value": "Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bilgisayar şimdilik telefonunuzdan onay isteyemez. Telefonda Cihazlar'ı açın ve bu bilgisayarın yeniden istemesine izin verin."
+            "value": "Bu bilgisayar şimdilik telefonunuzdan onay isteyemez."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔"
+            "value": "یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại."
+            "value": "Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部電腦暫時無法向您的手機請求。請在手機上開啟「裝置」，允許這部電腦再次請求。"
+            "value": "這部電腦暫時無法向您的手機請求。"
           }
         }
       }
@@ -309091,6 +309091,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "此連線%1$@：%2$@"
+          }
+        }
+      }
+    },
+    "connect.connection_not_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاتصال غير موجود على هذا الهاتف."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu qoşulma bu telefonda yoxdur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази връзка не е на този телефон."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সংযোগটি এই ফোনে নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta connexió no és en aquest telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto připojení není v tomto telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Verbindung ist nicht auf diesem Telefon."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This connection isn't on this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conexión no está en este teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda ühendust pole selles telefonis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion n'est pas sur ce téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החיבור הזה לא נמצא בטלפון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कनेक्शन इस फ़ोन पर नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ove veze nema na ovom telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a kapcsolat nincs ezen a telefonon."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս կապը այս հեռախոսում չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi ini tidak ada di ponsel ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo collegamento non è su questo telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この接続はこのスマートフォンにありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კავშირი ამ ტელეფონზე არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការតភ្ជាប់នេះមិននៅលើទូរសព្ទនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연결은 이 휴대폰에 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຊື່ອມຕໍ່ນີ້ບໍ່ຢູ່ໃນໂທລະສັບນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio ryšio nėra šiame telefone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī savienojuma nav šajā tālrunī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа врска не е на овој телефон."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ холболт энэ утсанд алга."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो जडान यो फोनमा छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze koppeling staat niet op deze telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego połączenia nie ma na tym telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ligação não está neste telefone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conexão não está neste telefone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această conexiune nu este pe acest telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto pripojenie nie je v tomto telefóne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te povezave ni v tem telefonu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo lidhje nuk është në këtë telefon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ove veze nema na ovom telefonu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเชื่อมต่อนี้ไม่อยู่บนโทรศัพท์เครื่องนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu birikme bu telefonda ýok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantı bu telefonda yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کنکشن اس فون پر نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối này không có trên điện thoại này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個連線不在這部手機上。"
           }
         }
       }

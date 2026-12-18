@@ -1,23 +1,24 @@
 // A QR code for the pairing (docs/chrome.md, "Pairing"): the side panel shows one, and the owner's phone scans it from
 // inside tafs. ISO/IEC 18004, kept to what the pairing needs: alphanumeric or byte mode, error correction level M,
-// versions 1 to 10, and the mask with the lowest penalty. No dependency, so the extension ships no code it didn't write.
+// versions 1 to 15, and the mask with the lowest penalty. No dependency, so the extension ships no code it didn't write.
 
 /** Characters QR's alphanumeric mode carries, in its order. */
 const ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
 
-// Level M, versions 1 to 10: error correction codewords per block, blocks, and all codewords.
-const ECC_PER_BLOCK = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
-const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
-const CODEWORDS = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
-const MAX_VERSION = 10;
+// Level M, versions 1 to 15: error correction codewords per block, blocks, and all codewords. Up to 15 so a computer's
+// KIFF pairing code (about 320 bytes, tafs on the web's) fits; the extension's own codes stay in the smaller versions.
+const ECC_PER_BLOCK = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
+const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
+const CODEWORDS = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655];
+const MAX_VERSION = 15;
 
-/** Alignment pattern centres for versions 2 to 10 (version 1 has none). */
-const ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+/** Alignment pattern centres for versions 2 to 15 (version 1 has none). */
+const ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70]];
 
 /**
  * The QR code for `text`, as `{size, dark(x, y)}`: `size` modules a side (without the quiet zone), `dark` true for a dark
  * module. Alphanumeric mode when every character is one of QR's 45, else byte mode (UTF-8). Throws when it doesn't fit in
- * version 10.
+ * version 15.
  */
 export function qrCode(text) {
   const alnum = [...text].every((c) => ALNUM.includes(c));
@@ -29,7 +30,7 @@ export function qrCode(text) {
       break;
     }
   }
-  if (!version) throw new RangeError("qr: too long for a version 10 code");
+  if (!version) throw new RangeError("qr: too long for a version 15 code");
   const codewords = withEcc(version, encode(version, alnum, text, bytes));
   const size = version * 4 + 17;
   const grid = { size, modules: blank(size), fixed: blank(size) };

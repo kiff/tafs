@@ -1295,6 +1295,7 @@ object Words {
     val connectingAgainAsksYouApprove: String get() = Res.s(R.string.connect_connecting_again_asks_you_approve)
     fun connectionIs(status: String): String = Res.s(R.string.connect_connection_is, status)
     fun connectionIsBecause(status: String, reason: String): String = Res.s(R.string.connect_connection_is_because, status, reason)
+    val connectionNotOnPhone: String get() = Res.s(R.string.connect_connection_not_on_phone)
     fun connectionsCouldNotDisconnectedDisconnect(left: String): String = Res.s(R.string.connect_connections_could_not_disconnected_disconnect, left)
     val connectionsDisconnected: String get() = Res.s(R.string.connect_connections_disconnected)
     fun couldNotClearedTryAgain(left: String): String = Res.s(R.string.connect_could_not_cleared_try_again, left)

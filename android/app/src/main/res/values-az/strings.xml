@@ -89,8 +89,8 @@
     <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
-    <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
+    <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
+    <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
@@ -1248,6 +1248,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Yenidən qoşulmaq sizdən təsdiq etməyi və yenidən daxil olmağı xahiş edir."</string>
     <string name="connect_connection_is">Bu qoşulma: %1$s.</string>
     <string name="connect_connection_is_because">Bu qoşulma: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Bu qoşulma bu telefonda yoxdur.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Tətbiqlərindən %1$s ədədinə giriş silinə bilmədi: onu «Tətbiqləri qoşun» bölməsində silin."</string>
     <string name="connect_connections_disconnected">" Onun tətbiqlərə girişi silindi."</string>
     <string name="connect_could_not_cleared_try_again">%1$s təmizlənə bilmədi. Yenidən cəhd edin.</string>

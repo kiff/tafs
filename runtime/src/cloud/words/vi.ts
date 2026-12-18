@@ -163,7 +163,7 @@ export const vi: Words = {
   approval_kind_lowered: (tool: string) => `Card này sẽ để "${tool}" hỏi bạn ít hơn mức KIFF đặt ra. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_browse_act_opens: (tool: string) => `Card này sẽ không nói rằng "${tool}" hỏi bạn trên điện thoại trước mỗi lần điền hoặc nhấp, như KIFF làm. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_no_card: "Bản nháp Card này không có Card nào, nên không bao gồm công cụ nào của taf. Chưa có gì được phê duyệt. Coach soạn lại.",
-  approval_registered_name: (asked: string, given: string) => `Card này gọi tên "${asked}", nhưng kết nối cấp công cụ đó cho taf với tên "${given}". Chưa có gì được phê duyệt. Coach soạn lại.`,
+  approval_registered_name: (tool: string) => `Card này gọi "${tool}" bằng tên của một kết nối khác, không phải tên mà kết nối của taf đặt cho nó. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_lifetime_cap: (tool: string) => `Card này chỉ cho phép "${tool}" được dùng một số lần nhất định trong tổng cộng, cho mọi mục gộp lại, chứ không cho từng mục. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_lifetime_sum: (tool: string) => `Card này sẽ giới hạn "${tool}" ở một tổng số tiền trong cả vòng đời của nó, cho mọi mục gộp lại, điều chưa được thỏa thuận. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_day_total_twice: (tool: string) => `Card này sẽ đặt hai tổng theo ngày cho "${tool}", nên một tổng có thể quyết định khi vượt giới hạn khác với những gì đã thỏa thuận. Chưa có gì được phê duyệt. Coach soạn lại.`,

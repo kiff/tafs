@@ -1,0 +1,75 @@
+// A chat (docs/web.md, "Chats"; tafs-macos docs/coach.md and docs/taf.md): its name and Back, the messages (the taf's in the
+// apps' Markdown, the person's as written), the work in progress, a turn that failed in tafs cloud's words, a taf's question
+// with its choices, a card that waits on the phone, and the message box.
+
+import { h } from "./dom.js";
+import { render } from "../../../chrome/src/chatmd.js";
+import { setWords } from "../../../chrome/src/paragraphs.js";
+import { direction } from "../../../chrome/src/direction.js";
+
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }) {
+  const screen = direction(w.lang);
+  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
+  if (!thread) return h("main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
+  const list = h("ol", { class: "messages", "aria-live": "polite" });
+  for (const m of thread.messages) {
+    const body = h("div", { class: "body" });
+    if (m.from === "taf") body.append(render(document, m.text, screen));
+    else setWords(document, body, m.text, screen);
+    list.append(h("li", { class: `msg ${m.from === "owner" ? "mine" : "theirs"}`, "data-message": m.id }, body));
+  }
+  const parts = [top, list];
+  if (thread.working) parts.push(h("p", { class: "soft working" }, w("chat.working")));
+  if (thread.failed?.words) parts.push(h("p", { class: "no", role: "alert" }, thread.failed.words));
+  if (thread.waitsOnPhone) parts.push(h("p", { class: "needs-you" }, w("coach.needs_you_approve")));
+  if (thread.question) {
+    const q = thread.question;
+    parts.push(h("section", { class: "question" },
+      h("p", { class: "needs-you" }, w("coach.needs_you_question")),
+      q.title ? h("p", { class: "q-title" }, q.title) : null,
+      q.text ? h("p", {}, q.text) : null,
+      h("div", { class: "choices" }, q.choices.map((c) => h("button", { class: "quiet choice", onclick: () => onAnswer(q, c) }, c.label)))));
+  }
+  if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
+  // The box wraps and grows to six lines, then scrolls; Return sends, Shift-Return or Option-Return adds a line, as the
+  // Mac's composer (tafs-macos#493). A key that finishes an input method's composition never sends.
+  const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, sixLines(box)) + "px"; };
+  const box = h("textarea", { id: "message", rows: 1, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next"),
+    oninput: () => grow(),
+    onkeydown: (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      form.requestSubmit();
+    } });
+  const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
+    box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
+  parts.push(form);
+  return h("main", { class: "chat" }, parts);
+}
+
+/** Six lines of the box's own text, its padding included: as tall as it grows before it scrolls. */
+function sixLines(box) {
+  const s = getComputedStyle(box);
+  const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.45 || 20;
+  return line * 6 + (parseFloat(s.paddingTop) || 0) + (parseFloat(s.paddingBottom) || 0) + (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0);
+}
+
+/** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
+export function consentView({ screen, onAllow, onNotNow, busy = false, keys = { tabbed: false, lastKey: "" } }) {
+  // No key allows by accident. The screen opens with Not now in focus, so a person still typing their message answers
+  // nothing. A pointer's click on Allow allows. A key's click (Return or Space: it carries no pointer, `detail` 0) allows
+  // only once the person has Tabbed to Allow themselves, so the keyboard alone can still give it.
+  // `keys` is held with the screen's state by its caller, so a redraw (a read every few seconds) keeps the Tab.
+  const allowClick = (e) => { if (e.detail > 0 || keys.tabbed) onAllow(); };
+  const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
+    onkeydown: (e) => { keys.lastKey = e.key; if (e.key === "Escape" && !busy) onNotNow(); } },
+    h("h2", { id: "consent-title" }, screen.title),
+    // What's new, for a yes at an earlier version: above the lines it brings.
+    screen.whatsNew && h("p", { class: "whats-new" }, screen.whatsNew),
+    screen.lines.map((l) => h("p", {}, l)),
+    h("div", { class: "actions" },
+      // While Allow is on its way, Not now waits for its answer: tafs cloud may already be recording the yes.
+      h("button", { class: "quiet", id: "consent-not-now", type: "button", disabled: busy, "aria-disabled": busy ? "true" : undefined, onclick: () => { if (!busy) onNotNow(); } }, screen.notNow),
+      h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { if (!keys.redrawing) keys.tabbed = keys.lastKey === "Tab"; }, onblur: () => { if (!keys.redrawing) keys.tabbed = false; } }, screen.allow)));
+  return dialog;
+}

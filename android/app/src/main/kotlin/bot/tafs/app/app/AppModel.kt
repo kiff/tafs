@@ -7824,7 +7824,7 @@ class AppModel(
             } catch (e: CancellationException) {
               throw e
             } catch (e: Exception) {
-              Came.Of("failed", why = e.message ?: "planque didn't take the approval of Setup's reads")
+              Came.Of("failed", why = failedWhy(e))
             }
           } else {
             // tafs cloud's hint that the call takes an approval window (kiff/tafs#494): one fingerprint opens it, unless this
@@ -7960,9 +7960,9 @@ class AppModel(
    * signed (said on the card).
    */
   private suspend fun toolsAndCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, tenant: String): Came? {
-    val p = asked.planque ?: return Came.Of("failed", why = "tafs cloud named no connection to approve")
-    val k = asked.kiff ?: return Came.Of("failed", why = "tafs cloud named no draft to confirm")
-    val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = "the connection isn't on this phone")
+    val p = asked.planque ?: return Came.Of("failed", why = Words.Connect.tafsCloudNamedNoConnection)
+    val k = asked.kiff ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
+    val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = Words.Connect.connectionNotOnPhone)
     // What the person read: the grant as shown.
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
     // The body is built here from what the person read: the digest shown, and KIFF's words for its profile when it has one. An
@@ -7998,7 +7998,7 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      return Came.Of("failed", why = e.message ?: "it didn't go through")
+      return Came.Of("failed", why = failedWhy(e))
     }
     // The tools first, then the Card: a Card is never confirmed for tools that aren't connected.
     if (approved.status != "connected") return Came.Of("not_connected", status = approved.status)
@@ -8010,7 +8010,7 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       // The tools went in and the Card didn't: tafs cloud says so, and Coach's next card asks for the Card alone.
-      Came.Of("failed", why = e.message ?: "the Card wasn't confirmed")
+      Came.Of("failed", why = failedWhy(e))
     }
   }
 
@@ -8021,8 +8021,8 @@ class AppModel(
    * signature and the other's hash; each service rebuilds its own and checks it. Null when nothing was signed (said on the card).
    */
   private suspend fun keyAndCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, key: String, tenant: String): Came? {
-    val k = asked.kiff ?: return Came.Of("failed", why = "tafs cloud named no draft to confirm")
-    val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = "the connection isn't on this phone")
+    val k = asked.kiff ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
+    val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = Words.Connect.connectionNotOnPhone)
     // What the person read: the grant as shown, and KIFF's words for its profile when it has one.
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
     val words = grant.request.profile?.let { _state.value.profileWordsFor(grant) ?: run { note(noteKey, Words.Connect.profileWordsUnread); return null } }
@@ -8050,7 +8050,7 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      return Came.Of("failed", why = e.message ?: "the key didn't go in")
+      return Came.Of("failed", why = failedWhy(e))
     }
     // The key first, then the Card: a Card is never confirmed for a key that didn't connect.
     if (given.status != "connected") return Came.Of("not_connected", status = given.status)
@@ -8062,7 +8062,7 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       // The key went in and the Card didn't: tafs cloud says so, and Coach's next card asks for the Card alone.
-      Came.Of("failed", why = e.message ?: "the Card wasn't confirmed")
+      Came.Of("failed", why = failedWhy(e))
     }
   }
 
@@ -8168,6 +8168,45 @@ class AppModel(
     val signer = signer
     windowClosing = scope.launch { runCatching { kiff.closeWindow(held) { signer.signConfirmed(it) } } }
   }
+
+  /** When this phone last told KIFF the person was using the app, for [usedApp]'s pacing. */
+  private var renewedAt: Instant? = null
+
+  /**
+   * The person used the app (a touch or a key: `MainActivity.onUserInteraction`). While an approval window is held, KIFF slides it
+   * five minutes from now, so it ends after five minutes of no use, not five minutes after it opened (the fingerprint
+   * session). At most one renewal every [WINDOW_RENEW_EVERY], as the iPhone and Windows pace it. Nothing is sent with no window.
+   */
+  fun usedApp() {
+    val held = kiff.window ?: return
+    val now = clock()
+    renewedAt?.let { if (java.time.Duration.between(it, now) < WINDOW_RENEW_EVERY) return }
+    renewedAt = now
+    scope.launch { renewWindow(held) }
+  }
+
+  /**
+   * One renewal of [held], signed by the device key. KIFF's words for the next tap follow its answer; a window KIFF no longer holds
+   * open (409, 404) is forgotten with its words, so the next approval asks for the fingerprint. Offline or a 503 changes nothing.
+   */
+  internal suspend fun renewWindow(held: bot.tafs.app.kiff.ApprovalWindow) {
+    val signer = signer
+    val slid = runCatching { kiff.renewWindow(held) { signer.signConfirmed(it) } }
+    when {
+      kiff.window == null -> _state.update { it.copy(windowWords = null, windowSetup = null) }
+      slid.getOrNull()?.words != null -> _state.update { it.copy(windowWords = slid.getOrNull()?.words) }
+    }
+  }
+
+  /**
+   * A failed approval's `why`, which tafs cloud shows under the card and tells Coach: the app's words in the person's language
+   * ([bot.tafs.app.model.ErrorWords]), never an English line of the app's or a raw exception. A refusal from planque that carries
+   * no `words` of its own passes planque's reason on as it came, as before: planque words those refusals itself, and the app
+   * never matches its text.
+   */
+  private fun failedWhy(e: Throwable): String =
+    (e as? bot.tafs.app.kiff.PlanqueError.Server)?.takeIf { it.words.isNullOrBlank() }?.message?.takeIf { it.isNotBlank() }
+      ?: bot.tafs.app.model.ErrorWords.of(e)
 
   private suspend fun closeWindow() {
     val signer = signer
@@ -8375,13 +8414,13 @@ class AppModel(
   private suspend fun makeAskedCall(asked: bot.tafs.app.kiff.ApprovalAsk, chromeSitesSig: String? = null): Came = try {
     when (asked.step) {
       "cards" -> {
-        val k = asked.kiff ?: return Came.Of("failed", why = "tafs cloud named no draft to confirm")
+        val k = asked.kiff ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
         kiff.confirmDraft(k.draft, k.version)
         keepKiffAlerts()
         Came.Of("confirmed")
       }
       else -> {
-        val p = asked.planque ?: return Came.Of("failed", why = "tafs cloud named no connection to approve")
+        val p = asked.planque ?: return Came.Of("failed", why = Words.Connect.tafsCloudNamedNoConnection)
         val approved = planque.approveAsAsked(p.grant, p.body, chromeSitesSig)
         val url = approved.signInUrl
         if (url == null && approved.status == "signed_in" && !approved.confirm.isNullOrBlank()) {
@@ -8405,7 +8444,7 @@ class AppModel(
             val files = filesForSignIn(p.grant)
             val connected = if (files != null) confirmPicked(p.grant, signedIn.code, null, files) { ids -> planque.confirm(p.grant, signedIn.code, ids) }!!
               else confirmAfterVendor(p.grant, signedIn.code, asked.reason)
-            if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = "the sign-in came back, but the connection is ${connected.status}")
+            if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = Words.Connect.signCameBackConnection(status = connected.status))
           }
         }
       }
@@ -8424,7 +8463,7 @@ class AppModel(
     // so the approval stays waiting. Never "failed", which tafs cloud would tell Coach as a refusal.
     throw e
   } catch (e: Exception) {
-    Came.Of("failed", why = e.message ?: "it didn't go through")
+    Came.Of("failed", why = failedWhy(e))
   }
 
   /**
@@ -13217,6 +13256,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often a held approval window is renewed by use, at most ([usedApp]). */
+    val WINDOW_RENEW_EVERY: java.time.Duration = java.time.Duration.ofSeconds(30)
+
     /**
      * The chat an approval goes back to: only the held call's own taf's chat ([heldBy], its id in tafs cloud), or Coach's. Another
      * taf's chat is never opened, whatever tafs cloud named; none named, none.
