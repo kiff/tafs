@@ -5,6 +5,7 @@
     "-": "diagnostics, for the logs: none"
   },
   "app/AppModel.kt": {
+    "ai consent: Not now on what's new not kept by tafs cloud": "the diagnostics, never shown",
     "#trial": "a link's fragment",
     "#coach": "a link's fragment",
     "tafs on Android": "a test's device name, replaced by the app's at start",

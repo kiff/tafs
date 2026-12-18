@@ -4718,7 +4718,9 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     val read = attempt { cloud.aiConsent() }?.takeIf { it.drawable } ?: return
-    if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) !read.given else it.aiConsentAsked && !read.given) }
+    // A yes tafs cloud still counts, at an earlier version, with what's new it still serves: shown at launch, as the yes not given is.
+    val due = !read.given || read.upgradeDrawable
+    if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) due else it.aiConsentAsked && due) }
   }
 
   /** The first-run welcome for this session, as tafs cloud says ([loadWelcome]). */
@@ -4779,8 +4781,20 @@ class AppModel(
   /** The person withdraws it, from Account. */
   suspend fun withdrawAI() = answerAIConsent { cloud.withdrawAIConsent() }
 
-  /** "Not now": the screen goes; nothing is sent, and it shows again when they write to a taf or Coach. */
-  fun notNowAI() = _state.update { it.copy(aiConsentAsked = false, aiConsentError = null) }
+  /**
+   * "Not now": the screen goes; no yes is sent, and it shows again when they write to a taf or Coach. On what's new for a yes
+   * still counted, the yes stays as it is, and tafs cloud keeps the Not now, so what's new isn't served again for that version.
+   * Not kept (no connection, a 503), it shows once more at the next launch, which is said in the diagnostics.
+   */
+  fun notNowAI() {
+    val upgrade = _state.value.aiConsent?.takeIf { it.upgradeDrawable && _state.value.mode == Mode.kiff }
+    _state.update { it.copy(aiConsentAsked = false, aiConsentError = null) }
+    upgrade?.let { shown ->
+      scope.launch {
+        if (attempt { cloud.aiConsentUpgradeSeen(shown.version) } == null) bot.tafs.app.drive.DriveDiagnostics.error("ai consent: Not now on what's new not kept by tafs cloud")
+      }
+    }
+  }
 
   private suspend fun answerAIConsent(call: suspend (bot.tafs.app.kiff.AIConsent) -> bot.tafs.app.kiff.AIConsent) {
     val shown = _state.value.aiConsent ?: return
@@ -5194,7 +5208,7 @@ class AppModel(
    * builds neither: tafs cloud reads KIFF each time, so every phone of the account agrees. A name a vendor's tool holds stops it
    * before anything is sent, and says which. True once nothing's left to give.
    */
-  suspend fun giveCoachTools(): Boolean {
+  suspend fun giveCoachTools(asked: bot.tafs.app.kiff.Ask? = null): Boolean {
     // Before Coach exists, its tools are given by starting it, under one fingerprint.
     if (_state.value.mode == Mode.kiff && _state.value.coachCloudId == null) {
       return _state.value.coachStart?.takeIf { it.startable }?.let { startCoachTogether(it) } ?: false
@@ -5227,6 +5241,11 @@ class AppModel(
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
+    // A computer's ask ([asked]) answers only the step as read now: its batch the very JSON of this read's, both halves there.
+    if (asked != null && coachToolsAskedAfter(asked, tools)?.let { it == _askFrames.value[asked.id] } != true) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
+      return false
+    }
     // And its tools batch, held to the same step once it's marked: only the step's tools, as Coach's own control server here.
     if (tools.toGive && !tools.batchSigns(cloud.mcpUrl)) {
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
@@ -5256,7 +5275,8 @@ class AppModel(
     // Which request was going, for the log line of a give that failed.
     var request = CoachGiveLog.BATCH
     try {
-      tools.connect?.let { kiff.connectBatch(it.body) }
+      // A computer's ask: its stored bytes, naming it, so KIFF closes the ask. Otherwise tafs cloud's batch as it comes.
+      if (asked != null) kiff.connectBatchAsked(asked.body.toByteArray(), asked.id) else tools.connect?.let { kiff.connectBatch(it.body) }
       if (generation != accountGeneration) return false
       // Only Cards the step showed are given. tafs cloud drafts a Card over tools KIFF holds, so one that comes only once the
       // batch is in was never on the step: the step is drawn again with it, in KIFF's words, and the next Give gives it.
@@ -6165,6 +6185,7 @@ class AppModel(
    * the draft in hand, and the ask's batch the very JSON of this start's. Its frame is KIFF's lines; anything else, no frame.
    */
   private fun coachToolsAsked(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+    if (_state.value.coachCloudId != null) return coachToolsAskedAfter(ask, _state.value.coachTools)
     val start = _state.value.coachStart ?: return null
     if (_state.value.coachCloudId != null || !start.startable || !start.together) return null
     // As this phone's own start signs it (startCoachTogether): where tafs cloud draws the step, both its checks hold.
@@ -6174,6 +6195,25 @@ class AppModel(
     if (asked != own) return null
     val lines = (_coachDraftCheck.value?.out as? bot.tafs.app.kiff.SignCheck.Out.Sign)?.lines?.flatten()?.filter { it.isNotBlank() }
     return lines?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
+  }
+
+  /**
+   * A computer's ask for Coach's tools step once Coach exists, drawn only as this phone's own Give gives it ([giveCoachTools]):
+   * tafs cloud's step to give, with both its batch and its Cards' draft, passing the phone's own checks (the batch only the
+   * step's tools; the Card step where it's marked; every Card worded), and the asked batch the very JSON of the step's. Its
+   * frame is the step's Cards in KIFF's words. A batch alone, or another one, has no frame: Decline only.
+   */
+  private fun coachToolsAskedAfter(ask: bot.tafs.app.kiff.Ask, tools: bot.tafs.app.kiff.CoachTools?): bot.tafs.app.kiff.AskFrame? {
+    if (tools == null || !tools.toGive) return null
+    val connect = tools.connect ?: return null
+    val card = tools.card ?: return null
+    if (!tools.batchSigns(cloud.mcpUrl) || card.unworded) return null
+    val step = tools.step
+    if (step != null && step.marksDraft && !bot.tafs.app.kiff.CardStepCheck.matches(step, card.body, "")) return null
+    val asked = runCatching { KiffClient.json.parseToJsonElement(ask.body) }.getOrNull() ?: return null
+    if (asked != connect.body) return null
+    val lines = card.words.flatMap { it.second }.filter { it.isNotBlank() }
+    return lines.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
   }
 
   /** The stored body asks for nothing beyond the act itself: every field absent, null or false. */
@@ -6204,10 +6244,17 @@ class AppModel(
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
     // Coach's tools step goes through this phone's own Coach start, with the ask's batch, only while it still matches.
     if (act is bot.tafs.app.kiff.AskAct.CoachTools) {
-      val start = _state.value.coachStart ?: return false
-      if (coachToolsAsked(ask) == null) return false
+      // Shown = signed: the step as it reads now must still draw the very frame the person saw, never another draft's lines.
+      val shown = _askFrames.value[ask.id]
+      val now = coachToolsAsked(ask)
+      if (now != shown || now == null) {
+        // Drawn again as the step reads now (or with no frame, Decline only), and nothing asked or sent.
+        _askFrames.update { frames -> if (now == null) frames - ask.id else frames + (ask.id to now) }
+        return false
+      }
       _askError.value = null
-      val done = startCoachTogether(start, asked = ask)
+      val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
+        else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
       if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed
       loadAsks()
       return done
