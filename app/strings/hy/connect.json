@@ -62,6 +62,7 @@
   "connect.connecting_again_asks_you_approve": " Նորից միացնելը խնդրում է ձեզ հաստատել և նորից մուտք գործել։",
   "connect.connection_is": "Այս կապը {status} է։",
   "connect.connection_is_because": "Այս կապը {status} է՝ {reason}",
+  "connect.connection_not_on_phone": "Այս կապը այս հեռախոսում չէ։",
   "connect.connections_could_not_disconnected_disconnect": " Նրա {left} հավելվածի հասանելիությունը չկարողացավ հեռացվել․ հեռացրեք «Հավելվածների միացում»-ում։",
   "connect.connections_disconnected": " Հավելվածների նրա հասանելիությունը հեռացված է։",
   "connect.could_not_cleared_try_again": "{left}-ը չկարողացավ մաքրվել։ Փորձեք նորից։",
