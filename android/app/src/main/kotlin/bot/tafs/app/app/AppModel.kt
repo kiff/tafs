@@ -1,5 +1,6 @@
 package bot.tafs.app.app
 
+import bot.tafs.app.kiff.onPlanque
 import bot.tafs.app.kiff.PasskeyRegistration
 import bot.tafs.app.kiff.activityPage
 import bot.tafs.app.kiff.runsPage
@@ -6170,6 +6171,7 @@ class AppModel(
         is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
         // Coach's tools step: drawn from this phone's own start and KIFF's own lines for its draft, never from the ask.
         bot.tafs.app.kiff.AskAct.CoachTools -> coachToolsAsked(ask)
+        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -6229,7 +6231,22 @@ class AppModel(
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
-  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl)
+  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? =
+    bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl, planque.baseUrl)
+
+  /**
+   * A connection's approve a computer asked for, drawn from this phone's own read of planque on its own account: a request nobody
+   * answered, its digest planque's, and this phone's own approve body byte for byte the ask's. Anything else gets no frame, so
+   * the ask offers Decline only.
+   */
+  private suspend fun planqueGrantAsked(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): bot.tafs.app.kiff.AskFrame? {
+    if (act.tenant != kiffTenant || !_state.value.planqueReady) return null
+    refreshConnections()
+    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return null
+    if (grant.status != "pending" || !grant.digestMatches) return null
+    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return null
+    return if (mine.contentEquals(ask.body.toByteArray())) bot.tafs.app.kiff.AskFrame.Grant(grant) else null
+  }
 
   /**
    * Approves [ask]: the stored request, sent by this phone byte for byte, signed with the approval key behind a fingerprint
@@ -6242,6 +6259,7 @@ class AppModel(
     if (_askFrames.value[ask.id] == null) return false
     val tenant = kiffTenant ?: return false
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
+    if (act is bot.tafs.app.kiff.AskAct.PlanqueGrant) return approvePlanqueAsk(ask, act)
     // Coach's tools step goes through this phone's own Coach start, with the ask's batch, only while it still matches.
     if (act is bot.tafs.app.kiff.AskAct.CoachTools) {
       // Shown = signed: the step as it reads now must still draw the very frame the person saw, never another draft's lines.
@@ -6259,6 +6277,8 @@ class AppModel(
       loadAsks()
       return done
     }
+    // planque's grant approve is never sent to KIFF or tafs cloud: it has its own way to planque, above, or none.
+    if (act.onPlanque) return false
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null
@@ -6285,6 +6305,26 @@ class AppModel(
     loadAsks()
     refresh()
     return true
+  }
+
+  /**
+   * A computer's ask to approve a connection: through the connection's own approval, as this phone's own card would approve it
+   * (its fingerprint, its vendor sign-in, here), with the grant's digest the one drawn. What went wrong is said on the ask.
+   */
+  private suspend fun approvePlanqueAsk(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): Boolean {
+    val drawn = (_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant)?.grant ?: return false
+    if (drawn.id != act.grant) return false
+    _askError.value = null
+    // The ask's own key for what the connection would say on a card: read back here, then dropped.
+    val key = "ask:" + ask.id
+    val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
+      is Connected.Done, is Connected.AlreadyApproved -> true
+      is Connected.Failed -> { _askError.value = c.why; false }
+      Connected.Stopped -> { _askError.value = _state.value.coachNotes[key] ?: Words.Common.notSentUnconfirmed; false }
+    }
+    _state.update { it.copy(coachNotes = it.coachNotes - key) }
+    loadAsks()
+    return done
   }
 
   /**
@@ -7347,6 +7387,11 @@ class AppModel(
     again: Boolean = false,
     /** A new sign-in (`connect-fresh`) for a connection planque can't sign in again on its old account. */
     fresh: Boolean = false,
+    /**
+     * A computer asked this phone for this approve. It then goes as the ask's own bytes, naming the ask, signed with the approval
+     * key and never in a window, and only while this phone's own approve body is the ask's, byte for byte.
+     */
+    ask: bot.tafs.app.kiff.Ask? = null,
   ): Connected {
     val tenant = kiffTenant
     if (_state.value.mode != Mode.kiff || !_state.value.sessionHasKey || tenant == null || !_state.value.planqueReady) {
@@ -7430,7 +7475,10 @@ class AppModel(
         )
       }
       if (!grant.digestMatches) return Connected.Failed(PlanqueError.DigestMismatch.message!!)
-      if (grant.digest != shownDigest) {
+      // Asked by a computer: only the approve this phone would send itself, byte for byte, on a request nobody answered yet.
+      val askedOut = ask != null && (fresh || again || grant.reconnectsFresh || grant.status != "pending" ||
+        bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant)?.contentEquals(ask.body.toByteArray()) != true)
+      if (grant.digest != shownDigest || askedOut) {
         _state.update { s -> s.copy(grants = if (s.grants.any { it.id == grant.id }) s.grants.map { if (it.id == grant.id) grant else it } else s.grants + grant) }
         note(cardId, VersionWords.OUT_OF_DATE_CARD)
         return Connected.Stopped
@@ -7453,7 +7501,9 @@ class AppModel(
       // never a window's tap, so the one prompt is the person's yes and the signature the extension checks.
       var sitesSig: String? = null
       val windowed = try {
-        if (grant.request.usesOwnChrome) {
+        // An asked approve never opens a window: KIFF closes the ask only on the approval key's signature, made with the approve.
+        if (ask != null) false
+        else if (grant.request.usesOwnChrome) {
           sitesSig = bot.tafs.app.kiff.ChromePairing.sitesSignature(grant.request.browser, grant.id) { signer.signCritical(prompt, it) }
           false
         } else holdWindow(prompt).also { ownWindow = it } || run {
@@ -7490,8 +7540,11 @@ class AppModel(
       try {
         // A connection planque can't sign in again on its old account starts a new sign-in instead, which brings back every
         // connection signed out on it: never a reconnect it would refuse first.
-        val approved = inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig) else planque.approve(grant, words, sitesSig) }
-          ?: return Connected.Stopped
+        val approved = if (ask != null) {
+          planque.approveAsked(grant, ask.id) { built -> signer.signCritical(prompt, built) }
+        } else {
+          inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig) else planque.approve(grant, words, sitesSig) }
+        } ?: return Connected.Stopped
         val url = approved.signInUrl
         if (url == null && approved.status == "signed_in" && !approved.confirm.isNullOrBlank()) {
           // Signed in at the provider already (the person's account there is held): no second sign-in, never a failure. This

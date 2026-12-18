@@ -832,6 +832,8 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
   // Coach's tools step: the words this phone's own Coach start uses for the same step.
   bot.tafs.app.kiff.AskAct.CoachTools -> Words.Coach.Prompt.connectTools
+  // A connection's approve: the words this phone's own connection card uses for it.
+  is bot.tafs.app.kiff.AskAct.PlanqueGrant -> Words.Connect.approveTitle
 }
 
 /**
@@ -868,6 +870,10 @@ internal fun AskPanel(
         frame.draft?.let { DraftCardsView(it) }
       }
       is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
+      // planque's own words for the request, from this phone's own read: what the fingerprint approves.
+      is bot.tafs.app.kiff.AskFrame.Grant -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        Text(frame.grant.text, style = scaled(14, color = Theme.ink))
+      }
       null -> {}
     }
     if (!heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))

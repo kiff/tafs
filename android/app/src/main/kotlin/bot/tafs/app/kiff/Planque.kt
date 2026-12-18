@@ -510,6 +510,17 @@ class PlanqueClient(
   }
 
   /**
+   * Approves [grant] for a computer's ask: exactly [askedApproveBody]'s bytes, naming the ask (`Kiff-Ask`), so planque has KIFF
+   * close that ask when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a
+   * `planque.request.v1`: never inside an approval window, since KIFF closes an ask only on the approval key's signature.
+   */
+  suspend fun approveAsked(grant: Grant, ask: String, approval: suspend (built: () -> ByteArray) -> String): Approved {
+    if (!grant.digestMatches) throw PlanqueError.DigestMismatch
+    val body = askedApproveBody(grant) ?: throw PlanqueError.DigestMismatch
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
+  }
+
+  /**
    * Approves the re-ask of Setup's reads on [grant]: the body is its digest and, where the person said a tool only reads, the
    * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. Signed by [approveReask]'s
    * `approval`, the approval key behind its own fingerprint, as a `planque.request.v1`, with or without kinds, never inside an
@@ -1028,6 +1039,15 @@ class PlanqueClient(
   }
 
   companion object {
+    /**
+     * A grant's approve body as a computer's ask carries it: this phone's own approve body, `{"digest":…}` in its JCS bytes, which
+     * KIFF closes the ask on. Null for a grant with a profile (its words aren't asked yet) or one that uses the owner's own Chrome
+     * (its sites are signed here, never asked), so neither is drawn from an ask. As the iPhone's `askedApproveBody`.
+     */
+    fun askedApproveBody(grant: Grant): ByteArray? {
+      if (grant.request.profile != null || grant.request.usesOwnChrome) return null
+      return Jcs.canonical(JsonObject(mapOf("digest" to kotlinx.serialization.json.JsonPrimitive(grant.digest)))).toByteArray()
+    }
     /** planque's address, unless a build sets another. */
     const val DEFAULT_URL = "https://planque.kiff.dev"
 

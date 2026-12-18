@@ -1,0 +1,1 @@
+- Android: a computer can ask the phone to approve a connection at planque. The phone draws it from its own read of planque, in planque's words, and approves it with the fingerprint through the connection's own approval, naming the ask; any other body gets Decline only. As on the iPhone.
