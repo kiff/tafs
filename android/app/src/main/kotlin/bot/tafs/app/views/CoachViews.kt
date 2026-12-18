@@ -566,8 +566,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
     "app_event" -> AppEventCard(c, state, answered, error, actions)
-    // Coach's drafted door "From another application" (ApiDoorViews.kt): drawn whenever tafs cloud sends one. Its switch
-    // (`TAFS_API_DOORS`, per account) is tafs cloud's alone: off, Coach drafts no door.
+    // Coach's drafted door "From another application" (ApiDoorViews.kt): drawn whenever tafs cloud sends one.
     "door" -> DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
     "result" -> if (c.taf?.improves != null) ImprovementCard(shown, state, actions) else HandOverCard(shown, state, actions)
