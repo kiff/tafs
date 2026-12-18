@@ -1,0 +1,1 @@
+- **Testers:** the iPhone, iPad and Mac test builds say what to test for a computer asking your phone to start Coach and give its tools.
