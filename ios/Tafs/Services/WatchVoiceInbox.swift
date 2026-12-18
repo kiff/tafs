@@ -1,7 +1,7 @@
 import Foundation
 import Speech
 
-/// The phone's half of the watch's own recording (row 44, A; `WatchVoice`, behind its switch; as Wear OS's `VoiceInbox` and
+/// The phone's half of the watch's own recording (row 44, A; `WatchVoice`; as Wear OS's `VoiceInbox` and
 /// `OnDeviceTranscriber`, tafs#1596). The file arrives over WatchConnectivity and is moved here at once; `transcribe` turns it
 /// into text with the phone's **on-device** recognizer only, and only the text goes back. **Deleted:** as soon as it's read,
 /// whatever the outcome, and otherwise `WatchVoice.keepFor` after it arrived, even if no request ever comes; anything left
@@ -29,7 +29,7 @@ actor WatchVoiceInbox {
     }
 
     /// WatchConnectivity's file, moved here before its delegate method returns (it deletes it after). Nil, and nothing kept,
-    /// for a file that isn't a recording or with the switch off.
+    /// for a file that isn't a recording.
     nonisolated func place(_ file: URL, metadata: [String: Any]?) -> String? {
         guard let id = (metadata?[WatchVoice.metadataKey] as? String)?.lowercased(), WatchVoice.isID(id) else { return nil }
         let kept = folder.appendingPathComponent(id)
