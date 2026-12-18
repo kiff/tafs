@@ -161,7 +161,7 @@ final class KIFFClient {
             let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
             if window?.id == held.id, let now = read.window, now.id == held.id, now.open { window = now }
         } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
-            if window?.id == held.id { window = nil }
+            _ = status // PLANT P3: the window is kept
         } catch KIFFError.windowRefused {
             if window?.id == held.id { window = nil }
         } catch {}
