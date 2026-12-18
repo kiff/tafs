@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen.</string>
     <string name="approval_ask_paused_row">Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd.</string>
     <string name="approval_ask_paused_unnamed">Deze computer kan je telefoon voorlopig niets vragen.</string>
+    <string name="approval_ask_stale">Het verzoek is veranderd terwijl het op %1$s wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.</string>
+    <string name="approval_ask_stale_asker">Dit verzoek is veranderd nadat %1$s erom vroeg. Er is niets goedgekeurd: vraag opnieuw vanaf %1$s om het nieuwe te zien.</string>
+    <string name="approval_ask_stale_unnamed">Het verzoek is veranderd terwijl het op je telefoon wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">De vingerafdrukcontrole is verlopen. Probeer het opnieuw.</string>
     <string name="approval_continue_without">Doorgaan zonder goedkeuringen</string>
     <string name="approval_device_can_not_approve_approve">Dit apparaat kan niet goedkeuren. Keur goed op een ander apparaat dat met je account is ingelogd.</string>
+    <string name="approval_device_can_not_approve_phone">Dit apparaat kan dit niet goedkeuren. Keur het goed op je telefoon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s heeft je niet herkend, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID of Touch ID</string>
