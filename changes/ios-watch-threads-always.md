@@ -1,0 +1,1 @@
+- Apple Watch: no change you can see; the switch over keeping your threads on the watch, on since the privacy page said so, is removed.
