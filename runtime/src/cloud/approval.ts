@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, issued, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -233,7 +233,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   const act = browseOpensOff(draft.cards);
   if (act) return withTheRest({ outcome: "answered" as const, answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" }, await alsoFailing(grant, others, draft, ctx));
   // A money lookup (a read KIFF classes money) on its own Card, opening money, asking each call: else KIFF refuses it unasked.
-  const lookup = moneyLookupsOff(draft.cards, [grant, ...others]);
+  const lookup = moneyLookupsOff(draft.cards, [grant, ...others], await servedClasses(ctx));
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
@@ -762,7 +762,7 @@ export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => 
  * The Refunds desk, 14 Dec: the lookups' Card opened nothing, then sat under the refund's totals, and KIFF refused the
  * first lookup twice with no ask.
  */
-export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant[]): MoneyLookupOff | undefined {
+export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant[], classes: ReadonlyMap<string, string> = new Map()): MoneyLookupOff | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const readOnly = new Set<string>();
   for (const g of grants) for (const t of g.request.tools ?? []) if (t.read_only) readOnly.add(fold(t.name || t.tool));
@@ -770,7 +770,11 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
     const g = (card as { grants?: unknown }).grants;
     return (Array.isArray(g) ? g : []) as Array<{ action?: unknown; tool_class?: unknown; opens?: unknown; per_action_max?: unknown }>;
   };
-  const isLookup = (g: { action?: unknown; tool_class?: unknown }) => fold(g.tool_class) === "money" && readOnly.has(fold(g.action));
+  // A read KIFF classes money: as the draft's view shows it, or as KIFF's connection list serves its class (`classes`, by
+  // KIFF name). The view carries no class for a tool KIFF held none for when it was read, and KIFF still decides the
+  // call as money (the Play review account's Refunds, 18 Dec: both charge reads on the reads Card, every lookup refused).
+  const isLookup = (g: { action?: unknown; tool_class?: unknown }) =>
+    (fold(g.tool_class) === "money" || fold(classes.get(fold(g.action))) === "money") && readOnly.has(fold(g.action));
   const lookups = new Set(cards.flatMap((c) => grantsOf(c).filter(isLookup).map((g) => fold(g.action))));
   for (const raw of cards) {
     const gs = grantsOf(raw);
@@ -792,6 +796,24 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
     if (card.on_exceed !== "owner") return { tool, kind: "on_exceed" };
   }
   return undefined;
+}
+
+/**
+ * Each tool's class as KIFF's connection list serves it (kiff/cloud#803), by KIFF name folded, read with the person's
+ * session: a class KIFF marks unknown is left out. A list that can't be read gives none, and the draft's view decides
+ * alone, as before.
+ */
+async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
+  return classesOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined));
+}
+
+/** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
+export function classesOf(list: unknown[] | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown }>) {
+    if (typeof k.class === "string" && k.class && k.class_unknown !== true) out.set(k.name.trim().toLowerCase(), k.class.trim().toLowerCase());
+  }
+  return out;
 }
 
 /** What Coach hears when a Card would refuse KIFF's ask for a call (askRefusedOff). */
@@ -1560,6 +1582,8 @@ export interface DecideContext {
   store: CoachStore;
   planqueBase: string;
   kiffBase?: string;
+  /** KIFF's gateway, for its connection list's classes (servedClasses); its default where unset. */
+  kiffGateway?: string;
   fetch: Fetch;
   now: Date;
   newID: () => string;
