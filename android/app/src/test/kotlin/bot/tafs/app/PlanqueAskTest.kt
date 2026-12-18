@@ -142,6 +142,26 @@ class PlanqueAskTest {
     assertEquals("it can't be approved here, never \"read it again\"", Words.Approval.askCantApproveHere, m.askError.value)
   }
 
+  /**
+   * The case the pending check is for: drawn pending, connected by the tap, with Setup's reads asked of it again. Approve takes
+   * no other step: nothing goes to approve or confirm, no fingerprint is asked, and it says it can't be approved here. Fails when
+   * the tap goes on into the connected path (plant: drop the check that the grant read at the tap is still pending).
+   */
+  @Test fun anAskWhoseGrantConnectedBeforeTheTapTakesNoOtherStep() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    val m = model()
+    m.loadAsks()
+    assertTrue(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    // Connected meanwhile, with Setup's reads asked of it again.
+    val connected = grant("connected").dropLast(1) + ""","setup_reads_ask":{"tools":["list_charges"],"digest":"${"a".repeat(64)}"}}"""
+    transport.answer(grants, 200, """{"grants":[$connected]}""")
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo(confirm).isEmpty())
+    assertTrue("no fingerprint", auth.fingerprints.isEmpty())
+    assertEquals(Words.Approval.askCantApproveHere, m.askError.value)
+  }
+
   private fun resource(name: String) = javaClass.classLoader!!.getResource("profile/$name.json")!!.readText()
   private val stripeProfile by lazy { resource("stripe-refunds") }
   private val profiledRequest by lazy { request.dropLast(1) + ""","profile":""" + stripeProfile + "}" }
