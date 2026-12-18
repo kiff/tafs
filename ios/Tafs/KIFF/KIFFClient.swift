@@ -501,11 +501,14 @@ final class KIFFClient {
         /// When it last reached KIFF; nil before its first use.
         let lastUsed: Date?
         let thisDevice: Bool
+        /// A computer that asks through this phone whose asks KIFF has paused (`ask_paused`: three declined, expired or
+        /// cancelled within an hour). Only then does the row offer to let it ask again. Absent, or not a boolean: false.
+        var askPaused = false
 
-        enum CodingKeys: String, CodingKey { case id, name, displayName = "display_name", lastUsedAt = "last_used_at", lastSeenAt = "last_seen_at", thisDevice = "this_device" }
+        enum CodingKeys: String, CodingKey { case id, name, displayName = "display_name", lastUsedAt = "last_used_at", lastSeenAt = "last_seen_at", thisDevice = "this_device", askPaused = "ask_paused" }
 
-        init(id: String, name: String?, lastUsed: Date?, thisDevice: Bool) {
-            self.id = id; self.name = name; self.lastUsed = lastUsed; self.thisDevice = thisDevice
+        init(id: String, name: String?, lastUsed: Date?, thisDevice: Bool, askPaused: Bool = false) {
+            self.id = id; self.name = name; self.lastUsed = lastUsed; self.thisDevice = thisDevice; self.askPaused = askPaused
         }
 
         init(from decoder: Decoder) throws {
@@ -516,6 +519,7 @@ final class KIFFClient {
             // A device says when it was last used; a session from before devices, when last seen.
             lastUsed = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt) ?? c.decodeIfPresent(Date.self, forKey: .lastSeenAt)
             thisDevice = try c.decodeIfPresent(Bool.self, forKey: .thisDevice) ?? false
+            askPaused = ((try? c.decodeIfPresent(Bool.self, forKey: .askPaused)) ?? nil) ?? false
         }
     }
 
@@ -558,6 +562,18 @@ final class KIFFClient {
         struct Answer: Decodable { let pairing: Pairing }
         let answer: Answer = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), presigned: signatureHeader)
         return answer.pairing
+    }
+
+    /// Letting a computer ask this phone again, built to be signed by the approval key: `kiff.request.v1` over
+    /// `POST /v1/me/devices/{id}/lift-ask-pause` and its empty body. KIFF takes it only from the phone that computer asks
+    /// through (else 403 `not_its_phone`), and lifts the pause from now.
+    func prepareLiftAskPause(_ id: String, signedAt: String) throws -> Prepared {
+        try prepare(method: "POST", path: Self.devicePath(id) + "/lift-ask-pause", body: Data(), gateway: false, signedAt: signedAt)
+    }
+
+    /// Sends the lift, prepared and signed. KIFF answers 204.
+    func liftAskPause(_ prepared: Prepared, signatureHeader: String) async throws {
+        let _: Empty = try await send("POST", prepared.path, body: Optional<RawJSON>.none, presigned: signatureHeader)
     }
 
     /// Sends a device's removal, prepared and signed.

@@ -1483,6 +1483,39 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// Lets a computer whose asks KIFF paused ask this phone again: the approval key signs the lift itself, behind Face ID
+    /// or Touch ID naming the computer, never inside a window. Only on a row KIFF marks `ask_paused`. Devices are read
+    /// again after, so the row says what KIFF now holds. False when it didn't go through, with why.
+    @discardableResult
+    func liftAskPause(_ device: KIFFClient.Device) async -> Bool {
+        guard mode == .kiff, let tenant = kiffTenant, !device.thisDevice, device.askPaused else { return false }
+        let gen = accountGeneration
+        let named = device.name ?? Words.Settings.Devices.unnamed
+        let what = Words.Settings.Devices.letAskAgainPrompt(device: named)
+        kiff.tenant = tenant
+        let signedAt = SigningTime.next()
+        let prepared: KIFFClient.Prepared
+        let signature: String
+        do {
+            prepared = try kiff.prepareLiftAskPause(device.id, signedAt: signedAt)
+            signature = try await signer.signApproval(prepared.message, reason: what)
+        } catch {
+            if gen == accountGeneration { devicesError = ApprovalReadiness.notDone(error, what: what, unconfirmedWords: Words.Approval.cancelled) }
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        do {
+            try await kiff.liftAskPause(prepared, signatureHeader: "t=\(signedAt),v1=\(signature)")
+        } catch {
+            guard gen == accountGeneration else { return false }
+            devicesError = Words.Common.didntGoThrough(what: "\(what)", why: "\(error.localizedDescription)")
+            await refreshDevices()
+            return false
+        }
+        await refreshDevices()
+        return true
+    }
+
     // MARK: Chrome (docs/chrome.md)
 
     /// The Chromes paired to the account, or nil while planque doesn't offer them (its route answers 404): then Account

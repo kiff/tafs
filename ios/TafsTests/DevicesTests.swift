@@ -93,6 +93,47 @@ final class DevicesTests: XCTestCase {
         XCTAssertEqual(header, "t=\(lines[5]),v1=signature", "v1, never a window's v2")
     }
 
+    /// A computer KIFF marks `ask_paused` is let ask again from its row: one Face ID or Touch ID, the approval key signing
+    /// KIFF's lift over its path and empty body, then Devices read again. A row without the mark offers and sends nothing.
+    func testAPausedComputerIsLetAskAgainSignedByTheApprovalKey() async throws {
+        let signer = FaceIDSigner()
+        let model = await signedIn(signer: signer)
+        let paused = list.replacingOccurrences(of: #"{"id":"dev_phone01","name":"iPhone","#, with: #"{"id":"dev_mac01","name":"MacBook","ask_paused":true,"last_used_at":"2026-10-27T09:00:00Z"},{"id":"dev_phone01","name":"iPhone","#)
+        StubProtocol.responses["GET /v1/me/devices"] = (200, paused)
+        await model.refreshDevices()
+        let mac = try XCTUnwrap(model.devices.first { $0.id == "dev_mac01" })
+        XCTAssertTrue(mac.askPaused)
+        XCTAssertEqual(model.devices.filter(\.askPaused).map(\.id), ["dev_mac01"], "only where KIFF says so")
+
+        // Not paused: nothing asked, nothing sent.
+        let phone = try XCTUnwrap(model.devices.first { $0.id == "dev_phone01" })
+        let unpaused = await model.liftAskPause(phone)
+        XCTAssertFalse(unpaused)
+        XCTAssertTrue(signer.prompts.isEmpty)
+
+        StubProtocol.responses["POST /v1/me/devices/dev_mac01/lift-ask-pause"] = (204, "")
+        StubProtocol.responses["GET /v1/me/devices"] = (200, list)
+        StubProtocol.sent = []
+        let lifted = await model.liftAskPause(mac)
+        XCTAssertTrue(lifted)
+        XCTAssertEqual(signer.prompts.count, 1, "one Face ID")
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let lines = try XCTUnwrap(signer.prompts.first).components(separatedBy: "\n")
+        XCTAssertEqual(Array(lines.prefix(5)), ["kiff.request.v1", "t_01", "POST", "/v1/me/devices/dev_mac01/lift-ask-pause", empty])
+        let sent = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/devices/dev_mac01/lift-ask-pause" })
+        XCTAssertEqual(sent.value(forHTTPHeaderField: "KIFF-Device-Signature"), "t=\(lines[5]),v1=signature")
+        XCTAssertTrue(StubProtocol.sent.contains { $0.httpMethod == "GET" && $0.url?.path == "/v1/me/devices" }, "Devices read again")
+        XCTAssertNil(model.devicesError)
+
+        // KIFF refuses (not the phone it asks through): said in KIFF's words, and Devices read again.
+        StubProtocol.responses["GET /v1/me/devices"] = (200, paused)
+        await model.refreshDevices()
+        StubProtocol.responses["POST /v1/me/devices/dev_mac01/lift-ask-pause"] = (403, #"{"error":"not_its_phone","detail":"only the phone this computer asks lifts its pause"}"#)
+        let refused = await model.liftAskPause(try XCTUnwrap(model.devices.first { $0.id == "dev_mac01" }))
+        XCTAssertFalse(refused)
+        XCTAssertNotNil(model.devicesError)
+    }
+
     func testThisDeviceAndARefusedFaceIDRemoveNothing() async throws {
         let signer = FaceIDSigner()
         let model = await signedIn(signer: signer)
