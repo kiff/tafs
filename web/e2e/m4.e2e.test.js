@@ -181,3 +181,20 @@ test("Withdraw that tafs cloud took reads not given, even when the read after it
   fake.state.readFailsAfterWithdraw = false;
   await ctx.close();
 });
+
+test("Withdraw that tafs cloud refuses, or that doesn't reach it, keeps reading given, with Withdraw still offered and the note", async () => {
+  for (const how of ["refused", "offline"]) {
+    fake.state.aiConsent = "given";
+    const { ctx, p } = await account();
+    if (how === "refused") fake.state.withdrawRefused = 503;
+    else await ctx.route("**/fake/cloud/v1/me/ai-consent", (r) => (r.request().method() === "DELETE" ? r.abort() : r.continue()));
+    await p.click("#consent-withdraw");
+    await p.waitForSelector("[role=alert]");
+    assert.match(await p.textContent("[role=alert]"), how === "refused" ? /tafs cloud answered 503/ : /didn't reach the server/);
+    assert.equal(await p.textContent("#consent-given"), "AI use: allowed", `${how}: still given`);
+    assert.equal(await p.locator("#consent-withdraw").isDisabled(), false, `${how}: Withdraw still offered`);
+    assert.equal(fake.state.aiConsent, "given", `${how}: tafs cloud's consent is still given`);
+    fake.state.withdrawRefused = undefined;
+    await ctx.close();
+  }
+});
