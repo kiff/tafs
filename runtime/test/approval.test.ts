@@ -1162,6 +1162,31 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(ok.body.answer).toBe("approved");
       expect(again.s.discarded).toEqual(["drf_1"]);
     });
+    // A two-app taf (the P0 of 14 Nov, on the built set): Coach's Card over Gmail's send is kept beside the built Cards and
+    // signed with them. KIFF issues the new draft and the refunds app is connected, but Gmail's tools wait: never approved,
+    // and Coach hears which app to approve first (the report's own check, beside the decision's waitsFor). Gmail is connected
+    // when asked (with Gmail waiting then, the first card is Gmail's own connect, as in the P0's rows) and asked again by the report.
+    it("a two-app taf: never approved while Gmail's tools wait at the report, and Gmail is named", async () => {
+      const s = services();
+      const gmail = (status: string) => grant({ id: "g_2", vendor: "Gmail", status }, { server: "gmail.example", tools: [{ tool: "send", name: "send_draft_m1" }] });
+      const g = steps[0].g();
+      s.grants = [g, gmail("connected")];
+      s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }, { name: "send_draft_m1", class: "write" }];
+      const mail = { id: "mail", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_draft_m1" }], aggregates: [] };
+      const agreed = ruled(s.grants, [each, daily, reads, mail]);
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: [...shapeless, mail] };
+      const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+      const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "built_combined"] })).body;
+      expect(r).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", scheme: "kiff.requests.v1" } });
+      const a = r.ask as { id: string; request: { body: { cards: Array<{ grants: Array<{ action: string }> }> } } };
+      expect(a.request.body.cards.some((c) => c.grants.some((x) => x.action === "send_draft_m1"))).toBe(true);
+      s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools }), gmail("pending")];
+      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
+      const rep = await w.call("POST", `${ASK}/${a.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
+      expect(rep.body.answer).not.toBe("approved");
+      expect(String(rep.body.answer)).toMatch(/Gmail's tools \(grant g_2\) still wait/);
+      expect(rep.body.note).toBe(WORDS.otherAppFirst("Gmail"));
+    });
   });
 
   it("built_cards: a grant with no agent of its own builds nothing, and the phone signs the cards step", async () => {
