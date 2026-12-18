@@ -252,12 +252,6 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     }
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
-  // The reads' Card counts KIFF's own 10,000 a day, never the owner's: drafted unmarked, KIFF draws it as a limit the owner
-  // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
-  const shown = readsCountShown(draft.cards, [grant, ...others]);
-  if (shown) {
-    return withTheRest({ outcome: "answered" as const, answer: `failed: the Card for "${shown}" counts ${KIFF_COUNT_A_DAY.toLocaleString("en")} calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft no total there, since KIFF adds its own count on accept, never the owner's. Draft it again without it, and change nothing else.`, note: W.rulesFigures(shown), code: "rules_figures" }, await alsoFailing(grant, others, draft, ctx));
-  }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
   // without its Cards, or Cards in force that can't be read, isn't signed on trust.
@@ -906,15 +900,22 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
 }
 
 /**
- * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read at
- * that moment, never a name or a table of tafs'. Coach proposes the rules after this, so a money lookup is its own rule in the
- * notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a
- * shared reads total, then refused onto a Card of its own). Empty when none is money, or when KIFF's list can't be read.
+ * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read
+ * at that moment, never a name or a table of tafs'. KIFF asks before each of their calls, so a read among them is a rule of
+ * its own in the notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list
+ * agreed inside a shared reads total, then refused onto a Card of its own). A tool KIFF hasn't reviewed (`class_unknown`)
+ * isn't named here: the owner's rule for 2.6 lists it once with KIFF's best guess, and that waits on KIFF's half of it.
+ * Empty when none is money, or when KIFF's list can't be read.
  */
-export function moneyClassLine(tools: readonly string[], classes: ReadonlyMap<string, string>): string {
-  const money = tools.filter((t) => classes.get(t.trim().toLowerCase()) === "money");
-  if (!money.length) return "";
-  return `KIFF classes ${money.map((t) => `"${t}"`).join(", ")} money: a read among them is a money lookup, a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
+export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
+  const money = new Set<string>();
+  for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown }>) {
+    if (typeof k.name !== "string") continue;
+    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") money.add(k.name.trim().toLowerCase());
+  }
+  const named = tools.filter((t) => money.has(t.trim().toLowerCase())).map((t) => `"${t}"`).join(", ");
+  if (!named) return "";
+  return `KIFF asks the owner before each call of ${named} (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
@@ -970,26 +971,6 @@ export function askRefusedOff(cards: unknown[]): { tool: string } | undefined {
   }
   const tool = asks.find((a) => !home.has(fold(a)));
   return tool ? { tool } : undefined;
-}
-
-/**
- * The first read on a Card of reads alone whose count is KIFF's own 10,000 a day drafted unmarked: KIFF draws an unmarked
- * count as a limit the owner set, and the owner's rules give a read none ("KIFF adds it"). Marked `origin: "guard"`, it's
- * KIFF's safety ceiling, enforced the same and never a line of the Card. A read is a tool planque marks read_only that
- * KIFF doesn't class money (a money lookup's Card is moneyLookupsOff's). Any other count is the rules checks'.
- */
-export function readsCountShown(cards: unknown[], grants: readonly ApprovalGrant[]): string | undefined {
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const readOnly = new Set<string>();
-  for (const g of grants) for (const t of g.request.tools ?? []) if (t.read_only) readOnly.add(fold(t.name || t.tool));
-  for (const raw of cards) {
-    const card = raw as { grants?: unknown; aggregates?: unknown };
-    const gs = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown; tool_class?: unknown }>;
-    if (!gs.length || !gs.every((g) => readOnly.has(fold(g.action)) && fold(g.tool_class) !== "money")) continue;
-    const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<Record<string, unknown>>;
-    if (totals.some((a) => !isGuard(a) && isKiffsGuard({ ...a, origin: "guard" }))) return typeof gs[0]!.action === "string" ? (gs[0]!.action as string).trim() : "";
-  }
-  return undefined;
 }
 
 /**

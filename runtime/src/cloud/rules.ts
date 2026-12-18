@@ -606,7 +606,9 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
           covering.some((o) => o !== raw && (o as { on_exceed?: unknown }).on_exceed === "refuse" &&
             figuresOn([o], name).some((g) => sameFigure(l, g) && g.limit === f.limit && f.limit === l.limit));
         const carried = new Set(figuresOn([raw], name)
-          .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f)) }))
+          // The agreed figure this one is: the same measure, window and item, and, where two share those (ask past €20 a call,
+          // refuse past €50 a call), the same amount, so each cap reads as its own figure's `over`.
+          .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f) && l.limit === f.limit) ?? rule.limits?.find((l) => sameFigure(l, f)) }))
           .filter((x): x is { f: Figure; l: AgreedLimit } => x.l !== undefined && !refusedToo(x.l, x.f))
           .map(({ l }) => l.over ?? rule.over));
         if (carried.size > 1) return { kind: "mixed", tool: shown };
@@ -616,10 +618,12 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       }
       for (const l of rule.limits ?? []) {
         const drafted = figuresOn(covering, name).filter((f) => sameFigure(l, f)).map((f) => f.limit);
-        // Missing on every Card, or another figure on any of them: what the owner read isn't what's signed.
-        const other = drafted.find((d) => d !== l.limit);
+        // Missing on every Card, or a figure on any of them the owner agreed in no figure of this shape (two can share one:
+        // ask past €20 a call, refuse past €50 a call): what the owner read isn't what's signed.
+        const agreed = (rule.limits ?? []).filter((x) => sameFigure(x, { quantity: l.quantity, window: l.window, per: fold(l.per) })).map((x) => x.limit);
+        const other = drafted.find((d) => !agreed.includes(d));
         const per = l.per ? { per: l.per } : {};
-        if (!drafted.length) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
+        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
         if (other !== undefined) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
       }
     }
@@ -851,8 +855,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
           if (x.purchase && typeof x.purchase === "object") drafted = x.purchase as Record<string, unknown>;
         }
         for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-          const kiffs = fold(a.quantity) === "count" && fold(a.window) === "calendar_day" && !fold(a.per) && a.limit === KIFF_COUNT_A_DAY;
-          if (!kiffs) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
+          // KIFF's own ceiling, as KIFF marks it (isKiffsGuard), is the one total a pay's Card carries: never a shape
+          // copied here.
+          if (!isKiffsGuard(a)) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
         }
       }
       if (grantsOnPay !== 1 || !drafted || drafted.mode !== wanted.mode) return { kind: "purchase", tool, want: wanted };

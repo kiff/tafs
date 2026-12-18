@@ -134,6 +134,9 @@ export const ptBR: Words = {
     return `O ${app} voltou a estar conectado como ${account}. ${all === 1 ? "Este taf o usa" : "Estes tafs o usam"} agora: ${items}. Se não for a conta certa, remova o acesso em «Conectar apps» e conecte a conta certa.`;
   },
   connect_not_needed: (taf: string) => `${taf} não usa este app. O Coach pode configurá-lo para ${taf}.`,
+  version_lookups_own_card: "Esta versão ainda não pode ser usada: as consultas de pagamentos precisam de um Card próprio. O Coach pode redigir o Card de novo. Nada foi alterado.",
+  version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de um jeito que o KIFF não consegue aplicar. O Coach pode redigir o Card de novo. Nada foi alterado.",
+  version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não permite isso. O Coach pode redigir o Card de novo. Nada foi alterado.",
   connect_tafs_unread: "Não foi possível ler seus tafs agora, por isso nada foi conectado. Tente novamente daqui a pouco.",
   notice_rows_none: "Não foi possível mostrar as linhas do KIFF para estas regras, por isso nada foi aceito. Leia as regras novamente daqui a pouco.",
   notice_rows_changed: "Estas regras mudaram depois de serem mostradas a você, por isso nada foi aceito. Leia-as novamente e depois aceite.",
