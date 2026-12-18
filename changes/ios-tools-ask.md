@@ -1,0 +1,1 @@
+- iPhone and iPad: a Mac that can't approve can ask this phone to start Coach with its tools; the phone shows KIFF's own lines for its own start and signs only those.
