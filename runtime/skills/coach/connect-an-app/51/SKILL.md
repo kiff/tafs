@@ -127,7 +127,7 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   or "Live mode", in the owner's language, with your other questions (confirm
   if it's the only one). Pin their answer on every call that takes the mode; until
   they answer, nothing you write names one, and "as you chose" is only ever
-  their answer. A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules
+  their answer. A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it. When the connection doesn't report it, say once, in the rules
   notice, and never again: "Every call is pinned to test mode, as you chose.
   Whether the account itself is test or live, check it before going live." Never say money can't move unless the
   connection reports the mode. Never carry a mode over

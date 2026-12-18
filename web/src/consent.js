@@ -13,6 +13,37 @@ export function consentScreen(consent) {
   return { version: consent.version, title: words.title, lines, allow: words.allow, notNow: words.not_now };
 }
 
+/**
+ * What's new, for a yes given to an earlier version (`upgrade`): the same screen, with what's new above the current
+ * version's lines. Allow answers the current version; Not now keeps the yes as it is. Undefined when there's nothing new
+ * to show, or its words don't read.
+ */
+export function upgradeScreen(consent) {
+  const screen = consentScreen(consent);
+  const u = consent?.upgrade;
+  if (!screen || consent.given !== true || !u || typeof u.whats_new !== "string" || !u.whats_new || !Array.isArray(u.lines)) return undefined;
+  const lines = u.lines.filter((l) => typeof l === "string" && l);
+  return lines.length ? { ...screen, whatsNew: u.whats_new, lines } : undefined;
+}
+
+/** What's new for this person now (`GET /v1/me/ai-consent`), or undefined. */
+export async function readUpgrade(ctx) {
+  const r = await cloudGet({ ...ctx, path: "/v1/me/ai-consent" });
+  return r.status === 200 ? upgradeScreen(r.data?.consent) : undefined;
+}
+
+/**
+ * Not now on what's new (`POST /v1/me/ai-consent/upgrade-seen {version}`), kept by tafs cloud for the person, so no
+ * device asks again: `{seen: true}`, or `{screen}` when the words changed since (409; undefined when nothing is new any
+ * more), or `{status}` for anything else.
+ */
+export async function upgradeSeen(ctx, version) {
+  const r = await cloudSend({ ...ctx, method: "POST", path: "/v1/me/ai-consent/upgrade-seen", body: { version } });
+  if (r.status === 200) return { seen: true };
+  if (r.status === 409) return { status: 409, screen: upgradeScreen(r.data?.consent) };
+  return { status: r.status };
+}
+
 /** The consent screen for this person now (`GET /v1/me/ai-consent`), or undefined. */
 export async function readConsent(ctx) {
   const r = await cloudGet({ ...ctx, path: "/v1/me/ai-consent" });
@@ -26,6 +57,6 @@ export async function readConsent(ctx) {
 export async function allow(ctx, version) {
   const r = await cloudSend({ ...ctx, method: "POST", path: "/v1/me/ai-consent", body: { version } });
   if (r.status === 200 && r.data?.consent?.given === true) return { given: true };
-  if (r.status === 409) return { screen: consentScreen(r.data?.consent) };
+  if (r.status === 409) return { status: 409, screen: consentScreen(r.data?.consent), upgrade: upgradeScreen(r.data?.consent) };
   return { status: r.status };
 }
