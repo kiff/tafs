@@ -2362,6 +2362,14 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
   so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
   fingerprint. Only Decline answers an approval card no.
 
+**The approval window ends after five minutes of no use** (KIFF's `POST /v1/me/window/{id}/renew`). Every touch and key reaches
+`MainActivity.onUserInteraction` before the app takes it; while a window is held, `AppModel.usedApp` has KIFF slide it five
+minutes from now, at most once every 30 seconds (`WINDOW_RENEW_EVERY`), as the iPhone and Windows pace it. The renewal is an
+empty body signed by the device key (`KiffClient.renewWindow`). The window KIFF answers is held, with its words for the next tap;
+one KIFF no longer holds open for this session (409 `window_required`, 404 `no_such_window`) is forgotten, so the next approval
+asks for the fingerprint. Offline or a 503 changes nothing: the window ends at KIFF's own time. With no window, a touch sends
+nothing. Turning the screen off still closes it (`closeWindow`); leaving the app doesn't, and KIFF's idle clock ends it then.
+
 **planque's routine calls go in an approval window, or under the approval key** (planque's `routineRoutes`, refused with
 the device key alone once `PLANQUE_WINDOW_REQUIRED` is on). They are:
 - a Chrome's pairing (open, claim, confirm) and a connection's switch to another Chrome;
