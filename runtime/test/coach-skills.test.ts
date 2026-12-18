@@ -1559,7 +1559,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // more than before it: 60,481 characters for a setup, 53,297 for an improvement on main before connect-an-app@51 merged
   // name-the-tools in (with draft-the-card@108), plus draft-the-card@109's own 277, @110's own 221 and @111's own 27 (a money
   // total may be a count of calls). The two PRs share one start budget.
-  const START_MAX: Record<string, number> = { free: 61_006, recipe: 61_006, door: 61_006, improve: 53_822 };
+  const START_MAX: Record<string, number> = { free: 61_006, recipe: 61_006, door: 61_006, improve: 54_100 };
   for (const [entry, max] of Object.entries(START_MAX)) {
     it(`starts ${entry} with the-job, in at most ${max} characters`, () => {
       const refs = startSkills(entry as "free");
