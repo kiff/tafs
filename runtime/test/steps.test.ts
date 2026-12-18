@@ -312,6 +312,28 @@ describe("Coach's own reads not set up after a connection that worked (15 Nov, S
       expect(t.connectionRefusal("r", noCard)?.next).toBe(wordsIn(lang).step_reads_next(""));
     }
   });
+  // A sign-in in the hosted browser on an account with no plan: KIFF held no credits for the session (planque's
+  // browser_credits, with KIFF's why). The way forward is the plan or the credits, never signing in again.
+  it("says a browser sign-in held for credits needs the plan or credits, by KIFF's why, never a sign-in", () => {
+    const s = new Steps();
+    const held = (why?: string) => JSON.stringify({ error: "KIFF held no credits for the session", code: "browser_credits", ...(why ? { why } : {}) });
+    for (const [why, next] of [["no_plan", wordsIn("en").cr_w_no_plan], ["credits_used_up", wordsIn("en").push_waiting_used], ["limit_reached", wordsIn("en").push_waiting_limit]] as const) {
+      s.call("planque", { action: "request", server: "https://mcp.stripe.com" }, why);
+      const lines = s.connectionRefusal(why, held(why), "browser_credits")!;
+      expect(lines.next, why).toBe(next);
+      expect(lines.reason, why).toBeUndefined();
+      expect(JSON.stringify(lines), why).not.toMatch(/sign in|signing in/i);
+    }
+    // KIFF couldn't be read, or no why: a wait.
+    for (const why of ["unavailable", undefined]) {
+      s.call("planque", { action: "request", server: "https://mcp.stripe.com" }, `u${why}`);
+      expect(s.connectionRefusal(`u${why}`, held(why), "browser_credits")).toMatchObject({ next: wordsIn("en").step_connection_next_later("Stripe"), reason: wordsIn("en").step_connection_why_later("Stripe") });
+    }
+    // In the person's language.
+    const fr = new Steps(undefined, "fr");
+    fr.call("planque", { action: "request", server: "https://mcp.stripe.com" }, "f");
+    expect(fr.connectionRefusal("f", held("no_plan"), "browser_credits")?.next).toBe(wordsIn("fr").cr_w_no_plan);
+  });
   it("leaves every other refusal as it was: a read refused otherwise, or another call refused for no Card", () => {
     const s = new Steps();
     s.call("planque", { action: "read", grant: "grt_x", tool: "list_customers" }, "c1");

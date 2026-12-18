@@ -1,0 +1,1 @@
+- **A sign-in stopped for credits says so:** when an app's sign-in in the hosted browser is held because the account has no plan, or its credits or spend limit are used, the step's line points to the plan or Plan & usage, never to signing in again.

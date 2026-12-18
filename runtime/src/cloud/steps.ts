@@ -195,6 +195,14 @@ export class Steps {
     const w = wordsIn(this.lang);
     // Coach's own reads weren't set up in KIFF: the app is connected, and Coach goes on without reading it first.
     if (this.readsNotSetUp(callID, text)) return { vendor, ...(key ? { key } : {}), reason: w.step_reads_why(vendor), next: w.step_reads_next(vendor) };
+    // KIFF held no credits for the app's browser session (planque's browser_credits): the way forward is the account's plan
+    // or credits, never the app's sign-in. Read by planque's code and KIFF's own `why`; one it doesn't name is a wait.
+    if (refusalCode(code) === "browser_credits") {
+      const why = creditsWhy(text);
+      const next = why === "no_plan" ? w.cr_w_no_plan : why === "credits_used_up" ? w.push_waiting_used
+        : why === "limit_reached" ? w.push_waiting_limit : w.step_connection_next_later(vendor);
+      return { vendor, ...(key ? { key } : {}), ...(why === undefined || why === "unavailable" ? { reason: w.step_connection_why_later(vendor) } : {}), next };
+    }
     // The person's two lines are tafs cloud's, by the refusal's kind, never the server's words (go-to-market bar, 13 Nov:
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
     const kind = refusalKind(text, code);
@@ -598,6 +606,17 @@ export function keyAppsIn(text: string): string[] {
  * A refusal's code as planque set it (kiff/agents passes it on the tool result as `code`), in a code's shape; else undefined.
  * Codes are planque's own, never a vendor's: a vendor's answer reaches here only by its status.
  */
+/**
+ * KIFF's reason in a browser_credits refusal (`why`: no_plan, credits_used_up, limit_reached or unavailable), from
+ * planque's answer as Coach got it; undefined when it names none of those.
+ */
+export function creditsWhy(text: unknown): "no_plan" | "credits_used_up" | "limit_reached" | "unavailable" | undefined {
+  let v: unknown = text;
+  if (typeof text === "string") { try { v = JSON.parse(text); } catch { return undefined; } }
+  const why = (v as { why?: unknown } | null)?.why;
+  return why === "no_plan" || why === "credits_used_up" || why === "limit_reached" || why === "unavailable" ? why : undefined;
+}
+
 export function refusalCode(code: unknown): string | undefined {
   return typeof code === "string" && /^[a-z][a-z0-9_]{0,39}$/.test(code) ? code : undefined;
 }
