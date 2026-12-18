@@ -2578,7 +2578,7 @@ final class AppModel: ObservableObject {
     /// before anything is asked or sent, and says which. True once nothing's left to give.
     /// `asked`: a computer's ask for this step once Coach exists, answered only while the step as read now draws the very
     /// frame the person saw; its stored batch goes byte for byte and names the ask (`approveCoachToolsAsk`).
-    func giveCoachTools(asked: Ask? = nil) async -> Bool {
+    func giveCoachTools(asked: Ask? = nil, drawn: AskFrame? = nil) async -> Bool {
         // Before Coach exists, its tools are given by starting it: one Face ID for both.
         if setupTaf == nil, coachStart?.startable == true {
             guard !givingCoachTools else { return false }
@@ -2634,7 +2634,7 @@ final class AppModel: ObservableObject {
         guard tools.connect != nil || tools.card != nil || tools.together != nil else { return false }
         // A computer's ask answers only the step as read now: the very frame the person saw, or nothing is signed.
         if let asked {
-            guard let now = coachToolsAskFrameAfter(asked, tools), now == askFrames[asked.id] else {
+            guard let now = coachToolsAskFrameAfter(asked, tools), now == (drawn ?? askFrames[asked.id]) else {
                 coachToolsError = Words.Version.outOfDateCard
                 return false
             }
@@ -3738,18 +3738,24 @@ final class AppModel: ObservableObject {
         // same lines for the same batch as the frame the person saw. Anything else is drawn again, with nothing asked or sent.
         await loadSetup()
         guard gen == accountGeneration else { return false }
-        guard let start = coachStart, let now = coachToolsAskFrame(ask), now == drawn else {
+        guard let now = coachToolsAskFrame(ask), now == drawn else {
             askError = coachToolsAskFrame(ask) == nil ? Words.Approval.askCantApproveHere : Words.Version.outOfDateCard
             await loadAsks()
             return false
         }
-        // Coach exists: the step is given through this phone's own Give, behind its own Face ID, with the asked batch.
+        // Coach exists (and the read leaves no first start): the step is given through this phone's own Give, behind its own
+        // Face ID, with the asked batch, held to the frame the person saw.
         if setupTaf != nil {
-            let given = await giveCoachTools(asked: ask)
+            let given = await giveCoachTools(asked: ask, drawn: drawn)
             // Give stopped before anything went with no words of its own: nothing was sent, as Android says it.
             if !given { askError = coachToolsError ?? Words.Common.notSentUnconfirmed }
             await loadAsks()
             return given
+        }
+        guard let start = coachStart else {
+            askError = Words.Approval.askCantApproveHere
+            await loadAsks()
+            return false
         }
         do {
             _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
