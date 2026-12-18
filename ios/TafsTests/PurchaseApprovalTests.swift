@@ -19,7 +19,7 @@ final class PurchaseApprovalTests: XCTestCase {
     private func held(_ purchase: Any) throws -> KIFFClient.CardException {
         let one: [String: Any] = ["id": "exc_7f3a", "proposal_id": "tc_1", "subject": "agent_shop", "action": "buy", "entity_id": "",
                                   "status": "held", "breaches": [], "created_at": "2026-11-28T09:14:00Z", "accounting_version": 1,
-                                  "purchase": purchase]
+                                  "reason_text": "A purchase asks you each time", "purchase": purchase]
         return try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: JSONSerialization.data(withJSONObject: one))
     }
 

@@ -67,4 +67,66 @@ final class CardLinesTests: XCTestCase {
         d.mayDo = KIFFClient.AgentDraft.MayDoLines([])
         XCTAssertFalse(AppModel.cardDrawn(d, shownDraft: "v1"), "nothing drawn")
     }
+
+    /// Every place that shows a draft's Cards draws only KIFF's own lines for each (`cards[].lines`): a new Card, a changed
+    /// Card on both sides, and a Card it retires. A Card KIFF sent none for has none, whatever its grants, limits and policy
+    /// past them, so nothing the app words is ever drawn, or counted as drawn.
+    func testADraftsCardsAreDrawnOnlyInKIFFsLines() throws {
+        let terms = #""grants":[{"action":"stripe_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":4000,"unit":"EUR","scale":2}]}],"#
+            + #""aggregates":[{"quantity":"sum(amount)","limit":30000,"window":"calendar_day","unit":"EUR","scale":2},{"quantity":"count","limit":0,"window":"calendar_day"}],"on_exceed":"owner""#
+        func read(_ lines: String) throws -> KIFFClient.AgentDraft {
+            let card = terms + lines
+            let json = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","cards":[{"# + card + #"},{"revises":"c1","#
+                + card + #","current":{"# + card + #"}}],"retires":[{"id":"c2","current":{"# + card + "}}]}"
+            return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
+        }
+        let words = ["Refunds: up to €40 each", "€300 a day in all", "Each call asks you"]
+        let served = try read(#","lines":["Refunds: up to €40 each","€300 a day in all","Each call asks you"]"#)
+        XCTAssertEqual(served.cardLines, [words, words])
+        XCTAssertEqual(served.cards?.last?.current?.lines, words)
+        XCTAssertEqual(served.retires?.first?.current?.lines, words)
+        XCTAssertTrue(AppModel.cardDrawn(served, shownDraft: "v1"))
+        XCTAssertFalse(served.refusedUnworded)
+
+        let none = try read("")
+        XCTAssertEqual(none.cardLines, [[], []])
+        XCTAssertEqual(none.lines, [])
+        XCTAssertEqual(none.cards?.last?.current?.lines, [])
+        XCTAssertEqual(none.retires?.first?.current?.lines, [])
+        XCTAssertEqual(DraftCardsView.shown(none).first, DraftCardsView.Shown.new(lines: []), "a new Card's panel draws no line of the app's")
+        XCTAssertFalse(AppModel.cardDrawn(none, shownDraft: "v1"), "nothing drawn: not signed with the tools")
+        // Terms with none of KIFF's lines: refused where every path reads a draft (`CardWordsMissing`), never signed unread.
+        XCTAssertTrue(none.refusedUnworded)
+
+        // The source words no Card: none of the app's own Card lines is left where a draft is read.
+        let client = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/KIFF/KIFFClient.swift"), encoding: .utf8)
+        for gone in ["Words.Card.Line.", "Words.Card.Held.", "func lines(alike", "asksPastLimits"] {
+            XCTAssertFalse(client.contains(gone), gone)
+        }
+    }
+
+    /// A Card with terms and no line of KIFF's is refused unless KIFF words the draft by category; the Card in force a
+    /// revision reads as "now", and a Card it retires, need their own lines, which `category_lines` doesn't give. A Card
+    /// with no terms needs none. A draft already signed is read as it is.
+    func testACardWithTermsAndNoneOfKIFFsLinesIsRefused() throws {
+        func read(_ json: String) throws -> KIFFClient.AgentDraft {
+            try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","status":"draft","version":"v1",\#(json)}"#.utf8))
+        }
+        let grant = #""grants":[{"action":"stripe_refund","title":"Refund a payment"}]"#
+        let total = #""aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]"#
+        let byCategory = #""category_lines":[{"group":"goes_ahead","category":"change","words":"Refund a payment"}],"#
+        XCTAssertTrue(try read(#""cards":[{\#(grant)}]"#).refusedUnworded, "an action, no lines")
+        XCTAssertTrue(try read(#""cards":[{\#(total)}]"#).refusedUnworded, "a total alone, no lines")
+        XCTAssertTrue(try read(#""cards":[{\#(grant),"lines":[" ","\u202e"]}]"#).refusedUnworded, "only blank lines are none")
+        XCTAssertFalse(try read(#""cards":[{\#(grant),"lines":["Refund a payment"]}]"#).refusedUnworded)
+        XCTAssertFalse(try read(#"\#(byCategory)"cards":[{\#(grant)}]"#).refusedUnworded, "worded by category")
+        XCTAssertFalse(try read(#""cards":[{"grants":[]}]"#).refusedUnworded, "no terms: nothing to read")
+        XCTAssertTrue(try read(#"\#(byCategory)"cards":[{"revises":"c1",\#(grant),"current":{\#(grant)}}]"#).refusedUnworded,
+                      "the Card in force, read as now, has no line")
+        XCTAssertTrue(try read(#"\#(byCategory)"cards":[],"retires":[{"id":"c2","current":{\#(total)}}]"#).refusedUnworded,
+                      "a Card it retires has no line")
+        let signed = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","status":"confirmed","version":"v1","cards":[{\#(grant)}]}"#.utf8))
+        XCTAssertTrue(signed.opensUnworded && !signed.refusedUnworded, "signed already: read as it is")
+    }
 }

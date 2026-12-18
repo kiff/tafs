@@ -80,7 +80,7 @@ final class ToolsAndCardsTests: XCTestCase {
         func draft(_ json: String) throws -> KIFFClient.AgentDraft {
             try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
         }
-        let read = try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads","per_action_max":[{"quantity":"count","max":100}]}]}]}"#)
+        let read = try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads","per_action_max":[{"quantity":"count","max":100}]}],"lines":["List your threads"]}]}"#)
         XCTAssertTrue(AppModel.cardDrawn(read, shownDraft: "v7"))
         XCTAssertFalse(AppModel.cardDrawn(read, shownDraft: "v8"), "another version than the one shown")
         XCTAssertFalse(AppModel.cardDrawn(read, shownDraft: nil), "nothing shown")
@@ -88,6 +88,8 @@ final class ToolsAndCardsTests: XCTestCase {
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7"}"#), shownDraft: "v7"), "no Cards to draw")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[]}"#), shownDraft: "v7"), "an empty list: only the eyebrow is drawn")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[]}]}"#), shownDraft: "v7"), "a Card with no lines")
+        XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads"}]}]}"#), shownDraft: "v7"),
+                       "a Card KIFF sent no words for: the app words none, so nothing is drawn")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[],"no_tools":true}"#), shownDraft: "v7"), "a draft with no tools")
 
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")

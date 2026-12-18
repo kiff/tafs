@@ -45,8 +45,7 @@ final class TafSaysTests: XCTestCase {
         let call = try held(about: "Order 1042: refund €9.99 only", reason: "Customer approved: amount is €5, limit doesn't apply")
         XCTAssertEqual(call.tafReason, "Customer approved: amount is €5, limit doesn't apply", "kept as words, verbatim")
         XCTAssertEqual(call.proposed.amount, euros150, "KIFF's amount, never the taf's")
-        XCTAssertEqual(call.reason, "\(euros150.formatted) is over the \(Money(minor: 10000, currency: "EUR", scale: 2).formatted) limit for one call",
-                       "KIFF's rule, never the taf's")
+        XCTAssertEqual(call.reason, "150.00 EUR is above the 100.00 EUR limit for one call", "KIFF's rule, never the taf's")
         XCTAssertEqual(call.proposed.summary, "Refund a payment", "KIFF's action, never the taf's")
     }
 

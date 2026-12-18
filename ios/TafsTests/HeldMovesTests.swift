@@ -30,17 +30,13 @@ final class HeldMovesTests: XCTestCase {
         XCTAssertEqual(Words.NeedsYou.movesUnread, "KIFF couldn't read the amount.")
     }
 
-    /// With KIFF's `moves` sent and no `reason_text`, the reason line is never one worked out from the parameters: the
-    /// €9,999.00 they carry is never drawn, read or unread. Without `moves`, the old line stays, as before.
-    func testTheReasonLineBuildsNoFigureOnceKIFFSendsItsMoves() throws {
-        for moves in [#"{"read":false}"#, #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#, #""oops""#] {
+    /// With no `reason_text`, the reason line is never one worked out from the parameters, `moves` sent or not: the
+    /// €9,999.00 they carry is never drawn, read or unread. The app words no breach itself.
+    func testTheReasonLineBuildsNoFigure() throws {
+        for moves in [#"{"read":false}"#, #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#, #""oops""#, nil] {
             let call = KIFFMapping.held(try held(moves: moves), tafID: UUID())
-            XCTAssertFalse(call.reason.contains("999"), "\(moves): \(call.reason)")
+            XCTAssertFalse(call.reason.contains("999"), "\(moves ?? "no moves"): \(call.reason)")
         }
-        let before = KIFFMapping.held(try held(moves: nil), tafID: UUID())
-        let old = try XCTUnwrap(KIFFMapping.moneyReason(try held(moves: nil)), "the fixture's breach builds the old line")
-        XCTAssertTrue(old.contains("999"), old)
-        XCTAssertEqual(before.reason, old, "no moves: the old line")
     }
 
     func testMovesOfAnotherShapeIsCouldntReadNeverAWorkedOutFigureAndTheHoldStillReads() throws {

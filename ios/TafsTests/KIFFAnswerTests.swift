@@ -6,7 +6,7 @@ import XCTest
 final class KIFFUnitsTests: XCTestCase {
     private func exception(_ extra: String, breach: String = #""quantity":"sum(amount_cents)""#) throws -> KIFFClient.CardException {
         let json = """
-        {"id":"exc-1","proposal_id":"tc-1","subject":"claude","action":"refund","entity_id":"ord_1","status":"held",
+        {"id":"exc-1","proposal_id":"tc-1","subject":"claude","action":"refund","entity_id":"ord_1","status":"held","reason_text":"Over the Card's limit for one call",
          "breaches":[{"mandate_id":"mdt-any","outcome":"limit_reached","limit":2000,"used":1800,"draw":2550,\(breach)}],
          "parameters":{"amount_cents":2550},\(extra)
          "created_at":"2026-10-09T08:00:00Z"}
@@ -75,7 +75,7 @@ final class KIFFUnitsTests: XCTestCase {
 final class KIFFAnswerTests: XCTestCase {
     private let heldJSON = """
     {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"refund-agent","action":"refund_order","entity_id":"ord_4502",
-      "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+      "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z",
       "accounting_version":2}]}
     """

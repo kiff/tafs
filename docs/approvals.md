@@ -87,7 +87,10 @@ The Record keeps the refusal with those words as signed, as what happened ("Refu
 The words only refuse; a changed send is a new hold and a new card. Where KIFF
 sends none, the app writes it, never the machine's reason: money in the app's money words, and
 a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:
-this would be the 21st", in each window's words (`KiffMapping.countReason`). A call Coach's
+this would be the 21st", in each window's words (`KiffMapping.countReason`). iPhone and iPad word no breach
+themselves: without `reason_text`, they draw the breach's or the hold's reason as KIFF sent it, and a hold with none of
+KIFF's words for it is Refuse only, as one read only in part is. A draft Card with terms and none of KIFF's lines (and no
+`category_lines` for the draft) is refused, "KIFF's words for this Card are missing", never drawn blank and signed. A call Coach's
 own agent holds is titled **Coach**, with Coach's mark, never "A taf" (`AppState.holder`).
 
 Over a total, approving once can't pass it, and the card says so. Someone who may use

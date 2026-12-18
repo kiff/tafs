@@ -1,0 +1,2 @@
+- iPhone and iPad: a draft Card's limits are drawn only in KIFF's served lines by category; the app's own wording is gone.
+- iPhone and iPad: a held call's breaches are drawn only in KIFF's words for them; the app's own wording is gone.

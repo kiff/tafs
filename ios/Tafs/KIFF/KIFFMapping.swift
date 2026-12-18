@@ -43,8 +43,8 @@ enum KIFFMapping {
     /// title as KIFF gives it, else the action in words. The title is Setup's, set on the
     /// grant the owner signed, else the vendor's label (kiff/planque#37); the action's own
     /// name, a grant prefix included, stays out (kiff/tafs#138, items 52, 53). Never a name
-    /// made up here. A vendor's label can be shared by several tools (/// review), so where it would read alike, a Card's lines and a held call add the action
-    /// in words (`DraftCard.lines`, `says`); planque refuses two titles alike (kiff/planque#38).
+    /// made up here. A vendor's label can be shared by several tools (/// review), so where it would read alike, a held call adds the action
+    /// in words (`says`); planque refuses two titles alike (kiff/planque#38).
     static func name(_ action: String, title: String?) -> String {
         let t = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return t.isEmpty ? toolWords(action) : visible(t)
@@ -320,11 +320,11 @@ enum KIFFMapping {
     /// `coach`: the account's Setup agent, once the app has connected Coach's tools itself; a
     /// held version_install is Coach's only from it (kiff/tafs#206).
     static func held(_ e: KIFFClient.CardException, tafID: UUID, coach: String? = nil) -> HeldCall {
-        // Once KIFF sends its own view of the amount (`moves`), no figure is built from the call's parameters, here or on
-        // the card: an amount KIFF couldn't read is never shown beside "KIFF couldn't read the amount" (fail-closed).
-        let fromParameters = e.movesField == nil ? moneyReason(e) : nil
-        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? fromParameters ?? countReason(e)
-            ?? reasonBreach(e)?.reason ?? e.reason ?? outcomeText(reasonBreach(e)?.outcome)
+        // Why it's held is KIFF's own words for it (`kiffReason`: `reason_text`, in the reader's language, else the breach's
+        // or the hold's own reason as KIFF sent it). The app never words a breach itself: no amount, limit or count of calls
+        // is written here from the call's parameters or the breach's figures. A hold with none of KIFF's words for it keeps
+        // only the outcome's label and is Refuse only (`partlyRead`).
+        let reason = e.kiffReason ?? outcomeText(reasonBreach(e)?.outcome)
         // A gateway call is filed under its tool call's id, which says nothing to the owner:
         // what it's on is in its arguments, as KIFF keeps them (kiff/tafs#102).
         let name = visible(says(e.action, title: e.title))
@@ -436,39 +436,6 @@ enum KIFFMapping {
             return total
         }
         return e.breaches.first
-    }
-
-    /// Why a call is held, with its amounts written as the app writes money everywhere else
-    /// (kiff/tafs#206 6.8), when KIFF declares the limit's unit and it is the amount's: "€150
-    /// is over the €100 limit for one call". Otherwise nil, and KIFF's own words show.
-    /// A hold over a count of calls, in the Card's words, for a KIFF that doesn't send its own:
-    /// a limit of 0 means each call asks first; otherwise which call this would be. Never the
-    /// machine's "count limit 0 per calendar_day reached".
-    static func countReason(_ e: KIFFClient.CardException) -> String? {
-        guard let b = reasonBreach(e), b.outcome == "limit_reached", b.quantity == "count", let limit = b.limit else { return nil }
-        if limit == 0 { return Words.Card.Held.eachCallAsks }
-        let nth = ordinal((b.used ?? limit) + (b.draw ?? 1))
-        guard let raw = b.window else { return Words.Card.overLimitCallsWould(limit: "\(limit)", nth: "\(nth)") }
-        // A total for each item apart says so, and which item: "… for each invoice id: this would be the 2nd for in_42".
-        let each = b.per.flatMap { $0.isEmpty ? nil : Words.Card.Held.forEach(name: $0.lowercased().replacingOccurrences(of: "_", with: " ")) } ?? ""
-        let item = each.isEmpty ? "" : b.value.flatMap { $0.isEmpty ? nil : Words.Card.Held.forItem(item: $0) } ?? ""
-        return Words.Card.Held.countInWindow(count: Int(limit), window: Window(raw).label, each: each, nth: nth, item: item)
-    }
-
-    /// 1st, 2nd, 3rd, 11th, 21st.
-    static func ordinal(_ n: Int64) -> String {
-        Words.ordinal(Int(n))
-    }
-
-    static func moneyReason(_ e: KIFFClient.CardException) -> String? {
-        guard let b = reasonBreach(e), let limit = b.limit, let unit = b.unit, b.unitAmbiguous != true,
-              let amount = amount(of: e), amount.currency == unit else { return nil }
-        let cap = Money(minor: limit, currency: unit, scale: b.scale ?? amount.scale).formatted
-        switch b.outcome {
-        case "per_action_exceeded": return Words.Card.Held.overOneCall(amount: "\(amount.formatted)", cap: "\(cap)")
-        case "limit_reached": return Words.Card.Held.overTotal(amount: "\(amount.formatted)", cap: "\(cap)")
-        default: return nil
-        }
     }
 
     /// What a held gateway call is on, as KIFF keeps its arguments ("payment_intent: pi_…"): one line an argument,
