@@ -2328,8 +2328,10 @@ sent, no request, a version or v2 words the app can't cover, or the hash differs
 tells the first three apart from Android 1.29.5), the grant's status and `digest_v`, never its id, digest
 or words (`PlanqueClient.mismatchCause`, `mismatchLine`, Android 1.29.4).
 
-**One grant at a time.** Each entry in planque's list is read on its own (`PlanqueClient.grants`). An entry the app can't
-read, such as a `null` where it wants a list, or a missing id, is left out alone, and the others still draw and sign. Before,
+**One grant at a time.** Each entry in planque's list is read on its own (`PlanqueClient.grants`). A `null` where the app
+keeps a default reads as that default, as on the iPhone and the Mac: a request with no tools yet ("see what it offers") comes
+with `tools` and `agent` as `null`, and its card stays (`grantJson`). An entry with no id, or a value of the wrong kind, is
+left out alone, and the others still draw and sign. Before,
 one such entry failed the whole read, and every approval card waited, as on the iPad. Entries keep their places, unread ones
 included, so each grant is still checked against its own entry. The left-out ones write one logcat line, their count alone
 (`unreadableLine`). An answer that isn't a list of grants is still no read at all.

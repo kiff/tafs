@@ -147,14 +147,26 @@ class PlanqueTest {
   }
 
   @Test fun oneGrantThatCantBeReadLeavesOnlyItselfOut() = runTest {
-    // Between two whole grants, one planque wrote with a null where the app wants a list: it alone is left out, and each of
+    // Between two whole grants, one with a value of the wrong kind (a number for its status): it alone is left out, and each of
     // the others is still checked against its own entry, so both still match.
-    val unread = """{"id":"g2","status":"pending","text":"x","digest":"d","request":{"server":"s","agent":null,"tools":null},"events":null}"""
+    val unread = """{"id":"g_bad","status":5}"""
     transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("g1")},$unread,${grant("g3")}]}""")
     val grants = planque().grants()
     assertEquals(listOf("g1", "g3"), grants.map { it.id })
     assertTrue(grants.all { it.digestMatches })
     assertEquals("grants left out, unreadable: 1", PlanqueClient.unreadableLine(1))
+  }
+
+  @Test fun aRequestWithNoToolsYetIsReadAndKeptAsTheIPhoneKeepsIt() = runTest {
+    // "Connect your account to see what it offers": planque writes its tools and agent as null. Read as none, the card stays.
+    val discovery = """{"id":"g2","status":"pending","text":"Connect Stripe to see what it offers.","digest":"d","request":{"server":"mcp.stripe.com","agent":null,"tools":null},"events":null}"""
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("g1")},$discovery]}""")
+    val grants = planque().grants()
+    assertEquals(listOf("g1", "g2"), grants.map { it.id })
+    val kept = grants.single { it.id == "g2" }
+    assertEquals(emptyList<Any>(), kept.request.tools)
+    assertEquals("", kept.request.agent)
+    assertTrue("g1 still matches its own entry", grants.single { it.id == "g1" }.digestMatches)
   }
 
   @Test fun anAnswerThatIsntAListOfGrantsIsStillNoRead() = runTest {

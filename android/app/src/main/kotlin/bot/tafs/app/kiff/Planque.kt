@@ -433,7 +433,7 @@ class PlanqueClient(
     // The grants as planque sent them, numbers as written, so each digest is planque's.
     val raws = grantEntries(String(data))
     // Each read on its own: one planque wrote in a shape this app can't read is left out alone, never every card with it.
-    val decoded = raws.map { runCatching { KiffClient.json.decodeFromJsonElement(Grant.serializer(), it) }.getOrNull() }
+    val decoded = raws.map { runCatching { grantJson.decodeFromJsonElement(Grant.serializer(), it) }.getOrNull() }
     decoded.count { it == null }.takeIf { it > 0 }?.let(::logUnreadable)
     // Each entry's id by its place, unread ones included, so a grant is still checked against its own entry alone.
     val ids = raws.mapIndexed { i, entry -> decoded[i]?.id ?: (((entry as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content ?: "") }
@@ -1077,6 +1077,14 @@ class PlanqueClient(
       val grants = KiffClient.json.parseToJsonElement(text).jsonObject["grants"] ?: return emptyList()
       return grants as? JsonArray ?: throw kotlinx.serialization.SerializationException("planque's grants aren't a list")
     }
+
+    /**
+     * How one grant is read: a `null` where the app keeps a default reads as that default, as the iPhone and the Mac read it
+     * (planque writes a request's `tools` with no `omitempty`, so one with none yet, a "see what it offers" request, may come as
+     * `null`). A grant with no `id`, or a value of the wrong kind, still can't be read, and is left out alone. The digest is
+     * always checked against the entry as sent, never this reading of it.
+     */
+    val grantJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
     /** The diagnostics line for grants left out unread: the count alone. */
     fun unreadableLine(count: Int): String = "grants left out, unreadable: $count"
