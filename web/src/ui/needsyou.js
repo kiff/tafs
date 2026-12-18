@@ -5,8 +5,10 @@
 import { h } from "./dom.js";
 import { timeLeft } from "../held.js";
 
-export function needsYouView({ w, list, tafs, note, now = Date.now(), onBack, onRefuse }) {
-  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")));
+export function needsYouView({ w, list, tafs, note, now = Date.now(), device, asksPhone, onBack, onRefuse, onPair }) {
+  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
+    // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
+    !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
   if (!list) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
   if (list.unreadable) return h("main", {}, top, h("p", { role: "alert" }, w("common.could_not_read_why", { what: w("needs_you.title"), why: list.why ?? "" })));
   const parts = [top];

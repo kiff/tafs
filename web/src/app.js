@@ -19,6 +19,8 @@ import { readConsent, allow } from "./consent.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
 import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
+import { startPairing, endOld } from "./pair.js";
+import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
@@ -111,7 +113,7 @@ async function showNeedsYou() {
   let list = null, note, confirming = null, tick;
   const onBack = () => { stopChat(); showHome(); };
   const redraw = () => root.replaceChildren(...[
-    needsYouView({ w, list, tafs: lastTafs, note, onBack, onRefuse: (hold) => { confirming = hold; redraw(); } }),
+    needsYouView({ w, list, tafs: lastTafs, note, device, asksPhone: Boolean(session.asksPhone), onBack, onPair: showPair, onRefuse: (hold) => { confirming = hold; redraw(); } }),
     confirming && refuseConfirmView({ w, hold: confirming, onCancel: () => { confirming = null; redraw(); }, onConfirm: async () => {
       const hold = confirming;
       confirming = null;
@@ -247,6 +249,36 @@ async function showChat(taf) {
   };
   redraw();
   read();
+}
+
+/**
+ * Adds this browser with the phone: a new key's QR, renewed silently, claimed until the phone signs it. Once the new session
+ * is handed over, it and its key are kept first, then the old view-only session is signed out. Cancel, or a pairing that
+ * doesn't happen, changes nothing: the old key and session stay.
+ */
+function showPair() {
+  stopChat();
+  const old = watch.get();
+  let stop = () => {};
+  const back = () => { stop(); showNeedsYou(); };
+  const begin = () => {
+    stop();
+    draw(pairView({ w, device, name, onCancel: back }));
+    stop = startPairing({
+      fetch, base: hosts.kiff, name,
+      show: (p) => draw(pairView({ w, device, name, p, onCancel: back })),
+      failed: (why) => draw(pairView({ w, device, name, failure: why, onCancel: back, onTryAgain: begin })),
+      done: async (p, session) => {
+        await store.set("device_key", p.keyPair);
+        keyPair = p.keyPair;
+        await watch.keep(session);
+        await endOld({ fetch, base: hosts.kiff, session: old });
+        showNeedsYou();
+      },
+    });
+  };
+  stopChat = () => stop();
+  begin();
 }
 
 async function signOut() {

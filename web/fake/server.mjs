@@ -25,7 +25,7 @@ export function defaultHolds() {
 }
 
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [] };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone" };
 }
 
 const json = (res, status, body) => {
@@ -68,6 +68,22 @@ export function handler(state) {
     if (p === "/fake/kiff/v1/auth/app/terms") return json(res, 200, { terms_version: state.terms });
     const bearer = (req.headers.authorization ?? "").replace(/^Bearer /, "");
 
+    // The phone: it approves the newest pairing KIFF has seen claimed, as a phone that scanned its QR would.
+    if (p === "/fake/phone/approve") {
+      const last = [...state.offers.keys()].pop();
+      if (!last) return json(res, 409, { error: "no_offer" });
+      state.approved.add(last);
+      return json(res, 200, { nonce: last, offer: state.offers.get(last) });
+    }
+    if (p === "/fake/kiff/v1/pair/claim" && req.method === "POST") {
+      const c = JSON.parse(raw || "{}");
+      if (!state.offers.has(c.nonce)) state.offers.set(c.nonce, c);
+      if (!state.approved.has(c.nonce)) return json(res, 400, { error: "authorization_pending" });
+      state.approved.delete(c.nonce);
+      const token = "tok_" + Math.random().toString(36).slice(2);
+      state.sessions.set(token, { tenant: "01faketenant0000000000000", pub: c.pub });
+      return json(res, 200, { access_token: token, tenant: "01faketenant0000000000000", subject: "sub_fake", approval_mode: state.pairMode, expires_in: 0 });
+    }
     if (p === "/fake/revoke") {
       state.sessions.clear();
       return json(res, 200, {});
