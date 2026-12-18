@@ -137,8 +137,9 @@ class CardAnswersTest {
    */
   @Test fun aSecondTapOnAgreeWhileTheFirstsProofIsSignedSendsNothing() = runTest {
     reads()
-    val gate = transport.holdNext("GET /v1/me/devices")
-    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    // The thread read in loadChat signs a read proof first: its devices read names no device, so nothing is cached and the
+    // next devices read is Agree's own.
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[]}""")
     val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
       """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
     val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
@@ -149,6 +150,9 @@ class CardAnswersTest {
     val m = model()
     m.loadCoach()
     m.loadChat(COACH_CHAT)
+    // Agree's proof reads the devices: held, so the first tap is mid-proof when the second comes.
+    val gate = transport.holdNext("GET /v1/me/devices")
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
     val first = async { m.answerCard("confirm", "c1", "agree") }
     runCurrent()
     assertEquals("the first tap waits on its proof", 1, transport.holding.get())
