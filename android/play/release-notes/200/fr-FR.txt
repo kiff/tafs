@@ -1,0 +1,9 @@
+Nouveau :
+• Les Cards de Coach affichent les mots de KIFF pour ce qu'elles permettent, dans les groupes de KIFF.
+• Dans « Connecter des apps », « Demander à Coach » ouvre une nouvelle conversation où l'app est déjà nommée.
+• La mascotte bouge.
+
+Corrections :
+• « Répondez avant » nomme le jour quand ce n'est pas aujourd'hui.
+• Un remplissage de connexion refusé dit désormais pourquoi.
+• Une version installée d'un toucher ne dit plus que chaque écriture vous attend.

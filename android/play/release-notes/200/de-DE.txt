@@ -1,0 +1,9 @@
+Neu:
+• Die Karten von Coach zeigen KIFFs eigene Worte dafür, was sie erlauben, in KIFFs Gruppen.
+• In „Apps verbinden“ startet „Coach fragen“ ein neues Gespräch, in dem die App schon genannt ist.
+• Das Maskottchen bewegt sich.
+
+Korrekturen:
+• „Antworte bis“ nennt den Tag, wenn es nicht heute ist.
+• Ein abgelehntes Ausfüllen bei einer Anmeldung sagt jetzt, warum.
+• Eine mit einem Tippen installierte Version sagt nicht mehr, dass jeder Schreibvorgang auf dich wartet.

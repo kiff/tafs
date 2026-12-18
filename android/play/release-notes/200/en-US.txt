@@ -1,0 +1,9 @@
+New:
+• Coach's Cards show KIFF's own words for what they allow, in KIFF's groups.
+• In Connect apps, Ask Coach starts a new conversation with the app already named.
+• The mascot moves.
+
+Fixes:
+• "Answer by" names the day when it isn't today.
+• A refused sign-in fill now says why.
+• A version installed with a tap no longer says every write waits for you.

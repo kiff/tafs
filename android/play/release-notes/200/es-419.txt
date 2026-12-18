@@ -1,0 +1,9 @@
+Novedades:
+• Las Cards de Coach muestran las propias palabras de KIFF sobre lo que permiten, en los grupos de KIFF.
+• En «Conectar apps», «Preguntar a Coach» inicia una conversación nueva con la app ya nombrada.
+• La mascota se mueve.
+
+Correcciones:
+• «Responde antes de» nombra el día cuando no es hoy.
+• Un llenado de inicio de sesión rechazado ahora dice por qué.
+• Una versión instalada con un toque ya no dice que cada escritura espera por ti.

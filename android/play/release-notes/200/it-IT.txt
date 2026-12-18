@@ -1,0 +1,9 @@
+Novità:
+• Le Card di Coach mostrano le parole di KIFF su ciò che permettono, nei gruppi di KIFF.
+• In «Collega app», «Chiedi a Coach» apre una nuova conversazione con l'app già nominata.
+• La mascotte si muove.
+
+Correzioni:
+• «Rispondi entro» indica il giorno quando non è oggi.
+• Una compilazione di accesso rifiutata ora dice perché.
+• Una versione installata con un tocco non dice più che ogni scrittura aspetta te.

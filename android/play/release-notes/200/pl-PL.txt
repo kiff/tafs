@@ -1,0 +1,9 @@
+Nowości:
+• Karty Coacha pokazują własne słowa KIFF o tym, na co pozwalają, w grupach KIFF.
+• W „Połącz aplikacje” przycisk „Zapytaj Coacha” rozpoczyna nową rozmowę z nazwaną już aplikacją.
+• Maskotka się porusza.
+
+Poprawki:
+• „Odpowiedz do” podaje dzień, gdy to nie dziś.
+• Odrzucone wypełnienie przy logowaniu mówi teraz, dlaczego.
+• Wersja zainstalowana jednym dotknięciem nie mówi już, że każdy zapis czeka na Ciebie.
