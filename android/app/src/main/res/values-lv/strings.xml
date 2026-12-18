@@ -90,8 +90,8 @@
     <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika nosūtīts.</string>
-    <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
-    <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
+    <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
+    <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim.</string>
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>
@@ -1290,6 +1290,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Pievienojot vēlreiz, tev būs vēlreiz jāapstiprina un jāpierakstās."</string>
     <string name="connect_connection_is">Šī savienojuma statuss: %1$s.</string>
     <string name="connect_connection_is_because">Šī savienojuma statuss: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Šī savienojuma nav šajā tālrunī.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Piekļuvi daļai tā lietotņu (%1$s) nevarēja noņemt: noņem to sadaļā “Pievienot lietotnes”."</string>
     <string name="connect_connections_disconnected">" Tā piekļuve lietotnēm ir noņemta."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nevarēja notīrīt. Mēģini vēlreiz.</string>

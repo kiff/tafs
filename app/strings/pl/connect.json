@@ -68,6 +68,7 @@
   "connect.connecting_again_asks_you_approve": " Ponowne połączenie wymaga ponownego zatwierdzenia i zalogowania.",
   "connect.connection_is": "To połączenie ma stan {status}.",
   "connect.connection_is_because": "To połączenie ma stan {status}: {reason}",
+  "connect.connection_not_on_phone": "Tego połączenia nie ma na tym telefonie.",
   "connect.connections_could_not_disconnected_disconnect": " Nie udało się usunąć dostępu do części jego aplikacji ({left}): usuń go w Połącz aplikacje.",
   "connect.connections_disconnected": " Jego dostęp do aplikacji został usunięty.",
   "connect.could_not_cleared_try_again": "Nie udało się wyczyścić: {left}. Spróbuj ponownie.",
