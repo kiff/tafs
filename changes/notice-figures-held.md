@@ -1,0 +1,1 @@
+- **tafs cloud:** a rules notice whose Card lines state a figure no rule it names carries can't be signed, for every rule, not only a pay's. Coach hears which line and figure, and shows the rules again.
