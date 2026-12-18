@@ -21,7 +21,8 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     const built = cardsFor(BRIEF);
     expect(built).toEqual([{ id: lookupsCardID("refunds-x"), subject: "refunds-x", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "read_charge", opens: [{ class: "money" }] }],
-      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }]);
+      // No total of its own: KIFF adds its count on accept, bound by the openings digest the owner signs (2.4 (b)).
+      aggregates: [] }]);
     // The Eval's draft, with the built lookups' Card in place of Coach's: nothing for the lookup check to refuse.
     expect(moneyLookupsOff([REFUND, READS, ...built.map(asKiffShows)], GRANTS)).toBeUndefined();
   });
@@ -81,7 +82,7 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(built).toEqual([{ id: payCardID("shop-x", "browse_pay_k3zz"), subject: "shop-x", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "browse_pay_k3zz", opens: [{ class: "money" }], purchase: { mode: "within_limits", currency: "EUR",
         categories: ["stationery_stores_office_and_school_supply_stores"], per_purchase: 5000, per_day: 20000, purchases_per_day: 3, ways: ["card_on_page", "shop_system"] } }],
-      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }]);
+      aggregates: [] }]);
     expect(payRulesOff(PAY_GRANTS, built, [within], ["card_on_page", "shop_system"])).toBeUndefined();
     expect(payShapeOff(built)).toBeUndefined();
     expect(browseOpensOff(built)).toBeUndefined();
@@ -178,12 +179,12 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect((built[0] as { cards: Array<{ aggregates: unknown[] }> }).cards[0]!.aggregates).toEqual([{ quantity: "count", limit: 10, window: "calendar_day" }]);
   });
 
-  // KIFF's guard goes where KIFF puts one (cloud's kiffWantsGuard): beside no total of the owner's. A Card carrying it where
-  // KIFF puts none is refused once signed or issued, and one lacking it where KIFF puts one is drafted again.
-  it("carries KIFF's guard exactly where KIFF puts one: the lookups' and the pay's Cards, never the fill and click Card", () => {
+  // KIFF's ceiling is KIFF's to add (2.4 (b)): on accept, where its rules put it, bound by the openings digest the owner
+  // signs. tafs cloud writes it on no Card it builds, so its copy can never drift from KIFF's rules.
+  it("carries no ceiling of KIFF's on any Card it builds: KIFF adds it on accept", () => {
     const guarded = (c: { aggregates: Array<Record<string, unknown>> }) => c.aggregates.some((a) => a.origin === "guard");
     const shop: Brief = { ...payBrief([within]), tools: [...payBrief([within]).tools, { name: "browse_act", readOnly: false, kiffClass: "irreversible" }, { name: "read_charge", readOnly: true, kiffClass: "money" }] };
     const verdicts = Object.fromEntries(cardsFor(shop).map((c) => [c.id, guarded(c as { aggregates: Array<Record<string, unknown>> })]));
-    expect(verdicts).toEqual({ [lookupsCardID("shop-x")]: true, [browserActCardID("shop-x")]: false, [payCardID("shop-x", "browse_pay_k3zz")]: true });
+    expect(verdicts).toEqual({ [lookupsCardID("shop-x")]: false, [browserActCardID("shop-x")]: false, [payCardID("shop-x", "browse_pay_k3zz")]: false });
   });
 });

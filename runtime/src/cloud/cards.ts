@@ -7,7 +7,7 @@
  * prescribes (moneyCardsOff, moneyLookupsOff, browseOpensOff, payRulesOff and payShapeOff).
  */
 import type { Way } from "./buy-route.js";
-import { type AgreedRule, grantSuffix as grantSuffixOf, isCheckoutPay, KIFF_COUNT_A_DAY, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { type AgreedRule, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -57,7 +57,7 @@ export const lookupsCardID = (agent: string) => `${agent}-money-lookups`;
 
 /**
  * The money lookups' Card: the taf's lookups alone, never a refund's or any other tool's, each grant opening money and
- * nothing else with no cap, KIFF's own count its only total (never shown to the owner), and held for the owner, since
+ * nothing else with no cap, no total of its own (KIFF adds its count on accept, never shown to the owner), and held for the owner, since
  * KIFF asks before each money-class call and a Card set to refuse would refuse that ask. Undefined with no lookup.
  */
 export function lookupsCard(brief: Brief): BuiltCard | undefined {
@@ -69,7 +69,8 @@ export function lookupsCard(brief: Brief): BuiltCard | undefined {
     domain: "gateway",
     on_exceed: "owner",
     grants: lookups.map((t) => ({ action: t.name, opens: [{ class: "money" }] })),
-    aggregates: [{ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" }],
+    // No total of its own: KIFF adds its count on accept (its rule 2), bound by the openings digest the owner signs.
+    aggregates: [],
   };
 }
 
@@ -104,7 +105,7 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
 
 /**
  * The browser's pay Card, one per pay: its grant opens money and carries the purchase rule the owner's agreed rule gives
- * (purchaseOf), with their currency and categories, and nothing else: no per_action_max, and no total but KIFF's count,
+ * (purchaseOf), with their currency and categories, and nothing else: no per_action_max, and no total (KIFF adds its own count on accept),
  * since a pay's describe and its pay are each a call and a count of calls stops purchases before the rule is read. Held
  * for the owner. With no rule, no ways, ways they didn't tick or a figure a purchase rule can't hold, it builds nothing
  * and says why: those are the person's to answer (work#1319 §4), never the builder's.
@@ -122,7 +123,8 @@ export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | Pa
     domain: "gateway",
     on_exceed: "owner",
     grants: [{ action: tool.name, opens: [{ class: "money" }], purchase: { mode, currency: brief.pay.currency, categories: [...brief.pay.categories], ...limits, ways } }],
-    aggregates: [{ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" }],
+    // No total of its own: KIFF adds its count on accept (its rule 4), bound by the openings digest the owner signs.
+    aggregates: [],
   } };
 }
 
