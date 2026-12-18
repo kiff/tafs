@@ -198,7 +198,8 @@ export function handler(state) {
     if (p === "/fake/cloud/v1/home") {
       if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
       const fixture = JSON.parse(await readFile(path.join(ROOT, "contracts", state.home), "utf8"));
-      return json(res, 200, fixture.answer);
+      // A test may add Needs you's parts Home serves (Coach waiting, a taf's question, an app to sign in again).
+      return json(res, 200, state.homeNeeds ? { ...fixture.answer, ...state.homeNeeds } : fixture.answer);
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });

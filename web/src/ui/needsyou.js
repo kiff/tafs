@@ -5,8 +5,29 @@
 import { h } from "./dom.js";
 
 import { timeLeft, refusable } from "../held.js";
+import { anyPart } from "../needsparts.js";
 
-export function needsYouView({ w, list, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk }) {
+/** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, then apps to sign in again. */
+function partsView(w, home, { onOpenCoach, onOpenTaf, onApps }) {
+  const out = [];
+  for (const c of home.coach) {
+    out.push(h("section", { class: "hold part", "data-coach": c.session }, h("p", {}, c.line),
+      h("button", { class: "approve", onclick: () => onOpenCoach(c) }, c.open)));
+  }
+  for (const r of home.replies) {
+    out.push(h("section", { class: "hold part", "data-reply": r.session }, h("div", { class: "hold-top" }, h("span", {}, r.taf.name)),
+      h("p", {}, r.line), r.question ? h("div", { class: "taf-says" }, h("p", {}, r.question)) : null,
+      h("button", { class: "approve", onclick: () => onOpenTaf(r) }, r.open)));
+  }
+  for (const c of home.reconnects) {
+    out.push(h("section", { class: "hold part", "data-reconnect": c.id }, h("div", { class: "hold-top" }, h("span", {}, c.taf.name)),
+      h("strong", {}, c.title), c.line ? h("p", { class: "soft" }, c.line) : null,
+      h("button", { class: "approve", onclick: () => onApps(c) }, c.signIn)));
+  }
+  return out;
+}
+
+export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps }) {
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
@@ -14,8 +35,11 @@ export function needsYouView({ w, list, tafs, note, now = Date.now(), device, as
   if (list.unreadable) return h("main", {}, top, h("p", { role: "alert" }, w("common.could_not_read_why", { what: w("needs_you.title"), why: list.why ?? "" })));
   const parts = [top];
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
+  // Home's parts first, as the Mac lists them before held calls.
+  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps }));
   if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
-  if (!list.holds.length) {
+  // "Nothing needs you" only when every list is empty.
+  if (!list.holds.length && !anyPart(home)) {
     parts.push(h("section", { class: "half" }, h("p", {}, w("needs_you.nothing"))));
     return h("main", {}, parts);
   }

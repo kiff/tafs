@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { needsParts, anyPart } from "../src/needsparts.js";
+
+export const PARTS = {
+  coach_waiting: [{ taf: "coach-1", session: "s9", run: "r9", since: "2026-12-18T10:00:00Z", words: { line: "Coach is waiting on you: the refunds' Card.", open: "Open", set_aside: "Set aside" } }],
+  replies_waiting: [{ taf: { id: "taf-aaaa0000000000000000", name: "Rae" }, run: "r1", session: "s1", card: "q1", question: "Which order first?", choices: ["Oldest", "Largest"], since: "2026-12-18T09:00:00Z", until: "2026-12-19T09:00:00Z", words: { line: "Rae asked you a question.", open: "Reply" } }],
+  reconnects: [{ kind: "reconnect", id: "connection:taf-aaaa0000000000000000:gmail", taf: { id: "taf-aaaa0000000000000000", name: "Rae" }, vendor: "Gmail", words: { title: "Gmail needs signing in again", line: "Rae can't read mail until then.", sign_in: "Sign in again" } }],
+};
+
+test("Home's parts of Needs you read whole, each in tafs cloud's words; one that doesn't read is left out", () => {
+  const p = needsParts(PARTS);
+  assert.deepEqual(p.coach, [{ session: "s9", line: "Coach is waiting on you: the refunds' Card.", open: "Open" }]);
+  assert.deepEqual(p.replies[0], { taf: { id: "taf-aaaa0000000000000000", name: "Rae" }, session: "s1", question: "Which order first?", line: "Rae asked you a question.", open: "Reply" });
+  assert.equal(p.reconnects[0].signIn, "Sign in again");
+  assert.equal(anyPart(p), true);
+  const half = needsParts({
+    coach_waiting: [{ session: "s", words: { line: "x" } }],
+    replies_waiting: [{ taf: { id: "t" }, session: "s", words: { line: "x", open: "y" } }],
+    reconnects: [{ kind: "other", id: "c", taf: { id: "t", name: "n" }, words: { title: "t", sign_in: "s" } }],
+  });
+  assert.deepEqual(half, { coach: [], replies: [], reconnects: [] });
+  assert.equal(anyPart(needsParts({})), false);
+  assert.equal(anyPart(undefined), false);
+});
