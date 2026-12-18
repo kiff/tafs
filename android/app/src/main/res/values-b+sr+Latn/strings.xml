@@ -91,6 +91,7 @@
     <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije poslato.</string>
     <string name="approval_ask_no_answer_unnamed">Nema odgovora sa vašeg telefona. Ništa nije poslato.</string>
     <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s.</string>
+    <string name="approval_ask_paused_row">Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena, ostala su bez odgovora ili su otkazana.</string>
     <string name="approval_ask_paused_unnamed">Ovaj računar zasad ne može da traži od vašeg telefona.</string>
     <string name="approval_ask_stale">Zahtev se promenio dok je čekao na uređaju %1$s. Ništa nije odobreno: zatražite ponovo da vidite novi.</string>
     <string name="approval_ask_stale_asker">Ovaj zahtev se promenio nakon što ga je uređaj %1$s zatražio. Ništa nije odobreno: zatražite ponovo sa uređaja %1$s da vidite novi.</string>
@@ -128,6 +129,7 @@
     <string name="approval_key_lost">Prijavite se ponovo KIFF-om da biste odobravali sa ovog telefona.</string>
     <string name="approval_key_not_accepted">KIFF nije prihvatio ključ za odobravanje ovog uređaja. Pokušajte ponovo.</string>
     <string name="approval_key_not_accepted_support">I dalje ne radi? Pišite na support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Dozvolite ovom računaru da ponovo traži</string>
     <string name="approval_locked_after_too_many_tries">%1$s je zaključan posle previše pokušaja. Zaključajte ovaj uređaj (%2$s), otključajte ga šifrom, pa proverite ponovo.</string>
     <string name="approval_locked_unlock_device">%1$s je zaključan posle previše pokušaja. Otključajte ovaj uređaj šifrom, pa pokušajte ponovo.</string>
     <string name="approval_new_fingerprint">Ako kasnije dodate još jedan otisak prsta, odobravanje na ovom telefonu prestaje dok ga ponovo ne odobrite.</string>

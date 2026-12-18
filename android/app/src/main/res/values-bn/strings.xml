@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।</string>
     <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না।</string>
+    <string name="approval_ask_paused_row">থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে, কোনো উত্তর পায়নি বা বাতিল হয়েছে।</string>
     <string name="approval_ask_paused_unnamed">এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।</string>
     <string name="approval_ask_stale">%1$s-এ অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।</string>
     <string name="approval_ask_stale_asker">%1$s চাওয়ার পরে এই অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে %1$s থেকে আবার চান।</string>
@@ -127,6 +128,7 @@
     <string name="approval_key_lost">এই ফোন থেকে অনুমোদন করতে আবার KIFF দিয়ে সাইন ইন করুন।</string>
     <string name="approval_key_not_accepted">KIFF এই ডিভাইসের অনুমোদন কী গ্রহণ করেনি। আবার চেষ্টা করুন।</string>
     <string name="approval_key_not_accepted_support">এখনও কাজ করছে না? support@kiff.dev-এ লিখুন।</string>
+    <string name="approval_let_ask_again">এই কম্পিউটারকে আবার চাইতে দিন</string>
     <string name="approval_locked_after_too_many_tries">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই %2$s লক করুন, পাসকোড দিয়ে আনলক করুন, তারপর আবার যাচাই করুন।</string>
     <string name="approval_locked_unlock_device">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই ডিভাইস পাসকোড দিয়ে আনলক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="approval_new_fingerprint">পরে আরেকটি আঙুলের ছাপ যোগ করলে, আবার অনুমোদন না করা পর্যন্ত এই ফোনে অনুমোদন বন্ধ থাকে।</string>

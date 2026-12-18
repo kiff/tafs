@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">პასუხი არ მოსულა მოწყობილობიდან: %1$s. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_no_answer_unnamed">პასუხი არ მოსულა თქვენი ტელეფონიდან. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_paused">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$s.</string>
+    <string name="approval_ask_paused_row">შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა, უპასუხოდ დარჩა ან გაუქმდა.</string>
     <string name="approval_ask_paused_unnamed">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე.</string>
     <string name="approval_ask_stale">მოთხოვნა შეიცვალა, სანამ ელოდებოდა მოწყობილობაზე: %1$s. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ.</string>
     <string name="approval_ask_stale_asker">ეს მოთხოვნა შეიცვალა მას შემდეგ, რაც ის მოითხოვა მოწყობილობამ: %1$s. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ მოწყობილობიდან: %1$s.</string>
@@ -127,6 +128,7 @@
     <string name="approval_key_lost">კვლავ შედით KIFF-ით, რომ ამ ტელეფონიდან დაამტკიცოთ.</string>
     <string name="approval_key_not_accepted">KIFF-მა ამ მოწყობილობის დამტკიცების გასაღები არ მიიღო. სცადეთ ხელახლა.</string>
     <string name="approval_key_not_accepted_support">მაინც არ მუშაობს? მისწერეთ support@kiff.dev-ზე.</string>
+    <string name="approval_let_ask_again">ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს</string>
     <string name="approval_locked_after_too_many_tries">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. ჩაკეტეთ ეს მოწყობილობა (%2$s), განბლოკეთ მისი პაროლით, შემდეგ შეამოწმეთ ხელახლა.</string>
     <string name="approval_locked_unlock_device">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. განბლოკეთ ეს მოწყობილობა მისი პაროლით, შემდეგ სცადეთ ხელახლა.</string>
     <string name="approval_new_fingerprint">თუ მოგვიანებით სხვა თითის ანაბეჭდს დაამატებთ, ამ ტელეფონზე დამტკიცება შეწყდება, სანამ ხელახლა არ დაამტკიცებთ.</string>

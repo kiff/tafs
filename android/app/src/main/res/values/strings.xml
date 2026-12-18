@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
     <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was sent.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now.</string>
+    <string name="approval_ask_paused_row">Paused: three of its asks in an hour were declined, went unanswered or were cancelled.</string>
     <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now.</string>
     <string name="approval_ask_stale">The request changed while it waited on %1$s. Nothing was approved: ask again to see the new one.</string>
     <string name="approval_ask_stale_asker">This request changed after %1$s asked. Nothing was approved: ask again from %1$s to see the new one.</string>
@@ -127,6 +128,7 @@
     <string name="approval_key_lost">Sign in with KIFF again to approve from this phone.</string>
     <string name="approval_key_not_accepted">KIFF didn\'t accept this device\'s approval key. Try again.</string>
     <string name="approval_key_not_accepted_support">Still not working? Write to support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Let this computer ask again</string>
     <string name="approval_locked_after_too_many_tries">%1$s is locked after too many tries. Lock this %2$s, unlock it with its passcode, then check again.</string>
     <string name="approval_locked_unlock_device">%1$s is locked after too many tries. Unlock this device with its passcode, then try again.</string>
     <string name="approval_new_fingerprint">If you add another fingerprint later, approving on this phone stops until you approve it again.</string>

@@ -90,6 +90,7 @@
     <string name="approval_ask_no_answer">Pas de réponse de l\'appareil %1$s. Rien n\'a été envoyé.</string>
     <string name="approval_ask_no_answer_unnamed">Pas de réponse de votre téléphone. Rien n\'a été envoyé.</string>
     <string name="approval_ask_paused">Cet ordinateur ne peut plus rien demander à l\'appareil %1$s pour l\'instant.</string>
+    <string name="approval_ask_paused_row">En pause : en une heure, trois de ses demandes ont été refusées, sont restées sans réponse ou ont été annulées.</string>
     <string name="approval_ask_paused_unnamed">Cet ordinateur ne peut plus rien demander à votre téléphone pour l\'instant.</string>
     <string name="approval_ask_stale">La demande a changé pendant qu\'elle attendait sur l\'appareil %1$s. Rien n\'a été approuvé : redemandez pour voir la nouvelle.</string>
     <string name="approval_ask_stale_asker">Cette demande a changé après que l\'appareil %1$s l\'a faite. Rien n\'a été approuvé : redemandez depuis l\'appareil %1$s pour voir la nouvelle.</string>
@@ -127,6 +128,7 @@
     <string name="approval_key_lost">Reconnectez-vous avec KIFF pour approuver depuis ce téléphone.</string>
     <string name="approval_key_not_accepted">KIFF n\'a pas accepté la clé d\'approbation de cet appareil. Réessayez.</string>
     <string name="approval_key_not_accepted_support">Toujours pas ? Écrivez à support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Autoriser cet ordinateur à demander à nouveau</string>
     <string name="approval_locked_after_too_many_tries">%1$s est verrouillé après trop de tentatives. Verrouillez %3$s, déverrouillez-le avec son code, puis vérifiez à nouveau.</string>
     <string name="approval_locked_unlock_device">%1$s est verrouillé après trop de tentatives. Déverrouillez cet appareil avec son code, puis réessayez.</string>
     <string name="approval_new_fingerprint">Si vous ajoutez plus tard une autre empreinte, l\'approbation sur ce téléphone s\'arrête jusqu\'à ce que vous l\'approuviez à nouveau.</string>

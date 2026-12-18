@@ -1907,8 +1907,8 @@ refusal reads "{app} is connected: the reads Coach makes while it sets up weren'
 ## A taf's question
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
-`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
-cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). Every
+taf has it. The app decides nothing about it.
 
 - **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
   the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
@@ -2327,6 +2327,14 @@ for each digest: which way it failed (a list of another length, an id repeated, 
 sent, no request, a version or v2 words the app can't cover, or the hash differs; `unpairedCause`
 tells the first three apart from Android 1.29.5), the grant's status and `digest_v`, never its id, digest
 or words (`PlanqueClient.mismatchCause`, `mismatchLine`, Android 1.29.4).
+
+**One grant at a time.** Each entry in planque's list is read on its own (`PlanqueClient.grants`). A `null` where the app
+keeps a default reads as that default, as on the iPhone and the Mac: a request with no tools yet ("see what it offers") comes
+with `tools` and `agent` as `null`, and its card stays (`grantJson`). An entry with no id, or a value of the wrong kind, is
+left out alone, and the others still draw and sign. Before,
+one such entry failed the whole read, and every approval card waited, as on the iPad. Entries keep their places, unread ones
+included, so each grant is still checked against its own entry. The left-out ones write one logcat line, their count alone
+(`unreadableLine`). An answer that isn't a list of grants is still no read at all.
 
 ## Signing
 

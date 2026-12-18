@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
     <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
+    <string name="approval_ask_paused_row">Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté, zostali bez odpovede alebo boli zrušené.</string>
     <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>
     <string name="approval_ask_stale">Žiadosť sa počas čakania v zariadení %1$s zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.</string>
     <string name="approval_ask_stale_asker">Táto žiadosť sa zmenila potom, ako o ňu požiadalo zariadenie %1$s. Nič sa neschválilo: požiadajte znova zo zariadenia %1$s, aby ste videli novú.</string>
@@ -129,6 +130,7 @@
     <string name="approval_key_lost">Ak chcete schvaľovať z tohto telefónu, prihláste sa znova cez KIFF.</string>
     <string name="approval_key_not_accepted">KIFF neprijal schvaľovací kľúč tohto zariadenia. Skúste to znova.</string>
     <string name="approval_key_not_accepted_support">Stále to nefunguje? Napíšte na support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Povoľte tomuto počítaču znova žiadať</string>
     <string name="approval_locked_after_too_many_tries">%1$s je po príliš mnohých pokusoch zamknuté. Zamknite tento %2$s, odomknite ho kódom a skontrolujte to znova.</string>
     <string name="approval_locked_unlock_device">%1$s je po príliš mnohých pokusoch zamknuté. Odomknite toto zariadenie kódom a skúste to znova.</string>
     <string name="approval_new_fingerprint">Ak neskôr pridáte ďalší odtlačok prsta, schvaľovanie v tomto telefóne prestane fungovať, kým ho znova neschválite.</string>
