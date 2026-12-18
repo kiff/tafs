@@ -938,12 +938,11 @@ export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each ca
 export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner before each call of "${tool}" (money), and holds that ask only on a Card that comes home; the rules the owner agreed give "${tool}" only Cards set to refuse, so every call of it would be refused. Those Cards are the owner's agreed limits: never change them, and never tell the owner a limit changed. Tell the owner that under these rules KIFF refuses every call, those under their limits too, and ask whether calls under their limits should wait for them instead. If they say yes, show the rules again with that figure, which asks, beside their refused limits, and draft once they tap agree. Until then, change nothing.`;
 
 /**
- * Said when a read the owner agreed asks them each time would run unasked (askUnheld): KIFF's gate on the draft is the
- * one truth. Either the Card makes KIFF ask (the money lookups' Card, its grant opening money, no kind of its own lowering
- * the class), or, where KIFF runs the tool as a plain read, the owner agrees to that first: most reads flow (the owner's
- * rule for 2.6, 18 Dec), and a notice that says otherwise isn't what's signed.
+ * Said when a read the owner agreed asks them each time isn't proved to ask (askUnheld): KIFF's gate on the draft is the
+ * one truth, and a grant with none (no class stored under its name) proves nothing. The owner's words win over reads'
+ * default to go ahead (the owner's rule for 2.6, 18 Dec), so Coach keeps the ask: never re-agrees it as a read unasked.
  */
-export const ASK_UNHELD = (tool: string, action: string, gate: string) => `failed: the rules the owner agreed say "${tool}" asks them each time, but KIFF would run every call of "${action}" on these Cards without asking (its gate on the draft is "${gate}"), so the Card isn't what they agreed. If KIFF classes it money, put it on the money lookups' Card: its grant opens [{class: "money"}] alone, with no kind of its own, no total, on_exceed "owner", and draft it again changing nothing else. If KIFF runs it as a read, show the rules again with its row as a read ("KIFF adds it"), every other line as it was, and draft once the owner taps agree.`;
+export const ASK_UNHELD = (tool: string, action: string, gate: string) => `failed: the rules the owner agreed say "${tool}" asks them each time, but ${gate ? `KIFF would run calls of "${action}" on these Cards without asking (its gate on the draft is "${gate}")` : `KIFF has no class stored for "${action}" on these Cards, so nothing proves it asks: name it on the Card as KIFF's connection list names the tool`}, so the Card isn't what they agreed. Keep the ask: every Card covering "${action}" holds each call for the owner (on the money lookups' Card, its grant opening [{class: "money"}] alone, with no kind of its own, no total, on_exceed "owner"; or a count of 0 a day on a Card with on_exceed "owner"), and draft it again changing nothing else. Never show it to the owner as a read that goes ahead unless they ask for that.`;
 
 /**
  * The first tool KIFF asks the owner for, as its draft shows it (gate "asks", or gate_else "asks" for the calls of a tool

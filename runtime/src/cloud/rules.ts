@@ -639,9 +639,9 @@ function asksEachTime(rule: AgreedRule): boolean {
 
 /**
  * The first read the owner agreed asks them each time (asksEachTime: "Asks you each time for now", or "0 a day, asked")
- * that KIFF would run unasked on the draft's Cards: every grant covering it carries KIFF's gate, and on none of them
- * does every call ask. Only KIFF's word on the grant is
- * read, never a class guessed here: a grant with no gate (KIFF served none) is never a reason to refuse. A signed `kind`
+ * that KIFF wouldn't be proved to ask on the draft's Cards: every grant covering it must carry KIFF's gate, and every
+ * call must ask on each. Only KIFF's word on the grant is read, never a class guessed here: a grant with no gate (KIFF has
+ * no class stored under that name) is unproved, and refused. A signed `kind`
  * lowers the class KIFF decides a call in (kiff/cloud card_gate.go gateClassOf), and a class KIFF doesn't gate runs
  * every call, so the shape of a lookup's Card alone doesn't hold an ask (a Setup Eval, 18 Dec: the charge read was
  * agreed as asking each time and signed with gate "none").
@@ -659,14 +659,20 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
         const gs = (raw as { grants?: unknown }).grants;
         return (Array.isArray(gs) ? gs : []).filter((x) => fold((x as { action?: unknown }).action) === name) as Array<Record<string, unknown>>;
       });
-      if (!covering.length || covering.some((x) => !fold(x.gate))) continue;
-      // Every call asks: a grant whose gate asks, or, for a tool that hands out access on some calls (gate_why "access"),
-      // the calls that hand out ask or are refused and every other call (gate_else) asks. gate "asks" beside gate_else
-      // "none" leaves the other calls unasked.
-      const asks = covering.some((x) => fold(x.gate_why) === "access"
+      if (!covering.length) continue;
+      // No gate on a covering grant: KIFF has no class stored under that name (a tool planque names one way and KIFF's
+      // gateway another), so nothing says it asks: unproved is refused (a Setup Eval, 18 Dec: the charge read's Card
+      // named a tool KIFF stored under another name, and its calls ran unasked).
+      const unknown = covering.find((x) => !fold(x.gate));
+      if (unknown) return { tool: t.title || t.name || t.tool || name, action: name, gate: "" };
+      // Every covering grant asks before every call: a grant whose gate asks, or, for a tool that hands out access on
+      // some calls (gate_why "access"), the calls that hand out ask or are refused and every other call (gate_else)
+      // asks. gate "asks" beside gate_else "none" leaves the other calls unasked.
+      const holds = (x: Record<string, unknown>) => fold(x.gate_why) === "access"
         ? fold(x.gate_else) === "asks" && ["asks", "closed"].includes(fold(x.gate))
-        : fold(x.gate) === "asks");
-      if (!asks) return { tool: t.title || t.name || t.tool || name, action: name, gate: fold(covering[0]!.gate) };
+        : fold(x.gate) === "asks";
+      const off = covering.find((x) => !holds(x));
+      if (off) return { tool: t.title || t.name || t.tool || name, action: name, gate: fold(off.gate_why) === "access" ? fold(off.gate_else) : fold(off.gate) };
     }
   }
   return undefined;

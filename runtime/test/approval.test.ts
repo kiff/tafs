@@ -4839,9 +4839,18 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // The calls that hand out are refused and every other one asks: ok.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("closed", { gate_why: "access", gate_else: "asks" })];
     expect(await check()).toMatchObject({ outcome: "ok" });
-    // No gate served (an older KIFF): nothing guessed here, ok as before.
+    // No gate served (KIFF has no class stored under that name, as when planque and KIFF's gateway name the tool apart):
+    // unproved, refused, and Coach hears to name the tool as KIFF's list does.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup()];
-    expect(await check()).toMatchObject({ outcome: "ok" });
+    const unknown = await check();
+    expect(unknown).toMatchObject({ code: "rules_ask_unheld" });
+    expect(String(unknown.answer)).toContain(ASK_UNHELD("Read a charge", "read_charge_k3", ""));
+    expect(String(unknown.answer)).toContain("KIFF has no class stored for \"read_charge_k3\"");
+    // One covering Card asks, another runs it unasked (or carries no gate): every covering Card must ask.
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks"), { ...lookup("none"), id: "c4" }];
+    expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks"), { ...lookup(), id: "c4" }];
+    expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
   });
 
   // "0 a day, asked" says the same as no figure: every call asks. Agreed so, a read KIFF runs unasked is refused too.
@@ -4856,6 +4865,19 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks")];
     expect(await check()).not.toMatchObject({ code: "rules_ask_unheld" });
+  });
+
+  // Reads go ahead by default (the owner's rule for 2.6, 18 Dec): a read agreed as going ahead, run unasked, isn't this
+  // check's, whatever its gate.
+  it("leaves a read agreed as going ahead to run unasked", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const t = await setUp("refuse", theTools);
+    t.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }]);
+    const check = async () => (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    for (const gate of ["none", undefined]) {
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "read_charge_k3", ...(gate ? { gate } : {}) }] }];
+      expect(await check()).not.toMatchObject({ code: "rules_ask_unheld" });
+    }
   });
 
   // A pay the owner agreed buys within its limits without asking is signed so, its purchase rule the agreed one.
