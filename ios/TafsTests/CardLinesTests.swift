@@ -10,17 +10,12 @@ final class CardLinesTests: XCTestCase {
         return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
     }
 
-    /// KIFF serves the lines as `category_lines`; an older KIFF's `lines` is read only when the new key is absent.
-    func testTheLinesAreReadFromCategoryLinesAndAnOlderKIFFsLinesOnlyWithout() throws {
+    /// KIFF serves the lines as `category_lines`, and only those are read: a top-level `lines`, which KIFF no longer serves,
+    /// is not (as Windows and Linux).
+    func testTheLinesAreReadFromCategoryLinesOnly() throws {
         let line = #"[{"group":"goes_ahead","category":"read","words":"Read product pages"}]"#
         XCTAssertEqual(try draft(line).mayDo?.lines.map(\.words), ["Read product pages"], "category_lines")
-        XCTAssertEqual(try draft(line, key: "lines").mayDo?.lines.map(\.words), ["Read product pages"], "an older KIFF's lines")
-        let both = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","category_lines":[{"group":"cant","category":"money","words":"Pay"}],"lines":[{"group":"goes_ahead","category":"read","words":"Read"}]}"#
-        let d = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(both.utf8))
-        XCTAssertEqual(d.mayDo?.lines.map(\.words), ["Pay"], "the new key wins")
-        // A category_lines that doesn't read keeps none, and never falls back to an older lines beside it.
-        let bad = #"{"id":"d1","agent_id":"a1","status":"draft","version":"v1","category_lines":[{"group":"later","category":"read","words":"x"}],"lines":[{"group":"goes_ahead","category":"read","words":"Read"}]}"#
-        XCTAssertEqual(try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(bad.utf8)).mayDo?.isEmpty, true, "no fallback")
+        XCTAssertNil(try draft(line, key: "lines").mayDo, "only lines: no lines, the Cards' are drawn")
     }
 
     func testTheLinesAreReadInTheApprovalsOrder() throws {

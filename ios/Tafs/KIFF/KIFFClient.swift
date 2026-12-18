@@ -1623,20 +1623,13 @@ final class KIFFClient {
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
         /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
-        /// category and served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
-        var mayDo: MayDoLines? {
-            get { categoryLines ?? olderLines }
-            set { categoryLines = newValue; olderLines = nil }
-        }
-        /// KIFF serves the lines as `category_lines`; a KIFF from before it named them `lines`, read only when the new key
-        /// is absent (as Windows' and Linux's, tafs-windows#556 and tafs-linux#319). A `category_lines` that doesn't read is
-        /// none, not a reason to read the older key: the approval then draws the Cards' lines.
-        private var categoryLines: MayDoLines? = nil
-        private var olderLines: MayDoLines? = nil
+        /// category and served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before. Only
+        /// that key, as tafs-windows#556 and tafs-linux#319: KIFF no longer serves a draft's top-level `lines`.
+        var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case categoryLines = "category_lines", olderLines = "lines"
+            case mayDo = "category_lines"
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none

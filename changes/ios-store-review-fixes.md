@@ -1,3 +1,0 @@
-- **iPhone and iPad: credit packs are listed by credits, fewest first.** The First month pack still leads while it can be bought.
-- iPhone and iPad: Ask Coach on Connected apps opens a new Coach conversation with "Help me connect {app} for a taf." written in the box, nothing sent; and Connected apps says once why apps connect through Coach.
-- iPhone and iPad: Coach's approval reads KIFF's draft lines by category as KIFF serves them (`category_lines`), an older KIFF's `lines` only without them.
