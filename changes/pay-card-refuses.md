@@ -1,0 +1,1 @@
+- **Coach:** a Card that buys at a checkout refuses past its limits whether each purchase asks or not, so KIFF can require it of every buying Card. A purchase that asks each time still asks the owner, through its purchase rule.

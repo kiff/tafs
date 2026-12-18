@@ -66,7 +66,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   line for line, never merged ("€50 a day each" stays a line per
   tool, not €200 for all). A limit it can't hold as agreed is a changed rule:
   show it in a new rules notice and get it agreed first. Held past each call and refused past the day is two
-  Cards (below), never a changed rule. A refusal that says how is how: do it, never tell the owner KIFF can't. Each tool's on_exceed is its rule's over (ask: owner), and its line
+  Cards (below), never a changed rule. A refusal that says how is how: do it, never tell the owner KIFF can't. Each tool's on_exceed is its rule's over (ask: owner; a pay's: refuse), and its line
   says it, a read's too. A rules notice has one rule per tool: every limit on that tool goes in that rule's limits, each with its own over (asked past €5 each and refused past €50 a day is one rule with two limits), and a money rule's currency goes on the rule, never on a limit, or show refuses the notice. Every tool the taf gets goes on
   its Card, the read tools too: KIFF refuses any call no Card covers. That includes the read a money tool's
   unit_lookup names (the read that says the payment's currency): KIFF makes that

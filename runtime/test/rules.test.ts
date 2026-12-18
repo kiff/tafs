@@ -493,7 +493,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
   const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
   const card = (pay: Record<string, unknown> = {}, aggregates: unknown[] = [{ quantity: "count", limit: 10_000, window: "calendar_day" }]) => [
     { id: "shop-reads", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] },
-    { id: "shop-buys", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase: { ...purchase, ...pay } }], aggregates },
+    { id: "shop-buys", subject: "agt_shop", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase: { ...purchase, ...pay } }], aggregates },
   ];
 
   it("takes the test purchase's Card: the agreed figures on its purchase rule, KIFF's count its only total", () => {
@@ -524,6 +524,23 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({}, [{ quantity: "count", limit: 3, window: "calendar_day" }]), agreed)).toEqual(
       { kind: "total", tool: "browse_pay_vqdf", quantity: "count", window: "calendar_day", limit: 3 });
     expect(payRulesOff([grant], card({}, [{ quantity: "sum(amount)", limit: 1500, window: "calendar_day" }]), agreed)?.kind).toBe("total");
+  });
+
+  // 3.4 (b): KIFF signs a buying Card only with on_exceed "refuse". An ask-each-time purchase asks through its purchase
+  // rule (the owner's approval of each purchase), never through a hold past the Card's limits, so a pay's Card refuses
+  // past them in both modes, and a Card covering the pay that would hold (or says nothing, which holds) isn't signed.
+  it("takes a pay's Card only when it refuses past its limits, in both modes", () => {
+    const within: AgreedRule[] = [agreed[0]!, { ...agreed[1]!, over: "refuse" }];
+    const held = (cards: ReturnType<typeof card>, onExceed?: string) =>
+      cards.map((c, i) => (i === 1 ? (onExceed === undefined ? (({ on_exceed: _, ...rest }) => rest)(c) : { ...c, on_exceed: onExceed }) : c));
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), within)).toBeUndefined();
+    for (const [rules, mode] of [[agreed, "ask_each_time"], [within, "within_limits"]] as const) {
+      for (const onExceed of ["owner", undefined]) {
+        expect(payRulesOff([grant], held(card({ mode }), onExceed), [...rules])).toEqual({ kind: "on_exceed", tool: "browse_pay_vqdf" });
+      }
+    }
+    // Another Card the pay's grant isn't on keeps its own: the checkout's count still holds for the owner.
+    expect(card()[0]!.on_exceed).toBe("owner");
   });
 
   // Tries 4 and 5 (15 Dec): Coach asked a pay's mode and its cap, never how the owner pays, and went on to the

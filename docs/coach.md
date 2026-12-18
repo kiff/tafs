@@ -522,6 +522,11 @@ things (`runtime/src/cloud/approval.ts`):
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
   is the agreed one.
+  A Card covering a pay refuses past its limits (`on_exceed: "refuse"`) in both modes, since KIFF
+  signs a buying Card only so: an `ask_each_time` purchase asks the owner through its purchase
+  rule, never through a hold past the Card's limits. A Card covering it that holds, or says
+  nothing (which holds), is answered `failed: …` to draft `refuse` (`pay_on_exceed`;
+  `draft-the-card@111`).
   **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
   rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
   given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted

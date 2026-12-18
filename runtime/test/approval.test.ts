@@ -4247,11 +4247,23 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
     const draft = (purchase: Record<string, unknown>) => [
       { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-      { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+      { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
     const exact = await setUp("owner", payTools);
     exact.s.drafts.drf_1!.cards = draft(agreed);
     exact.rules("rules-1", payRules, true, text);
     expect(await exact.tap()).toMatchObject({ outcome: "sign" });
+    // 3.4 (b): every purchase asks through the purchase rule, so its Card still refuses past its limits. Drafted to hold
+    // (or saying nothing, which holds), KIFF wouldn't sign it: Coach hears to draft refuse, and nothing is checked.
+    for (const onExceed of ["owner", undefined]) {
+      const held = await setUp("owner", payTools);
+      held.s.drafts.drf_1!.cards = draft(agreed).map((c) => (c.id === "c2" ? { ...c, on_exceed: onExceed } : c));
+      held.rules("rules-1", payRules, true, text);
+      const r = await held.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`failed: a Card covering "Pay a checkout" holds past its limits for the owner.`);
+      expect(String(r.answer)).toContain(`Draft it again with on_exceed "refuse" on its Card`);
+      expect(held.s.checks).toEqual([]);
+    }
     // Tries 4 and 5 (15 Dec): rules agreed without how the owner pays draft no paying Card, and Coach hears to ask it.
     const noWays = await setUp("owner", payTools);
     noWays.s.drafts.drf_1!.cards = draft({ ...agreed, ways: undefined });
@@ -4310,7 +4322,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRule = (ways: string[]) => [{ tool: "browse_pay", over: "ask", ways }];
     const text = "Every purchase asks you first.";
-    const card = (ways: string[]) => [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+    const card = (ways: string[]) => [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "refuse",
       grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways } }],
       aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
     const run = async (ways: string[], asked: (w: Awaited<ReturnType<typeof world>>) => void) => {
@@ -4348,7 +4360,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const asShown = [{ tool: "browse_pay", over: "ask", limits: money, ways: ["shop_system", "card_on_page"] }];
     const text = "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day (in its instructions).";
     const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
-    const cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+    const cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
     const money1 = { text: "At most 5 EUR a purchase and 15 EUR a day in total", kept: "card", tools: ["browse_pay"] };
     for (const [count, where] of [
       [{ text: "At most 3 purchases a day", kept: "instructions", tools: ["browse_pay"] }, "in its instructions"],

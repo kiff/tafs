@@ -78,7 +78,7 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
   it("builds a pay's Card from its agreed rule and answers, the Card both pay checks prescribe", () => {
     const brief = payBrief([within]);
     const built = cardsFor(brief);
-    expect(built).toEqual([{ id: payCardID("shop-x", "browse_pay_k3zz"), subject: "shop-x", domain: "gateway", on_exceed: "owner",
+    expect(built).toEqual([{ id: payCardID("shop-x", "browse_pay_k3zz"), subject: "shop-x", domain: "gateway", on_exceed: "refuse",
       grants: [{ action: "browse_pay_k3zz", opens: [{ class: "money" }], purchase: { mode: "within_limits", currency: "EUR",
         categories: ["stationery_stores_office_and_school_supply_stores"], per_purchase: 5000, per_day: 20000, purchases_per_day: 3, ways: ["card_on_page", "shop_system"] } }],
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }]);
@@ -88,6 +88,8 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     // A rule that asks makes every purchase ask.
     const asks = cardsFor(payBrief([{ ...within, over: "ask", limits: [] }]));
     expect((asks[0]!.grants[0]!.purchase as { mode: string }).mode).toBe("ask_each_time");
+    // It still refuses past its limits: the purchase rule asks for each purchase, never a hold (3.4 (b)).
+    expect(asks[0]!.on_exceed).toBe("refuse");
     expect(payRulesOff(PAY_GRANTS, asks, [{ ...within, over: "ask", limits: [] }], ["card_on_page", "shop_system"])).toBeUndefined();
   });
 
@@ -119,6 +121,7 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(off({ ...card, aggregates: [...card.aggregates, { quantity: "count", limit: 6, window: "calendar_day" }] })).toBe("total");
     expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, purchases_per_day: 6 } }] })).toBe("purchase");
     expect(off({ ...card, grants: [{ ...g, purchase: { ...g.purchase, ways: ["shop_page"] } }] })).toBe("purchase");
+    expect(off({ ...card, on_exceed: "owner" })).toBe("on_exceed");
     expect(payShapeOff([{ ...card, aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])?.kind).toBe("total");
   });
 

@@ -655,7 +655,12 @@ export type PayOff =
   /** The agreed rule names no way to pay: ask the owner, and show the rules again with their ways. */
   | { kind: "ways"; tool: string }
   /** The agreed rule's ways aren't the ones the owner ticked on the ways question (Coach's own, or another order). */
-  | { kind: "ways_unasked"; tool: string };
+  | { kind: "ways_unasked"; tool: string }
+  /**
+   * A Card covering the pay holds past its limits (`on_exceed` owner, or none, which holds): KIFF signs a buying Card only
+   * refusing past them. An ask-each-time purchase asks through its purchase rule, never through a hold.
+   */
+  | { kind: "on_exceed"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
@@ -727,6 +732,10 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
           if (!kiffs) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
         }
       }
+      // Past its limits a purchase is refused, in both modes: the purchase rule's mode is where each purchase asks
+      // (KIFF's own approval of each), and a Card holding past them would decide what the rule already decides.
+      if (covering.some((raw) => (raw as { on_exceed?: unknown }).on_exceed !== "refuse")) return { kind: "on_exceed", tool };
+      
       if (grantsOnPay !== 1 || !drafted || drafted.mode !== wanted.mode) return { kind: "purchase", tool, want: wanted };
       for (const k of PURCHASE_LIMITS) {
         if (num(drafted[k]) !== (wanted[k] ?? 0)) return { kind: "purchase", tool, want: wanted };

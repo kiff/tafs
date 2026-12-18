@@ -105,8 +105,8 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
 /**
  * The browser's pay Card, one per pay: its grant opens money and carries the purchase rule the owner's agreed rule gives
  * (purchaseOf), with their currency and categories, and nothing else: no per_action_max, and no total but KIFF's count,
- * since a pay's describe and its pay are each a call and a count of calls stops purchases before the rule is read. Held
- * for the owner. With no rule, no ways, ways they didn't tick or a figure a purchase rule can't hold, it builds nothing
+ * since a pay's describe and its pay are each a call and a count of calls stops purchases before the rule is read.
+ * Refused past its limits in both modes: an ask-each-time purchase asks through its purchase rule, never a hold. With no rule, no ways, ways they didn't tick or a figure a purchase rule can't hold, it builds nothing
  * and says why: those are the person's to answer (work#1319 §4), never the builder's.
  */
 export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
@@ -120,7 +120,7 @@ export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | Pa
     id: payCardID(brief.agent, tool.name),
     subject: brief.agent,
     domain: "gateway",
-    on_exceed: "owner",
+    on_exceed: "refuse",
     grants: [{ action: tool.name, opens: [{ class: "money" }], purchase: { mode, currency: brief.pay.currency, categories: [...brief.pay.categories], ...limits, ways } }],
     aggregates: [{ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" }],
   } };
