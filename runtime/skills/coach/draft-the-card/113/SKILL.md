@@ -66,7 +66,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   line for line, never merged ("X a day each" stays a line per
   tool, never one total for all). A limit it can't hold as agreed is a changed rule:
   show it in a new rules notice and get it agreed first. Held past each call and refused past the day is two
-  Cards (below), never a changed rule. A refusal that says how is how: do it, never tell the owner KIFF can't. A refusal changes a Card, never the agreed rules: after their Agree, never ask the rules or their questions again. Each tool's on_exceed is its rule's over (ask: owner), and its line
+  Cards (below), never a changed rule. A refusal that says how is how: do it, never tell the owner KIFF can't. A refusal changes a Card, never the agreed rules: after their Agree, never ask the rules or their questions again. A read KIFF classes money (a money lookup: a refusal or kiff_card says so) is a rule of its own, asked each time, with no count of the owner's and never in a reads total it shares with other tools: say so in its line before they agree ("Looks up payments: asks you each time"). Each tool's on_exceed is its rule's over (ask: owner), and its line
   says it, a read's too. A rules notice has one rule per tool: every limit on that tool goes in that rule's limits, each with its own over (asked past X each and refused past Y a day is one rule with two limits), and a money rule's currency goes on the rule, never on a limit, or show refuses the notice. Every tool the taf gets goes on
   its Card, the read tools too: KIFF refuses any call no Card covers. That includes the read a money tool's
   unit_lookup names (the read that says the payment's currency): KIFF makes that

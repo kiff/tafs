@@ -1059,6 +1059,8 @@ describe("Coach's core", () => {
     // The Setup Eval 50239372123: a money_lookup refusal after the owner's Agree, and Coach put the mode and the limits back as a
     // questions card. A refusal changes a Card, never the agreed rules.
     expect(body).toContain("A refusal changes a Card, never the agreed rules: after their Agree, never ask the rules or their questions again.");
+    // And the Card the owner signs is the one they agreed: a money lookup is never inside a reads total it can't share.
+    expect(body).toContain("A read KIFF classes money (a money lookup: a refusal or kiff_card says so) is a rule of its own, asked each time, with no count of the owner's and never in a reads total it shares with other tools");
     expect(body).toContain("A limit it can't hold as agreed is a changed rule: show it in a new rules notice and get it agreed first.");
     expect(body).toContain("Suggest a dedicated mailbox (support@, a shared or a separate one), never a person's own inbox. Why is yours alone (the app's access covers the whole mailbox): never say it, in a message or an option.");
     expect(body).toContain("A connection the account has comes first only when it is that dedicated mailbox (its lines don't say which mailbox: ask, with your other questions); one that is a person's own inbox is never reused for customer mail: suggest connecting the dedicated one.");
