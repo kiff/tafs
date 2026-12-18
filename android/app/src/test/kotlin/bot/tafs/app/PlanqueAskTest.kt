@@ -104,6 +104,24 @@ class PlanqueAskTest {
     assertNull(m.askError.value)
   }
 
+  /**
+   * The body a profile grant's ask carries: its digest and its profile's own hash alone, never KIFF's words (a computer can't know
+   * them in the phone's language). A grant in the owner's own Chrome gives none: its approve carries this phone's sites signature.
+   * Fails when a profile is left out of asks again, or words go into one (plant: `askedApproveBody` with `words_sha256`).
+   */
+  @Test fun aProfileGrantsAskCarriesItsHashAloneAndAnOwnChromeGrantNone() {
+    val profiled = """{"server":"https://shop.mcp.example","agent":"shop-1","tools":[],"profile":{"kind":"shop","pay":{"max":5000}}}"""
+    val g = KiffClient.json.decodeFromString(bot.tafs.app.kiff.Grant.serializer(),
+      """{"id":"g2","status":"pending","vendor":"Shop","text":"Connect Shop.","digest":"${digestOf(profiled)}","request":$profiled}""")
+    val profileHash = bot.tafs.app.kiff.ProfileWords.digest(KiffClient.json.parseToJsonElement("""{"kind":"shop","pay":{"max":5000}}"""))
+    assertEquals("""{"digest":"${digestOf(profiled)}","kiff_profile":{"profile_sha256":"$profileHash"}}""", String(PlanqueClient.askedApproveBody(g)!!))
+    assertTrue(Asks.grantApproveAskable(String(PlanqueClient.askedApproveBody(g)!!)))
+    val chrome = """{"server":"https://gmail.mcp.example","agent":"mail-1","tools":[],"browser":{"driver":"extension","chrome":"chr_1","sites":["shop.example"]}}"""
+    val c = KiffClient.json.decodeFromString(bot.tafs.app.kiff.Grant.serializer(),
+      """{"id":"g3","status":"pending","vendor":"Mail","text":"Connect Mail.","digest":"${digestOf(chrome)}","request":$chrome}""")
+    assertNull(PlanqueClient.askedApproveBody(c))
+  }
+
   /** The ask's body isn't this phone's own approve body (another digest): no frame, Decline only, and nothing is ever sent. */
   @Test fun anAskWhoseBodyIsntThisPhonesOwnGetsNoFrameAndSendsNothing() = runTest {
     val other = ask("""{"digest":"${"0".repeat(64)}"}""")

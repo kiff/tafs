@@ -6245,7 +6245,12 @@ class AppModel(
     val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return null
     if (grant.status != "pending" || !grant.digestMatches) return null
     val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return null
-    return if (mine.contentEquals(ask.body.toByteArray())) bot.tafs.app.kiff.AskFrame.Grant(grant) else null
+    if (!mine.contentEquals(ask.body.toByteArray())) return null
+    // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
+    if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant)
+    loadProfileWords(grant.id)
+    val words = _state.value.profileWordsFor(grant) ?: return null
+    return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
   }
 
   /**
@@ -7480,7 +7485,8 @@ class AppModel(
         bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant)?.contentEquals(ask.body.toByteArray()) != true)
       if (grant.digest != shownDigest || askedOut) {
         _state.update { s -> s.copy(grants = if (s.grants.any { it.id == grant.id }) s.grants.map { if (it.id == grant.id) grant else it } else s.grants + grant) }
-        note(cardId, VersionWords.OUT_OF_DATE_CARD)
+        // An ask can't be approved again from here once it no longer matches: it says so, never "read it again, then approve".
+        note(cardId, if (ask != null) Words.Approval.askCantApproveHere else VersionWords.OUT_OF_DATE_CARD)
         return Connected.Stopped
       }
       // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
@@ -7541,7 +7547,7 @@ class AppModel(
         // A connection planque can't sign in again on its old account starts a new sign-in instead, which brings back every
         // connection signed out on it: never a reconnect it would refuse first.
         val approved = if (ask != null) {
-          planque.approveAsked(grant, ask.id) { built -> signer.signCritical(prompt, built) }
+          planque.approveAsked(grant, ask.id, words) { built -> signer.signCritical(prompt, built) }
         } else {
           inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig) else planque.approve(grant, words, sitesSig) }
         } ?: return Connected.Stopped

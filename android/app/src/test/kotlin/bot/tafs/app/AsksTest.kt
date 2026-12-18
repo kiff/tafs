@@ -73,22 +73,25 @@ class AsksTest {
    */
   @Test fun aConnectionsApproveIsPlanquesRouteWithItsJcsHashesOnly() {
     val plain = """{"digest":"$hex"}"""
-    val profiled = """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_lang":"fr","words_sha256":"$hex3"}}"""
+    // A profile is named by its own hash alone: KIFF's words for it are the phone's to read, in its own language, and sign.
+    val profiled = """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2"}}"""
     assertEquals(AskAct.PlanqueGrant("t_01", "g_1"), Asks.act(asked(approve, plain), kiff, tafs, gateway, planque))
     assertEquals(AskAct.PlanqueGrant("t_01", "g_1"), Asks.act(asked(approve, profiled), kiff, tafs, gateway, planque))
     assertTrue(Asks.act(asked(approve, plain), kiff, tafs, gateway, planque)!!.onPlanque)
     assertFalse(AskAct.CoachTools.onPlanque)
     val never = mapOf(
-      "keys out of JCS order" to asked(approve, """{"kiff_profile":{"profile_sha256":"$hex2","words_sha256":"$hex3"},"digest":"$hex"}"""),
+      "keys out of JCS order" to asked(approve, """{"kiff_profile":{"profile_sha256":"$hex2"},"digest":"$hex"}"""),
       "a space" to asked(approve, """{"digest": "$hex"}"""),
       "a line after it" to asked(approve, "$plain\n"),
       "another field" to asked(approve, """{"chrome_sites_sig":"x","digest":"$hex"}"""),
       "upper-case hex" to asked(approve, """{"digest":"${hex.uppercase()}"}"""),
       "a short digest" to asked(approve, """{"digest":"${hex.drop(1)}"}"""),
       "a digest that's a number" to asked(approve, """{"digest":1}"""),
-      "an empty words_lang" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_lang":"","words_sha256":"$hex3"}}"""),
-      "a profile with a word in it" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words":"x","words_sha256":"$hex3"}}"""),
-      "a profile missing its words hash" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2"}}"""),
+      "a profile's words hash, which a computer can't know" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_sha256":"$hex3"}}"""),
+      "a profile's words language" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_lang":"fr"}}"""),
+      "a profile with a word in it" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words":"x"}}"""),
+      "a profile with no hash" to asked(approve, """{"digest":"$hex","kiff_profile":{}}"""),
+      "an upper-case profile hash" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"${hex2.uppercase()}"}}"""),
       "a key named twice" to asked(approve, """{"digest":"$hex","digest":"$hex"}"""),
       "not an object" to asked(approve, "[]"),
       "no body" to asked(approve, ""),

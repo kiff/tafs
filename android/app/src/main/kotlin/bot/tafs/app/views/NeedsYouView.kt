@@ -871,8 +871,10 @@ internal fun AskPanel(
       }
       is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
       // planque's own words for the request, from this phone's own read: what the fingerprint approves.
-      is bot.tafs.app.kiff.AskFrame.Grant -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+      is bot.tafs.app.kiff.AskFrame.Grant -> Column(Modifier.testTag(ASK_FRAME + ask.id), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(frame.grant.text, style = scaled(14, color = Theme.ink))
+        // KIFF's words for its profile, as the connection's own card draws them: what the fingerprint signs.
+        frame.words?.let { ProfileWordsLines(it) }
       }
       null -> {}
     }

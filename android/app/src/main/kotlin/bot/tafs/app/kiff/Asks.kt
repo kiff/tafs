@@ -102,9 +102,10 @@ sealed interface AskFrame {
 
   /**
    * A connection's approve: the grant as this phone's own read of planque has it (a request nobody answered, its digest planque's),
-   * drawn in planque's own words for it, never the computer's copy.
+   * drawn in planque's own words for it, never the computer's copy, and for a grant with a profile KIFF's [words] for exactly that
+   * profile, in this phone's language: what the fingerprint signs.
    */
-  data class Grant(val grant: bot.tafs.app.kiff.Grant) : AskFrame
+  data class Grant(val grant: bot.tafs.app.kiff.Grant, val words: ProfileWords? = null) : AskFrame
 }
 
 object Asks {
@@ -202,8 +203,9 @@ object Asks {
 
   /**
    * Whether [body] is a grant approve body a computer may ask for, as KIFF's `GrantApproveAskable` takes it: exactly its own JCS
-   * bytes, with `digest` (64 lower-case hex) and, for a grant with a profile, `kiff_profile` with `profile_sha256` and
-   * `words_sha256` (each 64 lower-case hex) and a non-empty `words_lang` or none. Hashes only: no word of the grant.
+   * bytes, with `digest` (64 lower-case hex) and, for a grant with a profile, `kiff_profile` with `profile_sha256` alone (64
+   * lower-case hex). A profile is named by its own hash: KIFF's words for it are this phone's to read, in its own language, and
+   * sign. Hashes only: no word of the grant.
    */
   fun grantApproveAskable(body: String): Boolean {
     if (!JsonKeysOnce(body).wholeValue()) return false
@@ -213,11 +215,7 @@ object Asks {
     if (!isHex64(value["digest"])) return false
     val profile = value["kiff_profile"] ?: return true
     val p = profile as? kotlinx.serialization.json.JsonObject ?: return false
-    if (!p.keys.all { it == "profile_sha256" || it == "words_sha256" || it == "words_lang" }) return false
-    if (!isHex64(p["profile_sha256"]) || !isHex64(p["words_sha256"])) return false
-    val lang = p["words_lang"] ?: return true
-    val l = lang as? kotlinx.serialization.json.JsonPrimitive ?: return false
-    return l.isString && l.content.isNotEmpty()
+    return p.keys == setOf("profile_sha256") && isHex64(p["profile_sha256"])
   }
 
   /** A SHA-256 as KIFF takes one in an ask: a JSON string of 64 lower-case hex digits. */

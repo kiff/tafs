@@ -518,13 +518,20 @@ class PlanqueClient(
   }
 
   /**
-   * Approves [grant] for a computer's ask: exactly [askedApproveBody]'s bytes, naming the ask (`Kiff-Ask`), so planque has KIFF
-   * close that ask when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a
-   * `planque.request.v1`: never inside an approval window, since KIFF closes an ask only on the approval key's signature.
+   * Approves [grant] for a computer's ask: this phone's own full approve body, in its JCS bytes (the digest, and for a grant with
+   * a profile KIFF's [words] for it as this phone shows them), naming the ask (`Kiff-Ask`), so planque has KIFF close that ask
+   * when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a `planque.request.v1`:
+   * never inside an approval window, since KIFF closes an ask only on the approval key's signature.
    */
-  suspend fun approveAsked(grant: Grant, ask: String, approval: suspend (built: () -> ByteArray) -> String): Approved {
-    if (!grant.digestMatches) throw PlanqueError.DigestMismatch
-    val body = askedApproveBody(grant) ?: throw PlanqueError.DigestMismatch
+  suspend fun approveAsked(grant: Grant, ask: String, words: ProfileWords?, approval: suspend (built: () -> ByteArray) -> String): Approved {
+    if (!grant.digestMatches || askedApproveBody(grant) == null) throw PlanqueError.DigestMismatch
+    // A profile is approved only with KIFF's words for exactly it, as the person read them.
+    if (grant.request.profile != null && words == null) throw PlanqueError.DigestMismatch
+    val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+      words?.let { put("kiff_profile", it.approval()) }
+    }
+    val body = Jcs.canonical(JsonObject(fields)).toByteArray()
     return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
   }
 
@@ -1048,13 +1055,19 @@ class PlanqueClient(
 
   companion object {
     /**
-     * A grant's approve body as a computer's ask carries it: this phone's own approve body, `{"digest":…}` in its JCS bytes, which
-     * KIFF closes the ask on. Null for a grant with a profile (its words aren't asked yet) or one that uses the owner's own Chrome
-     * (its sites are signed here, never asked), so neither is drawn from an ask. As the iPhone's `askedApproveBody`.
+     * A grant's approve body as a computer's ask carries it, in its JCS bytes: `{"digest":…}`, and for a grant with a profile
+     * `kiff_profile` with the profile's own hash alone (`profile_sha256`, [ProfileWords.digest]). KIFF's words for the profile
+     * are this phone's to read and sign ([approveAsked]); KIFF closes the ask only on a signed approve with the same digest and
+     * profile hash. Null for a grant that uses the owner's own Chrome (its sites are signed here, never asked), so it isn't drawn
+     * from an ask. As the iPhone's `askedApproveBody`.
      */
     fun askedApproveBody(grant: Grant): ByteArray? {
-      if (grant.request.profile != null || grant.request.usesOwnChrome) return null
-      return Jcs.canonical(JsonObject(mapOf("digest" to kotlinx.serialization.json.JsonPrimitive(grant.digest)))).toByteArray()
+      if (grant.request.usesOwnChrome) return null
+      val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+        put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+        grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+      }
+      return Jcs.canonical(JsonObject(fields)).toByteArray()
     }
     /** planque's address, unless a build sets another. */
     const val DEFAULT_URL = "https://planque.kiff.dev"
