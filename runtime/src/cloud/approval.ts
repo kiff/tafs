@@ -252,7 +252,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
   const shown = readsCountShown(draft.cards, [grant, ...others]);
   if (shown) {
-    return withTheRest({ outcome: "answered" as const, answer: `failed: the Card for "${shown}" counts ${KIFF_COUNT_A_DAY.toLocaleString("en")} calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft it as KIFF marks it (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"), which KIFF never draws. Draft it again that way, and change nothing else.`, note: W.rulesFigures(shown), code: "rules_figures" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: the Card for "${shown}" counts ${KIFF_COUNT_A_DAY.toLocaleString("en")} calls a day with no mark, so KIFF would show it to the owner as a limit they set. That count is KIFF's own: draft no total there, since KIFF adds its own count on accept, never the owner's. Draft it again without it, and change nothing else.`, note: W.rulesFigures(shown), code: "rules_figures" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
