@@ -6127,6 +6127,30 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
   });
 
+  // The e2e keeps its taf and versions in kiff/agents of its own, so its trials check the version's draft at the test try,
+  // as a person's Try does, before any trial starts: a draft whose money write opens no money is refused with its code.
+  it("checks a test account's version draft at the test try as a Try does, and answers no other account", async () => {
+    const w = twoVersions();
+    const test = { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } };
+    w.account.connections = [{ name: "create_refund_aaa1", class: "money" }, { name: "get_charge_aaa1", read_only: true, class: "read" }];
+    const day = [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }];
+    const draft = (cards: unknown[], agent = "rae") => { w.account.drafts = { drf_v2: { status: "draft", agent_id: agent, cards } as never }; };
+    const tryIt = (body: unknown, deps = test, token = "ana") => call(w, "POST", "/v1/test/try", { token, body, deps });
+    draft([{ grants: [{ action: "create_refund_aaa1", per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }], aggregates: day, on_exceed: "owner" }]);
+    const closed = await tryIt({ agent: "rae", n: 2, draft: "drf_v2" });
+    expect(closed).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
+    draft([{ grants: [{ action: "create_refund_aaa1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }, { action: "get_charge_aaa1" }], aggregates: day, on_exceed: "owner" }]);
+    expect(await tryIt({ agent: "rae", n: 2, draft: "drf_v2" })).toMatchObject({ status: 200, body: { ok: true } });
+    // Another agent's draft is no draft; a bad body is a 400; another account, a key or a GET: as if the route weren't there.
+    expect((await tryIt({ agent: "someone-else", n: 2, draft: "drf_v2" })).status).toBe(404);
+    expect((await tryIt({ agent: "rae", n: 0, draft: "drf_v2" })).status).toBe(400);
+    expect((await tryIt({ agent: "rae", n: 2, draft: "../x" })).status).toBe(400);
+    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, { ...depsOf(w), haltAccounts: { review: [], test: ["t_other"] } })).status).toBe(404);
+    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, depsOf(w))).status).toBe(404);
+    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, test, "key_rae")).status).toBe(403);
+    expect((await call(w, "GET", "/v1/test/try", { token: "ana", deps: test })).status).toBe(404);
+  });
+
   // A version 2 trial read through the old GitHub connection while its own new one was never called: its Card named both.
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
