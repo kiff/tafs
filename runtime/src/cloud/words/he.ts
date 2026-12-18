@@ -69,7 +69,6 @@ export const he: Partial<Words> = {
   approval_item_cards: "ה-Cards של הפריטים בטיוטה הזו אינם כפי ש-tafs cloud נותן אותם. שום דבר לא אושר. Coach מנסח אותם שוב.",
   approval_stray: (tool) => `ה-Card הזה יאפשר ל-taf להשתמש גם ב-"${tool}", שאף חיבור שלו לא נותן. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_money_lookups: (tool: string) => `בטיוטה הזו, "${tool}" לא נמצא ב-Card משלו לבדיקת תשלומים במסגרת המשימה. שום דבר לא אושר. Coach מנסח אותה שוב.`,
-  approval_kind_lowered: (tool) => `ה-Card הזה יאפשר ל-"${tool}" לשאול אותך פחות ממה ש-KIFF קובע. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_browse_act_opens: (tool) => `ה-Card הזה לא יאמר ש-"${tool}" שואל אותך בטלפון לפני כל מילוי או לחיצה, כמו ש-KIFF עושה. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_no_card: "בטיוטת ה-Card הזו אין Card, ולכן היא לא מכסה אף אחד מהכלים של ה-taf. שום דבר לא אושר. Coach מנסח אותה שוב.",
   approval_registered_name: (tool) => `ה-Card הזה קורא ל-"${tool}" בשם של חיבור אחר, לא בשם שהחיבור של ה-taf נותן לו. שום דבר לא אושר. Coach מנסח אותו שוב.`,

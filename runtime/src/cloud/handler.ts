@@ -187,6 +187,8 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
  *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
+ *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
+ *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
  *   POST /v1/tafs/{id}/pause | resume | run
@@ -505,6 +507,8 @@ export interface Deps {
   now?: () => Date;
   /** Waits, between a switch's tries while what blocks it stops (tests pass one that doesn't). */
   sleep?: (ms: number) => Promise<void>;
+  /** The Cards built at an approval from its brief (cardsFor), injected only by a test that must see a set the checks refuse. */
+  buildCards?: typeof import("./cards.js").cardsFor;
   /** A new taf's id. */
   newID?: () => string;
 }
@@ -897,6 +901,8 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
     }
     if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
+    if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
+    if (event.rawPath === "/v1/test/try") return json(200, await testTry(event, deps));
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -6796,7 +6802,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, kiffGateway: deps.kiffGateway, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
-    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}),
+    newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}), ...(deps.buildCards ? { buildCards: deps.buildCards } : {}),
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
@@ -7634,8 +7640,16 @@ async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: stri
   const lang = langOf(event);
   // English is said too when the account's language was another until this chat (read before the start keeps this one).
   const before = await languageKept(me.tenantID, deps);
-  // And the account's time zone when it isn't UTC: Coach's own clock line is in UTC, a taf's times aren't.
-  return withZone(withLanguage(await coachStart(me, taf, at, text, event, lang, deps), lang, before), me.timeZone, deps.now?.() ?? new Date());
+  return setupStartLines(me, await coachStart(me, taf, at, text, event, lang, deps), lang, deps, before);
+}
+
+/**
+ * A Setup chat's first message as Coach reads it: the person's language, said on every Coach message (English included), and
+ * the account's time zone when it isn't UTC (Coach's own clock line is in UTC, a taf's times aren't). One place for a person's
+ * start (withCoachSkills) and a test account's (testSetupStart), so the e2e's Coach is told what an owner's is.
+ */
+function setupStartLines(me: KIFFIdentity, start: string, lang: Lang, deps: Deps, before: Lang = "en"): string {
+  return withZone(withLanguage(start, lang, before), me.timeZone, deps.now?.() ?? new Date());
 }
 
 /**
@@ -7702,7 +7716,48 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
     deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  return startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
+}
+
+/**
+ * `POST /v1/test/setup-message` {text}: a test account's later Setup message as tafs cloud sends it on, with the person's
+ * language line every Coach message carries (as the chat's message path does, withLanguage), for the app language its
+ * Accept-Language names. The same account and session rules as testSetupStart; it writes nothing.
+ */
+async function testSetupMessage(event: HTTPEvent, deps: Deps): Promise<{ text: string }> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const text = typeof body.text === "string" ? body.text : "";
+  if (!text.trim()) throw new HTTPError(400, "text: the owner's words");
+  return { text: withLanguage(text, langOf(event)) };
+}
+
+/**
+ * `POST /v1/test/try` {agent, n, draft}: a test account's version draft, checked as a person's Try checks its Card before
+ * the trial (payShapeHolds: a pay's total, the money lookups' own Card, and a money write whose Card opens money), with the
+ * same 409 codes. The e2e keeps its taf and versions in kiff/agents of its own, where tafs cloud has no record of them, so
+ * it sends the version's KIFF draft, read here from KIFF with the e2e's session: a draft of another agent is no draft.
+ * Only for an account in TAFS_TEST_TENANTS, signed in as its person, as testSetupStart: any other gets 404, and a key 403.
+ * It writes nothing.
+ */
+async function testTry(event: HTTPEvent, deps: Deps): Promise<{ ok: true }> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const agent = typeof body.agent === "string" ? body.agent.trim() : "";
+  const n = body.n;
+  const draft = typeof body.draft === "string" ? body.draft : "";
+  if (!agent) throw new HTTPError(400, "agent: the taf's agent in KIFF");
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 1) throw new HTTPError(400, "n: the version's number, 1 or more");
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(draft)) throw new HTTPError(400, "draft: the version's KIFF draft id");
+  const read = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase).catch(() => undefined);
+  if (!read || read.agent !== agent) throw new HTTPError(404, "no such draft for this agent");
+  await payShapeHolds(event, n, draft, deps, read.cards);
+  return { ok: true };
 }
 
 /**

@@ -161,7 +161,6 @@ export const id: Words = {
   approval_item_cards: "Card butir dalam draf ini tidak sesuai dengan yang diberikan tafs cloud. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_stray: (tool: string) => `Card ini juga akan mengizinkan taf memakai "${tool}", yang tidak diberikan oleh koneksi mana pun miliknya. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_money_lookups: (tool: string) => `Dalam draf ini, "${tool}" tidak berada di Card sendiri untuk mencari pembayaran dalam tugas ini. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
-  approval_kind_lowered: (tool: string) => `Card ini akan membuat "${tool}" lebih jarang bertanya kepada Anda daripada yang ditetapkan KIFF. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_browse_act_opens: (tool: string) => `Card ini tidak akan menyebut bahwa "${tool}" bertanya di ponsel Anda sebelum setiap isian atau klik, seperti yang dilakukan KIFF. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_no_card: "Draf Card ini tidak berisi Card, jadi tidak mencakup alat apa pun milik taf. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_registered_name: (tool: string) => `Card ini menyebut "${tool}" dengan nama dari koneksi lain, bukan nama yang diberikan koneksi taf. Tidak ada yang disetujui. Coach menyusunnya lagi.`,

@@ -179,3 +179,30 @@ export function briefOf(agent: string, grants: readonly BriefGrant[], classes: R
   }
   return { agent, tools, rules, ...(pay ? { pay } : {}) };
 }
+
+/**
+ * A drafted Card set with the built Cards in place of every grant they cover: the built Cards replace, never sit beside,
+ * since KIFF applies every Card that covers a call, and a drafted grant left for a tool the builder covers would be
+ * another Card on it (a lookup's leftover reads as shared, the same cause as the Setup Eval's third run). A drafted Card
+ * left with no grant goes; a drafted Card over other tools keeps them.
+ */
+export function withBuilt(drafted: readonly unknown[], built: ReadonlyArray<{ grants: ReadonlyArray<{ action: string }> }>): unknown[] {
+  const covered = new Set(built.flatMap((c) => c.grants.map((g) => fold(g.action))));
+  const kept = drafted.flatMap((raw) => {
+    const card = (raw ?? {}) as { grants?: unknown };
+    if (!Array.isArray(card.grants)) return [raw];
+    const grants = card.grants.filter((g) => !covered.has(fold((g as { action?: unknown })?.action as string | undefined)));
+    if (!grants.length) return [];
+    return [grants.length === card.grants.length ? raw : { ...card, grants }];
+  });
+  return [...kept, ...built];
+}
+
+/**
+ * The request the phone signs at Approve to make the taf's KIFF draft from the built set (3.2 step 4, way (ii): one
+ * signature over the draft and its confirm, `kiff.request.v1`, as Coach's own start does). Its body is tafs cloud's bytes
+ * alone: the taf's agent, its name as the owner reads it, and the Cards built. KIFF works out what the draft revises.
+ */
+export function builtDraftRequest(agent: string, label: string, cards: readonly unknown[]): { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: { agent_id: string; label: string; cards: unknown[] } } {
+  return { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: agent, label, cards: [...cards] } };
+}

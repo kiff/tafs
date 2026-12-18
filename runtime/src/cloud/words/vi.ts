@@ -161,7 +161,6 @@ export const vi: Words = {
   approval_item_cards: "Các Card mục trong bản nháp này không đúng như tafs cloud cung cấp. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_stray: (tool: string) => `Card này cũng cho phép taf dùng công cụ "${tool}" mà không kết nối nào của nó cấp. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_money_lookups: (tool: string) => `Trong bản nháp này, "${tool}" không nằm trên một Card riêng để tra cứu thanh toán trong phạm vi công việc. Chưa có gì được phê duyệt. Coach soạn lại.`,
-  approval_kind_lowered: (tool: string) => `Card này sẽ để "${tool}" hỏi bạn ít hơn mức KIFF đặt ra. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_browse_act_opens: (tool: string) => `Card này sẽ không nói rằng "${tool}" hỏi bạn trên điện thoại trước mỗi lần điền hoặc nhấp, như KIFF làm. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_no_card: "Bản nháp Card này không có Card nào, nên không bao gồm công cụ nào của taf. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_registered_name: (tool: string) => `Card này gọi "${tool}" bằng tên của một kết nối khác, không phải tên mà kết nối của taf đặt cho nó. Chưa có gì được phê duyệt. Coach soạn lại.`,

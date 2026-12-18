@@ -161,7 +161,6 @@ export const th: Words = {
   approval_item_cards: "Card รายการในฉบับร่างนี้ไม่ตรงกับที่ tafs cloud ให้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่",
   approval_stray: (tool: string) => `Card นี้จะอนุญาตให้ taf ใช้เครื่องมือ "${tool}" ด้วย ซึ่งไม่มีการเชื่อมต่อใดของมันให้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_money_lookups: (tool: string) => `ในฉบับร่างนี้ "${tool}" ไม่ได้อยู่ใน Card ของตัวเองสำหรับค้นหาการชำระเงินภายในงานนี้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
-  approval_kind_lowered: (tool: string) => `Card นี้จะให้ "${tool}" ถามคุณน้อยกว่าที่ KIFF กำหนด ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_browse_act_opens: (tool: string) => `Card นี้จะไม่บอกว่า "${tool}" จะถามคุณบนโทรศัพท์ก่อนการกรอกหรือการคลิกแต่ละครั้ง อย่างที่ KIFF ทำ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,
   approval_no_card: "ฉบับร่าง Card นี้ไม่มี Card จึงไม่ครอบคลุมเครื่องมือใดของ taf ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่",
   approval_registered_name: (tool: string) => `Card นี้ระบุ "${tool}" ด้วยชื่อจากการเชื่อมต่ออื่น ไม่ใช่ชื่อที่การเชื่อมต่อของ taf ให้ไว้ ไม่มีสิ่งใดถูกอนุมัติ Coach จะร่างใหม่`,

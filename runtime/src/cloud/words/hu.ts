@@ -161,7 +161,6 @@ export const hu: Words = {
   approval_item_cards: "A tervezet elem-Cardjai nem olyanok, amilyennek a tafs cloud adja őket. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_stray: (tool: string) => `Ez a Card a(z) „${tool}” eszközt is engedné a tafnak, amelyet egyik kapcsolata sem ad. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_money_lookups: (tool: string) => `Ebben a tervezetben a(z) „${tool}” nincs saját Cardon a feladaton belüli fizetéslekérdezésekhez. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
-  approval_kind_lowered: (tool: string) => `Ez a Card megengedné, hogy a(z) „${tool}” ritkábban kérdezzen meg, mint ahogy a KIFF előírja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_no_card: "Ebben a Card-piszkozatban nincs Card, így a taf egyik eszközét sem fedi le. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_registered_name: (tool: string) => `Ez a Card a(z) „${tool}” eszközt egy másik kapcsolat nevén nevezi meg, nem azon, amelyen a taf kapcsolata adja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
