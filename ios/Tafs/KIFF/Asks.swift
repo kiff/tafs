@@ -261,7 +261,7 @@ enum Asks {
 
     /// Whether `body` is a grant approve body a computer may ask for, as KIFF's `GrantApproveAskable` takes it: exactly its
     /// own JCS bytes, with `digest` (64 lower-case hex) and, for a grant with a profile, `kiff_profile` with `profile_sha256`
-    /// and `words_sha256` (each 64 lower-case hex) and a non-empty `words_lang` or none. Hashes only: no word of the grant.
+    /// alone (64 lower-case hex): no `words_sha256` or `words_lang` in an ask. Hashes only: no word of the grant.
     static func grantApproveAskable(_ body: String) -> Bool {
         let bytes = Data(body.utf8)
         var keys = KeysOnce(Array(body.utf8))
