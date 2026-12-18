@@ -405,6 +405,15 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   await p.click("#ask-coach");
   await p.waitForSelector("#coach-start-ask");
   assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
+  // A start KIFF refuses as not askable says "can't approve" once, not twice.
+  fake.state.askRefusal = "not_askable";
+  await p.click("#coach-start-ask");
+  await p.waitForFunction(() => !document.querySelector("#coach-start-ask")?.disabled);
+  assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
+  fake.state.askRefusal = undefined;
+  await p.click("#back");
+  await p.click("#ask-coach");
+  await p.waitForSelector("#coach-start-ask");
   await p.click("#coach-start-ask");
   await p.waitForSelector("#coach-start-cancel");
   assert.match(await p.textContent("#coach-start"), /Sent to Ana's iPhone/);

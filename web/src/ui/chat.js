@@ -84,7 +84,8 @@ export function startAskView(w, { line, busy, onAsk, onCancel }) {
   const first = !line;
   return h("section", { class: "start-ask", id: "coach-start" },
     h("p", {}, w("approval.device_can_not_approve_approve")),
-    line ? h("p", { class: line.cancel ? "needs-you" : "soft", "aria-live": "polite" }, line.text) : null,
+    // A line that repeats the one above (a refused "can't approve") isn't drawn twice.
+    line && line.text !== w("approval.device_can_not_approve_approve") ? h("p", { class: line.cancel ? "needs-you" : "soft", "aria-live": "polite" }, line.text) : null,
     line?.cancel ? h("button", { class: "quiet", id: "coach-start-cancel", onclick: onCancel }, w("common.cancel")) : null,
-    first || line.again ? h("button", { class: "approve", id: "coach-start-ask", disabled: Boolean(busy), onclick: onAsk }, busy ? w("common.starting") : first ? w("coach.start") : w("approval.ask_again")) : null);
+    first || line.again ? h("button", { class: "approve", id: "coach-start-ask", disabled: Boolean(busy), onclick: onAsk }, busy ? w("common.sending") : first ? w("coach.start") : w("approval.ask_again")) : null);
 }
