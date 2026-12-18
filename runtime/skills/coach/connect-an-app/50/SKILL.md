@@ -82,7 +82,7 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   one approval and sign-in then cover it, with no question of its own and no
   second approval. setup_reads goes on that one only, never on the taf's own
   reads: those read the owner's account. Never in a connection of its own:
-  each new connection is one more approval and vendor sign-in for the owner. A managed app's connect names the taf's planned tools (uses). The job's own tools are then added to that same connection, declared: one approval with the Card, no
+  each new connection is one more approval and vendor sign-in for the owner. A setup read KIFF refuses is never asked again, in any request or connection: go on without it, name only the arguments the vendor's input schema declares, and say in one plain sentence what you couldn't look at ("I couldn't look at how its details are read, so I'll set it up from what the app lists"), never why it was refused or the refusal's name. A managed app's connect names the taf's planned tools (uses). The job's own tools are then added to that same connection, declared: one approval with the Card, no
   sign-in. Once it's connected, read every operation you will connect with planque read {grant, tool (as the grant lists it), arguments} (before a key: describe's arguments, by in and type), and place each argument you name (the amount, what the call
   acts on, the read's argument in unit_lookup) at the path its fields give,
   under its own name: arguments: {id: {path: "parameters.id", type: "string"}};

@@ -90,9 +90,9 @@
     <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika nosūtīts.</string>
-    <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
+    <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
     <string name="approval_ask_paused_row">Apturēts: stundas laikā trīs tā lūgumi tika noraidīti vai palika bez atbildes.</string>
-    <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
+    <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim.</string>
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>

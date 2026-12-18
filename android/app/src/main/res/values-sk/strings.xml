@@ -91,9 +91,9 @@
     <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
-    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
     <string name="approval_ask_paused_row">Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté alebo zostali bez odpovede.</string>
-    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
