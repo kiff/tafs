@@ -16,7 +16,7 @@ const RULES: AgreedRule[] = [
   { tool: "list_charges", over: "refuse" },
   { tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000 }] },
 ];
-const NOTICE = { type: "notice", id: "rules-1", text: "Here's what Refunds may do.", rules: [{ ...RULES[0], title: "Reading charges" }, { ...RULES[1], title: "Refunds" }], limit_lines: [{ tool: "create_refund", words: "tafs cloud's own" }] };
+const NOTICE = { type: "notice", id: "rules-1", text: "Here's what Refunds may do.", rules: [{ ...RULES[0], title: "Reading charges" }, { ...RULES[1], title: "Refunds" }] };
 // KIFF's preview words each Card it's sent, in its own shape: here, its lines and a field of its own.
 const previewOf = (cards: Array<{ id: string }>) => ({ card_title: "Refunds", cards: [...cards].reverse().map((c) => ({ id: c.id, lines: [`KIFF's words for ${c.id}`], kiff_only: true })) });
 
@@ -50,10 +50,9 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(refund.length).toBeGreaterThan(0);
     expect(refund.every((c) => c.rule === 1)).toBe(true);
     expect(cards.find((c) => c.id === lookupsCardID(AGENT))).not.toHaveProperty("rule");
-    // KIFF's title, the rows' digest, and no limit_lines: KIFF's lines say it. Coach's text and the rules stay.
+    // KIFF's title and the rows' digest. Coach's text and the rules stay.
     expect(served.card_title).toBe("Refunds");
     expect(served.rows_digest).toBe(rowsDigest(cards));
-    expect(served).not.toHaveProperty("limit_lines");
     expect(served.text).toBe(NOTICE.text);
     expect(served.rules).toEqual(NOTICE.rules);
   });
@@ -84,7 +83,6 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
       const served = withRows(NOTICE, built, brief, RULES, preview);
       expect(served.lines_error).toBe("preview");
       expect(served).not.toHaveProperty("cards");
-      expect(served).not.toHaveProperty("limit_lines");
     }
     // An error drops any rows a notice carried, so no Agree stands on them.
     expect(withError({ ...NOTICE, cards: [{ id: "c" }], card_title: "t", rows_digest: "d" }, "money_unbuilt")).toEqual({

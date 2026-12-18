@@ -1,0 +1,1 @@
+tafs cloud no longer writes its own limit lines on a rules notice (`limit_lines`). No app drew them, and KIFF's rows for the Cards a notice's rules build now say the figures. It supersedes `limit-lines.md`, `limit-lines-words.md` and `limit-lines-every-language.md`.

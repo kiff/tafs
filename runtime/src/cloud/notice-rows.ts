@@ -67,11 +67,11 @@ export function rowsDigest(cards: readonly unknown[]): string {
 
 /**
  * The notice as served with its rows: KIFF's preview Cards, each exactly as KIFF sent it plus `rule`, in the built
- * order; KIFF's `card_title`; and the rows' digest. Its `limit_lines` (tafs cloud's own words) go: KIFF's lines say it.
+ * order; KIFF's `card_title`; and the rows' digest.
  * A preview whose Cards aren't the built ones, by id, is no row the owner can agree to (`preview`).
  */
 export function withRows(notice: Record<string, unknown>, built: readonly Built[], brief: Brief, rules: readonly AgreedRule[], preview: { card_title?: unknown; cards: unknown[] }): Record<string, unknown> {
-  const { limit_lines: _lines, ...rest } = notice;
+  const rest = notice;
   const byID = new Map(preview.cards.map((c) => [(c as { id?: unknown })?.id, c as Record<string, unknown>]));
   if (byID.size !== built.length || built.some((b) => !byID.has(b.id))) return withError(notice, "preview");
   const cards = built.map((b) => {
@@ -81,8 +81,8 @@ export function withRows(notice: Record<string, unknown>, built: readonly Built[
   return { ...rest, cards, ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }), rows_digest: rowsDigest(cards) };
 }
 
-/** The notice as served with no rows to agree to, and why: no `cards`, no `limit_lines`, no Agree in the apps. */
+/** The notice as served with no rows to agree to, and why: no `cards`, no Agree in the apps. */
 export function withError(notice: Record<string, unknown>, error: RowsError): Record<string, unknown> {
-  const { limit_lines: _lines, cards: _cards, card_title: _title, rows_digest: _digest, ...rest } = notice;
+  const { cards: _cards, card_title: _title, rows_digest: _digest, ...rest } = notice;
   return { ...rest, lines_error: error };
 }
