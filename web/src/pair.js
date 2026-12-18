@@ -61,15 +61,20 @@ export async function claimPairing({ fetch, base, pairing, termsVersion }) {
   if (why === "authorization_pending") return { pending: true };
   if (why === "slow_down") return { slowDown: true };
   if (why === "expired_token") return { expired: true };
-  return { error: why || String(res.status) };
+  return { error: why || String(res.status), status: res.status, ...(typeof data.words === "string" && data.words ? { words: data.words } : {}) };
 }
 
 /**
  * Runs one pairing: `show(p)` draws each code (the first and each silent renewal before KIFF's 5 minutes run out), `done(p,
  * session)` gets the new key and session, `failed(why)` ends it. Claims every 3 seconds; `slow_down` adds 5. Returns `stop()`:
- * a stopped pairing's late answer is dropped, and its key forgotten.
+ * a stopped pairing's late answer is dropped, and its key forgotten; a session it claimed meanwhile is signed out at KIFF,
+ * never left live there.
+ *
+ * `expect` is the account and person the browser is signed in as: a phone on another account, or another person's,
+ * would switch this browser to them, so a claimed session that isn't theirs is signed out and the pairing fails
+ * (`another_account`), the old session kept. `failed` gets `{kind, status?, words?}`, which the page words itself.
  */
-export function startPairing({ fetch, base, name, termsVersion, show, done, failed, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function startPairing({ fetch, base, name, termsVersion, expect, show, done, failed, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   let stopped = false;
   (async () => {
     try {
@@ -81,7 +86,8 @@ export function startPairing({ fetch, base, name, termsVersion, show, done, fail
         await sleep(wait);
         if (stopped) return;
         const r = Date.parse(p.exp) - now() <= wait ? { expired: true } : await claimPairing({ fetch, base, pairing: p, termsVersion });
-        if (stopped) return;
+        const drop = () => (r.session ? logout({ fetch, base, token: r.session.token }).catch(() => {}) : undefined);
+        if (stopped) return drop();
         if (r.pending) continue;
         if (r.slowDown) { wait += 5000; continue; }
         if (r.expired) {
@@ -89,11 +95,16 @@ export function startPairing({ fetch, base, name, termsVersion, show, done, fail
           if (!stopped) show(p);
           continue;
         }
-        if (r.error) return failed(r.error);
+        if (r.error) return failed({ kind: r.error, status: r.status, words: r.words });
+        if (expect && (r.session.tenant !== expect.tenant || r.session.subject !== expect.subject)) {
+          await drop();
+          return stopped ? undefined : failed({ kind: "another_account" });
+        }
         return done(p, r.session);
       }
     } catch (e) {
-      if (!stopped) failed(e?.message || "offline");
+      // Anything thrown here is the network (or the browser's crypto, which a new code tries again).
+      if (!stopped) failed({ kind: "offline" });
     }
   })();
   return () => { stopped = true; };

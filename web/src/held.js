@@ -29,6 +29,9 @@ function holdOf(c) {
     expiresAt: str(c.expires_at),
     version: Number.isInteger(c.accounting_version) ? c.accounting_version : undefined,
     purchase: c.purchase !== undefined && c.purchase !== null,
+    // A held sealed fill: KIFF's answer signs over its browser block's hash (`browser_sha256`), which the web doesn't draw,
+    // so it isn't refused here (the phone, which draws it, answers it).
+    sealed: typeof c.browser_sha256 === "string" || (c.browser !== undefined && c.browser !== null),
     amount,
   };
 }
@@ -58,12 +61,15 @@ export function answerMessage({ tenant, callID, answer, nextStep = "", noteHash 
   return ["kiff.answer.v1", tenant, callID, answer, nextStep, noteHash, String(version), signedAt].join("\n");
 }
 
+/** Whether a hold is refused from here: never a purchase, a sealed fill, or a hold with no accounting version. */
+export const refusable = (hold) => !hold.purchase && !hold.sealed && hold.version !== undefined;
+
 /**
  * Refuses a held call with the device key (it takes authority away, so any signed-in device may): the answer's signature
- * in a body KIFF reads, sent signed. A purchase, or a hold with no accounting version, is never refused from here.
+ * in a body KIFF reads, sent signed. A purchase, a sealed fill, or a hold with no accounting version is never refused from here.
  */
 export async function refuse({ fetch, base, session, keyPair, hold, now = new Date() }) {
-  if (hold.purchase || hold.version === undefined) return { status: 0, error: "not_here" };
+  if (!refusable(hold)) return { status: 0, error: "not_here" };
   const signedAt = now.toISOString().replace(/\.\d{3}Z$/, "Z");
   const message = answerMessage({ tenant: session.tenant, callID: hold.id, answer: "reject", version: hold.version, signedAt });
   const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, bytes(message)));
@@ -72,5 +78,5 @@ export async function refuse({ fetch, base, session, keyPair, hold, now = new Da
   const signature = await signatureHeader(keyPair.privateKey, { tenant: session.tenant, method: "POST", path, body });
   const res = await fetch(base + path, { method: "POST", headers: { authorization: "Bearer " + session.token, "content-type": "application/json", accept: "application/json", "kiff-device-signature": signature }, body });
   const data = await res.json().catch(() => null);
-  return res.ok ? { ok: true } : { status: res.status, error: data?.error, words: str(data?.words) ?? str(data?.message) };
+  return res.ok ? { ok: true } : { status: res.status, error: data?.error, words: str(data?.words) };
 }

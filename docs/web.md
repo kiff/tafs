@@ -186,18 +186,22 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 - **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
   "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
   name for the call and its reason; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
-  approve."
+  approve." An empty list says "Nothing needs you" alone (the apps' hint about the lock screen isn't true here).
 - **Refuse** asks first (the hold's name, Refuse and Cancel), then the device key signs `kiff.answer.v1` (the account, the
   hold, `reject`, its accounting version, the time) in the body, and the request is signed as every KIFF write is
   (`POST /v1/me/card-exceptions/{id}/reject`). A refusal KIFF doesn't take stays on the card with KIFF's reason. A
-  purchase, or a hold with no accounting version, is never refused from here.
+  purchase, a held sealed fill (KIFF's answer for one signs over its browser block's hash, `browser_sha256`, and the web
+  doesn't draw the block: the phone, which does, answers it), or a hold with no accounting version, is never refused from
+  here. A refusal KIFF doesn't take shows KIFF's served `words`, else "Your answer wasn't taken", never a server's English.
 - **Approve:** a browser that has no phone to ask says "This device can't approve. Approve on another device signed in to
   your account."
 
 ### Adding this browser with your phone
 
 A browser signed in with KIFF is view-only and has no phone to ask: KIFF finds the phone a computer asks from the pairing
-that let it in. So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
+that let it in. **Off until KIFF takes it:** KIFF's pairing doesn't take `platform: "web"`, `kind: "browser"` yet (its
+follow-up to cloud#818), so Add this computer is offered only against the local fake (`PAIRING_LIVE` in
+`web/src/config.js`). So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`, `web/src/ui/pair.js`; tafs-macos
 `docs/pairing.md`, "Adding a Mac that is already signed in"):
 
 1. **Add this computer with your phone** (on Needs you, while the browser asks no phone) makes a **new** device key, never
@@ -207,8 +211,15 @@ that let it in. So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`,
    before KIFF's 5 minutes run out.
 2. The page claims it every 3 seconds (`POST /v1/pair/claim` with the `kiff.pair.claim.v1` proof; `slow_down` adds 5).
    A session that asks its phone (`approval_mode: "phone"`) is taken; one that would approve here is signed out at once.
-3. **The new key and session are kept first; then** the old view-only session is signed out at KIFF. A pairing that
+3. **The new key and session are kept first, together (a failure keeping either puts both back and signs the new
+   session out); then** the old view-only session is signed out at KIFF. A pairing that
    doesn't happen, or **Cancel**, changes nothing: the old key and session stay.
+4. **Only the same person on the same account:** a session for another account or another person (a phone that isn't
+   theirs) is signed out at KIFF at once and the pairing fails; the browser stays as it was. A session claimed just as
+   the pairing was cancelled is signed out too, never left live at KIFF.
+5. **A failure says why in words:** "Your phone couldn't add this computer…" for another account's session or one that
+   would approve here; otherwise `pair.failed` with KIFF's served words, else KIFF's status, or the network's own line.
+   The wait reads "Waiting for your phone…".
 
 The QR is drawn by the Chrome extension's encoder (`chrome/src/qr.js`), which goes up to version 15 at level M so a
 computer's pairing code (about 320 bytes) fits; versions 11 to 15 were checked module for module against an independent

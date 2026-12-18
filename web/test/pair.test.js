@@ -57,3 +57,49 @@ test("a code renews itself before KIFF's 5 minutes, and a stopped pairing's late
   assert.notEqual(shown[0], shown[1]);
   assert.equal(done, 0);
 });
+
+// A claim that hands over a session, then each logout recorded.
+function handsOver(session, seen) {
+  return async (url, init) => {
+    seen.push({ url, auth: init?.headers?.authorization });
+    if (url.endsWith("/v1/pair/claim")) return new Response(JSON.stringify({ access_token: "new", approval_mode: "phone", ...session }), { status: 200 });
+    return new Response("{}", { status: 200 });
+  };
+}
+
+test("a pairing stopped while its claim is on its way signs the session it got out at KIFF, and keeps nothing", async () => {
+  const seen = [];
+  let done = 0, stop;
+  const fetch = async (url, init) => { if (url.endsWith("/v1/pair/claim")) stop(); return handsOver({ tenant: "t1", subject: "s1" }, seen)(url, init); };
+  stop = startPairing({ fetch, base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: () => done++, failed: () => assert.fail("no failure"), sleep: async () => {} });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(done, 0);
+  assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
+});
+
+test("a phone on another account, or another person's, never switches this browser: its session is signed out, the pairing fails", async () => {
+  for (const other of [{ tenant: "t2", subject: "s1" }, { tenant: "t1", subject: "s2" }]) {
+    const seen = [];
+    let done = 0, why;
+    startPairing({ fetch: handsOver(other, seen), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: () => done++, failed: (w) => { why = w; }, sleep: async () => {} });
+    await new Promise((r) => setTimeout(r, 50));
+    assert.equal(done, 0);
+    assert.equal(why.kind, "another_account");
+    assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
+  }
+  // Their own: kept.
+  let kept;
+  startPairing({ fetch: handsOver({ tenant: "t1", subject: "s1" }, []), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: (p, s) => { kept = s; }, failed: () => assert.fail("no failure"), sleep: async () => {} });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(kept.token, "new");
+});
+
+import { failureWords } from "../src/ui/pair.js";
+
+test("a failed pairing says why in words: the network's line, a refusal's served words, else KIFF's status; never a raw code", () => {
+  const w = (k, v) => `${k}${v ? JSON.stringify(v) : ""}`;
+  assert.equal(failureWords(w, { kind: "offline" }), "error.offline");
+  assert.equal(failureWords(w, { kind: "invalid_grant", status: 400, words: "That code was used." }), "That code was used.");
+  assert.equal(failureWords(w, { kind: "invalid_grant", status: 400 }), 'error.kiff_answered{"status":400}');
+  assert.equal(failureWords(w, undefined), "error.offline");
+});
