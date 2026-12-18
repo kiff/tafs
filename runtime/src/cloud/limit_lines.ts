@@ -622,15 +622,15 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
     // KIFF lets a money call run on its own within the Cards covering it where they bound it twice, read together: a cap
     // on each call's amount and an owner's total above 0 over all its calls, never one per item (kiff/cloud
     // BoundedMoney), each covering money opening saying `within`, which every money Card the rules build does (rules.ts
-    // moneyCardsOf). KIFF also takes a count of calls as that total, but the rules build no money Card with one
-    // (moneyCardsOf: "count"), so here only a total on the amount bounds it. The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
+    // moneyCardsOf). That total is on the amount or a count of its calls, as KIFF takes either, and the rules build the
+    // count as the Card's total (moneyCardsOf). The Cards hold the rule's figures and nothing else (rules.ts cardsKeepRule), so the rule
     // says it: then its figures are said as any rule's, the Card is the rule. Without both, KIFF asks before every call.
     // A sum bounds the call only on the argument its tool carries the amount under (amountOf: the connection's
     // amount_argument, which KIFF reads too); with the grants not read yet, any sum, since no money figure is said then.
     const amount = amountOf?.(r.tool);
     const onAmount = (l: AgreedLimit) => (amountOf ? l.quantity.trim().toLowerCase() === `sum(${amount})` : l.quantity.startsWith("sum("));
     const bounded = moneyTool && (r.limits ?? []).some((l) => l.window === "call" && onAmount(l))
-      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && onAmount(l));
+      && (r.limits ?? []).some((l) => l.window !== "call" && l.limit > 0 && l.per === undefined && (onAmount(l) || l.quantity === "count"));
     const money = moneyTool && !bounded && (r.limits ?? []).some((l) => (l.over ?? r.over) === "ask");
     // Where its figures all refuse and don't bound a call twice, KIFF refuses every call, those under its figures too (no
     // held Card takes the money call's ask), so a figure would read as a point under which calls go: its one line says

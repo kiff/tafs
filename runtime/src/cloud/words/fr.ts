@@ -177,7 +177,6 @@ export const fr: Words = {
   approval_rules_missing: (tool: string) => `Les règles que vous avez acceptées ne disent pas ce que fait « ${tool} » au-delà de sa limite. Rien n'a été approuvé. Coach vous montre à nouveau les règles.`,
   approval_rules_unpinned: (tool: string) => `Les règles que vous avez acceptées disent que la connexion se charge d'une règle pour « ${tool} », mais ce n'est pas le cas. Rien n'a été approuvé. Coach vous montre à nouveau les règles.`,
   approval_rules_figures: (tool: string) => `Cette Card a pour « ${tool} » une limite qui n'est pas celle des règles que vous avez acceptées. Rien n'a été approuvé. Coach la rédige à nouveau.`,
-  approval_card_lines: "Les mots de cette Card ne correspondaient pas à ce qu'elle permet. Rien n'a été approuvé. Coach la rédige à nouveau.",
   approval_rules_line_figure: (figure: string) => `Les règles que vous avez acceptées disent ${figure}, mais aucune de leurs limites n'est ${figure} : aucune Card ne la tiendrait. Rien n'a été approuvé. Coach montre à nouveau les règles, pour que vous les acceptiez d'abord.`,
   approval_rules_unsaid: "Les règles que vous avez acceptées ne disaient pas toutes les limites de cette Card. Rien n'a été approuvé. Coach montre à nouveau les règles avec chaque limite, pour que vous les acceptiez d'abord.",
   approval_rules_unagreed: "Coach a rédigé ceci avant que vous acceptiez les règles qu'il a montrées. Rien n'a été approuvé. Acceptez d'abord les règles, et Coach le rédige à nouveau.",

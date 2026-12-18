@@ -11,6 +11,7 @@
     "chat.handling.title",
     "chrome.shot_from_cloud",
     "coach.card_other_device",
+    "connect.apps.ask_coach_first_message",
     "connect.picked.in_browser",
     "door.phone.kind",
     "door.phone.type.local",

@@ -1,0 +1,1 @@
+- **Fix:** a taf whose charge lookups were drafted as plain reads, so every lookup was refused, is now caught before it's signed or installed, and Coach puts the lookups on their own Card.

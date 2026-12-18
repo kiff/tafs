@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">ທັງໝົດ</string>
     <string name="connect_apps_also_on_many">ຢູ່ໃນ Card ຂອງ %1$s ນຳ</string>
     <string name="connect_apps_also_on_one">ຢູ່ໃນ Card ຂອງ %1$s ນຳ</string>
+    <string name="connect_apps_ask_coach_first_message">ຊ່ວຍຂ້ອຍເຊື່ອມຕໍ່ %1$s ສຳລັບ taf ໜຶ່ງ.</string>
     <string name="connect_apps_clearing">ກຳລັງລ້າງ…</string>
     <string name="connect_apps_column_app">ແອັບ</string>
     <string name="connect_apps_column_how">ເຊື່ອມຕໍ່ແນວໃດ</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">ຄົ້ນຫາແອັບ</string>
     <string name="connect_apps_title">ເຊື່ອມຕໍ່ແອັບ</string>
     <string name="connect_apps_used_by">ໃຊ້ໂດຍ %1$s</string>
+    <string name="connect_apps_why_through_coach">ແອັບເຊື່ອມຕໍ່ຜ່ານ Coach: ມັນແນະນຳທ່ານ, ດັ່ງນັ້ນແຕ່ລະ taf ຈະໄດ້ຮັບພຽງແຕ່ການກະທຳທີ່ວຽກຂອງມັນຕ້ອງການ, ບໍ່ແມ່ນທຸກຢ່າງໃນບັນຊີຂອງທ່ານ.</string>
     <string name="connect_apps_your_connections">ການເຊື່ອມຕໍ່ %1$s ຂອງທ່ານ</string>
     <string name="connect_apps_yours">ຂອງທ່ານ</string>
     <string name="connect_apps_connect_taf_make_one">ແອັບເຊື່ອມຕໍ່ເພື່ອ taf. ສ້າງອັນໜຶ່ງກ່ອນ ແລ້ວເຊື່ອມຕໍ່ແອັບຂອງມັນຢູ່ນີ້.</string>

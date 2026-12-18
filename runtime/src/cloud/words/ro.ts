@@ -171,7 +171,6 @@ export const ro: Words = {
   approval_rules_missing: (tool: string) => `Regulile asupra cărora ați convenit nu spun nimic despre ce face „${tool}” după ce își depășește limita. Nu s-a aprobat nimic. Coach vă arată din nou regulile.`,
   approval_rules_unpinned: (tool: string) => `Regulile asupra cărora ați convenit spun că conexiunea păstrează o regulă pentru „${tool}”, dar nu o păstrează. Nu s-a aprobat nimic. Coach vă arată din nou regulile.`,
   approval_rules_figures: (tool: string) => `Acest Card are pentru „${tool}” o limită care nu este cea din regulile asupra cărora ați convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
-  approval_card_lines: "Cuvintele acestui Card nu se potriveau cu ce permite. Nu s-a aprobat nimic. Coach îl redactează din nou.",
   approval_rules_line_figure: (figure: string) => `Regulile asupra cărora ați convenit spun ${figure}, dar nicio limită din ele nu este ${figure}, așa că niciun Card nu ar respecta-o. Nu s-a aprobat nimic. Coach arată din nou regulile, ca să le acceptați mai întâi.`,
   approval_rules_unsaid: "Regulile asupra cărora ați convenit nu au precizat fiecare limită pe care o conține acest Card. Nu s-a aprobat nimic. Coach arată din nou regulile cu fiecare limită în ele, ca să le acceptați mai întâi.",
   approval_rules_unagreed: "Coach l-a redactat înainte să fiți de acord cu regulile pe care le-a arătat. Nu s-a aprobat nimic. Acceptați mai întâi regulile, iar Coach îl redactează din nou.",
