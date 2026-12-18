@@ -1490,10 +1490,11 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
 }
 
 /**
- * A rules notice with its own lines about a money tool taken out of what tafs cloud sends, meant to leave its limit
- * lines (noticeLimitLines) as the only words for it. They aren't yet: no app draws `lines` or `limit_lines`, and the
- * notice's `text`, which the apps draw, was written from every line before this runs, so the owner still reads what
- * Coach wrote about the tool (docs/coach.md, "What the owner reads on a rules notice, today"). A money tool is one whose rule has a figure on an amount, a checkout's pay aside, as noticeLimitLines reads it. Any line
+ * A rules notice with its own lines about a money tool taken out of what tafs cloud sends. No app draws the notice's
+ * `lines`, and its `text`, which the apps draw, was written from every line before this runs, so the owner still reads
+ * what Coach wrote about the tool, held to the rules by checks, until each app draws KIFF's rows (docs/coach.md, "What
+ * the owner reads on a rules notice, today"). A money tool is one whose rule has a figure on an amount, a checkout's pay
+ * aside. Any line
  * naming one goes, whatever its `kept` says (Coach writes that too): only what tafs cloud sends changes, and Approve
  * still reads the notice as stored, a connection's line held to the grant's pins (rules.ts unpinnedConnection). Unchanged
  * when nothing goes.
