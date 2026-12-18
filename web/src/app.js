@@ -19,6 +19,7 @@ import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw 
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
+import { openView, decline } from "./hands.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
@@ -297,8 +298,42 @@ function showConsentFromSettings(screen, redraw, keep) {
 async function showNeedsYou() {
   stopChat();
   const session = watch.get();
-  let list = null, home, note, confirming = null, clearing = null, tick;
-  const stepNotes = {}, stepBusy = {}, coachBusy = {};
+  let list = null, home, note, confirming = null, clearing = null, tick, deviceId;
+  const stepNotes = {}, stepBusy = {}, coachBusy = {}, handNotes = {};
+  // Your turn, a held send and Sign in again: planque's routes, signed by this browser's device key with KIFF's device id.
+  const planqueArgs = (route) => ({ fetch, base: hosts.planque, session, keyPair, deviceId, route });
+  const handWhy = (r) => r.error === "window_required" || r.status === 403 ? w("approval.device_can_not_approve_approve")
+    : r.changed ? w("error.changed") : r.status ? w("error.connection_answered", { status: r.status }) : w("error.offline");
+  // One at a time. The tab is made on the click (no blocker stops it), with no opener; it's given planque's view only when
+  // that view is on planque's own origin, and closed when there's none.
+  const openHand = async (key, route) => {
+    if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    coachBusy[key] = true;
+    delete handNotes[key];
+    redraw();
+    const r = await openView(planqueArgs(route)).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.view && tab) tab.location.replace(r.view);
+    else tab?.close();
+    if (r.view && !tab) handNotes[key] = w("connect.sign_in_view.not_opened", { why: "" }).trim();
+    else if (!r.view && !r.gone) handNotes[key] = handWhy(r);
+    if (r.gone) return read();
+    redraw();
+  };
+  const declineHand = async (t) => {
+    const key = "turn|" + t.hand;
+    if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
+    coachBusy[key] = true;
+    delete handNotes[key];
+    redraw();
+    const r = await decline(planqueArgs({ kind: "decline", grant: t.grant, hand: t.hand })).catch(() => ({ status: 0 }));
+    delete coachBusy[key];
+    if (r.ok) { home.turns = home.turns.filter((x) => x.hand !== t.hand); return read(); }
+    handNotes[key] = handWhy(r);
+    redraw();
+  };
   const cloudCtx = { fetch, base: hosts.cloud, session, lang, timeZone };
   // Set aside: one of Coach's waiting chats, or every one ("*"); Home is read again after it, and a refusal says why.
   const putAside = async (key, session_) => {
@@ -315,7 +350,10 @@ async function showNeedsYou() {
   const redraw = () => root.replaceChildren(...[
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
-      coachBusy, onSetAside: (c) => putAside(c.session, c.session),
+      coachBusy, onSetAside: (c) => putAside(c.session, c.session), handNotes,
+      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }) : undefined,
+      onTurnDecline: deviceId ? declineHand : undefined,
+      onSignInOpen: deviceId ? (s) => openHand(`sign|${s.grant}/${s.site}`, { kind: "sign_in", grant: s.grant }) : undefined,
       onWhy: (s) => { s.why = true; redraw(); },
       onSignInAnswer: async (s) => {
         const key = `${s.grant}/${s.site}`;
@@ -388,12 +426,15 @@ async function showNeedsYou() {
   let left = false;
   // KIFF's held calls and Home's parts, read together; Home that doesn't read leaves its parts out, never the held calls.
   const read = async () => {
-    const [r, hm] = await Promise.all([
+    const [r, hm, me] = await Promise.all([
       read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/card-exceptions?status=held" }).catch(() => ({ status: 0 })),
       cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home?can=reconnect", lang, timeZone }).catch(() => ({ status: 0 })),
+      // KIFF's id for this browser's device (planque's `d=`), once: no id, no Open.
+      deviceId ? Promise.resolve(null) : read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 })),
     ]);
     if (await watch.read(r.status, session.token)) return;
     if (await watch.read(hm.status, session.token)) return;
+    if (me?.status === 200 && typeof me.data?.device_id === "string" && me.data.device_id) deviceId = me.data.device_id;
     list = r.status === 200 ? readHolds(r.data) : { unreadable: true, why: r.status ? String(r.status) : w("error.offline") };
     home = hm.status === 200 ? needsParts(hm.data) : undefined;
     redraw();

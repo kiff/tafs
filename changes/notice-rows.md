@@ -1,0 +1,1 @@
+- **Coach:** behind a switch that's off, a rules notice shows KIFF's own words for each Card its rules build, under the rule it holds, and Agree is taken only over exactly the words shown.

@@ -7,8 +7,8 @@ import { h } from "./dom.js";
 import { timeLeft, refusable } from "../held.js";
 import { anyPart } from "../needsparts.js";
 
-/** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, then apps to sign in again. */
-function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {}, onSetAside, onSetAllAside, coachBusy = {}, onSignInAnswer, onWhy }) {
+/** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, Your turn, sign-ins, then apps to sign in again. */
+function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {}, onSetAside, onSetAllAside, coachBusy = {}, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes = {} }) {
   const out = [];
   // Your step first, as the Mac lists it: tafs cloud's words, the taf's own in a box, Done and Skip it, and its link when
   // tafs cloud vouched for one.
@@ -37,15 +37,32 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
       h("p", {}, r.line), r.question ? h("div", { class: "taf-says" }, h("p", {}, r.question)) : null,
       h("button", { class: "approve", onclick: () => onOpenTaf(r) }, r.open)));
   }
-  // Sign-ins the hosted browser needs (after a taf's questions, before apps to sign in again, as the Mac lists them):
-  // Why? in place, and Skip this run or Later. Sign in again is planque's (its signed sign-in), not yet reachable from the web.
+  // Your turn and held sends (after a taf's questions, as the Mac lists them): tafs cloud's words, Open and Not now, or
+  // a held send planque couldn't show with its OK. Open asks planque for its live view, opened in its own tab.
+  const anyBusy = Object.keys(coachBusy).some((k) => k.startsWith("turn|"));
+  for (const t of home.turns ?? []) {
+    const key = "turn|" + t.hand;
+    out.push(h("section", { class: "hold part", "data-turn": t.hand },
+      h("strong", {}, t.words.title), t.words.ask ? h("p", {}, t.words.ask) : null, t.words.line ? h("p", {}, t.words.line) : null,
+      t.words.until ? h("p", { class: "needs-you" }, t.words.until) : null,
+      handNotes[key] ? h("p", { class: "no", role: "alert" }, handNotes[key]) : null,
+      h("div", { class: "actions" },
+        t.kind === "send_not_shown"
+          ? (onTurnDecline ? h("button", { class: "quiet", "data-turn-ok": t.hand, disabled: anyBusy, onclick: () => onTurnDecline(t) }, t.words.ok) : null)
+          : [onTurnOpen ? h("button", { class: "approve", "data-turn-open": t.hand, disabled: anyBusy, onclick: () => onTurnOpen(t) }, t.words.open) : null,
+            onTurnDecline ? h("button", { class: "quiet", "data-turn-not-now": t.hand, disabled: anyBusy, onclick: () => onTurnDecline(t) }, t.words.notNow) : null])));
+  }
+  // Sign-ins the hosted browser needs (before apps to sign in again, as the Mac lists them): Sign in again opens planque's
+  // sign-in view in its own tab; Why? in place; and Skip this run or Later.
   for (const s of home.signIns ?? []) {
     const key = `${s.grant}/${s.site}`;
     out.push(h("section", { class: "hold part", "data-sign-in": key },
       s.words.eyebrow ? h("div", { class: "hold-top" }, h("span", { class: "soft" }, s.words.eyebrow), h("span", {}, s.taf.name)) : h("div", { class: "hold-top" }, h("span", {}, s.taf.name)),
       h("strong", {}, s.words.title), h("p", {}, s.words.line),
       s.why && s.words.why ? h("p", { class: "soft why" }, s.words.why) : null,
+      handNotes["sign|" + key] ? h("p", { class: "no", role: "alert" }, handNotes["sign|" + key]) : null,
       h("div", { class: "actions" },
+        s.words.signIn && onSignInOpen ? h("button", { class: "approve", "data-sign-in-open": key, disabled: Boolean(coachBusy["sign|" + key]), onclick: () => onSignInOpen(s) }, s.words.signIn) : null,
         s.words.answer && onSignInAnswer ? h("button", { class: "quiet", "data-sign-in-answer": key, disabled: Boolean(coachBusy[key]), onclick: () => onSignInAnswer(s) }, s.words.answer) : null,
         s.words.why && s.words.whyTitle && !s.why ? h("button", { class: "quiet", "data-why": key, onclick: () => onWhy?.(s) }, s.words.whyTitle) : null)));
   }
@@ -57,7 +74,7 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
   return out;
 }
 
-export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy }) {
+export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }) {
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
@@ -66,7 +83,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   const parts = [top];
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
-  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy }));
+  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }));
   if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
   // "Nothing needs you" only when every list is empty.
   if (!list.holds.length && !anyPart(home)) {

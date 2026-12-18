@@ -838,8 +838,7 @@ fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents' `ask_owner`
 card (`text`, up to 4 `options`). It's words, never an approval: anything that widens the Card, pays or signs stays a
-KIFF hold with the phone's signature. A taf gets it only while `TAFS_ASK_OWNER=on`, once the apps draw it with its
-reply (`show_types`, `tafdef.ts`).
+KIFF hold with the phone's signature. Every taf gets it (`show_types`, `tafdef.ts`).
 
 - **It waits until the job's next run, or a day.** The run pauses on it (the same run, in the same chat). In a run a
   schedule started, it waits until that schedule's next run (kiff/agents reads the schedule as it is then); in any other
