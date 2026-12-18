@@ -1260,8 +1260,7 @@ export type Decision =
 /** What a pending ask keeps, so the report is checked against what was asked. */
 interface Pending {
   step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
-  /** built_cards: the hash of the body given to sign, and the agent it drafts for, so the report is checked against them. */
-  body_sha256?: string;
+  /** built_cards: the agent the built set drafts for, so the report is checked against it. */
   /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
   signed_cards?: unknown[];
   agent?: string;
@@ -2234,7 +2233,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
         const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
         const request = { ...asBuilt, body: signedBody };
         const id = ctx.newID();
-        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", body_sha256: sha256(request.body), agent: draft.agent, signed_cards: [...built.cards] };
+        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
         return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
@@ -2676,11 +2675,15 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
     if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) {
       // Coach's own draft, which the built set replaced, would otherwise wait at KIFF for the owner: read as a Card waiting
-      // (Remove access) and its tools as in use. It was never signed, so it's discarded; a failed discard leaves it to
-      // expire and never changes this approval.
+      // (Remove access) and its tools as in use. It's discarded only while KIFF still has it as a draft: a confirmed one's
+      // Cards are the owner's (another app may have answered the same card on the cards step), and KIFF's delete would
+      // revoke them. Any other status, or a read or discard that fails, leaves it, and never changes this approval.
       if (pending.draft) {
-        const gone = await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false);
-        if (!gone) console.log(JSON.stringify({ event: "replaced_draft_kept", step: "built_cards" }));
+        const replaced = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => "unread" as const);
+        // Gone already (404) or no longer a draft: nothing to discard.
+        const kept = replaced === "unread"
+          || (replaced?.status === "draft" && !(await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false)));
+        if (kept) console.log(JSON.stringify({ event: "replaced_draft_kept", step: "built_cards" }));
       }
       return { answer: "approved" };
     }

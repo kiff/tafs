@@ -952,6 +952,17 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // A discard KIFF refuses leaves the draft to expire, and the approval stands.
     s.discardDown = 503;
     expect((await reportOn("drf_9")).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    s.discardDown = undefined;
+    // Coach's draft confirmed some other way (another app answered the same card on the cards step): its Cards are the
+    // owner's, and KIFF's delete would revoke them, so it's left alone. The approval stands.
+    s.discarded = [];
+    const w4 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const open = (await w4.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "confirmed" };
+    const kept = await w4.call("POST", `${ASK}/${(open.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect(kept.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(s.discarded).toEqual([]);
+    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft" };
     // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
     const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };
