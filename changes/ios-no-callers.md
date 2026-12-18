@@ -1,0 +1,1 @@
+- iPhone and iPad: four unused members are removed (no behaviour changes).
