@@ -8174,7 +8174,7 @@ class AppModel(
 
   /**
    * The person used the app (a touch or a key: `MainActivity.onUserInteraction`). While an approval window is held, KIFF slides it
-   * five minutes from now, so it ends after five minutes of no use, not five minutes after it opened (the owner's fingerprint
+   * five minutes from now, so it ends after five minutes of no use, not five minutes after it opened (the fingerprint
    * session). At most one renewal every [WINDOW_RENEW_EVERY], as the iPhone and Windows pace it. Nothing is sent with no window.
    */
   fun usedApp() {
