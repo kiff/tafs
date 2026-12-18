@@ -3101,6 +3101,40 @@ final class SetupTests: XCTestCase {
 
     /// KIFF's rows are drawn under each rule's heading, in the rules' order, then the Cards under no rule (or a rule the
     /// notice lacks) with no heading; every Card served once. A held-and-refused pair sits under its one rule.
+    /// An Agree over KIFF's rows carries a fresh signed read of planque's grants (docs/coach.md, the rows): tafs cloud
+    /// rebuilds the rows from it, and an Agree without it is `rows_none`. Only an Agree carries it; another answer never.
+    func testAnAgreeOverKIFFsRowsCarriesThisPhonesPlanqueReadAndNoOtherAnswerDoes() async throws {
+        let model = await model(signer: FaceIDSigner())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+        let notice = #"{"type":"notice","id":"rules-1","text":"Its rules are below.","cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1"}"#
+        let confirm = #"{"type":"confirm","id":"agree-1","agrees":"rules-1","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#
+        let which = #"{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}"#
+        let shown = { (seq: Int, at: String, component: String) in
+            #"{"at":"2026-10-31T10:00:\#(at).000Z","session":"s1","run":"r1","seq":\#(seq),"key":"k\#(seq)","component":\#(component)}"#
+        }
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":["# + shown(1, "05", notice) + ","
+            + shown(2, "10", confirm) + "," + shown(3, "15", which) + "]}")
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/agree-1/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        await model.loadSetup()
+        let agree = try XCTUnwrap(model.setupThread.components.first { $0.component.id == "agree-1" }?.component)
+        let other = try XCTUnwrap(model.setupThread.components.first { $0.component.id == "which" }?.component)
+        StubProtocol.sent = []
+
+        await model.answer(agree, "agree")
+        let agreed = try XCTUnwrap(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/agree-1/answer").last)
+        XCTAssertEqual(body(agreed)["rows_digest"] as? String, "d1", "the rows drawn")
+        XCTAssertTrue(agreed.value(forHTTPHeaderField: "Planque-Device-Signature")?.hasPrefix("t=") ?? false, "this phone's planque read")
+
+        await model.answer(other, "live")
+        let answered = try XCTUnwrap(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/which/answer").last)
+        XCTAssertNil(answered.value(forHTTPHeaderField: "Planque-Device-Signature"), "only an Agree carries it")
+        XCTAssertNil(body(answered)["rows_digest"])
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     func testANoticesRowsGoUnderTheirRules() throws {
         let notice = try SetupTests.component(#"""
         {"type":"notice","id":"rules-1","text":"Its rules are below.","rules":[{"tool":"browse_pay","title":"Buys"},{"tool":"door_send","title":"Sends mail"}],

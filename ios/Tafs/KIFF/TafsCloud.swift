@@ -1832,14 +1832,17 @@ final class TafsCloud {
     /// card, and the run goes on with it. A 409 says the card doesn't wait any more.
     /// An Agree under a rules notice that served KIFF's rows names their digest (`rows_digest`), so tafs cloud agrees to
     /// exactly the rows drawn; 409 `rows_changed` or `rows_none` then says to read the notice again.
+    /// `proof`: this device's signed read of its planque grants (`Planque-Device-Signature`), sent with an Agree over KIFF's
+    /// rows, so tafs cloud rebuilds the rows it holds the digest to from the same grants the thread was drawn with.
     func answerCard(_ id: String, component: String, answer: CardAnswerValue, session: String?,
-                    rowsDigest: String? = nil) async throws -> CardAnswered {
+                    rowsDigest: String? = nil, proof: String? = nil) async throws -> CardAnswered {
         struct Body: Encodable {
             let answer: CardAnswerValue; let session: String?; let rowsDigest: String?
             enum CodingKeys: String, CodingKey { case answer, session, rowsDigest = "rows_digest" }
         }
         return try await send("POST", "/v1/tafs/\(escaped(id))/components/\(escaped(component))/answer",
-                              body: Body(answer: answer, session: session, rowsDigest: rowsDigest))
+                              body: Body(answer: answer, session: session, rowsDigest: rowsDigest),
+                              headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
     }
 
     /// tafs cloud's decision on an approval card (kiff/tafs#413). `outcome` is `answered` (Coach
