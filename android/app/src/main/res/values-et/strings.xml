@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Kõik</string>
     <string name="connect_apps_also_on_many">Ka nende tafide Cardidel: %1$s</string>
     <string name="connect_apps_also_on_one">Ka tafi %1$s Cardil</string>
+    <string name="connect_apps_ask_coach_first_message">Aita mul ühendada %1$s ühe tafi jaoks.</string>
     <string name="connect_apps_clearing">Eemaldamine…</string>
     <string name="connect_apps_column_app">Rakendus</string>
     <string name="connect_apps_column_how">Kuidas see ühendub</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Otsi rakendusi</string>
     <string name="connect_apps_title">Ühenda rakendused</string>
     <string name="connect_apps_used_by">Kasutajad: %1$s</string>
+    <string name="connect_apps_why_through_coach">Rakendused ühendatakse Coachi kaudu: see juhendab sind, nii et iga taf saab ainult need toimingud, mida tema töö vajab, mitte kõike sinu kontol.</string>
     <string name="connect_apps_your_connections">Sinu ühendused: %1$s</string>
     <string name="connect_apps_yours">Sinu oma</string>
     <string name="connect_apps_connect_taf_make_one">Rakendused ühendatakse tafi jaoks. Loo kõigepealt taf, siis ühenda siin selle rakendused.</string>

@@ -1,0 +1,1 @@
+- **Connected apps:** two new lines in every language: the first message Ask Coach writes for an app ("Help me connect {app} for a taf."), ready to send or edit in a new conversation, and one line on the rows saying why apps connect through Coach. The apps draw them as each one ships Ask Coach's new conversation.
