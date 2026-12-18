@@ -1,9 +1,9 @@
 Nieuw:
-• De Cards van Coach tonen KIFF's eigen woorden voor wat ze toestaan, in KIFF's groepen.
-• In 'Apps koppelen' start 'Coach vragen' een nieuw gesprek waarin de app al genoemd is.
+• Een Card die Coach opstelt, toont KIFFs eigen regels over wat hij toestaat, in KIFFs groepen.
+• In 'Apps koppelen' opent 'Coach vragen' bij een app een nieuwe chat met die app ingevuld. Er gaat niets weg tot jij het verstuurt.
 • De mascotte beweegt.
 
-Oplossingen:
-• 'Antwoord vóór' noemt de dag als het niet vandaag is.
-• Een geweigerde invulling bij het inloggen zegt nu waarom.
-• Een versie die met één tik is geïnstalleerd, zegt niet meer dat elke schrijfactie op jou wacht.
+Verbeteringen:
+• 'antwoord vóór' noemt de dag als het niet vandaag is.
+• Een stap die opgeslagen inloggegevens zou invullen, zegt nu waarom hij niet kan worden toegestaan.
+• Een met één tik geïnstalleerde versie zegt nu alleen wat klopt.

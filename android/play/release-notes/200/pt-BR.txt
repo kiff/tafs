@@ -1,9 +1,9 @@
 Novidades:
-• Os Cards do Coach mostram as palavras do próprio KIFF sobre o que permitem, nos grupos do KIFF.
-• Em “Conectar apps”, “Perguntar ao Coach” inicia uma conversa nova com o app já nomeado.
+• Um Card redigido pelo Coach mostra as linhas do KIFF sobre o que permite, nos grupos do KIFF.
+• Em “Conectar apps”, “Perguntar ao Coach” em um app abre um novo chat com o app já escrito. Nada é enviado até você enviar.
 • O mascote se move.
 
 Correções:
-• “Responda até” diz o dia quando não é hoje.
-• Um preenchimento de login recusado agora diz por quê.
-• Uma versão instalada com um toque não diz mais que cada escrita espera por você.
+• “responda até” mostra o dia quando não é hoje.
+• Uma etapa que preencheria um login salvo agora diz por que não pode ser permitida.
+• Uma versão instalada com um toque agora diz só o que é verdade.
