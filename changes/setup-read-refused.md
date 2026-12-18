@@ -1,0 +1,1 @@
+- **Coach:** when KIFF refuses one of Setup's own reads, Coach goes on without it and says so, never asking you to approve the app a second time for it ([coach](../docs/coach.md)).
