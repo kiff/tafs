@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">All</string>
     <string name="connect_apps_also_on_many">Also on the Cards of %1$s</string>
     <string name="connect_apps_also_on_one">Also on %2$s Card</string>
+    <string name="connect_apps_ask_coach_first_message">Help me connect %1$s for a taf.</string>
     <string name="connect_apps_clearing">Clearing…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">How it connects</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Search apps</string>
     <string name="connect_apps_title">Connect apps</string>
     <string name="connect_apps_used_by">Used by %1$s</string>
+    <string name="connect_apps_why_through_coach">Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account.</string>
     <string name="connect_apps_your_connections">Your %1$s connections</string>
     <string name="connect_apps_yours">Yours</string>
     <string name="connect_apps_connect_taf_make_one">Apps connect for a taf. Make one first, then connect its apps here.</string>
@@ -1245,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Connecting again asks you to approve and sign in again."</string>
     <string name="connect_connection_is">This connection is %1$s.</string>
     <string name="connect_connection_is_because">This connection is %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">This connection isn\'t on this phone.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Access to %1$s of its apps couldn\'t be removed: remove it in Connect apps."</string>
     <string name="connect_connections_disconnected">" Its access to apps is removed."</string>
     <string name="connect_could_not_cleared_try_again">%1$s couldn\'t be cleared. Try again.</string>

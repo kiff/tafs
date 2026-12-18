@@ -1272,6 +1272,7 @@
     <string name="connect_apps_all">Všechny</string>
     <string name="connect_apps_also_on_many">Také na Card: %1$s</string>
     <string name="connect_apps_also_on_one">Také na Card: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Pomoz mi připojit %1$s pro taf.</string>
     <string name="connect_apps_clearing">Mažu…</string>
     <string name="connect_apps_column_app">Aplikace</string>
     <string name="connect_apps_column_how">Jak se připojuje</string>
@@ -1289,6 +1290,7 @@
     <string name="connect_apps_search">Hledat aplikace</string>
     <string name="connect_apps_title">Připojit aplikace</string>
     <string name="connect_apps_used_by">Používá: %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikace se připojují přes Coache: provede vás, aby každý taf dostal jen akce, které jeho práce potřebuje, ne všechno ve vašem účtu.</string>
     <string name="connect_apps_your_connections">Vaše připojení k %1$s</string>
     <string name="connect_apps_yours">Vaše</string>
     <string name="connect_apps_connect_taf_make_one">Aplikace se připojují pro taf. Nejdřív jeden vytvořte a pak tady připojte jeho aplikace.</string>
@@ -1331,6 +1333,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Opětovné připojení vás znovu požádá o schválení a přihlášení."</string>
     <string name="connect_connection_is">Toto připojení je %1$s.</string>
     <string name="connect_connection_is_because">Toto připojení je %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Toto připojení není v tomto telefonu.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Přístup k %1$s jeho aplikacím se nepodařilo odebrat: odeberte ho v Připojit aplikace."</string>
     <string name="connect_connections_disconnected">" Jeho přístup k aplikacím je odebrán."</string>
     <string name="connect_could_not_cleared_try_again">%1$s se nepodařilo vymazat. Zkuste to znovu.</string>

@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">全部</string>
     <string name="connect_apps_also_on_many">也在 %1$s 的 Card 上</string>
     <string name="connect_apps_also_on_one">也在%1$s的 Card 上</string>
+    <string name="connect_apps_ask_coach_first_message">幫我為一個 taf 連接 %1$s。</string>
     <string name="connect_apps_clearing">清除中…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">連接方式</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">搜尋 App</string>
     <string name="connect_apps_title">連接 App</string>
     <string name="connect_apps_used_by">使用者：%1$s</string>
+    <string name="connect_apps_why_through_coach">應用程式透過 Coach 連接：Coach 會引導您，讓每個 taf 只取得它的工作所需的動作，而不是您帳戶中的所有內容。</string>
     <string name="connect_apps_your_connections">您的 %1$s 連線</string>
     <string name="connect_apps_yours">您的</string>
     <string name="connect_apps_connect_taf_make_one">App 是為 taf 連接的。請先建立一個，再在這裡連接它的 App。</string>
@@ -1202,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" 再次連接時，會請您核准並重新登入。"</string>
     <string name="connect_connection_is">此連線%1$s。</string>
     <string name="connect_connection_is_because">此連線%1$s：%2$s</string>
+    <string name="connect_connection_not_on_phone">這個連線不在這部手機上。</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" 無法移除它的 %1$s 個 App 的存取權限：請在「連接 App」中移除。"</string>
     <string name="connect_connections_disconnected">" 它對 App 的存取權限已移除。"</string>
     <string name="connect_could_not_cleared_try_again">無法清除 %1$s 項。請再試一次。</string>

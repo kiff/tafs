@@ -1241,6 +1241,7 @@ object Words {
       val all: String get() = Res.s(R.string.connect_apps_all)
       fun alsoOnMany(tafs: String): String = Res.s(R.string.connect_apps_also_on_many, tafs)
       fun alsoOnOne(owner: String): String = Res.s(R.string.connect_apps_also_on_one, owner, Words.possessive(owner))
+      fun askCoachFirstMessage(app: String): String = Res.s(R.string.connect_apps_ask_coach_first_message, app)
       val clearing: String get() = Res.s(R.string.connect_apps_clearing)
       val columnApp: String get() = Res.s(R.string.connect_apps_column_app)
       val columnHow: String get() = Res.s(R.string.connect_apps_column_how)
@@ -1258,6 +1259,7 @@ object Words {
       val search: String get() = Res.s(R.string.connect_apps_search)
       val title: String get() = Res.s(R.string.connect_apps_title)
       fun usedBy(tafs: String): String = Res.s(R.string.connect_apps_used_by, tafs)
+      val whyThroughCoach: String get() = Res.s(R.string.connect_apps_why_through_coach)
       fun yourConnections(app: String): String = Res.s(R.string.connect_apps_your_connections, app)
       val yours: String get() = Res.s(R.string.connect_apps_yours)
     }
@@ -1292,6 +1294,7 @@ object Words {
     val connectingAgainAsksYouApprove: String get() = Res.s(R.string.connect_connecting_again_asks_you_approve)
     fun connectionIs(status: String): String = Res.s(R.string.connect_connection_is, status)
     fun connectionIsBecause(status: String, reason: String): String = Res.s(R.string.connect_connection_is_because, status, reason)
+    val connectionNotOnPhone: String get() = Res.s(R.string.connect_connection_not_on_phone)
     fun connectionsCouldNotDisconnectedDisconnect(left: String): String = Res.s(R.string.connect_connections_could_not_disconnected_disconnect, left)
     val connectionsDisconnected: String get() = Res.s(R.string.connect_connections_disconnected)
     fun couldNotClearedTryAgain(left: String): String = Res.s(R.string.connect_could_not_cleared_try_again, left)

@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">すべて</string>
     <string name="connect_apps_also_on_many">%1$sのCardにもあります</string>
     <string name="connect_apps_also_on_one">%1$sのCardにもあります</string>
+    <string name="connect_apps_ask_coach_first_message">tafのために%1$sを接続するのを手伝って。</string>
     <string name="connect_apps_clearing">消去しています…</string>
     <string name="connect_apps_column_app">アプリ</string>
     <string name="connect_apps_column_how">接続方法</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">アプリを検索</string>
     <string name="connect_apps_title">アプリを接続</string>
     <string name="connect_apps_used_by">%1$sが使用中</string>
+    <string name="connect_apps_why_through_coach">アプリはCoachを通じて接続します。Coachが案内するので、各tafが得るのはアカウントのすべてではなく、その仕事に必要な操作だけです。</string>
     <string name="connect_apps_your_connections">あなたの%1$sの接続</string>
     <string name="connect_apps_yours">あなたのもの</string>
     <string name="connect_apps_connect_taf_make_one">アプリはtafのために接続します。先にtafを作ってから、ここでアプリを接続してください。</string>
@@ -1202,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">再接続するには、もう一度承認とサインインが必要です。</string>
     <string name="connect_connection_is">この接続は%1$sです。</string>
     <string name="connect_connection_is_because">この接続は%1$sです：%2$s</string>
+    <string name="connect_connection_not_on_phone">この接続はこのスマートフォンにありません。</string>
     <string name="connect_connections_could_not_disconnected_disconnect">%1$s個のアプリへのアクセスを削除できませんでした。アプリを接続から削除してください。</string>
     <string name="connect_connections_disconnected">アプリへのアクセスを削除しました。</string>
     <string name="connect_could_not_cleared_try_again">%1$s件を消去できませんでした。もう一度お試しください。</string>

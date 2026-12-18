@@ -126,7 +126,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, MONEY_LOOKUP_OFF, moneyLookupsOff, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, MONEY_LOOKUP_OFF, moneyLookupsOff, moneyClassLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -6817,12 +6817,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
-    // The Card's lines name each door that replies (card-lines.ts): the doors of the taf the draft's agent is.
-    doorsOf: async (agent) => {
-      const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
-      if (!taf || !deps.doors) return [];
-      return (await doorsOf(deps.doors.store, me.tenantID, taf.id)).filter((d) => d.open && ["email", "whatsapp", "slack", "telegram"].includes(d.kind)).map((d) => ({ id: d.id, replies: d.replies ?? "ask" }));
-    },
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
@@ -7140,7 +7134,11 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   }
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
-    told = await tellCoach(me, taf, card, component, outcome.answer, deps);
+    // Beside the approval of a connection's tools, the ones KIFF classes money, by KIFF's own list read now (moneyClassLine).
+    const classLine = outcome.answer === "approved" && outcome.connection
+      ? moneyClassLine(outcome.connection.tools, classesOf(await gatewayConnections(bearer(event), deps.fetch ?? fetch, deps.kiffGateway).catch(() => undefined)))
+      : "";
+    told = await tellCoach(me, taf, card, component, classLine ? `${outcome.answer}; ${classLine}` : outcome.answer, deps);
     await keepApprovalNote(deps, me.tenantID, card.session, component, outcome.answer, outcome.note);
   } catch (err) {
     // The card stopped waiting while the person approved (a message started a new run before this came in): the
@@ -7650,7 +7648,7 @@ function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: Coach
   // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
   const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), named);
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
-  // Where the Card's lines are on, Coach drafts them and the approval is the agreement (CARD_LINES_LINE).
+  // Where the Card's lines are on, the approval is the agreement, on the lines KIFF draws (CARD_LINES_LINE).
   return { skills, text: withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]) };
 }
 

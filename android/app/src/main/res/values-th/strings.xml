@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">ทั้งหมด</string>
     <string name="connect_apps_also_on_many">อยู่ใน Card ของ %1$s ด้วย</string>
     <string name="connect_apps_also_on_one">อยู่ใน Card ของ %1$s ด้วย</string>
+    <string name="connect_apps_ask_coach_first_message">ช่วยฉันเชื่อมต่อ %1$s สำหรับ taf หนึ่งตัว</string>
     <string name="connect_apps_clearing">กำลังล้าง…</string>
     <string name="connect_apps_column_app">แอป</string>
     <string name="connect_apps_column_how">วิธีเชื่อมต่อ</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">ค้นหาแอป</string>
     <string name="connect_apps_title">เชื่อมต่อแอป</string>
     <string name="connect_apps_used_by">ใช้โดย %1$s</string>
+    <string name="connect_apps_why_through_coach">แอปเชื่อมต่อผ่าน Coach ซึ่งจะแนะนำคุณ เพื่อให้แต่ละ taf ได้รับเฉพาะการกระทำที่งานของมันต้องใช้ ไม่ใช่ทุกอย่างในบัญชีของคุณ</string>
     <string name="connect_apps_your_connections">การเชื่อมต่อ %1$s ของคุณ</string>
     <string name="connect_apps_yours">ของคุณ</string>
     <string name="connect_apps_connect_taf_make_one">แอปเชื่อมต่อให้ taf สร้าง taf ก่อน แล้วเชื่อมต่อแอปของมันที่นี่</string>
@@ -1202,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" การเชื่อมต่ออีกครั้งจะขอให้คุณอนุมัติและเข้าสู่ระบบอีกครั้ง"</string>
     <string name="connect_connection_is">การเชื่อมต่อนี้%1$s</string>
     <string name="connect_connection_is_because">การเชื่อมต่อนี้%1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">การเชื่อมต่อนี้ไม่อยู่บนโทรศัพท์เครื่องนี้</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" ถอนสิทธิ์เข้าถึง %1$s แอปของมันไม่ได้: ถอนใน เชื่อมต่อแอป"</string>
     <string name="connect_connections_disconnected">" ถอนสิทธิ์เข้าถึงแอปของมันแล้ว"</string>
     <string name="connect_could_not_cleared_try_again">ล้าง %1$s ไม่ได้ ลองอีกครั้ง</string>

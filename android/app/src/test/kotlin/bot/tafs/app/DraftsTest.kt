@@ -67,4 +67,22 @@ class DraftsTest {
     assertEquals("refunds-1", m.state.value.coachImproving)
     assertTrue(m.state.value.coachFresh)
   }
+
+  /**
+   * Connected apps' Ask Coach, the guided way to connect an app: a new conversation with the app's line written
+   * in over what was there, nothing sent; the sheet's own Ask Coach, about no app, writes nothing in. Fails when the app's line isn't written in
+   * (plant: `askCoachToConnect` always opening it empty).
+   */
+  @Test fun connectedAppsAskCoachOpensANewConversationWithTheAppsLineWrittenIn() = runTest {
+    reads()
+    val m = model()
+    // About no app (the sheet's own Ask Coach): a new conversation, nothing written in, as before.
+    m.askCoachToConnect(null)
+    assertNull(m.state.value.drafts[COACH_CHAT])
+    m.setDraft(COACH_CHAT, "something from before")
+    m.askCoachToConnect("Stripe")
+    assertEquals(bot.tafs.app.model.Words.Connect.Apps.askCoachFirstMessage("Stripe"), m.state.value.drafts[COACH_CHAT])
+    assertTrue(m.state.value.drafts[COACH_CHAT]!!.contains("Stripe"))
+    assertTrue("nothing is sent", transport.requests.none { it.method == "POST" && it.url.contains("/messages") })
+  }
 }

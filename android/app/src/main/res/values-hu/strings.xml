@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Összes</string>
     <string name="connect_apps_also_on_many">Ezek Cardjain is szerepel: %1$s</string>
     <string name="connect_apps_also_on_one">Ennek a Cardján is szerepel: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Segíts csatlakoztatni a(z) %1$s alkalmazást egy tafhoz.</string>
     <string name="connect_apps_clearing">Törlés…</string>
     <string name="connect_apps_column_app">Alkalmazás</string>
     <string name="connect_apps_column_how">Hogyan csatlakozik</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Alkalmazások keresése</string>
     <string name="connect_apps_title">Alkalmazások csatlakoztatása</string>
     <string name="connect_apps_used_by">Használja: %1$s</string>
+    <string name="connect_apps_why_through_coach">Az alkalmazások a Coachon keresztül csatlakoznak: végigvezet, így minden taf csak azokat a műveleteket kapja meg, amelyekre a feladatához szüksége van, nem mindent a fiókodban.</string>
     <string name="connect_apps_your_connections">A(z) %1$s kapcsolataid</string>
     <string name="connect_apps_yours">A tieid</string>
     <string name="connect_apps_connect_taf_make_one">Az alkalmazások egy tafhoz csatlakoznak. Előbb hozz létre egyet, aztán itt csatlakoztasd az alkalmazásait.</string>
@@ -1245,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Az újbóli csatlakoztatáshoz újra jóvá kell hagynod és be kell jelentkezned."</string>
     <string name="connect_connection_is">Ennek a kapcsolatnak az állapota: %1$s.</string>
     <string name="connect_connection_is_because">Ennek a kapcsolatnak az állapota: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Ez a kapcsolat nincs ezen a telefonon.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" %1$s alkalmazásához való hozzáférését nem sikerült megszüntetni: szüntesd meg az Alkalmazások csatlakoztatása részben."</string>
     <string name="connect_connections_disconnected">" Az alkalmazásokhoz való hozzáférése megszűnt."</string>
     <string name="connect_could_not_cleared_try_again">%1$s nem törölhető. Próbáld újra.</string>

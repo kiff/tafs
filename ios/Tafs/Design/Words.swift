@@ -2308,6 +2308,8 @@ enum Words {
             static func alsoOnMany(tafs: String) -> String { Words.line("connect.apps.also_on_many", tafs) }
             /// Also on {owner|possessive} Card
             static func alsoOnOne(owner: String) -> String { Words.line("connect.apps.also_on_one", owner, Words.possessive(owner)) }
+            /// Help me connect {app} for a taf.
+            static func askCoachFirstMessage(app: String) -> String { Words.line("connect.apps.ask_coach_first_message", app) }
             /// Clearing…
             static var clearing: String { Words.line("connect.apps.clearing") }
             /// App
@@ -2342,6 +2344,8 @@ enum Words {
             static var title: String { Words.line("connect.apps.title") }
             /// Used by {tafs}
             static func usedBy(tafs: String) -> String { Words.line("connect.apps.used_by", tafs) }
+            /// Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account.
+            static var whyThroughCoach: String { Words.line("connect.apps.why_through_coach") }
             /// Your {app} connections
             static func yourConnections(app: String) -> String { Words.line("connect.apps.your_connections", app) }
             /// Yours
@@ -2403,6 +2407,8 @@ enum Words {
         static func connectionIs(status: String) -> String { Words.line("connect.connection_is", status) }
         /// This connection is {status}: {reason}
         static func connectionIsBecause(status: String, reason: String) -> String { Words.line("connect.connection_is_because", status, reason) }
+        /// This connection isn't on this phone.
+        static var connectionNotOnPhone: String { Words.line("connect.connection_not_on_phone") }
         ///  Access to {left} of its apps couldn't be removed: remove it in Connect apps.
         static func connectionsCouldNotDisconnectedDisconnect(left: String) -> String { Words.line("connect.connections_could_not_disconnected_disconnect", left) }
         ///  Its access to apps is removed.
