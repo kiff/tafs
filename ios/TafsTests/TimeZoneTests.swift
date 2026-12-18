@@ -154,8 +154,8 @@ final class TimeZoneTests: XCTestCase {
         XCTAssertNotEqual(at.shortTime(twentyFour: false), at.shortTime(twentyFour: true))
         XCTAssertTrue(at.shortTime(twentyFour: false).contains("10:30"), at.shortTime(twentyFour: false))
         let zone = TimeZone(identifier: "America/New_York")!
-        XCTAssertTrue(HoldNotification.time(at, in: zone, twentyFour: false).hasPrefix(ChatTime.time(at, zone: zone, twentyFour: false)))
-        XCTAssertTrue(HoldNotification.time(at, in: zone, twentyFour: true).hasPrefix("22:30"))
+        XCTAssertTrue(HoldNotification.time(at, in: zone, now: at, twentyFour: false).hasPrefix(ChatTime.time(at, zone: zone, twentyFour: false)))
+        XCTAssertTrue(HoldNotification.time(at, in: zone, now: at, twentyFour: true).hasPrefix("22:30"))
     }
 
     /// When the account's clock isn't this device's, a hold's deadline and the Record's

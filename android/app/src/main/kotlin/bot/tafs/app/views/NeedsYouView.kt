@@ -184,11 +184,6 @@ val LocalCoachInstalls = staticCompositionLocalOf<CoachInstalls?> { null }
 /** "Allow this from now on" on a held call (docs/allow-from-now-on.md): opens its sheet; null where it isn't offered. */
 val LocalAllowHold = staticCompositionLocalOf<((HeldCall) -> Unit)?> { null }
 
-/**
- * The phone's own checks on a sealed fill's release (docs/chrome.md, "The phone's release card"): why it won't sign, or null. Only
- * read while [bot.tafs.app.kiff.SealedRelease.ENABLED]; the card says why and offers Refuse only.
- */
-val LocalFillRefusal = staticCompositionLocalOf<((HeldCall) -> bot.tafs.app.kiff.SealedRelease.Refusal?)?> { null }
 
 /**
  * Approve once on a held purchase (docs/purchases.md), with the case its card drew: the model approves only when that's the case
@@ -472,13 +467,9 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     }
     // A step in the owner's Chrome: the site large, the origin small, planque's action words, what the page showed, a checkout's
     // lines, and which Chrome. Under KIFF's amount and reason, never in their place (docs/chrome.md, "The phone approval card").
-    val fill = call.browser?.takeIf { bot.tafs.app.kiff.SealedRelease.ENABLED && it.fill != null }
-    val fillRefused = fill?.let { LocalFillRefusal.current?.invoke(call) }
-    // A sealed fill while the card is off: drawn as any step, and only Refuse, since it can't be allowed without its release.
-    // Over a total, Extra room would let a sealed fill go on with no release: Refuse only there too.
-    val fillOff = call.needsRelease && (fill == null || !call.approvableOnce)
-    if (fill != null) SealedFillBlock(fill, fillRefused) else if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
-    if (fillOff) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
+    // A step that fills a sign-in value in the person's Chrome: drawn as any step, with only Refuse, since the phone never allows one.
+    if (!call.isPurchase) call.browser?.let { BrowserStepBlock(it) }
+    if (call.needsRelease) Text(Words.Chrome.releaseUnreadable, style = scaled(13, color = Theme.soft))
     // The taf's line on why, under its own heading: the taf's words, from text a customer wrote, drawn as plain text and never in
     // place of KIFF's amount, rule or action above.
     if (!call.isPurchase && (call.tafAbout != null || call.tafSays != null)) {
@@ -516,8 +507,8 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
-          install = if (installs != null) ::install else null, fill = fill != null,
+          call, state, refuseOnly = lasting != null || keyLost || call.needsRelease || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
+          install = if (installs != null) ::install else null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
         // A third answer: change the Card so calls like this go on their own. Shown by the app's own rule, from the call as KIFF
@@ -565,7 +556,6 @@ private fun Answers(
   sending: Boolean,
   send: (Answer) -> Unit,
   install: (() -> Unit)?,
-  fill: Boolean = false,
   approvePurchase: (() -> Unit)? = null,
 ) {
   val biometry = LocalBiometry.current
@@ -591,12 +581,8 @@ private fun Answers(
         if (call.kiffId != null && call.kiffId in state.roomGiven) {
           Text(SecondStep.words(call.reason), style = scaled(13, color = Theme.amberText))
         }
-        // A sealed fill's Allow: the release's fingerprint, then the answer's, each prompt naming what it signs.
         ApprovalGate {
-          PrimaryButton(
-            if (fill) Words.Chrome.releaseAllow else Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) },
-            if (fill) Modifier.confirms() else Modifier, enabled = !sending,
-          )
+          PrimaryButton(Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) }, Modifier, enabled = !sending)
         }
       } else {
         // Over a total the Card keeps across calls: approving once can't pass it (kiff/tafs#138, item 49). Extra room
@@ -841,10 +827,11 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.ExtraRoom -> Words.NeedsYou.extraRoom
   is bot.tafs.app.kiff.AskAct.Switch -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
-  is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
   // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
   is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
+  // Coach's tools step: the words this phone's own Coach start uses for the same step.
+  bot.tafs.app.kiff.AskAct.CoachTools -> Words.Coach.Prompt.connectTools
 }
 
 /**
@@ -1071,46 +1058,6 @@ internal fun BrowserStepBlock(step: bot.tafs.app.model.BrowserStep) {
   }
 }
 
-/**
- * A sealed fill's card (docs/chrome.md, "The phone's release card"), in the design's order: what it asks, the site large and the
- * origin small, which Chrome, which part (read from the handle, never planque's words), the page's title as page words (plain
- * text, never a link or anything to tap), and the fixed line that the value never leaves Chrome. [refused]: the phone's own
- * checks won't sign it, said here.
- */
-@Composable
-internal fun SealedFillBlock(step: bot.tafs.app.model.BrowserStep, refused: bot.tafs.app.kiff.SealedRelease.Refusal?) {
-  val fill = step.fill ?: return
-  val part = bot.tafs.app.kiff.SealedRelease.part(fill.sealed)
-  Column(Modifier.fillMaxWidth().testTag(SEALED_FILL), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(Words.Chrome.releaseTitle, style = scaled(16, FontWeight.SemiBold, Theme.ink))
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(step.site, style = scaled(20, FontWeight.Bold, Theme.ink))
-      if (step.origin.isNotEmpty()) Text(step.origin, style = scaled(12, color = Theme.soft, mono = true))
-      step.chrome?.let { Text(Words.Chrome.heldIn(name = it), style = scaled(13, color = Theme.soft)) }
-    }
-    // An unreadable handle names no part: nothing is said about one, and the line below says why it can't be allowed.
-    part?.let {
-      Text(
-        if (it == bot.tafs.app.kiff.SealedRelease.Part.PASSWORD) Words.Chrome.releasePassword else Words.Chrome.releaseUsername,
-        style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(SEALED_FILL_PART),
-      )
-    }
-    step.pageTitle?.let { title ->
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(Words.Chrome.heldPage, style = scaled(12, FontWeight.SemiBold, Theme.soft))
-        Text(title, style = scaled(14, color = Theme.ink))
-      }
-    }
-    Text(Words.Chrome.releaseNeverLeaves, style = scaled(13, color = Theme.soft))
-    refused?.let(bot.tafs.app.kiff.SealedRelease::refusalWords)?.let {
-      Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(SEALED_FILL_REFUSED))
-    }
-  }
-}
-
-const val SEALED_FILL = "needs-you.sealed-fill"
-const val SEALED_FILL_PART = "needs-you.sealed-fill.part"
-const val SEALED_FILL_REFUSED = "needs-you.sealed-fill.refused"
 const val BROWSER_STEP_ACTION = "needs-you.browser-step.action"
 const val BROWSER_STEP = "needs-you.browser-step"
 

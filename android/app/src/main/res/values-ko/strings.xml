@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">%1$s에 사용자 이름 제공</string>
     <string name="chrome_release_sensitive">이 Chrome에 허용하지 않은 민감한 사이트라 허용할 수 없습니다.</string>
     <string name="chrome_release_title">저장된 로그인 정보를 입력할까요?</string>
-    <string name="chrome_release_unreadable">이 입력을 읽을 수 없어 허용할 수 없습니다. 거부는 계속 할 수 있습니다.</string>
+    <string name="chrome_release_unreadable">이 앱은 저장된 로그인 정보 입력을 허용하지 않으므로 이 단계를 허용할 수 없습니다. 거부는 계속 할 수 있습니다.</string>
     <string name="chrome_release_username">사용자 이름 또는 이메일</string>
     <string name="chrome_remove">페어링 해제</string>
     <string name="chrome_remove_named">%1$s 페어링 해제</string>
@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">전체</string>
     <string name="connect_apps_also_on_many">%1$s의 Card에도 있음</string>
     <string name="connect_apps_also_on_one">%1$s의 Card에도 있음</string>
+    <string name="connect_apps_ask_coach_first_message">taf에 쓸 %1$s 연결을 도와줘.</string>
     <string name="connect_apps_clearing">정리하는 중…</string>
     <string name="connect_apps_column_app">앱</string>
     <string name="connect_apps_column_how">연결 방식</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">앱 검색</string>
     <string name="connect_apps_title">앱 연결</string>
     <string name="connect_apps_used_by">%1$s이(가) 사용 중</string>
+    <string name="connect_apps_why_through_coach">앱은 Coach를 통해 연결됩니다. Coach가 안내하므로 각 taf는 계정의 모든 것이 아니라 그 일에 필요한 행동만 받습니다.</string>
     <string name="connect_apps_your_connections">내 %1$s 연결</string>
     <string name="connect_apps_yours">내 것</string>
     <string name="connect_apps_connect_taf_make_one">앱은 taf를 위해 연결됩니다. 먼저 taf를 만든 뒤 여기서 앱을 연결하세요.</string>

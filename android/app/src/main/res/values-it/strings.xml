@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Rilascia il nome utente per %1$s</string>
     <string name="chrome_release_sensitive">È un sito sensibile che non hai consentito per questo Chrome, quindi non può essere consentita.</string>
     <string name="chrome_release_title">Compilare un accesso salvato?</string>
-    <string name="chrome_release_unreadable">Questa compilazione non è leggibile, quindi non può essere consentita. Puoi comunque rifiutarla.</string>
+    <string name="chrome_release_unreadable">Questa app non consente di compilare un accesso salvato, quindi questo passaggio non può essere consentito. Puoi comunque rifiutarlo.</string>
     <string name="chrome_release_username">Nome utente o email</string>
     <string name="chrome_remove">Dissocia</string>
     <string name="chrome_remove_named">Dissocia %1$s</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Tutte</string>
     <string name="connect_apps_also_on_many">Anche nelle Card di %1$s</string>
     <string name="connect_apps_also_on_one">Anche nella Card di %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Aiutami a collegare %1$s per un taf.</string>
     <string name="connect_apps_clearing">Rimozione…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Come si collega</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Cerca app</string>
     <string name="connect_apps_title">Collega app</string>
     <string name="connect_apps_used_by">La usa %1$s</string>
+    <string name="connect_apps_why_through_coach">Le app si collegano tramite Coach: ti guida, così ogni taf ha solo le azioni che servono al suo lavoro, non tutto quello che c\'è nel tuo account.</string>
     <string name="connect_apps_your_connections">I tuoi collegamenti %1$s</string>
     <string name="connect_apps_yours">Le tue</string>
     <string name="connect_apps_connect_taf_make_one">Le app si collegano per un taf. Creane prima uno, poi collega qui le sue app.</string>

@@ -84,8 +84,7 @@ data class ToolKindRow(
 
 /**
  * The person's picks on the change sheet, by draft, and how to make one. Kept by the model, so the setup approval's confirm can
- * carry them. [ON] is the sheet's switch: on since KIFF's setup confirm takes the person's kinds and holds them to the lines they
- * read (design/coach-tool-kinds.md §4); turned off, the approval shows the kinds and offers no pick.
+ * carry them: KIFF's setup confirm takes the person's kinds and holds them to the lines they read (design/coach-tool-kinds.md §4).
  */
 data class KindPicking(
   val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
@@ -103,10 +102,6 @@ data class KindPicking(
    * to the drafted Cards rather than draw a read that no longer matches the picks.
    */
   fun picked(key: String): bot.tafs.app.kiff.AgentDraft? = previews[key]?.takeIf { it.first == picks[key] }?.second
-
-  companion object {
-    const val ON = true
-  }
 }
 
 /**
@@ -181,10 +176,6 @@ object ToolKinds {
     if (kind !in row.choices) return null
     return if (kind == row.kind) picks - action else picks + (action to kind)
   }
-
-  /** The rows with each picked kind in place of the drafted one (what the confirm would carry); the screen still groups by the drafted kind. */
-  fun withPicks(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<ToolKindRow> =
-    rows.map { r -> picks[r.action]?.takeIf { it in r.choices }?.let { r.copy(kind = it) } ?: r }
 
   /**
    * The picks that lower a kind below what Coach drafted: each one is said on its own line before the fingerprint, and goes to KIFF

@@ -87,9 +87,6 @@
   "kiff/SecretStore.kt": {
     "AndroidKeyStore": "the key store's name"
   },
-  "kiff/SavedSignIns.kt": {
-    "AndroidKeyStore": "the key store's name"
-  },
   "model/Attachments.kt": {
     "Photo": "a photo's file name when it has none, sent with it"
   },

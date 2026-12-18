@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { cardsFromRules, cardsKeepRule, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -86,11 +86,10 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
       expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
-    // What Coach tells the owner, and the money line's group, follow the same two bounds the notice's lines read
+    // What Coach tells the owner follows the same two bounds the notice's lines read
     // (limit_lines.ts bounded): a rule with both runs alone within them, any other asks or is refused every call.
-    expect(body).toContain("Where its rule caps each call's amount and has a total on that amount above 0 over all its calls (none per item), KIFF runs a call within both on its own");
+    expect(body).toContain("Where its rule caps each call's amount and has a total above 0 over all its calls, on that amount or a count (none per item), KIFF runs a call within both on its own");
     expect(body).toContain("Say a money call runs on its own only under a rule with both");
-    expect(body).toContain("in goes_ahead only under a rule with both, else asks_first, or cant where every figure refuses.");
     expect(body).not.toContain("asks before each one for now");
   });
 
@@ -171,8 +170,42 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(of([{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }])).toMatchObject({ unbuilt: "held_total" });
     // The same figure saying nothing of its own over, under a rule that asks, takes the rule's ask: as above, no total.
     expect(of([{ quantity: "sum(amount)", window: "call", limit: 500 }])).toMatchObject({ unbuilt: "held_total" });
-    // A count of a money tool's calls.
-    expect(of([{ quantity: "count", window: "calendar_day", limit: 3 }, DAY])).toMatchObject({ unbuilt: "count" });
+    // A count of a money tool's calls that asks past it, with no cap on each amount: the held Card would limit no amount.
+    expect(of([{ quantity: "count", window: "calendar_day", limit: 3 }, DAY])).toMatchObject({ unbuilt: "held_bound" });
+  });
+
+  // The owner's Refunds example: "€50 each, 5 a day". KIFF bounds a money call by a cap on its amount and an owner's total
+  // over a window that counts it, a count or a sum (kiff/cloud BoundedMoney), so a count of refunds a day is that total.
+  it("builds a count of a money tool's calls as its day's total, beside the cap on each: €50 each, 5 a day", () => {
+    const five = { quantity: "count", window: "calendar_day", limit: 5, over: "refuse" as const };
+    const built = cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, five] }], AGENT)[0] as { cards: MoneyCard[] };
+    expect(built.cards).toEqual([{
+      id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway",
+      grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }],
+      aggregates: [{ quantity: "count", limit: 5, window: "calendar_day" }], on_exceed: "refuse",
+    }]);
+    // The first five within €50 run; a sixth is refused, and so is one over €50.
+    expect(kiffDecides(built.cards, "create_refund", 5000, { sum: 0, count: 4 })).toBe("runs");
+    expect(kiffDecides(built.cards, "create_refund", 100, { sum: 0, count: 5 })).toBe("refused");
+    expect(kiffDecides(built.cards, "create_refund", 5001)).toBe("refused");
+    // Asked past instead: the held Card holds the cap and the count, and the sixth waits for the owner.
+    const asked = cardsFromRules([stripe], [{ tool: "create_refund", over: "ask", limits: [{ ...EACH, over: "ask" }, { ...five, over: "ask" }] }], AGENT)[0] as { cards: MoneyCard[] };
+    expect(asked.cards.map((c) => [c.on_exceed, c.aggregates])).toEqual([["owner", [{ quantity: "count", limit: 5, window: "calendar_day" }]]]);
+    expect(kiffDecides(asked.cards, "create_refund", 100, { sum: 0, count: 5 })).toBe("held");
+    // Approve takes the count only as the owner agreed it: the tool, the window and the figure. Another figure or window
+    // on the same tool is still a count nobody agreed (count_on_amount), and with no agreement read, every count is.
+    const agreed = [{ tool: "create_refund", over: "refuse" as const, limits: [EACH, five] }];
+    const withCount = (aggregates: unknown[]) => built.cards.map((c) => ({ ...c, aggregates }));
+    expect(countOnAmountWrite(stripe, built.cards, agreed)).toBeUndefined();
+    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 50, window: "calendar_day" }]), agreed)).toMatchObject({ limit: 50, window: "calendar_day" });
+    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 5, window: "rolling_1h" }]), agreed)).toMatchObject({ limit: 5, window: "rolling_1h" });
+    expect(countOnAmountWrite(stripe, built.cards, [])).toMatchObject({ limit: 5, window: "calendar_day" });
+    // "5 a day" alone, refused, with no most for each refund: no Card KIFF would take (it limits no amount), so the rules
+    // say what's missing and Coach asks the owner, never a Card error at KIFF's draft.
+    expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [five] }, "create_refund", AGENT)).toBe("refused_bound");
+    // As the rules reach it: asking past €50 each, refused past 5 a day. The refused Card would hold the count alone.
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, five] }], AGENT)).toMatchObject([{ action: "create_refund", unbuilt: "refused_bound" }]);
+    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call's amount");
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {
@@ -387,11 +420,11 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     const gated = (c: MoneyCard) => {
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe",
-        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard" })) };
+        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard", gate_within: [0] })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
-    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"]) {
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }

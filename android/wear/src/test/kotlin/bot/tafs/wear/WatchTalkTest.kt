@@ -64,17 +64,9 @@ class WatchTalkTest {
     VoiceSession(start, VoiceDialer { url, _ -> dialled += url; line }, Sound(), this)
   }
 
-  @Test fun offNothingIsAskedOfThePhone() = runTest {
-    val phone = Phone { Asked.Answered(ticket) }
-    val model = WatchModel(phone, now = { t }, talkOn = false)
-    model.talk("refunds-1", backgroundScope.open())
-    assertNull(model.talk.value)
-    assertTrue(phone.asked.isEmpty())
-  }
-
   @Test fun thePhonesTicketOpensTheWatchsOwnCall() = runTest {
     val phone = Phone { Asked.Answered(ticket) }
-    val model = WatchModel(phone, now = { t }, talkOn = true)
+    val model = WatchModel(phone, now = { t })
     model.talk("refunds-1", backgroundScope.open())
     assertEquals(listOf<WatchRequest>(WatchRequest.VoiceStart(t, "refunds-1")), phone.asked)
     val on = model.talk.value as WatchModel.Talk.On
@@ -100,7 +92,7 @@ class WatchTalkTest {
       Asked.Answered(ticket.copy(url = "ws://voice.example.test")) to Words.Watch.openOnPhone,
     )
     for ((asked, words) in cases) {
-      val model = WatchModel(Phone { asked }, now = { t }, talkOn = true)
+      val model = WatchModel(Phone { asked }, now = { t })
       model.talk("refunds-1", backgroundScope.open())
       assertEquals(asked.toString(), WatchModel.Talk.CantStart("refunds-1", words), model.talk.value)
     }
@@ -110,7 +102,7 @@ class WatchTalkTest {
   /** Consent A not given: the phone's place for it rides on the line, so the call screen offers Open on phone there. */
   @Test fun aCallWithoutConsentOffersThePhonesPlaceForIt() = runTest {
     val asked = Asked.Answered(WatchReply.Failed("Allow voice on your phone first.", open = "account/voice"))
-    val model = WatchModel(Phone { asked }, now = { t }, talkOn = true)
+    val model = WatchModel(Phone { asked }, now = { t })
     model.talk("refunds-1", backgroundScope.open())
     assertEquals(WatchModel.Talk.CantStart("refunds-1", "Allow voice on your phone first.", "account/voice"), model.talk.value)
     assertTrue("nothing dialled", dialled.isEmpty())
@@ -118,7 +110,7 @@ class WatchTalkTest {
 
   @Test fun anEndWhileThePhoneIsAskedNeverOpensTheCall() = runTest {
     lateinit var model: WatchModel
-    model = WatchModel(Phone { model.endTalk(); Asked.Answered(ticket) }, now = { t }, talkOn = true)
+    model = WatchModel(Phone { model.endTalk(); Asked.Answered(ticket) }, now = { t })
     model.talk("refunds-1", backgroundScope.open())
     assertNull(model.talk.value)
     assertTrue(opened.isEmpty())
@@ -126,7 +118,7 @@ class WatchTalkTest {
   }
 
   @Test fun aSignOutHangsUp() = runTest {
-    val model = WatchModel(Phone { Asked.Answered(ticket) }, now = { t }, talkOn = true)
+    val model = WatchModel(Phone { Asked.Answered(ticket) }, now = { t })
     model.talk("refunds-1", backgroundScope.open())
     assertTrue(model.talk.value is WatchModel.Talk.On)
     model.forget()
@@ -135,7 +127,7 @@ class WatchTalkTest {
   }
 
   @Test fun aRefusedMicrophoneStartsNothing() {
-    val model = WatchModel(Phone { Asked.Answered(ticket) }, now = { t }, talkOn = true)
+    val model = WatchModel(Phone { Asked.Answered(ticket) }, now = { t })
     model.cantTalk("refunds-1", Words.Voice.Call.micRefused)
     assertEquals(WatchModel.Talk.CantStart("refunds-1", Words.Voice.Call.micRefused), model.talk.value)
   }

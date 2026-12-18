@@ -113,17 +113,6 @@ object KiffMapping {
     return visible(words.ifEmpty { tool })
   }
 
-  /** A vendor as people say it: "stripe-mcp" or "mcp.stripe.com" → "Stripe" (item 52). */
-  fun vendorWords(vendor: String): String {
-    var v = vendor.lowercase()
-    if (v.startsWith("mcp.")) v = v.drop(4)
-    for (suffix in listOf("-mcp", "_mcp", ".mcp")) if (v.endsWith(suffix)) v = v.dropLast(suffix.length)
-    val dot = v.indexOf('.')
-    if (dot >= 0) v = v.substring(0, dot)
-    val first = v.firstOrNull() ?: return visible(vendor)
-    return visible(first.uppercase() + v.drop(1).replace("-", " "))
-  }
-
   // MARK: The list
 
   internal fun window(raw: String): Window = runCatching { Window.valueOf(raw) }.getOrDefault(Window.day)
@@ -503,20 +492,8 @@ object KiffMapping {
       excerpt = tafSays(b.context?.text, BROWSER_EXCERPT_MAX)?.takeIf { it.isNotBlank() },
       lines = lines,
       chrome = tafSays(b.chrome?.name, 40)?.takeIf { it.isNotBlank() },
-      // Bound to KIFF's hash only when it's this block's own: what the owner reads is then what the answer signs.
-      fill = b.releaseFields?.let { f -> sealedFill(f, expiresAt, browserSha256?.takeIf { it.isNotEmpty() && it == b.servedSha256 }) },
     )
   }
-
-  /**
-   * A sealed fill's fields as the release signs them (`release_fields`): copied as planque sent them, never cleaned, since the
-   * extension checks the same bytes. Whether it may be signed is the phone's own checks ([SealedRelease.refusal], against its own
-   * signed grants), and its part is read from the handle ([SealedRelease.part]).
-   */
-  fun sealedFill(f: bot.tafs.app.kiff.HeldReleaseFields, expiresAt: Long, blockSha256: String? = null): SealedRelease.Fill = SealedRelease.Fill(
-    chromeId = f.chromeId, op = f.op, sealed = f.sealed, origin = f.origin, fieldRef = f.fieldRef, readId = f.readId,
-    expiresAt = expiresAt, blockSha256 = blockSha256,
-  )
 
   /**
    * The taf's line as the card shows it: plain text on one paragraph, with control characters and line breaks made spaces, and no

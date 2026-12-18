@@ -233,7 +233,10 @@ struct SetupChatView: View {
     }
 
     private func cardStepScreen(_ start: TafsCloud.CoachStart, _ words: TafsCloud.CoachStart.Words) -> some View {
-        let signs = start.cardStepSigns
+        // KIFF's own lines for the exact bytes the approval signs, from this phone's preview (`SignCheck`): without a passed
+        // check, no Card line is drawn and nothing is signed.
+        let kiffLines = model.coachDraftSigns(start)
+        let signs = start.cardStepSigns && kiffLines != nil
         return VStack(alignment: .leading, spacing: 12) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
@@ -245,7 +248,7 @@ struct SetupChatView: View {
                         Text(said).scaledFont(15).foregroundColor(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    CardStepList(start: start, exact: words.exact)
+                    CardStepList(start: start, exact: words.exact, kiffLines: kiffLines)
                     if !signs {
                         Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                             .fixedSize(horizontal: false, vertical: true)
@@ -2389,7 +2392,7 @@ struct OtherDeviceCard: View {
             Text(Words.Coach.cardOtherDevice).scaledFont(15).foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let expires = component.expires {
-                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+                Text(Words.NeedsYou.answerBy(time: "\(expires.zonedDeadline)")).scaledFont(12).foregroundColor(Theme.soft)
             }
         }
         .accessibilityElement(children: .combine)

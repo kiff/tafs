@@ -126,6 +126,8 @@ class DoorSendConnectTest {
     reads()
     transport.answer(doors, 200, read(card()))
     transport.answer(doors, 200, read(card()))
+    // KIFF's own preview of the draft's exact bytes, asked by the phone when the step is read and again before it signs.
+    repeat(2) { transport.answer("POST /v1/me/agent-drafts/preview", 200, doorPreview) }
     transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"drf_1","agent_id":"desk-ab12","status":"confirmed","version":"v1"}""")
     transport.answer(doors, 200, read(null))
     val m = model()
@@ -135,7 +137,12 @@ class DoorSendConnectTest {
     assertNull(m.state.value.doors["desk-ab12"]?.sendConnect)
   }
 
-  /** Anything looser than the step's words is refused, with nothing sent: another host, or a Card to an address not paired. */
+  private val doorPreview = """{"agent_id":"desk-ab12","cards":[{"id":"door-answer-de5c0000000000000000","lines":["May answer ops@vendor.example and legal@vendor.example, up to 10 a day"]},{"id":"door-send-de5c0000000000000000","lines":["Every other send asks you"]}]}"""
+
+  /**
+   * Nothing is signed that this phone didn't check: a batch on another host, or a Card with no preview of its own from KIFF
+   * (what a Card may do is KIFF's lines for its exact bytes, never tafs cloud's words, and with none, nothing is offered).
+   */
   @Test fun aStepLooserThanItsWordsIsNeverSigned() = runTest {
     for (step in listOf(connect(at = "https://elsewhere.example/v1/doors/mcp"), card(answerCard("""["ops@vendor.example","else@other.example"]""")))) {
       transport.reset()

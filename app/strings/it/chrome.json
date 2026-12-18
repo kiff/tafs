@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Rilascia il nome utente per {site}",
   "chrome.release_sensitive": "È un sito sensibile che non hai consentito per questo Chrome, quindi non può essere consentita.",
   "chrome.release_title": "Compilare un accesso salvato?",
-  "chrome.release_unreadable": "Questa compilazione non è leggibile, quindi non può essere consentita. Puoi comunque rifiutarla.",
+  "chrome.release_unreadable": "Questa app non consente di compilare un accesso salvato, quindi questo passaggio non può essere consentito. Puoi comunque rifiutarlo.",
   "chrome.release_username": "Nome utente o email",
   "chrome.remove": "Dissocia",
   "chrome.remove_named": "Dissocia {name}",

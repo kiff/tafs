@@ -20,10 +20,6 @@ export const zhHant: Words = {
   hold_run_ended: "該次執行已經結束，所以沒有執行任何動作。",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "安裝此版本時，停止了正在等待您回覆的項目：被保留的呼叫已撤回，訊息也沒有執行。您可以再傳送一次。",
-  push_installed_unattended: (taf: string, n: number) => `${taf} 已是第 ${n} 版`,
-  push_installed_unattended_body: "由 Coach 安裝：只有指示改變，Card 維持不變。24 小時內可以退回，除非在那之前它或它的 Card 有變更。",
-  go_back_label: "退回",
-  go_back_refused: (n: number) => `沒有退回任何內容。請改從「版本」安裝版本 ${n}。`,
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `以版本 ${n} 為基礎`,
   version_built_on_missing: (n: number, missing: number[]) => `以版本 ${n} 為基礎：${missing.length === 1 ? `不含版本 ${missing[0]} 的變更` : `不含版本 ${new Intl.ListFormat("zh-Hant", { type: "conjunction" }).format(missing.map((x) => String(x)))} 的變更`}`,
@@ -175,7 +171,7 @@ export const zhHant: Words = {
   approval_rules_missing: (tool: string) => `您同意的規則沒有說明「${tool}」超出上限後會怎麼做。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_unpinned: (tool: string) => `您同意的規則說連線會為「${tool}」保留一條規則，但實際上沒有。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_figures: (tool: string) => `此 Card 對「${tool}」的上限與您同意的規則中的不同。未核准任何內容。Coach 會重新擬定。`,
-  approval_card_lines: "此 Card 的文字與其允許的內容不符。未核准任何內容。Coach 會重新擬定。",
+  approval_rules_line_figure: (figure: string) => `您同意的規則寫著 ${figure}，但其中沒有任何上限是 ${figure}，因此沒有 Card 會遵守它。未核准任何內容。Coach 會再次顯示規則，供您先同意。`,
   approval_rules_unsaid: "您同意的規則沒有說明此 Card 所含的每一項上限。未核准任何內容。Coach 會再次顯示規則，並列出每一項上限，供您先同意。",
   approval_rules_unagreed: "Coach 在您同意其顯示的規則之前就擬定了這份內容。未核准任何內容。請先同意規則，Coach 會重新擬定。",
   approval_rules_required: "Coach 擬定這份內容時沒有向您顯示要同意的規則。未核准任何內容。Coach 會先向您顯示規則。",
@@ -1310,13 +1306,15 @@ export const zhHant: Words = {
   sheet_disconnect: "中斷連線",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} 已連接（唯讀）` : `${vendor} 已連接`),
   ai_consent_title: "您的資料與 AI",
-  ai_consent_lines: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。", "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。", "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。", "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站文字與畫面。", "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。", "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。", "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
+  ai_consent_lines: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。", "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。", "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。", "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在您核准的讀取中回傳給 Coach 的內容，以及在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站文字與畫面。", "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。", "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。", "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
+  ai_consent_lines_v4: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。", "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。", "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。", "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站文字與畫面。", "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。", "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。", "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
   ai_consent_lines_v3: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。", "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。", "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。", "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站畫面。", "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。", "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。", "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
   // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
   ai_consent_lines_v2: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。","Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。","Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。","傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容。","絕不會傳送的內容：您已連接的應用程式所使用的密碼與金鑰，或您的指紋。","運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。","在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
   // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
   ai_consent_whats_new: "新功能：tafs 可將網站畫面傳送給 AI，讓它看到頁面的樣子。若您選擇「現在不要」，您的 taf 會在沒有畫面的情況下繼續運作。AI 原本就會讀取 taf 或 Coach 為您開啟的網站文字，現在「傳送的內容」那一行也寫明了。",
   ai_consent_whats_new_v3: "說得更清楚：AI 會讀取 taf 或 Coach 為您開啟的網站文字，以及網站畫面。傳送的內容與先前相同，沒有增加。",
+  ai_consent_whats_new_v4: "說得更清楚：您已連接的應用程式在您核准的讀取中回傳給 Coach 的內容，也會傳送給 AI。Coach 只會在您核准讀取時讀取應用程式。",
   ai_consent_now_anthropic: "目前：由 Anthropic 直接執行，位於美國及其他國家。",
   ai_consent_now_bedrock: "目前：Amazon Web Services，位於歐盟。",
   ai_consent_now_vertex: "目前：Google Cloud，位於歐盟，可能為了濫用檢查而與 Anthropic 分享。",

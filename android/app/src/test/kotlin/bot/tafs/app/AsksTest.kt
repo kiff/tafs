@@ -39,7 +39,6 @@ class AsksTest {
     "new_card" -> AskAct.NewCard
     "extra_room" -> AskAct.ExtraRoom(a.s("card"))
     "switch" -> AskAct.Switch(a.s("taf"), a.s("version").toInt())
-    "go_back" -> AskAct.GoBack(a.s("taf"), a.s("version").toInt())
     "live" -> AskAct.Live(a.s("taf"), a.s("version").toInt())
     "trial_install" -> AskAct.TrialInstall(a.s("taf"))
     else -> error("an act kind this app doesn't know: ${a.s("kind")}")
@@ -52,6 +51,37 @@ class AsksTest {
     for (c in drawn) assertEquals("${c.s("method")} ${c.s("url")}", act(c["act"]!!.jsonObject), Asks.act(ask(c), vector.s("kiff"), vector.s("tafs")))
     // Every kind the file lists is one this app draws.
     assertEquals(vector["act_kinds"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet(), drawn.map { it["act"]!!.jsonObject.s("kind") }.toSet())
+  }
+
+  private val gateway = "https://mcp.kiff.dev"
+  private fun asked(url: String, body: String) = Ask(id = "ask_1", status = "open", computerName = "Mac", method = "POST", url = url, body = body,
+    bodySha256 = MessageDigestHex.sha256(body.toByteArray()))
+  private val controlBatch = """{"connections":[{"name":"kiff_control","control":true},{"name":"kiff_control_2","control":true}]}"""
+
+  /**
+   * Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host, only
+   * as the control server's tools. A draft's submit is never asked, on any host. Fails when the batch's check is dropped (plant:
+   * `batchAskable` always true).
+   */
+  @Test fun coachsToolsStepIsDrawnOnlyAsTheControlServersToolsOnTheGateway() {
+    assertEquals(AskAct.CoachTools, Asks.act(asked("$gateway/v1/connections/batch", controlBatch), kiff, tafs, gateway))
+    val never = mapOf(
+      "a connection not the control server's" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"kiff_control","control":true},{"name":"stripe"}]}"""),
+      "control false" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"x","control":false}]}"""),
+      "control as a string" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"x","control":"true"}]}"""),
+      "no connections" to asked("$gateway/v1/connections/batch", """{"connections":[]}"""),
+      "a key named twice" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"kiff_control","control":true,"control":true}]}"""),
+      "a key named twice, escaped" to asked("$gateway/v1/connections/batch", """{"connections":[{"name":"a","control":true}],"conn\u0065ctions":[]}"""),
+      "anything after the value" to asked("$gateway/v1/connections/batch", "$controlBatch {}"),
+      "the batch on KIFF's host" to asked("$kiff/v1/connections/batch", controlBatch),
+      "the batch on tafs cloud's host" to asked("$tafs/v1/connections/batch", controlBatch),
+      "a draft's submit, on KIFF's host" to asked("$kiff/v1/me/agent-drafts", """{"agent_id":"setup-acme","cards":[]}"""),
+      "a draft's submit, on the gateway's host" to asked("$gateway/v1/me/agent-drafts", "{}"),
+      "one connection" to asked("$gateway/v1/connections", """{"name":"kiff_control","control":true}"""),
+    )
+    for ((why, ask) in never) assertNull(why, Asks.act(ask, kiff, tafs, gateway))
+    // A caller that names no gateway draws neither of its acts.
+    assertNull(Asks.act(asked("$gateway/v1/connections/batch", controlBatch), kiff, tafs))
   }
 
   /** Never drawn, so never signed: each with the file's reason. */

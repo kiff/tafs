@@ -57,7 +57,7 @@
   "chrome.release_prompt_username": "Udostępnij nazwę użytkownika dla {site}",
   "chrome.release_sensitive": "To wrażliwa witryna, na którą nie zezwolono dla tego Chrome, więc nie można na nie zezwolić.",
   "chrome.release_title": "Wypełnić zapisane dane logowania?",
-  "chrome.release_unreadable": "Tego wypełnienia nie da się odczytać, więc nie można na nie zezwolić. Nadal możesz je odrzucić.",
+  "chrome.release_unreadable": "Ta aplikacja nie pozwala wypełniać zapisanych danych logowania, więc nie można zezwolić na ten krok. Nadal możesz go odrzucić.",
   "chrome.release_username": "Nazwa użytkownika lub e-mail",
   "chrome.remove": "Usuń powiązanie",
   "chrome.remove_named": "Usuń powiązanie z {name}",

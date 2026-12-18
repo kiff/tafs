@@ -78,7 +78,7 @@ class WatchColoursTest {
     val read = WatchModel.Shown.Read(WatchModel.NeedsYouRead(0, "Nothing needs you", emptyList()), WatchModel.TafsRead(emptyList(), allHalted = false))
     compose.setContent {
       WatchTheme {
-        WatchPages(read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = Actions.none, pages = pages(false))
+        WatchPages(read, outcome = null, confirmingHaltAll = false, voice = null, result = null, working = emptyList(), ready = emptyList(), act = Actions.none, pages = pages())
       }
     }
     assertEquals(Look.send.toArgb(), colourAt(compose.onNodeWithContentDescription(Words.Watch.ask), 0.5f, 0.1f))

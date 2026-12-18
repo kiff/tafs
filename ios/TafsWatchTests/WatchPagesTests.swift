@@ -1,8 +1,7 @@
 import XCTest
 @testable import TafsWatch
 
-/// Watch v2's pages (docs/watch-app.md, "Version 2"): behind a switch that's off, Coach first, Brief only with its own
-/// switch, the Inbox's count from what the phone read, and Halt in the menu only while a taf runs.
+/// Watch v2's pages (docs/watch-app.md, "Version 2"): Coach first, the Inbox's count from what the phone read, and Halt in the menu only while a taf runs.
 @MainActor
 final class WatchPagesTests: XCTestCase {
     private let now = Date(timeIntervalSinceReferenceDate: 813_667_500)
@@ -12,12 +11,9 @@ final class WatchPagesTests: XCTestCase {
         XCTAssertTrue(WatchV2.on)
     }
 
-    /// Coach is home, then the Inbox, Your tafs and Account; Brief comes after Your tafs only with its switch on.
-    func testThePagesInOrderWithBriefOnlyWithItsSwitch() {
-        XCTAssertEqual(WatchPage.pages(briefOn: false), [.coach, .inbox, .tafs, .account])
-        XCTAssertEqual(WatchPage.pages(briefOn: true), [.coach, .inbox, .tafs, .brief, .account])
-        XCTAssertEqual(WatchPage.pages(), WatchPage.pages(briefOn: NeedsYouModel.briefOnWatch))
-        XCTAssertEqual(WatchPage.pages().first, .coach)
+    /// Coach is home, then the Inbox, Your tafs and Account.
+    func testThePagesInOrder() {
+        XCTAssertEqual(WatchPage.allCases, [.coach, .inbox, .tafs, .account])
     }
 
     /// Each page by its name: the phone's own word where the phone has the page.
@@ -25,7 +21,6 @@ final class WatchPagesTests: XCTestCase {
         XCTAssertEqual(WatchPage.coach.title, Words.Coach.title)
         XCTAssertEqual(WatchPage.inbox.title, Words.Watch.Page.inbox)
         XCTAssertEqual(WatchPage.tafs.title, Words.Home.title)
-        XCTAssertEqual(WatchPage.brief.title, Words.Watch.Page.brief)
         XCTAssertEqual(WatchPage.account.title, Words.Settings.title)
         XCTAssertEqual(Set(WatchPage.allCases.map(\.title)).count, WatchPage.allCases.count, "no two pages share a name")
     }

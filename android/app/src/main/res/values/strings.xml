@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Release the username for %1$s</string>
     <string name="chrome_release_sensitive">This is a sensitive site you haven\'t allowed for this Chrome, so it can\'t be allowed.</string>
     <string name="chrome_release_title">Fill a saved sign-in?</string>
-    <string name="chrome_release_unreadable">This fill can\'t be read, so it can\'t be allowed. You can still refuse it.</string>
+    <string name="chrome_release_unreadable">This app doesn\'t allow filling a saved sign-in, so this step can\'t be allowed. You can still refuse it.</string>
     <string name="chrome_release_username">Username or email</string>
     <string name="chrome_remove">Unpair</string>
     <string name="chrome_remove_named">Unpair %1$s</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">All</string>
     <string name="connect_apps_also_on_many">Also on the Cards of %1$s</string>
     <string name="connect_apps_also_on_one">Also on %2$s Card</string>
+    <string name="connect_apps_ask_coach_first_message">Help me connect %1$s for a taf.</string>
     <string name="connect_apps_clearing">Clearing…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">How it connects</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Search apps</string>
     <string name="connect_apps_title">Connect apps</string>
     <string name="connect_apps_used_by">Used by %1$s</string>
+    <string name="connect_apps_why_through_coach">Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account.</string>
     <string name="connect_apps_your_connections">Your %1$s connections</string>
     <string name="connect_apps_yours">Yours</string>
     <string name="connect_apps_connect_taf_make_one">Apps connect for a taf. Make one first, then connect its apps here.</string>
