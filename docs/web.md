@@ -167,9 +167,11 @@ then the rest (**Discover**), each with its status in the shared words ("Sign in
 actions", "Connected") and who uses it in tafs cloud's words (`used_by_words`; "" says nothing). An app an operator sets
 up first shows tafs cloud's line and no button.
 
-- **Apps connect through Coach** (the page says why): the web has no Connect button. Every row's button (Ask Coach, or
-  Sign in again) opens Coach's chat with its first message written ("Help me connect {app} for a taf."), in the box for
-  the person to change or send; nothing is sent for them. A connected app has no button.
+- **Apps connect through Coach** (the page says why, over the rows while not searching): the web has no Connect button.
+  Every row's button (Ask Coach, or Sign in again) opens Coach on a **new conversation**, as the other apps do, with its
+  first message written ("Help me connect {app} for a taf.") in the box for the person to change or send; nothing is sent
+  for them. Its first message starts a chat of its own (`new_chat`), which the page then follows; nothing polls before
+  it. "Not listed? Ask Coach" opens a new conversation, empty. A connected app has no button.
 - **Not listed? Ask Coach** when tafs cloud says Coach can connect one by its key (`by_key`).
 - **Show more apps** reads the provider's next page (`provider` and `cursor`, passed back as they came); an app already
   shown is kept once. **Search** reads `q`; a newer read wins over an older one.

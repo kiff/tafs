@@ -8,8 +8,9 @@ export function appsView({ w, page, note, loading, query, onBack, onSearch, onMo
     h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("connect.apps.title")),
       h("form", { class: "search", role: "search", onsubmit: (e) => { e.preventDefault(); onSearch(e.target.elements.q.value); } },
         h("input", { name: "q", id: "apps-search", type: "search", value: query, placeholder: w("connect.apps.search"), "aria-label": w("connect.apps.search") }))),
-    h("p", { class: "soft" }, w("connect.apps.why_through_coach")),
-  ];
+    // Why apps connect through Coach, over the rows while not searching, as the other apps say it.
+    query ? null : h("p", { class: "soft", id: "why-coach" }, w("connect.apps.why_through_coach")),
+  ].filter(Boolean);
   if (note) parts.push(h("p", { role: "alert" }, note), h("button", { onclick: onRetry }, w("common.try_again")));
   if (!page) {
     if (loading) parts.push(h("p", { class: "soft" }, w("common.loading")));

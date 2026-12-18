@@ -109,6 +109,7 @@ test("Connect apps: Yours then Discover in tafs cloud's words; Ask Coach opens C
   await p.fill("#apps-search", "mail");
   await p.press("#apps-search", "Enter");
   await p.waitForFunction(() => document.querySelectorAll("[data-app]").length === 1);
+  assert.equal(await p.locator("#why-coach").count(), 0, "the why line is over the rows only while not searching");
   // Ask Coach on Typeform: Coach's chat, its first message written, nothing sent.
   await p.fill("#apps-search", "");
   await p.press("#apps-search", "Enter");
@@ -118,6 +119,14 @@ test("Connect apps: Yours then Discover in tafs cloud's words; Ask Coach opens C
   assert.equal(await p.textContent(".chat-title"), "Coach");
   assert.equal(await p.inputValue("#message"), "Help me connect Typeform for a taf.");
   assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, 0, "the person sends it");
+  // A new conversation: none of Coach's old thread is shown, and the first message starts a chat of its own.
+  assert.equal(await p.locator(".msg").count(), 0, "a new conversation, not the old thread");
+  await p.click("#send");
+  await p.waitForSelector(".msg.mine");
+  const first = fake.state.sent.filter((s) => s.route === "messages").at(-1);
+  assert.equal(first.body.new_chat, true);
+  assert.equal(first.body.text, "Help me connect Typeform for a taf.");
+  assert.equal(await p.locator(".msg").count(), 1, "the page follows the new chat alone");
   assert.deepEqual(problems, []);
   await ctx.close();
 });

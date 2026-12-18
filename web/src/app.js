@@ -18,6 +18,7 @@ import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
+import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
@@ -229,7 +230,7 @@ async function showApps() {
   stopChat = () => { left = true; };
   const redraw = () => root.replaceChildren(appsView({ w, page, note, loading, query, onBack: showSettings,
     onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
-    onAsk: (app) => showChat(null, app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined) }));
+    onAsk: (app) => showChat(null, { fresh: true, draft: app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined }) }));
   // Each read answers only the search it was asked for: a newer one wins.
   const load = async (next) => {
     const mine = ++asked;
@@ -363,12 +364,19 @@ let stopChat = () => {};
  * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
  * after a send, every 30 s otherwise) until the person leaves it.
  */
-async function showChat(taf, draft) {
+/**
+ * A taf's chat, or Coach's. `fresh` opens Coach on a new conversation, as the apps' Ask Coach from Connect apps does: no
+ * old thread shown, and the first message starts a chat (`new_chat`), which the page then follows. `draft` is a first
+ * message written in the box for the person to change or send; nothing is sent for them.
+ */
+async function showChat(taf, { draft, fresh = false } = {}) {
   stopChat();
   const session = watch.get();
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
   let thread = null, note, sending = false, sentAt = 0, timer, left = false, pendingDraft = draft;
+  // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
+  let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
@@ -406,7 +414,9 @@ async function showChat(taf, draft) {
   stopChat = () => { left = true; clearTimeout(timer); };
   const read = async () => {
     try {
-      thread = taf ? await coach.tafThread(taf.id) : await coach.thread();
+      thread = taf ? await coach.tafThread(taf.id)
+        : view?.fresh ? (await coach.coach().then((id) => (id ? { messages: [], working: null } : null)))
+        : await coach.thread(view?.session ?? null);
       if (!thread && !taf) note = w("extension.coach_not_started");
       else note = undefined;
     } catch (e) {
@@ -415,8 +425,9 @@ async function showChat(taf, draft) {
     }
     if (left) return;
     redraw();
-    const next = pollDelay({ view: { fresh: false }, working: Boolean(thread?.working), sentAt });
-    timer = setTimeout(read, next);
+    // A new conversation has no chat to read yet: nothing polls it until its first message names one.
+    const next = pollDelay({ view: view ?? { fresh: false }, working: Boolean(thread?.working), sentAt });
+    if (next !== null) timer = setTimeout(read, next);
   };
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
   // tafs cloud's consent screen, while it's up, and the message it waits to send: part of the chat, so a read drawing the
@@ -457,7 +468,10 @@ async function showChat(taf, draft) {
     try {
       if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
       else if (taf) await coach.sendToTaf(taf.id, words, id);
-      else await coach.send(words, { clientID: id });
+      else {
+        const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
+        if (view) view = afterSend(view, answer);
+      }
       sentAt = Date.now();
       note = undefined;
       // Sent: the box empties once, at the next draw.
