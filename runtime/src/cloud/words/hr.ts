@@ -159,7 +159,6 @@ export const hr: Words = {
   approval_item_cards: "Cardovi za stavke u ovom nacrtu nisu onakvi kakve ih daje tafs cloud. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_stray: (tool: string) => `Ovaj Card bi tafu dopustio i alat „${tool}“, koji ne daje nijedna njegova veza. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_money_lookups: (tool: string) => `U ovom nacrtu „${tool}“ nije na vlastitom Cardu za provjeru plaćanja unutar zadatka. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
-  approval_kind_lowered: (tool: string) => `Ovaj Card bi dopustio da vas „${tool}“ pita manje nego što određuje KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_no_card: "Ovaj nacrt Carda nema Card, pa ne pokriva nijedan alat tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_registered_name: (asked: string, given: string) => `Ovaj Card navodi „${asked}“, ali veza tafu taj alat daje kao „${given}“. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
