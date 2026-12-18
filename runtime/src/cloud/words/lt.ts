@@ -148,6 +148,8 @@ export const lt: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šios programėlės nenaudoja. Coach gali ją nustatyti taf ${taf}.`,
   connect_tafs_unread: "Jūsų taf šiuo metu nepavyko perskaityti, todėl nieko neprijungta. Bandykite dar kartą po akimirkos.",
+  notice_rows_none: "Nepavyko parodyti KIFF eilučių apie šias taisykles, todėl niekam nepritarta. Po akimirkos perskaitykite taisykles dar kartą.",
+  notice_rows_changed: "Šios taisyklės pasikeitė po to, kai jums buvo parodytos, todėl niekam nepritarta. Perskaitykite jas dar kartą ir tada pritarkite.",
   check_key_not_ready: "jo raktas dar nebuvo paruoštas; jis tikrina dar kartą kitą kartą",
   check_dropped: "Jo patikra negalėjo perskaityti programėlės, todėl jis dabar vykdomas nustatytu laiku be patikros. Coach gali patikrą pataisyti.",
   check_dropped_hourly: "Jo patikra negalėjo perskaityti programėlės, todėl jis dabar vykdomas be patikros, ne dažniau kaip kartą per valandą. Coach gali patikrą pataisyti.",

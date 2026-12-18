@@ -148,6 +148,8 @@ export const lv: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šo lietotni neizmanto. Coach var to iestatīt taf ${taf}.`,
   connect_tafs_unread: "Tavus taf šobrīd nevarēja nolasīt, tāpēc nekas netika pievienots. Mēģini vēlreiz pēc brīža.",
+  notice_rows_none: "KIFF rindas par šiem noteikumiem nevarēja parādīt, tāpēc nekam netika piekrists. Izlasi noteikumus vēlreiz pēc brīža.",
+  notice_rows_changed: "Šie noteikumi mainījās pēc tam, kad tika tev parādīti, tāpēc nekam netika piekrists. Izlasi tos vēlreiz un tad piekrīti.",
   check_key_not_ready: "tā atslēga vēl nebija gatava; tas pārbauda vēlreiz nākamreiz",
   check_dropped: "Tā pārbaude nevarēja nolasīt lietotni, tāpēc tas pašlaik darbojas noteiktajos laikos bez pārbaudes. Coach var pārbaudi salabot.",
   check_dropped_hourly: "Tā pārbaude nevarēja nolasīt lietotni, tāpēc tas pašlaik darbojas bez pārbaudes, ne biežāk kā reizi stundā. Coach var pārbaudi salabot.",
