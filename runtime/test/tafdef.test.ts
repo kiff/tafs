@@ -43,20 +43,18 @@ describe("a taf's definition on kiff/agents", () => {
       expect(Object.keys(d).sort(), job.id).toEqual(
         ["effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "price", "thinking",
           "show", "show_types", "files", "disclose", "wording", "your_step"].sort());
-      expect(d.show_types, job.id).toEqual(["ask_coach"]);
+      expect(d.show_types, job.id).toEqual(["ask_coach", "ask_owner"]);
       expect(d.files, job.id).toBe(true);
     }
   });
 
-  it("lets a taf ask its person a question it waits on (ask_owner) only once TAFS_ASK_OWNER is on, for every job alike", () => {
+  it("lets every taf ask its person a question it waits on (ask_owner), whatever TAFS_ASK_OWNER says", () => {
     const before = process.env.TAFS_ASK_OWNER;
     try {
-      for (const flag of [undefined, "off", "yes"]) {
+      for (const flag of [undefined, "off", "on"]) {
         if (flag === undefined) delete process.env.TAFS_ASK_OWNER; else process.env.TAFS_ASK_OWNER = flag;
-        for (const job of JOBS) expect(definition(ID, job).show_types, `${job.id} ${flag}`).toEqual(["ask_coach"]);
+        for (const job of JOBS) expect(definition(ID, job).show_types, `${job.id} ${flag}`).toEqual(["ask_coach", "ask_owner"]);
       }
-      process.env.TAFS_ASK_OWNER = "on";
-      for (const job of JOBS) expect(definition(ID, job).show_types, job.id).toEqual(["ask_coach", "ask_owner"]);
     } finally {
       if (before === undefined) delete process.env.TAFS_ASK_OWNER; else process.env.TAFS_ASK_OWNER = before;
     }
