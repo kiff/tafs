@@ -139,6 +139,7 @@ class PlanqueAskTest {
     assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
     assertTrue(transport.requestsTo(approve).isEmpty())
     assertTrue("no fingerprint", auth.fingerprints.isEmpty())
+    assertEquals("it can't be approved here, never \"read it again\"", Words.Approval.askCantApproveHere, m.askError.value)
   }
 
   private fun resource(name: String) = javaClass.classLoader!!.getResource("profile/$name.json")!!.readText()

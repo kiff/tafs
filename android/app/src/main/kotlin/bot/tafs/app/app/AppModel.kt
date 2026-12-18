@@ -6325,7 +6325,8 @@ class AppModel(
     val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
       is Connected.Done, is Connected.AlreadyApproved -> true
       is Connected.Failed -> { _askError.value = c.why; false }
-      Connected.Stopped -> { _askError.value = _state.value.coachNotes[key] ?: Words.Common.notSentUnconfirmed; false }
+      // Stopped says what stopped it on the card's note, when there is one; no line of the app's own stands in for it.
+      Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }
     }
     _state.update { it.copy(coachNotes = it.coachNotes - key) }
     loadAsks()
@@ -7393,8 +7394,9 @@ class AppModel(
     /** A new sign-in (`connect-fresh`) for a connection planque can't sign in again on its old account. */
     fresh: Boolean = false,
     /**
-     * A computer asked this phone for this approve. It then goes as the ask's own bytes, naming the ask, signed with the approval
-     * key and never in a window, and only while this phone's own approve body is the ask's, byte for byte.
+     * A computer asked this phone for this approve. Only for a grant still pending, and only while the ask's body is the one this
+     * phone builds from its own read (`PlanqueClient.askedApproveBody`); then this phone's own full approve body goes, with KIFF's
+     * words for a profile as shown, naming the ask, signed with the approval key and never in a window.
      */
     ask: bot.tafs.app.kiff.Ask? = null,
   ): Connected {
@@ -7429,6 +7431,12 @@ class AppModel(
         throw e
       } catch (e: Exception) {
         return Connected.Failed(Words.Connect.approveNotRead(why = ErrorWords.of(e)), "couldn't read what to approve: ${e.message}")
+      }
+      // A computer's ask approves a pending grant only: one answered or connected by the tap says it can't be approved here, before
+      // any other step (the connected path's re-ask or Card confirm is never taken for an ask).
+      if (ask != null && grant.status != "pending") {
+        note(cardId, Words.Approval.askCantApproveHere)
+        return Connected.Stopped
       }
       if (grant.connected && !again) {
         // The second approval: the vendor is connected, and the taf's Cards over its tools wait as a draft. One confirmation confirms them.
