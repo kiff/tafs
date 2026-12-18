@@ -164,7 +164,7 @@ enum KIFFMapping {
         // What went wrong last, before its next run: tafs cloud flags it (`attention`), and an idle
         // taf that isn't healthy says it too.
         if let work = h.work, work.attention || (work.status == "idle" && h.health?.needsAttention == true),
-           !work.line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+           !visible(work.line).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             taf.healthNow = visible(work.line)
             taf.attention = work.attention
         }

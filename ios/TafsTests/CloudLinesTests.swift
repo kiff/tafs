@@ -6,8 +6,8 @@ import XCTest
 @MainActor
 final class CloudLinesTests: XCTestCase {
     /// Rae's home entry with tafs cloud's next run and, when given, its work line.
-    private func rae(work: String? = nil) throws -> TafsCloud.HomeTaf {
-        var entry = HomeJSON.entry(agent: "rae-k3f9", name: "Rae")
+    private func rae(work: String? = nil, state: String? = nil) throws -> TafsCloud.HomeTaf {
+        var entry = HomeJSON.entry(agent: "rae-k3f9", name: "Rae", state: state)
             .replacingOccurrences(of: #""next_run":null"#, with: #""next_run":"2026-11-16T07:00:00Z","next_run_words":"Next run Mon 08:00""#)
         if let work { entry = String(entry.dropLast()) + #","work":\#(work)}"# }
         let home = try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(HomeJSON.list([entry]).utf8))
@@ -78,12 +78,13 @@ final class CloudLinesTests: XCTestCase {
         XCTAssertTrue(taf.underAttention)
         XCTAssertEqual(taf.statusLine, signedOut)
         XCTAssertFalse(taf.showsStateChip, "no \"Ready\" or \"Working\"")
-        // Only "Ready" and "Working" go: a paused, halted, waiting or stopped taf keeps its chip under attention too.
+        // Only "Ready" and "Working" give way: a paused, halted, waiting or stopped taf keeps its chip and its own words.
         for kept in [TafState.paused, .halted, .waiting, .revoked] {
             var other = taf
             other.state = kept
-            XCTAssertTrue(other.underAttention)
+            XCTAssertFalse(other.underAttention, "\(kept) isn't drawn as tafs cloud's line")
             XCTAssertTrue(other.showsStateChip, "\(kept) keeps its chip")
+            XCTAssertNotEqual(other.statusLine, signedOut, "\(kept) keeps its own words (the Overview's Now, the Watch's page)")
         }
         var working = taf
         working.state = .working
@@ -101,6 +102,15 @@ final class CloudLinesTests: XCTestCase {
         XCTAssertEqual(KeptWatchReading.attentionLines([h]), ["depl_1": signedOut])
         XCTAssertTrue(KeptWatchReading.attentionLines([try rae()]).isEmpty)
         XCTAssertEqual(KeptWatchReading.tafPage(h, halted: false, waiting: 0)?.state, signedOut)
+        // A taf waiting on its person, or stopped, keeps its own words on the Watch too: never only tafs cloud's line.
+        for kept in ["waiting", "revoked"] {
+            let other = try rae(work: #"{"status":"idle","line":"\#(signedOut)","needs_you":0,"attention":true}"#, state: kept)
+            XCTAssertTrue(KeptWatchReading.attentionLines([other]).isEmpty, kept)
+            XCTAssertNotEqual(KeptWatchReading.tafPage(other, halted: false, waiting: 0)?.state, signedOut, kept)
+        }
+        // A line of direction marks alone is no line: nothing under attention, nothing drawn blank.
+        let marks = try rae(work: #"{"status":"idle","line":"\u200e\u2066\u2069","needs_you":0,"attention":true}"#)
+        XCTAssertFalse(KIFFMapping.taf(marks, id: UUID(), owner: "You").underAttention)
 
         // Every surface reads the helper.
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
