@@ -72,7 +72,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachCeilingGiven, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
@@ -2936,11 +2936,9 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     const offered = coachOffers(me?.tenantID);
     const found = coachToolsPlan(there, mcp, offered);
     if (found.taken) return { state: "taken", taken: found.taken };
-    const { grown, ...plan } = await coachListedOnTheirOwn(token, there, found, mcp, deps);
-    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given. A Card whose
-    // tools Coach's Card signed with the ceiling holds, or KIFF just grew it with (coachCeilingGiven), isn't asked for.
-    const inCeiling = coachCeilingGiven(cards, setup.kiffAgent, grown);
-    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return (!h || !coachCardHeld(c, h)) && !c.actions.every((a) => inCeiling.has(a)); }).map((c) => c.id));
+    const plan = await coachListedOnTheirOwn(token, there, found, mcp, deps);
+    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
+    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
@@ -2988,23 +2986,22 @@ type CoachPlan = Omit<ReturnType<typeof coachToolsPlan>, "taken">;
 /**
  * Coach's missing tools on KIFF's list, connected on their own once the account's first consent gave Coach its tools here
  * (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the batch's body for them
- * alone, and no new signature. What's left is the rest, still the person's yes; `grown`, the tools KIFF then added to
- * Coach's Card signed with the ceiling. Before the first consent, or when the gateway refuses, nothing is taken off:
+ * alone, and no new signature. What's left is the rest, still the person's yes, and each of their Cards is still the
+ * person's to sign. Before the first consent, or when the gateway refuses, nothing is taken off:
  * every missing tool is to give, as before.
  */
-async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan & { grown: string[] }> {
-  if (!plan.missing.length || !coachFirstConsent(there, mcp)) return { ...plan, grown: [] };
+async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan> {
+  if (!plan.missing.length || !coachFirstConsent(there, mcp)) return plan;
   const { listed, unlisted } = coachListed(plan.missing);
-  if (!listed.length) return { ...plan, grown: [] };
-  let grown: string[];
+  if (!listed.length) return plan;
   try {
-    ({ grown } = await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway));
+    await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway);
   } catch (err) {
     console.error(`coach's listed tools: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
-    return { ...plan, grown: [] };
+    return plan;
   }
   const left = new Set(unlisted.map((t) => t.name));
-  return { missing: unlisted, replace: plan.replace.filter((n) => left.has(n)), grown };
+  return { missing: unlisted, replace: plan.replace.filter((n) => left.has(n)) };
 }
 
 /**
