@@ -45,6 +45,7 @@ tr.opens:hover td, tr.opens:focus td { background: var(--raised); }
 .consent-screen { position: fixed; inset: 0; margin: auto; max-width: 560px; height: fit-content; max-height: 90vh; overflow: auto; background: var(--raised); border: 1px solid #2a2d38; border-radius: 16px; padding: 24px; display: grid; gap: 10px; box-shadow: 0 20px 60px #000a; }
 .consent-screen h2 { margin: 0; font-size: 20px; }
 .consent-screen p { margin: 0; color: var(--soft); }
+.consent-screen .whats-new { color: var(--ink, inherit); font-weight: 600; }
 .needs-you.opens { cursor: pointer; }
 .hold { border: 1px solid var(--amber); border-radius: 18px; padding: 18px; display: grid; gap: 8px; margin-bottom: 14px; }
 .hold-top { display: flex; justify-content: space-between; gap: 12px; }

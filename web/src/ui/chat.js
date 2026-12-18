@@ -48,6 +48,8 @@ export function consentView({ screen, onAllow, onNotNow, busy = false, keys = { 
   const dialog = h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "consent-title",
     onkeydown: (e) => { keys.lastKey = e.key; if (e.key === "Escape" && !busy) onNotNow(); } },
     h("h2", { id: "consent-title" }, screen.title),
+    // What's new, for a yes at an earlier version: above the lines it brings.
+    screen.whatsNew && h("p", { class: "whats-new" }, screen.whatsNew),
     screen.lines.map((l) => h("p", {}, l)),
     h("div", { class: "actions" },
       // While Allow is on its way, Not now waits for its answer: tafs cloud may already be recording the yes.

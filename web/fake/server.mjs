@@ -204,7 +204,11 @@ export function handler(state) {
     if (p === "/fake/cloud/v1/me/ai-consent") {
       const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
       const notYet = cases.find((c) => c.name === "not given yet").body;
-      if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body : notYet);
+      // A yes at an earlier version: what's new, until the person answers it (Allow, or Not now kept by upgrade-seen).
+      const earlier = cases.find((c) => c.name === "an earlier yes, with what's new").body;
+      const seen = () => { const b = structuredClone(earlier); delete b.consent.upgrade; return b; };
+      if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
+        : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
       const b = JSON.parse(raw || "{}");
       state.sent.push({ route: "ai-consent", body: b });
       // A test may have the words change once while the screen is up: the first yes is to the old words, so it's a 409
@@ -218,6 +222,20 @@ export function handler(state) {
       if (b.version !== (state.wordsChangeTo ?? notYet.consent.version)) return json(res, 409, cases.find((c) => c.name === "a yes from an older screen").body);
       state.aiConsent = "given";
       return json(res, 200, cases.find((c) => c.name === "given").body);
+    }
+    // Not now on what's new (tafs#3692): kept for the person; an old screen's version is a 409 with the consent again.
+    // A test may have tafs cloud not know the route yet (404), or hold its answer until `release` is called.
+    if (p === "/fake/cloud/v1/me/ai-consent/upgrade-seen" && req.method === "POST") {
+      const b = JSON.parse(raw || "{}");
+      state.sent.push({ route: "upgrade-seen", body: b });
+      if (state.upgradeSeenMissing) return json(res, 404, { error: "not_found" });
+      if (state.holdUpgradeSeen) await new Promise((r) => { state.release = r; });
+      const earlier = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases.find((c) => c.name === "an earlier yes, with what's new").body;
+      if (b.version !== earlier.consent.version) return json(res, 409, earlier);
+      state.aiConsent = "seen";
+      const kept = structuredClone(earlier);
+      delete kept.consent.upgrade;
+      return json(res, 200, kept);
     }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {

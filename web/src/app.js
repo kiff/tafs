@@ -15,7 +15,7 @@ import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
 import { homeView } from "./ui/home.js";
 import { chatView, consentView } from "./ui/chat.js";
-import { readConsent, allow } from "./consent.js";
+import { readConsent, allow, readUpgrade, upgradeSeen } from "./consent.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
 import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
@@ -101,7 +101,69 @@ async function showHome() {
   if (await watch.read(r.status, session.token)) return;
   const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
   lastTafs = home.tafs ?? lastTafs;
-  draw(homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou }));
+  const drawn = homeView({ w, home, time, onRetry: showHome, onSignOut: signOut, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
+  draw(drawn);
+  if (!upgradeAnswered) offerUpgrade(session, drawn);
+}
+
+// What's new on the AI-data consent, answered (Allow or Not now) on this page: not asked again until it's loaded again.
+// tafs cloud keeps Not now for the person (`upgrade-seen`), so the next load, or another device, doesn't ask either.
+let upgradeAnswered = false;
+
+/**
+ * A yes given to an earlier version of the consent's words: what's new, over Home, as the other apps show it at launch.
+ * Allow answers the current version; Not now keeps the yes as it is. Each waits for its answer, as in the chat.
+ */
+async function offerUpgrade(session, home) {
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const first = await readUpgrade(ctx).catch(() => undefined);
+  // Only over the Home it was read for: one opened since (a chat, Needs you, a sign-out) is left alone.
+  if (!first || upgradeAnswered || !home.isConnected) return;
+  const state = { screen: first, busy: false, keys: { tabbed: false, lastKey: "" }, note: undefined };
+  let dialog = null;
+  const close = () => { upgradeAnswered = true; dialog?.remove(); };
+  const redraw = () => {
+    if (!home.isConnected) return dialog?.remove();
+    const focusedID = document.activeElement?.id;
+    state.keys.redrawing = true;
+    const next = consentView({ screen: state.screen, busy: state.busy, keys: state.keys, onAllow, onNotNow });
+    if (state.note) next.append(h("p", { class: "note", role: "alert" }, state.note));
+    if (dialog) dialog.replaceWith(next); else root.append(next);
+    const target = !dialog ? "consent-not-now" : focusedID === "consent-allow" || focusedID === "consent-not-now" ? focusedID : null;
+    dialog = next;
+    if (target) document.getElementById(target)?.focus();
+    state.keys.redrawing = false;
+  };
+  // An answer: done, the words again when they changed (409), or a note that it didn't go (and the screen stays).
+  const answered = (r, again) => {
+    state.busy = false;
+    if (!home.isConnected) return dialog?.remove();
+    if (r.done) return close();
+    if (r.status === 409) {
+      if (!again) return close();
+      state.screen = again;
+      state.note = undefined;
+    } else state.note = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
+    redraw();
+  };
+  async function onAllow() {
+    if (state.busy) return;
+    state.busy = true;
+    redraw();
+    const r = await allow(ctx, state.screen.version).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    answered(r.given ? { done: true } : r, r.upgrade);
+  }
+  async function onNotNow() {
+    if (state.busy) return;
+    state.busy = true;
+    redraw();
+    const r = await upgradeSeen(ctx, state.screen.version).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    // A tafs cloud that doesn't keep Not now yet (404) still closes it for this page.
+    answered(r.seen || r.status === 404 ? { done: true } : r, r.screen);
+  }
+  redraw();
 }
 
 let lastTafs = [];

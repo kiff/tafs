@@ -123,6 +123,23 @@ cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its
   `client_message_id` it was given at Send, so tafs cloud keeps it once.
 - A consent without its words is no screen: the refusal is then shown as a failure.
 
+#### What's new
+
+A person whose yes was given to an earlier version of the words is never refused, so they'd never see the new ones. As the
+iPhone, iPad, Mac and Android apps do at launch, Home shows them what's new once it has loaded (`upgradeScreen`): when
+`GET /v1/me/ai-consent` reads `given` with both `upgrade.whats_new` and `upgrade.lines`, the same screen opens over Home,
+with what's new right under the title and the current version's lines below it.
+
+- **Allow** answers the current version (`POST /v1/me/ai-consent {version}`), as above.
+- **Not now** keeps the yes as it is and tells tafs cloud (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692),
+  which keeps it for the person, so the next load and their other devices don't ask again. A tafs cloud that doesn't
+  know the route yet (404) still closes it for this page.
+- Words that changed since (409) open fresh; one with nothing new any more closes it. An answer that doesn't reach tafs
+  cloud says so, and the screen stays.
+- Focus, keys and waiting are the chat's: Not now in focus, no key allows by accident, and while one answer is on its
+  way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
+- Answered on a page, it isn't asked again until the page is loaded again.
+
 ## Needs you
 
 The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
