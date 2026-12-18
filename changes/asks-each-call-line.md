@@ -1,1 +1,1 @@
-- **Coach:** when an app's tools are approved, Coach also hears which of them KIFF asks about before each call because it hasn't reviewed them, so each is its own rule from the start.
+- **Coach:** when an app's tools are approved, Coach hears apart which of them KIFF classes money and which it hasn't reviewed yet, so neither reaches you as the other.
