@@ -99,6 +99,45 @@ class CardAnswersTest {
     assertNull(m.state.value.coachAnsweredCard)
   }
 
+  /**
+   * An Agree to a rules notice served with KIFF's rows carries the digest of the rows drawn, so tafs cloud takes it over exactly
+   * those; another answer, or an Agree over a notice with no rows, carries none. Fails when the digest isn't sent (plant: the
+   * `rowsDigest` passed to `cloud.answerCard` dropped).
+   */
+  @Test fun anAgreeOverKiffsRowsCarriesTheirDigest() = runTest {
+    reads()
+    val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    val thread = """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}"""
+    repeat(3) { transport.answer(conversation, 200, thread) }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertTrue(m.answerCard("confirm", "c1", "agree"))
+    settle()
+    assertEquals("""{"answer":"agree","session":"s1","rows_digest":"9f2c"}""", String(transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single().body!!))
+  }
+
+  /** Change something agrees to nothing: it carries no digest. */
+  @Test fun anotherAnswerOnTheRulesCardCarriesNoDigest() = runTest {
+    reads()
+    val notice = """{"type":"notice","id":"rules-1","text":"Lead-in.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    repeat(3) { transport.answer(conversation, 200, """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}""") }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertTrue(m.answerCard("confirm", "c1", "change"))
+    settle()
+    assertEquals("""{"answer":"change","session":"s1"}""", String(transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single().body!!))
+  }
+
   @Test fun aNewConversationWithCoachLetsGoOfTheAnsweredCard() = runTest {
     reads()
     val confirm = cards.first().second

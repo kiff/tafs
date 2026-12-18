@@ -106,6 +106,18 @@ data class SetupComponent(
    * `text` draws, as tafs cloud checks at Agree.
    */
   val rules: kotlinx.serialization.json.JsonElement? = null,
+  /**
+   * A rules notice's rows, where tafs cloud serves them (docs/coach.md, "The notice's rows"): KIFF's preview of the Cards its rules
+   * build, each as KIFF words it, under the rule it sits in. Its `text` is then only the lead-in, and Agree stands over these
+   * rows alone ([rulesShownWhole]), sent with their [rowsDigest].
+   */
+  val cards: List<NoticeRowCard>? = null,
+  /** KIFF's title for the rows' Cards. */
+  @SerialName("card_title") val cardTitle: String? = null,
+  /** The digest of the rows drawn: the Agree carries it, and tafs cloud refuses one over other rows (409 `rows_changed`). */
+  @SerialName("rows_digest") val rowsDigest: String? = null,
+  /** Why a notice served with rows has none to agree to (`money_unbuilt`, `no_grants`…): no rows, and no Agree. */
+  @SerialName("lines_error") val linesError: String? = null,
   /** info, success, warning or error. */
   val tone: String? = null,
   val steps: List<SetupStep>? = null,
@@ -916,7 +928,32 @@ data class SkippedFiring(
 )
 
 /** Whether a notice shows rules to agree to: its `text` has words. A title alone isn't rules. */
-fun SetupComponent.showsRules(): Boolean = !text.isNullOrBlank()
+fun SetupComponent.showsRules(): Boolean = !text.isNullOrBlank() || !cards.isNullOrEmpty()
+
+/** Whether tafs cloud serves this notice with KIFF's rows (or why it has none): then only those rows are agreed to. */
+fun SetupComponent.servesRows(): Boolean = cards != null || linesError != null
+
+/**
+ * A rules notice's rows as drawn: for each rule, in order, its title and the Cards under it; then the Cards under no rule (or a
+ * rule the notice doesn't carry), under the lead-in. Every Card is drawn once, in KIFF's order within each group.
+ */
+fun SetupComponent.rowsByRule(): List<Pair<String?, List<NoticeRowCard>>> {
+  val all = cards.orEmpty()
+  val rules = (rules as? kotlinx.serialization.json.JsonArray).orEmpty()
+  val titled = rules.indices.mapNotNull { i ->
+    val under = all.filter { it.rule == i }
+    if (under.isEmpty()) null
+    else ((rules[i] as? kotlinx.serialization.json.JsonObject)?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNullSafe() to under
+  }
+  val loose = all.filter { it.rule == null || it.rule !in rules.indices }
+  return titled + if (loose.isEmpty()) emptyList() else listOf<Pair<String?, List<NoticeRowCard>>>(null to loose)
+}
+
+private fun kotlinx.serialization.json.JsonPrimitive.contentOrNullSafe(): String? = if (isString) content.ifBlank { null } else null
+
+/** One of KIFF's preview Cards on a rules notice: its id, KIFF's lines for it, and the rule it sits under (none: under no rule). */
+@Serializable
+data class NoticeRowCard(val id: String = "", val lines: List<String> = emptyList(), val rule: Int? = null)
 
 /**
  * Whether an Agree under this rules notice stands as tafs cloud judges it at Agree: the notice carries a `rules` list, and its
@@ -925,6 +962,11 @@ fun SetupComponent.showsRules(): Boolean = !text.isNullOrBlank()
  * tafs cloud would refuse its Agree, so it's never offered. As the Mac and Windows hold it back.
  */
 fun SetupComponent.rulesShownWhole(): Boolean {
+  // Served with KIFF's rows: Agree stands over rows alone, each with a line, with their digest, and never with a `lines_error`.
+  if (servesRows()) {
+    val rows = cards.orEmpty()
+    return linesError == null && !rowsDigest.isNullOrBlank() && rows.isNotEmpty() && rows.all { r -> r.lines.any { it.isNotBlank() } }
+  }
   val count = (rules as? kotlinx.serialization.json.JsonArray)?.size ?: return false
   val rows = text.orEmpty().split("\n").count { it.isNotBlank() }
   return rows >= maxOf(count, 1)
@@ -938,10 +980,17 @@ fun SetupComponent.rulesShownWhole(): Boolean {
 fun agreedNoticeShown(confirm: ShownComponent, thread: List<ShownComponent>): Boolean {
   // An Agree is never offered unseen: a confirm that offers `agree` and names no notice ties it to no rules, so it isn't offered.
   val offersAgree = confirm.component.options.orEmpty().any { it.value == "agree" }
-  val id = confirm.component.agrees ?: return !offersAgree
-  // The newest card with that id in the same conversation, at or before the confirm: it must be the notice, with its rules.
-  // On a tie in time, the later one in the thread (sortedBy keeps thread order for equal times).
-  val notice = thread.filter { it.session == confirm.session && it.component.id == id && !it.firstAt.isAfter(confirm.firstAt) }
-    .sortedBy { it.firstAt }.lastOrNull() ?: return false
+  if (confirm.component.agrees == null) return !offersAgree
+  val notice = agreedNotice(confirm, thread) ?: return false
   return notice.component.type == "notice" && notice.component.showsRules() && notice.component.rulesShownWhole()
+}
+
+/**
+ * The card a confirm agrees to: the newest with its `agrees` id in the same conversation, at or before the confirm (on a tie in
+ * time, the later one in the thread: sortedBy keeps thread order for equal times). Its rows' digest goes with an Agree.
+ */
+fun agreedNotice(confirm: ShownComponent, thread: List<ShownComponent>): ShownComponent? {
+  val id = confirm.component.agrees ?: return null
+  return thread.filter { it.session == confirm.session && it.component.id == id && !it.firstAt.isAfter(confirm.firstAt) }
+    .sortedBy { it.firstAt }.lastOrNull()
 }

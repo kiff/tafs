@@ -58,6 +58,8 @@ import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.SetupComponent
+import bot.tafs.app.kiff.rowsByRule
+import bot.tafs.app.kiff.servesRows
 import bot.tafs.app.kiff.SetupQuestion
 import bot.tafs.app.kiff.ShownComponent
 import bot.tafs.app.model.ChatMessage
@@ -795,10 +797,35 @@ private fun toneColor(tone: String?): Color = when (tone) {
 private fun NoticeCard(c: SetupComponent) {
   Panel(stroke = toneColor(c.tone).copy(alpha = 0.4f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
-    // A rules notice's text is every rule, one a line, with where each is kept: what the owner agrees to.
+    // A rules notice's text is every rule, one a line, with where each is kept: what the owner agrees to. Served with KIFF's rows,
+    // it's only the lead-in, and the rows below are what's agreed to.
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_TEXT)) }
+    if (c.servesRows()) NoticeRows(c)
   }
 }
+
+/**
+ * KIFF's rows on a rules notice (docs/coach.md, "The notice's rows"): KIFF's title, then each rule's title with KIFF's lines for
+ * the Cards under it, then the Cards under no rule. Every word is KIFF's or the rule's; every Card served is drawn.
+ */
+@Composable
+private fun NoticeRows(c: SetupComponent) {
+  c.cardTitle?.takeIf { it.isNotBlank() && c.linesError == null }?.let {
+    Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NOTICE_CARD_TITLE))
+  }
+  c.rowsByRule().forEach { (title, under) ->
+    title?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 6.dp).testTag(NOTICE_RULE_TITLE)) }
+    under.forEach { card ->
+      card.lines.filter { it.isNotBlank() }.forEach { line ->
+        Text(line, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_ROW))
+      }
+    }
+  }
+}
+
+internal const val NOTICE_CARD_TITLE = "coach-notice-card-title"
+internal const val NOTICE_RULE_TITLE = "coach-notice-rule-title"
+internal const val NOTICE_ROW = "coach-notice-row"
 
 /**
  * A proposed phone line (`phone_line`), tafs cloud's own card: its title and line, and while it waits its button, which opens the

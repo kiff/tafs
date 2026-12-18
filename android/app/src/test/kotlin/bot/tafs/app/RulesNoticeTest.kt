@@ -14,6 +14,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.SetupComponent
 import bot.tafs.app.kiff.ShownComponent
 import bot.tafs.app.kiff.agreedNoticeShown
+import bot.tafs.app.kiff.rulesShownWhole
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.CONFIRM_NO_RULES
@@ -67,6 +68,58 @@ class RulesNoticeTest {
 
   private fun shown(c: SetupComponent, session: String = "s1", at: String = "03:22") = ShownComponent(Instant.parse("2026-11-30T$at:00Z"), session, "r1", c)
   private val actions = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {})
+
+  /**
+   * A rules notice served with KIFF's rows (docs/coach.md, "The notice's rows"; tafs cloud's shape at the seat): a one-line
+   * lead-in over two rules, KIFF's title, a Card under each rule, and the money lookup's Card under none.
+   */
+  private fun rowsNotice(extra: String = ""","rows_digest":"d1"""") = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+    {"type":"notice","id":"rules-1","title":"Your rules","text":"Here's what Refunds may do.",
+     "rules":[{"tool":"list_charges","title":"Reading charges"},{"tool":"create_refund","title":"Refunds"}],
+     "card_title":"Refunds",
+     "cards":[{"id":"c-read","rule":0,"lines":["May read your charges"],"kiff_only":true},
+              {"id":"c-refund","rule":1,"lines":["May refund up to 5.00 EUR a call","Past that it's refused"]},
+              {"id":"c-lookup","lines":["May look up a charge to refund it"]}]$extra}
+  """.trimIndent())
+
+  /** Every Card's lines are drawn, each under its rule's title, and the Card under no rule after the rules. */
+  @Test fun aNoticeWithKiffsRowsDrawsEveryCardUnderItsRule() {
+    compose.setContent { TafsTheme { CoachCard(shown(rowsNotice()), AppState(), actions) } }
+    compose.onNodeWithText("Here's what Refunds may do.").assertIsDisplayed()
+    compose.onNodeWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).assertIsDisplayed()
+    val titles = compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_RULE_TITLE).fetchSemanticsNodes()
+      .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString() }
+    assertEquals(listOf("Reading charges", "Refunds"), titles)
+    val rows = compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_ROW).fetchSemanticsNodes()
+      .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString() }
+    assertEquals(listOf("May read your charges", "May refund up to 5.00 EUR a call", "Past that it's refused", "May look up a charge to refund it"), rows)
+  }
+
+  /**
+   * Over KIFF's rows, Agree stands on the rows, not on the text's row count (one lead-in line over two rules). Fails when the rows
+   * are judged as text rows (plant: the `servesRows()` branch of `rulesShownWhole` removed).
+   */
+  @Test fun overKiffsRowsAgreeStandsOnTheRowsNotTheText() {
+    assertTrue(rowsNotice().rulesShownWhole())
+    val thread = listOf(shown(rowsNotice()), shown(confirm, at = "03:25"))
+    assertTrue(agreedNoticeShown(thread[1], thread))
+  }
+
+  /** No Agree over a notice with no rows to agree to: a `lines_error`, no digest, no Cards, or a Card with no line. */
+  @Test fun noAgreeOverANoticeWithNoRowsToAgreeTo() {
+    val held = listOf(
+      ""","lines_error":"no_grants"""",
+      "",
+      ""","rows_digest":"d1","lines_error":"preview"""",
+    ).map { rowsNotice(it) } +
+      KiffClient.json.decodeFromString(SetupComponent.serializer(), """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[],"cards":[],"rows_digest":"d1"}""") +
+      KiffClient.json.decodeFromString(SetupComponent.serializer(), """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[],"cards":[{"id":"c","lines":[" "]}],"rows_digest":"d1"}""") +
+      KiffClient.json.decodeFromString(SetupComponent.serializer(), """{"type":"notice","id":"rules-1","text":"One.\nTwo.\nThree.","rules":[{"tool":"a"}],"lines_error":"money_unbuilt"}""")
+    for (n in held) {
+      val thread = listOf(shown(n), shown(confirm, at = "03:25"))
+      assertFalse(n.toString(), agreedNoticeShown(thread[1], thread))
+    }
+  }
 
   @Test fun theNoticeDrawsItsTextWithEveryRule() {
     compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }

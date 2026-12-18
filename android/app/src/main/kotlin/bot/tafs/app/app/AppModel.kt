@@ -9111,10 +9111,13 @@ class AppModel(
     val value: kotlinx.serialization.json.JsonElement =
       if (type == "questions") runCatching { KiffClient.json.parseToJsonElement(answer) }.getOrElse { kotlinx.serialization.json.JsonPrimitive(answer) }
       else kotlinx.serialization.json.JsonPrimitive(answer)
+    // An Agree goes with the digest of the rows drawn above it, when its notice is served with KIFF's rows: tafs cloud takes it
+    // over exactly those rows, and reads a 409 (`rows_changed`, `rows_none`) as other rows, so the thread is read again.
+    val rowsDigest = if (type == "confirm" && answer == "agree") shown?.let { bot.tafs.app.kiff.agreedNotice(it, cards) }?.component?.rowsDigest else null
     _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val generation = accountGeneration
     val answered = try {
-      cloud.answerCard(cloudId, id, value, session)
+      cloud.answerCard(cloudId, id, value, session, rowsDigest)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

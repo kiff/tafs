@@ -1,0 +1,1 @@
+- **Android: a rules notice shows KIFF's own lines, where tafs cloud serves them.** Each rule's Cards appear under its title, in KIFF's words, and Agree goes with the rows it was shown, so a change in between is caught and the notice is read again.
