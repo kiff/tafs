@@ -2157,8 +2157,8 @@ final class KIFFClient {
 
     /// Gives Coach's tools their connections: tafs cloud's batch (`tools.connect.body`), sent
     /// to the gateway as these bytes and signed. The phone builds none of it (docs/coach.md).
-    func connectBatch(_ body: Data) async throws {
-        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL)
+    func connectBatch(_ body: Data, ask: String? = nil) async throws {
+        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL, ask: ask)
     }
 
     /// KIFF's own words for a draft as `draft`'s exact bytes would submit it, storing nothing
