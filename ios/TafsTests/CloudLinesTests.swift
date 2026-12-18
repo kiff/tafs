@@ -79,9 +79,12 @@ final class CloudLinesTests: XCTestCase {
         XCTAssertEqual(taf.statusLine, signedOut)
         XCTAssertFalse(taf.showsStateChip, "no \"Ready\" or \"Working\"")
         // Only "Ready" and "Working" give way: a paused, halted, waiting or stopped taf keeps its chip and its own words.
-        for kept in [TafState.paused, .halted, .waiting, .revoked] {
-            var other = taf
-            other.state = kept
+        // Each is read from Home with the same `work`, as the app reads it: the mapping gives each its own `now`.
+        let keptStates: [(String, TafState)] = [("paused", .paused), ("halted", .halted), ("waiting", .waiting), ("revoked", .revoked)]
+        for (home, kept) in keptStates {
+            let other = KIFFMapping.taf(try rae(work: #"{"status":"idle","line":"\#(signedOut)","needs_you":0,"attention":true}"#, state: home),
+                                        id: UUID(), owner: "You")
+            XCTAssertEqual(other.state, kept)
             XCTAssertFalse(other.underAttention, "\(kept) isn't drawn as tafs cloud's line")
             XCTAssertTrue(other.showsStateChip, "\(kept) keeps its chip")
             XCTAssertNotEqual(other.statusLine, signedOut, "\(kept) keeps its own words (the Overview's Now, the Watch's page)")
