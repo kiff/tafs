@@ -1490,8 +1490,8 @@ final class AppModel: ObservableObject {
     func liftAskPause(_ device: KIFFClient.Device) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, !device.thisDevice, device.askPaused else { return false }
         let gen = accountGeneration
-        let named = device.name ?? Words.Settings.Devices.unnamed
-        let what = Words.Settings.Devices.letAskAgainPrompt(device: named)
+        // The prompt says the act in the button's own words (`approval.let_ask_again`), the computer named by its row above.
+        let what = Words.Approval.letAskAgain
         kiff.tenant = tenant
         let signedAt = SigningTime.next()
         let prepared: KIFFClient.Prepared
@@ -1508,6 +1508,7 @@ final class AppModel: ObservableObject {
             try await kiff.liftAskPause(prepared, signatureHeader: "t=\(signedAt),v1=\(signature)")
         } catch {
             guard gen == accountGeneration else { return false }
+            // KIFF's own words for a refusal (`not_its_phone`, a computer gone), as it says them.
             devicesError = Words.Common.didntGoThrough(what: "\(what)", why: "\(error.localizedDescription)")
             await refreshDevices()
             return false

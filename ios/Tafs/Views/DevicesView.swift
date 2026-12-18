@@ -26,8 +26,8 @@ struct DevicesView: View {
                             Text(Self.lastUsed(device.lastUsed)).scaledFont(13).foregroundColor(Theme.dim)
                             // KIFF paused this computer's asks: it can't ask this phone until it's let ask again.
                             if device.askPaused {
-                                Text(Words.Settings.Devices.askPaused).scaledFont(13).foregroundColor(Theme.dim)
-                                Button(Words.Settings.Devices.letAskAgain) { Task { await model.liftAskPause(device) } }
+                                Text(Words.Approval.askPausedRow).scaledFont(13).foregroundColor(Theme.dim)
+                                Button(Words.Approval.letAskAgain) { Task { await model.liftAskPause(device) } }
                                     .buttonStyle(.borderless)
                                     .accessibilityIdentifier("devices.let_ask_again")
                             }
