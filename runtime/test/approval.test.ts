@@ -4,8 +4,8 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor, titledWords } from "../src/cloud/approval.js";
-import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, moneyClassLine } from "../src/cloud/approval.js";
+import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
@@ -1806,6 +1806,27 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       w.call("POST", `${ASK}/${id}`, body, headers);
     return { ...w, id, report };
   }
+
+  it("connected, with a tool KIFF's own list classes money: Coach hears that beside approved, and the phone still reads approved", async () => {
+    // The Setup Eval 50239372123: a money read was agreed inside a shared reads total, then refused onto a Card of its own.
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    const name = `refund${grantSuffix("g_1")}`;
+    s.connections = [{ name, class: "money" }];
+    const r = await w.report({ result: "connected" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.told()).toMatchObject({ answer: `approved; ${moneyClassLine([name], new Map([[name, "money"]]))}` });
+    // None money, or KIFF's list unread: Coach hears approved alone, never a guess.
+    for (const connections of [[{ name, class: "read" }], undefined]) {
+      const s2 = services();
+      const w2 = await asked(s2);
+      s2.grants = [grant({ status: "connected" })];
+      s2.connections = connections;
+      await w2.report({ result: "connected" });
+      expect(w2.told()).toMatchObject({ answer: "approved" });
+    }
+  });
 
   it("connected: the signed report is checked with KIFF as sent, planque says connected, and Coach hears approved", async () => {
     const s = services();

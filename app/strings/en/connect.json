@@ -62,6 +62,7 @@
   "connect.connecting_again_asks_you_approve": " Connecting again asks you to approve and sign in again.",
   "connect.connection_is": "This connection is {status}.",
   "connect.connection_is_because": "This connection is {status}: {reason}",
+  "connect.connection_not_on_phone": "This connection isn't on this phone.",
   "connect.connections_could_not_disconnected_disconnect": " Access to {left} of its apps couldn't be removed: remove it in Connect apps.",
   "connect.connections_disconnected": " Its access to apps is removed.",
   "connect.could_not_cleared_try_again": "{left} couldn't be cleared. Try again.",

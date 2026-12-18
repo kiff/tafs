@@ -2083,9 +2083,10 @@ final class KIFFClient {
                         message: Self.requestMessage(tenant: tenant, method: method, uri: uri, body: body, signedAt: signedAt), gateway: gateway)
     }
 
-    /// Sends Coach's tools batch, prepared and signed together with its draft.
-    func connectBatch(_ prepared: Prepared, signatureHeader: String) async throws {
-        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader)
+    /// Sends Coach's tools batch, prepared and signed together with its draft; naming `ask` when it answers a computer's.
+    func connectBatch(_ prepared: Prepared, signatureHeader: String, ask: String? = nil) async throws {
+        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader,
+                                      ask: ask)
     }
 
     /// Sends Coach's draft, prepared and signed together with its batch: KIFF answers the draft,
@@ -2141,8 +2142,8 @@ final class KIFFClient {
 
     /// Gives Coach's tools their connections: tafs cloud's batch (`tools.connect.body`), sent
     /// to the gateway as these bytes and signed. The phone builds none of it (docs/coach.md).
-    func connectBatch(_ body: Data) async throws {
-        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL)
+    func connectBatch(_ body: Data, ask: String? = nil) async throws {
+        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL, ask: ask)
     }
 
     /// KIFF's own words for a draft as `draft`'s exact bytes would submit it, storing nothing

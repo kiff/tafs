@@ -838,6 +838,18 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
   return { cards: withBuilt(drafted, cardsFor(brief)) };
 }
 
+/**
+ * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read at
+ * that moment, never a name or a table of tafs'. Coach proposes the rules after this, so a money lookup is its own rule in the
+ * notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a
+ * shared reads total, then refused onto a Card of its own). Empty when none is money, or when KIFF's list can't be read.
+ */
+export function moneyClassLine(tools: readonly string[], classes: ReadonlyMap<string, string>): string {
+  const money = tools.filter((t) => classes.get(t.trim().toLowerCase()) === "money");
+  if (!money.length) return "";
+  return `KIFF classes ${money.map((t) => `"${t}"`).join(", ")} money: a read among them is a money lookup, a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
+}
+
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
 export function classesOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();

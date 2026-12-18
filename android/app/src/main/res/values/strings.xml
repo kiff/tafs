@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Connecting again asks you to approve and sign in again."</string>
     <string name="connect_connection_is">This connection is %1$s.</string>
     <string name="connect_connection_is_because">This connection is %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">This connection isn\'t on this phone.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" Access to %1$s of its apps couldn\'t be removed: remove it in Connect apps."</string>
     <string name="connect_connections_disconnected">" Its access to apps is removed."</string>
     <string name="connect_could_not_cleared_try_again">%1$s couldn\'t be cleared. Try again.</string>
