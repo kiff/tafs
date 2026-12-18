@@ -174,6 +174,9 @@ that let it in. So, as the macOS 12 app adds a view-only Mac (`web/src/pair.js`,
    A session that asks its phone (`approval_mode: "phone"`) is taken; one that would approve here is signed out at once.
 3. **The new key and session are kept first; then** the old view-only session is signed out at KIFF. A pairing that
    doesn't happen, or **Cancel**, changes nothing: the old key and session stay.
+4. **Only the same person on the same account:** a session for another account or another person (a phone that isn't
+   theirs) is signed out at KIFF at once and the pairing fails; the browser stays as it was. A session claimed just as
+   the pairing was cancelled is signed out too, never left live at KIFF.
 
 The QR is drawn by the Chrome extension's encoder (`chrome/src/qr.js`), which goes up to version 15 at level M so a
 computer's pairing code (about 320 bytes) fits; versions 11 to 15 were checked module for module against an independent

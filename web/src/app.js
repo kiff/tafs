@@ -373,7 +373,7 @@ function showPair() {
     stop();
     draw(pairView({ w, device, name, onCancel: back }));
     stop = startPairing({
-      fetch, base: hosts.kiff, name,
+      fetch, base: hosts.kiff, name, expect: old.tenant && old.subject ? { tenant: old.tenant, subject: old.subject } : undefined,
       show: (p) => draw(pairView({ w, device, name, p, onCancel: back })),
       failed: (why) => draw(pairView({ w, device, name, failure: why, onCancel: back, onTryAgain: begin })),
       done: async (p, session) => {
