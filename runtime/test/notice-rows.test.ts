@@ -16,7 +16,7 @@ const RULES: AgreedRule[] = [
   { tool: "list_charges", over: "refuse" },
   { tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000 }] },
 ];
-const NOTICE = { type: "notice", id: "rules-1", text: "Here's what Refunds may do.", rules: [{ ...RULES[0], title: "Reading charges" }, { ...RULES[1], title: "Refunds" }] };
+const NOTICE = { type: "notice", id: "rules-1", text: "Here's what Refunds may do.", rules: [{ ...RULES[0], title: "Reading charges" }, { ...RULES[1], title: "Refunds" }], limit_lines: [{ tool: "create_refund", words: "Coach's own" }] };
 // KIFF's preview words each Card it's sent, in its own shape: here, its lines and a field of its own.
 const previewOf = (cards: Array<{ id: string }>) => ({ card_title: "Refunds", cards: [...cards].reverse().map((c) => ({ id: c.id, lines: [`KIFF's words for ${c.id}`], kiff_only: true })) });
 
@@ -50,9 +50,10 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(refund.length).toBeGreaterThan(0);
     expect(refund.every((c) => c.rule === 1)).toBe(true);
     expect(cards.find((c) => c.id === lookupsCardID(AGENT))).not.toHaveProperty("rule");
-    // KIFF's title and the rows' digest. Coach's text and the rules stay.
+    // KIFF's title, the rows' digest, and no limit_lines it brings (Coach's). Coach's text and the rules stay.
     expect(served.card_title).toBe("Refunds");
     expect(served.rows_digest).toBe(rowsDigest(cards));
+    expect(served).not.toHaveProperty("limit_lines");
     expect(served.text).toBe(NOTICE.text);
     expect(served.rules).toEqual(NOTICE.rules);
   });
@@ -83,6 +84,7 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
       const served = withRows(NOTICE, built, brief, RULES, preview);
       expect(served.lines_error).toBe("preview");
       expect(served).not.toHaveProperty("cards");
+      expect(served).not.toHaveProperty("limit_lines");
     }
     // An error drops any rows a notice carried, so no Agree stands on them.
     expect(withError({ ...NOTICE, cards: [{ id: "c" }], card_title: "t", rows_digest: "d" }, "money_unbuilt")).toEqual({
@@ -94,5 +96,16 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(rowsDigest(a)).toBe(rowsDigest(JSON.parse(JSON.stringify(a))));
     expect(rowsDigest([{ ...a[0], lines: ["Up to €60 a refund"] }])).not.toBe(rowsDigest(a));
     expect(rowsDigest([{ ...a[0], rule: 0 }])).not.toBe(rowsDigest(a));
+  });
+
+  // tafs cloud's own limit lines are gone, but the apps once read `limit_lines` as tafs cloud's: any a notice brings (Coach's)
+  // is never served, with rules or without, and the rest of the notice is as it came.
+  it("drops any limit_lines a notice brings when it's served", async () => {
+    const { withLine } = await import("../src/cloud/handler.js");
+    const served = withLine(NOTICE) as Record<string, unknown>;
+    expect(served).not.toHaveProperty("limit_lines");
+    expect(served.rules).toEqual(NOTICE.rules);
+    expect(served.text).toBe(NOTICE.text);
+    expect(withLine({ type: "notice", id: "n", text: "t", limit_lines: [{ tool: "x", words: "Coach's own" }] })).toEqual({ type: "notice", id: "n", text: "t" });
   });
 });

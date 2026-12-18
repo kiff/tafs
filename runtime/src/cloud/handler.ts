@@ -4888,8 +4888,13 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
-  // A rules notice's own lines about a money tool are dropped from what's sent (withoutMoneyLines); its text keeps them.
-  if (c && c.type === "notice" && "rules" in c) return withoutMoneyLines(c as Record<string, unknown>);
+  // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
+  // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
+  // sent too (withoutMoneyLines); its text keeps them.
+  if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
+    const { limit_lines: _given, ...given } = c as Record<string, unknown>;
+    return withoutMoneyLines(given);
+  }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
   // Its service is the app the person signs in to ("Google Sheets"), as planque named it in the run, never a
