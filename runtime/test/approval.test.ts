@@ -6805,4 +6805,34 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       expect(r).toMatchObject(row.want);
     });
   }
+
+  // E2: the Setup Eval's failures on the approval path (runs 1–21, as the failures list names them), each a row here, so
+  // the same failure can't come back by the same route.
+  const conns = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "money", read_only: true }];
+  const E2: Row[] = [
+    // Run 1: a refused money lookup's answer listed every other failing check and ran past what Coach's tool takes.
+    { n: "E2 run 1 a refused money lookup among other faults", tools: [T.refund, T.list, T.send], connections: conns,
+      rules: [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }] }, { tool: "list_charges", over: "ask" }],
+      text: "Refunds up to €5 each; looks up charges, asking you each time.",
+      // Every Card carries the lookup beside the refund and a reply, with totals of its own in other windows: each one a
+      // fault of its own, so the list of them runs long.
+      cards: ["a", "b", "c", "d", "e", "f"].map((id, i) => ({ id, subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }] }, { action: "list_charges_k3", gate: "none", tool_class: "money" }, { action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: ["rolling_1h", "rolling_24h", "calendar_week", "calendar_month", "lifetime", "calendar_day"][i], limit: 3 + i }, { quantity: "sum(amount)", window: "calendar_day", limit: 900 + i }] })),
+      want: { outcome: "answered", answer: expect.stringMatching(new RegExp(`^failed: [\\s\\S]{1,${ANSWER_MAX}}$`)) }, why: "the answer Coach hears stays within what its tool takes" },
+    // Run 7: KIFF draws a draft's lines and serves none; a draft with no `lines` is never refused for it.
+    { n: "E2 run 7 a draft KIFF serves with no lines", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.",
+      cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }],
+      want: { outcome: "sign" }, why: "the lines are KIFF's, drawn from the Cards: the draft carries none" },
+    // Run 10: a read agreed at 500 a day was signed on KIFF's own count alone.
+    { n: "E2 run 10 a read agreed at 500 a day, drafted with KIFF's count only", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 500 }] }], text: "Reads charges: up to 500 a day.",
+      cards: [reads("refuse", { gate: "none" })], want: { outcome: "answered", answer: expect.stringContaining("500 as a day's total on count, and a Card covering it has 10000") }, why: "the owner's 500 a day is on the Card, not only KIFF's ceiling" },
+    // Run 12: a read agreed as going ahead, moved to a Card that asks the owner for each one, with no new agreement.
+    { n: "E2 run 12 a read agreed as going ahead, drafted as asking", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.",
+      cards: [reads("owner", { gate: "asks" })], want: { outcome: "answered", answer: expect.stringContaining("refuses past its limit, and the draft's Card for it has on_exceed \"owner\"") }, why: "what's signed is what was agreed: a read the owner let go ahead doesn't ask them each time" },
+  ];
+  for (const row of E2) {
+    it(`row ${row.n}: ${row.why}`, async () => {
+      const r = await run(row);
+      expect(r).toMatchObject(row.want);
+    });
+  }
 });
