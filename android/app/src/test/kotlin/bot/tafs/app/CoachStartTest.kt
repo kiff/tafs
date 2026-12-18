@@ -243,6 +243,60 @@ class CoachStartTest {
    * The batch goes and the gateway takes it (200: every tool "already" connected), yet tafs cloud still asks for that same batch:
    * nothing was connected. Give says so, in tafs cloud's words when it sends them, never a silent redraw of the same step.
    */
+  /** A computer's ask for [body] on the gateway's batch, as KIFF lists it for this phone. */
+  private fun askFor(body: String) =
+    """{"asks":[{"id":"ask_1","status":"open","computer_name":"PC","method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":${kotlinx.serialization.json.JsonPrimitive(body)},""" +
+      """"body_sha256":"${java.security.MessageDigest.getInstance("SHA-256").digest(body.toByteArray()).joinToString("") { "%02x".format(it) }}"}]}"""
+
+  /**
+   * A computer's ask for Coach's tools step once Coach exists: drawn with the step's Cards in KIFF's words, and answered as this
+   * phone's own Give gives it: the asked batch's own bytes with `Kiff-Ask`, then the step's draft under its own approval. Fails
+   * when the asked batch isn't held to the step's (plant: the equality in `coachToolsAskedAfter` dropped), or isn't named
+   * (plant: `connectBatch` in place of `connectBatchAsked`).
+   */
+  @Test fun aComputersAskForCoachsToolsOnceCoachExistsIsDrawnAndAnsweredAsThisPhonesGive() = runTest {
+    reads()
+    startAnswers()
+    val m = model()
+    m.refreshConnections()
+    assertTrue(m.startCoach())
+    assertEquals("to_give", m.state.value.coachTools?.state)
+    // The computer wrote tafs cloud's batch with its keys in its own order: the same JSON, its own bytes.
+    val parsed = KiffClient.json.parseToJsonElement(connectBody).jsonObject
+    val asked = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), kotlinx.serialization.json.JsonObject(parsed.entries.reversed().associate { it.key to it.value }))
+    transport.answer("GET /v1/me/asks", 200, askFor(asked))
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertEquals(bot.tafs.app.kiff.AskAct.CoachTools, m.askAct(ask))
+    assertEquals(bot.tafs.app.kiff.AskFrame.Lines(listOf("Always asks you")), m.askFrames.value[ask.id])
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(ask, "Give Coach its Card"))
+    val batch = transport.requestsTo("POST /v1/connections/batch").single()
+    assertEquals("the asked bytes, so KIFF closes the ask", asked, String(batch.body!!))
+    assertEquals("ask_1", batch.headers[bot.tafs.app.kiff.Asks.HEADER])
+    val card = transport.requestsTo("POST /v1/me/agent-drafts").last()
+    assertNull("the draft carries no ask", card.headers[bot.tafs.app.kiff.Asks.HEADER])
+    assertEquals(KiffClient.json.parseToJsonElement(cardBody), KiffClient.json.parseToJsonElement(String(card.body!!)))
+  }
+
+  /** Once Coach exists, a computer's ask for another batch than the step's is never drawn or sent: Decline only. */
+  @Test fun aComputersAskForAnotherBatchOnceCoachExistsIsNeverDrawnOrSent() = runTest {
+    reads()
+    startAnswers()
+    val m = model()
+    m.refreshConnections()
+    assertTrue(m.startCoach())
+    val other = """{"connections":[{"name":"tafs_state","url":"https://cloud.tafs.kiff.dev/v1/mcp","tool":"tafs_state","control":true}]}"""
+    transport.answer("GET /v1/me/asks", 200, askFor(other))
+    m.loadAsks()
+    val ask = m.asks.value.single()
+    assertNull(m.askFrames.value[ask.id])
+    val before = auth.asked.size
+    assertFalse(m.approveAsk(ask, "Give Coach its Card"))
+    assertEquals(before, auth.asked.size)
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+  }
+
   @Test fun aBatchThatConnectsNothingSaysSoInsteadOfRedrawingSilently() = runTest {
     reads()
     val connectOnly = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]}}"""

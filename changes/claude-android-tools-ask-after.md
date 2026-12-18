@@ -1,0 +1,1 @@
+- **Android answers a computer's ask for Coach's tools once Coach exists:** drawn with the step's Cards in KIFF's words, only when the asked batch is tafs cloud's own step, and Approve gives it as the phone's own Give does.
