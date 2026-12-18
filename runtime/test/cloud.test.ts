@@ -3661,7 +3661,7 @@ describe("Setup (kiff/agents#91)", () => {
     // Its skills are stored first, each at its version, then its definition names them (the Coach skills design).
     expect(w.agents.calls.filter((c) => !c.startsWith("putSkill "))).toEqual([`putAgent ${NEW}`]);
     expect(w.agents.calls.filter((c) => c.startsWith("putSkill ")).length).toBe(def.skills?.length);
-    expect(def.skills?.length).toBe(15); // name-the-tools merged into connect-an-app; looks-ahead added
+    expect(def.skills?.length).toBe(16); // name-the-tools merged into connect-an-app; looks-ahead and pick-a-domain added
     expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body.setup).toMatchObject({ id: NEW, name: "Setup" });
     // It's not listed with the tafs, and its chat uses the taf routes by its id.
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
@@ -6180,6 +6180,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
     expect(String(sw.body.error)).toContain(`version 2's Card: "create_refund_aaa1" moves money, and KIFF refuses every call of it unless each Card covering it opens money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : un de ses outils déplace de l'argent, mais sa Card ne le permet pas. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_write_closed");
     draft([{ grants: [{ action: "create_refund_aaa1" }], aggregates: day, on_exceed: "owner" }], "confirmed");
@@ -6206,6 +6210,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("money_lookup");
     expect(String(sw.body.error)).toContain(`version 2's Card: "list_charges_aaa1" only reads, but KIFF classes it money`);
+    // Its owner reads its words, in their language; Coach reads the error.
+    expect(sw.body.words).toBe("This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "fr" } })).body.words)
+      .toBe("Cette version ne peut pas encore être utilisée : ses consultations de paiements ont besoin d'une Card à elles. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.");
     // Every field it gets wrong, as drafted and as needed, so the redraft fixes them at once.
     expect(String(sw.body.error)).toContain(`As drafted, Card 1: "list_charges_aaa1" opens null, also covers "list_customers_aaa1", to move to another Card, on_exceed "refuse".`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
@@ -6235,6 +6243,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(sw.status).toBe(409);
     expect(sw.body.code).toBe("pay_total");
+    expect(sw.body.words).toBe("This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", headers: { "accept-language": "de" } })).body.words)
+      .toBe("Diese Version kann noch nicht genutzt werden: Ihre Card begrenzt eine Zahlung auf eine Weise, die KIFF nicht anwenden kann. Coach kann ihre Card neu entwerfen. Es wurde nichts geändert.");
     expect(String(sw.body.error)).toBe(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card has no total of its own (KIFF adds its count): the checkout's describe and its pay are each a call under that Card. Draft version 2's Card again that way, change nothing else, and show the new version.`);
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("pay_total");
