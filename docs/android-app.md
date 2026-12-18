@@ -1746,7 +1746,9 @@ went, in tafs cloud's words (`words.done`: "Set aside. You'll find it in Previou
 Coach shows: Coach starts a new conversation, so a new job never goes on in the ended session (Android 1.27.1). Opening
 Coach with no chat chosen skips a chat tafs cloud marks `set_aside` (set aside on any device, or before a relaunch): the
 newest of the rest, or a new conversation when every one was set aside. **Ask Coach** in Connect apps always starts a new
-conversation (Android 1.27.3). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
+conversation (Android 1.27.3); on an app's row it writes "Help me connect {app} for a taf." in the box, nothing sent
+(`askCoachToConnect`, `connect.apps.ask_coach_first_message`), and the sheet says once above the rows why apps connect through
+Coach (`connect.apps.why_through_coach`). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
 sets a chat aside (docs/drive.md, Android 1.27.4). One request goes per chat at a
 time (Android 1.26.1): a swipe fires once per gesture, and a chat already being set aside isn't asked again until
 tafs cloud answers.
@@ -1814,7 +1816,8 @@ An approval made on **Needs you** opens the chat that asked, at the request
 
 ## What this taf may do, as lines
 
-When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+When KIFF serves a draft with `category_lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`; a top-level
+`lines` is no longer read, as KIFF no longer sends it), every place that shows
 the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
 Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
 KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't

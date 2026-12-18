@@ -68,7 +68,7 @@ class ConnectAppsScreenshot {
     val m = model()
     compose.setContent {
       TafsTheme {
-        ConnectAppsSheet(m.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = {}, onClose = {}, onDisconnect = {})
+        ConnectAppsSheet(m.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = { _ -> }, onClose = {}, onDisconnect = {})
       }
     }
     compose.waitForIdle()

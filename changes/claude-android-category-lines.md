@@ -1,0 +1,2 @@
+- **Connected apps' Ask Coach opens a new conversation with the app's line written in** ("Help me connect {app} for a taf."), nothing sent, and the sheet says why apps connect through Coach.
+- **A draft's lines by category are read under KIFF's name, `category_lines`:** since KIFF renamed them, Android drew each Card's own lines in place of KIFF's groups.

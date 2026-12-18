@@ -9,7 +9,7 @@ import org.junit.Test
 /** A draft's lines, as KIFF serves them (design/card-lines.md): read all or nothing, drawn in their groups, labelled by category id. */
 class CardLinesTest {
   private fun draft(lines: String) = KiffClient.json.decodeFromString<AgentDraft>(
-    """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment: up to €204 each"]}],"lines":$lines}""",
+    """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment: up to €204 each"]}],"category_lines":$lines}""",
   )
 
   private val refunds = """[
@@ -128,5 +128,18 @@ class CardLinesTest {
     val again = KiffClient.json.decodeFromString<AgentDraft>(KiffClient.json.encodeToString(AgentDraft.serializer(), d))
     assertEquals(d.lines, again.lines)
     assertEquals("door_1", again.lines!![2].door)
+  }
+
+  /**
+   * KIFF serves a draft's lines by category as `category_lines` (since its draws moved into `cardlines`). Read under that name,
+   * and only that name: a top-level `lines` is read as nothing, so the Cards' own lines are drawn. Fails when the reader keeps
+   * the old name (plant: `@SerialName("lines")`), which since that change drew every draft's Cards in place of KIFF's groups.
+   */
+  @Test fun theLinesAreReadUnderKiffsNameCategoryLinesAndTheOldNameReadsNothing() {
+    assertEquals(5, draft(refunds).lines?.size)
+    val old = KiffClient.json.decodeFromString<AgentDraft>(
+      """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment"]}],"lines":$refunds}""",
+    )
+    assertNull(old.lines)
   }
 }
