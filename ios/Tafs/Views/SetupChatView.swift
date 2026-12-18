@@ -1497,16 +1497,18 @@ struct SetupComponentView: View {
             if let title = c.title { Text(title).scaledFont(14, weight: .semibold).foregroundColor(color) }
             Text(c.text ?? "").scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             // A rules notice: KIFF's own rows for each Card its rules make, the rows an Agree under it stands on.
-            if let rows = c.agreeableRows {
+            if let groups = c.agreeableRows {
                 if let cardTitle = c.cardTitle, !cardTitle.isEmpty {
                     Text(cardTitle).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink).padding(.top, 6)
                 }
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, lines in
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                     VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        if let title = group.title { Text(title).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink) }
+                        ForEach(Array(group.rows.joined().enumerated()), id: \.offset) { _, line in
                             Text(line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .padding(.top, 4)
                 }
             }
         }

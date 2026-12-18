@@ -176,7 +176,7 @@ struct SetupComponent: Decodable, Equatable {
     /// On a rules notice, KIFF's own words for the Cards its rules make (the seat, docs/coach.md "The rules the owner
     /// agreed"): KIFF's preview of the built Cards, each with its `lines`, under `card_title`. These rows, never Coach's
     /// `text` (now only the lead-in), are what's drawn under the rules and what an Agree stands on.
-    var noticeCards: [KIFFClient.DraftCard]? = nil
+    var noticeCards: [NoticeCard]? = nil
     var cardTitle: String? = nil
     /// KIFF couldn't word the notice's Cards: nothing is drawn as agreed, and no Agree is offered under it.
     var linesError: String? = nil
@@ -190,7 +190,39 @@ struct SetupComponent: Decodable, Equatable {
     /// A rules list read only for its length: a value that isn't a list counts as no list, so the notice still draws.
     struct RuleCount: Decodable, Hashable {
         let count: Int?
-        init(from decoder: Decoder) throws { count = (try? decoder.unkeyedContainer())?.count }
+        /// Each rule's heading (`title`), in order: the rows KIFF words for its Cards are drawn under it. Nil where a rule
+        /// has none that reads.
+        let titles: [String?]
+        init(from decoder: Decoder) throws {
+            struct Rule: Decodable { let title: String? }
+            let list = try? decoder.singleValueContainer().decode([Lenient<Rule>].self)
+            count = list?.count
+            titles = (list ?? []).map { $0.value?.title.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } }
+        }
+    }
+
+    /// One element of a list read on its own: one that doesn't read is nil, never the list unread.
+    struct Lenient<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    /// A Card on a rules notice, as KIFF's preview words it (`lines`), and the rule it sits under (`rule`, an index into
+    /// the notice's `rules`; none for a Card under no rule).
+    struct NoticeCard: Decodable, Hashable {
+        var lines: [String]?
+        var rule: Int?
+        /// KIFF's lines as the signing screens draw them: `visible`, and a blank line dropped.
+        var kiffShown: [String] {
+            (lines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+    }
+
+    /// A rules notice's rows as drawn: each rule's heading with KIFF's rows for its Cards, in the rules' order, then the
+    /// Cards under no rule (or a rule the notice lacks), with no heading. Every Card served is drawn once.
+    struct RuleRows: Hashable {
+        let title: String?
+        let rows: [[String]]
     }
 
     struct Wider: Decodable, Hashable {
@@ -220,12 +252,20 @@ struct SetupComponent: Decodable, Equatable {
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
     }
 
-    /// A rules notice's rows the owner agrees to: each of KIFF's Cards with its own lines, in KIFF's order. Nil, and no
-    /// Agree, when KIFF sent no Cards, couldn't word them (`lines_error`), or left any Card without a line.
-    var agreeableRows: [[String]]? {
-        guard type == .notice, linesError == nil, let cards = noticeCards, !cards.isEmpty else { return nil }
-        let rows = cards.map(\.kiffShown)
-        return rows.contains(where: \.isEmpty) ? nil : rows
+    /// A rules notice's rows the owner agrees to: each of KIFF's Cards with its own lines, grouped under its rule. Nil,
+    /// and no Agree, when KIFF sent no Cards, couldn't word them (`lines_error`), left any Card without a line, or tafs
+    /// cloud served no digest of them to agree to (`rows_digest`), as Android's.
+    var agreeableRows: [RuleRows]? {
+        guard type == .notice, linesError == nil, rowsDigest?.isEmpty == false, let cards = noticeCards, !cards.isEmpty,
+              !cards.contains(where: { $0.kiffShown.isEmpty }) else { return nil }
+        let titles = rules?.titles ?? []
+        var groups = titles.indices.compactMap { i -> RuleRows? in
+            let rows = cards.filter { $0.rule == i }.map(\.kiffShown)
+            return rows.isEmpty ? nil : RuleRows(title: titles[i], rows: rows)
+        }
+        let loose = cards.filter { $0.rule.map { !titles.indices.contains($0) } ?? true }.map(\.kiffShown)
+        if !loose.isEmpty { groups.append(RuleRows(title: nil, rows: loose)) }
+        return groups
     }
 
     /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's
