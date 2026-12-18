@@ -660,19 +660,21 @@ export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unkn
         return (Array.isArray(gs) ? gs : []).filter((x) => fold((x as { action?: unknown }).action) === name) as Array<Record<string, unknown>>;
       });
       if (!covering.length) continue;
-      // No gate on a covering grant: KIFF has no class stored under that name (a tool planque names one way and KIFF's
-      // gateway another), so nothing says it asks: unproved is refused (a Setup Eval, 18 Dec: the charge read's Card
-      // named a tool KIFF stored under another name, and its calls ran unasked).
-      const unknown = covering.find((x) => !fold(x.gate));
-      if (unknown) return { tool: t.title || t.name || t.tool || name, action: name, gate: "" };
-      // Every covering grant asks before every call: a grant whose gate asks, or, for a tool that hands out access on
-      // some calls (gate_why "access"), the calls that hand out ask or are refused and every other call (gate_else)
-      // asks. gate "asks" beside gate_else "none" leaves the other calls unasked.
+      // A grant asks before every call where its gate asks, or, for a tool that hands out access on some calls (gate_why
+      // "access"), where the calls that hand out ask or are refused and every other call (gate_else) asks: gate "asks"
+      // beside gate_else "none" leaves the other calls unasked. KIFF reads every Card covering a call together, each must
+      // have room (kiff/cloud mandate Evaluate), so one covering grant that asks holds every call, whatever the others say.
       const holds = (x: Record<string, unknown>) => fold(x.gate_why) === "access"
         ? fold(x.gate_else) === "asks" && ["asks", "closed"].includes(fold(x.gate))
         : fold(x.gate) === "asks";
-      const off = covering.find((x) => !holds(x));
-      if (off) return { tool: t.title || t.name || t.tool || name, action: name, gate: fold(off.gate_why) === "access" ? fold(off.gate_else) : fold(off.gate) };
+      if (covering.some(holds)) continue;
+      // None asks. A grant with no gate: KIFF has no class stored under that name (a tool planque names one way and
+      // KIFF's gateway another), so nothing says it asks: unproved is refused (a Setup Eval, 18 Dec: the charge read's Card
+      // named a tool KIFF stored under another name, and its calls ran unasked).
+      const tool = t.title || t.name || t.tool || name;
+      if (covering.some((x) => !fold(x.gate))) return { tool, action: name, gate: "" };
+      const off = covering[0]!;
+      return { tool, action: name, gate: fold(off.gate_why) === "access" ? fold(off.gate_else) : fold(off.gate) };
     }
   }
   return undefined;

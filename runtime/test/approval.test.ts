@@ -4846,11 +4846,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(unknown).toMatchObject({ code: "rules_ask_unheld" });
     expect(String(unknown.answer)).toContain(ASK_UNHELD("Read a charge", "read_charge_k3", ""));
     expect(String(unknown.answer)).toContain("KIFF has no class stored for \"read_charge_k3\"");
-    // One covering Card asks, another runs it unasked (or carries no gate): every covering Card must ask.
+    // KIFF reads every covering Card together (each must have room), so one that asks holds every call: a Card beside it
+    // that runs unasked or carries no gate takes nothing away (the invariant table's row 24). Without it, refused (24b),
+    // and a grant with no gate beside one that runs unasked proves nothing (row 25).
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks"), { ...lookup("none"), id: "c4" }];
-    expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
+    expect(await check()).not.toMatchObject({ code: "rules_ask_unheld" });
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("asks"), { ...lookup(), id: "c4" }];
+    expect(await check()).not.toMatchObject({ code: "rules_ask_unheld" });
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), { ...lookup("none"), id: "c4" }];
     expect(await check()).toMatchObject({ code: "rules_ask_unheld" });
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup(), { ...lookup("none"), id: "c4" }];
+    expect(String((await check()).answer)).toContain("KIFF has no class stored for");
   });
 
   // "0 a day, asked" says the same as no figure: every call asks. Agreed so, a read KIFF runs unasked is refused too.
