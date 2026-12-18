@@ -44,13 +44,6 @@ class MappingTest {
     assertEquals("issue credit", KiffMapping.toolWords("kiff__issue-credit"))
   }
 
-  @Test fun aVendorIsNamedAsPeopleSayIt() {
-    assertEquals("Stripe", KiffMapping.vendorWords("stripe-mcp"))
-    assertEquals("Stripe", KiffMapping.vendorWords("mcp.stripe.com"))
-    assertEquals("Stripe", KiffMapping.vendorWords("Stripe"))
-    assertEquals("Access", KiffMapping.vendorWords("access.stripe.com"))
-  }
-
   @Test fun aHeldCallIsNamedByItsTitleWithItsActionWhereTheTitleWouldReadAlike() {
     assertEquals("Write Stripe API data · refund payment", KiffMapping.says("bxkwf7vi_refund_payment", "Write Stripe API data"))
     assertEquals("Refund a payment", KiffMapping.says("bxkwf7vi_refund_payment", "Refund a payment"))

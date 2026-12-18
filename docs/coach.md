@@ -594,7 +594,17 @@ things (`runtime/src/cloud/approval.ts`):
   the owner's figures and as the Card will have them, and its confirm `agrees` with its id, with
   options Agree (value `agree`) and Change something. kiff/agents' component schema takes the
   fields; before that skill, nothing carried them, and every draft was approved as before.
-  **The limit lines** (`limit_lines.ts`, `noticeLimitLines`). Every rules notice tafs cloud sends the apps (the chat's
+  **What the owner reads on a rules notice, today.** The apps draw the notice's `text`, and that text is Coach's: Setup's
+  definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes the text itself
+  (`setupdef.ts`); with lines, show writes the text from every line before tafs cloud reads the notice (kiff/agents
+  `drawLines`). No app draws `limit_lines` or the notice's `lines`, so the limit lines below, and the money lines
+  `withoutMoneyLines` drops, change nothing the owner reads. Coach's text, money words included, is held to the rules by
+  checks, not replaced: each figure is said (`rules_unsaid`), the Card holds the agreed figures and past-limit choice
+  (`rules_figures`, `rules_on_exceed`), and `draft-the-card` tells Coach that nothing in the text may say a money call
+  runs on its own. No check reads whether the text says a
+  call past a figure asks the owner or is refused as the Card does. The way out is the same for every line: the notice's
+  rows become KIFF's own lines for the Cards it proposes, each app draws them, and this file's limit lines go.
+  **The limit lines** (`limit_lines.ts`, `noticeLimitLines`), written but not drawn yet. Every rules notice tafs cloud sends the apps (the chat's
   read and its stream) carries `limit_lines: [{tool, line}]`, one line per figure the owner agrees, in the rules' order
   and the person's language, written by tafs cloud from the rules themselves as the approval reads them ("Replies to
   customers: up to 40 a day; past that, it asks you"). The names a figure can't carry come from the notice, as
@@ -604,10 +614,9 @@ things (`runtime/src/cloud/approval.ts`):
   again from that draft's Cards (`cardUnitOf`), where every Card figure the rules check matches is the agreed one, in one
   `unit`, with a `scale` that is that currency's minor unit (KIFF reads a figure with no scale at 0, so none means no line). The notice's `currency` never sets it, nor the connection's: with no Card read, or no
   unit on the Card's figure, the figure has no line. Every app language has the lines' words, the partly translated ones
-  from the app's own terms (`card.window.*`, `card.held.each_call_asks`), since a money tool's notice lines are these
-  alone. A figure with no line, or a notice not read whole, keeps the notice's own check (`rules_unsaid`), which stays
-  until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
-  draw each line under its rule's row. A money tool (a rule with a figure on an amount, a checkout's pay aside) whose
+  from the app's own terms (`card.window.*`, `card.held.each_call_asks`). A figure with no line, or a notice not read whole, keeps the notice's own check (`rules_unsaid`), which stays
+  until every app draws the lines. Any `limit_lines` a notice brings is dropped, so only tafs cloud's are sent. No app
+  draws them yet. A money tool (a rule with a figure on an amount, a checkout's pay aside) whose
   figures bound each call twice, a cap on each call's amount and a total on it above 0 over all its calls (never per item),
   has its figures said as any rule's ("Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to €50.00 a
   day; past that, it's refused"): KIFF runs a money call on its own within the Cards covering it where they hold both,
@@ -623,11 +632,12 @@ things (`runtime/src/cloud/approval.ts`):
   up to €50.00 a day; each one asks you first; past that, it's refused"), and a figure that asks says only "Refunds:
   every one asks you first", once. One whose figures all refuse has no held Card, so KIFF refuses every call of it,
   those under its figures too: its one line says so, with no figure ("Refunds: every one is refused", `moneyRefused`),
-  and its draft stops at Approve (`ask_refused_rules`). A money tool's words are these lines alone: the notice's own lines naming one are dropped before
-  any app draws it (`withoutMoneyLines`), whatever their `kept` says (Approve still reads the notice as stored, a
-  connection's line held to the grant's pins), and its Cards are built from the rule alone, never from words. No list of phrases reads what Coach meant. The notice's text and its lines naming
-  no tool stay Coach's words, so `draft-the-card@104` says nothing in them may say a money call runs on its own (Eval
-  49994267521, 17 Dec, where "up to €5 each on its own" held every €4 refund).
+  and its draft stops at Approve (`ask_refused_rules`). The notice's own lines naming a money tool are dropped from what tafs cloud sends
+  (`withoutMoneyLines`), whatever their `kept` says (Approve still reads the notice as stored, a connection's line held
+  to the grant's pins), but the text the apps draw was written from them already, so the owner still reads Coach's words
+  about it. Its Cards are built from the rule alone, never from words. No list of phrases reads what Coach meant.
+  `draft-the-card@104` says nothing in Coach's text may say a money call runs on its own (Eval 49994267521, 17 Dec, where
+  "up to €5 each on its own" held every €4 refund).
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each

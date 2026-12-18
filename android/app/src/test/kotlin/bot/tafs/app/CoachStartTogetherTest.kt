@@ -267,6 +267,40 @@ class CoachStartTogetherTest {
     assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
   }
 
+  /**
+   * Shown = signed, the backstop: a passed check counts only for the exact bytes it was made over, the draft's and the batch's. A
+   * changed start clears its check before it's drawn, so no flow reaches this; here the drawn start's check is swapped for one made
+   * over other bytes, as a check that outlived its start would be, and nothing is signed or sent. Fails when the send skips the byte
+   * comparison (plant: `checked.bytes != draftBytes`, or `checked.connections != connectBytes`, read as `false`).
+   */
+  @Test fun aPassedCheckMadeOverAnotherDraftSignsNothing() = runTest {
+    sendsNothingUnder { it.copy(bytes = it.bytes.replace("tafs_state", "tafs_other")) }
+  }
+
+  @Test fun aPassedCheckMadeOverAnotherBatchSignsNothing() = runTest {
+    sendsNothingUnder { it.copy(connections = it.connections!!.replace("\"connections\"", "\"connections\" ")) }
+  }
+
+  /** Draws the start, swaps its passed check for [stale]'s, and checks the start sends nothing and signs nothing. */
+  private suspend fun sendsNothingUnder(stale: (AppModel.CoachDraftCheck) -> AppModel.CoachDraftCheck) {
+    reads("""{"setup":null,"tools":null,"start":${start()}}""")
+    val m = model()
+    m.loadCoach()
+    val drawn = m.coachDraftCheck.value
+    assertTrue("the drawn start passed its check", drawn?.out is bot.tafs.app.kiff.SignCheck.Out.Sign)
+    val swapped = stale(drawn!!)
+    assertNotEquals(drawn, swapped)
+    val flow = AppModel::class.java.getDeclaredField("_coachDraftCheck").apply { isAccessible = true }.get(m)
+    @Suppress("UNCHECKED_CAST")
+    (flow as kotlinx.coroutines.flow.MutableStateFlow<AppModel.CoachDraftCheck?>).value = swapped
+    startAnswers()
+    assertFalse(m.startCoach())
+    assertTrue("no fingerprint asked", auth.fingerprints.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
+  }
+
   @Test fun noSignatureWhileKiffHoldsNoApprovalKeyForThisPhone() = runTest {
     reads("""{"setup":null,"tools":null,"start":${start()}}""")
     transport.answer("POST /v1/me/device/approval-key", 404, """{"error":"not_found"}""")

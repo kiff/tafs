@@ -881,13 +881,13 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   if (limits.some((l) => l.quantity === "count" && l.limit > 0 && !l.per)) return "count";
   // KIFF runs a money call on its own within the Cards covering it where they bound it twice, read together: a cap on each
   // call's amount and an owner's total above 0 (kiff/cloud BoundedMoney), and each money opening says `within`, the
-  // owner having read the figures as the limits under which it runs (limit_lines.ts): every Card built here says it. Otherwise it asks the owner before every call
+  // figures being the limits under which it runs: every Card built here says it. Otherwise it asks the owner before every call
   // where a Card covering it comes home (proposals_class.go: a money call's owner ask, on any custody); with none, its
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
-  // from the rule alone, never from the notice's words: what the owner reads about a money tool is tafs cloud's own limit
-  // lines (limit_lines.ts), which say its figures where they bound it twice, and otherwise that every call asks, or every
-  // one is refused; the notice's own lines about it are dropped (withoutMoneyLines).
+  // from the rule alone, never from the notice's words. What the owner reads about a money tool is still Coach's text,
+  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"); tafs cloud's limit lines
+  // (limit_lines.ts) say its figures but no app draws them yet.
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
