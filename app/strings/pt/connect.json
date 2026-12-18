@@ -62,6 +62,7 @@
   "connect.connecting_again_asks_you_approve": " Ligar novamente pede-lhe para aprovar e iniciar sessão novamente.",
   "connect.connection_is": "Esta ligação está {status}.",
   "connect.connection_is_because": "Esta ligação está {status}: {reason}",
+  "connect.connection_not_on_phone": "Esta ligação não está neste telefone.",
   "connect.connections_could_not_disconnected_disconnect": " Não foi possível remover o acesso a {left} das suas apps: remova-o em Ligar apps.",
   "connect.connections_disconnected": " O seu acesso às apps foi removido.",
   "connect.could_not_cleared_try_again": "Não foi possível limpar {left}. Tente novamente.",

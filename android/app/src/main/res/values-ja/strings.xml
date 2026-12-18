@@ -1204,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">再接続するには、もう一度承認とサインインが必要です。</string>
     <string name="connect_connection_is">この接続は%1$sです。</string>
     <string name="connect_connection_is_because">この接続は%1$sです：%2$s</string>
+    <string name="connect_connection_not_on_phone">この接続はこのスマートフォンにありません。</string>
     <string name="connect_connections_could_not_disconnected_disconnect">%1$s個のアプリへのアクセスを削除できませんでした。アプリを接続から削除してください。</string>
     <string name="connect_connections_disconnected">アプリへのアクセスを削除しました。</string>
     <string name="connect_could_not_cleared_try_again">%1$s件を消去できませんでした。もう一度お試しください。</string>

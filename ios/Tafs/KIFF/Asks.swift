@@ -75,11 +75,16 @@ enum AskAct: Equatable {
     /// Approving a held call once (`POST /v1/me/card-exceptions/{id}/approve-once`, KIFF), asked with no body: the phone
     /// reads the held call itself and signs its own answer (the design for approving from a computer, §1).
     case approveOnce(exception: String)
+    /// Coach's tools step (`POST /v1/connections/batch`, KIFF's gateway): only the account's control server's tools, every
+    /// connection `control: true` and no key named twice, as KIFF takes the ask. The phone draws the step from its own read of
+    /// tafs cloud's start, never from the ask's body, and sends it with Coach's draft under one signature. As Android's
+    /// `AskAct.CoachTools`.
+    case coachTools
 
-    /// KIFF's own routes: sent to KIFF. The rest are tafs cloud's.
+    /// KIFF's own routes (its gateway's included): sent to KIFF. The rest are tafs cloud's.
     var onKIFF: Bool {
         switch self {
-        case .confirmDraft, .newCard, .extraRoom, .approveOnce: return true
+        case .confirmDraft, .newCard, .extraRoom, .approveOnce, .coachTools: return true
         case .switchTo, .live, .trialInstall: return false
         }
     }
@@ -110,20 +115,23 @@ enum Asks {
     /// `tafs`'s own host (no user info, no other port, no query or fragment); a route not in `AskAct`; one service's route on
     /// the other's host; or a body whose SHA-256 isn't the one KIFF stored. Never a guess: an ask with no act is declined, never
     /// signed.
-    static func act(_ ask: Ask, kiff: URL, tafs: URL) -> AskAct? {
+    static func act(_ ask: Ask, kiff: URL, tafs: URL, gateway: URL? = nil) -> AskAct? {
         guard ask.method == "POST", bodyMatches(ask), let parts = URLComponents(string: ask.url) else { return nil }
         guard parts.scheme == "https", parts.user == nil, parts.password == nil, parts.percentEncodedQuery == nil,
               parts.percentEncodedFragment == nil, parts.port == nil || parts.port == 443,
               let host = parts.host?.lowercased() else { return nil }
         let onKIFF = host == kiff.host?.lowercased()
         let onTafs = host == tafs.host?.lowercased()
-        guard onKIFF || onTafs else { return nil }
+        // KIFF's gateway, only where the caller names it: Coach's tools step is its one askable route.
+        let onGateway = gateway.map { host == $0.host?.lowercased() } ?? false
+        guard onKIFF || onTafs || onGateway else { return nil }
         // The path as written, never decoded: an encoded dot or slash a server might decode isn't drawn.
         let path = parts.percentEncodedPath.components(separatedBy: "/")
         guard path.count >= 3, path[0] == "", path[1] == "v1" else { return nil }
         let seg = Array(path.dropFirst(2))
         // Each part as the route writes it: URL-safe characters a server never decodes (no %), never a "." or ".." step.
         guard seg.allSatisfy({ isSegment($0) && $0 != "." && $0 != ".." }) else { return nil }
+        if onGateway, seg == ["connections", "batch"] { return batchAskable(ask.body) ? .coachTools : nil }
         if onKIFF {
             if seg.count == 4, seg[0] == "me", seg[1] == "agent-drafts", seg[3] == "confirm" { return .confirmDraft(draft: seg[2]) }
             if seg.count == 2, seg[0] == "me", seg[1] == "mandates" { return .newCard }
@@ -134,12 +142,103 @@ enum Asks {
             }
             return nil
         }
+        guard onTafs else { return nil }
         if seg.count == 4, seg[0] == "tafs", seg[2] == "trial", seg[3] == "install" { return .trialInstall(taf: seg[1]) }
         guard seg.count == 5, seg[0] == "tafs", seg[2] == "versions", let n = version(seg[3]) else { return nil }
         switch seg[4] {
         case "switch": return .switchTo(taf: seg[1], version: n)
         case "live": return .live(taf: seg[1], version: n)
         default: return nil
+        }
+    }
+
+    /// Whether `body` is a batch a computer may ask for, as KIFF's `BatchAskable` reads it: one JSON object, no key named twice
+    /// anywhere in it, and connections, each `control: true` (the account's control server's tools). Anything else isn't drawn.
+    /// As Android's `batchAskable`.
+    static func batchAskable(_ body: String) -> Bool {
+        var keys = KeysOnce(Array(body.utf8))
+        guard keys.wholeValue(),
+              let object = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any],
+              let connections = object["connections"] as? [Any], !connections.isEmpty else { return false }
+        return connections.allSatisfy { connection in
+            guard let control = (connection as? [String: Any])?["control"] as? NSNumber,
+                  CFGetTypeID(control) == CFBooleanGetTypeID() else { return false }
+            return control.boolValue
+        }
+    }
+
+    /// Reads one JSON value whole: false on any object naming a key twice, bad JSON, or anything after the value. A key is
+    /// compared as its decoded text, so "a" and "\u0061" are the same key, as Go reads them.
+    private struct KeysOnce {
+        let s: [UInt8]
+        var i = 0
+        init(_ s: [UInt8]) { self.s = s }
+
+        mutating func wholeValue() -> Bool {
+            guard value() else { return false }
+            space()
+            return i == s.count
+        }
+        private mutating func space() { while i < s.count, [0x20, 0x09, 0x0D, 0x0A].contains(s[i]) { i += 1 } }
+        private mutating func value() -> Bool {
+            space()
+            guard i < s.count else { return false }
+            switch s[i] {
+            case UInt8(ascii: "{"): return object()
+            case UInt8(ascii: "["): return array()
+            case UInt8(ascii: "\""): return string() != nil
+            default: return literal()
+            }
+        }
+        private mutating func object() -> Bool {
+            i += 1
+            var seen = Set<String>()
+            space()
+            if i < s.count, s[i] == UInt8(ascii: "}") { i += 1; return true }
+            while true {
+                space()
+                guard let key = string(), seen.insert(key).inserted else { return false }
+                space()
+                guard i < s.count, s[i] == UInt8(ascii: ":") else { return false }
+                i += 1
+                guard value() else { return false }
+                space()
+                guard i < s.count else { return false }
+                if s[i] == UInt8(ascii: ",") { i += 1; continue }
+                if s[i] == UInt8(ascii: "}") { i += 1; return true }
+                return false
+            }
+        }
+        private mutating func array() -> Bool {
+            i += 1
+            space()
+            if i < s.count, s[i] == UInt8(ascii: "]") { i += 1; return true }
+            while true {
+                guard value() else { return false }
+                space()
+                guard i < s.count else { return false }
+                if s[i] == UInt8(ascii: ",") { i += 1; continue }
+                if s[i] == UInt8(ascii: "]") { i += 1; return true }
+                return false
+            }
+        }
+        private mutating func string() -> String? {
+            guard i < s.count, s[i] == UInt8(ascii: "\"") else { return nil }
+            let start = i
+            i += 1
+            while i < s.count, s[i] != UInt8(ascii: "\"") {
+                if s[i] == UInt8(ascii: "\\") { i += 1 }
+                i += 1
+            }
+            guard i < s.count else { return nil }
+            i += 1
+            return (try? JSONSerialization.jsonObject(with: Data(s[start..<i]), options: .fragmentsAllowed)) as? String
+        }
+        private mutating func literal() -> Bool {
+            let start = i
+            while i < s.count, ![UInt8(ascii: ","), UInt8(ascii: "}"), UInt8(ascii: "]"), 0x20, 0x09, 0x0D, 0x0A].contains(s[i]) { i += 1 }
+            guard i > start, let read = try? JSONSerialization.jsonObject(with: Data(s[start..<i]), options: .fragmentsAllowed) else { return false }
+            return read is NSNumber || read is NSNull
         }
     }
 

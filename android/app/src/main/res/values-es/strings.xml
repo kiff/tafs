@@ -1247,6 +1247,7 @@
     <string name="connect_connecting_again_asks_you_approve">" Volver a conectar te pide aprobar e iniciar sesión otra vez."</string>
     <string name="connect_connection_is">Esta conexión está %1$s.</string>
     <string name="connect_connection_is_because">Esta conexión está %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">Esta conexión no está en este teléfono.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" No se pudo quitar el acceso a %1$s de sus apps: quítalo en Conectar apps."</string>
     <string name="connect_connections_disconnected">" Se quitó su acceso a las apps."</string>
     <string name="connect_could_not_cleared_try_again">No se pudieron borrar %1$s. Vuelve a intentarlo.</string>
