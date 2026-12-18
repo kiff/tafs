@@ -16,14 +16,7 @@ final class NeedsYouModel: ObservableObject {
         case failed(String)
     }
 
-    /// Your brief on the wrist (S2), built and switched off: off, the watch asks and draws exactly what it did
-    /// before. On, it reads the brief after Needs you and draws it in Needs you's place (docs/watch-app.md).
-    nonisolated static let briefOnWatch = false
-
     @Published private(set) var state: State = .loading
-    /// Your brief, when the switch is on and the phone has one; nil shows Needs you.
-    @Published private(set) var brief: WatchBrief?
-    private let briefOn: Bool
     /// Each Refuse sent from here, by KIFF's id for the held call.
     @Published private(set) var answers: [String: WatchAnswer] = [:]
     private let phone: PhoneAsking
@@ -38,12 +31,10 @@ final class NeedsYouModel: ObservableObject {
     private var endTimer: Task<Void, Never>?
 
     init(phone: PhoneAsking, clock: @escaping () -> Date = Date.init, lock: WristLock = DeviceWristLock(),
-         briefOn: Bool = NeedsYouModel.briefOnWatch,
          sleep: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(nanoseconds: UInt64(max(0, $0) * 1_000_000_000)) }) {
         self.phone = phone
         self.clock = clock
         self.lock = lock
-        self.briefOn = briefOn
         self.sleep = sleep
         WatchPushes.shared.listen(self)
     }
@@ -64,10 +55,8 @@ final class NeedsYouModel: ObservableObject {
         switch reply.outcome {
         case .ok:
             if let needsYou = reply.needsYou { state = .loaded(needsYou); dropEnded() } else { state = .failed(Words.Watch.phoneCouldNotReachCloud) }
-            if briefOn, case .loaded = state { await loadBrief() }
         case .signedOut:
             state = .signedOut
-            brief = nil
         case .failed:
             state = .failed(reply.line ?? Words.Watch.phoneCouldNotReachCloud)
         case .refused, .stale, .notYet, .answered:
@@ -75,33 +64,6 @@ final class NeedsYouModel: ObservableObject {
             // from the screen.
             state = .unreachable(.notReachable)
         }
-    }
-
-    /// Your brief, after Needs you. Anything but the phone's brief (none, an older phone, no answer) leaves
-    /// Needs you as it is: the brief never hides what waits.
-    private func loadBrief() async {
-        let reply = await phone.ask(WatchRequest(.brief, made: clock()))
-        if reply?.outcome == .signedOut { state = .signedOut; brief = nil; answers = [:]; return }
-        brief = reply?.outcome == .ok ? reply?.brief : nil
-    }
-
-    /// Refuse is offered on a decision only where Needs you's own read lists that held call: the same
-    /// request, behind the same passcode.
-    func refusable(_ decision: WatchBrief.Decision) -> Bool {
-        guard let hold = decision.holdID, case .loaded(let needsYou) = state else { return false }
-        return needsYou.calls.contains { $0.id == hold }
-    }
-
-    /// What Needs you holds beyond the brief's decisions, so nothing waiting is out of reach. Matched item by item,
-    /// never by number, as the phone's `needsYouBeyondBrief`: each held call the brief names no decision for, by
-    /// KIFF's id, plus what else Needs you counts (steps and the rest) less the brief's steps. A held call the brief
-    /// names but Needs you no longer lists (answered between the two reads) never hides one it does.
-    var beyondBrief: Int {
-        guard let brief, case .loaded(let needsYou) = state else { return 0 }
-        let named = Set(brief.decisions.compactMap(\.holdID))
-        let calls = needsYou.calls.filter { !named.contains($0.id) }.count
-        let steps = brief.decisions.filter { $0.refKind == "step" }.count
-        return calls + max(0, needsYou.count - needsYou.calls.count - steps)
     }
 
     /// Refuses a held call through the phone, which signs it as from its notification. Once
@@ -126,8 +88,8 @@ final class NeedsYouModel: ObservableObject {
         WatchOpenedNotice.shared.heard(reached.reply, for: hold)
     }
 
-    /// A held call past its end on this watch's own clock leaves Needs you, once for everything that reads it (the list, the
-    /// brief's Refuse, `beyondBrief`, Coach's home count), and isn't counted, as the Inbox leaves it, before the phone's next
+    /// A held call past its end on this watch's own clock leaves Needs you, once for everything that reads it (the list and
+    /// Coach's home count), and isn't counted, as the Inbox leaves it, before the phone's next
     /// push or read. Then it waits for the next end and does it again.
     func dropEnded() {
         endTimer?.cancel()
@@ -159,7 +121,6 @@ final class NeedsYouModel: ObservableObject {
         endTimer?.cancel()
         endTimer = nil
         state = .loading
-        brief = nil
         answers = [:]
     }
 }

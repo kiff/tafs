@@ -328,7 +328,7 @@ class KiffClient(
   suspend fun pollDeviceToken(deviceCode: String): DeviceToken = pollToken(deviceCode)
 
   /**
-   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding", behind [bot.tafs.app.model.ONBOARDING_ON]): KIFF's [code] from the Custom Tab,
+   * Row 39's sign-in, its last step (docs/android-app.md "Onboarding"): KIFF's [code] from the Custom Tab,
    * with this attempt's [verifier] and the terms the person ticked ([termsVersion]), for a session. The device's keys and name go
    * exactly as [startDeviceSignIn] sends them, so KIFF makes the same device as a device-code sign-in: the same first-key rule,
    * new-device email and second-device approval. Answers today's [DeviceToken]. KIFF's refusals come as [KiffError.Server] whose
@@ -802,6 +802,32 @@ class KiffClient(
     sendJson("POST", "/v1/me/agent-drafts", body)
   }
 
+  /**
+   * KIFF's own words for a draft as [draft]'s exact bytes would submit it, storing nothing (`POST /v1/me/agent-drafts/preview`):
+   * its Cards with their lines and its digests, which [SignCheck.draft] holds those same bytes to before the phone signs them.
+   */
+  suspend fun previewDraft(draft: ByteArray): JsonObject =
+    json.parseToJsonElement(String(sendJson("POST", "/v1/me/agent-drafts/preview", null, inWindow = false, raw = draft))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+
+  /**
+   * KIFF's own words for [draft] as it would read once [connections] are connected, connecting and storing nothing
+   * (`POST /v1/connections/batch/preview`, `{connections, draft}`): a first start's Cards over tools the same signature connects.
+   * The preview's body isn't signed, so it's built here from the two bodies' own values; the bytes signed are sent apart.
+   */
+  suspend fun previewBatch(connections: ByteArray, draft: ByteArray): JsonObject {
+    val c = (json.parseToJsonElement(String(connections)) as? JsonObject)?.get("connections") ?: throw KiffError.Server(0, Words.Error.badPath)
+    val d = json.parseToJsonElement(String(draft)) as? JsonObject ?: throw KiffError.Server(0, Words.Error.badPath)
+    val body = JsonObject(mapOf("connections" to c, "draft" to d))
+    return json.parseToJsonElement(String(sendJson("POST", "/v1/connections/batch/preview", body, gateway = true, inWindow = false))) as? JsonObject
+      ?: throw KiffError.Server(0, Words.Error.badPath)
+  }
+
+  /** Submits a draft as exactly [draft]'s bytes, the ones [SignCheck.draft] passed: signed by the approval key, it is issued at once. */
+  suspend fun submitDraftAsChecked(draft: ByteArray) {
+    sendJson("POST", "/v1/me/agent-drafts", null, raw = draft)
+  }
+
   /** What this person may do with each of the account's agents, by KIFF agent. */
   suspend fun myAccess(): Map<String, Access> = call<AccessResponse>("GET", "/v1/me/access").agents
 
@@ -1017,11 +1043,14 @@ class KiffClient(
     val hash: String get() = messageHash(message)
   }
 
-  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared {
+  fun prepare(method: String, path: String, body: JsonObject, gateway: Boolean, signedAt: String): Prepared =
+    prepare(method, path, json.encodeToString(JsonObject.serializer(), body).toByteArray(), gateway, signedAt)
+
+  /** [prepare] for exactly [payload]'s bytes, the ones [SignCheck] passed against KIFF's own preview of them: what's signed is what's checked. */
+  fun prepare(method: String, path: String, payload: ByteArray, gateway: Boolean, signedAt: String): Prepared {
     val account = tenant ?: throw KiffError.Unauthorized
     val url = (if (gateway) gatewayUrl else baseUrl) + path
     val uri = try { URI.create(url) } catch (_: IllegalArgumentException) { throw KiffError.Server(0, Words.Error.badPath) }
-    val payload = json.encodeToString(JsonObject.serializer(), body).toByteArray()
     val requestUri = uri.path + (uri.rawQuery?.let { "?$it" } ?: "")
     return Prepared(method, path, gateway, payload, signedAt, requestMessage(account, method, requestUri, payload, signedAt))
   }
@@ -1030,13 +1059,13 @@ class KiffClient(
    * Sends [prepared] under the one approval-key [signature] over both requests' hashes, naming the other's hash ([with]): each
    * service rebuilds its own request's message and checks the one signature over both (docs/secure-connection.md).
    */
-  suspend fun sendTogether(prepared: Prepared, signature: String, with: String): ByteArray =
-    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with")
+  suspend fun sendTogether(prepared: Prepared, signature: String, with: String, ask: String? = null): ByteArray =
+    sendPrepared(prepared, "t=${prepared.signedAt},v3=$signature,with=sha256:$with", ask)
 
   /** Sends [prepared] alone, under the approval-key [signature] over its own message (`kiff.request.v1`), taken before it went. */
   suspend fun sendSigned(prepared: Prepared, signature: String): ByteArray = sendPrepared(prepared, "t=${prepared.signedAt},v1=$signature")
 
-  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String): ByteArray {
+  private suspend fun sendPrepared(prepared: Prepared, signatureHeader: String, ask: String? = null): ByteArray {
     val headers = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -1044,6 +1073,8 @@ class KiffClient(
       "Content-Type" to "application/json",
       "KIFF-Device-Signature" to signatureHeader,
     )
+    // A computer's ask this request answers (the gateway passes it to KIFF's check, which closes it).
+    ask?.let { headers[Asks.HEADER] = it }
     headers["Authorization"] = "Bearer ${token ?: throw KiffError.Unauthorized}"
     val url = (if (prepared.gateway) gatewayUrl else baseUrl) + prepared.path
     val response = transport.send(HttpRequest(prepared.method, url, headers, prepared.payload))

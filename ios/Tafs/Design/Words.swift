@@ -1579,7 +1579,7 @@ enum Words {
         static var releaseSensitive: String { Words.line("chrome.release_sensitive") }
         /// Fill a saved sign-in?
         static var releaseTitle: String { Words.line("chrome.release_title") }
-        /// This fill can't be read, so it can't be allowed. You can still refuse it.
+        /// This app doesn't allow filling a saved sign-in, so this step can't be allowed. You can still refuse it.
         static var releaseUnreadable: String { Words.line("chrome.release_unreadable") }
         /// Username or email
         static var releaseUsername: String { Words.line("chrome.release_username") }
@@ -2308,6 +2308,8 @@ enum Words {
             static func alsoOnMany(tafs: String) -> String { Words.line("connect.apps.also_on_many", tafs) }
             /// Also on {owner|possessive} Card
             static func alsoOnOne(owner: String) -> String { Words.line("connect.apps.also_on_one", owner, Words.possessive(owner)) }
+            /// Help me connect {app} for a taf.
+            static func askCoachFirstMessage(app: String) -> String { Words.line("connect.apps.ask_coach_first_message", app) }
             /// Clearing…
             static var clearing: String { Words.line("connect.apps.clearing") }
             /// App
@@ -2342,6 +2344,8 @@ enum Words {
             static var title: String { Words.line("connect.apps.title") }
             /// Used by {tafs}
             static func usedBy(tafs: String) -> String { Words.line("connect.apps.used_by", tafs) }
+            /// Apps connect through Coach: it guides you, so each taf gets only the actions its job needs, not everything in your account.
+            static var whyThroughCoach: String { Words.line("connect.apps.why_through_coach") }
             /// Your {app} connections
             static func yourConnections(app: String) -> String { Words.line("connect.apps.your_connections", app) }
             /// Yours

@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Anna kasutajanimi saidile %1$s</string>
     <string name="chrome_release_sensitive">See on tundlik sait, mida sa pole selle Chrome\'i jaoks lubanud, seega ei saa seda lubada.</string>
     <string name="chrome_release_title">Kas täita salvestatud sisselogimine?</string>
-    <string name="chrome_release_unreadable">Seda täitmist ei saa lugeda, seega ei saa seda lubada. Keelduda saad ikka.</string>
+    <string name="chrome_release_unreadable">See rakendus ei luba salvestatud sisselogimisandmeid täita, seega ei saa seda sammu lubada. Keelduda saad ikka.</string>
     <string name="chrome_release_username">Kasutajanimi või e-post</string>
     <string name="chrome_remove">Tühista sidumine</string>
     <string name="chrome_remove_named">Tühista sidumine: %1$s</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Kõik</string>
     <string name="connect_apps_also_on_many">Ka nende tafide Cardidel: %1$s</string>
     <string name="connect_apps_also_on_one">Ka tafi %1$s Cardil</string>
+    <string name="connect_apps_ask_coach_first_message">Aita mul ühendada %1$s ühe tafi jaoks.</string>
     <string name="connect_apps_clearing">Eemaldamine…</string>
     <string name="connect_apps_column_app">Rakendus</string>
     <string name="connect_apps_column_how">Kuidas see ühendub</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Otsi rakendusi</string>
     <string name="connect_apps_title">Ühenda rakendused</string>
     <string name="connect_apps_used_by">Kasutajad: %1$s</string>
+    <string name="connect_apps_why_through_coach">Rakendused ühendatakse Coachi kaudu: see juhendab sind, nii et iga taf saab ainult need toimingud, mida tema töö vajab, mitte kõike sinu kontol.</string>
     <string name="connect_apps_your_connections">Sinu ühendused: %1$s</string>
     <string name="connect_apps_yours">Sinu oma</string>
     <string name="connect_apps_connect_taf_make_one">Rakendused ühendatakse tafi jaoks. Loo kõigepealt taf, siis ühenda siin selle rakendused.</string>

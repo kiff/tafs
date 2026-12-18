@@ -383,7 +383,7 @@ only for want of a runner or an emulator is re-run once, its failed jobs only (`
 "Emulator booted." and no connected tests started), with the `ui` gate that only reports those shards. A failing test, a
 build error or any other red is left as it is, and a push, a dispatch, a second attempt or a run a newer commit replaced
 is never re-run. Beside them,
-`release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
+`release-build` makes the unsigned release build and checks it keeps the watch's link, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
@@ -1188,16 +1188,18 @@ without asking; any other send asks you") is drawn in place of what any other ad
 own daily count (`DoorSendConnect.anyOtherLine`, `DoorSendCheck.answerLimit`). With no rule, no Card to read it from (the batch
 step), no slot or a count that doesn't read, the other line is drawn as before: the app never says a count it can't read. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
 (`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
-signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
-cases):
-- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
-  `/v1/doors/mcp`, `op` and `to`, and no other key;
-- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
-  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+signed. Then:
+- **the batch** is held to the step's words (`DoorSendCheck.connectOk`, against the shared `vectors/door-send-connect.json`):
+  only this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's `/v1/doors/mcp`,
+  `op` and `to`, and no other key. It stays the phone's own check until KIFF's batch preview names the connections back.
+- **the Cards** are what KIFF says they are, never tafs cloud's words: each time the doors are read, the phone asks KIFF to
+  preview the draft's exact bytes (their own canonical JSON, `POST /v1/me/agent-drafts/preview`) and checks the answer
+  (`AppModel.checkStepDraft`, `SignCheck.draft`: the same agent, the same digests, every Card worded). The step draws KIFF's
+  lines from that answer and nothing else, and offers Approve only on a check that passed. Before signing, the check is made
+  again and must equal the one drawn, and the draft goes as exactly those bytes (`submitDraftAsChecked`).
 
-Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
-submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
-(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
+Anything else is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint, whose prompt is the step's title (`SignCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
@@ -1744,7 +1746,9 @@ went, in tafs cloud's words (`words.done`: "Set aside. You'll find it in Previou
 Coach shows: Coach starts a new conversation, so a new job never goes on in the ended session (Android 1.27.1). Opening
 Coach with no chat chosen skips a chat tafs cloud marks `set_aside` (set aside on any device, or before a relaunch): the
 newest of the rest, or a new conversation when every one was set aside. **Ask Coach** in Connect apps always starts a new
-conversation (Android 1.27.3). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
+conversation (Android 1.27.3); on an app's row it writes "Help me connect {app} for a taf." in the box, nothing sent
+(`askCoachToConnect`, `connect.apps.ask_coach_first_message`), and the sheet says once above the rows why apps connect through
+Coach (`connect.apps.why_through_coach`). Set aside, its swipe and Set all aside carry the confirm mark: Coach driving the app never
 sets a chat aside (docs/drive.md, Android 1.27.4). One request goes per chat at a
 time (Android 1.26.1): a swipe fires once per gesture, and a chat already being set aside isn't asked again until
 tafs cloud answers.
@@ -1812,7 +1816,8 @@ An approval made on **Needs you** opens the chat that asked, at the request
 
 ## What this taf may do, as lines
 
-When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`), every place that shows
+When KIFF serves a draft with `category_lines` (design/card-lines.md; kiff/cloud's `reference-agent-drafts`; a top-level
+`lines` is no longer read, as KIFF no longer sends it), every place that shows
 the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
 Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
 KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
@@ -2556,14 +2561,21 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
-  live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
+  live, or a trial's install. On KIFF's gateway: Coach's tools step (`POST /v1/connections/batch`), only when every
+  connection is `control: true` and no key is named twice anywhere (`Asks.batchAskable`, as KIFF's `BatchAskable` reads it).
+  A draft's submit (`POST /v1/me/agent-drafts`) is never drawn, on any host: a computer submits it and asks for its confirm. Each is titled in the words the phone already shows for that act, with "This comes
   from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says it can't be
   approved here ("This request can't be approved here. You can decline it."), and offers only Decline.
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
   as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Extra room and a trial have no frame here yet, and an ask whose frame
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Coach's tools
+  step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
+  up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
+  the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach
+  start under one fingerprint, sending the asked batch's stored bytes with `Kiff-Ask` (so KIFF closes the ask), then the
+  draft. Extra room and a trial have no frame here yet, and an ask whose frame
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.
@@ -3030,17 +3042,21 @@ Illustrations):
 `design/Mascot.kt` draws the mascot in one of its five states (Idle, Calling, Working, Needs you, Success), each state's
 still from `docs/brand/mascot/` (copied byte for byte into `res/drawable-nodpi/mascot_<state>.png`). How it moves is tafs
 cloud's: Home's `look.mascot_motion` (docs/api.md), kept as the last read said and `simple` before the first (`AppModel.mascotMotion`, a flow of its own), and any value
-this build doesn't know is `simple`. `rich` isn't built on Android yet, so it moves as `simple`; with the device's animations
-off (Remove animations) it's always the still, followed live.
+this build doesn't know is `simple`. `simple` and `rich` both move the body, as `vectors/mascot-motion.json`'s
+`body.drawn_under` says; with the device's animations off (Remove animations) it's always the state's full still, followed
+live.
 
-`simple` moves one picture's position and scale in its graphics layer, plus the state's own ring, dots or glow, with the
-timing in `vectors/mascot-motion.json` (`MascotTiming` holds the same numbers, and `MascotMotionTest` checks each against the
-file): a float and a 3% breath every 4 s, sized by the drawn face (3 at the 56 dp button's 46 dp face, 8 at the call's 200);
-two cyan rings for Calling (d across at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for
-Working, an amber glow for Needs you (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur), and one bounce
-for Success, only on a change to it and only while seen (350 ms up on the vector's bezier, 350 ms down on `.42,0,1,1`). It moves only while the app is resumed (off screen, in the background or locked it rests on its still), and
-Idle rests on its still after three floats. Screen readers skip it. No screen draws it yet: the Talk button and the call
-screen come with the voice route.
+The body's motion (`design/MascotBody.kt`, `vectors/mascot-motion.json` `body`): each state's body still, from
+`docs/brand/mascot/body/` (copied byte for byte into `res/drawable-nodpi/mascot_body_<state>.png`), is moved, scaled and
+turned about its pivot every frame, as a function of the time since the state began. Idle breathes three times (9.6 s) and
+Success jumps once (2 s), only on a change to it, never on appear; then each shows the state's full still. Both are timed
+from the change, as the iPhone times them, so one that began and ended while the app was away shows its still on the return. Calling bobs,
+Working wiggles and Needs you hops while the state lasts. Around the body, as before: two cyan rings for Calling (d across
+at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for Working, and an amber glow for Needs you
+(1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur). `MascotBodyTest` checks every pinned sample and the
+stills against the file; `MascotMotionTest` checks the rings', dots' and glow's numbers. It moves only while the app is
+resumed (off screen, in the background or locked it rests on its still). Screen readers skip it. Talk's button and the call
+screen draw it moving (`VoiceViews`); Home's rows draw the state's still.
 
 ## Right to left
 
@@ -3294,7 +3310,7 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **An approval card whose grant planque doesn't list yet** ("Reading what it asks for…") reads the grants again, three
   seconds apart for the first minute and ten seconds apart after (`CARD_GRANT_READ_DELAYS`, Android 1.29.5; before, three
   seconds throughout), until planque lists it or the card is answered: tafs cloud can write the card as the grant is made
-  (`readApprovals`, `AppModel.grantsCardsWaitOn`). Before Android 1.27.8, it waited for another tab to read them. Until
+  (`readApprovals`, `AppModel.cardsWaiting`). Before Android 1.27.8, it waited for another tab to read them. Until
   Android 1.29.4 it read them three times only, so a grant planque listed after nine seconds, with Coach's run done, left
   the card on that line until the chat was opened again. It reads for ten minutes at most, 74 reads, counted on the
   phone.

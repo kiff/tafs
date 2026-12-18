@@ -1,0 +1,1 @@
+- **tafs cloud: a refused money lookup tells Coach its whole Card at once:** what the draft got wrong, then the lookups' Card in full. Coach no longer fixes one part, gets refused for the next, and drafts again.

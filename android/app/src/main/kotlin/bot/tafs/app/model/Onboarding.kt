@@ -1,14 +1,6 @@
 package bot.tafs.app.model
 
 /**
- * The first run after one sign-in (docs/onboarding.md): the welcome with one tick for the terms, KIFF's sign-in in a Custom
- * Tab (`kiff/AppSignIn`), three cards on how tafs works, and the first Home. Off until the end-to-end test on real devices with
- * the owner: while it's off, the welcome and the sign-in are as they ship. On only in a K5 debug build (`-Pk5` or `TAFS_K5=1`,
- * for a test device or the emulator); a release build, every one for Play, has it off whatever is passed.
- */
-val ONBOARDING_ON: Boolean = bot.tafs.app.BuildConfig.K5
-
-/**
  * The welcome's one tick: the person agrees to KIFF's Terms and the tafs Terms before Continue. Privacy is linked beside it,
  * never ticked, and the AI consent is its own screen. Trying the sample needs no account, so it never waits on the tick.
  */
@@ -21,15 +13,6 @@ data class ConsentTick(val agreed: Boolean = false) {
 
 /** The cards were seen on this device (Get started or Skip): they show once, after the first sign-in here. */
 const val CARDS_SEEN_KEY = "tafs.onboarding-cards-seen"
-
-/** Whether the cards follow the celebration after signing in: with the new onboarding on, once per device. */
-fun showsOnboardingCards(seen: Boolean, on: Boolean = ONBOARDING_ON): Boolean = on && !seen
-
-/**
- * Whether Home with no taf is the first Home (Ask Coach and How tafs works): with the new onboarding on, for someone who may use
- * Coach, whatever tafs cloud says there.
- */
-fun showsFirstHome(mayUseCoach: Boolean, on: Boolean = ONBOARDING_ON): Boolean = on && mayUseCoach
 
 /** The first Home's words: tafs cloud's own empty line when it sends one, alone; else the app's "No tafs yet" and what Coach does. */
 fun firstHomeLines(cloud: String?): Pair<String, String?> =

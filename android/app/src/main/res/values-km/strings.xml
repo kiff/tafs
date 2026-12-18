@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">ផ្តល់ឈ្មោះអ្នកប្រើសម្រាប់ %1$s</string>
     <string name="chrome_release_sensitive">នេះជាគេហទំព័ររសើបដែលអ្នកមិនបានអនុញ្ញាតសម្រាប់ Chrome នេះ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។</string>
     <string name="chrome_release_title">បំពេញការចូលគណនីដែលបានរក្សាទុកឬ?</string>
-    <string name="chrome_release_unreadable">មិនអាចអានការបំពេញនេះបានទេ ដូច្នេះមិនអាចអនុញ្ញាតបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
+    <string name="chrome_release_unreadable">កម្មវិធីនេះមិនអនុញ្ញាតឱ្យបំពេញព័ត៌មានចូលគណនីដែលបានរក្សាទុកទេ ដូច្នេះមិនអាចអនុញ្ញាតជំហាននេះបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
     <string name="chrome_release_username">ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល</string>
     <string name="chrome_remove">ឈប់ផ្គូផ្គង</string>
     <string name="chrome_remove_named">ឈប់ផ្គូផ្គង %1$s</string>
@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">ទាំងអស់</string>
     <string name="connect_apps_also_on_many">ក៏មាននៅលើ Card របស់ %1$s</string>
     <string name="connect_apps_also_on_one">ក៏មាននៅលើ Card របស់ %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">ជួយខ្ញុំភ្ជាប់ %1$s សម្រាប់ taf មួយ។</string>
     <string name="connect_apps_clearing">កំពុងសម្អាត…</string>
     <string name="connect_apps_column_app">កម្មវិធី</string>
     <string name="connect_apps_column_how">របៀបភ្ជាប់</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">ស្វែងរកកម្មវិធី</string>
     <string name="connect_apps_title">ភ្ជាប់កម្មវិធី</string>
     <string name="connect_apps_used_by">ប្រើដោយ %1$s</string>
+    <string name="connect_apps_why_through_coach">កម្មវិធីភ្ជាប់តាមរយៈ Coach៖ វាណែនាំអ្នក ដូច្នេះ taf នីមួយៗទទួលបានតែសកម្មភាពដែលការងាររបស់វាត្រូវការប៉ុណ្ណោះ មិនមែនអ្វីៗទាំងអស់ក្នុងគណនីរបស់អ្នកទេ។</string>
     <string name="connect_apps_your_connections">ការតភ្ជាប់ %1$s របស់អ្នក</string>
     <string name="connect_apps_yours">របស់អ្នក</string>
     <string name="connect_apps_connect_taf_make_one">កម្មវិធីភ្ជាប់សម្រាប់ taf។ បង្កើតមួយជាមុន បន្ទាប់មកភ្ជាប់កម្មវិធីរបស់វានៅទីនេះ។</string>

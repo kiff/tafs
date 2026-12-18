@@ -1402,15 +1402,11 @@ final class KIFFClient {
 
     private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
 
-    /// The held list as KIFF sends it, each call's arguments read from KIFF's own bytes (`HeldArgumentsReader`), so a
-    /// number keeps every digit sent; a call whose bytes don't read keeps what `JSONDecoder` read.
-    /// Each held call is read on its own: one of a shape this app doesn't read is left out, never the others, so Needs
-    /// you never loses every call KIFF holds (nor the whole refresh) to one. Only a body that isn't KIFF's list throws.
-    static func heldList(_ data: Data) throws -> [CardException] {
-        try heldRead(data).calls
-    }
-
-    /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// The held list as KIFF sends it, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    /// Each call's arguments are read from KIFF's own bytes (`HeldArgumentsReader`), so a number keeps every digit sent; a
+    /// call whose bytes don't read keeps what `JSONDecoder` read. Each held call is read on its own: one of a shape this app
+    /// doesn't read is left out, never the others, so Needs you never loses every call KIFF holds (nor the whole refresh)
+    /// to one. Only a body that isn't KIFF's list throws.
     static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
         struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
         let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(data)
@@ -2147,6 +2143,29 @@ final class KIFFClient {
     /// to the gateway as these bytes and signed. The phone builds none of it (docs/coach.md).
     func connectBatch(_ body: Data) async throws {
         let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL)
+    }
+
+    /// KIFF's own words for a draft as `draft`'s exact bytes would submit it, storing nothing
+    /// (`POST /v1/me/agent-drafts/preview`, as Android's `previewDraft`): its Cards with their lines and its digests, which
+    /// the shown = signed check holds those same bytes to before the phone signs them. Read with this phone's own session,
+    /// never signed: it grants nothing.
+    func previewDraft(_ draft: Data) async throws -> Data {
+        let answer: RawBody = try await send("POST", "/v1/me/agent-drafts/preview", body: RawJSON(data: draft))
+        return answer.data
+    }
+
+    /// KIFF's own words for `draft` as it would read once `connections` are connected, connecting and storing nothing
+    /// (`POST /v1/connections/batch/preview` on the gateway, `{connections, draft}`, as Android's `previewBatch`): a first
+    /// start's Cards over the tools the same signature connects. The preview's body isn't signed, so it's built here from the
+    /// two bodies' own values; the bytes signed are sent apart.
+    func previewBatch(connections: Data, draft: Data) async throws -> Data {
+        guard case .object(let batch)? = try? JCS.parse(connections), let list = batch["connections"],
+              case .object(let draftKeys)? = try? JCS.parse(draft) else {
+            throw KIFFError.server(status: 0, message: Words.Error.badPath)
+        }
+        let body = try JCS.canonical(.object(["connections": list, "draft": .object(draftKeys)]))
+        let answer: RawBody = try await send("POST", "/v1/connections/batch/preview", body: RawJSON(data: body), base: gatewayURL)
+        return answer.data
     }
 
     /// Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from

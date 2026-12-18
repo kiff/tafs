@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s का लागि प्रयोगकर्ता नाम दिनुहोस्</string>
     <string name="chrome_release_sensitive">यो तपाईंले यस Chrome का लागि अनुमति नदिएको संवेदनशील साइट हो, त्यसैले अनुमति दिन सकिँदैन।</string>
     <string name="chrome_release_title">सुरक्षित गरिएको साइन-इन भर्ने हो?</string>
-    <string name="chrome_release_unreadable">यो भराइ पढ्न सकिँदैन, त्यसैले अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
+    <string name="chrome_release_unreadable">यो एपले सुरक्षित गरिएको साइन-इन भर्न अनुमति दिँदैन, त्यसैले यो चरणलाई अनुमति दिन सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <string name="chrome_release_username">प्रयोगकर्ता नाम वा इमेल</string>
     <string name="chrome_remove">जोडी हटाउनुहोस्</string>
     <string name="chrome_remove_named">%1$s को जोडी हटाउनुहोस्</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">सबै</string>
     <string name="connect_apps_also_on_many">%1$s का Card मा पनि</string>
     <string name="connect_apps_also_on_one">%1$s को Card मा पनि</string>
+    <string name="connect_apps_ask_coach_first_message">एउटा taf का लागि %1$s जडान गर्न मलाई मद्दत गर।</string>
     <string name="connect_apps_clearing">हटाउँदैछ…</string>
     <string name="connect_apps_column_app">एप</string>
     <string name="connect_apps_column_how">यो कसरी जोडिन्छ</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">एप खोज्नुहोस्</string>
     <string name="connect_apps_title">एप जडान गर्नुहोस्</string>
     <string name="connect_apps_used_by">%1$s ले प्रयोग गर्छन्</string>
+    <string name="connect_apps_why_through_coach">एपहरू Coach मार्फत जडान हुन्छन्: Coach ले तपाईंलाई मार्गदर्शन गर्छ, त्यसैले हरेक taf ले आफ्नो कामलाई चाहिने कार्यहरू मात्र पाउँछ, तपाईंको खाताको सबै कुरा होइन।</string>
     <string name="connect_apps_your_connections">तपाईंका %1$s जडानहरू</string>
     <string name="connect_apps_yours">तपाईंको</string>
     <string name="connect_apps_connect_taf_make_one">एप taf का लागि जडान हुन्छन्। पहिले एउटा बनाउनुहोस्, त्यसपछि यसका एप यहाँ जडान गर्नुहोस्।</string>

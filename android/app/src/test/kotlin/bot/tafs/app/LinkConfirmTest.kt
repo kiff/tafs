@@ -23,7 +23,6 @@ import bot.tafs.app.views.LocalTafAnswers
 import bot.tafs.app.views.PageTurnText
 import bot.tafs.app.views.linkAsk
 import bot.tafs.app.views.linkConfirmBody
-import bot.tafs.app.views.linkOpens
 import bot.tafs.app.views.linkQuestion
 import bot.tafs.app.views.linkQuestionBody
 import org.junit.Assert.assertEquals
@@ -105,10 +104,10 @@ class LinkConfirmTest {
 
   /** Open is offered only for clean https: another app's scheme, tel:, sms:, plain http or a user in it gets Cancel alone. */
   @Test fun onlyACleanHttpsAddressCanBeOpened() {
-    assertTrue(linkOpens("https://shop.example/a?q=1"))
-    assertTrue(linkOpens("HTTPS://shop.example/"))
+    assertTrue(ChatLinks.opens("https://shop.example/a?q=1"))
+    assertTrue(ChatLinks.opens("HTTPS://shop.example/"))
     // A search address writes its words with %20: that's fine.
-    assertTrue(linkOpens("https://www.otto.de/suche/55%20zoll%20fernseher/"))
+    assertTrue(ChatLinks.opens("https://www.otto.de/suche/55%20zoll%20fernseher/"))
     for (url in listOf(
       "http://shop.example/", "tel:+15550100", "sms:+15550100", "mailto:a@shop.example", "market://details?id=x",
       "intent://pay#Intent;scheme=bank;end", "bank://pay?to=1", "javascript:alert(1)", "file:///sdcard/x", "content://x/y",
@@ -123,7 +122,7 @@ class LinkConfirmTest {
       "https://shop.example/%G1", "https://shop.example/%+1",
       // A code point a browser drops from a host, as an escape.
       "https://sho%C2%ADp.example/",
-    )) assertFalse(url, linkOpens(url))
+    )) assertFalse(url, ChatLinks.opens(url))
     chat()
     compose.runOnIdle { ask!!("tel:+15550100", LinkAsk.Blocked) }
     compose.onNodeWithText(Words.Chat.linkBlockedTitle).assertExists()

@@ -522,11 +522,11 @@ data class AgentDraft(
   /** An agent drafted with no tools (Coach's own start): confirming it issues no Card to name. */
   @SerialName("no_tools") val noTools: Boolean? = null,
   /**
-   * What its owner reads, by group and category, when KIFF serves it (design/card-lines.md): drawn in place of the Cards' own
-   * lines; absent or unread, the Cards are drawn as before. Part of the draft's version, so the approval signs them as it signs
-   * the draft.
+   * What its owner reads, by group and category, when KIFF serves it (design/card-lines.md), as `category_lines`, KIFF's name
+   * for them: drawn in place of the Cards' own lines; absent or unread, the Cards are drawn as before. Part of the draft's
+   * version, so the approval signs them as it signs the draft.
    */
-  @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
+  @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
   /** [cards] as KIFF sent them, every key kept ([KiffClient.draft]): what a no-app draft's item Cards are checked on. */
   @kotlinx.serialization.Transient val rawCards: kotlinx.serialization.json.JsonArray? = null,
 ) {

@@ -1,0 +1,1 @@
+- Android: Coach's tools step, a door's Card step and a phone line's Card step draw only what KIFF's own preview of the draft's exact bytes says, and sign only those bytes. A step whose preview fails or doesn't word every Card offers nothing to sign.

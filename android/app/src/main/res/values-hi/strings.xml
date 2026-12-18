@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s के लिए उपयोगकर्ता नाम दें</string>
     <string name="chrome_release_sensitive">यह एक संवेदनशील साइट है जिसकी आपने इस Chrome के लिए अनुमति नहीं दी है, इसलिए इसकी अनुमति नहीं दी जा सकती।</string>
     <string name="chrome_release_title">सहेजा गया साइन-इन भरें?</string>
-    <string name="chrome_release_unreadable">भरने का यह अनुरोध पढ़ा नहीं जा सकता, इसलिए इसकी अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।</string>
+    <string name="chrome_release_unreadable">यह ऐप सहेजे गए साइन-इन को भरने की अनुमति नहीं देता, इसलिए इस चरण की अनुमति नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।</string>
     <string name="chrome_release_username">उपयोगकर्ता नाम या ईमेल</string>
     <string name="chrome_remove">जोड़ी हटाएँ</string>
     <string name="chrome_remove_named">%1$s की जोड़ी हटाएँ</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">सभी</string>
     <string name="connect_apps_also_on_many">%1$s के Card पर भी</string>
     <string name="connect_apps_also_on_one">%1$s के Card पर भी</string>
+    <string name="connect_apps_ask_coach_first_message">एक taf के लिए %1$s जोड़ने में मेरी मदद करो।</string>
     <string name="connect_apps_clearing">साफ़ हो रहा है…</string>
     <string name="connect_apps_column_app">ऐप</string>
     <string name="connect_apps_column_how">कैसे जुड़ता है</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">ऐप खोजें</string>
     <string name="connect_apps_title">ऐप जोड़ें</string>
     <string name="connect_apps_used_by">%1$s उपयोग करते हैं</string>
+    <string name="connect_apps_why_through_coach">ऐप्स Coach के ज़रिए जुड़ते हैं: वह आपको रास्ता दिखाता है, ताकि हर taf को सिर्फ़ वही कार्रवाइयाँ मिलें जो उसके काम को चाहिए, आपके खाते की हर चीज़ नहीं।</string>
     <string name="connect_apps_your_connections">आपके %1$s कनेक्शन</string>
     <string name="connect_apps_yours">आपका</string>
     <string name="connect_apps_connect_taf_make_one">ऐप किसी taf के लिए जुड़ते हैं। पहले एक बनाएँ, फिर उसके ऐप यहाँ जोड़ें।</string>

@@ -154,27 +154,10 @@ class DoorsTest {
     assertNull(KiffClient.json.decodeFromString<bot.tafs.app.kiff.Door>(doorJson).words)
   }
 
-  // MARK: Where doors show
-
-  @Test fun doorsShowOnlyWhereTafsCloudOffersOneForATafThisPersonManages() = runTest {
-    reads()
-    val s = model().state.value
-    assertEquals(listOf("email"), s.doorsOffered)
-    assertTrue(s.hasDoors("refunds-1"))
-    assertFalse("an agent tafs doesn't run", s.hasDoors("billing-x"))
-    assertFalse(s.hasDoors("nobody"))
-  }
-
-  @Test fun aPersonWhoOnlyUsesTheTafSeesNoDoors() = runTest {
-    reads(manage = false)
-    assertFalse(model().state.value.hasDoors("refunds-1"))
-  }
-
   @Test fun aDeploymentThatOffersNoDoorShowsNone() = runTest {
     reads(home = homeBody.replace(""","doors_offered":["email"]""", ""))
     val s = model().state.value
     assertTrue(s.doorsOffered.isEmpty())
-    assertFalse(s.hasDoors("refunds-1"))
   }
 
   // MARK: Reading

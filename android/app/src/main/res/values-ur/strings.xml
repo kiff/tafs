@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s کے لیے صارف نام دیں</string>
     <string name="chrome_release_sensitive">یہ ایک حساس سائٹ ہے جس کی آپ نے اس Chrome کے لیے اجازت نہیں دی، اس لیے اس کی اجازت نہیں دی جا سکتی۔</string>
     <string name="chrome_release_title">محفوظ کردہ سائن اِن بھریں؟</string>
-    <string name="chrome_release_unreadable">بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔</string>
+    <string name="chrome_release_unreadable">یہ ایپ محفوظ کردہ سائن اِن بھرنے کی اجازت نہیں دیتی، اس لیے اس مرحلے کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔</string>
     <string name="chrome_release_username">صارف نام یا ای میل</string>
     <string name="chrome_remove">جوڑ ختم کریں</string>
     <string name="chrome_remove_named">%1$s کا جوڑ ختم کریں</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">سب</string>
     <string name="connect_apps_also_on_many">%1$s کے Card پر بھی</string>
     <string name="connect_apps_also_on_one">%1$s کے Card پر بھی</string>
+    <string name="connect_apps_ask_coach_first_message">ایک taf کے لیے %1$s منسلک کرنے میں میری مدد کرو۔</string>
     <string name="connect_apps_clearing">صاف ہو رہا ہے…</string>
     <string name="connect_apps_column_app">ایپ</string>
     <string name="connect_apps_column_how">کیسے جڑتی ہے</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">ایپس تلاش کریں</string>
     <string name="connect_apps_title">ایپس جوڑیں</string>
     <string name="connect_apps_used_by">%1$s استعمال کرتے ہیں</string>
+    <string name="connect_apps_why_through_coach">ایپس Coach کے ذریعے منسلک ہوتی ہیں: Coach آپ کی رہنمائی کرتا ہے، تاکہ ہر taf کو صرف وہی اعمال ملیں جو اس کے کام کو چاہییں، آپ کے اکاؤنٹ کی ہر چیز نہیں۔</string>
     <string name="connect_apps_your_connections">آپ کے %1$s کنکشنز</string>
     <string name="connect_apps_yours">آپ کا</string>
     <string name="connect_apps_connect_taf_make_one">ایپس کسی taf کے لیے جڑتی ہیں۔ پہلے ایک بنائیں، پھر اس کی ایپس یہاں جوڑیں۔</string>

@@ -14,8 +14,6 @@ struct WatchRequest: Codable, Equatable, Sendable {
         case halt
         case haltAll = "halt_all"
         case coach
-        /// Your brief, as the phone reads it: read only, behind the watch's switch (`briefOnWatch`).
-        case brief
         /// One taf's page (watch v2), by tafs cloud's id in `taf`: its state, job, Cards with today's use, and
         /// how many of its calls wait on the person. Read only.
         case taf
@@ -65,7 +63,7 @@ struct WatchRequest: Codable, Equatable, Sendable {
         /// `transcribe`: the phone erases the file once it's read, so a second ask would find nothing.
         var isRead: Bool {
             switch self {
-            case .needsYou, .tafs, .brief, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks, .openOnPhone,
+            case .needsYou, .tafs, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks, .openOnPhone,
                  .lineFull:
                 return true
             // A call's start is never sent twice: the route sends a read again after a failed send, and two starts could
@@ -83,7 +81,7 @@ struct WatchRequest: Codable, Equatable, Sendable {
             // A call is the person's act: a phone signed in as someone else since starts nothing for them.
             case .refuse, .halt, .haltAll, .coach, .coachSend, .inboxMark, .openOnPhone, .voiceStart: return true
             // A watch signed out on itself asks with no account: the phone's own owner answers it.
-            case .needsYou, .tafs, .brief, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks,
+            case .needsYou, .tafs, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks,
                  .transcribe, .signInWatch, .lineFull: return false
             }
         }
@@ -143,7 +141,7 @@ struct WatchRequest: Codable, Equatable, Sendable {
     var isComplete: Bool {
         func given(_ value: String?) -> Bool { !(value ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         switch kind {
-        case .needsYou, .tafs, .haltAll, .brief, .account: return true
+        case .needsYou, .tafs, .haltAll, .account: return true
         case .refuse: return given(hold)
         case .halt: return given(taf)
         case .taf: return given(taf) && (taf ?? "").count <= Self.tafIDLimit
@@ -192,8 +190,6 @@ struct WatchReply: Codable, Equatable, Sendable {
     var needsYou: WatchNeedsYou?
     var tafs: [WatchTaf]?
     var coach: WatchCoachAnswer?
-    /// Your brief; nil with `ok` when the account has none, and the watch shows Needs you.
-    var brief: WatchBrief?
     /// A taf's page; nil with `failed` for a taf the phone doesn't list.
     var tafPage: WatchTafPage?
     /// A calendar day.
@@ -224,14 +220,13 @@ struct WatchReply: Codable, Equatable, Sendable {
     var mark: String?
 
     init(_ outcome: Outcome, needsYou: WatchNeedsYou? = nil, tafs: [WatchTaf]? = nil, coach: WatchCoachAnswer? = nil,
-         brief: WatchBrief? = nil, tafPage: WatchTafPage? = nil, calendar: WatchCalendarDay? = nil, account: WatchAccount? = nil,
+         tafPage: WatchTafPage? = nil, calendar: WatchCalendarDay? = nil, account: WatchAccount? = nil,
          line: String? = nil, ticket: WatchCoachTicket? = nil, answering: Bool? = nil, chat: [WatchChatLine]? = nil,
          zone: String? = nil, text: String? = nil, marks: WatchInboxMarks? = nil, voiceCall: WatchVoiceCall? = nil) {
         self.outcome = outcome
         self.needsYou = needsYou
         self.tafs = tafs
         self.coach = coach
-        self.brief = brief
         self.tafPage = tafPage
         self.calendar = calendar
         self.account = account
@@ -428,46 +423,6 @@ struct WatchAccount: Codable, Equatable, Sendable {
     var email: String?
     var account: String?
     var plan: String?
-}
-
-/// Your brief on the wrist, every word tafs cloud's: its title and when, every decision it sends still to answer
-/// with no answers (they're answered on the phone), the line for more, Done's heading and its first cases,
-/// and the rest. Read only: a decision about a held call names it (`holdID`), so the watch can offer
-/// Refuse where its own Needs you read does.
-struct WatchBrief: Codable, Equatable, Sendable {
-    struct Decision: Codable, Equatable, Sendable, Identifiable {
-        var id: String
-        var question: String
-        /// The taf's name, when the phone could name it.
-        var taf: String?
-        /// When it must be decided by, in tafs cloud's words.
-        var deadline: String?
-        var urgent: Bool
-        /// Why it can't wait, in tafs cloud's words.
-        var cantWait: String?
-        /// What it's about: `hold`, `step`, `connection`, `proposal` or `check`, and its id.
-        var refKind: String
-        var refID: String
-        /// KIFF's id for the held call, when it's about one: what Refuse names.
-        var holdID: String?
-    }
-
-    /// The most of Done's cases sent by name. Decisions aren't cut: tafs cloud already caps them (every urgent
-    /// one kept), and `more` is its count of the rest.
-    static let wristCases = 2
-
-    var title: String
-    var when: String?
-    /// tafs cloud's word for urgent.
-    var urgent: String?
-    var decisions: [Decision]
-    /// tafs cloud's line for more decisions than shown.
-    var more: String?
-    /// Done's heading, and its first cases by name.
-    var done: String?
-    var doneCases: [String]
-    /// tafs cloud's line for the rest, which needs nothing now.
-    var rest: String?
 }
 
 /// Coach's answer on the wrist: its words, cut short, never its cards. Anything Coach asks

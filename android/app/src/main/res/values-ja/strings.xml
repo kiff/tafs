@@ -800,7 +800,7 @@
     <string name="chrome_release_prompt_username">%1$s にユーザー名を渡す</string>
     <string name="chrome_release_sensitive">このChromeで許可していない重要なサイトのため、許可できません。</string>
     <string name="chrome_release_title">保存したサインイン情報を入力しますか？</string>
-    <string name="chrome_release_unreadable">この入力は読み取れないため、許可できません。拒否はできます。</string>
+    <string name="chrome_release_unreadable">このアプリでは保存済みのサインイン情報を入力できないため、この手順は許可できません。拒否はできます。</string>
     <string name="chrome_release_username">ユーザー名またはメール</string>
     <string name="chrome_remove">ペアリングを解除</string>
     <string name="chrome_remove_named">%1$sのペアリングを解除</string>
@@ -1152,6 +1152,7 @@
     <string name="connect_apps_all">すべて</string>
     <string name="connect_apps_also_on_many">%1$sのCardにもあります</string>
     <string name="connect_apps_also_on_one">%1$sのCardにもあります</string>
+    <string name="connect_apps_ask_coach_first_message">tafのために%1$sを接続するのを手伝って。</string>
     <string name="connect_apps_clearing">消去しています…</string>
     <string name="connect_apps_column_app">アプリ</string>
     <string name="connect_apps_column_how">接続方法</string>
@@ -1169,6 +1170,7 @@
     <string name="connect_apps_search">アプリを検索</string>
     <string name="connect_apps_title">アプリを接続</string>
     <string name="connect_apps_used_by">%1$sが使用中</string>
+    <string name="connect_apps_why_through_coach">アプリはCoachを通じて接続します。Coachが案内するので、各tafが得るのはアカウントのすべてではなく、その仕事に必要な操作だけです。</string>
     <string name="connect_apps_your_connections">あなたの%1$sの接続</string>
     <string name="connect_apps_yours">あなたのもの</string>
     <string name="connect_apps_connect_taf_make_one">アプリはtafのために接続します。先にtafを作ってから、ここでアプリを接続してください。</string>

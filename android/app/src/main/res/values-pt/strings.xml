@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">Libertar o nome de utilizador para %1$s</string>
     <string name="chrome_release_sensitive">É um site sensível que não permitiu para este Chrome, por isso não pode ser permitido.</string>
     <string name="chrome_release_title">Preencher um início de sessão guardado?</string>
-    <string name="chrome_release_unreadable">Este preenchimento não pode ser lido, por isso não pode ser permitido. Pode sempre recusá-lo.</string>
+    <string name="chrome_release_unreadable">Esta app não permite preencher um início de sessão guardado, por isso este passo não pode ser permitido. Pode sempre recusá-lo.</string>
     <string name="chrome_release_username">Nome de utilizador ou email</string>
     <string name="chrome_remove">Desassociar</string>
     <string name="chrome_remove_named">Desassociar %1$s</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Todas</string>
     <string name="connect_apps_also_on_many">Também nos Cards de %1$s</string>
     <string name="connect_apps_also_on_one">Também no Card de %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Ajuda-me a ligar %1$s para um taf.</string>
     <string name="connect_apps_clearing">A limpar…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Como se liga</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Pesquisar apps</string>
     <string name="connect_apps_title">Ligar apps</string>
     <string name="connect_apps_used_by">Usada por %1$s</string>
+    <string name="connect_apps_why_through_coach">As apps ligam-se através do Coach: ele orienta-o, para que cada taf tenha apenas as ações de que o seu trabalho precisa, e não tudo o que está na sua conta.</string>
     <string name="connect_apps_your_connections">As suas ligações a %1$s</string>
     <string name="connect_apps_yours">As suas</string>
     <string name="connect_apps_connect_taf_make_one">As apps ligam-se para um taf. Crie primeiro um e depois ligue aqui as suas apps.</string>

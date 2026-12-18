@@ -10,16 +10,13 @@ final class RunWatchTests: XCTestCase {
         PlanqueClient.RunWatchFrame.read(status: status, contentType: type, step: step, at: at, body: body)
     }
 
-    /// Watch the run is on, as planque's watch is: a cloud connection on KIFF, to whoever manages the taf, and only that
-    /// case. Switched off, even that case is hidden.
+    /// Watch the run is offered for a cloud connection on KIFF, to whoever manages the taf, and only that case.
     func testWatchTheRunIsOfferedOnlyForACloudConnectionToWhoeverManagesTheTaf() {
-        XCTAssertTrue(RunWatch.on, "on, as planque's watch is")
         XCTAssertTrue(RunWatch.offered(way: "cloud", mode: .kiff, manages: true))
-        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: true, on: false))
-        XCTAssertTrue(RunWatch.offered(way: "cloud", mode: .kiff, manages: true, on: true))
-        XCTAssertFalse(RunWatch.offered(way: "chrome", mode: .kiff, manages: true, on: true))
-        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .sample, manages: true, on: true))
-        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: false, on: true))
+        XCTAssertFalse(RunWatch.offered(way: "chrome", mode: .kiff, manages: true))
+        XCTAssertFalse(RunWatch.offered(way: nil, mode: .kiff, manages: true))
+        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .sample, manages: true))
+        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: false))
     }
 
     /// The watched page is drawn only while the app is in front and the screen isn't captured: inactive or in the

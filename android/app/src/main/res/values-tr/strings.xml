@@ -834,7 +834,7 @@
     <string name="chrome_release_prompt_username">%1$s için kullanıcı adını ver</string>
     <string name="chrome_release_sensitive">Bu, bu Chrome için izin vermediğiniz hassas bir site, bu yüzden izin verilemez.</string>
     <string name="chrome_release_title">Kayıtlı bir giriş doldurulsun mu?</string>
-    <string name="chrome_release_unreadable">Bu doldurma okunamıyor, bu yüzden izin verilemez. Yine de reddedebilirsiniz.</string>
+    <string name="chrome_release_unreadable">Bu uygulama kayıtlı bir oturum açma bilgisinin doldurulmasına izin vermez, bu yüzden bu adıma izin verilemez. Yine de reddedebilirsiniz.</string>
     <string name="chrome_release_username">Kullanıcı adı veya e-posta</string>
     <string name="chrome_remove">Eşleştirmeyi kaldır</string>
     <string name="chrome_remove_named">Eşleştirmeyi kaldır: %1$s</string>
@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Tümü</string>
     <string name="connect_apps_also_on_many">Şu Card\'larda da: %1$s</string>
     <string name="connect_apps_also_on_one">Şu Card\'da da: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Bir taf için %1$s uygulamasını bağlamama yardım et.</string>
     <string name="connect_apps_clearing">Temizleniyor…</string>
     <string name="connect_apps_column_app">Uygulama</string>
     <string name="connect_apps_column_how">Nasıl bağlanır</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Uygulama ara</string>
     <string name="connect_apps_title">Uygulamaları bağla</string>
     <string name="connect_apps_used_by">Kullananlar: %1$s</string>
+    <string name="connect_apps_why_through_coach">Uygulamalar Coach üzerinden bağlanır: Coach size yol gösterir, böylece her taf hesabınızdaki her şeyi değil, yalnızca işinin gerektirdiği eylemleri alır.</string>
     <string name="connect_apps_your_connections">%1$s bağlantılarınız</string>
     <string name="connect_apps_yours">Sizin</string>
     <string name="connect_apps_connect_taf_make_one">Uygulamalar bir taf için bağlanır. Önce bir tane oluşturun, sonra uygulamalarını burada bağlayın.</string>
