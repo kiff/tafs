@@ -2946,7 +2946,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       state: "to_give", ...(connect ? { connect } : {}), ...(card ? { card } : {}), ...(together ?? {}),
       // Coach talks first (coachTalksFirst): its box stays open while these are to give, and the apps keep it open only on
       // this, never on a start they remember.
-      ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
+      talks_first: true,
       // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
       // signature. The apps say so with their own "approve on another device" line and offer no Give here.
       ...(VIEWS_ONLY.has(me?.approvalMode ?? "") ? { approves_here: false } : {}),
@@ -3174,13 +3174,12 @@ async function planNeeded(token: string, deps: Deps, lang: Lang): Promise<{ plan
 }
 
 /**
- * Coach talks before its own Cards (design/coach-talks-first-mockup, the owner's yes on 8 Dec), behind
- * `TAFS_COACH_TALKS_FIRST`: Coach's first start is its agent alone, a draft with no Cards (KIFF's `no_tools`),
+ * Coach talks before its own Cards (design/coach-talks-first-mockup, the owner's yes on 8 Dec): Coach's first start is its agent alone, a draft with no Cards (KIFF's `no_tools`),
  * signed by the device's key and never the fingerprint, whose key `POST /v1/setup` claims as ever. Coach then talks at
  * once: KIFF's gateway shows an agent only the tools a Card of its own covers, so with none it's offered no tafs cloud
  * tool, and every call to one is refused on the Card. Its tools and Cards come later, as `tools: {state: to_give}`,
  * under one fingerprint, when its plan first needs one: that submit is a confirmation and is never claimed, so Coach
- * keeps the one key. On only once KIFF takes a `no_tools` submit without the approval key.
+ * keeps the one key.
  */
 function coachTalksFirst(): { start: Record<string, unknown> } {
   return {
@@ -3196,7 +3195,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   // Where KIFF takes the agent-alone draft: a session that approves, and a view-only one (a computer with its key in
   // software, a phone with no fingerprint) whose claim KIFF seals to tafs cloud, so only while tafs cloud can open it.
   // Without that key a view-only session gets the start as before, never a box whose first Send can't start Coach.
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (VIEWS_ONLY.has(me.approvalMode ?? "") && await opensSealedClaims(deps)))) {
+  if ((APPROVING_MODES.has(me.approvalMode ?? "") || (VIEWS_ONLY.has(me.approvalMode ?? "") && await opensSealedClaims(deps)))) {
     return coachTalksFirst();
   }
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};

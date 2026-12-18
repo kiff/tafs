@@ -3,6 +3,24 @@
   "answer": {
     "setup": null,
     "tools": null,
-    "time_zone": "Europe/Paris"
+    "time_zone": "Europe/Paris",
+    "start": {
+      "state": "to_give",
+      "scheme": "kiff.request.v1",
+      "agent_id": "setup",
+      "talks_first": true,
+      "requests": [
+        {
+          "id": "draft",
+          "method": "POST",
+          "path": "/v1/me/agent-drafts",
+          "body": {
+            "agent_id": "setup",
+            "label": "Coach",
+            "no_tools": true
+          }
+        }
+      ]
+    }
   }
 }

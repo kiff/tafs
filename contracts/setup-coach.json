@@ -243,6 +243,7 @@
           "Tap, type and scroll in the app on your device while it drives"
         ]
       },
+      "talks_first": true,
       "coach_tools_step": {
         "title": "Give Coach its tools",
         "intro": "Coach needs these to look after your tafs.",
