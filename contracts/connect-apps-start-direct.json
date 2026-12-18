@@ -1,5 +1,5 @@
 {
-  "about": "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect: the app connected directly as the account's Coach, with no tools; the phone approves the grant as for any start. 409 no_coach before Coach is set up. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (no tools, a sign-in that asks the vendor for no more than reading); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "grant": {
       "id": "g-new"

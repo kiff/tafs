@@ -17608,13 +17608,18 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const body = parseBody(event);
       const entry = decodeURIComponent(parts[3] ?? "");
       if (body.login !== undefined && !validLogin(body.login)) throw new HTTPError(400, "login is one email address: no space, colon, slash or other character", { code: "login_invalid" });
-      // No taf: Connected apps connects the app directly, as the account's Coach with no tools. planque
-      // holds the sign-in, nothing is callable on it, and a taf that later uses the app reuses it with only the tools its
-      // owner approves (listed meanwhile as `signed_in`).
+      // No taf: Connected apps connects the app directly, as the account's Coach, asking planque for a direct start: a
+      // sign-in with no tools that asks the vendor for no more than reading. Only an entry planque's catalog marks
+      // `direct` is started, so an app whose sign-in would be wider (a Google app with no read-only scope) connects
+      // through a taf, and a catalog that can't be read, or a planque that doesn't mark it, starts nothing. A taf that
+      // later uses the app reuses the sign-in with only the tools its owner approves (listed meanwhile as `signed_in`).
       if (body.taf === undefined) {
         const coach = await coachOf(me.tenantID, deps);
         if (!coach) throw new HTTPError(409, "Coach isn't set up on this account yet, so there's no one to connect the app for", { code: "no_coach" });
-        return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined);
+        const row = await listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry.replace(/@\d+$/, "").replace(/^connector:[^:]+:/, ""))
+          .then((page) => page.apps.find((a) => a.entry === entry)).catch(() => undefined);
+        if (row?.direct !== true) throw new HTTPError(409, "This app connects through a taf: ask Coach to set one up that uses it", { code: "direct_not_offered" });
+        return await startApp(fetchFn, deps.planqueBase, me.tenantID, bearer(event), entry, coach, undefined, body.login as string | undefined, true);
       }
       if (typeof body.taf !== "string") throw new HTTPError(400, "taf is the taf this connection is for, or left out to connect the app directly");
       const taf = await owned(me, body.taf, deps);

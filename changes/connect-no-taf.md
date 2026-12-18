@@ -1,1 +1,1 @@
-- **Connected apps:** an app can be connected straight from the list, with no taf yet. It's connected for Coach with no actions, and a taf that uses it later asks only for what it needs.
+- **Connected apps:** an app can be connected straight from the list, with no taf yet, where it can be connected for reading only. Its sign-in carries no actions; a taf that uses it later gets only the tools its owner approves on its Card.

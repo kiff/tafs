@@ -12764,13 +12764,13 @@ describe("Connect apps: which taf a connection goes to", () => {
       if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog?") || url === "https://planque.test/v1/accounts/t_acme/catalog") return ok({ entries: [
         { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" },
         { entry: "connector:p:gmail", vendor: "gmail", title: "Gmail", how: "oauth", state: "available" },
-        { entry: "typeform@1", vendor: "Typeform", title: "Typeform", how: "oauth", state: "available" },
+        { entry: "typeform@1", vendor: "Typeform", title: "Typeform", how: "oauth", state: "available", direct: true },
         // An entry whose slug isn't its vendor's: only the catalog says it's Stripe.
         { entry: "acme-pay@2", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" },
       ] });
       if (url.includes("/catalog/") && url.endsWith("/grants") && init?.method === "POST") {
-        const sent = JSON.parse(String(init.body)) as { agent: string; login?: string };
-        started.push(`${decodeURIComponent(url.split("/catalog/")[1]!.replace(/\/grants$/, ""))} for ${sent.agent}${sent.login ? ` as ${sent.login}` : ""}`);
+        const sent = JSON.parse(String(init.body)) as { agent: string; login?: string; direct?: boolean };
+        started.push(`${decodeURIComponent(url.split("/catalog/")[1]!.replace(/\/grants$/, ""))} for ${sent.agent}${sent.login ? ` as ${sent.login}` : ""}${sent.direct ? " direct" : ""}`);
         return ok({ grant: { id: "g-new" } });
       }
       if (url === "https://planque.test/v1/accounts/t_acme/connections") return ok({ connections: [
@@ -12897,11 +12897,19 @@ describe("Connect apps: which taf a connection goes to", () => {
     expect(before).toMatchObject({ status: 409, body: { code: "no_coach" } });
     expect(before.started).toEqual([]);
     w.tafs.held.set(`t_acme#taf-ssss0000000000000000`, { id: "taf-ssss0000000000000000", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "s", created: "2026-10-14T09:00:00Z" });
-    // An app no taf uses: started all the same, for Coach's agent, with the owner's login where given.
+    // An app no taf uses, that planque marks direct: started all the same, for Coach's agent, as a direct start, with
+    // the owner's login where given.
     const r = await post(w, "typeform@1", undefined as unknown as string, { login: "owner@shop.test" });
     expect(r).toMatchObject({ status: 200, body: { grant: { id: "g-new" } } });
-    expect(r.started).toEqual(["typeform@1 for setup-acme as owner@shop.test"]);
-    contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect: the app connected directly as the account's Coach, with no tools; the phone approves the grant as for any start. 409 no_coach before Coach is set up.", r.body);
+    expect(r.started).toEqual(["typeform@1 for setup-acme as owner@shop.test direct"]);
+    // An app planque doesn't mark direct (a Google app, whose sign-in with no taf would ask more than reading), or one
+    // the catalog doesn't list: refused, and nothing starts. A taf's start of the same app isn't direct.
+    for (const entry of ["connector:p:gmail", "nowhere@1"]) {
+      const refused = await post(w, entry, undefined as unknown as string);
+      expect(refused).toMatchObject({ status: 409, body: { code: "direct_not_offered" } });
+      expect(refused.started).toEqual([]);
+    }
+    contract("connect-apps-start-direct", "POST /v1/connect/apps/{entry} with no taf (body {} or {login}), from Connected apps' Connect, for an app the list marks direct: true: started as the account's Coach, as planque's direct start (no tools, a sign-in that asks the vendor for no more than reading); the phone approves the grant as for any start. 409 no_coach before Coach is set up; 409 direct_not_offered for an app the list doesn't mark direct.", r.body);
     expect((await post(w, "typeform@1", undefined as unknown as string, { login: "not one" })).body).toMatchObject({ code: "login_invalid" });
     // Someone who can't manage Cards connects nothing, and a taf that isn't a string is refused.
     const viewer = await post(w, "typeform@1", undefined as unknown as string, { token: "viewer" });

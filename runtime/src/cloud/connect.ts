@@ -28,6 +28,11 @@ export interface CatalogApp {
   state: "available" | "connected" | "needs_reconnect" | "signed_in" | "needs_setup";
   /** For `needs_setup`: the line the apps show in place of Connect. */
   words?: string;
+  /**
+   * planque connects this entry with no taf (Connected apps' own Connect): a sign-in that grants no tools, and asks the
+   * vendor for no more than reading. Absent where planque doesn't: such an app connects through a taf only.
+   */
+  direct?: true;
   grant?: string;
   /**
    * The key goes with the owner's own login at the vendor, an email (planque's `login`, Zendesk's "{login}/token"):
@@ -177,6 +182,7 @@ export async function listApps(fetchFn: Fetch, base: string, tenant: string, bea
       ...(typeof e.icon === "string" && e.icon.startsWith("https://") ? { icon: e.icon } : {}),
       how, state, ...(state === "needs_setup" ? { words: NEEDS_SETUP_WORDS } : {}), ...(typeof e.grant === "string" ? { grant: e.grant } : {}),
       ...(how === "key" && e.login === true ? { login: true as const } : {}),
+      ...(e.direct === true ? { direct: true as const } : {}),
       ...provedOf(e.proved),
     });
   }
@@ -420,13 +426,13 @@ function ordered(apps: CatalogApp[], q: string): CatalogApp[] {
  * Starts a connection of entry for agent, the taf's KIFF agent: the grant to approve, nothing signed. `login` is the
  * owner's login at the vendor, for an entry the catalog lists with `login: true`; planque refuses one it doesn't take.
  */
-export async function startApp(fetchFn: Fetch, base: string, tenant: string, bearer: string, entry: string, agent: string, agentName?: string, login?: string): Promise<{ grant: unknown; needs_key?: true }> {
+export async function startApp(fetchFn: Fetch, base: string, tenant: string, bearer: string, entry: string, agent: string, agentName?: string, login?: string, direct = false): Promise<{ grant: unknown; needs_key?: true }> {
   if (!ENTRY.test(entry)) throw new ConnectError(404, "no such app in the catalog");
   if (isQonto(entry)) throw new ConnectError(400, QONTO_NOT_OFFERED);
   if (login !== undefined && !validLogin(login)) throw new ConnectError(400, "login is one email address: no space, colon, slash or other character");
   const got = await call(fetchFn, `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/catalog/${encodeURIComponent(entry)}/grants`, bearer,
     // The taf's name, one line, for the words the owner reads and signs ("Connect Gmail for Refunds").
-    { method: "POST", body: { agent, ...(agentName ? { agent_name: agentName.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 60).trim() } : {}), ...(login !== undefined ? { login } : {}) } }) as { grant?: unknown; needs_key?: unknown };
+    { method: "POST", body: { agent, ...(direct ? { direct: true } : {}), ...(agentName ? { agent_name: agentName.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").trim().slice(0, 60).trim() } : {}), ...(login !== undefined ? { login } : {}) } }) as { grant?: unknown; needs_key?: unknown };
   if (!got.grant || typeof got.grant !== "object") throw new ConnectError(502, "planque didn't answer; try again");
   return { grant: got.grant, ...(got.needs_key === true ? { needs_key: true as const } : {}) };
 }
