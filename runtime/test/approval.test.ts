@@ -5546,6 +5546,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         const r = await off.tap();
         expect(r, name).toMatchObject({ outcome: "answered" });
         expect(String(r.answer), name).toContain("failed: the rules notice the owner agreed writes KIFF's own count");
+        // The rules name the tool as planque lists it ("create_invoice"); the person's note names it by its title.
+        expect(r, name).toMatchObject({ note: WORDS.rulesFigures("Create a draft invoice") });
         expect(off.s.checks, name).toEqual([]);
       }
     });
