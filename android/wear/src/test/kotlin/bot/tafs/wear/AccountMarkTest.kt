@@ -122,7 +122,7 @@ class AccountMarkTest {
   private var wipes = 0
 
   private fun model(phone: PhoneLink) = WatchModel(
-    phone, now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" }, reviewFirst = true,
+    phone, now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" },
     drafts = drafts, inboxStore = inbox, cache = cache, thread = thread, marks = marks, wiped = { wipes++ },
   )
 
@@ -505,8 +505,7 @@ class AccountMarkTest {
   }
 
   private fun signedOutModel(signIn: SignIn) = WatchModel(
-    Phone(asA), now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" },
-    reviewFirst = true, drafts = drafts, inboxStore = inbox, cache = cache, thread = thread, marks = marks, wiped = { wipes++ },
+    Phone(asA), now = { t }, unlocked = { true }, secure = { true }, tile = TileCount(tile), newClientId = { "w_000000bb" }, drafts = drafts, inboxStore = inbox, cache = cache, thread = thread, marks = marks, wiped = { wipes++ },
     signIn = signIn,
   ).also { it.signOutHere() }
 

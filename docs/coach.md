@@ -666,7 +666,12 @@ things (`runtime/src/cloud/approval.ts`):
   the default for a figure that says none. Each Card covering the tool then has the `on_exceed` of
   the agreed figures it carries (the tool's when it carries none), so two figures with different
   answers on one Card are refused: one Card has one `on_exceed` (`rules_on_exceed`, naming the
-  split). The same notice shown again with another figure's `over` is other rules. **A limit the
+  split). **A read agreed as asking each time is asked each time** (`rules_ask_unheld`): a read whose
+  rule is `over: ask` with no figure ("Asks you each time for now") is refused when every grant covering
+  it carries KIFF's `gate` and none asks (`gate: asks`, or `gate_else: asks` past a hand-out). KIFF's gate
+  is the one word read: a signed `kind` that lowers the class, or a tool KIFF classes as a read, runs every
+  call unasked, whatever the Card's shape (a Setup Eval, 18 Dec: the charge read agreed as asking, signed
+  with gate `none`). One covering Card that asks is enough (KIFF reads every Card covering a call together, each must have room); with none that asks, a grant with no gate (KIFF has no class stored under that name) proves nothing and is refused too, with the answer to name the tool as KIFF's connection list does. A read agreed as going ahead is never this check's. The same notice shown again with another figure's `over` is other rules. **A limit the
   owner never agreed is refused** (`rules_unagreed_figure`): on a tool whose rule has figures, any
   figure a Card adds for a quantity and window the rule doesn't name, in any window (each call's, a
   day's, `rolling_1h`, `rolling_24h`, `rolling_7d`, `lifetime`). Coach hears that one figure, and to
