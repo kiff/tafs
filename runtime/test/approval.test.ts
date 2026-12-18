@@ -842,10 +842,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // 3. Two day totals on the same amount, both refused, even on one Card: not signed.
     draft([daily([day(20_000), day(30_000)])]);
     expect((await ask()).note).toBe(WORDS.dayTotalTwice("Refund a charge"));
-    // 4. An amount over a day beside a count over a day: not twice, but a count on a money tool isn't signed either. Its
-    // rules count its calls, so they give no Cards: Coach asks the owner, before any draft shape is read.
-    draft([daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]);
-    expect(String((await ask()).answer)).toContain("the rules count its calls");
+    // 4. An amount over a day beside a count over a day: not twice. A count of a money tool's calls is a total KIFF bounds it
+    // by (kiff/cloud BoundedMoney), so the rules that hold both give a Card holding both, and it's signed.
+    draft(ruled(s.grants, [daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]));
+    expect(await ask()).toMatchObject({ outcome: "sign" });
     // 5. An amount over a day beside a total for each item: different totals, signed. (An hour's total isn't one an owner
     // can agree to: a notice's total without per is a call's or a day's, rules.ts limitsOf.)
     draft(ruled(s.grants, [daily([day(20_000), day(1000, { per: "charge" })])]));
@@ -1233,39 +1233,25 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await ask()).answer ?? "").not.toContain("with no mark");
   });
 
-  // The Card as lines by category (the card-lines design): where they're on for the account, a draft is signed only with
-  // lines that say what its Cards do, checked by id against them; off, a draft is signed as before, with or without lines.
-  it("signs a draft with the Card's lines only where they say what its Cards do, behind TAFS_CARD_LINES", async () => {
+  // The Card as lines by category: KIFF draws the lines the owner reads from the Cards themselves (kiff/cloud#802), and a
+  // draft's read serves them as `category_lines`, never Coach's own `lines`. With the lines on, a draft is signed on its
+  // Cards' checks alone: Run 7 of the Setup Eval (18 Dec) had every draft refused for "no lines" once KIFF stopped keeping them.
+  it("signs a draft as KIFF serves it, with KIFF's own lines and none of Coach's, whether the Card's lines are on or off", async () => {
     const s = services();
     const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
     const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
-    const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
-      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const kiffs = [{ group: "goes_ahead", category: "read", text: "Reads your customers" }];
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draw = (more: Record<string, unknown> = {}) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], ...more }; };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], category_lines: kiffs } as never;
     const was = process.env.TAFS_CARD_LINES;
     try {
       delete process.env.TAFS_CARD_LINES;
-      draw();
       expect(await ask()).toMatchObject({ outcome: "sign" });
       process.env.TAFS_CARD_LINES = "on";
-      const none = await ask();
-      expect(none).toMatchObject({ outcome: "answered" });
-      expect(String(none.answer)).toContain("failed: the draft carries no lines");
-      draw({ lines });
       expect(await ask()).toMatchObject({ outcome: "sign" });
-      draw({ lines: [{ ...lines[0], group: "cant" }, lines[1]] });
-      const r = await ask();
-      expect(r).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer)).toContain("the line for read is in a group its Cards don't make true: put it under goes_ahead.");
-      // A redraft code: the chat's precheck answers it before the card is drawn, so the owner never approves a Card
-      // whose lines are refused and then its redraft. The owner reads a lines refusal's own words, never another's.
-      expect(REDRAFT_CODES.has("card_lines")).toBe(true);
-      expect(r.answer).toContain(REFUSAL_CLOSED);
-      expect(r.note).toBe(WORDS.cardLines);
-      expect(r.note).not.toBe(WORDS.rulesFigures("refunds-x"));
+      expect(REDRAFT_CODES.has("card_lines")).toBe(false);
     } finally {
       if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
     }
@@ -1716,46 +1702,6 @@ describe("a half-made connection from an earlier conversation: resumed only for 
       session: "sess1", sessionStarted: async () => NOW.toISOString(), ...over,
     });
     const DRAFT = { grant: "g_1", draft: "drf_1", shown_draft: "v3" };
-
-    // A doors read that fails while the lines are checked: the card is read again, never an error thrown out of the check.
-    it("reads the card again when the taf's doors can't be read for its lines", async () => {
-      const s = services();
-      const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
-      const g = grant({ status: "connected" }, { tools });
-      s.grants = [g];
-      const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
-        aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
-      const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
-        { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], lines };
-      const was = process.env.TAFS_CARD_LINES;
-      process.env.TAFS_CARD_LINES = "on";
-      try {
-        const doorsOf = async () => { throw new Error("doors store down"); };
-        expect(await checkDraft(DRAFT, ctxOf(s, { doorsOf }), [g as unknown as ApprovalGrant])).toMatchObject({ outcome: "read_again", code: "doors_unread" });
-      } finally {
-        if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
-      }
-    });
-
-    // The same on a taf with no app whose draft carries Cards (its item Cards): its lines are checked as an app taf's are,
-    // and a doors read that fails reads the card again, never signs on lines nobody checked.
-    it("reads the card again when a no-app taf's doors can't be read for its item lines", async () => {
-      const s = services();
-      const write = { id: "items-write", subject: "filter-reminder", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
-      const lines = [{ group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
-        { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
-      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: "filter-reminder", label: "Water filter", cards: [write], lines };
-      const was = process.env.TAFS_CARD_LINES;
-      process.env.TAFS_CARD_LINES = "on";
-      try {
-        const doorsOf = async () => { throw new Error("doors store down"); };
-        const card = { draft: "drf_items" };
-        expect(await checkNoApp({ draft: "drf_items", shown_draft: "v1", card }, ctxOf(s, { doorsOf, itemsReady: async () => true }))).toMatchObject({ outcome: "read_again", code: "doors_unread" });
-      } finally {
-        if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
-      }
-    });
 
     it("another taf's draft over an earlier grant: refused on the read too, before a card is drawn", async () => {
       const s = services();
@@ -5696,20 +5642,13 @@ describe("a taf with no app and its item Cards", () => {
     expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
   });
 
-  // With the Card's lines on, a taf with no app is checked as one with an app: its item Cards' lines say what they do, by
-  // category and id, or the draft isn't signed (a Security read: the item lines had shown unchecked).
-  it("checks a no-app taf's item lines where the Card's lines are on, as an app taf's are", async () => {
-    const lines = [{ group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
-      { group: "goes_ahead", category: "read", words: "Reads its own items" },
-      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+  // KIFF draws a no-app taf's item lines from its Cards too (kiff/cloud#802): with the Card's lines on, the draft is signed
+  // as KIFF serves it, with none of Coach's lines.
+  it("signs a no-app taf's item Cards as KIFF serves them where the Card's lines are on", async () => {
     const was = process.env.TAFS_CARD_LINES;
     process.env.TAFS_CARD_LINES = "on";
     try {
-      expect(await ask(ready())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
-      const withLines = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines }; return s; };
-      expect(await ask(withLines())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-      const wrong = () => { const s = ready(); s.drafts.drf_items = { ...s.drafts.drf_items!, lines: [{ ...lines[0], group: "cant" }, lines[1], lines[2]] }; return s; };
-      expect(await ask(wrong())).toMatchObject({ outcome: "answered", note: WORDS.cardLines });
+      expect(await ask(ready())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
     } finally {
       if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
     }
