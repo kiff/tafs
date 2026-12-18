@@ -1,1 +1,1 @@
-
+- **tafs cloud and Coach:** the reads' Card carries KIFF's own count marked as KIFF's, so the owner never sees "10,000 calls a day" on it, and a draft with it unmarked is answered with the fix. A count Coach proposed is never drawn as the owner's, and a money write's protections ("one refund per payment") are proposed first. A browser taf's rules say its protections in words, never a count of its job (`draft-the-card@100`). See [docs/coach.md](docs/coach.md).
