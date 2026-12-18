@@ -144,7 +144,11 @@ function net(s: Services) {
       const body = JSON.parse(String(init?.body)) as { cards: Array<{ id: string }> };
       (s.previews ??= []).push(body);
       if (s.previewDown) return new Response("{}", { status: s.previewDown });
-      return new Response(JSON.stringify({ card_title: "Refunds", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF: ${c.id}`] })) }), { status: 200 });
+      // KIFF words the rows in the request's language (its replyLanguage), English when none is sent.
+      const h = init?.headers;
+      const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
+      const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
+      return new Response(JSON.stringify({ card_title: "Refunds", cards: body.cards.map((c) => ({ id: c.id, lines: [`${said}: ${c.id}`] })) }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
@@ -4219,6 +4223,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       t.s.previewDown = undefined;
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+      // In French: KIFF is asked in the reader's language, and its French rows are kept apart from the English ones.
+      const fr = await notice({ "accept-language": "fr" });
+      const frCards = fr.cards as Array<{ id: string; lines: string[] }>;
+      expect(frCards.every((c) => c.lines[0] === `KIFF (fr): ${c.id}`)).toBe(true);
+      expect(fr.rows_digest).not.toBe(on.rows_digest);
+      expect((await notice()).rows_digest).toBe(on.rows_digest);
+      // The Agree's rows are rebuilt in the language the app reads in: the French rows drawn pass in French, the English
+      // ones don't.
+      const agreeIn = (lang: string, digest: unknown) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: digest }, { "accept-language": lang });
+      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agreeIn("fr", fr.rows_digest)).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     } finally {
       delete process.env.TAFS_NOTICE_ROWS;
       forgetNoticePreviews();

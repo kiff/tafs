@@ -7,6 +7,7 @@
  * KIFF's preview. The chat read (handler.ts, noticeRowsShown) reads the grants, KIFF's classes and KIFF's preview.
  */
 import { createHash } from "node:crypto";
+import { canonical } from "./jcs.js";
 import { type Brief, cardsFor, moneyWriteCards } from "./cards.js";
 import { type AgreedRule, isCheckoutPay, ruleOf } from "./rules.js";
 
@@ -61,7 +62,7 @@ export function ruleIndexOf(card: Built, brief: Brief, rules: readonly AgreedRul
 
 /** The digest of the rows the owner is shown: the Agree is signed over exactly these (rulesAgreement checks it). */
 export function rowsDigest(cards: readonly unknown[]): string {
-  return createHash("sha256").update(JSON.stringify(cards)).digest("hex");
+  return createHash("sha256").update(canonical(cards)).digest("hex");
 }
 
 /**

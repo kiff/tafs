@@ -4410,7 +4410,10 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
     const brief = briefOf(agent, ours as unknown as BriefGrant[], classes, rules);
     const draft = noticeDraft(brief);
     if ("error" in draft) return shown(c, withError(notice, draft.error));
-    const key = `${me.tenantID}#${JSON.stringify(draft.body)}`;
+    // KIFF words the rows in the reader's language (every KIFF call carries the app's Accept-Language, withKIFFLanguage),
+    // so they're kept, and an Agree's rows rebuilt, per language: the digest compares the rows the person read.
+    const lang = langOf(event);
+    const key = `${me.tenantID}#${lang}#${JSON.stringify(draft.body)}`;
     let kept = noticePreviews.get(key);
     if (!kept || now - kept.at > NOTICE_PREVIEW_MS) {
       const preview = await previewDraft(token, draft.body, deps.fetch, deps.kiffBase).catch(() => undefined);
