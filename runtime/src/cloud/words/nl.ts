@@ -168,7 +168,7 @@ export const nl: Words = {
   approval_kind_lowered: (tool: string) => `Deze Card zou "${tool}" je minder laten vragen dan KIFF voorschrijft. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_browse_act_opens: (tool: string) => `Deze Card zou niet zeggen dat "${tool}" je voor elke invulling of klik op je telefoon vraagt, zoals KIFF doet. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_no_card: `Dit concept heeft geen Card, dus het dekt geen enkel hulpmiddel van het taf. Er is niets goedgekeurd. Coach stelt het opnieuw op.`,
-  approval_registered_name: (asked: string, given: string) => `Deze Card noemt "${asked}", maar de koppeling geeft het taf dat hulpmiddel als "${given}". Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
+  approval_registered_name: (tool: string) => `Deze Card noemt "${tool}" bij de naam van een andere koppeling, niet bij de naam die de koppeling van het taf het geeft. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_lifetime_cap: (tool: string) => `Deze Card zou "${tool}" in totaal maar een vast aantal keer laten draaien, voor alle items samen en niet per item. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_lifetime_sum: (tool: string) => `Deze Card zou "${tool}" voor altijd tot een totaalbedrag beperken, voor alle items samen, en dat was niet afgesproken. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_day_total_twice: (tool: string) => `Deze Card zou twee dagtotalen voor "${tool}" instellen, waardoor er één boven de limiet anders kan beslissen dan afgesproken. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
@@ -209,6 +209,7 @@ export const nl: Words = {
   setup_versions_original: "Werkt met de oorspronkelijke definitie",
   setup_custody_provider: "Je inlog wordt bewaard door onze inlogpartner; het taf ziet die nooit.",
   setup_custody_planque: "Je inlog wordt verzegeld bewaard door tafs; het taf ziet die nooit.",
+  setup_custody_chrome: "Je inlog blijft in je eigen Chrome; tafs bewaart die niet.",
   setup_site_sign_in_title: "Inloggen op een site",
   setup_site_sign_in_words: "Je logt zelf in, in een live weergave van de browser van het taf. Wat je typt gaat naar de site, nooit naar het taf. Tik op Klaar als je binnen bent.",
   // Browser batch 2: English until the language review's lines replace them.

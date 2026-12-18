@@ -162,7 +162,7 @@ export const lt: Words = {
   approval_kind_lowered: (tool: string) => `Šis Card leistų „${tool}“ klausti jūsų rečiau, nei nustato KIFF. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_browse_act_opens: (tool: string) => `Šis Card nesakytų, kad „${tool}“ prieš kiekvieną užpildymą ar paspaudimą klausia jūsų telefone, kaip tai daro KIFF. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_no_card: "Šiame Card juodraštyje nėra Card, todėl jis neapima nė vieno taf įrankio. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
-  approval_registered_name: (asked: string, given: string) => `Šiame Card įrašytas „${asked}“, bet ryšys taf šį įrankį suteikia kaip „${given}“. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  approval_registered_name: (tool: string) => `Šiame Card „${tool}“ įrašytas kito ryšio vardu, o ne tuo, kurį jam suteikia taf ryšys. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_lifetime_cap: (tool: string) => `Šis Card leistų įrankį „${tool}“ naudoti tik tam tikrą skaičių kartų iš viso, visiems įrašams kartu, o ne kiekvienam atskirai. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_lifetime_sum: (tool: string) => `Šis Card apribotų įrankį „${tool}“ bendra suma per visą jo gyvavimą, visiems įrašams kartu, ko nebuvo sutarta. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_day_total_twice: (tool: string) => `Šis Card nustatytų įrankiui „${tool}“ dvi dienos sumas, todėl viena galėtų viršijimą spręsti kitaip, nei buvo sutarta. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
@@ -203,6 +203,7 @@ export const lt: Words = {
   setup_versions_original: "Veikia pagal pradinį apibrėžimą",
   setup_custody_provider: "Jūsų prisijungimą saugo mūsų prisijungimo partneris; taf jo niekada nemato.",
   setup_custody_planque: "Jūsų prisijungimą užsandarintą saugo tafs; taf jo niekada nemato.",
+  setup_custody_chrome: "Jūsų prisijungimas lieka jūsų pačių Chrome; tafs jo nesaugo.",
   setup_site_sign_in_title: "Prisijungti prie svetainės",
   setup_site_sign_in_words: "Prisijungiate patys, tiesioginiame taf naršyklės vaizde. Tai, ką įvedate, patenka svetainei, niekada ne taf. Kai prisijungsite, bakstelėkite Atlikta.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

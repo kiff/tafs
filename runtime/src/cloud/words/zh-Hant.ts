@@ -162,7 +162,7 @@ export const zhHant: Words = {
   approval_kind_lowered: (tool: string) => `此 Card 會讓「${tool}」詢問你的次數少於 KIFF 設定的程度。未核准任何內容。Coach 會重新擬定。`,
   approval_browse_act_opens: (tool: string) => `此 Card 不會說明「${tool}」在每次填寫或點按前都會在你的手機上詢問你，而 KIFF 會這樣做。未核准任何內容。Coach 會重新擬定。`,
   approval_no_card: "此 Card 草稿沒有 Card，因此不涵蓋 taf 的任何工具。未核准任何內容。Coach 會重新擬定。",
-  approval_registered_name: (asked: string, given: string) => `此 Card 指名「${asked}」，但連線提供給 taf 的該工具名稱是「${given}」。未核准任何內容。Coach 會重新擬定。`,
+  approval_registered_name: (tool: string) => `此 Card 以另一個連線的名稱指名「${tool}」，而不是 taf 的連線給它的名稱。未核准任何內容。Coach 會重新擬定。`,
   approval_lifetime_cap: (tool: string) => `此 Card 只允許「${tool}」總共使用固定次數，是所有項目合計，而非每個項目各自計算。未核准任何內容。Coach 會重新擬定。`,
   approval_lifetime_sum: (tool: string) => `此 Card 會以整個存續期間的總金額限制「${tool}」，是所有項目合計，而這並未經同意。未核准任何內容。Coach 會重新擬定。`,
   approval_day_total_twice: (tool: string) => `此 Card 會為「${tool}」設定兩個每日總額，因此其中一個對超出上限的決定可能與同意的內容不同。未核准任何內容。Coach 會重新擬定。`,
@@ -203,6 +203,7 @@ export const zhHant: Words = {
   setup_versions_original: "依原始定義執行",
   setup_custody_provider: "您的登入由我們的登入夥伴保管；taf 永遠看不到。",
   setup_custody_planque: "您的登入由 tafs 密封保管；taf 永遠看不到。",
+  setup_custody_chrome: "您的登入留在您自己的 Chrome 中；tafs 不會保管。",
   setup_site_sign_in_title: "登入網站",
   setup_site_sign_in_words: "由您自己登入，在 taf 瀏覽器的即時檢視中。您輸入的內容會傳給網站，永遠不會傳給 taf。進入後請點一下「完成」。",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

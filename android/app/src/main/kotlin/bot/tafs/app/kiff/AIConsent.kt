@@ -14,10 +14,28 @@ data class AIConsent(
   val at: String? = null,
   val version: String = "",
   val words: AIConsentWords = AIConsentWords(),
+  /** The version the yes was given to, when tafs cloud still counts a yes at an earlier one. */
+  @SerialName("given_version") val givenVersion: String? = null,
+  /** For a yes at an earlier version: what's new, and the current version's lines, shown once (tafs cloud's `upgrade`). */
+  val upgrade: AIConsentUpgrade? = null,
 ) {
   /** tafs cloud sent the screen's words: a title, a line, Allow and Not now. Without them nothing is drawn, never a blank sheet. */
   val drawable: Boolean get() = words.title.isNotBlank() && words.lines.any { it.isNotBlank() } && words.allow.isNotBlank() && words.notNow.isNotBlank()
+
+  /**
+   * A yes tafs cloud still counts, given to an earlier version, with what's new to show once: drawn only when it sent every word
+   * of it (what's new, a current line, and the screen's own words), never a part.
+   */
+  val upgradeDrawable: Boolean
+    get() = given && drawable && upgrade != null && upgrade.whatsNew.isNotBlank() && upgrade.lines.any { it.isNotBlank() }
 }
+
+/** What's new since the version a yes was given to, and the current version's lines, as tafs cloud serves them. */
+@Serializable
+data class AIConsentUpgrade(
+  @SerialName("whats_new") val whatsNew: String = "",
+  val lines: List<String> = emptyList(),
+)
 
 @Serializable
 data class AIConsentWords(

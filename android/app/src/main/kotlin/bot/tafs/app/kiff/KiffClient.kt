@@ -283,6 +283,29 @@ class KiffClient(
     sendJson("POST", "$WINDOW/${escaped(held.id)}/close", JsonObject(emptyMap()), signedBy = sign)
   }
 
+  /**
+   * The person is using the app (a touch, a key): KIFF slides the held window five minutes from now (`POST /v1/me/window/{id}/renew`,
+   * an empty body signed by the device key, [sign]). The window KIFF answers is kept. One KIFF no longer holds open for this session
+   * (409 `window_required`, 404 `no_such_window`) is forgotten, so the next approval asks for the fingerprint, and answers null.
+   * Anything else (offline, 503) changes nothing here and is thrown: the window ends at KIFF's own time.
+   */
+  suspend fun renewWindow(held: ApprovalWindow? = window, sign: (ByteArray) -> String): ApprovalWindow? {
+    held ?: return null
+    val slid = try {
+      json.decodeFromString<WindowRead>(String(sendJson("POST", "$WINDOW/${escaped(held.id)}/renew", JsonObject(emptyMap()), signedBy = sign))).window
+    } catch (e: KiffError.Server) {
+      if (e.status == 409 || e.status == 404) {
+        if (window?.id == held.id) window = null
+        return null
+      }
+      throw e
+    }
+    // Kept only while it's still the window this phone holds: one closed or replaced meanwhile stays as it is. A 200 that answers
+    // this window closed, or another one, is forgotten as a 409 is: the next approval asks for the fingerprint, never tries it.
+    if (window?.id == held.id) window = slid?.takeIf { it.id == held.id && it.open }
+    return slid
+  }
+
   /** The held call's page in KIFF, where it can be answered today. */
   /** The held call's page in KIFF, in the language the app's lines resolved to (`lang`); the browser's is KIFF's fallback. */
   fun answerPage(exceptionId: String, language: String = bot.tafs.app.model.Res.pageLanguage): String =
@@ -797,6 +820,11 @@ class KiffClient(
     sendJson("POST", "/v1/connections/batch", body, gateway = true)
   }
 
+  /** [connectBatch] for a computer's ask: its stored bytes as KIFF holds them, naming the ask (`Kiff-Ask`), which KIFF closes. */
+  suspend fun connectBatchAsked(stored: ByteArray, ask: String) {
+    sendJson("POST", "/v1/connections/batch", null, gateway = true, raw = stored, extra = mapOf(Asks.HEADER to ask))
+  }
+
   /** Submits a draft exactly as tafs cloud sent it (Coach's Cards, `tools.card.body`): from the phone, signed by the approval key, it is issued at once. */
   suspend fun submitDraft(body: JsonObject) {
     sendJson("POST", "/v1/me/agent-drafts", body)
@@ -1272,8 +1300,8 @@ class KiffClient(
       if (isDevice(path)) return true
       // Registering one of the account's passkeys, or removing one.
       if (path == PASSKEYS || isPasskey(path)) return true
-      // Opening an approval window, and closing it (kiff/tafs#494).
-      if (path == WINDOW || (path.startsWith("$WINDOW/") && path.endsWith("/close"))) return true
+      // Opening an approval window, closing it (kiff/tafs#494), and renewing it by use: KIFF takes a renewal only device-signed.
+      if (path == WINDOW || (path.startsWith("$WINDOW/") && (path.endsWith("/close") || path.endsWith("/renew")))) return true
       if (path.startsWith("$DID_THIS_HAPPEN/")) return true
       val parts = path.split("/")
       // Groups and sharing: each change is the person's act behind their confirmation. A group,

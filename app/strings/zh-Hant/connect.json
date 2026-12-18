@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": " 再次連接時，會請您核准並重新登入。",
   "connect.connection_is": "此連線{status}。",
   "connect.connection_is_because": "此連線{status}：{reason}",
+  "connect.connection_not_on_phone": "這個連線不在這部手機上。",
   "connect.connections_could_not_disconnected_disconnect": " 無法移除它的 {left} 個 App 的存取權限：請在「連接 App」中移除。",
   "connect.connections_disconnected": " 它對 App 的存取權限已移除。",
   "connect.could_not_cleared_try_again": "無法清除 {left} 項。請再試一次。",

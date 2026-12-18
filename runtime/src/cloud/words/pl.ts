@@ -168,7 +168,7 @@ export const pl: Words = {
   approval_kind_lowered: (tool: string) => `Ta Card pozwoliłaby „${tool}” pytać cię rzadziej, niż ustala KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_no_card: `Ten szkic nie ma żadnej Card, więc nie obejmuje żadnego narzędzia tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
-  approval_registered_name: (asked: string, given: string) => `Ta Card wymienia „${asked}”, ale połączenie daje tafowi to narzędzie jako „${given}”. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
+  approval_registered_name: (tool: string) => `Ta Card wymienia „${tool}” pod nazwą z innego połączenia, a nie pod tą, którą nadaje mu połączenie tafa. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_lifetime_cap: (tool: string) => `Ta Card pozwoliłaby „${tool}” działać tylko ustaloną liczbę razy łącznie, dla wszystkich pozycji, a nie dla każdej z osobna. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_lifetime_sum: (tool: string) => `Ta Card ograniczyłaby „${tool}” do łącznej kwoty na zawsze, dla wszystkich pozycji, czego nie ustalono. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_day_total_twice: (tool: string) => `Ta Card ustaliłaby dwa dzienne limity dla „${tool}”, więc jeden mógłby po przekroczeniu limitu zdecydować inaczej, niż ustalono. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
@@ -209,6 +209,7 @@ export const pl: Words = {
   setup_versions_original: "Działa według pierwotnej definicji",
   setup_custody_provider: "Twoje logowanie przechowuje nasz partner logowania; taf nigdy go nie widzi.",
   setup_custody_planque: "Twoje logowanie jest przechowywane przez tafs w zapieczętowanej formie; taf nigdy go nie widzi.",
+  setup_custody_chrome: "Twoje logowanie zostaje w Twoim własnym Chrome; tafs go nie przechowuje.",
   setup_site_sign_in_title: "Zaloguj się na stronie",
   setup_site_sign_in_words: "Logujesz się sam, w podglądzie na żywo przeglądarki tafa. To, co wpiszesz, trafia do strony, nigdy do tafa. Stuknij Gotowe, gdy się zalogujesz.",
   // Browser batch 2: English until the language review's lines replace them.

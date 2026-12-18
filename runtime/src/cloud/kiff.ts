@@ -419,14 +419,10 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
 /**
  * Coach's own tools on KIFF's list, connected by KIFF's gateway with no new signature once the account's first consent gave
  * Coach its tools (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
- * nothing was connected. The gateway then has KIFF grow Coach's Cards signed with the ceiling: `grown` names what it added.
+ * nothing was connected. Their Cards are asked for as any of Coach's Cards: never added to a Card with no signature.
  */
-export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ grown: string[] }> {
-  const out = await ask<{ cards?: unknown }>(token, "POST", "/v1/connections/coach", body, doFetch, base);
-  // The tools KIFF then added to Coach's Cards signed with the ceiling (`cards: [{id, added}]`): none when it couldn't
-  // (`cards_error`), and they are asked for as Cards, as before.
-  const cards = Array.isArray(out.cards) ? (out.cards as Array<{ added?: unknown }>) : [];
-  return { grown: cards.flatMap((c) => (Array.isArray(c?.added) ? c.added.filter((a): a is string => typeof a === "string").map((a) => a.trim().toLowerCase()) : [])) };
+export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
+  await ask<unknown>(token, "POST", "/v1/connections/coach", body, doFetch, base);
 }
 
 /**
@@ -468,11 +464,11 @@ export async function activeCards(token: string, doFetch: Fetch = fetch, base = 
 
 /**
  * A Card in force as KIFF lists it: what happens past its limits, and its limits; the actions it grants (lower case, as KIFF
- * matches them); and its signed ceiling. Any may be missing from a listing.
+ * matches them). Any may be missing from a listing.
  */
 export interface CardInForce {
   on_exceed?: string; aggregates?: Array<{ quantity?: string; limit?: number; window?: string; per?: string | null; origin?: string | null }>;
-  actions?: string[]; ceiling?: string;
+  actions?: string[];
 }
 
 /** A Card as KIFF lists it, in force or not (revoked, ended): its id, its holders and whether it's in force, with its terms. */
@@ -498,7 +494,7 @@ export async function cardsInForce(token: string, doFetch: Fetch = fetch, base =
 
 /** Every Card KIFF lists for the account, in force or not, with its terms, from one read of its list. */
 export async function cardsListed(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<CardListed[]> {
-  type Listed = { id?: unknown; subject?: unknown; subjects?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown; grants?: unknown; ceiling?: unknown };
+  type Listed = { id?: unknown; subject?: unknown; subjects?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown; grants?: unknown };
   const out = await ask<{ mandates?: Listed[] }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
   return (out.mandates ?? []).flatMap((m) => {
     if (typeof m.id !== "string") return [];
@@ -509,7 +505,6 @@ export async function cardsListed(token: string, doFetch: Fetch = fetch, base = 
       ...(typeof m.on_exceed === "string" ? { on_exceed: m.on_exceed } : {}),
       ...(Array.isArray(m.aggregates) ? { aggregates: m.aggregates as CardInForce["aggregates"] } : {}),
       ...(grants ? { actions: grants.flatMap((g) => (typeof g?.action === "string" ? [g.action.trim().toLowerCase()] : [])) } : {}),
-      ...(typeof m.ceiling === "string" && m.ceiling ? { ceiling: m.ceiling } : {}),
     }];
   });
 }

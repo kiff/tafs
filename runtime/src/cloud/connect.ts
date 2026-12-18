@@ -331,9 +331,12 @@ export function appConnections(
     const agent = g.request?.agent;
     const taf = route && typeof g.status === "string" && !NOT_LIVE.has(g.status) && typeof agent === "string" ? tafOf(agent) : undefined;
     if (!route || !taf) continue;
+    // A sign-in in the owner's own Chrome is kept by no one but that Chrome: no holder, never the route's, which for a browser
+    // route is the hosted one's.
     const holder = g.custody === "planque" ? TAFS_KEEPER
       : g.custody === "provider" ? (g.provider && Object.hasOwn(KEEPERS, g.provider) ? KEEPERS[g.provider] : undefined)
-        : route.holder;
+        : g.custody === "chrome" ? undefined
+          : route.holder;
     const account = typeof g.account_name === "string" ? g.account_name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
     out.push({
       grant: g.id, taf, ...(account ? { account } : {}),

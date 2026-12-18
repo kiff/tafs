@@ -162,7 +162,7 @@ export const et: Words = {
   approval_kind_lowered: (tool: string) => `See Card laseks „${tool}” sinult vähem küsida, kui KIFF ette näeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_no_card: "Sellel Cardi mustandil pole Cardi, seega see ei kata ühtegi tafi tööriista. Midagi ei kinnitatud. Coach koostab selle uuesti.",
-  approval_registered_name: (asked: string, given: string) => `See Card nimetab „${asked}”, aga ühendus annab tafile selle tööriista nimega „${given}”. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
+  approval_registered_name: (tool: string) => `See Card nimetab „${tool}” teise ühenduse nimega, mitte sellega, mille tafi ühendus talle annab. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_lifetime_cap: (tool: string) => `See Card lubaks tööriista „${tool}” kasutada ainult kindel arv kordi kokku, kõigi kirjete peale, mitte iga kirje kohta. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_lifetime_sum: (tool: string) => `See Card piiraks tööriista „${tool}” kogusummaga kogu selle eluea jooksul, kõigi kirjete peale, mida pole kokku lepitud. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_day_total_twice: (tool: string) => `See Card seaks tööriistale „${tool}” kaks päevakogusummat, mistõttu üks võiks piirist üle otsustada teisiti kui kokku lepitud. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
@@ -203,6 +203,7 @@ export const et: Words = {
   setup_versions_original: "Töötab algse määratluse järgi",
   setup_custody_provider: "Sinu sisselogimist hoiab meie sisselogimispartner; taf ei näe seda kunagi.",
   setup_custody_planque: "Sinu sisselogimist hoiab tafs suletuna; taf ei näe seda kunagi.",
+  setup_custody_chrome: "Sinu sisselogimine jääb sinu enda Chrome'i; tafs seda ei hoia.",
   setup_site_sign_in_title: "Logi saiti sisse",
   setup_site_sign_in_words: "Logid ise sisse, tafi brauseri otsevaates. See, mida sisestad, läheb saidile, mitte kunagi tafile. Puuduta Valmis, kui oled sees.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): drafts for the language review.

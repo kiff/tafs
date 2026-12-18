@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": " ການເຊື່ອມຕໍ່ອີກຂໍໃຫ້ທ່ານອະນຸມັດ ແລະ ເຂົ້າສູ່ລະບົບອີກ.",
   "connect.connection_is": "ການເຊື່ອມຕໍ່ນີ້ {status}.",
   "connect.connection_is_because": "ການເຊື່ອມຕໍ່ນີ້ {status}: {reason}",
+  "connect.connection_not_on_phone": "ການເຊື່ອມຕໍ່ນີ້ບໍ່ຢູ່ໃນໂທລະສັບນີ້.",
   "connect.connections_could_not_disconnected_disconnect": " ເອົາສິດເຂົ້າເຖິງ {left} ແອັບຂອງມັນອອກບໍ່ໄດ້: ເອົາອອກໃນ ເຊື່ອມຕໍ່ແອັບ.",
   "connect.connections_disconnected": " ສິດເຂົ້າເຖິງແອັບຂອງມັນຖືກເອົາອອກແລ້ວ.",
   "connect.could_not_cleared_try_again": "ລ້າງ {left} ບໍ່ໄດ້. ລອງໃໝ່.",
