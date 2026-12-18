@@ -20,6 +20,7 @@ import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
+import { readSetup, readStart, startAsk } from "./coachstart.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
@@ -306,7 +307,8 @@ async function showNeedsYou() {
     : r.changed ? w("error.changed") : r.status ? w("error.connection_answered", { status: r.status }) : w("error.offline");
   // One at a time. The tab is made on the click (no blocker stops it), with no opener; it's given planque's view only when
   // that view is on planque's own origin, and closed when there's none.
-  const openHand = async (key, route) => {
+  // `what`: the button's own words, for a tab the browser didn't open on a Your turn row.
+  const openHand = async (key, route, what) => {
     if (Object.keys(coachBusy).some((k) => k.startsWith("turn|") || k.startsWith("sign|"))) return;
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
@@ -317,9 +319,12 @@ async function showNeedsYou() {
     delete coachBusy[key];
     if (r.view && tab) tab.location.replace(r.view);
     else tab?.close();
-    if (r.view && !tab) handNotes[key] = w("connect.sign_in_view.not_opened", { why: "" }).trim();
+    if (r.view && !tab) handNotes[key] = route.kind === "sign_in" ? w("connect.sign_in_view.not_opened", { why: "" }).trim() : w("common.didnt_go_through", { what, why: "" }).trim();
+    // A sign-in's view off planque's own address says so, in the line Android uses for it.
+    else if (r.changed && route.kind === "sign_in") handNotes[key] = w("connect.sign_in_view.wrong_address");
     else if (!r.view && !r.gone) handNotes[key] = handWhy(r);
-    if (r.gone) return read();
+    // Gone, or changed: Home is read again, so what's shown is how it is now.
+    if (r.gone || r.changed) return read();
     redraw();
   };
   const declineHand = async (t) => {
@@ -351,7 +356,7 @@ async function showNeedsYou() {
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
       coachBusy, onSetAside: (c) => putAside(c.session, c.session), handNotes,
-      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }) : undefined,
+      onTurnOpen: deviceId ? (t) => openHand("turn|" + t.hand, { kind: "view", grant: t.grant, hand: t.hand }, t.words.open) : undefined,
       onTurnDecline: deviceId ? declineHand : undefined,
       onSignInOpen: deviceId ? (s) => openHand(`sign|${s.grant}/${s.site}`, { kind: "sign_in", grant: s.grant }) : undefined,
       onWhy: (s) => { s.why = true; redraw(); },
@@ -467,6 +472,61 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
   let thread = null, note, sending = false, sentAt = 0, timer, left = false, pendingDraft = draft;
+  // Coach's start, asked of the phone on a browser that asks one (tafs-macos#496): the first start's batch, as tafs cloud
+  // wrote it (undefined before it's read, false for none to ask), and this page's ask for it while it lasts.
+  let startBody, startState, startBusy = false;
+  const startWhat = w("coach.start");
+  const startArea = () => (!taf && session.asksPhone && startBody ? {
+    line: startState ? askLine(startState, w, startWhat) : undefined, busy: startBusy,
+    onAsk: () => askToStart(), onCancel: () => cancelStart(),
+  } : undefined);
+  const readStartAsk = async () => {
+    const r = await readSetup({ fetch, base: hosts.cloud, session, lang, app: APP }).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return null;
+    return r.status === 200 ? startAsk(readStart(r.text)) : undefined;
+  };
+  // tafs cloud's start is read again first, so the phone is asked for the batch it holds now; with Coach started meanwhile,
+  // or no pair to ask for, nothing is asked. One ask at a time.
+  const askToStart = async () => {
+    if (startBusy || startState?.kind === "waiting") return;
+    startBusy = true;
+    redraw();
+    const body = await readStartAsk();
+    if (left || body === null) return;
+    startBody = body ?? false;
+    if (!body) { startBusy = false; startState = undefined; return read(); }
+    const r = await sendAsk({ fetch, base: hosts.kiff, session, keyPair, body }).catch(() => ({ refused: "offline" }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    startBusy = false;
+    startState = askState(r);
+    redraw();
+    followStart();
+  };
+  // Read every 2 seconds while it waits (to its end and 30 s past it); once the phone has signed, Coach's chat is read.
+  const followStart = async () => {
+    while (!left && startState?.kind === "waiting") {
+      await new Promise((r) => setTimeout(r, 2000));
+      const st = startState;
+      if (left || st?.kind !== "waiting") return;
+      const c = await checkAsk({ fetch, base: hosts.kiff, session, ask: st.ask }).catch(() => ({ status: 0 }));
+      // Cancelled (or asked again) while this read was on its way: its answer is for an ask no longer shown.
+      if (left || startState !== st) return;
+      if (c.ask) startState = askState({ ask: c.ask });
+      else if (Date.parse(st.ask.expiresAt) + 30_000 < Date.now()) startState = { kind: "no_answer", phone: st.phone };
+      if (startState.kind === "done") { clearTimeout(timer); return read(); }
+      redraw();
+    }
+  };
+  const cancelStart = async () => {
+    const st = startState;
+    // Off the screen at once, so a read still on its way drops its answer.
+    startState = { kind: "sending" };
+    redraw();
+    if (st?.ask) await cancelAsk({ fetch, base: hosts.kiff, session, keyPair, ask: st.ask }).catch(() => false);
+    // Nothing was sent: Start asks again, as on the Mac.
+    startState = undefined;
+    redraw();
+  };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
@@ -475,7 +535,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
     const focusedID = document.activeElement?.id;
     if (consent) consent.keys.redrawing = true;
-    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }), consentDrawn()].filter(Boolean));
+    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea() }), consentDrawn()].filter(Boolean));
     const again = document.getElementById("message");
     if (kept && again && !cleared) {
       again.value = kept.value;
@@ -512,8 +572,15 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       thread = taf ? await coach.tafThread(taf.id)
         : view?.fresh ? (await coach.coach().then((id) => (id ? { messages: [], working: null } : null)))
         : await coach.thread(view?.session ?? null);
-      if (!thread && !taf) note = w("extension.coach_not_started");
-      else note = undefined;
+      if (!thread && !taf) {
+        note = w("extension.coach_not_started");
+        // A browser that asks its phone offers Start, once tafs cloud's first start is a pair it can ask for.
+        if (session.asksPhone && startBody === undefined && !startBusy) {
+          const body = await readStartAsk();
+          if (body === null) return;
+          startBody = body ?? false;
+        }
+      } else note = undefined;
     } catch (e) {
       if (await watch.read(e.status, session.token)) return;
       note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
