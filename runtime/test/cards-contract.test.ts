@@ -132,6 +132,9 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     }
     // An agreed rule with no figure that doesn't ask each time opens nothing either (asked each time, it's B17's).
     expect(cardsFor(brief([write("delete_customer", "delete")], [{ tool: "delete_customer", over: "refuse" }]))).toEqual([]);
+    // Nor does a write agreed with no figure get a count: the builder never makes one up (L2's gate on a draft that does is
+    // rules.ts rulesUnnamedFigures).
+    expect(cardsFor(brief([write("send_reply", "write")], [{ tool: "send_reply", over: "refuse" }]))).toEqual([]);
   });
 
   // B7. Limits carried exactly (run 10: a read signed on a 10,000/day count in place of the agreed 500 a day; run 14: a
