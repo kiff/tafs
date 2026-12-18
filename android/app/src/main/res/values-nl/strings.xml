@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Alle</string>
     <string name="connect_apps_also_on_many">Ook op de Cards van %1$s</string>
     <string name="connect_apps_also_on_one">Ook op de Card van %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Help me %1$s te verbinden voor een taf.</string>
     <string name="connect_apps_clearing">Opruimen…</string>
     <string name="connect_apps_column_app">App</string>
     <string name="connect_apps_column_how">Hoe het koppelt</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Apps zoeken</string>
     <string name="connect_apps_title">Apps koppelen</string>
     <string name="connect_apps_used_by">Gebruikt door %1$s</string>
+    <string name="connect_apps_why_through_coach">Apps worden via Coach verbonden: Coach begeleidt je, zodat elk taf alleen de acties krijgt die zijn werk nodig heeft, niet alles in je account.</string>
     <string name="connect_apps_your_connections">Je %1$s-koppelingen</string>
     <string name="connect_apps_yours">Van jou</string>
     <string name="connect_apps_connect_taf_make_one">Apps worden voor een taf gekoppeld. Maak eerst een taf en koppel hier dan de apps ervan.</string>

@@ -1232,6 +1232,7 @@
     <string name="connect_apps_all">הכול</string>
     <string name="connect_apps_also_on_many">גם ב-Card של %1$s</string>
     <string name="connect_apps_also_on_one">גם ב-Card של %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">עזור לי לחבר את %1$s עבור taf.</string>
     <string name="connect_apps_clearing">מנקה…</string>
     <string name="connect_apps_column_app">אפליקציה</string>
     <string name="connect_apps_column_how">איך היא מתחברת</string>
@@ -1249,6 +1250,7 @@
     <string name="connect_apps_search">חיפוש אפליקציות</string>
     <string name="connect_apps_title">חיבור אפליקציות</string>
     <string name="connect_apps_used_by">בשימוש %1$s</string>
+    <string name="connect_apps_why_through_coach">אפליקציות מתחברות דרך Coach: הוא מדריך אותך, כך שכל taf מקבל רק את הפעולות שהעבודה שלו צריכה, ולא את כל מה שיש בחשבון שלך.</string>
     <string name="connect_apps_your_connections">חיבורי %1$s שלך</string>
     <string name="connect_apps_yours">שלך</string>
     <string name="connect_apps_connect_taf_make_one">אפליקציות מתחברות עבור taf. קודם יוצרים אחד, ואז מחברים כאן את האפליקציות שלו.</string>
