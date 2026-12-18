@@ -3675,7 +3675,9 @@ final class AppModel: ObservableObject {
             case .coachTools:
                 // Drawn from this phone's own start and KIFF's own lines for its draft, never from the ask: read first when
                 // this phone hasn't read the start yet.
-                if coachStart == nil, coachTools == nil { await loadSetup() }
+                // Nothing read yet: the whole setup once. With Coach there, only its tools are read, never `setupTaf` again.
+                if setupTaf == nil, coachStart == nil, coachTools == nil { await loadSetup() }
+                else if setupTaf != nil, coachTools == nil { await loadCoachTools() }
                 return coachToolsAskFrame(ask)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
