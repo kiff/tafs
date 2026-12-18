@@ -1,0 +1,1 @@
+- **tafs cloud reads a Card KIFF shows with the kinds each grant may be signed as (`kind_choices`) as it read it before.** The list is KIFF's, for the apps' kind choice, and never a term: a money draft or an item Card that carries it is compared on its terms alone, as with the tool's class and floor.
