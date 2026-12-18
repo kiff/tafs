@@ -1210,6 +1210,24 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
+  // What Coach hears at the tools' approval (asksEachCallLine) names a tool KIFF hasn't reviewed, so the rules give it its own
+  // asked rule from the start: drafted so, the Card is signed, and ask_refused never fires (the redraft loop that made the
+  // Card signed differ from the one agreed).
+  it("a tool KIFF hasn't reviewed, named at the approval, drafted on its own asked rule: signed with no ask_refused", async () => {
+    const s = services();
+    const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const line = asksEachCallLine(["list_boards", "get_card"], [{ name: "list_boards", class: "read", class_unknown: true }, { name: "get_card", class: "read" }]);
+    expect(line).toContain('"list_boards"');
+    expect(line).not.toContain('"get_card"');
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+      { id: "reads", subject: "refunds-x", grants: [{ action: "get_card", tool_class: "read" }], on_exceed: "refuse", aggregates: [guard] },
+      { id: "boards", subject: "refunds-x", grants: [{ action: "list_boards", tool_class: "irreversible", gate: "asks" }], on_exceed: "owner", aggregates: [guard] }] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "sign" });
+  });
+
   // The owner's rulings (16 Dec): no counts shown that nobody asked them for. KIFF draws an unmarked count as a limit the
   // owner set ("10,000 calls a day"), and a read's rule has none ("KIFF adds it"): the reads' Card carries KIFF's own count
   // as KIFF marks it, which it never draws. A read's count the owner set themselves is any other figure: the rules checks'.
