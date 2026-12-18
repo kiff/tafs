@@ -207,7 +207,7 @@ struct TafDetailView: View {
                 .accessibilityIdentifier("taf-page-name")
             Spacer(minLength: 8)
             // What went wrong is said on its Activity, in place of "Working" (docs/reliability.md).
-            if !(taf.attention && (taf.state == .working || taf.state == .idle)) { StateChip(state: taf.state) }
+            if taf.showsStateChip { StateChip(state: taf.state) }
         }
     }
 
@@ -568,7 +568,9 @@ struct RunsPanel: View {
                         .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 } else {
                     // tafs cloud's words, with the day when it isn't today; the app's own only when it sends none.
-                    Text(cloud.paused ? Words.Taf.State.paused : cloud.nextRunWords ?? cloud.nextRun.map { Words.Taf.nextRunAt(time: "\($0.shortTime)") } ?? Words.Taf.onItsSchedule)
+                    // Under attention, tafs cloud's line for it, never its next run (`Taf.showsNextRun`).
+                    let attention = model.taf(tafID).flatMap { $0.showsNextRun ? nil : $0.statusLine }
+                    Text(cloud.paused ? Words.Taf.State.paused : attention ?? cloud.nextRunWords ?? cloud.nextRun.map { Words.Taf.nextRunAt(time: "\($0.shortTime)") } ?? Words.Taf.onItsSchedule)
                         .scaledFont(15).foregroundColor(Theme.ink)
                     Button(inFlight ? Words.Taf.startingRun : Words.Taf.runNow) {
                         guard !runTapped else { return }

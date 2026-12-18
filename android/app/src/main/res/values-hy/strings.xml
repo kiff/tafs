@@ -2838,6 +2838,7 @@
     <string name="settings_devices_pair_used">Այդ կոդն արդեն օգտագործվել է։ Ցույց տվեք նորը ձեր համակարգչում։</string>
     <string name="settings_devices_pair_yes">Այո, զուգակցեք</string>
     <string name="settings_devices_passkey_add">Ավելացրեք մուտքի բանալի այս հեռախոսում</string>
+    <string name="settings_devices_passkey_add_on_phone">Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։</string>
     <string name="settings_devices_passkey_added">Այս հեռախոսի մուտքի բանալին ավելացվեց։</string>
     <string name="settings_devices_passkey_admins_only">Մուտքի բանալի կարող են ավելացնել միայն հաշվի սեփականատերերն ու ադմինիստրատորները։</string>
     <string name="settings_devices_passkey_needs_approver">Մուտքի բանալի ավելացնելու համար օգտագործեք սարք, որը կարող է հաստատել։</string>

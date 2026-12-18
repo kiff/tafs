@@ -30,12 +30,13 @@ struct ShareLine: View {
                 Text(Self.sharedWith(shares, model)).scaledFont(14).foregroundColor(Theme.soft).oneLineUnlessLarge()
             }
             .padding(.top, 2)
-            .task(id: model.groups) { shares = try? await model.kiff.shares(agent: agent) }
+            .task(id: model.groups) { shares = await model.refreshShares(agent: agent, force: true) }
             .task { if model.groups.isEmpty && model.people.isEmpty { await model.refreshPeople() } }
             // Share, asked for by name (`AppModel.requestedTafPage`).
             .onAppear { take(model.requestedTafPage) }
             .onChange(of: model.requestedTafPage) { take($0) }
-            .sheet(isPresented: $sharing, onDismiss: { Task { shares = try? await model.kiff.shares(agent: agent) } }) {
+            // Read again after the sheet, into the model's copy too, so the Overview draws the change.
+            .sheet(isPresented: $sharing, onDismiss: { Task { shares = await model.refreshShares(agent: agent, force: true) } }) {
                 ShareTafSheet(taf: taf, agent: agent).environmentObject(model)
             }
         }
@@ -233,7 +234,6 @@ struct OverviewView: View {
     /// Opens a taf, or a held call on its taf's page, beside the sidebar.
     let open: (HomeSelection) -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var shares: [String: [KIFFClient.Share]] = [:]
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -283,13 +283,10 @@ struct OverviewView: View {
         }
         .screenBackground()
         .navigationDestination(isPresented: $showingHowItWorks) { HowTafsWorksView() }
-        .task {
-            await model.refreshPeople()
-            for taf in model.listedTafs {
-                if model.manages(taf.id), let agent = model.kiffAgent(for: taf.id) { shares[agent] = try? await model.kiff.shares(agent: agent) }
-                if let cloud = model.cloudTaf(for: taf.id), model.reports[cloud.id] == nil { await model.loadReport(cloud) }
-            }
-        }
+        // The people and each taf's shares are the model's, kept for a few minutes (`AppModel.peopleFreshFor`): opened again,
+        // the lines are there at once and KIFF isn't asked again. A pull reads them all again.
+        .task { await model.loadOverview() }
+        .refreshable { await model.loadOverview(force: true) }
     }
 
     @State private var showingHowItWorks = false
@@ -386,10 +383,11 @@ struct OverviewView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.drivablePlain)
-            .accessibilityLabel([taf.name, taf.now, Self.cardLine(taf), lastResult(taf)].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel([taf.name, taf.statusLine, Self.cardLine(taf), lastResult(taf)].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(Words.People.opensTaf)
             Group {
-                Text(taf.now).scaledFont(13).foregroundColor(Theme.ink)
+                // Under attention, tafs cloud's line alone, never a next run (`Taf.statusLine`).
+                Text(taf.statusLine).scaledFont(13).foregroundColor(taf.underAttention ? Theme.amberText : Theme.ink)
                 Text(Self.cardLine(taf) ?? "–").scaledFont(13).foregroundColor(Theme.ink)
                 Text(lastResult(taf)).scaledFont(13).foregroundColor(Theme.soft).lineLimit(2)
             }
@@ -403,7 +401,7 @@ struct OverviewView: View {
     /// "Support · 3 people", or who else it's shared with: only for whoever manages the taf,
     /// as on its page. Someone who uses it doesn't see who else does (the 870 test).
     private func usedBy(_ taf: Taf) -> String {
-        guard model.manages(taf.id), let agent = model.kiffAgent(for: taf.id), let shares = shares[agent] else { return "" }
+        guard model.manages(taf.id), let agent = model.kiffAgent(for: taf.id), let shares = model.sharesByAgent[agent] else { return "" }
         if shares.isEmpty { return Words.People.notShared }
         var people = Set<String>()
         var names: [String] = []

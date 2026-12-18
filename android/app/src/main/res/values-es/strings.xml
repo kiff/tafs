@@ -2838,6 +2838,7 @@
     <string name="settings_devices_pair_used">Ese código ya se usó. Muestra uno nuevo en tu ordenador.</string>
     <string name="settings_devices_pair_yes">Sí, vincularlo</string>
     <string name="settings_devices_passkey_add">Añadir una llave de acceso en este teléfono</string>
+    <string name="settings_devices_passkey_add_on_phone">Para añadir una llave de acceso, usa tu teléfono: Cuenta › Dispositivos.</string>
     <string name="settings_devices_passkey_added">La llave de acceso de este teléfono está añadida.</string>
     <string name="settings_devices_passkey_admins_only">Solo los propietarios y administradores de la cuenta pueden añadir una llave de acceso.</string>
     <string name="settings_devices_passkey_needs_approver">Para añadir una llave de acceso, usa un dispositivo que pueda aprobar.</string>

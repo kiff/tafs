@@ -67,4 +67,40 @@ final class CloudLinesTests: XCTestCase {
         entry.amount = nil
         XCTAssertEqual(entry.titleWithAmount, "Save a dispute response")
     }
+
+    /// The agreed rule (docs/api.md, a taf's `work`): while `work.attention` is true, the taf's status is `work.line`, with no
+    /// state chip and no next run, on every surface (the Tafs list, the Overview, the taf's page, the Watch). One helper on the
+    /// model (`Taf.statusLine`, `showsStateChip`, `showsNextRun`) decides for all of them.
+    func testUnderAttentionTheLineIsTheStatusWithNoChipOrNextRun() throws {
+        let signedOut = "Outlook needs you to sign in again"
+        let h = try rae(work: #"{"status":"idle","line":"\#(signedOut)","needs_you":0,"attention":true}"#)
+        let taf = KIFFMapping.taf(h, id: UUID(), owner: "You")
+        XCTAssertTrue(taf.underAttention)
+        XCTAssertEqual(taf.statusLine, signedOut)
+        XCTAssertFalse(taf.showsStateChip, "no \"Ready\" or \"Working\"")
+        XCTAssertFalse(taf.showsNextRun)
+        XCTAssertFalse(taf.statusLine.contains("Next run"))
+        // Not under attention: its chip and its next run, as before.
+        let calm = KIFFMapping.taf(try rae(), id: UUID(), owner: "You")
+        XCTAssertFalse(calm.underAttention)
+        XCTAssertEqual(calm.statusLine, "Next run Mon 08:00")
+        XCTAssertTrue(calm.showsStateChip)
+        XCTAssertTrue(calm.showsNextRun)
+
+        // The Watch's row and page, relayed by the phone: the same line, no state word, no next run.
+        XCTAssertEqual(KeptWatchReading.attentionLines([h]), ["depl_1": signedOut])
+        XCTAssertTrue(KeptWatchReading.attentionLines([try rae()]).isEmpty)
+        XCTAssertEqual(KeptWatchReading.tafPage(h, halted: false, waiting: 0)?.state, signedOut)
+
+        // Every surface reads the helper.
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        func source(_ path: String) throws -> String { try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8) }
+        XCTAssertTrue(try source("Views/HomeView.swift").contains("} else if !taf.settingUp, taf.showsStateChip {"))
+        XCTAssertTrue(try source("Views/TafDetailView.swift").contains("if taf.showsStateChip { StateChip(state: taf.state) }"))
+        XCTAssertTrue(try source("Views/TafDetailView.swift").contains("let attention = model.taf(tafID).flatMap { $0.showsNextRun ? nil : $0.statusLine }"))
+        XCTAssertTrue(try source("Views/TafSetupViews.swift").contains("model.taf(tafID)?.showsNextRun != false"))
+        XCTAssertTrue(try source("Views/ShareViews.swift").contains("Text(taf.statusLine).scaledFont(13)"))
+        XCTAssertTrue(try source("Services/WatchRelay.swift").contains("line = taf.paused ? Words.Taf.State.paused : (attention[taf.id] ?? taf.nextRunWords ?? states[taf.id])"))
+        XCTAssertTrue(try source("Services/WatchRelay.swift").contains("state: halted ? Words.Taf.State.halted : taf.statusLine"))
+    }
 }

@@ -2754,6 +2754,7 @@
     <string name="settings_devices_pair_used">ລະຫັດນັ້ນຖືກໃຊ້ແລ້ວ. ສະແດງອັນໃໝ່ໃນຄອມພິວເຕີຂອງທ່ານ.</string>
     <string name="settings_devices_pair_yes">ແມ່ນ, ຈັບຄູ່ມັນ</string>
     <string name="settings_devices_passkey_add">ເພີ່ມ passkey ໃນໂທລະສັບນີ້</string>
+    <string name="settings_devices_passkey_add_on_phone">ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ໂທລະສັບຂອງທ່ານ: ບັນຊີ › ອຸປະກອນ.</string>
     <string name="settings_devices_passkey_added">ເພີ່ມ passkey ຂອງໂທລະສັບນີ້ແລ້ວ.</string>
     <string name="settings_devices_passkey_admins_only">ມີແຕ່ເຈົ້າຂອງ ແລະ ຜູ້ດູແລບັນຊີທີ່ເພີ່ມ passkey ໄດ້.</string>
     <string name="settings_devices_passkey_needs_approver">ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ອຸປະກອນທີ່ອະນຸມັດໄດ້.</string>

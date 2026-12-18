@@ -2838,6 +2838,7 @@
     <string name="settings_devices_pair_used">त्यो कोड पहिल्यै प्रयोग भइसकेको छ। आफ्नो कम्प्युटरमा नयाँ देखाउनुहोस्।</string>
     <string name="settings_devices_pair_yes">हो, जोड्नुहोस्</string>
     <string name="settings_devices_passkey_add">यो फोनमा पासकी थप्नुहोस्</string>
+    <string name="settings_devices_passkey_add_on_phone">पासकी थप्न आफ्नो फोन प्रयोग गर्नुहोस्: खाता › उपकरणहरू।</string>
     <string name="settings_devices_passkey_added">यो फोनको पासकी थपियो।</string>
     <string name="settings_devices_passkey_admins_only">खाताका मालिक र एडमिनले मात्र पासकी थप्न सक्छन्।</string>
     <string name="settings_devices_passkey_needs_approver">पासकी थप्न स्वीकृत गर्न सक्ने उपकरण प्रयोग गर्नुहोस्।</string>

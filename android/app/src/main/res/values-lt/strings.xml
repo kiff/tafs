@@ -3006,6 +3006,7 @@
     <string name="settings_devices_pair_used">Tas kodas jau panaudotas. Parodykite naują kompiuteryje.</string>
     <string name="settings_devices_pair_yes">Taip, susieti</string>
     <string name="settings_devices_passkey_add">Pridėti prieigos raktą šiame telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai.</string>
     <string name="settings_devices_passkey_added">Šio telefono prieigos raktas pridėtas.</string>
     <string name="settings_devices_passkey_admins_only">Prieigos raktą pridėti gali tik paskyros savininkai ir administratoriai.</string>
     <string name="settings_devices_passkey_needs_approver">Norėdami pridėti prieigos raktą, naudokite įrenginį, kuris gali tvirtinti.</string>

@@ -1677,3 +1677,78 @@ extension PlanqueTests {
         Keychain.delete(AppModel.planqueAccount)
     }
 }
+
+// MARK: A second device of the account (the owner's iPad)
+
+extension PlanqueTests {
+    /// A device signed in after the phone set connected tools up never enrols itself: nothing on it asks. planque lists the
+    /// account's connections to any device KIFF knows, so it reads them (as Android does) and lists them, and its Chromes, so
+    /// Pair a Chrome shows as on the phone. The read enrols nothing: a connection's approval still sets the device up first.
+    /// A planque that doesn't list to it leaves Connect apps' start line, not an error.
+    func testADeviceNotSetUpItselfReadsTheAccountsConnectionsAndChromes() async throws {
+        let model = await model(signer: FaceIDSigner(), vendor: StubVendor())
+        XCTAssertFalse(model.planqueReady)
+        XCTAssertFalse(model.readsConnections)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":["# + Self.grantJSONFor(status: "connected") + "]}")
+        StubProtocol.responses["GET /v1/accounts/t_01/chromes"] = (200, #"{"chromes":[]}"#)
+        StubProtocol.sent = []
+
+        let read = await model.refreshConnections()
+        XCTAssertTrue(read, model.connectionsReadError ?? "")
+        XCTAssertTrue(model.readsConnections, "Connect apps lists the connections, not \"Start from Connected apps first\"")
+        XCTAssertEqual(model.grants.map(\.id), ["g_01"])
+        XCTAssertFalse(model.planqueReady, "a read enrols nothing")
+        XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/enrolment").isEmpty)
+        XCTAssertNotNil(model.chromes, "the Chromes are read once planque lists to this device: Pair a Chrome shows")
+        XCTAssertEqual(sent("GET", "planque.test", "/v1/accounts/t_01/chromes").count, 1)
+        // Read again: the Chromes aren't read a second time by it.
+        _ = await model.refreshConnections()
+        XCTAssertEqual(sent("GET", "planque.test", "/v1/accounts/t_01/chromes").count, 1)
+
+        // planque doesn't list them to this device: no error line, Connect apps' start line instead.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (403, #"{"error":"unknown device"}"#)
+        let refused = await model.refreshConnections()
+        XCTAssertFalse(refused)
+        XCTAssertFalse(model.readsConnections)
+        XCTAssertNil(model.connectionsReadError)
+
+        // A sign-out forgets it: the next account's device starts unread.
+        model.forgetSession()
+        XCTAssertFalse(model.readsConnections)
+    }
+
+    /// Pairing a Chrome is one of planque's writes, which stay behind enrolment: on a device planque lists the account to but
+    /// that never set itself up, Pair a Chrome sets it up first (its own Face ID, as a connection's approval does), then opens
+    /// the pairing.
+    func testPairingAChromeOnADeviceNotSetUpItselfSetsItUpFirst() async throws {
+        let (kiff, planque, session) = clients()
+        Keychain.delete(AppModel.planqueAccount)
+        let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: session)
+        let model = AppModel(signer: P256Signer(), kiff: kiff, cloud: cloud, planque: planque, vendorSignIn: StubVendor())
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        StubProtocol.responses["GET /v1/me/devices"] = (200, #"{"devices":[{"id":"dev_phone01","this_device":true}]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/chromes"] = (200, #"{"chromes":[]}"#)
+        _ = await model.refreshConnections()
+        XCTAssertTrue(model.readsConnections)
+        XCTAssertFalse(model.planqueReady)
+
+        StubProtocol.responses["POST /v1/accounts/t_01/enrolment"] = (200, #"{"tenant":"t_01","device":"ab12","kept":true}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/chromes/pairings"] = (201, #"{"pairing":"pr_1","lookup":"K7QF"}"#)
+        StubProtocol.sent = []
+        let opened = await model.openChromePairing()
+        XCTAssertEqual(opened?.lookup, "K7QF", model.chromesError ?? "")
+        XCTAssertTrue(model.planqueReady, "set up on the way")
+        let order = StubProtocol.sent.compactMap { r -> String? in
+            guard r.url?.host == "planque.test", r.httpMethod == "POST", let p = r.url?.path else { return nil }
+            return p.hasSuffix("/enrolment") ? "enrolment" : p.hasSuffix("/chromes/pairings") ? "pairing" : nil
+        }
+        XCTAssertEqual(order.first, "enrolment")
+        XCTAssertEqual(order.last, "pairing")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+}

@@ -2838,6 +2838,7 @@
     <string name="settings_devices_pair_used">Die code is al gebruikt. Toon een nieuwe op je computer.</string>
     <string name="settings_devices_pair_yes">Ja, koppelen</string>
     <string name="settings_devices_passkey_add">Passkey op deze telefoon toevoegen</string>
+    <string name="settings_devices_passkey_add_on_phone">Gebruik je telefoon om een passkey toe te voegen: Account › Apparaten.</string>
     <string name="settings_devices_passkey_added">De passkey van deze telefoon is toegevoegd.</string>
     <string name="settings_devices_passkey_admins_only">Alleen eigenaars en beheerders van het account kunnen een passkey toevoegen.</string>
     <string name="settings_devices_passkey_needs_approver">Gebruik een apparaat dat kan goedkeuren om een passkey toe te voegen.</string>

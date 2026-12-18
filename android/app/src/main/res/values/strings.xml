@@ -2838,6 +2838,7 @@
     <string name="settings_devices_pair_used">That code was used already. Show a new one on your computer.</string>
     <string name="settings_devices_pair_yes">Yes, pair it</string>
     <string name="settings_devices_passkey_add">Add a passkey on this phone</string>
+    <string name="settings_devices_passkey_add_on_phone">To add a passkey, use your phone: Account › Devices.</string>
     <string name="settings_devices_passkey_added">This phone\'s passkey is added.</string>
     <string name="settings_devices_passkey_admins_only">Only the account\'s owners and admins can add a passkey.</string>
     <string name="settings_devices_passkey_needs_approver">To add a passkey, use a device that can approve.</string>

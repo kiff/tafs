@@ -718,8 +718,12 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
 A connected app (“Connected ✓”) opens its connections (`AppConnectionsView`, `AppModel.connectionGroups`), in four parts:
 
 - **A connected app always opens** its connections, never a tap that does nothing. A device that doesn't read the
-  account's connections (connected tools not set up on it, or a session without its key: `readsConnections`) says so
-  there, in the shared words, instead of an empty list.
+  account's connections (planque doesn't list them to it, or a session without its key: `readsConnections`) says so
+  there, in the shared words, instead of an empty list. A device needn't have set connected tools up itself to read
+  them: an iPad signed in after the phone did reads them as Android does, since planque lists them to any device KIFF
+  knows (`AppModel.planqueReads`), and its Chromes with them. A connection's approval still sets it up first.
+- **Sign in again on a connection this device hasn't listed** reads the connections once; still without it, the sheet
+  says why (the same words) and offers Close, never a blank sheet (`ConnectApprovalSheet.noGrantLine`).
 - **So does an app this device holds a connection to that isn't connected** (`AppModel.opensConnections`), such as
   a sign-in whose card was declined (`listed`: signed in, not approved). Its row opens to that connection's
   Disconnect, and its Connect stays beside it. tafs cloud's `connected` keeps its meaning, since a `listed` grant
