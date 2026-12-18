@@ -213,6 +213,8 @@ export function handler(state) {
       // Withdraw: from now on, not given.
       if (req.method === "DELETE") {
         state.sent.push({ route: "ai-consent-withdraw" });
+        // A test may have tafs cloud refuse it: the consent stays given.
+        if (state.withdrawRefused) return json(res, state.withdrawRefused, { error: "unavailable" });
         state.aiConsent = "withdrawn";
         // A test may have the read after it fail.
         if (state.readFailsAfterWithdraw) state.consentReadFails = true;
