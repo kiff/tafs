@@ -517,6 +517,11 @@ final class PlanqueTests: XCTestCase {
             XCTAssertTrue(order.contains("grants"), "\(kept ?? "fresh"): the sign-in goes on to read its grant")
             XCTAssertTrue(model.planqueReady)
             XCTAssertNotEqual(model.lastError, Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)"))
+            // Behind the person's Face ID: the set-up's own prompt, Coach's tools' (a grant: Face ID or Touch ID only),
+            // came first; the enrolment's requests are signed quietly after it.
+            XCTAssertEqual(signer.prompts.first, "tafs.setup.v1|t_01", "\(kept ?? "fresh"): asked before any set-up")
+            XCTAssertEqual(signer.granting.first, "tafs.setup.v1|t_01")
+            XCTAssertFalse(signer.quiet.isEmpty, "the enrolment signed after the prompt")
             Keychain.delete(AppModel.planqueAccount)
         }
     }
