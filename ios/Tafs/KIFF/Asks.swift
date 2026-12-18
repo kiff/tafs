@@ -270,7 +270,7 @@ enum Asks {
               let digest = fields["digest"] as? String, isHex64(digest),
               fields.keys.allSatisfy({ $0 == "digest" || $0 == "kiff_profile" }) else { return false }
         guard let profile = fields["kiff_profile"] else { return true }
-        // A profile is named by its own hash alone: KIFF's words for it are this phone's to read, in its own language.
+        // A profile is named by its own hash alone: KIFF's words for it are this phone's to read and sign.
         guard let p = profile as? [String: Any], p.count == 1, let ps = p["profile_sha256"] as? String, isHex64(ps) else { return false }
         return true
     }

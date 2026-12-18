@@ -659,7 +659,7 @@ final class PlanqueClient {
 
     /// A grant's approve as a computer's ask names it (3.1), in JCS bytes: `{"digest"}`, and for a grant with a profile
     /// `kiff_profile` with the profile's own hash alone (`profile_sha256`). KIFF's words for the profile are this phone's
-    /// to read in its own language and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
+    /// to read, as its own approval card reads them, and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
     /// grant digest and profile hash. Nothing for a grant whose digest doesn't match.
     static func askedApproveBody(_ grant: Grant) throws -> Data {
         struct Asked: Encodable {

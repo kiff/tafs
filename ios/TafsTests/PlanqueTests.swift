@@ -223,7 +223,7 @@ final class PlanqueTests: XCTestCase {
     }
 
     /// A grant with a profile is asked by the profile's own hash alone, and the phone signs its own full approve: KIFF's
-    /// words for the profile, read in its language, with the same grant digest and profile hash.
+    /// words for the profile, as its own approval card reads them, with the same grant digest and profile hash.
     func testAProfiledGrantIsAskedByItsProfileHashAndApprovedWithThePhonesOwnWords() async throws {
         let (_, planque, _) = clients()
         planque.tenant = "t_01"

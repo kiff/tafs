@@ -3694,7 +3694,8 @@ final class AppModel: ObservableObject {
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
                 await refreshConnections()
                 guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
-                // A profile's words are read here, in this phone's language, and drawn before Approve; unread, Decline only.
+                // A profile's words are read here, as the phone's own approval card reads them, and drawn before Approve; unread,
+                // Decline only.
                 if grant.profile != nil {
                     await loadProfileWords(for: grant)
                     guard shownWords(for: grant) != nil else { return nil }
