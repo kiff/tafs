@@ -2440,12 +2440,13 @@ describe("tafs cloud", () => {
   // paused.
   it("keeps the tafs list and Home's list as contracts, live with its health and then paused", async () => {
     const w = world();
-    // Its refund Card: €100 a call, €1,000 a day with €200 used, 20 calls a day.
+    // Its refund Card: €100 a call, €1,000 a day with €200 used and €800 left until the day ends, 20 calls a day.
     w.account.mandates = [{
       id: "card_rae", subject: "rae", active: true, on_exceed: "hold", valid_until: "2026-12-31T00:00:00Z",
       grants: [{ action: "stripe_refund", title: "Create refund", per_action_max: [{ quantity: "sum(amount)", max: 10000, unit: "EUR", scale: 2 }] }],
       aggregates: [{ quantity: "sum(amount)", limit: 100000, window: "calendar_day", unit: "EUR", scale: 2 }, { quantity: "count", limit: 20, window: "calendar_day" }],
-      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 100000, used: 20000, status: "ok", unit: "EUR", scale: 2 }],
+      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 100000, used: 20000, remaining: 80000, status: "ok", unit: "EUR", scale: 2,
+        window_end: "2026-10-16T22:00:00Z" }],
     }];
     const at = (iso: string) => ({ due: iso, at: iso });
     w.agents.firings.set(`t_acme|${RAE}`, [

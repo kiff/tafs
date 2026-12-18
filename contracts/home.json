@@ -108,7 +108,13 @@
                 "window_words": {
                   "each": "a day",
                   "now": "today"
-                }
+                },
+                "remaining": {
+                  "minor": 80000,
+                  "unit": "EUR",
+                  "scale": 2
+                },
+                "window_end": "2026-10-16T22:00:00Z"
               },
               "calls": {
                 "limit": 20,
