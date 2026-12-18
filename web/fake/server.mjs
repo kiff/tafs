@@ -207,6 +207,13 @@ export function handler(state) {
       // A yes at an earlier version: what's new, until the person answers it (Allow, or Not now kept by upgrade-seen).
       const earlier = cases.find((c) => c.name === "an earlier yes, with what's new").body;
       const seen = () => { const b = structuredClone(earlier); delete b.consent.upgrade; return b; };
+      // Withdraw: from now on, not given.
+      if (req.method === "DELETE") {
+        state.sent.push({ route: "ai-consent-withdraw" });
+        state.aiConsent = "withdrawn";
+        return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
+      }
+      if (req.method === "GET" && state.aiConsent === "withdrawn") return json(res, 200, cases.find((c) => c.name === "withdrawn").body);
       if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body
         : state.aiConsent === "earlier" ? earlier : state.aiConsent === "seen" ? seen() : notYet);
       const b = JSON.parse(raw || "{}");
@@ -236,6 +243,15 @@ export function handler(state) {
       const kept = structuredClone(earlier);
       delete kept.consent.upgrade;
       return json(res, 200, kept);
+    }
+    // Connect apps, from its contracts: the first page, the provider's next page, a search.
+    if (p === "/fake/cloud/v1/connect/apps" && req.method === "GET") {
+      const q = url.searchParams;
+      state.sent.push({ route: "connect-apps", query: Object.fromEntries(q) });
+      if (state.appsFail) return json(res, 503, { error: "unavailable" });
+      const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
+      if (!file) return json(res, 400, { error: "bad_cursor" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
     }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {
