@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor, titledWords } from "../src/cloud/approval.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant , stepFor, titledWords } from "../src/cloud/approval.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -2701,6 +2701,20 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(adding().request), draft: "drf_1", shown_draft: "v3", can });
     return { s, w, r };
   }
+
+  // 3.2 step 4, way (ii): tafs cloud's built set is offered only to a phone that says it signs it; any other gets the cards step.
+  it("offers built_cards for a connected app's Card only to a phone that says it can sign it", () => {
+    const g = grant({ status: "connected" }) as unknown as ApprovalGrant;
+    expect(stepFor(g, { draft: "drf_1" })).toBe("cards");
+    expect(stepFor(g, { draft: "drf_1", can: ["tools_and_cards"] })).toBe("cards");
+    expect(stepFor(g, { draft: "drf_1", can: ["built_cards"] })).toBe("built_cards");
+    expect(stepFor(g, { can: ["built_cards"] })).toBeUndefined();
+  });
+
+  it("reads the draft KIFF made from a signed built set only as an id, never anything else", () => {
+    expect(reportOf({ result: "confirmed", draft: "drf_9" })).toEqual({ result: "confirmed", draft: "drf_9" });
+    for (const draft of ["", "drf 9", "x".repeat(65), 7, "../drf"]) expect(reportOf({ result: "confirmed", draft })).toEqual({ result: "confirmed" });
+  });
 
   // With no setting in front of it, the step's own guards are all that keep it to a pending addition with a draft beside it.
   it("never offers one signature for added tools with no draft to sign beside them", () => {

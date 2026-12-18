@@ -2,7 +2,7 @@ import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemC
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
-import { type Brief, briefOf, type BriefGrant, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
+import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -1185,9 +1185,14 @@ export interface Signing {
    * under one fingerprint. The phone builds both requests itself, with one `signed_at`, and signs `kiff.requests.v1`
    * over their two messages' hashes; `message` is then empty, and `scheme` says so.
    */
-  step: "connect" | "cards" | "key_and_cards" | "tools_and_cards";
-  /** For `key_and_cards`: what the phone signs, built by it from the two requests it makes. */
-  scheme?: "kiff.requests.v1";
+  step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
+  /**
+   * For `key_and_cards`: what the phone signs, built by it from the two requests it makes. For `built_cards`,
+   * `kiff.request.v1` over `request` exactly as given, as Coach's own start is signed.
+   */
+  scheme?: "kiff.requests.v1" | "kiff.request.v1";
+  /** The built_cards step: KIFF's draft route and tafs cloud's built body, which the phone signs and sends as given. */
+  request?: ReturnType<typeof builtDraftRequest>;
   /** The exact bytes the device's key signs, under biometrics. */
   message: string;
   /** What the biometric prompt says. */
@@ -1212,7 +1217,10 @@ export type Decision =
 
 /** What a pending ask keeps, so the report is checked against what was asked. */
 interface Pending {
-  step: "connect" | "cards" | "key_and_cards" | "tools_and_cards";
+  step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
+  /** built_cards: the hash of the body given to sign, and the agent it drafts for, so the report is checked against them. */
+  body_sha256?: string;
+  agent?: string;
   grant: string;
   vendor: string;
   draft?: string;
@@ -1865,7 +1873,7 @@ export async function earlierConnectionOnRead(ask: ApprovalAsk, grant: ApprovalG
 }
 
 /** The steps a phone signs for an approval card. */
-export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards";
+export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
 
 /**
  * The step an approval card asks the phone to sign, from the grant as planque says it and what the card and the
@@ -1873,7 +1881,9 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
  */
 export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }): SignStep | undefined {
-  if (grant.status === "connected") return ask.draft ? "cards" : undefined;
+  // A connected app's Card, for a phone that says it signs tafs cloud's built set (3.2 step 4, way (ii)): one signed request
+  // makes the draft from tafs cloud's bytes and gives it. An app that doesn't say so gets the cards step, as before.
+  if (grant.status === "connected") return ask.draft ? (ask.can?.includes("built_cards") ? "built_cards" : "cards") : undefined;
   if (grant.status === "listed" && !ask.draft) return undefined;
   if (!APPROVABLE.has(grant.status)) return undefined;
   // Tools that wait on a sign-in planque already holds, with the Card's draft over them: one fingerprint
@@ -2159,6 +2169,22 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     if ("outcome" in checked) return checked;
     if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
     const { draft } = checked;
+    // A phone that signs tafs cloud's built set (3.2 step 4, way (ii)): Coach's draft passed every check above; the set the
+    // phone signs is the one tafs cloud builds from the brief, in place of Coach's Cards over the same tools. A question
+    // the agreed figures leave open goes to Coach, and nothing is signed. No rules agreed: the cards step, as before.
+    if (stepFor(grant, ask) === "built_cards") {
+      const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
+      if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
+      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesFigures(built.tool), code: "built_ask" };
+      if (built) {
+        const id = ctx.newID();
+        const request = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
+        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", body_sha256: sha256(request.body), agent: draft.agent };
+        await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+        await noteSending(grant, ctx);
+        return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
+      }
+    }
     const id = ctx.newID();
     // KIFF says which key confirms the draft (kiff/tafs#494); until it does, the fingerprint.
     const key = draft.confirmKey ?? "critical";
@@ -2261,6 +2287,8 @@ export interface Report {
   status?: string;
   /** The error, in the phone's words, for `failed`. */
   why?: string;
+  /** built_cards: the draft KIFF made from the signed request, as KIFF answered the phone. */
+  draft?: string;
 }
 
 const RESULTS = new Set(["connected", "listed", "confirmed", "sign_in_closed", "no_code", "not_connected", "failed"]);
@@ -2271,6 +2299,7 @@ export function reportOf(body: Record<string, unknown>): Report {
   const r: Report = { result: result as Report["result"] };
   if (typeof body.status === "string" && body.status.length <= 64) r.status = body.status;
   if (typeof body.why === "string" && body.why.trim()) r.why = body.why.trim().slice(0, 500);
+  if (typeof body.draft === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(body.draft)) r.draft = body.draft;
   return r;
 }
 
@@ -2559,6 +2588,15 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
     const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
     return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
+  }
+  // tafs cloud's built set, signed and sent by the phone as given (3.2 step 4, way (ii)): approved only on KIFF's own record
+  // that the draft it made from that signed request is issued, for this agent. KIFF checked the device's signature over the
+  // exact body, so its draft is those bytes. Never the connect path's checks below, which read the grant alone.
+  if (pending.step === "built_cards") {
+    const draft = report.draft ? await draftInfo(ctx.token, report.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
+    if (draft && issued(draft.status) && draft.agent === pending.agent) return { answer: "approved" };
+    const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
+    return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
