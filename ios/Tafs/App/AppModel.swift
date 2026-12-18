@@ -4217,6 +4217,8 @@ final class AppModel: ObservableObject {
             quietStop = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
             return false
         }
+        // Another account while this Face ID was up: the key is never given, least of all to the tenant read before it.
+        guard setUpGen == accountGeneration else { return false }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
