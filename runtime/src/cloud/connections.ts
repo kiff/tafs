@@ -253,6 +253,17 @@ export function checkAppOf(conns: AccountConnection[], agent: string): string | 
   return apps.size === 1 ? [...apps][0] : undefined;
 }
 
+/**
+ * The app a taf's connection needs signing in again to (planque's `needs_reconnect`), by the connection's own name, as
+ * Needs you's reconnect row names it (reconnects.ts); the first by name when there are more. `""` when only a connection
+ * with no name does (the "an app" placeholder), so the line says it without one; undefined when none does.
+ */
+export function signedOutApp(conns: ReadonlyArray<Pick<AccountConnection, "agent" | "vendor" | "status">>, agent: string): string | undefined {
+  const out = conns.filter((c) => c.agent === agent && c.status === "needs_reconnect");
+  if (!out.length) return undefined;
+  return out.map((c) => c.vendor).filter((v) => v && v !== "an app").sort()[0] ?? "";
+}
+
 /** The statuses of a connection no taf uses that a new conversation may go on with: signed in, so no new sign-in. */
 const UNUSED_OFFERED = new Set(["listed", "connected"]);
 
