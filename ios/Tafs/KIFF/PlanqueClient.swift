@@ -496,7 +496,7 @@ final class PlanqueClient {
         // so the other cards still read. A planque grant of a newer shape once kept every approval card on "Reading…".
         struct Lenient: Decodable {
             let grant: Grant?
-            init(from decoder: Decoder) throws { grant = try? Grant(from: decoder) }
+            init(from decoder: Decoder) throws { grant = try Grant(from: decoder) } // PLANT R
         }
         struct Response: Decodable { let grants: [Lenient] }
         let data = try await raw("GET", "grants", body: nil, signer: readSigner)
