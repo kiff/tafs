@@ -1,0 +1,1 @@
+- **tafs cloud: a refused money lookup's faults stay short.** However many tools a Card covers, the refusal names three and how many more, and the shared-Card line says what the Card covers beside the lookup rather than which to move, so it agrees with the whole Card it needs.
