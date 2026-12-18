@@ -70,3 +70,16 @@ test("every shipped language fills every line the web names, with no brace left"
     }
   }
 });
+
+test("a variant reads its base language under it: no named line is English where the language or its base has its own", async () => {
+  const base = new URL("app/strings", ROOT).href;
+  const keys = namedKeys();
+  const en = await loadTable(fsFetch, base, "en");
+  for (const [variant, of] of Object.entries(languages.variants ?? {})) {
+    const table = await loadTable(fsFetch, base, variant, languages.variants);
+    const own = { ...(await loadTable(fsFetch, base, of)) };
+    for (const k of keys) {
+      if (own[k] !== undefined && JSON.stringify(own[k]) !== JSON.stringify(en[k])) assert.notDeepEqual(table[k], en[k], `${variant}: ${k} reads as English`);
+    }
+  }
+});

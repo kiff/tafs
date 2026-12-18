@@ -9,8 +9,8 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, and Home (read only).** A taf's chat with Coach, Needs you and asking the phone, Settings
-and Connected apps, and the hosting follow, each in its own batch.
+**Built so far: signing in, Home, and the chats (a taf's and Coach's).** Needs you and asking the phone, Settings and
+Connected apps, and the hosting follow, each in its own batch.
 
 ## Signing in
 
@@ -57,7 +57,8 @@ this one origin. Until then the page runs against the local fake (below).
   tafs cloud refuses with 401 for the session in use forgets it and opens sign-in, saying "Signed out of KIFF. Sign in
   again." (`error.signed_out`). Only a read counts, and a refusal of a session since replaced changes nothing.
 - **Sign out** (`POST /v1/auth/device/logout`, the shared sign-out flow): the session is forgotten only once KIFF ended
-  it (a 2xx, or 401). Otherwise it stays and the page says why (`sign_in.not_signed_out_device`).
+  it (a 2xx, or 401). Otherwise it stays and the page says why (`sign_in.not_signed_out_device`). Once it's ended, the
+  device key is forgotten too and a new one made: a computer may be shared, so the next sign-in here is a new device.
 
 ## Home
 
@@ -77,13 +78,57 @@ this one origin. Until then the page runs against the local fake (below).
   cloud's order.
 - A list whose tafs don't read says "Couldn't load your tafs" with **Try again**, never "No tafs yet."
 - Words from outside the catalog (a name, a line) read by the one right-to-left rule (`chrome/src/paragraphs.js`).
-- **Not in this batch:** a row opening its taf (the chat batch), the Card column (from KIFF's served lines, task force
-  2.7), Last result, labels, and the first-taf card.
+- **A row opens its taf's chat** (click or Return), and "Each line opens the taf." says so under the table. **Ask
+  Coach** opens Coach's chat.
+- **Not yet:** the Card column (from KIFF's served lines), Last result, labels, and the first-taf card.
+
+## Chats
+
+A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
+(`chrome/src/coach.js`; `web/src/chat.js`, `web/src/ui/chat.js`; tafs-macos `docs/coach.md` and `docs/taf.md`).
+
+- **Read:** Coach's chat is `GET /v1/setup`, then `GET /v1/tafs/{coach}/conversation`; a taf's is
+  `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
+  seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
+  it.
+- **Drawn:** its name and **Back**; the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
+  as written, each by the one right-to-left rule; "Working…" (`chat.working`) while it works; a turn that failed, in
+  tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
+  and choices; and "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the person's signature,
+  which is answered on the phone, never here.
+- **Sent:** the message box ("Write the next message", at most 2,000 characters) sends words with a fresh
+  `client_message_id`. What the person is typing (its words, the caret and focus) survives every read that draws the chat
+  again; a sent message empties it. To a taf's run at work they're written to that run (`POST /v1/tafs/{id}/steer` with
+  `hold: true`); otherwise they're a message (`POST /v1/tafs/{id}/messages`, Coach's always). A choice answers its
+  question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`): words, never an approval. A refusal says
+  tafs cloud's words.
+- **Coach not started** for the person says so (`extension.coach_not_started`).
+
+### The AI-data consent
+
+Before anything a person writes reaches the model, they allow it once (`web/src/consent.js`; tafs-macos
+`docs/coach.md`, "The AI-data consent"). A message tafs cloud refuses for want of it (`ai_consent_required`) opens tafs
+cloud's own screen, read from `GET /v1/me/ai-consent`: its title, its lines, its Allow and Not now.
+
+- **Allow** sends the version of the words that were read (`POST /v1/me/ai-consent {version}`), then the message. Words
+  that changed since (409) show the new screen, opened fresh: Not now in focus, an earlier Tab forgotten. A person who
+  leaves the chat while Allow is on its way sends nothing from the page they went to.
+- **Not now** allows nothing and sends nothing more.
+- **No key allows by accident:** the screen opens with Not now in focus (a read that draws the chat again keeps the
+  person's focus and their Tab, so it never moves them back), so a person still typing their message answers
+  nothing. A pointer's click on Allow allows; Return or Space on Allow allows only once the person has Tabbed to it
+  themselves, so the keyboard alone can give it. Esc is Not now.
+- **One answer at a time:** a second click on Allow while the first is on its way does nothing (an Allow that doesn't
+  reach tafs cloud says so and works again; while Allow is on its way, Not now and Esc wait for its answer, which decides), and the message keeps the
+  `client_message_id` it was given at Send, so tafs cloud keeps it once.
+- A consent without its words is no screen: the refusal is then shown as a failure.
 
 ## Words and languages
 
 Every line is the apps' own, from `app/strings/<lang>/*.json` (`web/src/words.js`). The page's language is the first one
-the person prefers that ships (the tag itself, its variant, else its base language), else English. A language shipped in
+the person prefers that ships (the tag itself, its variant, else its base language), else English. Its lines are read as
+every app and the served pack read them: English, then a variant's base language (`languages.json`'s `variants`: `pt`
+under `pt-BR`), then the language itself. A language shipped in
 one script only stands in for a tag in that script: Simplified Chinese (`zh-CN`) never reads as `zh-Hant`, nor `sr-Cyrl`
 as `sr-Latn`. An English line stands under any line a language lacks, so English must be readable: when it isn't, the
 page shows one line and a reload button, never a blank page. A count takes the language's plural form (`Intl.PluralRules`). In a right-to-left language the
@@ -114,7 +159,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
 ```
 
 - **The fake** (`web/fake/server.mjs`) serves the repository's files the page reads and stands in for KIFF and tafs cloud
-  on this machine, reaching nothing. Its sign-in page goes back with a code bound to the trip. Its token route checks
+  on this machine, reaching nothing. Its chats are Coach's from `contracts/coach-conversation.json` and a taf's with a
+  question; its AI-data consent answers from `contracts/ai-consent.json`. Its sign-in page goes back with a code bound to the trip. Its token route checks
   PKCE, the way back, the client, the Terms version and a view-only `web` device, as KIFF does. Its `/v1/me` checks the
   read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`.
 - **Unit tests** (`web/test/`): the signed request against KIFF's worked example, a planted body that fails it, and a key
@@ -122,10 +168,14 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   request's fields, a non-view session signed out, and KIFF's refusals; Home from every whole `contracts/home*.json`,
   Now for every state, what went wrong, and the order; the language, values and plural forms, and every key in every
   shipped language; the hosts, the session's watch, path escaping, a refusal's words, the browser's name and the legal
-  links.
+  links; a chat send's kind, its id, the client's bearer and language, a browser's `fetch` reaching it bound, and the
+  consent's screen from its contract.
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
   session KIFF ended; Terms that changed; a session that could approve, signed out; a stranger's return redeeming
-  nothing; Sign out; French; Arabic mirrored; and no console error, CSP refusals included.
-- CI: `.github/workflows/web.yml`, on any change to `web/`, the `chrome/src` modules it imports, `app/strings` or
-  `contracts/home*.json`.
+  nothing; Sign out, with the next sign-in under a new key; French; Arabic mirrored; words that can't be read; a Home
+  row opening its taf's chat, its question answered by a choice, a message sent and Back; Coach's chat from its contract;
+  the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; and no console
+  error, CSP refusals included.
+- CI: `.github/workflows/web.yml`, on any change to `web/`, the `chrome/src` modules it imports, `app/strings`,
+  `contracts/home*.json`, `contracts/coach-conversation.json` or `contracts/ai-consent.json`.

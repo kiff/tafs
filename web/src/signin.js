@@ -58,7 +58,8 @@ export async function tokenBody({ code, verifier, termsVersion, redirect, keyPai
   return {
     client_id: CLIENT_ID, code, code_verifier: verifier, redirect_uri: redirect, terms_version: termsVersion,
     public_key: std(await publicSPKI(keyPair.publicKey)), device_name: name, platform: WEB_DEVICE.platform,
-    // No approval key: a browser never approves. Its key is in software, so KIFF makes it view-only by its key store.
+    // No approval key: a browser never approves. KIFF's `web` device takes only this (a software key, approval by passkey
+    // line, no approval key) and makes it view-only, even as the account's first device.
     approval: "passkey", key_store: "software",
   };
 }
