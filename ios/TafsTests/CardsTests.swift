@@ -255,6 +255,13 @@ final class CardsTests: XCTestCase {
         let negativeCalls = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 10, used: 13, window: .day, remaining: -3))
         XCTAssertEqual(negativeCalls.hero?.words, Words.Card.Hero.callsUseUnavailable(window: "\(Window.day.label)"))
         XCTAssertFalse(negativeCalls.heroLine?.contains("-3") ?? false)
+        // The edge of the stack says nothing either: never "10 calls left" from the limit drawn alone.
+        XCTAssertNil(negativeCalls.leftLine, "a negative calls figure leaves the Card's edge blank")
+        // The same currency at another scale is another unit: the limit alone, never 50 read as cents or euros.
+        let otherScale = TafCard(id: "m", title: "Refunds", rules: [],
+                                 total: CardTotal(limit: eur(80000), used: eur(18000), window: .day,
+                                                  remaining: Money(minor: 620, currency: "EUR", scale: 0)))
+        XCTAssertEqual(otherScale.hero?.figure, eur(80000).formatted, "a remaining at scale 0 under a scale-2 limit")
         // Above the limit (extra room) is drawn as KIFF says it, never capped.
         let above = TafCard(id: "m", title: "Refunds", rules: [],
                             total: CardTotal(limit: eur(80000), used: eur(0), window: .day, remaining: eur(83000)))
