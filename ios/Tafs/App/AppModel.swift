@@ -9443,6 +9443,9 @@ final class AppModel: ObservableObject {
         guard let read = try? await cloud.aiConsent(), gen == accountGeneration else { return }
         aiConsent = read
         if !read.given, read.drawable, !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
+        // A yes to earlier words: what's new over the words in force. Not now keeps the earlier yes and isn't asked again
+        // this session; tafs cloud keeping that Not now for the person is the next step, so no device keeps it on its own.
+        if read.asksUpgrade, !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
     }
 
     /// Allow, for the version of the words on the screen. An older screen's yes is refused by tafs

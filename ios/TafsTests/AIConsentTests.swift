@@ -16,7 +16,7 @@ final class AIConsentTests: XCTestCase {
         super.tearDown()
     }
 
-    private func signedIn() async -> AppModel {
+    private func signedIn(consent: String = AIConsentTests.answer(given: false)) async -> AppModel {
         StubProtocol.responses = [:]
         StubProtocol.sent = []
         let config = URLSessionConfiguration.ephemeral
@@ -28,7 +28,7 @@ final class AIConsentTests: XCTestCase {
         StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([]))
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
-        StubProtocol.responses["GET /v1/me/ai-consent"] = (200, Self.answer(given: false))
+        StubProtocol.responses["GET /v1/me/ai-consent"] = (200, consent)
         model.watchAIConsent()
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
@@ -99,6 +99,46 @@ final class AIConsentTests: XCTestCase {
         await model.allowAI()
         XCTAssertEqual(model.aiConsentAsked?.version, "2", "the newer words, to read and allow")
         XCTAssertNotNil(model.aiConsentError)
+    }
+
+    /// A yes to earlier words (docs/accounts.md): tafs cloud keeps it given, and serves what's new with the words in force.
+    private static func upgraded(whatsNew: String = "Said more clearly: what your connected apps return to Coach is sent to the AI too.") -> String {
+        #"{"consent":{"given":true,"at":"2026-11-13T09:00:00Z","version":"5","given_version":"4","words":{"title":"Your data and the AI","lines":["v4 line"],"allow":"Allow","not_now":"Not now","withdraw":"Withdraw","given":"AI use: allowed"},"upgrade":{"whats_new":"\#(whatsNew)","lines":["v5 line one","v5 line two"]}}}"#
+    }
+
+    /// What's new is shown over the words in force, and Allow records the current version. Not now keeps the earlier
+    /// yes, and a refresh doesn't ask again this session.
+    func testAYesToEarlierWordsShowsWhatsNewAndAllowRecordsTheCurrentVersion() async throws {
+        StubProtocol.responses = [:]
+        let model = await signedIn(consent: Self.upgraded())
+        let asked = try XCTUnwrap(model.aiConsentAsked, "what's new, asked once")
+        XCTAssertTrue(asked.asksUpgrade)
+        XCTAssertEqual(asked.givenVersion, "4")
+        XCTAssertEqual(asked.upgrade?.lines, ["v5 line one", "v5 line two"])
+        StubProtocol.responses["POST /v1/me/ai-consent"] = (200, Self.answer(given: true, version: "5"))
+        await model.allowAI()
+        let body = try XCTUnwrap(sent("POST", "/v1/me/ai-consent").last?.httpBody)
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: body) as? [String: String], ["version": "5"])
+        XCTAssertNil(model.aiConsentAsked)
+
+        // Not now: the earlier yes stands, and a refresh this session doesn't ask again.
+        let again = await signedIn(consent: Self.upgraded())
+        XCTAssertNotNil(again.aiConsentAsked)
+        again.notNowAI()
+        await again.loadAIConsent()
+        XCTAssertNil(again.aiConsentAsked, "Not now holds for the session")
+        XCTAssertEqual(again.aiConsent?.given, true, "the earlier yes stands")
+        XCTAssertTrue(sent("POST", "/v1/me/ai-consent").isEmpty, "Not now sends nothing")
+    }
+
+    /// What's new is drawn only whole: none, blank, or no lines leaves the yes as it is, and asks nothing.
+    func testWhatsNewWithoutItsWordsAsksNothing() async throws {
+        let model = await signedIn(consent: Self.upgraded(whatsNew: " "))
+        XCTAssertNil(model.aiConsentAsked)
+        XCTAssertEqual(model.aiConsent?.asksUpgrade, false)
+        StubProtocol.responses["GET /v1/me/ai-consent"] = (200, Self.answer(given: true))
+        await model.loadAIConsent()
+        XCTAssertNil(model.aiConsentAsked, "a yes to the words in force asks nothing")
     }
 
     /// Withdraw, from Account: tafs cloud's answer is kept, and the screen isn't put up by a refresh.

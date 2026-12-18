@@ -19,8 +19,14 @@ struct AIConsentView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("consent.title")
+                    if consent.asksUpgrade, let upgrade = consent.upgrade {
+                        // A yes to earlier words: what's new, then the words now in force, as served.
+                        Text(upgrade.whatsNew).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("consent.whats-new")
+                    }
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(consent.words.lines.enumerated()), id: \.offset) { _, line in
+                        ForEach(Array((consent.asksUpgrade ? consent.upgrade?.lines ?? [] : consent.words.lines).enumerated()), id: \.offset) { _, line in
                             Text(line).scaledFont(16).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         }
                     }

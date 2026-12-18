@@ -1,0 +1,1 @@
+- **iPhone and iPad: a yes to earlier AI words shows what's new.** Someone who allowed AI use under earlier words sees what changed, over the words now in force, and Allow records the current version. Not now keeps their earlier yes and isn't asked again that session.

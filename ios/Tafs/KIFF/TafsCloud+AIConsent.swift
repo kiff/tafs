@@ -17,8 +17,18 @@ extension TafsCloud {
             let given: String
             enum CodingKeys: String, CodingKey { case title, lines, allow, notNow = "not_now", withdraw, given }
         }
+        /// A yes given to earlier words, and what changed since (docs/accounts.md): tafs cloud keeps the yes as given,
+        /// and the app shows what's new once, over the words now in force; Allow records the current version.
+        struct Upgrade: Decodable, Equatable {
+            let whatsNew: String
+            let lines: [String]
+            enum CodingKeys: String, CodingKey { case whatsNew = "whats_new", lines }
+        }
         let given: Bool
         var at: String?
+        /// The version the yes was given to, when it's an earlier one than `version`.
+        var givenVersion: String?
+        var upgrade: Upgrade?
         /// The words' version: a yes is sent with the version it was given to, so an older screen
         /// can't say yes to newer words.
         let version: String
@@ -29,6 +39,12 @@ extension TafsCloud {
         var drawable: Bool {
             [words.title, words.allow, words.notNow].allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty } && !words.lines.isEmpty
         }
+        /// A yes to earlier words with what's new to show: drawn only whole (what's new, the current lines, Allow, Not now).
+        var asksUpgrade: Bool {
+            guard given, drawable, let upgrade else { return false }
+            return !upgrade.whatsNew.trimmingCharacters(in: .whitespaces).isEmpty && !upgrade.lines.isEmpty
+        }
+        enum CodingKeys: String, CodingKey { case given, at, version, words, upgrade, givenVersion = "given_version" }
     }
 
     private struct ConsentAnswer: Decodable { let consent: AIConsent }

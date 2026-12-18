@@ -173,6 +173,8 @@ final class ContractTests: XCTestCase {
                 let consent = try JSONDecoder().decode(Answer.self, from: body).consent
                 XCTAssertTrue(consent.drawable, "\(name): the screen has its words")
                 XCTAssertEqual(consent.given, name == "given" || name.hasPrefix("an earlier yes"), name)
+                // A yes to earlier words, with what's new: the app shows what's new over the words in force.
+                XCTAssertEqual(consent.asksUpgrade, name.hasPrefix("an earlier yes"), "\(name): what's new is drawn whole")
             case 403:
                 let refused = TafsCloud.refusal(status, body)
                 XCTAssertEqual(refused.code, TafsCloud.aiConsentRequired, name)
