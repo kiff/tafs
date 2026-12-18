@@ -1679,8 +1679,10 @@ the thread still reads.
 
 ## Coach's rules and the Agree
 
-A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
-and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). Whether a confirm offers Agree is tafs
+A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept. Where tafs
+cloud serves KIFF's rows (`cards`, or a `lines_error`), the `text` is only the lead-in, and KIFF's `card_title` (left out under a
+`lines_error`), each rule's `title` and KIFF's lines for its Cards are drawn under it (`NoticeRows`). Its `lines` are data for
+tafs cloud's checks and are never drawn. Whether a confirm offers Agree is tafs
 cloud's answer, served on the confirm as `agreeable`: the same check its Agree meets (the notice it agrees to, drawn above
 it in this conversation with its rules). The app draws that answer and never works it out. With no answer (a tafs cloud
 from before it serves `agreeable`), only a confirm that agrees to no rules and offers no `agree` is offered. Otherwise it
