@@ -246,7 +246,7 @@ its app says it can sign it.
   request as `preview`; the app shows that and nothing else. No preview, nothing to sign: read again.
 - **What's built.** Each money write's refused and held Cards from its figures (`moneyCardsOf`), the money lookups' one Card,
   the reads agreed as asking each time on one Card that asks every call (a count of 0 a calendar day, held for the owner,
-  each grant opening its tool's class where KIFF gates it; a read KIFF serves no class for is never built), the browser's
+  opening nothing: only a tool KIFF classes read; one it classes otherwise, or serves no class for, is never built), the browser's
   fill and click Card, and each pay's Card. The table `runtime/test/cards-contract.test.ts` holds each to its exact Cards.
 - **A question instead.** Where the agreed figures give a money write no Card KIFF signs, nothing is signed: Coach hears the
   one question to ask the owner (`not drafted: …`), and the rules go back to them.

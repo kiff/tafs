@@ -106,12 +106,13 @@ export const askingReadsCardID = (agent: string) => `${agent}-asking-reads`;
 /**
  * The reads the owner agreed ask them each time (a Setup Eval, 18 Dec: a charge read agreed "asks you each time" was
  * signed on a Card KIFF ran unasked), on one Card that asks every call: a count of 0 a calendar day, held for the owner,
- * which KIFF serves as asking (kiff/cloud#847), with no guard beside it. Each grant opens its tool's class where KIFF
- * gates it, and nothing for a read, which KIFF runs by default. A money lookup is the lookups' Card's; a read KIFF serves
- * no class for is never built (nothing says how KIFF gates it), and Coach's draft check refuses it unproved.
+ * which KIFF serves as asking (kiff/cloud#847), with no guard beside it, and no opening: only a tool KIFF classes read is
+ * built here, which KIFF runs by default. A tool planque marks read-only that KIFF classes otherwise (money: the lookups'
+ * Card; write, delete or irreversible) is never opened here, nor is a read KIFF serves no class for: Coach's draft check
+ * refuses those unproved.
  */
 export function askingReadsCard(brief: Brief): BuiltCard | undefined {
-  const reads = brief.tools.filter((t) => t.readOnly && !t.setupReads && fold(t.kiffClass) && !isMoneyLookup(t)
+  const reads = brief.tools.filter((t) => t.readOnly && !t.setupReads && fold(t.kiffClass) === "read"
     && asksEachTime(ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? [])));
   if (!reads.length) return undefined;
   return {
@@ -119,7 +120,7 @@ export function askingReadsCard(brief: Brief): BuiltCard | undefined {
     subject: brief.agent,
     domain: "gateway",
     on_exceed: "owner",
-    grants: reads.map((t) => (fold(t.kiffClass) === "read" ? { action: t.name } : { action: t.name, opens: [{ class: fold(t.kiffClass) }] })),
+    grants: reads.map((t) => ({ action: t.name })),
     aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
   };
 }

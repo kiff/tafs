@@ -44,9 +44,10 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(cardsFor(brief([read()], [{ tool: "list_charges", over: "ask" }]))).toEqual([card([{ action: "list_charges" }])]);
     // "0 a day, asked" is the same agreement.
     expect(cardsFor(brief([read()], [{ tool: "list_charges", over: "refuse", limits: [count("calendar_day", 0, "ask")] }]))).toEqual([card([{ action: "list_charges" }])]);
-    // A read KIFF gates (irreversible until reviewed) is opened on it, its class and nothing else.
-    expect(cardsFor(brief([read("stripe_api_details", "irreversible")], [{ tool: "stripe_api_details", over: "ask" }])))
-      .toEqual([card([{ action: "stripe_api_details", opens: [{ class: "irreversible" }] }])]);
+    // A tool planque marks read-only that KIFF classes otherwise is never opened here, whatever its class.
+    for (const kiffClass of ["irreversible", "write", "delete"]) {
+      expect(cardsFor(brief([read("stripe_api_details", kiffClass)], [{ tool: "stripe_api_details", over: "ask" }]))).toEqual([]);
+    }
     // No class served: nothing built.
     expect(cardsFor(brief([{ name: "read_charge", readOnly: true }], [{ tool: "read_charge", over: "ask" }]))).toEqual([]);
     // A read with a figure past which it asks (500 a day) isn't asking each time: not this Card's.
@@ -97,6 +98,9 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(rulesMismatch(grants, pair, two)).toBeUndefined();
     const off = pair.map((c) => (c.on_exceed === "owner" ? { ...c, grants: [{ ...c.grants[0]!, per_action_max: [{ quantity: "sum(amount)", max: 3000 }] }] } : c));
     expect(rulesMismatch(grants, off, two)).toBeDefined();
+    // Each agreed figure is on a Card: the held Card alone (no €50 refused) or the refused Card alone (no €20 asked) is refused.
+    expect(rulesMismatch(grants, pair.filter((c) => c.on_exceed === "owner"), two)).toMatchObject({ kind: "figure", agreed: 5000 });
+    expect(rulesMismatch(grants, pair.filter((c) => c.on_exceed === "refuse"), two)).toMatchObject({ kind: "figure", agreed: 2000 });
     // The two caps swapped across the Cards (€50 held, €20 refused) are refused: each cap is on the Card of its own answer.
     const swapped = pair.map((c) => ({ ...c, grants: [{ ...c.grants[0]!, per_action_max: [{ quantity: "sum(amount)", max: c.on_exceed === "owner" ? 5000 : 2000 }] }] }));
     expect(rulesMismatch(grants, swapped, two)).toBeDefined();
