@@ -364,8 +364,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner")], split)).toHaveLength(1);
     // Beside a day's total for each customer only: KIFF's count is named, and so is the customer's total the rule doesn't give.
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(2);
-    // A rule with no figures names none to compare: nothing is named.
-    expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }])).toEqual([]);
+    // A write's rule with no figures names none: every figure a Card adds on it is one the owner never agreed, named.
+    expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }]).length).toBeGreaterThan(0);
   });
 
   // Kiff Admin Worker's edge on #1267: a total for each item is a figure the owner agrees like the others.
