@@ -968,7 +968,8 @@ KIFF alert secret in place. The older `DELETE /v1/push/{token}` is unchanged.
 
 Each setup connection also carries `status_words` from planque (or cloud's fallback)
 and `reconnect`; `custody_words`, one line on who holds the sign-in, as planque says
-it (the connection service, or tafs' own), left out when planque doesn't say; and
+it (the connection service, tafs' own, or the owner's own Chrome, which keeps no copy
+at tafs), left out when planque doesn't say; and
 `on_demand: true` when the app's sign-in was set up on the owner's pick rather than by
 an operator (kiff/planque#87); and `account_words`, which vendor account it works in and
 in which mode, planque's `account_name` and `mode_words` in one line ("Demo Shop ·
