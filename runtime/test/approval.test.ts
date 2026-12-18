@@ -4869,6 +4869,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       ["within alone", { action: "refund_charge_k3", gate: "asks", opens: [{ class: "money", within: true }] }, []],
       ["a cap on each call, class in capitals", cap, []],
       ["a day's total", { action: "refund_charge_k3", gate: "asks", opens: [{ class: "money" }] }, [day]],
+      ["a money total marked as a guard", { action: "refund_charge_k3", gate: "asks", opens: [{ class: "money" }] }, [{ ...day, origin: "guard" }]],
     ] as const) {
       const t = await setUp("owner");
       const [c1, c2] = open("owner", aggregates as unknown as unknown[]);

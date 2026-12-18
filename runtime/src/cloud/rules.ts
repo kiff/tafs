@@ -735,7 +735,7 @@ export function moneyUnopened(grants: readonly ApprovalGrant[], cards: readonly 
 }
 
 /** A Card that bounds a money call for KIFF on its own: a grant for the action opening money `within`, a cap on its calls
- * (`per_action_max`, `limits`), or a total that isn't KIFF's guard. Any of them lets KIFF run calls without the owner. */
+ * (`per_action_max`, `limits`), or a total that isn't KIFF's guard exactly as KIFF marks it. Any of them lets KIFF run calls without the owner. */
 function boundsMoney(card: { grants?: unknown; aggregates?: unknown }, name: string): boolean {
   const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<Record<string, unknown>>;
   if (grants.some((g) => fold(g.action) === name && (
@@ -743,7 +743,8 @@ function boundsMoney(card: { grants?: unknown; aggregates?: unknown }, name: str
     || (Array.isArray(g.per_action_max) && g.per_action_max.length > 0)
     || (g.limits !== undefined && g.limits !== null)))) return true;
   const aggregates = Array.isArray(card.aggregates) ? card.aggregates : [];
-  return aggregates.some((a) => !isGuard(a) && !(fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0));
+  // KIFF's own guard exactly as KIFF marks it (isKiffsGuard), never any total marked `guard`: a marked money total bounds.
+  return aggregates.some((a) => !isKiffsGuard(a) && !(fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0));
 }
 
 /**
