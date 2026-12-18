@@ -6518,13 +6518,15 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     send: { tool: "send_reply", name: "send_reply_k3", title: "Send a reply" },
   };
   const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
-  type Row = { n: string; tools: unknown[]; rules: unknown[]; text: string; cards: unknown[]; connections?: unknown[]; newer?: { rules: unknown[]; text: string }; want: Record<string, unknown>; why: string };
+  type Row = { n: string; tools: unknown[]; rules: unknown[]; text: string; cards: unknown[]; connections?: unknown[]; newer?: { rules: unknown[]; text: string }; ticked?: string[]; want: Record<string, unknown>; why: string };
   async function run(row: Row) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: row.tools })];
     if (row.connections) s.connections = row.connections as never;
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: row.cards };
     const w = await world(s, { draft: "drf_1" }, { rules: false });
+    // A pay's ways are the ones the owner ticked on the ways question, before the notice.
+    if (row.ticked) waysTicked(w, row.ticked);
     w.agents.show(w.stored, { type: "notice", id: "r1", tone: "info", text: row.text, rules: row.rules });
     w.agents.show(w.stored, { type: "confirm", id: "ok-r1", text: "Agree?", agrees: "r1", options: [{ value: "agree", label: "Agree" }] });
     const list = w.agents.events.get(w.stored.session)!;
@@ -6588,6 +6590,27 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       ];
     })(),
     { n: "22 a newer notice, not agreed", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("isn't agreed yet, so the owner is looking at rules they haven't agreed to") }, why: "the owner's last notice isn't the one they agreed" },
+    ...((): Row[] => {
+      const pay = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" }, { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+      const address = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+      const ways = ["shop_system", "card_on_page"];
+      const rules = (extra: Record<string, unknown> = {}) => [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways, ...extra }];
+      const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
+      const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways };
+      const cards = (purchase: Record<string, unknown>) => [
+        { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+        { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+      const toText = `${text} Delivered to 12 rue des Lilas, 69003 Lyon.`;
+      return [
+        { n: "20a pay ways in the owner's order", tools: pay, rules: rules(), text, ticked: ways, cards: cards(agreed), want: { outcome: "sign" }, why: "the ways the owner ticked, in their order" },
+        { n: "20b pay ways reordered", tools: pay, rules: rules(), text, ticked: ways, cards: cards({ ...agreed, ways: ["card_on_page", "shop_system"] }), want: { outcome: "answered", answer: expect.stringContaining("pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them") }, why: "the owner's order is the order KIFF tries them in" },
+        { n: "20c a way left out", tools: pay, rules: rules(), text, ticked: ways, cards: cards({ ...agreed, ways: ["shop_system"] }), want: { outcome: "answered", answer: expect.stringContaining("pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them") }, why: "a way the owner ticked is missing" },
+        { n: "19a delivered where the owner said", tools: pay, rules: rules({ deliver_to: address }), text: toText, ticked: ways, cards: cards({ ...agreed, deliver_to: address }), want: { outcome: "sign" }, why: "the one address the owner gave" },
+        { n: "19b delivered elsewhere", tools: pay, rules: rules({ deliver_to: address }), text: toText, ticked: ways, cards: cards({ ...agreed, deliver_to: { ...address, line1: "3 quai Perrache" } }), want: { outcome: "answered", answer: expect.stringContaining("pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them") }, why: "another address than the owner gave" },
+        { n: "19c no address on the Card", tools: pay, rules: rules({ deliver_to: address }), text: toText, ticked: ways, cards: cards(agreed), want: { outcome: "answered", answer: expect.stringContaining("pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them") }, why: "the owner's address left off the purchase" },
+      ];
+    })(),
   ];
   for (const row of ROWS) {
     it(`row ${row.n}: ${row.why}`, async () => {
