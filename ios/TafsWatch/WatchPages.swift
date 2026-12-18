@@ -104,7 +104,7 @@ struct CoachHome: View {
     /// Your tafs, for the tafs talked to first (frame 0): the pinned ones, or those talked to lately. Behind `WatchTalkSwitch`.
     var tafs: TafsModel? = nil
     @State private var asking = false
-    /// The watch's own recording, behind `WatchVoice.on` (row 44, A): its text then opens Check before sending.
+    /// The watch's own recording (row 44, A): its text then opens Check before sending.
     @State private var recording = false
 
     var body: some View {
@@ -178,9 +178,9 @@ struct CoachHome: View {
         .onChange(of: coach.askRequests) { _, _ in if coach.takeAskPending() { listen() } }
     }
 
-    /// The microphone: the watch's own recording when it's on (row 44, A), else the system's dictation in one tap.
+    /// The microphone: the watch's own recording (row 44, A) where Coach listens first, else the system's dictation in one tap.
     private func listen() {
-        if WatchVoice.on, coach.listensFirst {
+        if coach.listensFirst {
             recording = true
         } else {
             Task { if await WatchDictation.talk(to: coach) { asking = true } }

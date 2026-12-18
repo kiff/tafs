@@ -31,10 +31,10 @@ final class WatchVoiceInboxTests: XCTestCase {
 
     private let id = "0f8b6c1e-4c1a-4f8e-9a51-2a3d4e5f6a7b"
 
-    private func inbox(_ reply: WatchReply = WatchReply(.ok, text: "Chase the overdue invoices"), on: Bool = true,
+    private func inbox(_ reply: WatchReply = WatchReply(.ok, text: "Chase the overdue invoices"),
                        pause: @escaping @Sendable (TimeInterval) async -> Void = { _ in try? await Task.sleep(nanoseconds: 50_000_000_000) })
         -> WatchVoiceInbox {
-        WatchVoiceInbox(folder: folder, transcriber: Transcriber(reply: reply), on: on, pause: pause)
+        WatchVoiceInbox(folder: folder, transcriber: Transcriber(reply: reply), pause: pause)
     }
 
     func testTheTextComesBackAndTheFileGoes() async {
@@ -117,15 +117,6 @@ final class WatchVoiceInboxTests: XCTestCase {
         }
         XCTAssertEqual(first, "Refund order 1042")
         XCTAssertEqual(OnDeviceWatchTranscriber.limit, 20)
-    }
-
-    /// Switched off: nothing is taken, and the watch keeps the system's dictation.
-    func testOffTakesNothing() async {
-        let inbox = inbox(on: false)
-        XCTAssertNil(inbox.place(source, metadata: [WatchVoice.metadataKey: id]))
-        let reply = await inbox.transcribe(id)
-        XCTAssertEqual(reply.outcome, .notYet)
-        XCTAssertTrue(WatchVoice.on, "on, with the privacy page's line live")
     }
 
     /// A put-away app's timer doesn't run: when the app runs again, a copy older than `keepFor` goes and a newer one stays.

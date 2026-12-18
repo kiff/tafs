@@ -1,0 +1,1 @@
+- Apple Watch and iPhone: no change you can see; the switch over the watch's own voice recording, on since the privacy page said so, is removed.
