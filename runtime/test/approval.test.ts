@@ -57,6 +57,9 @@ function grantV2(over: Record<string, unknown> = {}) {
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
+  /** Bodies KIFF's preview was asked for, and a status it answers with instead (built_cards). */
+  previewed?: unknown[];
+  previewDown?: number;
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
   /** What KIFF answers the device-signature check: signed, or a status. */
@@ -137,6 +140,13 @@ function net(s: Services) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
     }
     if (url.endsWith("/v1/connections") && s.connections) return new Response(JSON.stringify({ connections: s.connections }), { status: 200 });
+    // KIFF's preview of a draft body: its Cards back with KIFF's words, and what it previewed them over.
+    if (url.endsWith("/v1/me/agent-drafts/preview")) {
+      if (s.previewDown) return new Response("{}", { status: s.previewDown });
+      const body = JSON.parse(String(init?.body ?? "{}")) as { cards?: unknown[] };
+      (s.previewed ??= []).push(body);
+      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).map((c) => ({ ...(c as object), category_lines: ["KIFF's line"] })), openings_digest: "od_1" }), { status: 200 });
+    }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
       if (s.draftDown) return new Response("{}", { status: s.draftDown });
@@ -875,6 +885,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const asked = r.ask as { id: string; request: { method: string; path: string; body: { agent_id: string; label: string; cards: unknown[] } } };
     expect(asked.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
     expect(asked.request.body.cards.length).toBeGreaterThan(0);
+    // The phone shows KIFF's preview of exactly the body it signs, and that body carries what KIFF previewed it over.
+    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: asked.request.body.cards });
+    expect(asked.request.body).toMatchObject({ openings_digest: "od_1" });
+    expect((r.ask as { preview: { cards: unknown[] } }).preview.cards).toHaveLength(asked.request.body.cards.length);
+    // KIFF's preview unread: nothing is signed, read again.
+    s.previewDown = 503;
+    const w3 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    expect((await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "read_again" });
+    s.previewDown = undefined;
     const report = (body: unknown) => w2.call("POST", `${ASK}/${asked.id}`, body, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
     // A draft KIFF made for another agent, or one not issued: never approved.
     s.drafts.drf_other = { status: "confirmed", version: "v1", agent_id: "someone-else", cards: [] };

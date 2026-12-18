@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -1192,7 +1192,9 @@ export interface Signing {
    */
   scheme?: "kiff.requests.v1" | "kiff.request.v1";
   /** The built_cards step: KIFF's draft route and tafs cloud's built body, which the phone signs and sends as given. */
-  request?: ReturnType<typeof builtDraftRequest>;
+  request?: { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: object };
+  /** The built_cards step: KIFF's own preview of exactly that body, which the phone shows and nothing else. */
+  preview?: { card_title?: unknown; cards: unknown[] };
   /** The exact bytes the device's key signs, under biometrics. */
   message: string;
   /** What the biometric prompt says. */
@@ -2177,12 +2179,18 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
       if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
       if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesFigures(built.tool), code: "built_ask" };
       if (built) {
+        // What the owner reads is KIFF's preview of exactly these bytes (qa-kiff's condition 1), and what KIFF previewed them
+        // over goes into the signed body. No preview, nothing is signed: read again.
+        const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
+        const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
+        if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
+        const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
+        const request = { ...asBuilt, body: signedBody };
         const id = ctx.newID();
-        const request = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
         const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", body_sha256: sha256(request.body), agent: draft.agent };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
-        return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
+        return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
       }
     }
     const id = ctx.newID();
