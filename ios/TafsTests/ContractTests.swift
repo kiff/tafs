@@ -21,8 +21,8 @@ final class ContractTests: XCTestCase {
         return try JSONSerialization.data(withJSONObject: try XCTUnwrap(root?["answer"], "\(file) has no answer"))
     }
 
-    /// Coach's first start as tafs cloud sends it: the pair under one signature, and the draft alone. Each is one the
-    /// phone may sign, with KIFF's words for the Cards to show first.
+    /// Coach's first start as tafs cloud sends it: the pair under one signature, the draft alone, and Coach talking first.
+    /// Each is one the phone may sign; the first two carry KIFF's words for the Cards to show first.
     func testCoachsFirstStartReadsAsTafsCloudSendsIt() throws {
         let pair = try XCTUnwrap(TafsCloud.CoachStart.read(try answer("setup-start.json")), "setup-start.json: no start read")
         XCTAssertTrue(pair.together, "the batch and the draft, signed once")
@@ -33,7 +33,10 @@ final class ContractTests: XCTestCase {
         XCTAssertNil(alone.connect)
         XCTAssertTrue(alone.startable, "the draft alone, the phone may sign")
         XCTAssertFalse(alone.draft?.cards.isEmpty ?? true)
-        XCTAssertNil(TafsCloud.CoachStart.read(try answer("setup-time-zone.json")), "no start in an answer without one")
+        // Before Coach exists, a session that approves is offered Coach talking first: its agent alone, no Cards.
+        let first = try XCTUnwrap(TafsCloud.CoachStart.read(try answer("setup-time-zone.json")), "setup-time-zone.json: no start read")
+        XCTAssertTrue(first.talksFirstStartable(coachAgent: "setup"), "Coach's agent alone, talking first")
+        XCTAssertFalse(first.together)
     }
 
     /// The Card step as tafs cloud sends it (docs/ios-app.md, "The Card step"): every line of its words, for a Face ID phone
