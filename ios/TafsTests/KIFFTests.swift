@@ -242,13 +242,14 @@ final class KIFFTests: XCTestCase {
             _ = try await client.draftRaw(id: "dr_p")
             XCTFail("allow from now on read a Card with terms and none of KIFF's lines")
         } catch is KIFFClient.CardWordsMissing {}
+        // Worded by category alone, still refused: the Card's own lines are what every signing screen draws.
         let byCategory = plain.replacingOccurrences(of: #""cards":"#, with: #""category_lines":[{"group":"asks_first","category":"money","words":"Refund a payment"}],"cards":"#)
         XCTAssertNotEqual(byCategory, plain)
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, byCategory)
-        let plainRead = try await client.draft(id: "dr_p")
-        XCTAssertFalse(plainRead.opensUnworded)
-        XCTAssertEqual(plainRead.lines, [], "no line of the app's")
-        XCTAssertEqual(plainRead.mayDo?.lines.map(\.words), ["Refund a payment"])
+        do {
+            _ = try await client.draft(id: "dr_p")
+            XCTFail("read a Card with terms worded only by category")
+        } catch is KIFFClient.CardWordsMissing {}
     }
 
     /// KIFF's lines are drawn on the signing screens as the Card in force draws them: no direction character (U+202E and

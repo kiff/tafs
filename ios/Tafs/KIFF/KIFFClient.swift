@@ -1679,13 +1679,12 @@ final class KIFFClient {
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
         /// A Card the owner reads isn't in KIFF's words: one of its Cards opens a category KIFF didn't word
-        /// (`DraftCard.opensUnworded`), or has terms and no line of KIFF's (`DraftCard.termsUnworded`) while the draft has no
-        /// `category_lines` either; or the Card in force one revises, read as "now", or a Card it retires has terms and no
-        /// line of KIFF's. The app words no Card itself, so drawn as it is the owner would sign terms they never read. As
+        /// (`DraftCard.opensUnworded`), or has terms and no line of KIFF's (`DraftCard.termsUnworded`), whatever the draft's
+        /// `category_lines` (every screen that shows a Card draws its own lines); or the Card in force one revises, read as
+        /// "now", or a Card it retires has terms and no line of KIFF's. The app words no Card itself, so drawn as it is the owner would sign terms they never read. As
         /// Android's `card_words_missing`.
         var opensUnworded: Bool {
-            let byCategory = !(mayDo?.isEmpty ?? true)
-            return (cards ?? []).contains { $0.opensUnworded || (!byCategory && $0.termsUnworded) || $0.current?.termsUnworded == true }
+            (cards ?? []).contains { $0.opensUnworded || $0.termsUnworded || $0.current?.termsUnworded == true }
                 || (retires ?? []).contains { $0.current?.termsUnworded == true }
         }
         /// A draft not yet signed with a Card the owner can't read in KIFF's words (`opensUnworded`): it's never drawn or
@@ -1876,7 +1875,8 @@ final class KIFFClient {
         }
 
         /// The Card has terms (an action or a total) and KIFF sent no line for it: drawn, it would show nothing of what's
-        /// signed. A draft with such a Card is refused (`AgentDraft.opensUnworded`) unless KIFF words it by category.
+        /// signed. A draft with such a Card is refused (`AgentDraft.opensUnworded`), even worded by category: the version,
+        /// Allow and ask screens draw only a Card's own lines.
         var termsUnworded: Bool { lines.isEmpty && !((grants ?? []).isEmpty && (aggregates ?? []).isEmpty) }
 
         /// The lines the owner approves: KIFF's own `lines` for the Card, as the signing screens draw them, `visible` (no

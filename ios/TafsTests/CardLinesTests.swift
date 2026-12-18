@@ -106,8 +106,8 @@ final class CardLinesTests: XCTestCase {
         }
     }
 
-    /// A Card with terms and no line of KIFF's is refused unless KIFF words the draft by category; the Card in force a
-    /// revision reads as "now", and a Card it retires, need their own lines, which `category_lines` doesn't give. A Card
+    /// A Card with terms and no line of KIFF's is refused, even when KIFF words the draft by category: every screen that
+    /// shows a Card draws its own lines. So are the Card in force a revision reads as "now", and a Card it retires. A Card
     /// with no terms needs none. A draft already signed is read as it is.
     func testACardWithTermsAndNoneOfKIFFsLinesIsRefused() throws {
         func read(_ json: String) throws -> KIFFClient.AgentDraft {
@@ -120,7 +120,9 @@ final class CardLinesTests: XCTestCase {
         XCTAssertTrue(try read(#""cards":[{\#(total)}]"#).refusedUnworded, "a total alone, no lines")
         XCTAssertTrue(try read(#""cards":[{\#(grant),"lines":[" ","\u202e"]}]"#).refusedUnworded, "only blank lines are none")
         XCTAssertFalse(try read(#""cards":[{\#(grant),"lines":["Refund a payment"]}]"#).refusedUnworded)
-        XCTAssertFalse(try read(#"\#(byCategory)"cards":[{\#(grant)}]"#).refusedUnworded, "worded by category")
+        XCTAssertTrue(try read(#"\#(byCategory)"cards":[{\#(grant)}]"#).refusedUnworded, "worded by category alone: refused")
+        XCTAssertFalse(try read(#"\#(byCategory)"cards":[{\#(grant),"lines":["Refund a payment"]}]"#).refusedUnworded,
+                       "by category and its own lines")
         XCTAssertFalse(try read(#""cards":[{"grants":[]}]"#).refusedUnworded, "no terms: nothing to read")
         XCTAssertTrue(try read(#"\#(byCategory)"cards":[{"revises":"c1",\#(grant),"current":{\#(grant)}}]"#).refusedUnworded,
                       "the Card in force, read as now, has no line")
