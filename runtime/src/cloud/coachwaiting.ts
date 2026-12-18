@@ -54,6 +54,12 @@ const NAMED_MAX = 80;
  * text. A row then names what waits now ("Which day should it remind you?"), never only the chat's first message, which
  * may be another job's (a new job asked in a finished chat). Undefined when the card says nothing.
  */
+/** A card's line or a chat's title as the name before the colon: one line, its closing marks off in every script the
+ * apps ship (no "taf.: Coach", no "¿…: Coach"), and the Spanish opening mark with them. */
+function nameOf(said: string): string {
+  return shortened(said.trim().replace(/\s+/g, " ").replace(/[\s?!.:;,。．？！、，؟،۔।։…]+$/u, "").replace(/^[¿¡]+/u, ""));
+}
+
 export function waitingOn(r: Run, now: Date): string | undefined {
   for (const q of r.requirements ?? []) {
     if (q.kind !== "card" || q.answered) continue;
@@ -64,7 +70,7 @@ export function waitingOn(r: Run, now: Date): string | undefined {
     const first = Array.isArray(card.questions) ? (card.questions[0] as { text?: unknown } | undefined)?.text : undefined;
     const said = [card.title, first, card.text].find((x): x is string => typeof x === "string" && x.trim() !== "");
     // The row adds its own ": Coach is waiting…", so the name keeps no end punctuation of its own ("Which day?").
-    if (said) return shortened(said.trim().replace(/\s+/g, " ").replace(/[\s?!.:;,]+$/, ""));
+    if (said) return nameOf(said);
   }
   return undefined;
 }
@@ -112,7 +118,8 @@ export function coachWaitingOf(paused: Run[], coach: string, subject: string, no
   return waitingRuns(paused, coach, subject, now).map((r) => {
     const approves = waitingCards(r, now).some((c) => APPROVES.has(c.type));
     const since = r.updated || r.created;
-    const title = waitingOn(r, now) ?? titles.get(r.session)?.trim();
+    const titled = titles.get(r.session)?.trim();
+    const title = waitingOn(r, now) ?? (titled ? nameOf(titled) || undefined : undefined);
     const when = waitedSince(since, now, lang, zone);
     const named = (t: string) => "at" in when
       ? (approves ? w.coach_waiting_named_approval_at(t, when.at) : w.coach_waiting_named_answer_at(t, when.at))
