@@ -57,7 +57,7 @@ export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
+import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
@@ -69,7 +69,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -124,7 +124,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, moneyClassLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -1555,13 +1555,17 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     ]);
     const health = fired ? healthOf(runs, fired, now) : undefined;
     const zone = me.timeZone ?? "UTC";
-    const checkApp = checkAppOf(await checkConnections(event, me, deps, [fired]), taf.kiffAgent);
+    // planque's list, read once: the app its check reads (only when a check couldn't read), and an app it uses that needs
+    // signing in again (signedOutApp), whose line comes before all's well.
+    const conns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+    const checkApp = checkAppOf(fired?.some((x) => x.outcome === "failed_check") ? conns : [], taf.kiffAgent);
+    const signedOut = taf.kiffAgent ? signedOutApp(conns, taf.kiffAgent) : undefined;
     const checkTool = await checkToolOf(health, me.tenantID, taf, deps);
     const notSent = [...new Set(sent.filter((s) => s.status === "not_sent").map((s) => s.run))];
     const again = deps.doors ? await unsentOf(deps.doors.store, me.tenantID, taf.id, notSent).catch(() => new Set<string>()) : new Set<string>();
     // The taf's own places (delivery.ts): settled on this read (a manager's read acts; a viewer's starts nothing), then shown under each request.
     const own = await ownDeliveries(me.tenantID, taf, runs, deps, now, zone, await managesTaf(event, me, taf, deps).catch(() => false), langOf(event));
-    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, doors: await openDoor(deps, me.tenantID, taf.id), halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
+    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, signedOut, doors: await openDoor(deps, me.tenantID, taf.id), halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
       ...waitingOf(runs, fired, taf, now, langOf(event)) };
   }
   if (parts.length === 5 && method === "GET" && action === "requests") {
@@ -7149,9 +7153,9 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   }
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
-    // Beside the approval of a connection's tools, the ones KIFF classes money, by KIFF's own list read now (moneyClassLine).
+    // Beside the approval of a connection's tools, the ones KIFF asks before each call of, by KIFF's own list read now (asksEachCallLine).
     const classLine = outcome.answer === "approved" && outcome.connection
-      ? moneyClassLine(outcome.connection.tools, classesOf(await gatewayConnections(bearer(event), deps.fetch ?? fetch, deps.kiffGateway).catch(() => undefined)))
+      ? asksEachCallLine(outcome.connection.tools, await gatewayConnections(bearer(event), deps.fetch ?? fetch, deps.kiffGateway).catch(() => undefined))
       : "";
     told = await tellCoach(me, taf, card, component, classLine ? `${outcome.answer}; ${classLine}` : outcome.answer, deps);
     await keepApprovalNote(deps, me.tenantID, card.session, component, outcome.answer, outcome.note);
@@ -13020,8 +13024,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     Promise.all(tafs.map((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(() => undefined))),
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
   ]);
-  // A check that couldn't read names the app it reads, by its connection's name: planque's list, read only when one did.
-  const checkConns = await checkConnections(event, me, deps, fired);
+  // planque's list of the account's connections, read once: a taf whose app needs signing in again says so (signedOutApp),
+  // a check that couldn't read names the app it reads (only when one did), and Needs you's steps and reconnects use it.
+  const accountConns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+  const checkConns = fired.some((f) => f?.some((x) => x.outcome === "failed_check")) ? accountConns : [];
   const views = await Promise.all(tafs.map((t, i) => view(t, me, deps, undefined, { runs: recent[i] }, langOf(event))));
   // Each taf's open trial, its own entry in the app's menu (kiff/tafs#173). One that can't
   // be read leaves that entry out, never the list.
@@ -13063,7 +13069,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
-    const work = runs ? summaryOf(runs, { paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
+    const work = runs ? summaryOf(runs, { paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     return { ...v, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
@@ -13142,7 +13148,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
   // Also read for an app that draws Needs you's reconnects (?can=reconnect), whose rows come from the same list.
   const reconnecting = cansOf(event).includes("reconnect");
-  const conns = (stepping || reconnecting) && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
+  const conns = stepping || reconnecting ? accountConns : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
@@ -16354,15 +16360,6 @@ const FAILING_KEPT_MS = 30 * 24 * 3600_000;
 const HEALTH_READ_MS = 1500;
 
 /**
- * planque's list of the account's connections, read only when some taf's check couldn't read at one of its firings, so its
- * lines can name the app it reads (checkAppOf). A list that can't be read names none: the lines say "the app".
- */
-async function checkConnections(event: HTTPEvent, me: KIFFIdentity, deps: Deps, fired: Array<Fired[] | undefined>): Promise<AccountConnection[]> {
-  if (!deps.planqueBase || !fired.some((f) => f?.some((x) => x.outcome === "failed_check"))) return [];
-  return accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]);
-}
-
-/**
  * The read a taf's scheduled check names (its schedule's check.tool), read only when its health says that tool is on none
  * of its connections now (`no_tool`), so the line can name it. undefined otherwise, or when the schedule can't be read:
  * the line then says to check the app's connection.
@@ -17729,7 +17726,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const w = wordsIn(langOf(event));
       const tafOf = connectionTafs(needs);
       const holderWords = (holder: string | undefined) => holder === undefined ? {} : { holder_words: holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder) };
-      const apps = oneRowPerApp(page.apps).map(({ icon, proved: _proof, ...app }) => ({
+      const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf)).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
         routes: app.routes.map((r) => ({ ...r, ...holderWords(r.holder) })),
         ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs),
