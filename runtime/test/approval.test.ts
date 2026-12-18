@@ -1030,6 +1030,44 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
   });
 
+  // E1 L1 B20 (E4 3a): on built_cards, Coach's draft is only which tools the taf gets. A draft with no shape of the agreed
+  // rules (one Card over both tools: no opening, no cap, no total) is signed as the built set, which every shape check reads.
+  // The same draft on the cards step, signed as it is, is refused: there it is what the owner signs.
+  it("built_cards: a Coach draft that only covers the tools is signed as the built set; on the cards step it is refused", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_g1", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_g1", title: "Read a charge", read_only: true }];
+    // Each tool named with its grant's suffix (g_1), as planque names it: a name with another suffix matches no rule, and
+    // the builder builds nothing for it.
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_g1" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    // The rules the owner agreed: €50 a refund asked past, €200 a day refused, the read going ahead.
+    const agreed = ruled(s.grants, [each, daily, reads]);
+    const shapeless = [{ id: "all", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1" }, { action: "get_charge_g1" }], aggregates: [] }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: shapeless };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    const signed = (r.ask as { request: { body: { cards: Array<{ on_exceed: string; grants: Array<Record<string, unknown>>; aggregates: unknown[] }> } } }).request.body.cards;
+    // Nothing of Coach's Card is signed: the refund's two Cards and nothing else over it, as the agreed rules build them.
+    expect(signed.some((c) => c.grants.length === 2)).toBe(false);
+    const refund = signed.filter((c) => c.grants.some((g) => g.action === "refund_charge_g1"));
+    expect(refund.map((c) => c.on_exceed).sort()).toEqual(["owner", "refuse"]);
+    for (const c of refund) expect(c.grants[0]).toMatchObject({ opens: [{ class: "money", within: true }] });
+    // The cards step signs Coach's draft as it is, so every shape check reads it, and it is refused.
+    const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+    expect((await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered" });
+    // Nothing built (a grant with no agent of its own): Coach's draft is what's signed, so it meets every check, and is refused.
+    const g = s.grants[0]!;
+    const { agent: _agent, ...request } = g.request;
+    s.grants = [{ ...g, request, digest: sha256(request) }];
+    const w3 = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+    expect((await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "answered" });
+  });
+
   it("built_cards: a grant with no agent of its own builds nothing, and the phone signs the cards step", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];

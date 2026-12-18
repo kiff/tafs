@@ -234,7 +234,11 @@ its app says it can sign it.
 
 - **Only to a phone that says so.** Approve sends `can: ["built_cards"]`; any other phone gets the `cards` step as before
   (`stepFor`). An answer to `built_cards` from an ask that wasn't one is refused like any unknown ask.
-- **Checks first.** Coach's draft goes through every check of the `cards` step (`cardsReady`). Then tafs cloud reads the
+- **Checks first.** Coach's draft is read for what it covers alone (`cardsReady` with `shapes` off): it exists at the version
+  shown, a Card covers each of the taf's tools, nothing stray, no door tool, the item Cards as given, no other app waiting.
+  Every check of a Card's shape (money, lookups, a browser's fill and click, the agreed rules) reads the built set, since
+  that is what's signed. With nothing built (no rules agreed, no tool of the taf's in the brief), Coach's draft is what's
+  signed, so it meets every check, as on the `cards` step. Then tafs cloud reads the
   brief where the phone's proof is: the taf's grants as planque lists them to that proof, each tool's class as KIFF's
   connection list serves it, and the rules agreed in the card's chat. With no rules agreed, it's the `cards` step. A brief
   it can't read is "read again", never a guess.
