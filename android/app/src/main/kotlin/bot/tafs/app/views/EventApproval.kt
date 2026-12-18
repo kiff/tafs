@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.model.Knob
-import bot.tafs.app.model.KnobFace
 import bot.tafs.app.model.KnobRing
 import bot.tafs.app.model.KnobWords
 import kotlinx.coroutines.launch

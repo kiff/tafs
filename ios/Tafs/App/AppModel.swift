@@ -2587,7 +2587,8 @@ final class AppModel: ObservableObject {
                 return false
             }
             // The Card step asks for no signature when its plain list isn't exactly what the draft signs (shown = signed).
-            if let start = coachStart, start.cardStep(face: Biometry.isFace), !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) {
+            if let start = coachStart, start.cardStep(face: Biometry.isFace),
+               !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) || coachDraftSigns(start) == nil {
                 coachToolsError = Words.Version.outOfDateCard
                 return false
             }
@@ -9566,6 +9567,10 @@ final class AppModel: ObservableObject {
     /// tafs cloud's first start for Coach (`GET /v1/setup`'s `start`), while the account has no
     /// Coach; nil from a tafs cloud that sends none, which starts Coach as before.
     @Published private(set) var coachStart: TafsCloud.CoachStart?
+    /// Coach's first start as this phone checked it (`SignCheck`): the draft's exact bytes (their own canonical JSON), the
+    /// batch's, and what the check made of KIFF's own preview of them, asked with this phone's session. The Card step draws
+    /// only a passed check's lines, and the one approval signs only those bytes.
+    @Published private(set) var coachDraftCheck: CoachDraftCheck?
     @Published private(set) var coachToolsError: String?
     @Published private(set) var givingCoachTools = false
     /// Setup's past chats, to reopen, newest first.
@@ -10194,6 +10199,11 @@ final class AppModel: ObservableObject {
         // No Coach yet: tafs cloud's first start, when it sends one, is drawn as the tools step,
         // whose one button starts Coach and gives its tools under one Face ID.
         coachStart = read.setup == nil ? read.start : nil
+        // Shown = signed: KIFF's own words for the draft's exact bytes, asked by this phone, before the step is drawn.
+        var checked: CoachDraftCheck? = nil
+        if let start = coachStart { checked = await checkCoachDraft(start) }
+        guard gen == accountGeneration else { return }
+        coachDraftCheck = checked
         showCoachTools(read.setup == nil ? coachStart.flatMap { $0.startable ? $0.tools : nil } : read.tools)
         if read.setup != nil { await loadSetupThread() }
         await loadRecipes()
@@ -10495,8 +10505,31 @@ final class AppModel: ObservableObject {
                     // plain list equal to the draft. On any difference nothing is sent, and the step is drawn again from
                     // this read for the person to read and approve again.
                     if let shown = coachStart, shown.cardStep(face: Biometry.isFace),
-                       Self.startBodies(shown) != Self.startBodies(start) || !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) {
+                       Self.startBodies(shown) != Self.startBodies(start) || !start.cardStepSigns || !start.batchSigns(mcp: coachMCP) ||
+                       coachDraftSigns(start) == nil {
+                        // The step is drawn again from this read, checked again against KIFF's own preview of its bytes.
+                        let checked = await checkCoachDraft(start)
+                        guard gen == accountGeneration else { return false }
                         coachStart = start
+                        coachDraftCheck = checked
+                        setupError = Words.Version.outOfDateCard
+                        return false
+                    }
+                    // Shown = signed: a batch that can't be written as its own canonical JSON (a number past 2^53 − 1, say) can't
+                    // be the one checked, so the start is out of date and nothing is sent, never an error. (A draft like that
+                    // never has a passed check, above.)
+                    if let connect = start.connect, (try? JCS.canonical(connect.body)) == nil {
+                        setupError = Words.Version.outOfDateCard
+                        return false
+                    }
+                    // Shown = signed, for every start with a draft, as Android's: only bytes whose check, made against KIFF's own
+                    // preview when this read was drawn, passed. With none for them (the start changed, or wasn't drawn), it's
+                    // checked now and drawn again as out of date, and nothing is sent.
+                    if start.draft != nil, coachDraftSigns(start) == nil {
+                        let checked = await checkCoachDraft(start)
+                        guard gen == accountGeneration else { return false }
+                        coachStart = start
+                        coachDraftCheck = checked
                         setupError = Words.Version.outOfDateCard
                         return false
                     }
@@ -10536,6 +10569,37 @@ final class AppModel: ObservableObject {
     /// name (`CardStepCheck.batchMatches`).
     var coachMCP: String { cloud.baseURL.appendingPathComponent("v1/mcp").absoluteString }
 
+    /// Coach's first start as this phone checked it (`SignCheck`): the bytes the approval signs and what KIFF's preview made of them.
+    struct CoachDraftCheck: Equatable {
+        let bytes: Data
+        let connections: Data?
+        let out: SignCheck.Out
+    }
+
+    /// Checks `start`'s draft against KIFF's own preview of its exact bytes: with its batch, `previewBatch` over both; alone,
+    /// `previewDraft`. A preview that fails is a refusal ("preview"), and nothing is signed. Nil when there's no draft.
+    func checkCoachDraft(_ start: TafsCloud.CoachStart) async -> CoachDraftCheck? {
+        guard let draft = start.draft, let bytes = try? JCS.canonical(draft.body) else { return nil }
+        let connections = start.connect.flatMap { try? JCS.canonical($0.body) }
+        let preview: Data?
+        if start.together, let connections {
+            preview = try? await kiff.previewBatch(connections: connections, draft: bytes)
+        } else {
+            preview = try? await kiff.previewDraft(bytes)
+        }
+        return CoachDraftCheck(bytes: bytes, connections: connections,
+                               out: SignCheck.draft(bytes, preview: preview, expected: .init(agent: start.agentID)))
+    }
+
+    /// KIFF's lines for `start`'s draft when this phone's check of its exact bytes (and its batch's) passed; nil, and nothing is
+    /// drawn as signed nor signed, otherwise.
+    func coachDraftSigns(_ start: TafsCloud.CoachStart) -> [[String]]? {
+        guard let check = coachDraftCheck, case .sign(let lines) = check.out, let draft = start.draft,
+              (try? JCS.canonical(draft.body)) == check.bytes,
+              start.connect.flatMap({ try? JCS.canonical($0.body) }) == check.connections else { return nil }
+        return lines
+    }
+
     /// What a first start signs, as the bytes tafs cloud wrote: each request's method, path and body, in order.
     static func startBodies(_ start: TafsCloud.CoachStart) -> [Data] {
         start.requests.flatMap { [Data($0.id.utf8), Data($0.method.utf8), Data($0.path.utf8), $0.body] }
@@ -10546,10 +10610,11 @@ final class AppModel: ObservableObject {
         if KIFFClient.cardsUnworded(body: draftRequest.body, drawn: draftRequest.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
         let draft: KIFFClient.AgentDraft
         if start.together, let connectRequest = start.connect {
-            guard let sent = try await sendTogether(connectRequest, draftRequest, tenant: tenant, gen: gen) else { return nil }
+            guard let sent = try await sendTogether(connectRequest, draftRequest, draftBody: try JCS.canonical(draftRequest.body),
+                                                    tenant: tenant, gen: gen) else { return nil }
             draft = sent
         } else {
-            draft = try await kiff.submitDraftAnswered(draftRequest.body)
+            draft = try await kiff.submitDraftAnswered(try JCS.canonical(draftRequest.body))
         }
         guard gen == accountGeneration else { return nil }
         guard let secret = draft.claimSecret else { throw KIFFClient.KIFFError.server(status: 0, message: Words.Kiff.kiffDidNotAnswerExpected) }
@@ -10562,11 +10627,14 @@ final class AppModel: ObservableObject {
     /// The tools batch and a Cards' draft, as tafs cloud built them, each in full with one
     /// `signed_at`, signed once by the approval key over both hashes (`kiff.requests.v1`), under
     /// the Face ID that just confirmed the step: the batch first, the draft once it answered.
+    /// `draftBody`: the exact bytes to sign for the draft when they're the ones a shown = signed check passed (Coach's first
+    /// start, its canonical form); nil signs the draft as tafs cloud wrote it.
     private func sendTogether(_ connectRequest: TafsCloud.CoachStart.Request, _ draftRequest: TafsCloud.CoachStart.Request,
-                              tenant: String, gen: Int) async throws -> KIFFClient.AgentDraft? {
+                              draftBody: Data? = nil, tenant: String, gen: Int) async throws -> KIFFClient.AgentDraft? {
         let signedAt = SigningTime.next()
         let batch = try kiff.prepare(method: connectRequest.method, path: connectRequest.path, body: connectRequest.body, gateway: true, signedAt: signedAt)
-        let cards = try kiff.prepare(method: draftRequest.method, path: draftRequest.path, body: draftRequest.body, gateway: false, signedAt: signedAt)
+        let cards = try kiff.prepare(method: draftRequest.method, path: draftRequest.path, body: draftBody ?? draftRequest.body, gateway: false,
+                                     signedAt: signedAt)
         let batchHash = RequestsTogether.hash(batch.message), cardsHash = RequestsTogether.hash(cards.message)
         let signature = try signer.signApprovalConfirmed(RequestsTogether.message(tenant: tenant, signedAt: signedAt, batchHash, cardsHash))
         try await kiff.connectBatch(batch, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: cardsHash))

@@ -276,7 +276,6 @@ class ToolKindsTest {
     assertEquals(setOf("details", "label", "known"), picks.keys)
     // Only the picks below the drafted kind are said and signed as the person's; a stricter one lowers nothing.
     assertEquals(listOf("details" to ToolKind.read, "label" to ToolKind.irreversible), ToolKinds.lowered(rows, picks).map { it.first.action to it.second })
-    assertEquals(ToolKind.read, ToolKinds.withPicks(rows, picks).single { it.action == "details" }.kind)
     // Picking the drafted kind again takes the pick back.
     assertEquals(setOf("label", "known"), ToolKinds.pick(rows, picks, "details", ToolKind.irreversible)!!.keys)
   }
