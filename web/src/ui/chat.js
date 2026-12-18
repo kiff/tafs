@@ -31,11 +31,27 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
       h("div", { class: "choices" }, q.choices.map((c) => h("button", { class: "quiet choice", onclick: () => onAnswer(q, c) }, c.label)))));
   }
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
-  const box = h("textarea", { id: "message", rows: 2, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next") });
+  // The box wraps and grows to six lines, then scrolls; Return sends, Shift-Return or Option-Return adds a line, as the
+  // Mac's composer (tafs-macos#493). A key that finishes an input method's composition never sends.
+  const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, sixLines(box)) + "px"; };
+  const box = h("textarea", { id: "message", rows: 1, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next"),
+    oninput: () => grow(),
+    onkeydown: (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      form.requestSubmit();
+    } });
   const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
     box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
   parts.push(form);
   return h("main", { class: "chat" }, parts);
+}
+
+/** Six lines of the box's own text, its padding included: as tall as it grows before it scrolls. */
+function sixLines(box) {
+  const s = getComputedStyle(box);
+  const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.45 || 20;
+  return line * 6 + (parseFloat(s.paddingTop) || 0) + (parseFloat(s.paddingBottom) || 0) + (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderBottomWidth) || 0);
 }
 
 /** tafs cloud's consent screen over the chat: its title, its lines, Allow and Not now. No key allows: only a click. */
