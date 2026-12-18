@@ -60,10 +60,16 @@ class WindowRenewTest {
 
   @Test fun aWindowKiffNoLongerHoldsOpenIsForgottenWithItsWords() = runTest {
     for (status in listOf(409, 404)) {
-      kiff.window = ApprovalWindow(window, open = true, words = "No fingerprint for the next 2 minutes")
+      kiff.window = ApprovalWindow(window, open = true)
+      val m = model(backgroundScope)
+      // First a renewal KIFF takes, so its words for the next tap are drawn.
+      transport.answer(renew, 200, slid())
+      now = now.plusSeconds(60)
+      m.usedApp(); runCurrent()
+      assertEquals("$status: the words are drawn first", "No fingerprint for the next 5 minutes", m.state.value.windowWords)
+      // Then one it refuses: the window and its words go.
       transport.answer(renew, status, """{"error":"${if (status == 409) "window_required" else "no_such_window"}"}""")
       now = now.plusSeconds(60)
-      val m = model(backgroundScope)
       m.usedApp(); runCurrent()
       assertNull("$status: forgotten, so the next approval asks for the fingerprint", kiff.window)
       assertNull("$status: no words for a tap that can't come", m.state.value.windowWords)
