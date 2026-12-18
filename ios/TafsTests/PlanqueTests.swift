@@ -1810,6 +1810,11 @@ extension PlanqueTests {
             XCTAssertTrue(body.contains("planqueReads"), "\(name) reads as a listing device does")
             XCTAssertFalse(body.contains("planqueReady,"), "\(name) isn't gated on enrolment alone")
             XCTAssertTrue(body.contains("await setUpForWrite(tenant: tenant)"), "\(name) sets a device not set up first")
+            // The set-up asks for Face ID: another account by then writes nothing, never under the tenant read before it.
+            let setUp = try XCTUnwrap(body.range(of: "await setUpForWrite(tenant: tenant)"))
+            let before = body[..<setUp.lowerBound], after = body[setUp.upperBound...]
+            XCTAssertTrue(before.contains("= accountGeneration"), "\(name) reads the account before the set-up")
+            XCTAssertTrue(after.contains("== accountGeneration"), "\(name) checks it after")
         }
     }
 }

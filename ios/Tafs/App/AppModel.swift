@@ -1126,6 +1126,7 @@ final class AppModel: ObservableObject {
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
@@ -1903,10 +1904,13 @@ final class AppModel: ObservableObject {
     /// takes power away, so this phone's own signature is enough.
     func removeChrome(_ chrome: PlanqueClient.Chrome) async {
         guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return }
+        // Another account while the set-up's Face ID was up: nothing is written, never under the old tenant.
+        let setUpGen = accountGeneration
         guard await setUpForWrite(tenant: tenant) else {
             chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\($0)") }
             return
         }
+        guard setUpGen == accountGeneration else { return }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1932,12 +1936,14 @@ final class AppModel: ObservableObject {
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
             return false
         }
-        // Set up only once the move can be signed here: the sites verify under this device's own key.
+        // Set up only once the move can be signed here: the sites verify under this device's own key. The account is the one
+        // read before the set-up's Face ID: another one since signs and writes nothing.
+        let gen = accountGeneration
         guard await setUpForWrite(tenant: tenant) else {
             chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))", why: "\($0)") }
             return false
         }
-        let gen = accountGeneration
+        guard gen == accountGeneration else { return false }
         let reason = Words.Chrome.switchPrompt(name: chrome.shownName)
         let signature: String
         do {
@@ -2319,6 +2325,7 @@ final class AppModel: ObservableObject {
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
@@ -4200,8 +4207,9 @@ final class AppModel: ObservableObject {
             return false
         }
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-        // A device that lists this connection but never set itself up is set up first (`setUpForWrite`).
-        guard await setUpForWrite(tenant: tenant) else { return false }
+        // A device that lists this connection but never set itself up is set up first (`setUpForWrite`), on this account only.
+        let setUpGen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), setUpGen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.connect.v1|\(tenant)|\(grant.id)|\(grant.digest)".utf8),
                                       reason: giveKeyPrompt(grant), grants: true)
@@ -4237,7 +4245,8 @@ final class AppModel: ObservableObject {
         let read = Task { await readKnob(tafID) }
         knobReads[tafID] = read
         await read.value
-        knobReads[tafID] = nil
+        // Only this read's own place: one an account change already cleared, or a newer read in it, is left as it is.
+        if knobReads[tafID] == read { knobReads[tafID] = nil }
     }
 
     private func readKnob(_ tafID: UUID) async {
