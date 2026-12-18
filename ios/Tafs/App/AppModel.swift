@@ -12310,19 +12310,6 @@ final class AppModel: ObservableObject {
 
     private var windowClosing: Task<Void, Never>?
 
-    /// The app left the foreground: the window this phone holds is closed at KIFF at once, so the next
-    /// approval takes Face ID again.
-    func wentToBackground() {
-        windowClosing?.cancel()
-        windowClosing = nil
-        guard kiff.window != nil else { return }
-        // Its words and its taf go now, not when KIFF answers the close: back on screen at once, no card says
-        // Approve is a tap, and no step uses the window (another taf's step closes it first).
-        windowWords = nil
-        windowTaf = nil
-        windowClosing = Task { [weak self] in await self?.closeWindow() }
-    }
-
     /// A language picked in the app (Account › Language): every screen draws its lines again in it, and
     /// tafs cloud's and KIFF's words are read again, since each request names the new language first.
     func languageChanged() {
@@ -12337,11 +12324,36 @@ final class AppModel: ObservableObject {
         Task { await refresh() }
     }
 
-    /// Back on screen: a window still held (one the background's close didn't reach yet is gone by
-    /// then) has KIFF's words read again.
+    /// Back on screen: a window still held has KIFF's words read again. Leaving the app (a vendor's sign-in page, the share
+    /// sheet, a call) keeps it, as on Android: only the screen locking (`screenLocked`) and KIFF's own clock end the
+    /// fingerprint session, so connecting an app asks for one Face ID, not two.
     func cameToForeground() {
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
+    }
+
+    /// When the last renewal of the window went, so a held window is renewed at most every 30 seconds of use.
+    private var windowRenewed: Date?
+
+    /// The person is using the app (a touch, `UseWatcher`): the window this phone holds slides to five minutes from now at
+    /// KIFF, at most every 30 seconds, as Windows renews on input. So the fingerprint session ends only after five minutes
+    /// of no use, a screen lock, or KIFF's own clock (the owner's ruling). A window KIFF says has ended is forgotten, and
+    /// its words go.
+    func usedApp() {
+        guard mode == .kiff, kiff.window != nil, windowClosing == nil else { return }
+        let now = clock()
+        if let last = windowRenewed, now.timeIntervalSince(last) < 30 { return }
+        windowRenewed = now
+        let gen = accountGeneration
+        let signer = self.signer
+        Task { [weak self] in
+            guard let self else { return }
+            let words = await self.kiff.renewWindow(signedBy: { try signer.signConfirmed($0) })
+            guard gen == self.accountGeneration else { return }
+            if self.kiff.window == nil { self.windowWords = nil; self.windowTaf = nil }
+            // KIFF's words for the window it slid ("for the next 5 minutes" from now), as Android draws them.
+            else if let words, !words.isEmpty { self.windowWords = words }
+        }
     }
 
     /// The screen locked: the window this phone holds is closed at once.
