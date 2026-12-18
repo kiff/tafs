@@ -242,6 +242,23 @@ final class CardsTests: XCTestCase {
         XCTAssertNotEqual(unsaid.hero?.figure, eur(62000).formatted, "never worked out")
         let calls = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day))
         XCTAssertEqual(calls.hero?.words, Words.Card.Hero.callsUseUnavailable(window: "\(Window.day.label)"), "calls with no remaining")
+        // A figure in another unit than the limit's says nothing: the limit alone, never a USD figure under a EUR limit.
+        let usd = Money(minor: 5000, currency: "USD", scale: 2)
+        let otherUnit = TafCard(id: "m", title: "Refunds", rules: [],
+                                total: CardTotal(limit: eur(80000), used: eur(18000), window: .day, remaining: usd))
+        XCTAssertEqual(otherUnit.hero?.figure, eur(80000).formatted, "a USD remaining on a EUR limit")
+        XCTAssertNotEqual(otherUnit.hero?.figure, usd.formatted)
+        // KIFF never serves below zero; a figure that is reads as none, never "-€5 left" or "-3 calls left".
+        let negative = TafCard(id: "m", title: "Refunds", rules: [],
+                               total: CardTotal(limit: eur(80000), used: eur(80500), window: .day, remaining: eur(-500)))
+        XCTAssertEqual(negative.hero?.figure, eur(80000).formatted, "a negative remaining is no figure")
+        let negativeCalls = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 10, used: 13, window: .day, remaining: -3))
+        XCTAssertEqual(negativeCalls.hero?.words, Words.Card.Hero.callsUseUnavailable(window: "\(Window.day.label)"))
+        XCTAssertFalse(negativeCalls.heroLine?.contains("-3") ?? false)
+        // Above the limit (extra room) is drawn as KIFF says it, never capped.
+        let above = TafCard(id: "m", title: "Refunds", rules: [],
+                            total: CardTotal(limit: eur(80000), used: eur(0), window: .day, remaining: eur(83000)))
+        XCTAssertEqual(above.hero?.figure, eur(83000).formatted, "not capped at the limit")
         let said = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day, remaining: 7))
         XCTAssertEqual(said.hero?.figure, Words.number(7), "KIFF's count, whatever the use says")
     }

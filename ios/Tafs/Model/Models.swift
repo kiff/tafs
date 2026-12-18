@@ -209,7 +209,8 @@ struct CardTotal<Value: Hashable & Codable & Sendable>: Hashable, Codable, Senda
     /// connected any more.
     var unitWords: String? = nil
     /// What's left of `limit` this window, as KIFF says it (never below zero); nil where KIFF read no use. Drawn as served,
-    /// never worked out from `limit` and `used`.
+    /// never worked out from `limit` and `used`. A figure below zero breaks KIFF's word, so it reads as no figure ("use
+    /// unavailable"), never "-€5 left"; one above the limit is drawn as served (extra room can take it there).
     var remaining: Value? = nil
 }
 
@@ -275,7 +276,7 @@ struct TafCard: Identifiable, Hashable, Codable {
             let shown = { (m: Money) in unitless ? m.figure : m.formatted }
             let note = unitless ? Words.Card.Hero.noCurrencySuffix : ""
             // What's left is KIFF's own figure, in the limit's own unit; never the limit less the use.
-            if let left = t.remaining, left.currency == t.limit.currency, left.scale == t.limit.scale {
+            if let left = t.remaining, left.minor >= 0, left.currency == t.limit.currency, left.scale == t.limit.scale {
                 // The Card's own total and the extra room apart, as KIFF says them (the 755 retest):
                 // "of 300 US$ + 30 US$ extra room until 00:00".
                 if let extra = t.extra, let own = t.base {
@@ -287,7 +288,7 @@ struct TafCard: Identifiable, Hashable, Codable {
             return (shown(t.limit), Words.Card.Hero.useUnavailableNote(label: "\(t.window.label)", note: "\(note)"))
         }
         if let c = calls {
-            guard let left = c.remaining else { return (Words.number(c.limit), Words.Card.Hero.callsUseUnavailable(window: "\(c.window.label)")) }
+            guard let left = c.remaining, left >= 0 else { return (Words.number(c.limit), Words.Card.Hero.callsUseUnavailable(window: "\(c.window.label)")) }
             return (Words.number(left), Words.Card.Hero.callsLeftOf(count: left, window: c.window.current, limit: Words.number(c.limit)))
         }
         return nil
@@ -297,7 +298,7 @@ struct TafCard: Identifiable, Hashable, Codable {
     /// in the line's own word order (`card.calls_left_line`: "28 calls left today of 40", "오늘 40회 중 28회 남음"),
     /// else the figure, then its words.
     var heroLine: String? {
-        if total == nil, let c = calls, let left = c.remaining {
+        if total == nil, let c = calls, let left = c.remaining, left >= 0 {
             return Words.Card.callsLeftLine(count: left, window: c.window.current, limit: Words.number(c.limit))
         }
         return hero.map { "\($0.figure) \($0.words)" }
@@ -311,7 +312,7 @@ struct TafCard: Identifiable, Hashable, Codable {
             let figure = t.limit.hasUnit ? hero.figure : Words.Card.noCurrency(amount: "\(hero.figure)")
             return hero.words.hasPrefix("left") ? Words.Card.figureLeft(figure: figure) : figure
         }
-        if let c = calls, c.remaining != nil { return Int(hero.figure).map { Words.Card.callsLeft(count: $0) } ?? Words.Card.figureLeft(figure: hero.figure) }
+        if let c = calls, (c.remaining ?? -1) >= 0 { return Int(hero.figure).map { Words.Card.callsLeft(count: $0) } ?? Words.Card.figureLeft(figure: hero.figure) }
         return nil
     }
 
