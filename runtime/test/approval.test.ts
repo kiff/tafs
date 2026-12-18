@@ -5114,7 +5114,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // An Eval, 26 Nov, run 2: the owner agreed "up to €5 each, by itself; over €5 asks you first", with the €5 cap inheriting
     // the rule's ask. KIFF asks before every refund, €4 ones too (Eval 49994267521, 17 Dec). The Cards are built from the
     // rules alone, never from the notice's words: the same rules give the same answer whatever the words say, and what the
-    // owner reads about the refund is tafs cloud's own lines (limit-lines.test.ts), Coach's lines about it dropped.
+    // owner signs KIFF's rows for those Cards (notice-rows.ts), Coach's lines about the refund dropped from what's sent.
     it("the notice's words never change the Cards: words that say a refund runs by itself answer as words that say every one asks", async () => {
       const inherited = [{ tool: "refund_charge", over: "ask", limits: [EACH, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
       const answer = async (said: string) => {
