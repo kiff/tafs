@@ -116,8 +116,6 @@ struct TafChatView: View {
     /// this chat's read says the taf can take a call (`voice.available` true): a read with no `voice`, or a chat not read yet,
     /// draws no Talk, as on Android, Linux and Windows.
     /// tafs cloud's id for this chat's taf, as a call to it is keyed (the screenshots' sample call has none).
-    private var callCloudID: String? { model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) }
-
     private var talkCloudID: String? {
         guard model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice else { return nil }
         return model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil)
