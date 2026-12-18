@@ -1,0 +1,1 @@
+- **Android: the fingerprint's approval window ends after five minutes of no use,** not five minutes after it opened. While you use the app, each touch tells KIFF (at most every 30 seconds), and KIFF keeps the window open five more minutes. Turning the screen off still ends it at once.

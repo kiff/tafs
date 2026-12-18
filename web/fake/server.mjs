@@ -1,0 +1,190 @@
+// The local fake of KIFF and tafs cloud that tafs on the web previews and is tested against (docs/web.md, "Preview and
+// tests"). It serves the repository's files (web/, chrome/src, app/strings, contracts) and answers, under /fake/kiff and
+// /fake/cloud, the calls the web makes, from contracts/ fixtures. Its sign-in checks PKCE, the way back and the Terms as
+// KIFF's app sign-in does, and its signed reads are checked against the key the sign-in sent, as KIFF checks them. It
+// listens on this machine only, and reaches nothing.
+
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { createHash, createPublicKey, createVerify } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/"];
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
+
+export function fakeState() {
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given" };
+}
+
+const json = (res, status, body) => {
+  res.writeHead(status, { "content-type": "application/json" });
+  res.end(body === undefined ? "" : JSON.stringify(body));
+};
+
+async function body(req) {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/** A chat's first state: Coach's, as its contract writes it; a taf's, a question its run waits on the person with. */
+async function startChat(id) {
+  if (id === "coach-1") return JSON.parse(await readFile(path.join(ROOT, "contracts", "coach-conversation.json"), "utf8")).answer;
+  return {
+    messages: [{ id: "m1", at: "2026-12-18T04:00:00.000Z", from: "taf", kind: "message", text: "I found **2 refunds** to check.", session: "s1" }],
+    components: [{ run: "run1", session: "s1", component: { type: "ask_owner", id: "q1", title: "Which first?", text: "Pick the refund to look at first.", options: [{ label: "The oldest", value: "oldest" }, { label: "The largest", value: "largest" }] } }],
+    working: null,
+  };
+}
+
+/** KIFF's check of `KIFF-Device-Signature` on a read, over `kiff.request.v1`, against the key the sign-in sent. */
+function signedBy(req, session, pathAndQuery, raw) {
+  const m = /^t=([^,]+),v1=(.+)$/.exec(req.headers["kiff-device-signature"] ?? "");
+  if (!m) return false;
+  const hash = createHash("sha256").update(raw).digest("hex");
+  const message = ["kiff.request.v1", session.tenant, req.method, pathAndQuery, hash, m[1]].join("\n");
+  const key = createPublicKey({ key: Buffer.from(session.pub, "base64url"), format: "der", type: "spki" });
+  return createVerify("SHA256").update(message).verify(key, Buffer.from(m[2], "base64"));
+}
+
+export function handler(state) {
+  return async (req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    const p = url.pathname;
+    const raw = req.method === "GET" ? "" : await body(req);
+    if (p.startsWith("/fake/")) state.calls.push(`${req.method} ${p}`);
+    if (p === "/fake/kiff/v1/auth/app/terms") return json(res, 200, { terms_version: state.terms });
+    const bearer = (req.headers.authorization ?? "").replace(/^Bearer /, "");
+
+    if (p === "/fake/revoke") {
+      state.sessions.clear();
+      return json(res, 200, {});
+    }
+    if (p === "/fake/set") {
+      for (const [k, v] of url.searchParams) state[k] = v;
+      return json(res, 200, {});
+    }
+
+    // KIFF's sign-in page, as a stand-in: the person's tap is the link, which goes back with a code bound to this trip.
+    if (p === "/fake/kiff/oauth/authorize") {
+      const q = url.searchParams;
+      if (q.get("client_id") !== "tafs-app" || q.get("code_challenge_method") !== "S256" || !q.get("state") || !q.get("code_challenge")) return json(res, 400, { error: "invalid_request" });
+      if (state.authorizeError) {
+        const back = new URL(q.get("redirect_uri"));
+        back.searchParams.set("error", state.authorizeError);
+        back.searchParams.set("state", q.get("state"));
+        res.writeHead(302, { location: back.href }).end();
+        return;
+      }
+      const code = "code_" + Math.random().toString(36).slice(2);
+      state.codes.set(code, { challenge: q.get("code_challenge"), redirect: q.get("redirect_uri") });
+      const back = new URL(q.get("redirect_uri"));
+      back.searchParams.set("code", code);
+      back.searchParams.set("state", q.get("state"));
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(`<!doctype html><title>KIFF (fake)</title><a id="approve" href="${back.href.replace(/&/g, "&amp;")}">Approve (fake KIFF)</a>`);
+      return;
+    }
+    if (p === "/fake/kiff/v1/auth/app/token" && req.method === "POST") {
+      const t = JSON.parse(raw || "{}");
+      state.tokens.push(t);
+      const c = state.codes.get(t.code);
+      state.codes.delete(t.code);
+      const challenge = createHash("sha256").update(t.code_verifier ?? "").digest("base64url");
+      if (!c || t.client_id !== "tafs-app" || c.challenge !== challenge || c.redirect !== t.redirect_uri) return json(res, 400, { error: "invalid_grant" });
+      if (t.terms_version !== state.terms) return json(res, 409, { error: "terms_outdated", terms_version: state.terms });
+      if (t.platform !== "web" || t.approval !== "passkey" || t.key_store !== "software" || t.approval_public_key) return json(res, 400, { error: "invalid_request" });
+      const token = "tok_" + Math.random().toString(36).slice(2);
+      const pub = Buffer.from(t.public_key, "base64").toString("base64url");
+      state.sessions.set(token, { tenant: "01faketenant0000000000000", pub });
+      return json(res, 200, { access_token: token, token_type: "Bearer", expires_in: 0, tenant: "01faketenant0000000000000", subject: "sub_fake", approval_mode: state.mode });
+    }
+    if (p === "/fake/kiff/v1/auth/device/logout") {
+      state.sessions.delete(bearer);
+      res.writeHead(204).end();
+      return;
+    }
+    if (p === "/fake/kiff/v1/me") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
+      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view" });
+    }
+    if (p === "/fake/cloud/v1/home") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized", words: "KIFF did not accept this sign-in" });
+      const fixture = JSON.parse(await readFile(path.join(ROOT, "contracts", state.home), "utf8"));
+      return json(res, 200, fixture.answer);
+    }
+    // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
+    if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+    if (p === "/fake/cloud/v1/setup") return json(res, 200, { setup: { id: "coach-1" } });
+    // The AI-data consent, as its contract writes it: version 5; a yes to another version is a 409 with the words again.
+    if (p === "/fake/cloud/v1/me/ai-consent") {
+      const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
+      const notYet = cases.find((c) => c.name === "not given yet").body;
+      if (req.method === "GET") return json(res, 200, state.aiConsent === "given" ? cases.find((c) => c.name === "given").body : notYet);
+      const b = JSON.parse(raw || "{}");
+      state.sent.push({ route: "ai-consent", body: b });
+      // A test may have the words change once while the screen is up: the first yes is to the old words, so it's a 409
+      // naming the new version, which the next yes then gives.
+      if (state.wordsChangeTo && b.version !== state.wordsChangeTo) {
+        const again = structuredClone(cases.find((c) => c.name === "a yes from an older screen").body);
+        again.consent.version = state.wordsChangeTo;
+        again.consent.words.title = "Your data and the AI, updated";
+        return json(res, 409, again);
+      }
+      if (b.version !== (state.wordsChangeTo ?? notYet.consent.version)) return json(res, 409, cases.find((c) => c.name === "a yes from an older screen").body);
+      state.aiConsent = "given";
+      return json(res, 200, cases.find((c) => c.name === "given").body);
+    }
+    const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
+    if (chat) {
+      const id = decodeURIComponent(chat[1]);
+      if (!state.chats.has(id)) state.chats.set(id, await startChat(id));
+      const c = state.chats.get(id);
+      if (chat[2] === "conversation") return json(res, 200, c);
+      const body = JSON.parse(raw || "{}");
+      state.sent.push({ id, route: chat[2].split("/")[0], body });
+      if (chat[2] === "messages" && state.aiConsent !== "given") {
+        const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
+        return json(res, 403, cases.find((c) => c.name === "a turn refused for want of it").body);
+      }
+      if (chat[2] === "messages") {
+        c.messages.push({ id: "in" + c.messages.length, at: new Date().toISOString(), from: "owner", kind: "message", text: body.text, session: "s1" });
+        return json(res, 200, { session: "s1" });
+      }
+      if (chat[2] === "steer") return json(res, 200, { sent: true });
+      const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));
+      if (!card) return json(res, 409, { error: "not_waiting", words: "That question was already answered." });
+      card.answer = body.answer;
+      return json(res, 200, {});
+    }
+    if (p.startsWith("/fake/")) return json(res, 404, { error: "not_found" });
+
+    // The repository's files the page reads, and nothing else.
+    const rel = decodeURIComponent(p.replace(/^\/+/, ""));
+    const file = path.resolve(ROOT, rel.endsWith("/") ? rel + "index.html" : rel);
+    if (!file.startsWith(ROOT + path.sep) || !SERVED.some((s) => path.relative(ROOT, file).startsWith(s))) return json(res, 404, {});
+    try {
+      const data = await readFile(file);
+      res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+      res.end(data);
+    } catch {
+      json(res, 404, {});
+    }
+  };
+}
+
+export function serve(port = 0, state = fakeState()) {
+  return new Promise((resolve) => {
+    const server = http.createServer(handler(state));
+    server.listen(port, "127.0.0.1", () => resolve({ server, state, url: `http://127.0.0.1:${server.address().port}` }));
+  });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { url } = await serve(Number(process.env.PORT ?? 8787));
+  console.log(`tafs on the web, against the fake: ${url}/web/?fake`);
+}

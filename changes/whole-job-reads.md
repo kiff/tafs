@@ -1,0 +1,1 @@
+- **Coach:** an owner's "only" or "nothing else" limits what a taf does, never the reads that find and check its work (connect-an-app@48); and Coach never shows a tool's or an argument's name, saying what the tool does in the app's words instead (the-job@2).

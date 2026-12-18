@@ -162,7 +162,7 @@ export const hu: Words = {
   approval_kind_lowered: (tool: string) => `Ez a Card megengedné, hogy a(z) „${tool}” ritkábban kérdezzen meg, mint ahogy a KIFF előírja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_no_card: "Ebben a Card-piszkozatban nincs Card, így a taf egyik eszközét sem fedi le. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
-  approval_registered_name: (asked: string, given: string) => `Ez a Card a(z) „${asked}” eszközt nevezi meg, de a kapcsolat „${given}” néven adja a tafnak. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  approval_registered_name: (tool: string) => `Ez a Card a(z) „${tool}” eszközt egy másik kapcsolat nevén nevezi meg, nem azon, amelyen a taf kapcsolata adja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_lifetime_cap: (tool: string) => `Ez a Card a(z) „${tool}” eszközt csak meghatározott számú alkalommal engedné összesen, minden tételre együtt, nem tételenként. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_lifetime_sum: (tool: string) => `Ez a Card a(z) „${tool}” eszközt egy teljes összeghez kötné az egész élettartamára, minden tételre együtt, amiben nem állapodtatok meg. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_day_total_twice: (tool: string) => `Ez a Card a(z) „${tool}” eszközhöz két napi összeget állítana be, így az egyik a limit átlépéséről másként dönthetne, mint amiben megállapodtatok. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
