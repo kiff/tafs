@@ -1411,10 +1411,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // What Coach hears at the tools' approval (asksEachCallLine) names a tool KIFF hasn't reviewed, so the rules give it its own
-  // asked rule from the start: drafted so, the Card is signed, and ask_refused never fires (the redraft loop that made the
-  // Card signed differ from the one agreed).
-  it("a tool KIFF hasn't reviewed, named at the approval, drafted on its own asked rule: signed with no ask_refused", async () => {
+  // What Coach hears at the tools' approval (asksEachCallLine) names a tool KIFF hasn't reviewed, listed once for the owner
+  // to confirm (the owner's rule for 2.6). Until KIFF's evidence decides it, KIFF still holds its calls: a draft whose Card
+  // for it comes home is signed, and ask_refused never fires (the redraft loop that made the Card signed differ from the
+  // one agreed).
+  it("a tool KIFF hasn't reviewed, named at the approval, on a Card that comes home: signed with no ask_refused", async () => {
     const s = services();
     const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];

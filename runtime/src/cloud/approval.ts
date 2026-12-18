@@ -900,23 +900,28 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
 }
 
 /**
- * What Coach hears beside a connection's approval: the tools of it KIFF asks the owner before each call of, by KIFF's own
- * connection list read at that moment, never a name or a table of tafs'. KIFF asks before every money-class call and every
- * call of a class it hasn't reviewed (`class_unknown`), so each such tool is a rule of its own in the notice from the start,
- * and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a shared reads total, then
- * refused onto a Card of its own). Empty when none asks, or when KIFF's list can't be read.
+ * What Coach hears beside a connection's approval, by KIFF's own connection list read at that moment, never a name or a
+ * table of tafs'. The tools KIFF classes money: KIFF asks before each of their calls, so a read among them is a rule of its
+ * own in the notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed
+ * inside a shared reads total, then refused onto a Card of its own). The tools KIFF hasn't reviewed (`class_unknown`): the
+ * owner's rule for 2.6 (18 Dec), KIFF judges each by its evidence, and one it still can't tell is listed once on the setup
+ * Card with KIFF's best guess for the owner to confirm, never asked each call. Empty when neither, or when KIFF's list
+ * can't be read.
  */
 export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
-  const why = new Map<string, string>();
+  const money = new Set<string>();
+  const unknown = new Set<string>();
   for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown; class_unknown?: unknown }>) {
     if (typeof k.name !== "string") continue;
     const name = k.name.trim().toLowerCase();
-    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") why.set(name, "it moves or shows money");
-    else if (k.class_unknown === true) why.set(name, "KIFF hasn't reviewed it yet");
+    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") money.add(name);
+    else if (k.class_unknown === true) unknown.add(name);
   }
-  const named = tools.filter((t) => why.has(t.trim().toLowerCase()));
-  if (!named.length) return "";
-  return `KIFF asks the owner before each call of ${named.map((t) => `"${t}" (${why.get(t.trim().toLowerCase())})`).join(", ")}: a read among them, or a write KIFF hasn't reviewed, is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`;
+  const named = (set: Set<string>) => tools.filter((t) => set.has(t.trim().toLowerCase())).map((t) => `"${t}"`).join(", ");
+  const lines: string[] = [];
+  if (named(money)) lines.push(`KIFF asks the owner before each call of ${named(money)} (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`);
+  if (named(unknown)) lines.push(`KIFF hasn't reviewed ${named(unknown)} yet: it judges each by its evidence, and one it still can't tell is listed once on the setup Card with KIFF's best guess, for the owner to confirm; never a rule asked each call.`);
+  return lines.join(" ");
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
