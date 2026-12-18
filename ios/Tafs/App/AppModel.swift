@@ -10750,12 +10750,20 @@ final class AppModel: ObservableObject {
     }
 
     /// KIFF's lines for `start`'s draft when this phone's check of its exact bytes (and its batch's) passed; nil, and nothing is
-    /// drawn as signed nor signed, otherwise.
+    /// drawn as signed nor signed, otherwise. As drawn (`Offering.visible`, as `builtCardsCheck`): the check holds KIFF's raw
+    /// lines, but no direction character in one may reorder what the person reads before signing, and a Card with nothing
+    /// visible left is unworded, so nothing is drawn as signed nor signed.
     func coachDraftSigns(_ start: TafsCloud.CoachStart) -> [[String]]? {
-        guard let check = coachDraftCheck, case .sign(let lines) = check.out, let draft = start.draft,
+        guard let check = coachDraftCheck, case .sign(let raw) = check.out, let draft = start.draft,
               (try? JCS.canonical(draft.body)) == check.bytes,
               start.connect.flatMap({ try? JCS.canonical($0.body) }) == check.connections else { return nil }
-        return lines
+        return Self.drawnCardLines(raw)
+    }
+
+    /// KIFF's checked lines as the Card step draws them: each through `Offering.visible`; nil when a Card has none left.
+    nonisolated static func drawnCardLines(_ raw: [[String]]) -> [[String]]? {
+        let lines = raw.map { $0.compactMap(Offering.visible) }
+        return lines.contains(where: \.isEmpty) ? nil : lines
     }
 
     /// What a first start signs, as the bytes tafs cloud wrote: each request's method, path and body, in order.
