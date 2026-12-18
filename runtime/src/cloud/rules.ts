@@ -1388,7 +1388,9 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
       // (readsCountDropped); no rule at all is rulesMismatch's.
       if (!rule || (!rule.limits && (t.read_only || t.setup_reads))) continue;
       const limits = rule.limits ?? [];
-      for (const f of figuresInAnyWindow(cards, name)) {
+      // On a figureless write, KIFF's own ceiling exactly as KIFF marks it (isKiffsGuard) is KIFF's, never a figure of the
+      // owner's: KIFF adds it on accept, so refusing it would have Coach drop what KIFF puts back.
+      for (const f of figuresInAnyWindow(cards, name, !rule.limits)) {
         if (f.quantity === "count" && f.limit === 0) continue;
         if (!limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
@@ -1404,7 +1406,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
  * `per_action_max` (`call`), and each total from the Cards' `aggregates`, in the window it names, folded (`calendar_day`,
  * `rolling_1h`, `lifetime`…; none written reads as ""), with its `per`, folded. Quantities as `figuresOn` reads them.
  */
-function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
+function figuresInAnyWindow(cards: readonly unknown[], name: string, skipGuard = false): Figure[] {
   const out: Figure[] = figuresOn(cards, name).filter((f) => f.window === "call");
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : -1);
   const trim = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -1413,7 +1415,7 @@ function figuresInAnyWindow(cards: readonly unknown[], name: string): Figure[] {
     const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown }>;
     if (!grants.some((g) => fold(g.action) === name)) continue;
     for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-      if (kiffsOwnCount(cards, card, a)) continue;
+      if (kiffsOwnCount(cards, card, a) || (skipGuard && isKiffsGuard(a))) continue;
       out.push({ quantity: trim(a.quantity), window: fold(a.window), per: fold(a.per), limit: num(a.limit) });
     }
   }
