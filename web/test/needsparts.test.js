@@ -22,7 +22,7 @@ test("Home's parts of Needs you read whole, each in tafs cloud's words; one that
     replies_waiting: [{ taf: { id: "t" }, session: "s", words: { line: "x", open: "y" } }],
     reconnects: [{ kind: "other", id: "c", taf: { id: "t", name: "n" }, words: { title: "t", sign_in: "s" } }],
   });
-  assert.deepEqual(half, { steps: [], coach: [], coachClear: undefined, replies: [], signIns: [], reconnects: [] });
+  assert.deepEqual(half, { steps: [], coach: [], coachClear: undefined, replies: [], turns: [], signIns: [], reconnects: [] });
   assert.equal(anyPart(needsParts({})), false);
   assert.equal(anyPart(undefined), false);
 });

@@ -191,7 +191,6 @@ export const en = {
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
-  approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,

@@ -207,12 +207,28 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   question in its own box, and Reply, which opens the taf's chat), a sign-in the hosted browser needs (`sign_ins`: tafs
   cloud's eyebrow, title and line, **Why?** opened in place, and **Skip this run** for one that stopped, at
   `POST /v1/tafs/{taf}/held-sign-in/skip`, or **Later** for one needed soon, at
-  `POST /v1/needs-you/sign-in/{grant}/{site}/later`; its Sign in again is planque's signed sign-in, not yet reachable
-  from the web), and an app to sign in again (`reconnects`: its title,
+  `POST /v1/needs-you/sign-in/{grant}/{site}/later`; and **Sign in again**, below), and an app to sign in again (`reconnects`: its title,
   line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
   out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
-  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833). **Not yet on the web:** a sign-in's Sign in again (planque), Your turn and held sends (planque); each needs its route reachable from
-  tafs.kiff.dev first.
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833).
+- **Your turn and held sends** (`your_turns`, then `held_sends`, after a taf's questions, as the Mac lists them;
+  `web/src/hands.js`; tafs-macos `YourTurn.swift`): tafs cloud's title, the taf's ask, a held send's line and "Open until
+  …", with **Open** and **Not now**; a held send planque couldn't show (`send_not_shown`) has its **OK** only. One without
+  its buttons, or of a kind the web doesn't draw, is left out.
+  - **Open** asks planque for its live view (`POST /v1/accounts/{tenant}/grants/{grant}/hands/{hand}/view`), and a
+    sign-in's **Sign in again** for its sign-in view (`…/grants/{grant}/sign-in`). The view is a one-time URL asked for
+    fresh each time and opened in its own tab (made on the click, so no blocker stops it, with no opener), on planque's
+    own origin only: scheme, host and port compared exactly. Any other answer opens nothing and says "It changed in the
+    meantime". The page never draws planque's view inside itself.
+  - **Not now**, and a held send's **OK**, end it (`…/hands/{hand}/decline`): nothing is kept, and the row goes.
+  - A **410** means it no longer waits (done, put off or lapsed): the row goes, and Home is read again.
+  - **Signed:** each call's body is `{}`, signed by this browser's device key over `planque.request.v1` (planque's base,
+    the account, `POST`, the path, the body's SHA-256, the time) and sent as `Planque-Device-Signature:
+    t=…,v1=…,d=<device_id>`, with the device id KIFF's `GET /v1/me` gives this browser. No device id, no Open. planque
+    checks the key at KIFF as any device's; the view grants nothing, the person acts on the site themselves.
+  - **Only the phone can, sometimes:** where planque wants the phone's approval key or a window (`window_required`), the
+    row says "This device can't approve…", as a Mac with no window does.
+  - planque answers these three routes, and their preflights, to `https://tafs.kiff.dev` only (planque#939).
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
@@ -300,11 +316,13 @@ unfilled (`web/test/words.test.js`).
 - **One script, no inline anything:** `index.html` loads `app.css` and `src/app.js`, and every element is made one by
   one with its words set as text (`web/src/ui/dom.js`); no markup from outside is ever parsed.
 - **Its CSP** (a meta tag until hosting): `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
-  connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev; base-uri 'none'; form-action 'none'`, and
+  connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev https://planque.kiff.dev; base-uri 'none';
+  form-action 'none'`, and
   `Referrer-Policy: no-referrer`, so a returned code never leaves in a Referer. At hosting the same come as response
   headers, with `frame-ancestors 'none'`, HSTS, `nosniff` and `Cross-Origin-Opener-Policy: same-origin`.
-- **Hosts** (`web/src/config.js`): KIFF's `https://api.kiff.dev` and tafs cloud's `https://cloud.tafs.kiff.dev`. Only
-  on this machine (`localhost`, `127.0.0.1`) does `?fake` point both at the local fake. No other page can move them.
+- **Hosts** (`web/src/config.js`): KIFF's `https://api.kiff.dev`, tafs cloud's `https://cloud.tafs.kiff.dev`, and
+  planque's `https://planque.kiff.dev` (Your turn and Sign in again only). Only on this machine (`localhost`,
+  `127.0.0.1`) does `?fake` point them at the local fake. No other page can move them.
 - Each tafs cloud request says the person's language and time zone and `X-Tafs-App: web/<version>`.
 
 ## Hosting
@@ -332,8 +350,8 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   'self'; …`), which would block the page's own script, style and calls. A response CSP and the page's meta CSP both
   apply, so the header must allow at least what the meta allows:
   - `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
-    connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev; base-uri 'none'; form-action 'none';
-    frame-ancestors 'none'`
+    connect-src 'self' https://api.kiff.dev https://cloud.tafs.kiff.dev https://planque.kiff.dev; base-uri 'none';
+    form-action 'none'; frame-ancestors 'none'`
   - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
     `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cross-Origin-Opener-Policy: same-origin`: as the
     placeholder sends today.
