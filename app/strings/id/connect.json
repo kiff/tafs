@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": " Menghubungkan lagi meminta Anda menyetujui dan masuk lagi.",
   "connect.connection_is": "Koneksi ini berstatus {status}.",
   "connect.connection_is_because": "Koneksi ini berstatus {status}: {reason}",
+  "connect.connection_not_on_phone": "Koneksi ini tidak ada di ponsel ini.",
   "connect.connections_could_not_disconnected_disconnect": " Akses ke {left} aplikasinya tidak dapat dihapus: hapus di Hubungkan aplikasi.",
   "connect.connections_disconnected": " Aksesnya ke aplikasi telah dihapus.",
   "connect.could_not_cleared_try_again": "{left} tidak dapat dibersihkan. Coba lagi.",

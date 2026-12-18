@@ -1,0 +1,2 @@
+- **Coach:** when it improves a taf, a Card it writes again keeps every opening it had, so a refund it can make today stays one it can make ([coach](../docs/coach.md)).
+- **Coach:** when it improves a taf, Coach says a limit in your currency, never as the raw number KIFF stores ([coach](../docs/coach.md)).

@@ -1,0 +1,1 @@
+- **tafs on the web:** tafs cloud lets `https://tafs.kiff.dev`, and only that address, read the answers of the routes the web page calls, with no credentials.

@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": "再接続するには、もう一度承認とサインインが必要です。",
   "connect.connection_is": "この接続は{status}です。",
   "connect.connection_is_because": "この接続は{status}です：{reason}",
+  "connect.connection_not_on_phone": "この接続はこのスマートフォンにありません。",
   "connect.connections_could_not_disconnected_disconnect": "{left}個のアプリへのアクセスを削除できませんでした。アプリを接続から削除してください。",
   "connect.connections_disconnected": "アプリへのアクセスを削除しました。",
   "connect.could_not_cleared_try_again": "{left}件を消去できませんでした。もう一度お試しください。",

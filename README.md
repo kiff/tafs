@@ -4,7 +4,8 @@
 
 An app where AI agents ("tafs") do routine business work: refunds, overdue
 invoices, new leads, receipts. Each taf works under a Card you sign.
-Anything over its limits waits for your approval on your phone.
+Past its limits, it waits for your approval on your phone, or it's refused,
+as the Card says.
 
 <p align="center">
   <img src="docs/screenshots/hero.png" width="760" alt="tafs on three phones: the list of tafs, held calls waiting for an answer, and Coach">
@@ -14,8 +15,9 @@ For people who run a small business and want routine work done without giving
 up the final say.
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.kiff.tafs),
-  Android 11 and later, in Europe, the UK and Switzerland.
-- **iPhone and iPad:** in testing, on TestFlight, iOS 16 and later.
+  Android 11 and later, in 110 countries and regions.
+- **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6822760338),
+  iOS 16 and later.
 
 Both work signed in with KIFF, or with sample data on the phone. Screens:
 [docs/screenshots.md](docs/screenshots.md).
@@ -50,7 +52,9 @@ Every taf works on a Card: the whole job description. You read it, then you
 sign it.
 
 - **Does on its own.** Inside the Card, with a receipt for each piece of work.
-- **Asks you first.** Past a limit, one tap on your phone. No answer means no.
+  A payment goes on its own only where the Card caps each one and their total.
+- **Asks you first.** Past a limit the Card doesn't refuse, one tap on your phone.
+  No answer means no.
 - **Never does.** Whatever an email, a customer or the AI itself says.
 - **Change it, or stop it, any time.** One tap halts one taf, or all of them.
 

@@ -193,9 +193,11 @@ enum Words {
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
         /// No answer from your phone. Nothing was sent.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
-        /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
+        /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
-        /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
+        /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
+        static var askPausedRow: String { Words.line("approval.ask_paused_row") }
+        /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
@@ -267,6 +269,8 @@ enum Words {
         static var keyNotAccepted: String { Words.line("approval.key_not_accepted") }
         /// Still not working? Write to support@kiff.dev.
         static var keyNotAcceptedSupport: String { Words.line("approval.key_not_accepted_support") }
+        /// Let this computer ask again
+        static var letAskAgain: String { Words.line("approval.let_ask_again") }
         /// {either} is locked after too many tries. Lock this {device}, unlock it with its passcode, then check again.
         static func lockedAfterTooManyTries(either: String, device: String) -> String { Words.line("approval.locked_after_too_many_tries", either, device, Words.demonstrative(device)) }
         /// {either} is locked after too many tries. Unlock this device with its passcode, then try again.
@@ -2407,6 +2411,8 @@ enum Words {
         static func connectionIs(status: String) -> String { Words.line("connect.connection_is", status) }
         /// This connection is {status}: {reason}
         static func connectionIsBecause(status: String, reason: String) -> String { Words.line("connect.connection_is_because", status, reason) }
+        /// This connection isn't on this phone.
+        static var connectionNotOnPhone: String { Words.line("connect.connection_not_on_phone") }
         ///  Access to {left} of its apps couldn't be removed: remove it in Connect apps.
         static func connectionsCouldNotDisconnectedDisconnect(left: String) -> String { Words.line("connect.connections_could_not_disconnected_disconnect", left) }
         ///  Its access to apps is removed.

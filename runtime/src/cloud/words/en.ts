@@ -179,6 +179,8 @@ export const en = {
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
+  notice_rows_none: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment.",
+  notice_rows_changed: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
   check_dropped: "Its check couldn't read the app, so it runs at its set times without the check for now. Coach can fix the check.",
@@ -191,10 +193,9 @@ export const en = {
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
-  approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
-  approval_registered_name: (asked: string, given: string) => `This Card names "${asked}", but the connection gives the taf that tool as "${given}". Nothing was approved. Coach drafts it again.`,
+  approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
   approval_lifetime_cap: (tool: string) => `This Card would let "${tool}" be used only a set number of times ever, across every item, not for each one. Nothing was approved. Coach drafts it again.`,
   approval_lifetime_sum: (tool: string) => `This Card would cap "${tool}" at a total amount over its whole life, across every item, which wasn't agreed. Nothing was approved. Coach drafts it again.`,
   approval_day_total_twice: (tool: string) => `This Card would set two daily totals for "${tool}", so one could decide past the limit differently from what was agreed. Nothing was approved. Coach drafts it again.`,
@@ -203,7 +204,11 @@ export const en = {
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
-  approval_card_lines: "This Card's words didn't match what it allows. Nothing was approved. Coach drafts it again.",
+  // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
+  // reads the 409's `error`, which says how to draft it again.
+  version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
+  version_pay_limits: "This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.",
+  version_money_write_closed: "This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.",
   approval_rules_line_figure: (figure: string) => `The rules you agreed say ${figure}, but no limit in them is ${figure}, so no Card would hold it. Nothing was approved. Coach shows the rules again, for you to agree first.`,
   approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
   approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
@@ -236,6 +241,7 @@ export const en = {
   setup_versions_original: "Runs its original definition",
   setup_custody_provider: "Your sign-in is kept by our sign-in partner; the taf never sees it.",
   setup_custody_planque: "Your sign-in is kept sealed by tafs; the taf never sees it.",
+  setup_custody_chrome: "Your sign-in stays in your own Chrome; tafs doesn't keep it.",
   setup_site_sign_in_title: "Sign in to a site",
   setup_site_sign_in_words: "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in.",
   // Browser batch 2 (docs/api.md, "How a taf uses websites"): the two ways a taf browses, named by what the owner gets.

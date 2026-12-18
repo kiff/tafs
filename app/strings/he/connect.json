@@ -65,6 +65,7 @@
   "connect.connecting_again_asks_you_approve": " חיבור מחדש מבקש ממך לאשר ולהיכנס שוב.",
   "connect.connection_is": "החיבור הזה {status}.",
   "connect.connection_is_because": "החיבור הזה {status}: {reason}",
+  "connect.connection_not_on_phone": "החיבור הזה לא נמצא בטלפון הזה.",
   "connect.connections_could_not_disconnected_disconnect": " לא ניתן היה להסיר את הגישה ל-{left} מהאפליקציות שלו: יש להסיר אותה ב«חיבור אפליקציות».",
   "connect.connections_disconnected": " הגישה שלו לאפליקציות הוסרה.",
   "connect.could_not_cleared_try_again": "{left} לא ניתן היה לנקות. יש לנסות שוב.",

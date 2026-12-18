@@ -1,0 +1,9 @@
+New:
+• A Card Coach drafts shows KIFF's own lines for what it allows, in KIFF's groups.
+• In Connect apps, an app's Ask Coach opens a new chat with that app written in. Nothing is sent until you send it.
+• The mascot moves.
+
+Fixes:
+• "Answer by" names the day when it isn't today.
+• A step that would fill a saved sign-in now says why it can't be allowed.
+• A version installed with a tap now says only what's true of it.

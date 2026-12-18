@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import bot.tafs.app.kiff.displayName
 import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
 import bot.tafs.app.model.Words
@@ -54,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -298,6 +300,15 @@ class MainActivity : FragmentActivity() {
     app.vendorSignIn.closed(lifecycleScope)
   }
 
+  /**
+   * Every touch and key reaches here before the app takes it, and nothing is taken from it: the person is using the app, so a held
+   * approval window is renewed (paced and signed by [AppModel.usedApp]).
+   */
+  override fun onUserInteraction() {
+    super.onUserInteraction()
+    app.model.usedApp()
+  }
+
   override fun onPause() {
     super.onPause()
     app.vendorSignIn.paused()
@@ -356,6 +367,10 @@ enum class Tab(private val named: () -> String, val icon: Int) {
 
 /** Test tags for the tap install's Install and Cancel. */
 internal const val TAP_INSTALL = "tap-install"
+/** The built Cards' screen (`built_cards`): each Card's lines, its Approve and its Cancel. */
+internal const val BUILT_CARD = "built-card"
+internal const val BUILT_CARDS_APPROVE = "built-cards-approve"
+internal const val BUILT_CARDS_CANCEL = "built-cards-cancel"
 internal const val TAP_INSTALL_CANCEL = "tap-install-cancel"
 
 @Composable
@@ -492,6 +507,28 @@ fun RootView(model: AppModel) {
       text = { Text(ask.message) },
       confirmButton = { TextButton({ model.answerTapInstall(true) }, Modifier.testTag(TAP_INSTALL).confirms()) { Text(Words.Version.install, color = Theme.amber) } },
       dismissButton = { TextButton({ model.answerTapInstall(false) }, Modifier.testTag(TAP_INSTALL_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
+      containerColor = Theme.panel,
+    )
+  }
+  // The Cards tafs cloud built from the agreed rules (`built_cards`): KIFF's words for exactly what's signed, on their own screen
+  // after the card's Approve. Approve here goes to the fingerprint; dismissed any other way, it's Cancel, and nothing is signed.
+  val builtCards by model.builtCardsShown.collectAsState()
+  builtCards?.let { ask ->
+    DriveAlert(
+      onDismissRequest = { model.answerBuiltCards(false) },
+      title = { Text(ask.title) },
+      text = {
+        androidx.compose.foundation.layout.Column(
+          Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+          verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        ) {
+          ask.lines.forEach { card ->
+            androidx.compose.foundation.layout.Column(Modifier.testTag(BUILT_CARD)) { card.forEach { Text(it) } }
+          }
+        }
+      },
+      confirmButton = { TextButton({ model.answerBuiltCards(true) }, Modifier.testTag(BUILT_CARDS_APPROVE).confirms()) { Text(Words.Approval.approve, color = Theme.amber) } },
+      dismissButton = { TextButton({ model.answerBuiltCards(false) }, Modifier.testTag(BUILT_CARDS_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
   }
@@ -1402,7 +1439,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onConnect = if (state.canManageCards) ({ app, taf, login -> scope.launch { model.startConnectApp(app, taf, login) } }) else null,
         // A new conversation: asking Coach from Connect apps is a new job, never the last chat (an audit found it reopening one
         // that ended).
-        onAskCoach = { showingConnectApps = false; model.newCoachChat(); coachOpen = true },
+        onAskCoach = { app -> showingConnectApps = false; model.askCoachToConnect(app?.displayName); coachOpen = true },
         onClose = { showingConnectApps = false; model.closeListApproval() },
         // The taf it's signed in for, by its grant: that taf's Coach chooses its actions.
         onChooseActions = { app ->
@@ -1448,7 +1485,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     }
     // Your data and the AI: after sign-in until answered, and when tafs cloud refuses a model turn for it (docs/accounts.md).
     // Never under the celebration of a sign-in inside the app: it opens once that's gone, in order (K5, 21 Nov).
-    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && !it.given && it.drawable }?.let { consent ->
+    // A yes tafs cloud still counts, at an earlier version, shows what's new once, the same way.
+    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && ((!it.given && it.drawable) || it.upgradeDrawable) }?.let { consent ->
       bot.tafs.app.views.AIConsentSheet(
         consent, busy = state.aiConsentBusy, error = state.aiConsentError,
         onAllow = { scope.launch { model.allowAI() } }, onNotNow = model::notNowAI,

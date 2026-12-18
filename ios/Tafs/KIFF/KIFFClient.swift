@@ -152,8 +152,33 @@ final class KIFFClient {
         return opened
     }
 
-    /// Closes the held window, signed by the device key (`signedBy`): the app was away, or the
-    /// screen locked. Forgotten here either way.
+    /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
+    /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
+    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. So is one a 200 answers closed, or as
+    /// another window. Any other failure leaves it as it was. Answers KIFF's words for the window still held, as it said them.
+    @discardableResult
+    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async -> String? {
+        guard let held = window else { return nil }
+        do {
+            let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
+            guard window?.id == held.id else { return nil }
+            guard let now = read.window, now.id == held.id, now.open else {
+                window = nil
+                return nil
+            }
+            window = now
+            return now.words
+        } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
+            if window?.id == held.id { window = nil }
+        } catch KIFFError.windowRefused {
+            if window?.id == held.id { window = nil }
+        } catch {}
+        return nil
+    }
+
+    /// Closes the held window, signed by the device key (`signedBy`): the screen locked, a step that takes its own Face ID
+    /// is next (a new connection, another taf's step, a drive's start), or a routine or connect call ended. Forgotten here
+    /// either way.
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil
@@ -194,7 +219,7 @@ final class KIFFClient {
     static func signsSetup(_ path: String) -> Bool {
         if signedSetupPaths.contains(path) { return true }
         // Opening an approval window, and closing it (kiff/tafs#494).
-        if path == windowPath || (path.hasPrefix(windowPath + "/") && path.hasSuffix("/close")) { return true }
+        if path == windowPath || (path.hasPrefix(windowPath + "/") && (path.hasSuffix("/close") || path.hasSuffix("/renew"))) { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         // Groups and sharing: each change is the person's act behind Face ID.
         // A group, renamed or deleted (/v1/groups/{id}), or its people
@@ -1587,13 +1612,14 @@ final class KIFFClient {
         /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
-        /// What its owner reads, by category (KIFF's `lines`, design/card-lines.md, cloud#733): each line's group, category and
-        /// served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
+        /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
+        /// category and served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before. Only
+        /// that key, as tafs-windows#556 and tafs-linux#319: KIFF no longer serves a draft's top-level `lines`.
         var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case mayDo = "lines"
+            case mayDo = "category_lines"
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
@@ -2083,9 +2109,10 @@ final class KIFFClient {
                         message: Self.requestMessage(tenant: tenant, method: method, uri: uri, body: body, signedAt: signedAt), gateway: gateway)
     }
 
-    /// Sends Coach's tools batch, prepared and signed together with its draft.
-    func connectBatch(_ prepared: Prepared, signatureHeader: String) async throws {
-        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader)
+    /// Sends Coach's tools batch, prepared and signed together with its draft; naming `ask` when it answers a computer's.
+    func connectBatch(_ prepared: Prepared, signatureHeader: String, ask: String? = nil) async throws {
+        let _: Empty = try await send(prepared.method, prepared.path, body: RawJSON(data: prepared.body), base: gatewayURL, presigned: signatureHeader,
+                                      ask: ask)
     }
 
     /// Sends Coach's draft, prepared and signed together with its batch: KIFF answers the draft,
@@ -2141,8 +2168,8 @@ final class KIFFClient {
 
     /// Gives Coach's tools their connections: tafs cloud's batch (`tools.connect.body`), sent
     /// to the gateway as these bytes and signed. The phone builds none of it (docs/coach.md).
-    func connectBatch(_ body: Data) async throws {
-        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL)
+    func connectBatch(_ body: Data, ask: String? = nil) async throws {
+        let _: Empty = try await send("POST", "/v1/connections/batch", body: RawJSON(data: body), base: gatewayURL, ask: ask)
     }
 
     /// KIFF's own words for a draft as `draft`'s exact bytes would submit it, storing nothing

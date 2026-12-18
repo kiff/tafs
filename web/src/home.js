@@ -1,0 +1,76 @@
+// Home's Overview (docs/web.md, "Home"; tafs-macos docs/overview.md): `GET /v1/home` on tafs cloud, which counts and words
+// everything. The web reads it as the macOS 12 app's `Home` does, and draws it.
+
+/** A taf as drawn, or undefined for one that doesn't read (no id or name). */
+function tafOf(t) {
+  if (!t || typeof t !== "object" || typeof t.id !== "string" || typeof t.name !== "string") return undefined;
+  const str = (v) => (typeof v === "string" && v ? v : undefined);
+  return {
+    id: t.id,
+    name: t.name,
+    agent: str(t.kiff_agent),
+    color: Number.isInteger(t.color) ? t.color : 0,
+    state: str(t.state) ?? "",
+    unscheduled: t.unscheduled === true,
+    nextRunWords: str(t.next_run_words),
+    nextRun: str(t.next_run),
+    lastRun: str(t.last_run),
+    jobSummary: str(t.job_summary),
+    waiting: Number.isInteger(t.waiting) ? t.waiting : 0,
+    workLine: str(t.work?.line),
+    attention: t.work?.attention === true,
+    healthLevel: str(t.health?.level),
+    healthLine: Array.isArray(t.health?.lines) ? str(t.health.lines[0]) : undefined,
+    finishWords: str(t.finish?.words),
+  };
+}
+
+/** Home as drawn: `{tafs, headline, needsYou}`, or `{unreadable: true}` when the list of tafs doesn't read (never "No tafs yet"). */
+export function readHome(answer) {
+  if (!answer || !Array.isArray(answer.tafs)) return { unreadable: true };
+  const tafs = answer.tafs.map(tafOf);
+  if (tafs.some((t) => !t)) return { unreadable: true };
+  const headline = typeof answer.headline?.words === "string" ? answer.headline.words : undefined;
+  const n = answer.needs_you;
+  const needsYou = n && Number.isInteger(n.count) && typeof n.words === "string" ? { count: n.count, words: n.words } : undefined;
+  return { tafs: order(tafs), headline, needsYou };
+}
+
+/**
+ * The order to list tafs in, as the apps' `ListOrder`: a taf waiting on the person first, then the one at work most recently
+ * (by `last_run`, as the macOS 12 app goes by it), then tafs cloud's own order.
+ */
+export function order(tafs) {
+  return tafs
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => {
+      const wa = a.t.waiting > 0 || a.t.state === "waiting", wb = b.t.waiting > 0 || b.t.state === "waiting";
+      if (wa !== wb) return wa ? -1 : 1;
+      const ra = a.t.lastRun ? Date.parse(a.t.lastRun) : -Infinity, rb = b.t.lastRun ? Date.parse(b.t.lastRun) : -Infinity;
+      if (ra !== rb) return rb - ra;
+      return a.i - b.i;
+    })
+    .map((x) => x.t);
+}
+
+/** **Now**, by the taf's state, as the macOS 12 app's `Home.Taf.now` and the iPad's `KIFFMapping.taf`. */
+export function nowLine(taf, w, time) {
+  if (taf.finishWords) return taf.finishWords;
+  switch (taf.state) {
+    case "waiting": return w("taf.now.waiting_on_you");
+    case "paused": return w("taf.state.paused");
+    case "halted": return w("taf.now.halted");
+    case "working":
+      if (taf.unscheduled) return taf.workLine ?? w("taf.now.works_from_chat");
+      return taf.nextRunWords ?? (taf.nextRun ? w("taf.now.next_run", { time: time(taf.nextRun) }) : w("taf.now.running"));
+    case "idle": return w("taf.now.acting_under_kiff");
+    default: return w("taf.now.card_not_active");
+  }
+}
+
+/** **What went wrong**, in tafs cloud's work line: when it flags it, or when an idle taf's health needs attention (`healthNow`). */
+export function healthNow(taf) {
+  if (taf.attention && taf.workLine) return taf.workLine;
+  if (taf.state === "idle" && taf.healthLevel && taf.healthLevel !== "healthy") return taf.workLine ?? taf.healthLine;
+  return undefined;
+}
