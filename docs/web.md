@@ -191,13 +191,15 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   the taf, tafs cloud's line, the taf's why in its own box, its link only as tafs cloud vouched for it (https, its host
   apart), and Done and Skip it, which read KIFF's hand-off for its version, then answer it at KIFF signed with the device
   key over `kiff.handoff.v1`; answering grants nothing, and an answered or expired one leaves the list), then Coach's
-  chats waiting on the person (`coach_waiting`:
+  chats waiting on the person (`coach_waiting`, with **Set aside**, which ends that chat's run and approves nothing, and
+  **Set all aside** above them when tafs cloud sends its words for two or more, asked first in those words with No in
+  focus; both are `POST /v1/home/coach-waiting[/{session}]/set-aside`, sent without planque's signed read, so tafs cloud
+  withdraws none of the connections their cards asked for, as the Mac's does with it;
   its line and Open, which opens Coach), a taf's question waiting for a reply (`replies_waiting`: the taf, its line, the
   question in its own box, and Reply, which opens the taf's chat), and an app to sign in again (`reconnects`: its title,
   line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
   out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
-  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833). **Not yet on the web:** Coach's
-  Set aside, sign-ins to renew (planque), Your turn and held sends (planque); each needs its route reachable from
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833). **Not yet on the web:** sign-ins to renew (planque), Your turn and held sends (planque); each needs its route reachable from
   tafs.kiff.dev first.
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the

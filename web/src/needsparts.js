@@ -9,12 +9,18 @@ import { readSteps } from "./yourstep.js";
 const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
 const tafOf = (t) => (t && text(t.id) && text(t.name) ? { id: t.id, name: t.name } : undefined);
 
-/** Coach's chats waiting on the person (`coach_waiting`): `{session, line, open}`. */
+/** Coach's chats waiting on the person (`coach_waiting`): `{session, line, open, setAside?}`. */
 function coachWaiting(list) {
   return (Array.isArray(list) ? list : []).flatMap((c) => {
     const line = text(c?.words?.line), open = text(c?.words?.open), session = text(c?.session);
-    return line && open && session ? [{ session, line, open }] : [];
+    return line && open && session ? [{ session, line, open, ...(text(c.words.set_aside) ? { setAside: c.words.set_aside } : {}) }] : [];
   });
+}
+
+/** "Set all aside" (`coach_waiting_clear`, sent for two or more): its button and its confirm's words, or undefined. */
+function coachClear(c) {
+  const w = c?.words ?? {};
+  return text(w.button) && text(w.title) && text(w.yes) && text(w.no) ? { button: w.button, title: w.title, text: text(w.text), yes: w.yes, no: w.no } : undefined;
 }
 
 /** A taf's question waiting for a reply (`replies_waiting`), oldest first: `{taf, session, question, line, open}`. */
@@ -35,8 +41,19 @@ function reconnects(list) {
 
 /** Home's parts of Needs you, as the page draws them. */
 export function needsParts(home) {
-  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
+  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), coachClear: coachClear(home?.coach_waiting_clear), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
 }
 
 /** Whether any part has something waiting. */
 export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.reconnects.length));
+
+/**
+ * Set aside ("not now") one of Coach's waiting chats, or every one (`POST /v1/home/coach-waiting[/{session}]/set-aside`):
+ * its run ends and nothing is approved. Sent with no planque proof, so tafs cloud withdraws none of the connections its
+ * cards asked for (the Mac sends its signed planque read for that). `{ok}` (with tafs cloud's `done` words) or `{status}`.
+ */
+export async function setAside(cloudSend, ctx, session) {
+  const path = "/v1/home/coach-waiting" + (session ? "/" + encodeURIComponent(session) : "") + "/set-aside";
+  const r = await cloudSend({ ...ctx, method: "POST", path, body: {} });
+  return r.status === 200 ? { ok: true, done: text(r.data?.words?.done) } : { status: r.status };
+}

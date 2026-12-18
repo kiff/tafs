@@ -8,7 +8,7 @@ import { timeLeft, refusable } from "../held.js";
 import { anyPart } from "../needsparts.js";
 
 /** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, then apps to sign in again. */
-function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {} }) {
+function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {}, onSetAside, onSetAllAside, coachBusy = {} }) {
   const out = [];
   // Your step first, as the Mac lists it: tafs cloud's words, the taf's own in a box, Done and Skip it, and its link when
   // tafs cloud vouched for one.
@@ -22,9 +22,15 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
         h("button", { class: "approve", "data-done": s.handoff, disabled: busy, onclick: () => onStep(s, "done") }, s.words.done),
         h("button", { class: "quiet", "data-skip": s.handoff, disabled: busy, onclick: () => onStep(s, "skipped") }, s.words.skip))));
   }
+  // "Set all aside" first, as the Mac's button above Coach's waiting chats (tafs cloud sends it for two or more).
+  if (home.coachClear && home.coach.length > 1 && onSetAllAside) {
+    out.push(h("p", {}, h("button", { class: "quiet", id: "set-all-aside", disabled: Boolean(coachBusy["*"]), onclick: () => onSetAllAside(home.coachClear) }, home.coachClear.button)));
+  }
   for (const c of home.coach) {
     out.push(h("section", { class: "hold part", "data-coach": c.session }, h("p", {}, c.line),
-      h("button", { class: "approve", onclick: () => onOpenCoach(c) }, c.open)));
+      h("div", { class: "actions" },
+        h("button", { class: "approve", onclick: () => onOpenCoach(c) }, c.open),
+        c.setAside && onSetAside ? h("button", { class: "quiet", "data-set-aside": c.session, disabled: Boolean(coachBusy[c.session] || coachBusy["*"]), onclick: () => onSetAside(c) }, c.setAside) : null)));
   }
   for (const r of home.replies) {
     out.push(h("section", { class: "hold part", "data-reply": r.session }, h("div", { class: "hold-top" }, h("span", {}, r.taf.name)),
@@ -39,7 +45,7 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
   return out;
 }
 
-export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy }) {
+export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy }) {
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
@@ -48,7 +54,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   const parts = [top];
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
-  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy }));
+  if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy }));
   if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
   // "Nothing needs you" only when every list is empty.
   if (!list.holds.length && !anyPart(home)) {
@@ -101,4 +107,15 @@ function askPart({ w, hold, asksPhone, state, waiting, lineOf, onAsk, onCancelAs
     state.kind === "waiting" && state.ask ? h("span", { class: "clock", "data-expires": state.ask.expiresAt }, "") : null,
     line.cancel ? h("button", { class: "quiet", "data-cancel": hold.id, onclick: () => onCancelAsk(hold) }, w("common.cancel")) : null,
     line.again && !waiting ? h("button", { class: "approve", "data-ask": hold.id, onclick: () => onAsk(hold) }, w("approval.ask_again")) : null);
+}
+
+/** "Set all aside", asked first in tafs cloud's words (`coach_waiting_clear`), with No in focus. */
+export function setAllAsideConfirmView({ clear, onConfirm, onCancel }) {
+  return h("div", { class: "consent-screen", role: "dialog", "aria-modal": "true", "aria-labelledby": "set-all-title",
+    onkeydown: (e) => { if (e.key === "Escape") onCancel(); } },
+    h("h2", { id: "set-all-title" }, clear.title),
+    clear.text ? h("p", {}, clear.text) : null,
+    h("div", { class: "actions" },
+      h("button", { class: "quiet", id: "set-all-no", onclick: onCancel }, clear.no),
+      h("button", { class: "refuse", id: "set-all-yes", onclick: onConfirm }, clear.yes)));
 }

@@ -195,6 +195,21 @@ export function handler(state) {
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
     }
+    // Coach's waiting chats set aside: one by its session, or all; each leaves Home's list.
+    const aside = /^\/fake\/cloud\/v1\/home\/coach-waiting(?:\/([^/]+))?\/set-aside$/.exec(p);
+    if (aside && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const one = aside[1] ? decodeURIComponent(aside[1]) : undefined;
+      const waiting = state.homeNeeds?.coach_waiting ?? [];
+      if (one && !waiting.some((c) => c.session === one)) return json(res, 404, { error: "no Coach chat of yours waits by that id" });
+      const gone = one ? [one] : waiting.map((c) => c.session);
+      state.setAside = [...(state.setAside ?? []), ...gone];
+      if (state.homeNeeds) {
+        state.homeNeeds.coach_waiting = waiting.filter((c) => !gone.includes(c.session));
+        if (state.homeNeeds.coach_waiting.length < 2) delete state.homeNeeds.coach_waiting_clear;
+      }
+      return json(res, 200, { set_aside: gone, withdrawn: 0, words: { done: gone.length === 1 ? "Set aside." : `${gone.length} set aside.` } });
+    }
     // Your step at KIFF: the hand-off read for its version, and the answer, its kiff.handoff.v1 signature checked as KIFF
     // does. An answered one leaves Home's list; a second answer is 409.
     const hof = /^\/fake\/kiff\/v1\/me\/handoffs\/([^/]+)(\/answer)?$/.exec(p);

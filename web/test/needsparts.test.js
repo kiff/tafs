@@ -12,7 +12,8 @@ export const PARTS = {
 
 test("Home's parts of Needs you read whole, each in tafs cloud's words; one that doesn't read is left out", () => {
   const p = needsParts(PARTS);
-  assert.deepEqual(p.coach, [{ session: "s9", line: "Coach is waiting on you: the refunds' Card.", open: "Open" }]);
+  assert.deepEqual(p.coach, [{ session: "s9", line: "Coach is waiting on you: the refunds' Card.", open: "Open", setAside: "Set aside" }]);
+  assert.equal(p.coachClear, undefined, "no Set all aside unless tafs cloud sends its words");
   assert.deepEqual(p.replies[0], { taf: { id: "taf-aaaa0000000000000000", name: "Rae" }, session: "s1", question: "Which order first?", line: "Rae asked you a question.", open: "Reply" });
   assert.equal(p.reconnects[0].signIn, "Sign in again");
   assert.equal(anyPart(p), true);
@@ -21,7 +22,7 @@ test("Home's parts of Needs you read whole, each in tafs cloud's words; one that
     replies_waiting: [{ taf: { id: "t" }, session: "s", words: { line: "x", open: "y" } }],
     reconnects: [{ kind: "other", id: "c", taf: { id: "t", name: "n" }, words: { title: "t", sign_in: "s" } }],
   });
-  assert.deepEqual(half, { steps: [], coach: [], replies: [], reconnects: [] });
+  assert.deepEqual(half, { steps: [], coach: [], coachClear: undefined, replies: [], reconnects: [] });
   assert.equal(anyPart(needsParts({})), false);
   assert.equal(anyPart(undefined), false);
 });
