@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefOf, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
+import { briefOf, builtDraftRequest, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
 import { briefAtApproval, builtAtApproval, moneyLookupsOff, type ApprovalGrant, type DecideContext } from "../src/cloud/approval.js";
 import { cardsFromRules, type AgreedRule, type RulesAgreement } from "../src/cloud/rules.js";
 
@@ -108,5 +108,14 @@ describe("the Card set built at the approval (builtAtApproval)", () => {
     expect(out).toMatchObject({ tool: "create_refund_k3zz" });
     expect(out).toHaveProperty("ask");
     expect(out).not.toHaveProperty("cards");
+  });
+});
+
+describe("the draft request the phone signs at Approve (builtDraftRequest)", () => {
+  it("is KIFF's draft route over the built Cards alone, under the taf's agent and name", async () => {
+    const cards = cardsFor(briefOf(AGENT, [GRANT], CLASSES, RULES));
+    expect(builtDraftRequest(AGENT, "Refunds", cards)).toEqual({ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: AGENT, label: "Refunds", cards } });
+    // A copy: the request never shares the built array, so nothing changed later reaches what was signed.
+    expect(builtDraftRequest(AGENT, "Refunds", cards).body.cards).not.toBe(cards);
   });
 });

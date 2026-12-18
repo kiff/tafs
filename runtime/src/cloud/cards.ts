@@ -197,3 +197,12 @@ export function withBuilt(drafted: readonly unknown[], built: ReadonlyArray<{ gr
   });
   return [...kept, ...built];
 }
+
+/**
+ * The request the phone signs at Approve to make the taf's KIFF draft from the built set (3.2 step 4, way (ii): one
+ * signature over the draft and its confirm, `kiff.requests.v1`, as Coach's own start does). Its body is tafs cloud's bytes
+ * alone: the taf's agent, its name as the owner reads it, and the Cards built. KIFF works out what the draft revises.
+ */
+export function builtDraftRequest(agent: string, label: string, cards: readonly unknown[]): { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: { agent_id: string; label: string; cards: unknown[] } } {
+  return { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: agent, label, cards: [...cards] } };
+}
