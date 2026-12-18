@@ -3216,6 +3216,42 @@ describe("Connect apps' contracts", () => {
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: each app's connections under the tafs they're for, and a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 
+  // 18 Dec (the owner's findings): two connections on one route, one signed out, and planque's entry said connected, so
+  // the row read "Connected". With the phone's proof, a live taf's grant to sign in again makes the row one to sign in again.
+  it("reads a row as one to sign in again when a live taf's connection on it is, whatever planque's entry says", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
+    const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    let second = "needs_reconnect";
+    const get = async (proof?: string) => {
+      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana_co", "accept-language": "en", ...(proof ? { "planque-device-signature": proof } : {}) } },
+        { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+          if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return ok({ entries: [
+            { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-1" },
+          ], by_key: true });
+          if (url === "https://planque.test/v1/accounts/t_acme/connections") return ok({ connections: [] });
+          if (url === "https://planque.test/v1/accounts/t_acme/grants") return ok({ grants: [
+            { id: "g-1", entry: "stripe@3", status: "connected", tools: ["stripe.refund"], request: { agent: "rae" } },
+            { id: "g-2", entry: "stripe@3", status: second, tools: ["stripe.refund"], request: { agent: "chargebacks" } },
+          ] });
+          if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+          if (url.endsWith("/v1/me/agents")) return ok({ agents: [] });
+          if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [] });
+          return depsOf(w).fetch!(url, init);
+        }) as Deps["fetch"] });
+      expect(r.statusCode).toBe(200);
+      return (JSON.parse(r.body) as { apps: Array<Record<string, unknown>> }).apps.find((a) => a.name === "Stripe")!;
+    };
+    expect(await get("proof-1")).toMatchObject({ state: "needs_reconnect", connected: false, line: expect.stringContaining("Sign in again") });
+    // Without the proof, the grants are unread: planque's entry is all there is.
+    expect(await get()).toMatchObject({ state: "connected", connected: true });
+    // Signed in again: the row reads connected again.
+    second = "connected";
+    expect(await get("proof-2")).toMatchObject({ state: "connected", connected: true });
+  });
+
   // The Play listing's Connect apps frame, one answer per Play language, so the phone's capture draws tafs cloud's own
   // words in each. The tafs' names are the Android sample's (sample_support_name, sample_leads_name), as
   // the other frames show them; the apps are named alone, with no catalog subtitle, which planque writes in English.
@@ -13099,6 +13135,9 @@ describe("GET /v1/brief and Later", () => {
     expect((await rae()).work).toMatchObject({ status: "idle", line: "Outlook needs you to sign in again", attention: true });
     expect((await rae("fr")).work.line).toBe("Outlook : reconnectez-vous");
     expect((await get(`/v1/tafs/${RAE}/work`)).summary).toMatchObject({ line: "Outlook needs you to sign in again", attention: true });
+    // A connection planque names no app for: the line says it without a name, never "Ready".
+    conns = [{ agent: "rae", vendor: "", kind: "vendor_sign_in", status: "needs_reconnect" }];
+    expect((await rae()).work).toMatchObject({ line: "Sign in again", attention: true });
     // Signed in again: its line is back to what it was.
     conns = conns.map((c) => ({ ...c, status: "connected" }));
     expect((await rae()).work.line).not.toContain("sign in again");

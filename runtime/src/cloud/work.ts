@@ -22,7 +22,7 @@ export interface TafNow {
   doors?: boolean;
   /** The app its check reads, by its connection's own name (connections.ts checkAppOf): its lines name it, else "the app". */
   checkApp?: string;
-  /** An app one of its connections needs signing in again to, by the connection's own name (connections.ts signedOutApp). */
+  /** An app one of its connections needs signing in again to, by the connection's own name, `""` with none (connections.ts signedOutApp). */
   signedOut?: string;
 }
 
@@ -428,7 +428,7 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   if (paused) return { status: "paused", line: w.work_paused, needs_you: 0 };
   // An app it uses is signed out: it can't reach it, so never "Ready" or the next run, which would read as all's well
   // (the owner's findings, 18 Dec). The brief's own words, as Needs you's reconnect row says it.
-  if (signedOut) return { status: "idle", line: w.brief_connection_question(signedOut), needs_you: 0, attention: true };
+  if (signedOut !== undefined) return { status: "idle", line: signedOut ? w.brief_connection_question(signedOut) : w.apps_reconnect, needs_you: 0, attention: true };
   // What went wrong last comes before the next run, which would read as all's well: its latest firing's check
   // that couldn't read first (a Run now's too), then its health, then its last run stopped at a cap or failed.
   const newest = fired[0];
