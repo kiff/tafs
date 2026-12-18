@@ -187,7 +187,7 @@ async function showSettings() {
   stopChat = () => { left = true; };
   const redraw = () => root.replaceChildren(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: showPair, onApps: showApps,
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {

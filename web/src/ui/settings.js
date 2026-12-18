@@ -17,10 +17,11 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
       typeof me?.email === "string" && me.email ? row(w("settings.signed_in_as"), me.email) : null),
   ];
   // Exactly when KIFF says this session asks no phone: the shared line for a computer with a software key, and adding it.
+  // Add this computer only where KIFF takes the browser's pairing (`hosts.pairing`).
   if (!asksPhone) {
     parts.push(group(w("pair.view_only.title"),
       h("p", { class: "soft row" }, w("settings.devices.pair_software_key")),
-      h("button", { class: "row link amber", id: "add-this", onclick: onPair }, w("pair.view_only.add", { device }))));
+      onPair ? h("button", { class: "row link amber", id: "add-this", onclick: onPair }, w("pair.view_only.add", { device })) : null));
   }
   // People & apps: Connect apps, as the Mac's row.
   if (onApps) parts.push(group(w("settings.people_apps"), h("button", { class: "row link", id: "connect-apps", onclick: onApps }, w("connect.apps.title"))));
