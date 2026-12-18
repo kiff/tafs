@@ -39,13 +39,28 @@ function reconnects(list) {
   });
 }
 
+/**
+ * A sign-in at a site the hosted browser uses (`sign_ins`): one that stopped working and holds a run (Skip this run), or
+ * one that needs the person soon (Later), each with Why? in tafs cloud's words. `{kind, grant, site, taf, words}`.
+ */
+function signIns(list) {
+  return (Array.isArray(list) ? list : []).flatMap((s) => {
+    const w = s?.words ?? {}, taf = tafOf(s?.taf);
+    const kind = s?.kind === "sign_in_stopped" || s?.kind === "sign_in_soon" ? s.kind : undefined;
+    if (!kind || !text(s.grant) || !text(s.site) || !taf || !text(w.title) || !text(w.line)) return [];
+    // Its own answer only with its words: Skip for one that stopped, Later for one soon.
+    const answer = kind === "sign_in_stopped" ? text(w.skip) : text(w.later);
+    return [{ kind, grant: s.grant, site: s.site, taf, words: { eyebrow: text(w.eyebrow), title: w.title, line: w.line, answer, why: text(w.why), whyTitle: text(w.why_title) } }];
+  });
+}
+
 /** Home's parts of Needs you, as the page draws them. */
 export function needsParts(home) {
-  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), coachClear: coachClear(home?.coach_waiting_clear), replies: repliesWaiting(home?.replies_waiting), reconnects: reconnects(home?.reconnects) };
+  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), coachClear: coachClear(home?.coach_waiting_clear), replies: repliesWaiting(home?.replies_waiting), signIns: signIns(home?.sign_ins), reconnects: reconnects(home?.reconnects) };
 }
 
 /** Whether any part has something waiting. */
-export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.reconnects.length));
+export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.signIns.length || p.reconnects.length));
 
 /**
  * Set aside ("not now") one of Coach's waiting chats, or every one (`POST /v1/home/coach-waiting[/{session}]/set-aside`):
@@ -56,4 +71,17 @@ export async function setAside(cloudSend, ctx, session) {
   const path = "/v1/home/coach-waiting" + (session ? "/" + encodeURIComponent(session) : "") + "/set-aside";
   const r = await cloudSend({ ...ctx, method: "POST", path, body: {} });
   return r.status === 200 ? { ok: true, done: text(r.data?.words?.done) } : { status: r.status };
+}
+
+/**
+ * A sign-in's answer, at tafs cloud: Later hides one needed soon until planque's next check of that site
+ * (`POST /v1/needs-you/sign-in/{grant}/{site}/later`); Skip skips the run a stopped one holds
+ * (`POST /v1/tafs/{taf}/held-sign-in/skip`; 409 once nothing is held, which is done too). `{ok}` or `{status}`.
+ */
+export async function answerSignIn(cloudSend, ctx, item) {
+  const path = item.kind === "sign_in_soon"
+    ? `/v1/needs-you/sign-in/${encodeURIComponent(item.grant)}/${encodeURIComponent(item.site)}/later`
+    : `/v1/tafs/${encodeURIComponent(item.taf.id)}/held-sign-in/skip`;
+  const r = await cloudSend({ ...ctx, method: "POST", path, body: {} });
+  return r.status === 200 || (item.kind === "sign_in_stopped" && r.status === 409) ? { ok: true } : { status: r.status };
 }

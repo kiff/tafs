@@ -195,6 +195,20 @@ export function handler(state) {
       state.holds = state.holds.filter((x) => x.id !== id);
       return json(res, 200, { status: "rejected" });
     }
+    // A sign-in's answer: Later (one needed soon) or Skip this run (one stopped); each leaves Home's list.
+    const later = /^\/fake\/cloud\/v1\/needs-you\/sign-in\/([^/]+)\/([^/]+)\/later$/.exec(p);
+    const skip = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/held-sign-in\/skip$/.exec(p);
+    if ((later || skip) && req.method === "POST") {
+      if (!state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+      const list = state.homeNeeds?.sign_ins ?? [];
+      const hit = later
+        ? list.find((s) => s.kind === "sign_in_soon" && s.grant === decodeURIComponent(later[1]) && s.site === decodeURIComponent(later[2]))
+        : list.find((s) => s.kind === "sign_in_stopped" && s.taf.id === decodeURIComponent(skip[1]));
+      if (!hit) return json(res, later ? 404 : 409, { error: "nothing_waiting" });
+      state.signInAnswers = [...(state.signInAnswers ?? []), later ? `later ${hit.site}` : `skip ${hit.taf.id}`];
+      state.homeNeeds.sign_ins = list.filter((s) => s !== hit);
+      return json(res, 200, later ? { later: { grant: hit.grant, site: hit.site, until_check_after: "2026-11-28T06:00:00.000Z" } } : { skipped: "2026-11-28T06:00:00.000Z" });
+    }
     // Coach's waiting chats set aside: one by its session, or all; each leaves Home's list.
     const aside = /^\/fake\/cloud\/v1\/home\/coach-waiting(?:\/([^/]+))?\/set-aside$/.exec(p);
     if (aside && req.method === "POST") {

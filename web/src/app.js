@@ -18,7 +18,7 @@ import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
-import { needsParts, setAside } from "./needsparts.js";
+import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
@@ -316,6 +316,18 @@ async function showNeedsYou() {
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
       coachBusy, onSetAside: (c) => putAside(c.session, c.session),
+      onWhy: (s) => { s.why = true; redraw(); },
+      onSignInAnswer: async (s) => {
+        const key = `${s.grant}/${s.site}`;
+        if (coachBusy[key]) return;
+        coachBusy[key] = true;
+        redraw();
+        const r = await answerSignIn(cloudSend, cloudCtx, s).catch(() => ({ status: 0 }));
+        delete coachBusy[key];
+        if (r.status === 401 && (await watch.read(401, session.token))) return;
+        note = r.ok ? undefined : r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline");
+        read();
+      },
       onSetAllAside: (clear) => { clearing = clear; redraw(); document.getElementById("set-all-no")?.focus(); },
       stepNotes, stepBusy, onStep: async (step, answer) => {
         // One answer at a time per step; KIFF's list (Home) is read again after it.

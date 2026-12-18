@@ -304,3 +304,26 @@ test("Coach's waiting chats: Set aside ends one; Set all aside asks first in taf
   fake.state.holds = defaultHolds();
   await ctx.close();
 });
+
+test("sign-ins on Needs you: Why? in place; Skip this run and Later each answered at tafs cloud, and the item goes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.signInAnswers = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
+  assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
+  await p.click("[data-why='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example'] .why"), /^At 05:59/);
+  await p.click("[data-sign-in-answer='grt_cloud/shop.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in='grt_cloud/shop.example']"));
+  await p.click("[data-sign-in-answer='grt_cloud/portal.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in]"));
+  assert.deepEqual(fake.state.signInAnswers, ["skip taf-aaaa0000000000000000", "later portal.example"]);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
