@@ -5,6 +5,7 @@
 // is left out, never drawn half.
 
 import { readSteps } from "./yourstep.js";
+import { readTurns } from "./hands.js";
 
 const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
 const tafOf = (t) => (t && text(t.id) && text(t.name) ? { id: t.id, name: t.name } : undefined);
@@ -50,17 +51,17 @@ function signIns(list) {
     if (!kind || !text(s.grant) || !text(s.site) || !taf || !text(w.title) || !text(w.line)) return [];
     // Its own answer only with its words: Skip for one that stopped, Later for one soon.
     const answer = kind === "sign_in_stopped" ? text(w.skip) : text(w.later);
-    return [{ kind, grant: s.grant, site: s.site, taf, words: { eyebrow: text(w.eyebrow), title: w.title, line: w.line, answer, why: text(w.why), whyTitle: text(w.why_title) } }];
+    return [{ kind, grant: s.grant, site: s.site, taf, words: { eyebrow: text(w.eyebrow), title: w.title, line: w.line, answer, why: text(w.why), whyTitle: text(w.why_title), signIn: text(w.sign_in) } }];
   });
 }
 
-/** Home's parts of Needs you, as the page draws them. */
+/** Home's parts of Needs you, as the page draws them (Your turn and held sends: hands.js). */
 export function needsParts(home) {
-  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), coachClear: coachClear(home?.coach_waiting_clear), replies: repliesWaiting(home?.replies_waiting), signIns: signIns(home?.sign_ins), reconnects: reconnects(home?.reconnects) };
+  return { steps: readSteps(home?.your_steps), coach: coachWaiting(home?.coach_waiting), coachClear: coachClear(home?.coach_waiting_clear), replies: repliesWaiting(home?.replies_waiting), turns: readTurns(home), signIns: signIns(home?.sign_ins), reconnects: reconnects(home?.reconnects) };
 }
 
 /** Whether any part has something waiting. */
-export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.signIns.length || p.reconnects.length));
+export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || p.replies.length || p.turns.length || p.signIns.length || p.reconnects.length));
 
 /**
  * Set aside ("not now") one of Coach's waiting chats, or every one (`POST /v1/home/coach-waiting[/{session}]/set-aside`):
