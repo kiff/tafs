@@ -341,7 +341,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has a read that lists or searches the items it acts on, not only one that reads an item by its id: an owner's message names the customer or the amount, not the vendor's id.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).
