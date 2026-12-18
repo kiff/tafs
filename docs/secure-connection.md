@@ -258,6 +258,11 @@ its app says it can sign it.
   one question to ask the owner (`not drafted: …`), and the rules go back to them.
 - **The report.** It names the draft KIFF made (`draft`, an id). It's approved only when KIFF's own record says that draft
   is issued for this taf's agent; anything else is failed, and it never reads as a connection's report.
+- **With the tools or the key (`built_combined`).** A combined step (`tools_and_cards`, `key_and_cards`) carries the built
+  set the same way, for a phone whose Approve also sends `can: "built_combined"`: `request` and `preview` as above take
+  `kiff`'s place, and the phone signs planque's approve and that request under one `kiff.requests.v1`. Coach's draft is read
+  for what it covers alone, as above. The report is approved only with the connection in and KIFF's new draft holding every
+  term signed. A phone that doesn't send it gets the combined step over Coach's draft, every check read.
 
 ## Lanes
 

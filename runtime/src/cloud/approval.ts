@@ -1226,7 +1226,12 @@ export interface Signing {
    * `kiff.request.v1` over `request` exactly as given, as Coach's own start is signed.
    */
   scheme?: "kiff.requests.v1" | "kiff.request.v1";
-  /** The built_cards step: KIFF's draft route and tafs cloud's built body, which the phone signs and sends as given. */
+  /**
+   * The built_cards step: KIFF's draft route and tafs cloud's built body, which the phone signs and sends as given. On a
+   * combined step (`tools_and_cards`, `key_and_cards`) for a phone that said `can: built_combined`, the same request takes
+   * `kiff`'s place: the phone signs planque's approve and this request under one `kiff.requests.v1`, its body as its
+   * canonical JSON, held to its own KIFF preview of those bytes, as on built_cards.
+   */
   request?: { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: object };
   /** The built_cards step: KIFF's own preview of exactly that body, which the phone shows and nothing else. */
   preview?: { card_title?: unknown; cards: unknown[] };
@@ -1255,7 +1260,7 @@ export type Decision =
 /** What a pending ask keeps, so the report is checked against what was asked. */
 interface Pending {
   step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
-  /** built_cards: the agent the built set drafts for, so the report is checked against it. */
+  /** built_cards, or a combined step with the built set: the agent it drafts for, so the report is checked against it. */
   /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
   signed_cards?: unknown[];
   agent?: string;
@@ -1914,6 +1919,9 @@ export async function earlierConnectionOnRead(ask: ApprovalAsk, grant: ApprovalG
 /** The steps a phone signs for an approval card. */
 export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
 
+/** A phone's `can` that says it signs the built set on a combined step's Card part (E4 3a′): only then is it offered. */
+export const BUILT_COMBINED = "built_combined";
+
 /**
  * The step an approval card asks the phone to sign, from the grant as planque says it and what the card and the
  * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
@@ -2271,8 +2279,44 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   // A connected grant's added tools, with the Card's draft over them: the addition's approve and the Card under one
   // fingerprint (docs/secure-connection.md), as a key and its Card are, once planque takes the paired approve.
   const step = stepFor(grant, ask);
-  const combined = (step === "tools_and_cards" || step === "key_and_cards") && ask.draft
-    ? await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, true) : undefined;
+  const both = (step === "tools_and_cards" || step === "key_and_cards") && ask.draft ? step : undefined;
+  // A phone that signs the built set on a combined step (`can: built_combined`, E4 3a′): Coach's draft is read for what it
+  // covers alone, and the Card part the phone signs is the set tafs cloud builds, read by every check, as on built_cards.
+  if (both && ask.draft && ask.can?.includes(BUILT_COMBINED)) {
+    const covered = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, true, undefined, false);
+    if ("outcome" in covered) return covered;
+    if ("draft" in covered) {
+      const draft = covered.draft;
+      const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
+      if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
+      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
+      if (built) {
+        const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, true, built.cards);
+        if ("outcome" in checked) return checked;
+        if ("draft" in checked) {
+          const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
+          const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
+          if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
+          const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
+          const id = ctx.newID();
+          const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
+          await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+          await noteSending(grant, ctx);
+          return {
+            outcome: "sign",
+            ask: {
+              id, step: both, scheme: "kiff.requests.v1", message: "",
+              reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
+              planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
+              request: { ...asBuilt, body: signedBody }, preview,
+            },
+          };
+        }
+      }
+    }
+    // Nothing built, or a Card waiting on another app: Coach's draft as before, every check read, below.
+  }
+  const combined = both ? await cardsReady(ask, ask.draft!, grant, vendor, ctx, sameTaf, true) : undefined;
   if (combined && "outcome" in combined) return combined;
   if (step === "tools_and_cards" && ask.draft && combined && "draft" in combined) {
     const checked = combined;
@@ -2588,6 +2632,40 @@ async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome
   return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true }, key: signedWith };
 }
 
+
+/**
+ * The built set's report (built_cards, or a combined step that signed it, E4 3a′): "approved" only on KIFF's own record that
+ * the draft it made from the signed request is issued, for this agent, holding every term signed; Coach's replaced draft is
+ * discarded while KIFF still has it as a draft. Otherwise what the card says.
+ */
+async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportContext, W: ReturnType<typeof approvalWords>): Promise<"approved" | Exclude<Outcome, { answer: "approved" }>> {
+  // The draft the phone names is never Coach's own (that one was never signed here), and KIFF's record of it must hold every
+  // term of the Cards signed: an older issued draft of the same agent, or any other, isn't this approval.
+  const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
+  const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
+  if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) {
+    // Coach's own draft, which the built set replaced, would otherwise wait at KIFF for the owner: read as a Card waiting
+    // (Remove access) and its tools as in use. It's discarded only while KIFF still has it as a draft: a confirmed one's
+    // Cards are the owner's (another app may have answered the same card on the cards step), and KIFF's delete would
+    // revoke them. Any other status, or a read or discard that fails, leaves it, and never changes this approval.
+    if (pending.draft) {
+      const replaced = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => "unread" as const);
+      // Gone already (404) or no longer a draft: nothing to discard.
+      const kept = replaced === "unread"
+        || (replaced?.status === "draft" && !(await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false)));
+      if (kept) console.log(JSON.stringify({ event: "replaced_draft_kept", step: pending.step }));
+    }
+    return "approved";
+  }
+  if (draft && issued(draft.status) && draft.agent === pending.agent) {
+    // KIFF has the draft, issued, but not with the Cards signed: say what it is, never that there's none.
+    return { answer: `failed: ${W.cardsNotIssued(W.draftIs(draft.status))}`, note: W.cardsNotIssued(W.draftIs(draft.status)) };
+  }
+  const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
+  return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+}
+
+
 /**
  * Whether KIFF's record of a draft holds the Cards tafs cloud gave the phone to sign: each signed Card is there by its id,
  * with every field it was signed with, equal (KIFF may add fields of its own beside them, never change one). None signed,
@@ -2656,6 +2734,19 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     if (connected) await noteConnected(ctx.store, ctx.tenant, grant!, ctx.now);
     // Approved only when every app the Card covers is connected: never while another app's tools still wait.
     const waiting = grant && draft?.cards ? appsWaiting(grant, sameTafOf(grant, grants), draft.cards) : [];
+    // The built set signed in Coach's draft's place (E4 3a′): the Card part is KIFF's new draft the phone names, held to every
+    // term signed, as on built_cards; Coach's own draft is never this approval's.
+    if (pending.signed_cards) {
+      if (!connected) {
+        const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(pending.vendor);
+        return { answer: `failed: ${why}`, note: why };
+      }
+      const made = await builtDraftHeld(report, pending, ctx, W);
+      if (made !== "approved") return made;
+      const left = grant ? appsWaiting(grant, sameTafOf(grant, grants), pending.signed_cards) : [];
+      if (left.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(left[0]!)}`, note: W.otherAppFirst(left[0]!.name) };
+      return { answer: "approved", ...connectionOf(grant!) };
+    }
     if (connected && draft && issued(draft.status) && waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
     if (connected && draft && issued(draft.status)) return { answer: "approved", ...connectionOf(grant) };
     if (!connected) {
@@ -2670,30 +2761,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   // that the draft it made from that signed request is issued, for this agent. KIFF checked the device's signature over the
   // exact body, so its draft is those bytes. Never the connect path's checks below, which read the grant alone.
   if (pending.step === "built_cards") {
-    // The draft the phone names is never Coach's own (that one was never signed here), and KIFF's record of it must hold every
-    // term of the Cards signed: an older issued draft of the same agent, or any other, isn't this approval.
-    const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
-    const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
-    if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) {
-      // Coach's own draft, which the built set replaced, would otherwise wait at KIFF for the owner: read as a Card waiting
-      // (Remove access) and its tools as in use. It's discarded only while KIFF still has it as a draft: a confirmed one's
-      // Cards are the owner's (another app may have answered the same card on the cards step), and KIFF's delete would
-      // revoke them. Any other status, or a read or discard that fails, leaves it, and never changes this approval.
-      if (pending.draft) {
-        const replaced = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => "unread" as const);
-        // Gone already (404) or no longer a draft: nothing to discard.
-        const kept = replaced === "unread"
-          || (replaced?.status === "draft" && !(await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false)));
-        if (kept) console.log(JSON.stringify({ event: "replaced_draft_kept", step: "built_cards" }));
-      }
-      return { answer: "approved" };
-    }
-    if (draft && issued(draft.status) && draft.agent === pending.agent) {
-      // KIFF has the draft, issued, but not with the Cards signed: say what it is, never that there's none.
-      return { answer: `failed: ${W.cardsNotIssued(W.draftIs(draft.status))}`, note: W.cardsNotIssued(W.draftIs(draft.status)) };
-    }
-    const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
-    return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+    const made = await builtDraftHeld(report, pending, ctx, W);
+    return made === "approved" ? { answer: "approved" } : made;
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;

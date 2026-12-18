@@ -1068,6 +1068,78 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "answered" });
   });
 
+  // E1 L1 B21 (E4 3a′): the combined steps sign the built set too, for a phone that says it can (`built_combined`): planque's
+  // approve and KIFF's draft route under one kiff.requests.v1, the route's body tafs cloud's built Cards, KIFF's preview of
+  // them beside it, and no `kiff` draft to confirm. Coach's draft is read for what it covers alone. A phone that didn't say
+  // so gets the step as before, over Coach's draft, every check read. The report is approved only on KIFF's new draft holding
+  // every term signed, with the connection in.
+  describe("the combined steps sign the built set (built_combined)", () => {
+    const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+    const tools = [{ tool: "refund_charge", name: "refund_charge_g1", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_g1", title: "Read a charge", read_only: true }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_g1" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    const shapeless = [{ id: "all", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1" }, { action: "get_charge_g1" }], aggregates: [] }];
+    const API = { kind: "api_key", api: { url: "https://example.com/desk/openapi.json", digest: "a".repeat(64), base: "https://desk.example.com/v1", auth: { in: "header", name: "X-Desk-Key" } } };
+    const steps = [
+      { step: "tools_and_cards", g: () => grant({ status: "pending", connected: [{ tool: "get_charge" }] }, { tools }) },
+      { step: "key_and_cards", g: () => grant({}, { ...API, tools }) },
+    ] as const;
+    async function asked(step: (typeof steps)[number], can: string[]) {
+      const s = services();
+      const g = step.g();
+      s.grants = [g];
+      s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }];
+      const agreed = ruled(s.grants, [each, daily, reads]);
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: shapeless };
+      const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
+      const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can: [step.step, ...can] })).body;
+      return { s, w, r, g };
+    }
+    for (const step of steps) {
+      it(`${step.step}: signs planque's approve and the built Cards as one, with KIFF's preview, and never Coach's draft`, async () => {
+        const { r, s, g } = await asked(step, ["built_combined"]);
+        expect(r).toMatchObject({ outcome: "sign", ask: { step: step.step, scheme: "kiff.requests.v1", message: "", key: "critical", planque: { grant: "g_1", body: { digest: g.digest } } } });
+        const a = r.ask as { kiff?: unknown; request: { method: string; path: string; body: { agent_id: string; cards: Array<{ grants: Array<Record<string, unknown>> }> } }; preview: { cards: unknown[] } };
+        expect(a.kiff).toBeUndefined();
+        expect(a.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
+        expect(a.request.body.cards.some((c) => c.grants.length === 2)).toBe(false);
+        expect(a.request.body.cards.filter((c) => c.grants.some((x) => x.action === "refund_charge_g1"))).toHaveLength(2);
+        expect(s.previewed?.at(-1)).toMatchObject({ agent_id: "refunds-x", cards: a.request.body.cards });
+        expect(a.preview.cards).toHaveLength(a.request.body.cards.length);
+      });
+      it(`${step.step}: without built_combined, Coach's draft is what's signed, so its shapes are read and it is refused`, async () => {
+        const { r } = await asked(step, []);
+        expect(r).toMatchObject({ outcome: "answered" });
+      });
+    }
+    it("approves the report only with the connection in and KIFF's new draft holding every term signed", async () => {
+      const { s, w, r } = await asked(steps[0], ["built_combined"]);
+      const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
+      const report = (body: unknown) => w.call("POST", `${ASK}/${a.id}`, body, SIGNED);
+      // KIFF made the draft, but the tools aren't in: not approved.
+      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
+      expect((await report({ result: "confirmed", draft: "drf_new" })).body.answer).toMatch(/^failed: /);
+    });
+    it("approves with the connection in, never on Coach's own draft, and discards Coach's draft", async () => {
+      const { s, w, r } = await asked(steps[0], ["built_combined"]);
+      const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
+      s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
+      // Coach's draft named, or a draft of other Cards: not this approval.
+      s.drafts.drf_other = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: shapeless };
+      const r1 = await w.call("POST", `${ASK}/${a.id}`, { result: "confirmed", draft: "drf_other" }, SIGNED);
+      expect(r1.body.answer).toMatch(/^failed: /);
+      const again = await asked(steps[0], ["built_combined"]);
+      const b = again.r.ask as { id: string; request: { body: { cards: unknown[] } } };
+      again.s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
+      again.s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: b.request.body.cards };
+      const ok = await again.w.call("POST", `${ASK}/${b.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
+      expect(ok.body.answer).toBe("approved");
+      expect(again.s.discarded).toEqual(["drf_1"]);
+    });
+  });
+
   it("built_cards: a grant with no agent of its own builds nothing, and the phone signs the cards step", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
