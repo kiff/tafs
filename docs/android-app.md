@@ -1684,8 +1684,9 @@ and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`).
 cloud's answer, served on the confirm as `agreeable`: the same check its Agree meets (the notice it agrees to, drawn above
 it in this conversation with its rules). The app draws that answer and never works it out. With no answer (a tafs cloud
 from before it serves `agreeable`), only a confirm that agrees to no rules and offers no `agree` is offered. Otherwise it
-draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
-nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
+draws no Agree, so nothing is agreed to unseen, and says why under its question. Under rules drawn above it (`agreedNotice`):
+"These rules can't be agreed to yet." (`coach.rules_not_agreeable`); under rules this phone didn't draw: "The rules didn't
+come through, so there's nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
 (`rereadThread`, `AppModel.retryCards`), so Agree shows once tafs cloud takes it; a taf's own chat has no such read and
 no Try again. A confirm tafs cloud takes, or one that offers no Agree, says nothing of missing rules. A notice Coach shows again under the same id with
 other words is drawn at its new time, right above its confirm, and a question or confirm shown again later is a new showing

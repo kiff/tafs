@@ -154,7 +154,10 @@ class RulesNoticeTest {
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
     assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
     compose.onNodeWithTag(CONFIRM_NO_RULES).assertIsDisplayed()
-    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
+    // The rules are drawn above it, so they can't be agreed to yet; never "they weren't shown". Fails when the line ignores
+    // whether the notice is drawn (plant: always `rulesNotShown`).
+    compose.onNodeWithText(Words.Coach.rulesNotAgreeable).assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithText(Words.Coach.rulesNotShown).fetchSemanticsNodes().size)
     // A taf's own chat has no read of the thread to offer: no Try again there.
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
     // "Change something" agrees to nothing: it stays, the owner's way out of rules that didn't come through.

@@ -561,7 +561,11 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       // Whether its Agree is taken is tafs cloud's answer (`agreeable`). Without one (a tafs cloud from before it), only a confirm
       // that agrees to no rules and offers no Agree is offered: an Agree is never offered unseen.
       val agreeable = c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" })
-      ConfirmCard(c, answered, error, actions.answer, agreeable = agreeable, onTryAgain = actions.rereadThread)
+      // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that
+      // they weren't shown.
+      val rulesDrawn = c.agrees != null &&
+        bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) != null
+      ConfirmCard(c, answered, error, actions.answer, agreeable = agreeable, rulesDrawn = rulesDrawn, onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)
@@ -855,7 +859,10 @@ internal const val PHONE_LINE_ANSWERED = "coach-phone-line-answered"
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable
-private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true, onTryAgain: (() -> Unit)? = null) {
+private fun ConfirmCard(
+  c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true,
+  rulesDrawn: Boolean = false, onTryAgain: (() -> Unit)? = null,
+) {
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
@@ -864,10 +871,11 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
     } else if (!agreeable && options.any { it.value == "agree" }) {
-      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen, and the card says so, under its
-      // question. Try again reads the thread again, so Agree shows under the notice if it arrives. Its other answers ("Change
-      // something") agree to nothing, so they stay: the owner's way out. As on the Mac and the iPhone.
-      Text(Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      // tafs cloud doesn't take its Agree: no Agree, and the card says why, under its question. Over rules drawn above it, they
+      // can't be agreed to yet (tafs cloud said so); over rules this phone didn't draw, they weren't shown, so they're never agreed
+      // to unseen. Try again reads the thread again. Its other answers ("Change something") agree to nothing, so they stay: the
+      // owner's way out. The not-shown line is the Mac's and the iPhone's too.
+      Text(if (rulesDrawn) Words.Coach.rulesNotAgreeable else Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
       onTryAgain?.let { retry ->
         Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))
