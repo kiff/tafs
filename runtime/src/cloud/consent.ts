@@ -45,6 +45,12 @@ export const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
 
 /** Where one person's answer is kept. */
 export const aiConsentKey = (tenant: string, subject: string) => `${tenant}#ai-consent#${subject}`;
+/**
+ * A person's Not now on what's new, apart from their consent record: only this route writes it, so it never races the
+ * yes or a withdrawal (a whole-record write could put back the yes a withdrawal just ended), and never moves the record's
+ * own expiry.
+ */
+export const upgradeSeenKey = (tenant: string, subject: string) => `${tenant}#ai-consent-upgrade-seen#${subject}`;
 
 /** One person's consent, as kept. */
 export interface AIConsent {
@@ -83,9 +89,12 @@ export interface AIConsentView {
 /** The person's consent for the current version, or undefined: none, withdrawn, or given to an older version. */
 export async function aiConsentOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<AIConsent | undefined> {
   if (!store) return undefined;
-  const kept = await store.get(aiConsentKey(tenant, subject)).catch(() => undefined) as Kept | undefined;
+  const [kept, seen] = await Promise.all([
+    store.get(aiConsentKey(tenant, subject)).catch(() => undefined) as Promise<Kept | undefined>,
+    store.get(upgradeSeenKey(tenant, subject)).catch(() => undefined) as Promise<{ version?: unknown } | undefined>,
+  ]);
   return kept && !kept.withdrawn_at && typeof kept.version === "string" && STILL_GIVEN.has(kept.version) && typeof kept.at === "string"
-    ? { at: kept.at, version: kept.version, ...(typeof kept.upgrade_seen === "string" ? { upgrade_seen: kept.upgrade_seen } : {}) } : undefined;
+    ? { at: kept.at, version: kept.version, ...(typeof seen?.version === "string" ? { upgrade_seen: seen.version } : {}) } : undefined;
 }
 
 /**
@@ -153,18 +162,17 @@ export async function giveAIConsent(store: CoachStore, tenant: string, subject: 
 }
 
 /**
- * Keeps the person's Not now on what's new for `version`, on their own record (as the welcome's Let's go is kept), so
- * no device shows it again: the yes at its earlier version stands as it was. A version that isn't the current one is
+ * Keeps the person's Not now on what's new for `version`, on its own key (upgradeSeenKey), so no device shows it
+ * again: the yes at its earlier version stands as it was, untouched. A version that isn't the current one is
  * refused, so an old screen's Not now never hides a newer what's new. With no yes still given, or one at the current
  * version, there's nothing new to answer, and nothing is kept.
  */
 export async function markUpgradeSeen(store: CoachStore, tenant: string, subject: string, version: unknown, now: Date): Promise<"stale" | "kept" | "none"> {
   if (version !== AI_CONSENT_VERSION) return "stale";
-  const kept = await read(store, tenant, subject);
   const given = await aiConsentOf(store, tenant, subject);
-  if (!kept || !given || given.version === AI_CONSENT_VERSION) return "none";
-  if (kept.upgrade_seen === AI_CONSENT_VERSION) return "kept";
-  await store.put(aiConsentKey(tenant, subject), { ...kept, upgrade_seen: AI_CONSENT_VERSION }, new Date(now.getTime() + CONSENT_KEPT_MS));
+  if (!given || given.version === AI_CONSENT_VERSION) return "none";
+  if (given.upgrade_seen === AI_CONSENT_VERSION) return "kept";
+  await store.put(upgradeSeenKey(tenant, subject), { version: AI_CONSENT_VERSION, at: now.toISOString() }, new Date(now.getTime() + CONSENT_KEPT_MS));
   return "kept";
 }
 

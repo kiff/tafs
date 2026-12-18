@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, aiConsentOf, aiConsentView, consentGoneKey, consentingPeople, markGone, recordFirstYes, recordPicturesYes } from "../src/cloud/consent.js";
+import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, aiConsentOf, aiConsentView, consentGoneKey, consentingPeople, markGone, markUpgradeSeen, upgradeSeenKey, recordFirstYes, recordPicturesYes } from "../src/cloud/consent.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -344,12 +344,36 @@ describe("Not now on what's new (POST /v1/me/ai-consent/upgrade-seen)", () => {
     const current = world();
     await current.coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: AI_CONSENT_VERSION }, until);
     await call(current, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } });
-    expect(await current.coach.get(aiConsentKey("t_acme", "u_ana"))).not.toHaveProperty("upgrade_seen");
+    expect(await current.coach.get(upgradeSeenKey("t_acme", "u_ana"))).toBeUndefined();
     // A later Allow moves the yes to the current version, and what's new is answered for good.
     await call(w, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } });
     await call(w, "POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
     expect((await call(w, "GET", "/v1/me/ai-consent", { token: "ana" })).body.consent).toMatchObject({ given: true, version: AI_CONSENT_VERSION });
     // A withdrawal and a yes at 4 again (an old store's): Not now kept for 5 isn't lost to it, nor carried to a new version.
     expect(aiConsentView({ at: NOW.toISOString(), version: "4", upgrade_seen: "6" } as never, "en").upgrade).toBeDefined();
+  });
+
+  // Not now never writes the consent record: a Not now racing a withdrawal (or an Allow) can't put back the copy it read,
+  // so a withdrawn yes stays withdrawn and a new yes stays new. It's kept on its own key, with its own expiry.
+  it("never writes the consent record, so it can't undo a withdrawal or an Allow it raced", async () => {
+    const w = world();
+    await w.coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "4" }, until);
+    const written: string[] = [];
+    const put = w.coach.put.bind(w.coach);
+    w.coach.put = (async (key: string, ...rest: unknown[]) => { written.push(key); return (put as (...a: unknown[]) => unknown)(key, ...rest); }) as typeof w.coach.put;
+    // The race: the withdrawal lands between Not now's read and its write.
+    const get = w.coach.get.bind(w.coach);
+    let once = true;
+    w.coach.get = (async (key: string) => {
+      const v = await get(key);
+      if (once && key === upgradeSeenKey("t_acme", "u_ana")) { once = false; await call(w, "DELETE", "/v1/me/ai-consent", { token: "ana" }); }
+      return v;
+    }) as typeof w.coach.get;
+    expect(await markUpgradeSeen(w.coach, "t_acme", "u_ana", AI_CONSENT_VERSION, NOW)).toBe("kept");
+    expect(written.filter((k) => k === aiConsentKey("t_acme", "u_ana"))).toHaveLength(1);
+    expect(written).toContain(upgradeSeenKey("t_acme", "u_ana"));
+    // The one write to the record was the withdrawal's: it stands.
+    expect(await aiConsentOf(w.coach, "t_acme", "u_ana")).toBeUndefined();
+    expect((await get(aiConsentKey("t_acme", "u_ana")) as { withdrawn_at?: string }).withdrawn_at).toBeDefined();
   });
 });
