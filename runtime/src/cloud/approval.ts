@@ -170,10 +170,35 @@ export const COUNT_NEVER_A_RULE = "A count of calls on a tool with an amount lim
  */
 async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
   const checked = await cardsChecked(ask, draftID, grant, vendor, ctx, others, combined);
-  if ("outcome" in checked && checked.outcome === "answered" && checked.code && REDRAFT_CODES.has(checked.code)) {
-    return { ...checked, answer: closedRefusal(checked.answer, checked.code, grant) };
+  const titled = "note" in checked && typeof checked.note === "string" ? { ...checked, note: titledNote(checked.note, [grant, ...others]) } : checked;
+  if ("outcome" in titled && titled.outcome === "answered" && titled.code && REDRAFT_CODES.has(titled.code)) {
+    return { ...titled, answer: closedRefusal(titled.answer, titled.code, grant) };
   }
-  return checked;
+  return titled;
+}
+
+/**
+ * The note the person reads, with each of the grants' tools named by its title, never by KIFF's name for it, the vendor's,
+ * or KIFF's name with its per-grant suffix (Setup Eval run 9: a refused approval's note read "read_charge"). A tool with no
+ * title reads as its name in words, its underscores spaces. Coach's `answer` keeps KIFF's names: it drafts by them.
+ */
+export function titledNote(note: string, grants: readonly ApprovalGrant[]): string {
+  const names: Array<[string, string]> = [];
+  for (const g of grants) {
+    for (const t of g.request?.tools ?? []) {
+      const said = (t.title ?? "").trim() || (t.name || t.tool || "").replace(/_/g, " ").trim();
+      if (!said) continue;
+      for (const n of [t.name, t.tool]) if (n && n.trim()) names.push([n.trim(), said]);
+    }
+  }
+  // The longest first, so a name never replaces part of a longer one; a name with KIFF's suffix after it goes whole.
+  names.sort((a, b) => b[0].length - a[0].length);
+  let out = note;
+  for (const [n, said] of names) {
+    const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`(?<![A-Za-z0-9_])${esc}(?:_[A-Za-z0-9]{1,12})?(?![A-Za-z0-9_])`, "g"), said);
+  }
+  return out;
 }
 
 /**
