@@ -9,8 +9,9 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, Home, the chats (a taf's and Coach's), and Needs you with asking the phone.** Settings and
-Connected apps, and the hosting follow, each in its own batch.
+**Built so far: signing in, adding the browser with a phone, Home, the chats (a taf's and Coach's, and Coach's start),
+Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
+approval (see Hosting).
 
 ## Signing in
 
@@ -104,7 +105,21 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `hold: true`); otherwise they're a message (`POST /v1/tafs/{id}/messages`, Coach's always). A choice answers its
   question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`): words, never an approval. A refusal says
   tafs cloud's words.
-- **Coach not started** for the person says so (`extension.coach_not_started`).
+- **Coach not started** for the person says so (`extension.coach_not_started`). On a browser that asks its phone, it
+  offers **Start** instead, as the Mac does (tafs-macos#496; `web/src/coachstart.js`):
+  - `GET /v1/setup` is read as text. The first start must name no key twice anywhere (KIFF's `noRepeatedKeys`, checked on
+    the text, since `JSON.parse` keeps the last of two). It must be the pair to give (`kiff.requests.v1`, a `connect` and a
+    `draft`), its draft KIFF's `POST /v1/me/agent-drafts` with at least one Card in KIFF's words (a title or lines), and
+    its batch `POST /v1/connections/batch` on KIFF's gateway, which KIFF's `BatchAskable` takes (each connection
+    `control: true`, a JSON boolean). Anything else offers no Start.
+  - **Start** reads the start again, then asks the phone (`POST /v1/me/asks`, signed by the device key with nothing asked
+    of the person) for that batch alone: `{"method":"POST","url":"https://mcp.kiff.dev/v1/connections/batch","body":…}`,
+    the body read from tafs cloud's text and written again with its keys in order (not its bytes: a number spelled
+    another way, such as `1.0`, may come out different, and then the phone's match fails and it refuses). The phone draws it only from its own read of the same start,
+    matches the asked batch to its own (JCS), adds the draft with its Cards in KIFF's words, and signs the pair.
+  - While it waits: "Sent to {phone}" and **Cancel**, which withdraws it (Start again). Once it's over: its outcome, and
+    **Ask again** where the shared words offer it. When the phone has signed, Coach's chat is read.
+  - It needs KIFF to take a browser's asks (cloud#833).
 
 ### The AI-data consent
 
@@ -210,8 +225,9 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   - **Open** asks planque for its live view (`POST /v1/accounts/{tenant}/grants/{grant}/hands/{hand}/view`), and a
     sign-in's **Sign in again** for its sign-in view (`…/grants/{grant}/sign-in`). The view is a one-time URL asked for
     fresh each time and opened in its own tab (made on the click, so no blocker stops it, with no opener), on planque's
-    own origin only: scheme, host and port compared exactly. Any other answer opens nothing and says "It changed in the
-    meantime". The page never draws planque's view inside itself.
+    own origin only: scheme, host and port compared exactly. Any other view, or none, opens nothing: a Your turn row
+    says "It changed in the meantime" and Home is read again; a sign-in says its view wasn't on the connection's own
+    address. A tab the browser didn't open says so on its row. The page never draws planque's view inside itself.
   - **Not now**, and a held send's **OK**, end it (`…/hands/{hand}/decline`): nothing is kept, and the row goes.
   - A **410** means it no longer waits (done, put off or lapsed): the row goes, and Home is read again.
   - **Signed:** each call's body is `{}`, signed by this browser's device key over `planque.request.v1` (planque's base,
