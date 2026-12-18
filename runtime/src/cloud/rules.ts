@@ -628,6 +628,36 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
 }
 
 /**
+ * The first read the owner agreed asks them each time (its rule: over "ask", no limits; "Asks you each time for now")
+ * that KIFF would run unasked on the draft's Cards: every grant covering it carries KIFF's gate, and none of them asks
+ * (gate "asks", or gate_else "asks" for a tool that hands out access on some calls). Only KIFF's word on the grant is
+ * read, never a class guessed here: a grant with no gate (KIFF served none) is never a reason to refuse. A signed `kind`
+ * lowers the class KIFF decides a call in (kiff/cloud card_gate.go gateClassOf), and a class KIFF doesn't gate runs
+ * every call, so the shape of a lookup's Card alone doesn't hold an ask (a Setup Eval, 18 Dec: the charge read was
+ * agreed as asking each time and signed with gate "none").
+ */
+export function askUnheld(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string; gate: string } | undefined {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      if (t.read_only !== true) continue;
+      const name = fold(t.name || t.tool);
+      if (!name) continue;
+      const rule = ruleOf(t, suffix, rules);
+      if (!rule || rule.over !== "ask" || (rule.limits ?? []).length > 0) continue;
+      const covering = cards.flatMap((raw) => {
+        const gs = (raw as { grants?: unknown }).grants;
+        return (Array.isArray(gs) ? gs : []).filter((x) => fold((x as { action?: unknown }).action) === name) as Array<Record<string, unknown>>;
+      });
+      if (!covering.length || covering.some((x) => !fold(x.gate))) continue;
+      const asks = covering.some((x) => fold(x.gate) === "asks" || (fold(x.gate_why) === "access" && fold(x.gate_else) === "asks"));
+      if (!asks) return { tool: t.title || t.name || t.tool || name, action: name, gate: fold(covering[0]!.gate) };
+    }
+  }
+  return undefined;
+}
+
+/**
  * The agreed rules as the checks read them for these grants: on a read tool (`read_only` or `setup_reads`), a figure of
  * exactly KIFF's own count (KIFF_COUNT_A_DAY a calendar day, for no item) is KIFF's, whatever its `over`. Reads refuse past
  * KIFF's count anyway, so Coach may write it with `over: "refuse"`; read as the owner's, it was asked for in each read
