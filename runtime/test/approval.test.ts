@@ -4125,6 +4125,40 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
     body: { id, type: "questions", answer: { ways: { values: ways } }, ...(card.by ? { answered_by: card.by } : {}) } });
 }
 
+// The Play review account's Refunds, version 4 (18 Dec): the charge reads on the reads Card, as plain reads, with no class in
+// the draft's view. KIFF's connection list classes them money, so Approve refuses the draft with the lookups' Card to draft.
+describe("a money lookup KIFF's connection list classes money, on the reads Card", () => {
+  it("is refused at Approve with the lookups' Card to draft, and passes on its own Card", async () => {
+    const s = services();
+    const tools = [{ tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }, { tool: "list_customers", name: "list_customers_k3", title: "List customers", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "list_charges_k3", class: "money" }, { name: "list_customers_k3", class: "read" }];
+    const guard = [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+      { id: "reads", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }, { action: "list_customers_k3" }], aggregates: guard }] };
+    const w = await world(s, { draft: "drf_1" });
+    const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "answered" });
+    expect(String(r.body.answer)).toContain(`"list_charges_k3" only reads, but KIFF classes it money`);
+    expect(s.checks).toEqual([]);
+    // KIFF's list can't be read: the draft's view decides, as before (no class there, so no lookup is seen).
+    const down = services();
+    down.grants = s.grants;
+    down.drafts.drf_1 = s.drafts.drf_1;
+    const w2 = await world(down, { draft: "drf_1" });
+    const r2 = await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    expect(String(r2.body.answer ?? "")).not.toContain("only reads, but KIFF classes it money");
+    // A class KIFF marks unknown isn't read as its class: no lookup is seen from it.
+    const unknown = services();
+    unknown.grants = s.grants;
+    unknown.drafts.drf_1 = s.drafts.drf_1;
+    unknown.connections = [{ name: "list_charges_k3", class: "money", class_unknown: true }];
+    const w3 = await world(unknown, { draft: "drf_1" });
+    const r3 = await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    expect(String(r3.body.answer ?? "")).not.toContain("only reads, but KIFF classes it money");
+  });
+});
+
 describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" },
@@ -4212,14 +4246,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       // The Agree stands only on the rows the app drew: none named (an old app, or the old form in a message), or other
       // rows, are refused and nothing is agreed; the rows drawn are taken.
       const agree = (extra: Record<string, unknown> = {}) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, ...extra });
-      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed", words: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree." } });
       expect(await t.w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm ok-rules-1] agree", session: t.w.stored.session })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
       expect(await agree({ rows_digest: "0".repeat(64) })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
       expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
       // KIFF's preview down at the tap: no rows to agree to.
       t.s.previewDown = 503;
       forgetNoticePreviews();
-      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none" } });
+      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none", words: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment." } });
       t.s.previewDown = undefined;
       // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
       expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
@@ -4232,7 +4266,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       // The Agree's rows are rebuilt in the language the app reads in: the French rows drawn pass in French, the English
       // ones don't.
       const agreeIn = (lang: string, digest: unknown) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: digest }, { "accept-language": lang });
-      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed", words: "Ces règles ont changé après vous avoir été montrées, donc rien n'a été accepté. Relisez-les, puis acceptez." } });
       expect(await agreeIn("fr", fr.rows_digest)).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     } finally {
       delete process.env.TAFS_NOTICE_ROWS;

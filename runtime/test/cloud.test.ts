@@ -73,7 +73,7 @@ interface Account {
   /** The person's answer per agent (GET /v1/me/access); by default they may use every agent there is. */
   access?: Record<string, { use: boolean; oversee: boolean; manage: boolean }>; accessStatus?: number;
   /** The account's tool connections in KIFF's gateway. */
-  connections?: Array<{ name: string; url?: string; control?: boolean; mode?: string; read_only?: boolean }>; gatewayStatus?: number;
+  connections?: Array<{ name: string; url?: string; control?: boolean; mode?: string; read_only?: boolean; class?: string; class_unknown?: boolean }>; gatewayStatus?: number;
   /** The bodies the gateway's POST /v1/connections/coach was sent, in order; `coachStatus` makes it refuse instead. */
   coachSent?: Array<{ connections: Array<{ name: string; url: string; read_only?: boolean }> }>; coachStatus?: number;
   /** The draft bodies KIFF was asked to preview. */
@@ -3668,7 +3668,7 @@ describe("Setup (kiff/agents#91)", () => {
     // Its skills are stored first, each at its version, then its definition names them (the Coach skills design).
     expect(w.agents.calls.filter((c) => !c.startsWith("putSkill "))).toEqual([`putAgent ${NEW}`]);
     expect(w.agents.calls.filter((c) => c.startsWith("putSkill ")).length).toBe(def.skills?.length);
-    expect(def.skills?.length).toBe(14); // name-the-tools merged into connect-an-app
+    expect(def.skills?.length).toBe(15); // name-the-tools merged into connect-an-app; looks-ahead added
     expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body.setup).toMatchObject({ id: NEW, name: "Setup" });
     // It's not listed with the tafs, and its chat uses the taf routes by its id.
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
@@ -6175,6 +6175,30 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // The new connection alone: the switch begins.
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
+  // The Play review account's Refunds, version 4 (18 Dec): an improve put both charge reads on the reads Card, with KIFF's
+  // count, and the owner installed it; KIFF decides those reads as money, and every lookup was refused. A version's money
+  // lookups are held as Approve holds them, from KIFF's connection list, at try, switch and going live.
+  it("refuses a version whose charge reads sit on the reads Card, and switches one with them on the lookups' Card", async () => {
+    const w = twoVersions();
+    w.account.connections = [{ name: "list_charges_aaa1", read_only: true, class: "money" }, { name: "list_customers_aaa1", read_only: true, class: "read" }];
+    const guard = [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }];
+    const draft = (cards: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards } as never }; };
+    draft([{ grants: [{ action: "list_charges_aaa1" }, { action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" }]);
+    const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(sw.status).toBe(409);
+    expect(sw.body.code).toBe("money_lookup");
+    expect(String(sw.body.error)).toContain(`version 2's Card: "list_charges_aaa1" only reads, but KIFF classes it money`);
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("money_lookup");
+    draft([{ grants: [{ action: "list_charges_aaa1" }, { action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" }], "confirmed");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body.code).toBe("money_lookup");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // On the lookups' Card of their own, beside the plain reads: the switch begins.
+    draft([{ grants: [{ action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" },
+      { grants: [{ action: "list_charges_aaa1", opens: [{ class: "money" }] }], aggregates: guard, on_exceed: "owner" }]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
