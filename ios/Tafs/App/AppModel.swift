@@ -1116,6 +1116,8 @@ final class AppModel: ObservableObject {
         unfinishedRemovals = []
         doorsOffered = []
         grants = []
+        // A computer's asks are this account's: none is drawn or answered under the next one.
+        asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2242,6 +2244,8 @@ final class AppModel: ObservableObject {
         unfinishedRemovals = []
         doorsOffered = []
         grants = []
+        // A computer's asks are this account's: none is drawn or answered under the next one.
+        asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3686,17 +3690,25 @@ final class AppModel: ObservableObject {
             case .planqueGrant(let tenant, let id):
                 // This phone's own read of planque, on its own account: a request nobody answered, its digest planque's, and
                 // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
-                guard tenant == kiffTenant else { return nil }
+                // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
+                guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
                 await refreshConnections()
-                guard let grant = grants.first(where: { $0.id == id }), grant.status == "pending", grant.digestMatches,
-                      (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
-                return .grant(grant)
+                return Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant).map { .grant($0) }
             case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
         } catch {
             return nil
         }
+    }
+
+    /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
+    /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
+    /// Decline only.
+    nonisolated static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
+        guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
+              (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
+        return grant
     }
 
     /// Whether a computer's ask may draw `call` for Approve once: one the phone approves whole, here and now. Never a purchase
@@ -9028,9 +9040,10 @@ final class AppModel: ObservableObject {
             termsChanged()
             return nil
         }
-        // Asked by a computer: only the approve this phone would send itself, byte for byte. Anything else is never signed.
+        // Asked by a computer: only the approve this phone would send itself, byte for byte, with its approval key (KIFF closes
+        // the ask on no other). Anything else is never signed.
         if let ask {
-            guard !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
+            guard sessionHasApprovalKey, !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
                   (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else {
                 termsChanged()
                 return nil

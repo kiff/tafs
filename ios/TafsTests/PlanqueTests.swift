@@ -198,6 +198,27 @@ final class PlanqueTests: XCTestCase {
         var unmatched = grant
         unmatched.digestMatches = false
         XCTAssertThrowsError(try PlanqueClient.askedApproveBody(unmatched), "a digest that doesn't match is never asked")
+
+        // The phone's frame for a computer's ask: only its own read, on its own account, with the ask's bytes its own.
+        func ask(_ body: String) -> Ask {
+            Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve", body: body,
+                bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let mine = ask(#"{"digest":"\#(Self.digest)"}"#)
+        XCTAssertEqual(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01")?.id, "g_01", "its own bytes: drawn")
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: ask(#"{"digest":"\#(String(repeating: "b", count: 64))"}"#), tenant: "t_01", own: "t_01"),
+                     "another digest than this phone's own: Decline only")
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_02", own: "t_01"), "another account's grant")
+        XCTAssertNil(AppModel.grantAskFrame(nil, ask: mine, tenant: "t_01", own: "t_01"), "a grant this phone didn't read")
+        XCTAssertNil(AppModel.grantAskFrame(unmatched, ask: mine, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
+
+        // The asked approve names the ask (`Kiff-Ask`) and sends exactly the JCS bytes the ask carries.
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00.5Z"}"#)
+        StubProtocol.sent = []
+        _ = try await planque.approveAsked(grant, ask: "ask_1")
+        let sentApprove = try XCTUnwrap(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)
+        XCTAssertEqual(sentApprove.value(forHTTPHeaderField: Asks.header), "ask_1", "the ask is named")
+        XCTAssertEqual(sentApprove.httpBody, Data(#"{"digest":"\#(Self.digest)"}"#.utf8), "the ask's own bytes")
     }
 
     /// A v2 grant matches only with the words and language it was signed over; a v1 grant beside it
