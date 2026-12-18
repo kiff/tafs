@@ -1,0 +1,1 @@
+- **Coach:** a taf set up to act on things (refunds, orders) always gets a way to find them, not only to read one by its id ([coach](../docs/coach.md)).

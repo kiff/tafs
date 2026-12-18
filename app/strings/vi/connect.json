@@ -59,6 +59,7 @@
   "connect.connecting_again_asks_you_approve": " Kết nối lại sẽ yêu cầu bạn phê duyệt và đăng nhập lại.",
   "connect.connection_is": "Kết nối này {status}.",
   "connect.connection_is_because": "Kết nối này {status}: {reason}",
+  "connect.connection_not_on_phone": "Kết nối này không có trên điện thoại này.",
   "connect.connections_could_not_disconnected_disconnect": " Không thể gỡ quyền truy cập vào {left} ứng dụng của nó: hãy gỡ trong Kết nối ứng dụng.",
   "connect.connections_disconnected": " Quyền truy cập ứng dụng của nó đã được gỡ.",
   "connect.could_not_cleared_try_again": "Không thể xóa {left}. Hãy thử lại.",

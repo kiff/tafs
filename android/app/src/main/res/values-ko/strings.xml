@@ -88,8 +88,8 @@
     <string name="approval_ask_declined_on_unnamed">휴대폰에서 거절했습니다. 아무것도 보내지 않았습니다.</string>
     <string name="approval_ask_no_answer">%1$s에서 응답이 없습니다. 아무것도 보내지 않았습니다.</string>
     <string name="approval_ask_no_answer_unnamed">휴대폰에서 응답이 없습니다. 아무것도 보내지 않았습니다.</string>
-    <string name="approval_ask_paused">지금은 이 컴퓨터가 %1$s에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요.</string>
-    <string name="approval_ask_paused_unnamed">지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요.</string>
+    <string name="approval_ask_paused">지금은 이 컴퓨터가 %1$s에 요청할 수 없습니다.</string>
+    <string name="approval_ask_paused_unnamed">지금은 이 컴퓨터가 휴대폰에 요청할 수 없습니다.</string>
     <string name="approval_ask_wait_left">얼굴이나 지문으로 확인하세요. %1$s 남음.</string>
     <string name="approval_asked_from_device">%1$s에서 보낸 요청입니다.</string>
     <string name="approval_biometry_face">얼굴 인식</string>
@@ -1204,6 +1204,7 @@
     <string name="connect_connecting_again_asks_you_approve">" 다시 연결하려면 다시 승인하고 로그인해야 합니다."</string>
     <string name="connect_connection_is">이 연결의 상태: %1$s.</string>
     <string name="connect_connection_is_because">이 연결의 상태: %1$s: %2$s</string>
+    <string name="connect_connection_not_on_phone">이 연결은 이 휴대폰에 없습니다.</string>
     <string name="connect_connections_could_not_disconnected_disconnect">" 앱 %1$s개의 접근 권한을 삭제하지 못했습니다. 앱 연결에서 삭제하세요."</string>
     <string name="connect_connections_disconnected">" 앱 접근 권한이 삭제되었습니다."</string>
     <string name="connect_could_not_cleared_try_again">%1$s개를 정리하지 못했습니다. 다시 시도하세요.</string>
