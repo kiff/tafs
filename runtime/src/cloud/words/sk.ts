@@ -148,6 +148,8 @@ export const sk: Words = {
   },
   connect_not_needed: (taf: string) => `Taf ${taf} túto aplikáciu nepoužíva. Coach ju môže pre taf ${taf} nastaviť.`,
   connect_tafs_unread: "Vaše tafy sa teraz nepodarilo načítať, takže sa nič nepripojilo. Skúste to o chvíľu znova.",
+  notice_rows_none: "Riadky KIFF k týmto pravidlám sa nepodarilo zobraziť, takže ste s ničím nesúhlasili. Prečítajte si pravidlá o chvíľu znova.",
+  notice_rows_changed: "Tieto pravidlá sa zmenili po tom, ako vám boli zobrazené, takže ste s ničím nesúhlasili. Prečítajte si ich znova a potom súhlaste.",
   check_key_not_ready: "jeho kľúč ešte nebol pripravený; nabudúce to skúsi znova",
   check_dropped: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží v pevných časoch bez kontroly. Coach môže kontrolu opraviť.",
   check_dropped_hourly: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží bez kontroly, najviac raz za hodinu. Coach môže kontrolu opraviť.",

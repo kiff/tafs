@@ -154,6 +154,8 @@ export const pt: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} não usa esta app. O Coach pode configurá-la para ${taf}.`,
   connect_tafs_unread: "Não foi possível ler os seus tafs agora, por isso nada foi ligado. Tente novamente daqui a pouco.",
+  notice_rows_none: "Não foi possível mostrar as linhas do KIFF para estas regras, por isso nada foi aceite. Leia as regras novamente daqui a pouco.",
+  notice_rows_changed: "Estas regras mudaram depois de lhe serem mostradas, por isso nada foi aceite. Leia-as novamente e depois aceite.",
   check_key_not_ready: "a sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler a app, por isso, por agora, corre nas horas definidas sem verificação. O Coach pode corrigi-la.",
   check_dropped_hourly: "A verificação não conseguiu ler a app, por isso, por agora, corre sem verificação, no máximo uma vez por hora. O Coach pode corrigi-la.",

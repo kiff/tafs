@@ -154,6 +154,8 @@ export const nl: Words = {
   },
   connect_not_needed: (taf: string) => `${taf} gebruikt deze app niet. Coach kan hem voor ${taf} instellen.`,
   connect_tafs_unread: "Je tafs konden nu niet worden gelezen, dus er is niets verbonden. Probeer het zo opnieuw.",
+  notice_rows_none: "De zinnen van KIFF bij deze regels konden niet worden getoond, dus er is nergens mee ingestemd. Lees de regels zo opnieuw.",
+  notice_rows_changed: "Deze regels zijn veranderd nadat ze je werden getoond, dus er is nergens mee ingestemd. Lees ze opnieuw en ga dan akkoord.",
   check_key_not_ready: "de sleutel was nog niet klaar; het controleert de volgende keer opnieuw",
   check_dropped: "De controle kon de app niet lezen, dus hij draait voorlopig op zijn tijden zonder controle. Coach kan de controle herstellen.",
   check_dropped_hourly: "De controle kon de app niet lezen, dus hij draait voorlopig zonder controle, hooguit één keer per uur. Coach kan de controle herstellen.",

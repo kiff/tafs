@@ -148,6 +148,8 @@ export const ro: Words = {
   },
   connect_not_needed: (taf: string) => `Taful ${taf} nu folosește această aplicație. Coach o poate configura pentru taful ${taf}.`,
   connect_tafs_unread: "Tafurile dvs. nu au putut fi citite acum, așa că nu s-a conectat nimic. Încercați din nou peste puțin timp.",
+  notice_rows_none: "Rândurile KIFF pentru aceste reguli nu au putut fi afișate, așa că nu s-a acceptat nimic. Citiți din nou regulile peste puțin timp.",
+  notice_rows_changed: "Aceste reguli s-au schimbat după ce v-au fost afișate, așa că nu s-a acceptat nimic. Citiți-le din nou, apoi acceptați.",
   check_key_not_ready: "cheia lui nu era încă pregătită; se încearcă din nou data viitoare",
   check_dropped: "Verificarea lui nu a putut citi aplicația, așa că acum rulează la orele fixate, fără verificare. Coach poate repara verificarea.",
   check_dropped_hourly: "Verificarea lui nu a putut citi aplicația, așa că acum rulează fără verificare, cel mult o dată pe oră. Coach poate repara verificarea.",
