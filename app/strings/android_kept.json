@@ -126,6 +126,8 @@
   },
   "kiff/Planque.kt": {
     "TafsPlanque": "logcat's tag",
+    "planque's grants aren't a list": "an exception's text for a read that fails as before, never shown to a person",
+    "grants left out, unreadable: $count": "diagnostics, for logcat only: the count alone, never shown to a person",
     "grant digest doesn't match: $cause; status $st, digest_v $v": "diagnostics, for logcat only: never shown to a person",
     "a list of another length": "diagnostics, for logcat only: never shown to a person",
     "not in the list as sent": "diagnostics, for logcat only: never shown to a person",

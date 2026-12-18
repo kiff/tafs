@@ -209,6 +209,7 @@ export const nl: Words = {
   setup_versions_original: "Werkt met de oorspronkelijke definitie",
   setup_custody_provider: "Je inlog wordt bewaard door onze inlogpartner; het taf ziet die nooit.",
   setup_custody_planque: "Je inlog wordt verzegeld bewaard door tafs; het taf ziet die nooit.",
+  setup_custody_chrome: "Je inlog blijft in je eigen Chrome; tafs bewaart die niet.",
   setup_site_sign_in_title: "Inloggen op een site",
   setup_site_sign_in_words: "Je logt zelf in, in een live weergave van de browser van het taf. Wat je typt gaat naar de site, nooit naar het taf. Tik op Klaar als je binnen bent.",
   // Browser batch 2: English until the language review's lines replace them.

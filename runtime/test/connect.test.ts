@@ -296,6 +296,9 @@ describe("Connect apps", () => {
       const [odd] = appConnections(row, [grant("g7", "a1", { provider: "other", since: "20 Nov" })], (agent) => tafs[agent]);
       expect(odd!.route).not.toHaveProperty("holder");
       expect(odd).not.toHaveProperty("since");
+      // A sign-in in the owner's own Chrome is kept by that Chrome alone: no holder, never the route's ("tafs" here).
+      const [own] = appConnections(row, [grant("g8", "a1", { entry: "gmail@1", custody: "chrome", provider: undefined })], (agent) => tafs[agent]);
+      expect(own!.route).not.toHaveProperty("holder");
     });
 
     it("keeps a direct Stripe connection on a later page that brings a managed Stripe connection too", () => {
