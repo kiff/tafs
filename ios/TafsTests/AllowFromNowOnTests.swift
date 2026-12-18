@@ -50,14 +50,20 @@ final class AllowFromNowOnTests: XCTestCase {
 
     // MARK: The app's own rule for the button
 
-    func testTheButtonShowsOnAHoldACardChangeCanLift() {
-        XCTAssertTrue(HoldAllow.allowable(held(["per_action_exceeded"])))
-        XCTAssertTrue(HoldAllow.allowable(held(["limit_reached", "resource_not_on_card"])))
-        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded", "action_not_on_card"])), "one breach no Card change lifts")
-        XCTAssertFalse(HoldAllow.allowable(held(["something_new"])), "a breach this app doesn't know")
-        XCTAssertFalse(HoldAllow.allowable(held([])), "no breach")
-        XCTAssertFalse(HoldAllow.allowable(held(nil)), "a sample, or a call saved before its breaches were kept")
-        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], kiffID: nil)), "not KIFF's")
+    func testTheButtonShowsOnlyWhereKIFFServesAllowableTrue() {
+        var yes = held(["per_action_exceeded"])
+        yes.servedAllowable = true
+        XCTAssertTrue(HoldAllow.allowable(yes), "KIFF says yes")
+        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"])), "not served (an older KIFF): no button, which fails safe")
+        var no = held(["per_action_exceeded"])
+        no.servedAllowable = false
+        XCTAssertFalse(HoldAllow.allowable(no), "KIFF says no")
+        var notKIFFs = held(["per_action_exceeded"], kiffID: nil)
+        notKIFFs.servedAllowable = true
+        XCTAssertFalse(HoldAllow.allowable(notKIFFs), "not KIFF's")
+        var partly = yes
+        partly.partlyRead = true
+        XCTAssertFalse(HoldAllow.allowable(partly), "read only in part")
     }
 
     /// KIFF's served `allowable` (2.8 (c)) decides the offer wherever it's given; without it, the app's rule stands. A value
@@ -69,10 +75,10 @@ final class AllowFromNowOnTests: XCTestCase {
             let e = try KIFFClient.decoder.decode(List.self, from: Data(body.utf8)).exceptions[0]
             return KIFFMapping.held(e, tafID: UUID())
         }
-        XCTAssertTrue(HoldAllow.allowable(try read("")), "not served: the app's rule, which this breach passes")
+        XCTAssertFalse(HoldAllow.allowable(try read("")), "not served: no button")
         XCTAssertFalse(HoldAllow.allowable(try read(#","allowable":false,"allowable_reason":"asks_each_time""#)), "KIFF says no")
         XCTAssertTrue(HoldAllow.allowable(try read(#","allowable":true"#, outcome: "something_new")), "KIFF says yes: its check")
-        XCTAssertTrue(HoldAllow.allowable(try read(#","allowable":"yes""#)), "not a boolean: not served, the app's rule")
+        XCTAssertFalse(HoldAllow.allowable(try read(#","allowable":"yes""#)), "not a boolean: not served, no button")
         XCTAssertNil(try read(#","allowable":"yes""#).servedAllowable)
         var fill = try read(#","allowable":true"#)
         fill.needsRelease = true

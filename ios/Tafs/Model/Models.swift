@@ -533,7 +533,7 @@ struct HeldCall: Identifiable, Hashable, Codable {
     /// no Approve once, Extra room or Allow, only Refuse. Optional, so a saved sample from before it still loads.
     var needsRelease: Bool?
     /// KIFF's word on whether "Allow this from now on" can lift this hold (`allowable`): where it's given, it alone decides
-    /// whether the offer is drawn (`HoldAllow.allowable`). Nil: not served, so the app's own rule stands.
+    /// whether the offer is drawn (`HoldAllow.allowable`). Nil: not served (an older KIFF), so no offer.
     var servedAllowable: Bool?
     /// KIFF's accounting version for the hold, signed with the answer.
     var accountingVersion: Int?
