@@ -65,3 +65,8 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .settings button.row { background: none; border-radius: 0; color: inherit; font: inherit; }
 .settings .amber { color: var(--amber); }
 .settings .no { color: var(--no); }
+.apps .row.app { align-items: center; }
+.apps .status.amber { color: var(--amber); font-weight: 600; }
+.apps .status.ok { color: #4ccf8a; font-weight: 600; }
+.apps .usage { font-size: 12px; }
+.apps .search input { background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; border-radius: 18px; padding: 8px 14px; }

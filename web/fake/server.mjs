@@ -244,6 +244,15 @@ export function handler(state) {
       delete kept.consent.upgrade;
       return json(res, 200, kept);
     }
+    // Connect apps, from its contracts: the first page, the provider's next page, a search.
+    if (p === "/fake/cloud/v1/connect/apps" && req.method === "GET") {
+      const q = url.searchParams;
+      state.sent.push({ route: "connect-apps", query: Object.fromEntries(q) });
+      if (state.appsFail) return json(res, 503, { error: "unavailable" });
+      const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
+      if (!file) return json(res, 400, { error: "bad_cursor" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
     const chat = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(conversation|messages|steer|components\/([^/]+)\/answer)$/.exec(p);
     if (chat) {
       const id = decodeURIComponent(chat[1]);

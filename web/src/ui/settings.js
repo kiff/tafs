@@ -8,7 +8,7 @@ const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2
 const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
 
 export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
-  onBack, onPair, onLanguage, onConsent, onWithdraw, onSignOut }) {
+  onBack, onPair, onApps, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
     h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
     group(w("settings.your_account"),
@@ -22,6 +22,8 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
       h("p", { class: "soft row" }, w("settings.devices.pair_software_key")),
       h("button", { class: "row link amber", id: "add-this", onclick: onPair }, w("pair.view_only.add", { device }))));
   }
+  // People & apps: Connect apps, as the Mac's row.
+  if (onApps) parts.push(group(w("settings.people_apps"), h("button", { class: "row link", id: "connect-apps", onclick: onApps }, w("connect.apps.title"))));
   // The language tafs's lines are in, by its own name, and the page's own list to change it.
   const own = (tag) => { try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; } };
   const pick = h("select", { id: "language", "aria-label": w("settings.change_language"), onchange: (e) => onLanguage(e.target.value) },

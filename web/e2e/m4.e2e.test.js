@@ -86,3 +86,50 @@ test("Sign out is asked first: Cancel keeps the session", async () => {
   assert.equal(fake.state.sessions.size, sessions);
   await ctx.close();
 });
+
+test("Connect apps: Yours then Discover in tafs cloud's words; Ask Coach opens Coach with its first message written; more and search", async () => {
+  const { ctx, p, problems } = await account();
+  await p.click("#connect-apps");
+  await p.waitForSelector("[data-app]");
+  const yours = await p.locator("section.group").first().textContent();
+  assert.match(yours, /^Yours.*Gmail.*Sign in again.*Used by Rae.*Stripe.*Connected.*Pipedrive.*Signed in · choose its actions.*Not used by any taf/s);
+  assert.equal(await p.locator("[data-app='stripe@3'] button").count(), 0, "a connected app has no button");
+  assert.match(await p.locator("section.group").nth(1).textContent(), /^Discover.*Notion.*Example CRM.*Needs setting up first/s);
+  assert.equal(await p.locator("[data-app]", { hasText: "Example CRM" }).locator("button").count(), 0, "an app set up first has no button");
+  assert.equal(await p.locator("text=Connect").count() >= 1, true);
+  assert.equal(await p.locator("button", { hasText: /^Connect$/ }).count(), 0, "no Connect button on the web");
+  // The next page, an app already shown kept once.
+  await p.click("#apps-more");
+  await p.waitForSelector("[data-app]:has-text('Slack')");
+  assert.equal(await p.locator("[data-app]", { hasText: "Notion: pages and databases" }).count(), 1);
+  assert.equal(await p.locator("#apps-more").count(), 0, "its last page");
+  const next = fake.state.sent.filter((s) => s.route === "connect-apps").at(-1).query;
+  assert.deepEqual(next, { q: "", provider: "p", cursor: "cur_2" });
+  // A search.
+  await p.fill("#apps-search", "mail");
+  await p.press("#apps-search", "Enter");
+  await p.waitForFunction(() => document.querySelectorAll("[data-app]").length === 1);
+  // Ask Coach on Typeform: Coach's chat, its first message written, nothing sent.
+  await p.fill("#apps-search", "");
+  await p.press("#apps-search", "Enter");
+  await p.waitForSelector("[data-app]:has-text('Typeform')");
+  await p.locator("[data-app]", { hasText: "Typeform" }).locator("button").click();
+  await p.waitForSelector("#message");
+  assert.equal(await p.textContent(".chat-title"), "Coach");
+  assert.equal(await p.inputValue("#message"), "Help me connect Typeform for a taf.");
+  assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, 0, "the person sends it");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+test("Connect apps that doesn't read says so, with Try again", async () => {
+  fake.state.appsFail = true;
+  const { ctx, p } = await account();
+  await p.click("#connect-apps");
+  await p.waitForSelector("[role=alert]");
+  assert.match(await p.textContent("[role=alert]"), /tafs cloud answered 503/);
+  fake.state.appsFail = false;
+  await p.click("text=Try again");
+  await p.waitForSelector("[data-app]");
+  await ctx.close();
+});

@@ -17,6 +17,8 @@ import { homeView } from "./ui/home.js";
 import { chatView, consentView } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
+import { appsView } from "./ui/apps.js";
+import { readAppsPage, morePage } from "./apps.js";
 import { chatClient, clientID, sendKind, pollDelay } from "./chat.js";
 import { readHolds, refuse, timeLeft } from "./held.js";
 import { needsYouView, refuseConfirmView } from "./ui/needsyou.js";
@@ -185,7 +187,7 @@ async function showSettings() {
   stopChat = () => { left = true; };
   const redraw = () => root.replaceChildren(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: showPair,
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: showPair, onApps: showApps,
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {
@@ -213,6 +215,36 @@ async function showSettings() {
   me = m.status === 200 ? m.data : null;
   consent = c.row;
   redraw();
+}
+
+/**
+ * Connect apps: tafs cloud's catalog, Yours then Discover. Apps connect through Coach, so a row's button opens Coach's
+ * chat with its first message written; Back goes to Account.
+ */
+async function showApps() {
+  stopChat();
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let page = null, note, loading = true, query = "", left = false, asked = 0;
+  stopChat = () => { left = true; };
+  const redraw = () => root.replaceChildren(appsView({ w, page, note, loading, query, onBack: showSettings,
+    onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
+    onAsk: (app) => showChat(null, app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined) }));
+  // Each read answers only the search it was asked for: a newer one wins.
+  const load = async (next) => {
+    const mine = ++asked;
+    loading = true;
+    note = undefined;
+    redraw();
+    const r = await readAppsPage(ctx, { q: query, next }).catch(() => ({ status: 0 }));
+    if (left || mine !== asked) return;
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    loading = false;
+    if (r.page) page = next && page ? morePage(page, r.page) : r.page;
+    else note = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
+    redraw();
+  };
+  load();
 }
 
 /** The consent's screen from Account's AI use row: Allow gives it to the version read; Not now closes it. */
@@ -327,12 +359,12 @@ let stopChat = () => {};
  * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
  * after a send, every 30 s otherwise) until the person leaves it.
  */
-async function showChat(taf) {
+async function showChat(taf, draft) {
   stopChat();
   const session = watch.get();
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
-  let thread = null, note, sending = false, sentAt = 0, timer, left = false;
+  let thread = null, note, sending = false, sentAt = 0, timer, left = false, pendingDraft = draft;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
@@ -349,6 +381,14 @@ async function showChat(taf) {
       }
     }
     cleared = false;
+    // A first message written for the person (Connect apps' Ask Coach): in the box on the first draw that has one, theirs
+    // to change or send.
+    if (pendingDraft && again) {
+      again.value = pendingDraft;
+      again.focus();
+      again.setSelectionRange(pendingDraft.length, pendingDraft.length);
+      pendingDraft = undefined;
+    }
     if (consent) {
       // Not now takes focus only when the screen first opens; after that, focus stays where the person put it.
       const target = consent.opened && (focusedID === "consent-allow" || focusedID === "consent-not-now") ? focusedID : consent.opened ? null : "consent-not-now";
