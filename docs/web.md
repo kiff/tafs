@@ -186,6 +186,26 @@ up first shows tafs cloud's line and no button.
 The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (`web/src/held.js`,
 `web/src/ui/needsyou.js`; tafs-macos `docs/approvals.md`). Home's amber line and the **Needs you** button open it.
 
+- **Home's parts, before the held calls, in the Mac's order** (`web/src/needsparts.js`; tafs-macos `NeedsYou.swift`),
+  read from `GET /v1/home?can=reconnect` with the held calls: **Your step** first (`your_steps`, `web/src/yourstep.js`:
+  the taf, tafs cloud's line, the taf's why in its own box, its link only as tafs cloud vouched for it (https, its host
+  apart), and Done and Skip it, which read KIFF's hand-off for its version, then answer it at KIFF signed with the device
+  key over `kiff.handoff.v1`; answering grants nothing, and an answered or expired one leaves the list), then Coach's
+  chats waiting on the person (`coach_waiting`, with **Set aside**, which ends that chat's run and approves nothing, and
+  **Set all aside** above them when tafs cloud sends its words for two or more, asked first in those words with No in
+  focus; both are `POST /v1/home/coach-waiting[/{session}]/set-aside`, sent without planque's signed read, so tafs cloud
+  withdraws none of the connections their cards asked for, as the Mac's does with it;
+  its line and Open, which opens Coach), a taf's question waiting for a reply (`replies_waiting`: the taf, its line, the
+  question in its own box, and Reply, which opens the taf's chat), a sign-in the hosted browser needs (`sign_ins`: tafs
+  cloud's eyebrow, title and line, **Why?** opened in place, and **Skip this run** for one that stopped, at
+  `POST /v1/tafs/{taf}/held-sign-in/skip`, or **Later** for one needed soon, at
+  `POST /v1/needs-you/sign-in/{grant}/{site}/later`; its Sign in again is planque's signed sign-in, not yet reachable
+  from the web), and an app to sign in again (`reconnects`: its title,
+  line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
+  out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
+  held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833). **Not yet on the web:** a sign-in's Sign in again (planque), Your turn and held sends (planque); each needs its route reachable from
+  tafs.kiff.dev first.
+
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
   dropped; a list that doesn't read says so, never "Nothing needs you."
@@ -294,6 +314,10 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   resolve to those, as they do from `/web/src/` in the repository. No test, fake, script or extension file is in it.
 - **Checked before it's written:** every import from `src/app.js` on, the page's own `src`/`href`, and each English word
   file the page needs, resolved as the browser would against `https://tafs.kiff.dev/`. One missing fails the package.
+- **Where it writes:** the output folder is emptied first, so it may not hold the repository, and inside the repository
+  only `web/dist` is taken. Links are followed first (as far as the path exists), so a link into the repository is
+  refused like the repository itself. A path with `..` in it is refused, and the folder checked is the one emptied and
+  written: its real path.
 - **Its end to end** (`web/e2e/package.e2e.test.js`): the package served alone at a site's root signs in and draws Home
   in French, with no file missing.
 - **Response headers** the site will send for the app. They replace the placeholder's CSP (`default-src 'none'; img-src
@@ -319,6 +343,13 @@ node web/scripts/package.mjs web/dist   # checks, then writes the package
   3. Invalidate the distribution's `/*`, then read the site back: `/` answers the app's `index.html` with the headers
      above, `src/app.js` as `text/javascript`, and a sign-in reaches KIFF's page.
   4. **Rollback:** publish the previous `main` commit's package the same way.
+
+## Accessibility
+
+`web/e2e/a11y.e2e.test.js` walks every screen against the fake (the welcome, connected, Home, a taf's chat, Coach's,
+Needs you, Refuse asked first, Add this computer) and checks what a screen reader needs: each control a person can
+reach has a name, one main landmark, a heading, no `tabindex` above 0, every dialog named, and the page's language set.
+The VoiceOver check on the published page follows it.
 
 ## Preview and tests
 

@@ -211,3 +211,119 @@ test("an ask that runs out is never sent again by itself: no answer, Ask again s
   assert.equal(fake.state.asks.size, asks + 1, "one ask, never re-sent by itself");
   await ctx.close();
 });
+
+test("Needs you lists Home's parts before the held calls, in the Mac's order, each opening where it's answered", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  fake.state.holds = defaultHolds();
+  fake.state.homeNeeds = PARTS;
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-reply]");
+  const order = await p.$$eval("main > section", (els) => els.map((e) => e.dataset.coach ? "coach" : e.dataset.reply ? "reply" : e.dataset.reconnect ? "reconnect" : e.dataset.hold ? "hold" : "other"));
+  assert.deepEqual(order.filter((x) => x !== "other").slice(0, 4), ["coach", "reply", "reconnect", "hold"]);
+  assert.match(await p.textContent("[data-reply]"), /Rae.*Rae asked you a question\..*Which order first\?/s);
+  await p.click("[data-reply] button");
+  await p.waitForSelector(".chat-title");
+  assert.equal(await p.textContent(".chat-title"), "Rae");
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-reconnect]");
+  await p.click("[data-reconnect] button");
+  await p.waitForSelector("[data-app]");
+  fake.state.homeNeeds = undefined;
+  await ctx.close();
+});
+
+test("with no held call, Home's parts still show, and never \"Nothing needs you\"", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  fake.state.holds = [];
+  fake.state.homeNeeds = { coach_waiting: PARTS.coach_waiting };
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-coach]");
+  assert.doesNotMatch(await p.textContent("main"), /Nothing needs you/);
+  await p.click("[data-coach] button");
+  await p.waitForSelector(".chat-title");
+  assert.equal(await p.textContent(".chat-title"), "Coach");
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("Your step comes first; Done is signed over kiff.handoff.v1 (checked as KIFF does) and the step leaves the list", async () => {
+  const { STEP } = await import("../test/needsparts.test.js");
+  fake.state.holds = defaultHolds();
+  fake.state.handoffs = { hof_1: { version: 1, status: "waiting" }, hof_2: { version: 1, status: "waiting" } };
+  fake.state.homeNeeds = { your_steps: [STEP, { ...STEP, handoff: "hof_2" }] };
+  fake.state.answeredSteps = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-step=hof_1]");
+  assert.equal(await p.$eval("main > section", (e) => e.dataset.step), "hof_1", "Your step is first");
+  assert.match(await p.textContent("[data-step=hof_1]"), /Rae.*Your step.*Approve the transfer.*Only you may approve/s);
+  assert.equal(await p.getAttribute("[data-step=hof_1] a", "href"), "https://bank.example/transfers/42");
+  await p.click("[data-done=hof_1]");
+  await p.waitForFunction(() => !document.querySelector("[data-step=hof_1]"));
+  assert.deepEqual(fake.state.answeredSteps, [{ id: "hof_1", answer: "done" }]);
+  await p.click("[data-skip=hof_2]");
+  await p.waitForFunction(() => !document.querySelector("[data-step=hof_2]"));
+  assert.deepEqual(fake.state.answeredSteps.at(-1), { id: "hof_2", answer: "skipped" });
+  fake.state.homeNeeds = undefined;
+  await ctx.close();
+});
+
+test("Coach's waiting chats: Set aside ends one; Set all aside asks first in tafs cloud's words, No in focus, then ends them all", async () => {
+  const { PARTS } = await import("../test/needsparts.test.js");
+  const two = [PARTS.coach_waiting[0], { ...PARTS.coach_waiting[0], session: "s10" }, { ...PARTS.coach_waiting[0], session: "s11" }];
+  fake.state.holds = [];
+  fake.state.homeNeeds = { coach_waiting: two, coach_waiting_clear: { words: { button: "Set all aside", title: "Set all 3 aside?", text: "Their runs end. Nothing is approved.", yes: "Set all aside", no: "Not now" } } };
+  fake.state.setAside = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-set-aside=s9]");
+  await p.click("[data-set-aside=s9]");
+  await p.waitForFunction(() => !document.querySelector("[data-coach=s9]"));
+  assert.deepEqual(fake.state.setAside, ["s9"]);
+  await p.click("#set-all-aside");
+  await p.waitForSelector("#set-all-yes");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "set-all-no", "No in focus");
+  assert.match(await p.textContent(".consent-screen"), /Set all 3 aside\?.*Their runs end\. Nothing is approved\./s);
+  await p.click("#set-all-no");
+  assert.deepEqual(fake.state.setAside, ["s9"], "No sends nothing");
+  // With two left, tafs cloud still sends its clear words in this fake.
+  fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("#set-all-aside");
+  await p.click("#set-all-aside");
+  await p.click("#set-all-yes");
+  await p.waitForFunction(() => !document.querySelector("[data-coach]"));
+  assert.deepEqual(fake.state.setAside, ["s9", "s10", "s11"]);
+  assert.match(await p.textContent("main"), /Nothing needs you/);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("sign-ins on Needs you: Why? in place; Skip this run and Later each answered at tafs cloud, and the item goes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const signIns = JSON.parse(readFileSync(new URL("../../contracts/home-sign-ins.json", import.meta.url), "utf8")).answer.sign_ins;
+  fake.state.holds = [];
+  fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
+  fake.state.signInAnswers = [];
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
+  assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
+  await p.click("[data-why='grt_cloud/shop.example']");
+  assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example'] .why"), /^At 05:59/);
+  await p.click("[data-sign-in-answer='grt_cloud/shop.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in='grt_cloud/shop.example']"));
+  await p.click("[data-sign-in-answer='grt_cloud/portal.example']");
+  await p.waitForFunction(() => !document.querySelector("[data-sign-in]"));
+  assert.deepEqual(fake.state.signInAnswers, ["skip taf-aaaa0000000000000000", "later portal.example"]);
+  fake.state.homeNeeds = undefined;
+  fake.state.holds = defaultHolds();
+  await ctx.close();
+});
