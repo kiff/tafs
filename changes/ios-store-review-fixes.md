@@ -1,0 +1,3 @@
+- iPhone and iPad: Ask Coach on Connected apps opens a new Coach conversation with "Help me connect {app} for a taf." written in the box, nothing sent; and Connected apps says once why apps connect through Coach.
+- iPhone and iPad: Coach's approval reads KIFF's draft lines by category as KIFF serves them (`category_lines`) only, as Windows and Linux.
+- iPhone and iPad: planque's connections are read one by one, as the Mac reads them. A connection the app can't read leaves only itself out, and a request that only reads what an app offers (no tools yet) is read, so its approval card is drawn instead of waiting on "Couldn't read what to approve".
