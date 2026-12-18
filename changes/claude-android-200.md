@@ -1,0 +1,1 @@
+- **Android 200 (1.100.0):** the version and its Play release notes, in every notes language.

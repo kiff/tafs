@@ -1272,6 +1272,7 @@
     <string name="connect_apps_all">Wszystkie</string>
     <string name="connect_apps_also_on_many">Także na Card: %1$s</string>
     <string name="connect_apps_also_on_one">Także na Card %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Pomóż mi połączyć %1$s dla tafa.</string>
     <string name="connect_apps_clearing">Czyszczenie…</string>
     <string name="connect_apps_column_app">Aplikacja</string>
     <string name="connect_apps_column_how">Sposób łączenia</string>
@@ -1289,6 +1290,7 @@
     <string name="connect_apps_search">Szukaj aplikacji</string>
     <string name="connect_apps_title">Połącz aplikacje</string>
     <string name="connect_apps_used_by">Używa jej %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikacje łączą się przez Coacha: prowadzi Cię, więc każdy taf dostaje tylko akcje potrzebne do swojej pracy, a nie wszystko na Twoim koncie.</string>
     <string name="connect_apps_your_connections">Twoje połączenia %1$s</string>
     <string name="connect_apps_yours">Twoje</string>
     <string name="connect_apps_connect_taf_make_one">Aplikacje łączy się dla tafa. Najpierw go utwórz, a potem połącz tu jego aplikacje.</string>

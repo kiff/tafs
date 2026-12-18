@@ -1192,6 +1192,7 @@
     <string name="connect_apps_all">Të gjitha</string>
     <string name="connect_apps_also_on_many">Edhe në Card-et e: %1$s</string>
     <string name="connect_apps_also_on_one">Edhe në Card-in e: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Më ndihmo të lidh %1$s për një taf.</string>
     <string name="connect_apps_clearing">Po pastrohet…</string>
     <string name="connect_apps_column_app">Aplikacioni</string>
     <string name="connect_apps_column_how">Si lidhet</string>
@@ -1209,6 +1210,7 @@
     <string name="connect_apps_search">Kërkoni aplikacione</string>
     <string name="connect_apps_title">Lidhni aplikacione</string>
     <string name="connect_apps_used_by">Përdorur nga %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikacionet lidhen përmes Coach: ai ju udhëzon, që çdo taf të marrë vetëm veprimet që i nevojiten për punën e tij, jo gjithçka në llogarinë tuaj.</string>
     <string name="connect_apps_your_connections">Lidhjet tuaja me %1$s</string>
     <string name="connect_apps_yours">Tuajat</string>
     <string name="connect_apps_connect_taf_make_one">Aplikacionet lidhen për një taf. Krijoni një më parë, pastaj lidhni aplikacionet e tij këtu.</string>

@@ -1272,6 +1272,7 @@
     <string name="connect_apps_all">Vse</string>
     <string name="connect_apps_also_on_many">Tudi na Card: %1$s</string>
     <string name="connect_apps_also_on_one">Tudi na Card: %1$s</string>
+    <string name="connect_apps_ask_coach_first_message">Pomagaj mi povezati %1$s za taf.</string>
     <string name="connect_apps_clearing">Čistim…</string>
     <string name="connect_apps_column_app">Aplikacija</string>
     <string name="connect_apps_column_how">Kako se poveže</string>
@@ -1289,6 +1290,7 @@
     <string name="connect_apps_search">Išči aplikacije</string>
     <string name="connect_apps_title">Poveži aplikacije</string>
     <string name="connect_apps_used_by">Uporablja: %1$s</string>
+    <string name="connect_apps_why_through_coach">Aplikacije se povežejo prek Coacha: vodi vas, zato vsak taf dobi le dejanja, ki jih potrebuje za svoje delo, ne pa vsega v vašem računu.</string>
     <string name="connect_apps_your_connections">Vaše povezave z %1$s</string>
     <string name="connect_apps_yours">Vaše</string>
     <string name="connect_apps_connect_taf_make_one">Aplikacije se povežejo za taf. Najprej ga ustvarite, nato tukaj povežite njegove aplikacije.</string>

@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import bot.tafs.app.kiff.displayName
 import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
 import bot.tafs.app.model.Words
@@ -397,7 +398,7 @@ fun RootView(model: AppModel) {
       !state.signedIn -> OnboardingView(
         onSignIn = { signingIn = true },
         onSample = model::startSample,
-        // The new onboarding (docs/onboarding.md, off): Continue signs in inside tafs, then the celebration.
+        // The onboarding (docs/onboarding.md): Continue signs in inside tafs, then the celebration.
         // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
         // whole load, which signInInApp waits for; a sign-in that fails ends it.
         signInInApp = { shown ->
@@ -777,7 +778,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var howItWorksOpen by rememberSaveable { mutableStateOf(false) }
   var cardsOpen by rememberSaveable {
     mutableStateOf(
-      if (state.mode == Mode.kiff && bot.tafs.app.model.showsOnboardingCards(cardsPrefs.getBoolean(bot.tafs.app.model.CARDS_SEEN_KEY, false)))
+      // The cards follow the celebration once per device, after the first sign-in here (docs/onboarding.md).
+      if (state.mode == Mode.kiff && !cardsPrefs.getBoolean(bot.tafs.app.model.CARDS_SEEN_KEY, false))
         bot.tafs.app.model.OnboardingPage.Tafs else null,
     )
   }
@@ -1401,7 +1403,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onConnect = if (state.canManageCards) ({ app, taf, login -> scope.launch { model.startConnectApp(app, taf, login) } }) else null,
         // A new conversation: asking Coach from Connect apps is a new job, never the last chat (an audit found it reopening one
         // that ended).
-        onAskCoach = { showingConnectApps = false; model.newCoachChat(); coachOpen = true },
+        onAskCoach = { app -> showingConnectApps = false; model.askCoachToConnect(app?.displayName); coachOpen = true },
         onClose = { showingConnectApps = false; model.closeListApproval() },
         // The taf it's signed in for, by its grant: that taf's Coach chooses its actions.
         onChooseActions = { app ->
@@ -1447,7 +1449,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     }
     // Your data and the AI: after sign-in until answered, and when tafs cloud refuses a model turn for it (docs/accounts.md).
     // Never under the celebration of a sign-in inside the app: it opens once that's gone, in order (K5, 21 Nov).
-    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && !it.given && it.drawable }?.let { consent ->
+    // A yes tafs cloud still counts, at an earlier version, shows what's new once, the same way.
+    state.aiConsent?.takeIf { !celebrating && state.aiConsentAsked && ((!it.given && it.drawable) || it.upgradeDrawable) }?.let { consent ->
       bot.tafs.app.views.AIConsentSheet(
         consent, busy = state.aiConsentBusy, error = state.aiConsentError,
         onAllow = { scope.launch { model.allowAI() } }, onNotNow = model::notNowAI,

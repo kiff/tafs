@@ -73,7 +73,7 @@ class ConnectAppsNarrowTest(private val language: String) {
           AppState(mode = Mode.kiff, ready = true, connectApps = list, tafs = tafs, access = tafs.associate { it.id to bot.tafs.app.kiff.Access(use = true, manage = true) }),
           load = {},
           onConnect = { _, _, _ -> },
-          onAskCoach = {},
+          onAskCoach = { _ -> },
           onClose = {},
         )
       }
