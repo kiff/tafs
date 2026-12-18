@@ -852,6 +852,54 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
+  // 3.2 step 4, way (ii): a phone that signs tafs cloud's built set gets one request, tafs cloud's bytes, and its report is
+  // approved only on KIFF's own record that the draft it made from them is issued for this agent.
+  it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
+    const day = (limit: number) => ({ quantity: "sum(amount)", limit, window: "calendar_day" });
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [day(20_000)] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    const cards = ruled(s.grants, [each, daily, reads]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    // Without built_cards in can: today's cards step, unchanged.
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const r = (await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards", scheme: "kiff.request.v1", message: "", key: "critical" } });
+    const asked = r.ask as { id: string; request: { method: string; path: string; body: { agent_id: string; label: string; cards: unknown[] } } };
+    expect(asked.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
+    expect(asked.request.body.cards.length).toBeGreaterThan(0);
+    const report = (body: unknown) => w2.call("POST", `${ASK}/${asked.id}`, body, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    // A draft KIFF made for another agent, or one not issued: never approved.
+    s.drafts.drf_other = { status: "confirmed", version: "v1", agent_id: "someone-else", cards: [] };
+    expect((await report({ result: "confirmed", draft: "drf_other" })).body).toMatchObject({ outcome: "answered" });
+    expect(w2.told()?.answer).not.toBe("approved");
+  });
+
+  it("built_cards: approved once KIFF says the draft made from the signed set is issued for this agent", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const cards = ruled(s.grants, [each, daily]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: [] };
+    const done = await w.call("POST", `${ASK}/${(r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.told()).toMatchObject({ answer: "approved" });
+  });
+
   // Evals 10 to 12: the refund Card also counted refunds, 1,000 a day held for the owner, though the rules set only each
   // refund's cap and the day's total, so 1,001 one-cent refunds under the cap would wait for the owner. Coach's words
   // alone didn't hold. A write with an amount limit carries no count of its calls.
