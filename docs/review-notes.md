@@ -13,14 +13,14 @@ sign-in.
 
 
 ```
-tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it on their own device (Face ID or Touch ID; on the Mac, Touch ID or the phone). Nothing is sent or changed by a taf past its Card.
+tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it on their own device (Face ID or Touch ID; on the Mac, Touch ID or the phone, and only the phone on a Mac without Touch ID). Nothing is sent or changed by a taf past its Card.
 
 How to try it
 1. Without an account: on the welcome screen, "Try it with sample data" shows the app with sample content. Nothing is sent anywhere in sample mode.
 2. With the demo account (entered in the fields above; it has no live payment or business connections): tick the box that agrees to the Terms, tap Continue, and KIFF's sign-in opens in a sheet inside the app. Choose email, type the demo account's address and password. Signing in with a code sent by email is off. After signing in, three short cards explain tafs, the Card and Needs you; then Home opens. The account is on the Solo Max plan, bought through the App Store, with credits, and holds no tafs: ask Coach for a refunds, invoices or support taf, and it sets one up with you. The first time Coach connects an app, the app sets this device up for the account with one Face ID or Touch ID, then opens that app's own sign-in.
 3. Needs you: open it from Home. Approve once and Refuse each answer a held action, and where the taf suggested its own next step it is a third button; the sample held action sends nothing until approved.
 
-In-app purchases: monthly subscriptions (Solo, Solo Plus and Solo Max), each with its credits included each month, and credit packs (consumable, never expire). None is new in this submission. With the demo account: Account › Plan & usage shows Solo Max as the current plan, managed in the App Store's own subscriptions; Change plan there opens the plans screen, with Restore purchases below it. Add credits on Plan & usage lists the packs on sale in the App Store now, of 1,000, 3,000 and 12,000 credits, each with its own button. Each run of a taf uses credits for the AI it used; Plan & usage shows what's left.
+In-app purchases: monthly subscriptions (Solo, Solo Plus and Solo Max), each with its credits included each month, and credit packs (consumable, never expire). None is new in this submission. With the demo account: Account › Plan & usage shows Solo Max as the current plan, managed in the App Store's own subscriptions; Change plan there opens the plans screen, with Restore purchases below it. Add credits on Plan & usage lists the packs on sale in the App Store now, of 1,000, 3,000 and 12,000 credits, each with its own button. If the account's sandbox subscription has ended by the time of review (its current period ends 19 Dec 01:31 UTC), Plan & usage shows no plan, and Choose a plan says "Nothing can be bought here right now.", because no plan is on sale in the App Store today. Each run of a taf uses credits for the AI it used; Plan & usage shows what's left.
 
 Widget: on iPhone, the app's widget is a Live Activity. When a taf holds an action for approval, its countdown shows on the Lock Screen and in the Dynamic Island, and tapping it opens Needs you. There is no Home Screen widget. On Apple Watch, the watch app adds a complication and a Smart Stack widget. The Mac app has no widget.
 
@@ -33,7 +33,7 @@ Legal: Apple's standard EULA, the Terms (kiff.dev/terms) and the Privacy Policy 
 
 ## What differs by platform
 
-- **Mac (Mac Catalyst):** the same text. Add: *"On the Mac, Needs you can be approved with Touch ID or on the person's phone; a Mac without Touch ID approves on the phone."* (`onboarding.control_lead_mac`). No other difference in the notes.
+- **Mac (Mac Catalyst):** the same text; its first paragraph says how the Mac approves (`onboarding.control_lead_mac`). No other difference in the notes.
 - **iPad:** the same text; the wide layout shows Overview beside the list.
 
 ## Google Play (Android phones, tablets and Wear OS)
@@ -43,9 +43,9 @@ with the demo account's address and password in Play's own credential fields, **
 App Store. The demo account is the store reviewer account, named here by role only. The same product description as
 above, with these differences, since a Play reviewer follows the steps literally:
 
-- **Approving:** with a fingerprint or face the phone counts as strong, in place of Face ID or Touch ID
-  (`onboarding_control_lead_android`). The screen lock's PIN, pattern or password never approves: on a phone with no
-  fingerprint or face set up, Needs you says so where Approve would be.
+- **Approving:** with a fingerprint, or a face where the phone counts face unlock as strong (Android's Class 3), in place
+  of Face ID or Touch ID (`onboarding_control_lead_android`). Many phones' face unlock isn't strong, and the screen
+  lock's PIN, pattern or password never approves: on a phone with neither set up, Needs you says so where Approve would be.
 - **Signing in:** the same tick, then Continue; KIFF's sign-in opens in a browser tab inside the app (a Custom Tab), and
   the app comes back by itself once signed in (`AppSignIn`). Then the same
   three cards and Home.
@@ -60,7 +60,7 @@ above, with these differences, since a Play reviewer follows the steps literally
 The Play notes (English), for App access's instructions field:
 
 ```
-tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it with a fingerprint or face on their phone. Nothing is sent or changed by a taf past its Card.
+tafs lets a person hand routine jobs to AI agents ("tafs") that work inside limits the person sets. Examples: support tickets, lead follow-up and late parcels. Each taf works within a Card the person issues: what it may do, with which app, and how much. Anything that matters waits in Needs you until the person approves it on their phone with a fingerprint, or a face where the phone counts face unlock as strong. Nothing is sent or changed by a taf past its Card.
 
 How to try it
 1. Without an account: on the welcome screen, "Try it with sample data" shows the app with sample content. Nothing is sent anywhere in sample mode.
@@ -69,7 +69,7 @@ How to try it
 
 Wear OS: the watch app needs this app signed in on the paired phone; it has no sign-in of its own. It shows Ask tafs, Needs you (approved on the phone) and Your tafs.
 
-In-app products: the plans Solo, Solo Plus and Solo Max (monthly subscriptions, each with its credits included each month) and credit packs of 500 and 1,500 credits (consumable, never expire). With the demo account: Account > Plan & usage, then Choose a plan for the plans, or Add credits for the packs. A run of a taf uses credits for the AI it used.
+In-app products: the plans Solo, Solo Plus and Solo Max (monthly subscriptions, each with its credits included each month) and credit packs (consumable, never expire). None is on sale through Google Play today, so the demo account is offered no plan and no pack; its plan is set by us, not bought in the app. A run of a taf uses credits for the AI it used.
 
 AI and data: Coach and a taf's work use the Claude AI model, made by Anthropic and run for us by Anthropic or one of the cloud providers listed at kiff.dev/subprocessors, which marks the one in use (now Amazon Web Services, in the EU). Nothing is sent before the person signs in, and nothing goes to the AI until they allow it on the AI consent screen. Whichever company runs it uses what it gets to answer and deletes it within 30 days, unless it's flagged as breaking that company's usage rules or the law requires keeping it; what tafs itself keeps, and for how long, is on the Privacy page. The Terms and the Privacy Policy are linked on the sign-in screen and in Settings. Speech for the microphone is recognized on the device. Sample mode sends nothing.
 
