@@ -4509,8 +4509,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g));
         // A confirm says whether its Agree is taken, by the same check the answer meets: the apps draw no Agree that
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
-        const confirm = shown as { type?: unknown; agrees?: unknown } | undefined;
-        const served = confirm?.type === "confirm" ? { ...confirm, agreeable: !(typeof confirm.agrees === "string" && confirm.agrees && blindAgree(r.events, confirm.agrees)) } : shown;
+        const served = asksAgree(shown) ? { ...shown, agreeable: !blindAgree(r.events, typeof shown.agrees === "string" ? shown.agrees : undefined, r.events.indexOf(e)) } : shown;
         components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served });
         continue;
       }
@@ -6491,7 +6490,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
-  if (await blindRulesAgree(me, card, body.answer, deps)) throw blindRulesRefusal();
+  if (await blindRulesAgree(me, component, card, body.answer, deps)) throw blindRulesRefusal();
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
@@ -7232,57 +7231,76 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
 /**
  * Whether an Agree would agree to rules the owner can't read (no-blind-agree), read from the chat's own cards and calls,
  * never from words:
- * - the notice the confirm agrees to isn't in the chat;
- * - its text has fewer rows than it has rules, so not every rule is drawn (the apps draw a notice's text, one row a
- *   rule: a notice whose rule lines didn't reach its text drew a lead-in alone over two rules, 5 Dec);
+ * - the confirm names no notice in `agrees`;
+ * - the notice it names isn't in the chat at or before it (the newest with that id counts, never one shown after);
+ * - its text has fewer rows than it has rules, or none at all, so not every rule is drawn (the apps draw a notice's
+ *   text, one row a rule: a notice whose rule lines didn't reach its text drew a lead-in alone over two rules, 5 Dec);
  * - its `rules` is empty in a chat that connects an app (a sign-in or an approval of a connection shown, or a
  *   connection asked of planque): `rules: []` is a taf with no app (rules.ts), and for one with an app it lists nothing.
  * A chat that can't be read refuses with a 503: the Agree waits, never goes through unchecked.
  */
-async function blindRulesAgree(me: KIFFIdentity, card: { session: string; agrees?: string }, answer: unknown, deps: Deps): Promise<boolean> {
-  if (!card.agrees || answer !== "agree") return false;
+async function blindRulesAgree(me: KIFFIdentity, id: string, card: { session: string; type?: string; agrees?: string }, answer: unknown, deps: Deps): Promise<boolean> {
+  if (answer !== "agree" || card.type !== "confirm") return false;
+  if (!card.agrees) return true;
   const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
   if (!read) throw new HTTPError(503, "the chat couldn't be read to check these rules, so nothing was agreed: try again", { code: "chat_unread" });
-  return blindAgree(read.events ?? [], card.agrees);
+  return blindAgree(read.events ?? [], card.agrees, id);
 }
 
 /**
- * The check itself, on a chat's events: whether an Agree to the notice `agrees` names would be blind. The conversation read
- * serves its answer on each confirm as `agreeable`, so what the apps draw is what tafs cloud takes (2.8).
+ * The check itself, on a chat's events: whether an Agree on the confirm `confirm` (its newest showing, or the showing at that index), to the notice
+ * `agrees` names, would be blind. The conversation read and the stream serve its answer on each confirm as `agreeable`,
+ * so what the apps draw is what tafs cloud takes (2.8).
  */
-export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string): boolean {
+export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown }>, agrees: string | undefined, confirm?: string | number): boolean {
+  if (!agrees) return true;
+  const at = typeof confirm === "number" ? confirm : confirm ? events.findLastIndex((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | undefined)?.id === confirm && (e.body as { type?: unknown }).type === "confirm") : -1;
   let notice: { rules?: unknown; text?: unknown } | undefined;
   let app = false;
-  for (const e of events) {
+  events.forEach((e, i) => {
     if (e.kind === "component") {
       const c = (e.body ?? {}) as { id?: unknown; type?: unknown; rules?: unknown; text?: unknown; grant?: unknown };
-      if (c.id === agrees && c.type === "notice") notice = c;
+      if (c.id === agrees && c.type === "notice" && (at < 0 || i < at)) notice = c;
       if (c.type === "sign_in" || (c.type === "approval" && typeof c.grant === "string" && c.grant)) app = true;
     }
     if (e.kind === "tool_call") {
       const b = (e.body ?? {}) as { tool?: unknown; input?: { action?: unknown } };
       if (b.tool === "planque" && b.input?.action === "request") app = true;
     }
-  }
+  });
   if (!notice || !Array.isArray(notice.rules)) return true;
   const rows = String(notice.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
-  if (rows < notice.rules.length) return true;
+  if (rows < Math.max(notice.rules.length, 1)) return true;
   return app && notice.rules.length === 0;
 }
 
 /**
- * Whether an Agree to the notice `agrees` names is taken, read from the chat as the answer will read it: undefined when
- * the chat can't be read, and the stream then says nothing of it (the conversation read has it).
+ * Whether an Agree to the notice `agrees` names is taken, read from the chat as the answer will read it, with what the
+ * stream showed this turn after it (`seen`): kiff/agents stores a run's events after it streams them, so the chat may
+ * not hold them yet. Undefined when the chat can't be read, or neither holds the notice: the stream then says nothing
+ * of it, never a wrong `false`, and the conversation read has it.
  */
-type AgreeReader = (run: string, session: string, agrees: string) => Promise<boolean | undefined>;
+type AgreeReader = (run: string, session: string, agrees: string, seen: ReadonlyArray<{ kind: string; body?: unknown }>) => Promise<boolean | undefined>;
 
 function agreeReader(me: KIFFIdentity, deps: Deps, taf: Taf): AgreeReader {
-  return async (run, session, agrees) => {
+  return async (run, session, agrees, seen) => {
     const chat = session || (run ? await deps.agents.getRun(me.tenantID, taf.id, run).then((r) => r.session, () => undefined) : undefined);
     if (!chat) return undefined;
     const read = await deps.agents.session(me.tenantID, chat, ownerKey(me)).catch(() => undefined);
-    return read ? !blindAgree(read.events ?? [], agrees) : undefined;
+    if (!read) return undefined;
+    const events = [...(read.events ?? []), ...seen];
+    // The confirm is the last of `seen`: a notice counts before it, as the answer will count it.
+    const at = events.length - 1;
+    const shown = events.some((e, i) => i < at && e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | undefined)?.id === agrees && (e.body as { type?: unknown }).type === "notice");
+    return shown ? !blindAgree(events, agrees, at) : undefined;
   };
+}
+
+/** Whether a card is a confirm that asks for an Agree: it offers `agree`, or names a notice in `agrees`. Only these carry `agreeable`. */
+function asksAgree(card: unknown): card is { type: "confirm"; id?: unknown; agrees?: unknown } {
+  const c = card as { type?: unknown; agrees?: unknown; options?: unknown } | undefined;
+  if (c?.type !== "confirm") return false;
+  return (typeof c.agrees === "string" && c.agrees !== "") || (Array.isArray(c.options) && c.options.some((o) => (o as { value?: unknown } | undefined)?.value === "agree"));
 }
 
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
@@ -7459,7 +7477,7 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   const drive = await driving(me, deps);
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
-  if (await blindRulesAgree(me, shown, card.answer, deps)) throw blindRulesRefusal();
+  if (await blindRulesAgree(me, card.id, shown, card.answer, deps)) throw blindRulesRefusal();
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
@@ -12079,19 +12097,22 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   // Each confirm's `agreeable`, read before it's sent (served): the stream says it as the conversation does (2.8).
   const agreeing = new Map<RunStreamEvent, boolean>();
   const served = (e: RunStreamEvent, component: unknown): unknown => {
-    const c = component as { type?: unknown } | undefined;
-    if (c?.type !== "confirm") return component;
     const ok = agreeing.get(e);
-    return ok === undefined ? component : { ...c, agreeable: ok };
+    return ok === undefined || !asksAgree(component) ? component : { ...component, agreeable: ok };
   };
+  const seen: Array<{ kind: string; body?: unknown }> = []; // the cards and calls this stream showed, in order
   const learn = async (e: RunStreamEvent): Promise<void> => {
     const d = (e.data ?? {}) as Record<string, unknown>;
     if (e.event === "run" && typeof d.session === "string" && d.session) chat = d.session;
+    if (e.event === "delta" && d.kind === "tool_call") seen.push({ kind: "tool_call", body: { tool: d.tool, input: d.input } });
+    if (e.event === "event" && d.kind === "tool_call") seen.push({ kind: "tool_call", body: d.body });
     const c = (e.event === "delta" && d.kind === "component" ? d.component : e.event === "event" && d.kind === "component" ? d.body : undefined) as { type?: unknown; agrees?: unknown } | undefined;
-    if (c?.type !== "confirm") return;
-    if (typeof c.agrees !== "string" || !c.agrees) { agreeing.set(e, true); return; }
+    if (c) seen.push({ kind: "component", body: c });
+    if (!asksAgree(c)) return;
+    // An Agree under no notice is blind, whatever the chat holds.
+    if (typeof c.agrees !== "string" || !c.agrees) { agreeing.set(e, false); return; }
     const run = typeof d.run === "string" && d.run ? d.run : runID;
-    const ok = agreeOf ? await agreeOf(run, chat, c.agrees).catch(() => undefined) : undefined;
+    const ok = agreeOf ? await agreeOf(run, chat, c.agrees, seen).catch(() => undefined) : undefined;
     if (ok !== undefined) agreeing.set(e, ok);
   };
   // A step that failed is held, not sent: Coach often retries, and a retry that goes through

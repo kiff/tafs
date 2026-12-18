@@ -341,26 +341,57 @@ describe("a drive, from the phone", () => {
   // The stream says it as the conversation does, read from the chat as the answer will read it: an app draws the confirm
   // as it comes, and never decides it itself.
   it("streams a confirm with whether its Agree is taken", async () => {
-    const streamed = async (app: "sign_in" | "none", confirm: Record<string, unknown>) => {
+    const streamed = async (app: "sign_in" | "none", confirm: Record<string, unknown>, notice: "stored" | "this_turn" = "stored") => {
       const w = await world();
       const run = await w.agents.api.startRun(T, COACH, "Set up Inbox summaries", { requester: { kind: "member", id: ANA }, session: w.session });
       const stored = w.agents.runs.find((r) => r.id === run.id)!;
       if (app === "sign_in") w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Outlook", answer: "signed in" });
-      w.agents.show(stored, { type: "notice", id: "n1", text: "What Inbox summaries may do in your Outlook.", rules: [] });
+      const n1 = { type: "notice", id: "n1", text: "List your messages, up to 200 a day", rules: [{ tool: "outlook_list_messages", over: "refuse" }] };
+      if (notice === "stored") w.agents.show(stored, { ...n1, text: "What Inbox summaries may do in your Outlook.", rules: [] });
       stored.status = "COMPLETED";
+      // A notice shown in the same turn: kiff/agents stores its events after it streams them, so the chat may not hold it yet.
+      if (notice === "this_turn") w.agents.streamed.push({ event: "delta", data: { kind: "component", component: n1 } });
       w.agents.streamed.push({ event: "delta", data: { kind: "component", component: confirm } });
       const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify({ text: "Go on", session: w.session }) }, w.deps);
       let raw = "";
       for await (const chunk of r.body) raw += chunk;
       expect(r.statusCode, raw).toBe(200);
-      const line = raw.split("\n\n").find((b) => b.startsWith("event: component"))!;
+      const line = raw.split("\n\n").filter((b) => b.startsWith("event: component")).at(-1)!;
       return (JSON.parse(line.split("\n").find((l) => l.startsWith("data: "))!.slice(6)) as { component: Record<string, unknown> }).component;
     };
     const agree = { type: "confirm", id: "agree1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] };
     expect(await streamed("sign_in", agree)).toMatchObject({ id: "agree1", agreeable: false });
     expect(await streamed("none", agree)).toMatchObject({ id: "agree1", agreeable: true });
-    // A confirm that agrees to no rules: nothing to refuse.
-    expect(await streamed("sign_in", { type: "confirm", id: "c2", text: "Send it?", options: [{ label: "Send", value: "send" }] })).toMatchObject({ id: "c2", agreeable: true });
+    // Its notice shown this turn, a row a rule, not yet stored in the chat: the stream counts what it showed, never a
+    // wrong `false`.
+    expect(await streamed("sign_in", agree, "this_turn")).toMatchObject({ id: "agree1", agreeable: true });
+    // A notice in neither: the stream says nothing, and the conversation read decides.
+    expect(await streamed("sign_in", { ...agree, agrees: "n9" })).not.toHaveProperty("agreeable");
+    // A confirm that asks for no Agree carries nothing; one that offers Agree under no notice is blind.
+    expect(await streamed("sign_in", { type: "confirm", id: "c2", text: "Send it?", options: [{ label: "Send", value: "send" }] })).not.toHaveProperty("agreeable");
+    expect(await streamed("none", { ...agree, agrees: undefined })).toMatchObject({ id: "agree1", agreeable: false });
+  });
+
+  // The apps' own rule, now tafs cloud's alone (30 Nov, no-blind-agree): an Agree under no notice, under a notice shown only
+  // after it, or under a notice with no row, is blind. Served so, and refused so, in a chat with no app too.
+  it("serves and refuses as blind an Agree under no notice, a notice shown after it, or a notice with no row", async () => {
+    const asked = async (shape: "no_agrees" | "notice_after" | "no_row") => {
+      const w = await world();
+      const run = await w.agents.api.startRun(T, COACH, "Set up Inbox summaries", { requester: { kind: "member", id: ANA }, session: w.session });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      const n1 = { type: "notice", id: "n1", text: shape === "no_row" ? " \n " : "Inbox summaries reads your messages.", rules: [] };
+      if (shape === "no_row") w.agents.show(stored, n1);
+      w.agents.ask(stored, { type: "confirm", id: "agree1", ...(shape === "no_agrees" ? {} : { agrees: "n1" }), text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
+      if (shape === "notice_after") w.agents.show(stored, n1);
+      return w;
+    };
+    for (const shape of ["no_agrees", "notice_after", "no_row"] as const) {
+      const w = await asked(shape);
+      const read = (await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>;
+      expect(read.find((c) => c.component.id === "agree1")?.component.agreeable, shape).toBe(false);
+      expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session }), shape).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+      expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session }), shape).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    }
   });
 
   // 5 Dec, the OPPO, as it was: the rules notice held two read rules, but its rule lines never reached its text, so the

@@ -547,17 +547,20 @@ things (`runtime/src/cloud/approval.ts`):
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
   covering a write after it is still refused as never agreed. No Agree goes through blind
   (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
-  in a message (409 `rules_blank`), when the notice isn't in the conversation, when its text has
-  fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
+  in a message (409 `rules_blank`), when the confirm names no notice in `agrees`, when the notice
+  isn't in the conversation at or before the confirm (the newest with that id counts), when its text
+  has no row, or fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
   isn't drawn; from `draft-the-card@86` each rule carries its own `line`, and kiff/agents' `show`
   writes the notice's text from them, one a row, so the rows never rest on Coach's line breaks),
   or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
   connection's approval shown, or a connection asked of planque), where it lists nothing the taf
   may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
   tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The conversation
-  read and the message stream serve each confirm's `agreeable` from the same check (`blindAgree`): `false` where
-  its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
-  leaves it out when it can't read the conversation, and the conversation read has it. From
+  read and the message stream serve `agreeable` on each confirm that asks for an Agree (it offers `agree`, or names
+  a notice), from the same check (`blindAgree`): `false` where its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
+  checks the stored conversation together with the cards it showed this turn (kiff/agents stores a turn's events after it
+  streams them). It leaves the field out when it can't read the conversation or finds no such notice, and the
+  conversation read has it. From
   `draft-the-card@87`, a tool KIFF doesn't know (its class rests on "unknown is closed" alone) that its app marks
   read-only gets its irreversible opening on its grant and a Card that counts its calls, so the approval can offer
   the person "It only reads" (KIFF shows `kind_floor: read` only there). Coach never signs that kind: only the person

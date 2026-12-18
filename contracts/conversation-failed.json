@@ -31,8 +31,7 @@
               "label": "Live"
             }
           ],
-          "waits": "owner",
-          "agreeable": true
+          "waits": "owner"
         },
         "answer": {
           "state": "answered",
@@ -75,8 +74,7 @@
                 "label": "Live"
               }
             ],
-            "waits": "owner",
-            "agreeable": true
+            "waits": "owner"
           },
           "answer": {
             "state": "answered",
