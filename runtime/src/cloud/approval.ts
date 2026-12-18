@@ -2213,7 +2213,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
       if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
       if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesFigures(built.tool), code: "built_ask" };
       if (built) {
-        // What the owner reads is KIFF's preview of exactly these bytes (qa-kiff's condition 1), and what KIFF previewed them
+        // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
         // over goes into the signed body. No preview, nothing is signed: read again.
         const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
         const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
