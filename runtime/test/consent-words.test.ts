@@ -7,8 +7,9 @@ import { LANGUAGES, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 // The AI consent names Claude's maker and points to the subprocessors page for who runs it, so moving between the
 // providers listed there needs no new consent; its words hold on the least protective of them (at most 30 days).
 describe("the AI consent's words", () => {
-  it("is version 4, the words that name the text and pictures of websites, and what's never pictured", () => {
-    expect(AI_CONSENT_VERSION).toBe("4");
+  it("is version 5, the words that name Coach's approved reads, the text and pictures of websites, and what's never pictured", () => {
+    expect(AI_CONSENT_VERSION).toBe("5");
+    expect(wordsIn("en").ai_consent_lines[3]).toContain("what your connected apps return to Coach for the reads you approve and to a taf while it works");
     expect(wordsIn("en").ai_consent_lines[3]).toContain("the text and pictures of websites");
     expect(wordsIn("en").ai_consent_lines[4]).toContain("never pictured");
   });
@@ -19,30 +20,41 @@ describe("the AI consent's words", () => {
     const w = wordsIn("en");
     const at = "2026-11-01T09:00:00.000Z";
     const v3 = aiConsentView({ at, version: "3" }, "en");
-    expect(v3).toMatchObject({ given: true, given_version: "3", version: "4" });
+    expect(v3).toMatchObject({ given: true, given_version: "3", version: "5" });
     expect(v3.words.lines).toEqual(w.ai_consent_lines_v3);
-    expect(v3.upgrade).toEqual({ whats_new: w.ai_consent_whats_new_v3, lines: w.ai_consent_lines });
+    expect(v3.upgrade).toEqual({ whats_new: `${w.ai_consent_whats_new_v3} ${w.ai_consent_whats_new_v4}`, lines: w.ai_consent_lines });
     const v2 = aiConsentView({ at, version: "2" }, "en");
     expect(v2.words.lines).toEqual(w.ai_consent_lines_v2);
-    expect(v2.upgrade?.whats_new).toBe(w.ai_consent_whats_new);
+    expect(v2.upgrade?.whats_new).toBe(`${w.ai_consent_whats_new} ${w.ai_consent_whats_new_v4}`);
+    // A yes at 4 is shown its own lines, and only what 5 names more clearly: Coach's approved reads.
     const v4 = aiConsentView({ at, version: "4" }, "en");
-    expect(v4.words.lines).toEqual(w.ai_consent_lines);
-    expect(v4).not.toHaveProperty("upgrade");
-    expect(v4).not.toHaveProperty("given_version");
+    expect(v4).toMatchObject({ given: true, given_version: "4", version: "5" });
+    expect(v4.words.lines).toEqual(w.ai_consent_lines_v4);
+    expect(v4.upgrade).toEqual({ whats_new: w.ai_consent_whats_new_v4, lines: w.ai_consent_lines });
+    expect(w.ai_consent_lines_v4[3]).not.toContain("to Coach for the reads you approve");
+    const v5 = aiConsentView({ at, version: "5" }, "en");
+    expect(v5.words.lines).toEqual(w.ai_consent_lines);
+    expect(v5).not.toHaveProperty("upgrade");
+    expect(v5).not.toHaveProperty("given_version");
     // Version 3's lines are the ones people said yes to: pictures named, the text not.
     expect(w.ai_consent_lines_v3[3]).toContain("pictures of websites");
     expect(w.ai_consent_lines_v3[3]).not.toContain("the text and pictures");
-    // A yes at 3 or 4 lets pictures be taken; one at 2 never did.
-    expect([allowsPictures({ at, version: "2" }), allowsPictures({ at, version: "3" }), allowsPictures({ at, version: "4" })]).toEqual([false, true, true]);
+    // A yes at 3, 4 or 5 lets pictures be taken; one at 2 never did.
+    expect(["2", "3", "4", "5"].map((version) => allowsPictures({ at, version }))).toEqual([false, true, true, true]);
   });
 
-  it("keeps versions 2 and 3's lines in every language, shown to whoever said yes to them until they answer 4", () => {
+  it("keeps versions 2, 3 and 4's lines in every language, shown to whoever said yes to them until they answer 5", () => {
     for (const lang of LANGUAGES) {
       const w = wordsIn(lang);
       expect(w.ai_consent_lines_v2, lang).toHaveLength(7);
       expect(w.ai_consent_lines_v3, lang).toHaveLength(7);
+      expect(w.ai_consent_lines_v4, lang).toHaveLength(7);
       expect(w.ai_consent_whats_new, lang).not.toBe("");
       expect(w.ai_consent_whats_new_v3, lang).not.toBe("");
+      expect(w.ai_consent_whats_new_v4, lang).not.toBe("");
+      // Version 5 changes only what's sent: every other line is version 4's, word for word.
+      expect(w.ai_consent_lines.filter((l, i) => i !== 3), lang).toEqual(w.ai_consent_lines_v4.filter((l, i) => i !== 3));
+      expect(w.ai_consent_lines[3], lang).not.toBe(w.ai_consent_lines_v4[3]);
     }
     expect(wordsIn("en").ai_consent_lines_v2[3]).not.toContain("pictures");
   });
@@ -64,7 +76,7 @@ describe("the AI consent's words", () => {
   // the consent can't be one of those lines (the owner's ruling: every app language, 3 Dec).
   it("is written in every language, none reading English's", () => {
     const keys = Object.keys(en).filter((k) => k.startsWith("ai_consent_"));
-    expect(keys.length).toBe(18);
+    expect(keys.length).toBe(20);
     for (const lang of LANGUAGES.filter((l) => l !== "en")) {
       const own = writtenIn(lang) as Record<string, unknown>;
       expect(keys.filter((k) => own[k] === undefined), lang).toEqual([]);
