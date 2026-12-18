@@ -305,3 +305,51 @@ describe("a stored yes, by its version", () => {
     }
   });
 });
+
+// Not now on what's new is the person's, kept on their record like the welcome's Let's go, so no app keeps it on a device
+// and another device doesn't ask again: once kept for the current version, `upgrade` isn't served, and the yes at the
+// earlier version still counts. Allow at the current version stays the only way to move the yes itself.
+describe("Not now on what's new (POST /v1/me/ai-consent/upgrade-seen)", () => {
+  const until = new Date(NOW.getTime() + 864e5);
+  const SEEN = "/v1/me/ai-consent/upgrade-seen";
+
+  it("keeps Not now for the current version, and stops serving what's new; the earlier yes still counts", async () => {
+    const w = world();
+    await w.coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "4" }, until);
+    expect((await call(w, "GET", "/v1/me/ai-consent", { token: "ana" })).body.consent.upgrade).toBeDefined();
+    const r = await call(w, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    expect(r.status).toBe(200);
+    expect(r.body.consent).toMatchObject({ given: true, given_version: "4", version: AI_CONSENT_VERSION });
+    expect(r.body.consent.upgrade).toBeUndefined();
+    // Read again, from any device: not shown again, and the yes at 4 still lets the tafs work.
+    const again = (await call(w, "GET", "/v1/me/ai-consent", { token: "ana" })).body.consent;
+    expect(again.upgrade).toBeUndefined();
+    expect(await aiConsentOf(w.coach, "t_acme", "u_ana")).toMatchObject({ version: "4" });
+    // Another person on the account is still shown theirs.
+    await w.coach.put(aiConsentKey("t_acme", "u_bo"), { at: NOW.toISOString(), version: "4" }, until);
+    expect((await call(w, "GET", "/v1/me/ai-consent", { token: "bo" })).body.consent.upgrade).toBeDefined();
+  });
+
+  it("is refused for an earlier version's screen, and keeps nothing where there's nothing new to show", async () => {
+    const w = world();
+    await w.coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "4" }, until);
+    // An old screen's Not now: its words changed, so it's read again, and what's new is still served.
+    const stale = await call(w, "POST", SEEN, { token: "ana", body: { version: "4" } });
+    expect(stale.status).toBe(409);
+    expect((await call(w, "GET", "/v1/me/ai-consent", { token: "ana" })).body.consent.upgrade).toBeDefined();
+    // With no yes, or a yes at the current version, there's nothing new: nothing is kept, and the view is as before.
+    const none = world();
+    expect((await call(none, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } })).body.consent).toMatchObject({ given: false });
+    expect(await none.coach.get(aiConsentKey("t_acme", "u_ana"))).toBeUndefined();
+    const current = world();
+    await current.coach.put(aiConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: AI_CONSENT_VERSION }, until);
+    await call(current, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    expect(await current.coach.get(aiConsentKey("t_acme", "u_ana"))).not.toHaveProperty("upgrade_seen");
+    // A later Allow moves the yes to the current version, and what's new is answered for good.
+    await call(w, "POST", SEEN, { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    await call(w, "POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    expect((await call(w, "GET", "/v1/me/ai-consent", { token: "ana" })).body.consent).toMatchObject({ given: true, version: AI_CONSENT_VERSION });
+    // A withdrawal and a yes at 4 again (an old store's): Not now kept for 5 isn't lost to it, nor carried to a new version.
+    expect(aiConsentView({ at: NOW.toISOString(), version: "4", upgrade_seen: "6" } as never, "en").upgrade).toBeDefined();
+  });
+});

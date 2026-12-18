@@ -107,6 +107,11 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   counts and still allows pictures; it is shown its own lines and `ai_consent_whats_new_v3` ("Said more clearly…")
   once. A yes at 2 is shown version 2's lines and the pictures what's-new, which now ends by
   saying the AI already reads the text of those websites.
+- **Not now on what's new is kept per person.** `POST /v1/me/ai-consent/upgrade-seen {version}` keeps the person's
+  Not now for the current version on their own record, as the welcome's Let's go is kept, so `upgrade` isn't served
+  again on any device; the yes at its earlier version still counts. A version other than the current one is refused
+  (409), so an old screen's Not now never hides a newer what's new; with no yes still given, or one already at the
+  current version, nothing is kept. Allow is still the only way to move the yes. The apps keep no Not now of their own.
 - **Version 5, Coach's approved reads.** Version 5's line on what's sent names what connected apps return to Coach
   for the reads the person approves, beside what they return to a taf while it works. Each such read was already
   asked for on its own, with the app and the read named, so nothing more is sent. A yes at 4 still counts and still
