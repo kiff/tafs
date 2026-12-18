@@ -15,10 +15,16 @@ export const APP = "web/0.1.0";
 
 const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+/**
+ * Whether KIFF takes this browser's pairing yet (`platform: "web"`, `kind: "browser"`): not until its follow-up to cloud#818
+ * lands, so Add this computer is offered only against the local fake. Turn it on when KIFF's pairing takes it.
+ */
+export const PAIRING_LIVE = false;
+
 /** The hosts and the way back for this page: the real ones, or the local fake's, on this machine with `?fake` only. */
 export function hostsFor(location) {
   if (LOCAL.has(location.hostname) && new URLSearchParams(location.search).has("fake")) {
-    return { kiff: location.origin + "/fake/kiff", cloud: location.origin + "/fake/cloud", back: location.origin + location.pathname + "?fake" };
+    return { kiff: location.origin + "/fake/kiff", cloud: location.origin + "/fake/cloud", back: location.origin + location.pathname + "?fake", pairing: true };
   }
-  return { ...HOSTS, back: RETURN };
+  return { ...HOSTS, back: RETURN, ...(PAIRING_LIVE ? { pairing: true } : {}) };
 }

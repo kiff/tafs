@@ -1,0 +1,213 @@
+// Milestone 3, Needs you, end to end against the local fake: KIFF's held calls drawn, the clock counting down, Refuse asked
+// first then signed with the device key (the fake checks the answer's signature as KIFF does), the list read again.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { serve, defaultHolds } from "../fake/server.mjs";
+
+let browser, fake;
+before(async () => {
+  fake = await serve(0);
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  fake?.server.close();
+});
+
+test("Needs you draws KIFF's holds; Refuse asks first, signs with the device key, and the list is read again", async () => {
+  fake.state.holds = defaultHolds();
+  const ctx = await browser.newContext({ locale: "en-US" });
+  const p = await ctx.newPage();
+  const problems = [];
+  p.on("pageerror", (e) => problems.push(String(e)));
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  await p.waitForSelector("tr[data-taf]");
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-hold=exc_refund_1]");
+  const card = p.locator("[data-hold=exc_refund_1]");
+  assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*Over the €500.*The taf says.*Order 1042.*Nothing is sent until you approve/s);
+  assert.match(await p.textContent("main"), /1 held call can't be shown here/);
+  assert.equal(await p.locator("[data-hold=exc_buy_1] button.refuse").count(), 0, "a purchase isn't refused from here");
+  const first = await card.locator(".clock").textContent();
+  await p.waitForFunction((f) => document.querySelector("[data-hold=exc_refund_1] .clock").textContent !== f, first);
+  // Cancel signs nothing.
+  await card.locator("button.refuse").click();
+  await p.click("#refuse-cancel");
+  assert.deepEqual(fake.state.refused, []);
+  await card.locator("button.refuse").click();
+  await p.click("#refuse-confirm");
+  await p.waitForFunction(() => !document.querySelector("[data-hold=exc_refund_1]"));
+  assert.deepEqual(fake.state.refused, ["exc_refund_1"]);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+async function signedIn() {
+  const ctx = await browser.newContext({ locale: "en-US" });
+  const p = await ctx.newPage();
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  await p.waitForSelector("tr[data-taf]");
+  return { ctx, p };
+}
+
+test("add this browser with the phone: a new key's QR, the phone signs, the new session is kept and the old one ended", async () => {
+  fake.state.holds = defaultHolds();
+  const { ctx, p } = await signedIn();
+  const oldToken = [...fake.state.sessions.keys()].pop();
+  await p.click("#needs-you");
+  await p.waitForSelector("#pair");
+  const offers = fake.state.offers.size;
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  assert.match(await p.textContent("#check-code"), /^[A-Z2-7]{6}$/);
+  assert.match(await p.textContent("h1"), /Add this computer with your phone/);
+  // The QR is offered to KIFF once the page claims it; the phone then signs it.
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
+  const signed = await (await fetch(`${fake.url}/fake/phone/approve`)).json();
+  assert.ok(signed.offer.pub.length > 40, "the phone signed this browser's new key");
+  await p.waitForSelector("[data-hold=exc_refund_1]", { timeout: 15000 });
+  assert.equal(await p.locator("#pair").count(), 0, "it asks its phone now: no Add");
+  assert.ok(!fake.state.sessions.has(oldToken), "the old view-only session is ended at KIFF");
+  // The held list was read with a signature the fake checked against the new key.
+  assert.ok(fake.state.calls.filter((c) => c === "GET /fake/kiff/v1/me/card-exceptions").length >= 2);
+  await ctx.close();
+});
+
+test("Cancel on the QR changes nothing: the old key and session stay", async () => {
+  const { ctx, p } = await signedIn();
+  const token = [...fake.state.sessions.keys()].pop();
+  await p.click("#needs-you");
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  await p.click("#pair-cancel");
+  await p.waitForSelector("#pair");
+  assert.ok(fake.state.sessions.has(token));
+  await ctx.close();
+});
+
+async function pairedOnNeedsYou() {
+  const { ctx, p } = await signedIn();
+  await p.click("#needs-you");
+  const offers = fake.state.offers.size;
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  // The phone signs this page's own new code, once KIFF has seen it claimed.
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
+  await fetch(`${fake.url}/fake/phone/approve`);
+  await p.waitForSelector("[data-ask=exc_refund_1]", { timeout: 15000 });
+  return { ctx, p };
+}
+
+test("Approve once asks the phone: the ask names the hold with no body; approved on the phone, the hold goes", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  assert.equal(await p.locator("[data-hold=exc_buy_1] [data-ask]").count(), 0, "a purchase is never asked from here");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  assert.match(await p.textContent("[data-hold=exc_refund_1] .ask"), /Sent to Ana's iPhone\. Approve it there\./);
+  const asked = [...fake.state.asks.values()].at(-1);
+  assert.equal(asked.hold, "exc_refund_1");
+  await fetch(`${fake.url}/fake/phone/answer?status=done`);
+  await p.waitForFunction(() => !document.querySelector("[data-hold=exc_refund_1]"), null, { timeout: 10000 });
+  await ctx.close();
+});
+
+test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused computer names the phone", async () => {
+  fake.state.holds = defaultHolds();
+  const { ctx, p } = await pairedOnNeedsYou();
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await fetch(`${fake.url}/fake/phone/answer?status=declined`);
+  await p.waitForFunction(() => /Declined on Ana's iPhone/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""), null, { timeout: 10000 });
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await p.click("[data-cancel=exc_refund_1]");
+  await p.waitForFunction(() => /Cancelled\. Nothing changed\./.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
+  assert.ok(fake.state.calls.some((c) => c.startsWith("cancelled ")));
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = "asks_paused";
+  await p.click("#back");
+  await p.click("#needs-you");
+  await p.waitForSelector("[data-ask=exc_refund_1]");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForFunction(() => /can't ask Ana's iPhone for now/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 0, "no Ask again while paused");
+  fake.state.askRefusal = undefined;
+  await ctx.close();
+});
+
+test("one ask at a time: while one card's ask waits, the others offer no Approve once; a hold no app asks for offers none", async () => {
+  const holds = defaultHolds();
+  holds.push({ ...holds[0], id: "exc_refund_2", created_at: "2026-12-18T04:02:00Z" });
+  holds.push({ ...holds[0], id: "exc_install_1", action: "version_install", created_at: "2026-12-18T04:03:00Z" });
+  fake.state.holds = holds;
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  await p.waitForSelector("[data-ask=exc_refund_2]");
+  assert.equal(await p.locator("[data-hold=exc_install_1] [data-ask]").count(), 0, "an install is never asked from here");
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  assert.equal(await p.locator("[data-hold=exc_refund_2] [data-ask]").count(), 0, "no second ask while one waits");
+  await p.click("[data-cancel=exc_refund_1]");
+  await p.waitForSelector("[data-ask=exc_refund_2]");
+  await ctx.close();
+});
+
+test("a phone on another account never switches this browser: its session is signed out at KIFF, the old one stays", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.pairTenant = "01othertenant000000000000";
+  const { ctx, p } = await signedIn();
+  const before = fake.state.sessions.size;
+  await p.click("#needs-you");
+  const offers = fake.state.offers.size;
+  await p.click("#pair");
+  await p.waitForSelector("#check-code");
+  for (let i = 0; i < 40 && fake.state.offers.size === offers; i++) await p.waitForTimeout(250);
+  await fetch(`${fake.url}/fake/phone/approve`);
+  await p.waitForSelector("#pair-again", { timeout: 15000 });
+  assert.match(await p.textContent("[role=alert]"), /Your phone couldn't add this computer/);
+  assert.equal(fake.state.sessions.has(fake.state.claimed.at(-1)), false, "the other account's session is signed out");
+  assert.equal(fake.state.sessions.size, before, "the old session stays");
+  fake.state.pairTenant = undefined;
+  await ctx.close();
+});
+
+test("Approve once clicked twice sends one ask", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  const asks = fake.state.asks.size;
+  await p.dblclick("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await p.waitForTimeout(300);
+  assert.equal(fake.state.asks.size, asks + 1);
+  await p.click("[data-cancel=exc_refund_1]");
+  await ctx.close();
+});
+
+test("an ask that runs out is never sent again by itself: no answer, Ask again shown, still one ask", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  const asks = fake.state.asks.size;
+  await p.click("[data-ask=exc_refund_1]");
+  await p.waitForSelector("[data-cancel=exc_refund_1]");
+  await fetch(`${fake.url}/fake/phone/answer?status=expired`);
+  await p.waitForFunction(() => /no answer/i.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""), null, { timeout: 10000 });
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 1, "Ask again is offered");
+  // Long enough for two of the page's 2-second reads: nothing is sent again.
+  await p.waitForTimeout(4500);
+  assert.equal(fake.state.asks.size, asks + 1, "one ask, never re-sent by itself");
+  await ctx.close();
+});

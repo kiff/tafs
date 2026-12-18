@@ -111,6 +111,11 @@ final class ConnectionSheetTests: XCTestCase {
         let none = AppModel.connectionGroups(grants, taf: { names[$0.request.agent] }, attention: { _ in false })
         XCTAssertEqual(none.tafs.map(\.taf), ["chargebacks", "Refunds", "Save Cancels"], "by name alone when none needs attention")
         XCTAssertTrue(AppModel.connectionGroups([], taf: { _ in nil }, attention: { _ in false }).tafs.isEmpty)
+
+        // Two grants planque sent with no agent are never pooled under "": each is its own group.
+        let agentless = [try g("g8", #"{"server":"https://mcp.stripe.com","tools":null}"#), try g("g9", #"{"server":"https://mcp.stripe.com"}"#)]
+        let apart = AppModel.connectionGroups(agentless, taf: { ["g8": "Refunds", "g9": "Payouts"][$0.id] }, attention: { _ in false })
+        XCTAssertEqual(apart.tafs.map { $0.grants.map(\.id) }, [["g9"], ["g8"]], "two groups, by name")
     }
 
     /// Where tafs cloud places a connection (`connections`), its taf's name heads the section. One it doesn't place (a request
