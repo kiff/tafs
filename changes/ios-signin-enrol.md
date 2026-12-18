@@ -1,0 +1,1 @@
+- **iPhone and iPad: signing in to an app works on an account's first connection.** Signing in to an app from Coach no longer stops at "Start from Connected apps on this iPhone first" on a phone not yet set up for the account. The app sets the phone up there and then, behind a Face ID, and goes on to the app's own sign-in page.
