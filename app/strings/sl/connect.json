@@ -68,6 +68,7 @@
   "connect.connecting_again_asks_you_approve": " Ponovna povezava vas znova prosi za odobritev in prijavo.",
   "connect.connection_is": "Ta povezava je {status}.",
   "connect.connection_is_because": "Ta povezava je {status}: {reason}",
+  "connect.connection_not_on_phone": "Te povezave ni v tem telefonu.",
   "connect.connections_could_not_disconnected_disconnect": " Dostopa do {left} njegovih aplikacij ni bilo mogoče odstraniti: odstranite ga v Poveži aplikacije.",
   "connect.connections_disconnected": " Njegov dostop do aplikacij je odstranjen.",
   "connect.could_not_cleared_try_again": "{left} ni bilo mogoče počistiti. Poskusite znova.",

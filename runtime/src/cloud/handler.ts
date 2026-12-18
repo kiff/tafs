@@ -124,7 +124,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, MONEY_LOOKUP_OFF, moneyLookupsOff, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, MONEY_LOOKUP_OFF, moneyLookupsOff, moneyWriteClosed, moneyClassLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -7062,7 +7062,11 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   }
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
-    told = await tellCoach(me, taf, card, component, outcome.answer, deps);
+    // Beside the approval of a connection's tools, the ones KIFF classes money, by KIFF's own list read now (moneyClassLine).
+    const classLine = outcome.answer === "approved" && outcome.connection
+      ? moneyClassLine(outcome.connection.tools, classesOf(await gatewayConnections(bearer(event), deps.fetch ?? fetch, deps.kiffGateway).catch(() => undefined)))
+      : "";
+    told = await tellCoach(me, taf, card, component, classLine ? `${outcome.answer}; ${classLine}` : outcome.answer, deps);
     await keepApprovalNote(deps, me.tenantID, card.session, component, outcome.answer, outcome.note);
   } catch (err) {
     // The card stopped waiting while the person approved (a message started a new run before this came in): the
@@ -9847,6 +9851,12 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
 async function lookupsHold(event: HTTPEvent, n: number, cards: unknown[], deps: Deps): Promise<void> {
   const conns = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway).catch(() => undefined);
   if (!conns) return;
+  // A money write whose grant opens no money is closed at every call (moneyWriteClosed), as Approve's built Cards never are.
+  const closed = moneyWriteClosed(cards, conns);
+  if (closed) {
+    const its = n ? `version ${n}'s Card` : "this version's Card";
+    throw new HTTPError(409, `${its}: "${closed}" moves money, and KIFF refuses every call of it unless each Card covering it opens money. Give its grant opens [{class: "money"}], with within: true only where its agreed rule has figures, as draft-the-card says. Draft ${its} again that way, change nothing else, and show the new version.`, { code: "money_write_closed" });
+  }
   const classes = classesOf(conns);
   const reads = [{ request: { tools: conns.filter((c) => c.read_only === true).map((c) => ({ name: c.name, read_only: true })) } }] as unknown as ApprovalGrant[];
   const off = moneyLookupsOff(cards, reads, classes);

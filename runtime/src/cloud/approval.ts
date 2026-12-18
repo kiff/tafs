@@ -205,7 +205,7 @@ export function unagreedRefusal(notice: string, grant: ApprovalGrant, lang: Lang
 }
 
 async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   // The conversation's rules are read once, for the money Cards and for the rules' own checks.
   if (ctx.rulesAgreement) {
     const read = ctx.rulesAgreement;
@@ -274,7 +274,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // Coach hears the name to draft it with. Before the stray check: another grant's tool by that name would pass it.
     const renamed = vendorNameOnCard(grant, others, draft.cards, inForce);
     if (renamed) {
-      return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.action, renamed.name), code: "vendor_name" };
+      return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.name), code: "vendor_name" };
     }
     // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
     // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
@@ -500,7 +500,7 @@ function copiedCap(cards: MoneyCard[]): boolean {
  */
 async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Decision & { code?: string; given?: { action: string; cards: unknown[] } } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
   try {
     agreement = await ctx.rulesAgreement();
@@ -726,6 +726,28 @@ export const UNASKED_SAID = "This is a change the owner didn't ask for: before t
  */
 export const LOOKUPS_STILL_ASK = "Say the lookups still ask the owner each time.";
 
+/**
+ * The first money write a set of Cards leaves closed: a tool KIFF's connection list serves as money that doesn't only read,
+ * on a grant that opens no money. KIFF applies every Card covering a call, and closes money on any that doesn't open it, so
+ * every call is refused (`mandate_category_closed`) whatever the figures. Approve builds these Cards from the agreed rules
+ * (money_cards); a version's Cards reach the owner through try, switch and install with none of that, so they're read here
+ * (the Setup Eval 50268317477: version 2 revised the refund's Card, and its trial's refund was refused as outside the authority).
+ */
+export function moneyWriteClosed(cards: readonly unknown[], connections: ReadonlyArray<{ name?: unknown; class?: unknown; read_only?: unknown }>): string | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const writes = new Set(connections.filter((c) => fold(c.class) === "money" && c.read_only !== true).map((c) => fold(c.name)));
+  for (const card of cards) {
+    const grants = (card as { grants?: unknown } | null)?.grants;
+    for (const g of Array.isArray(grants) ? grants as Array<{ action?: unknown; opens?: unknown }> : []) {
+      const action = typeof g.action === "string" ? g.action : "";
+      if (!writes.has(fold(action))) continue;
+      const opens = Array.isArray(g.opens) ? g.opens as Array<{ class?: unknown }> : [];
+      if (!opens.some((o) => fold(o?.class) === "money")) return action;
+    }
+  }
+  return undefined;
+}
+
 export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 
 /**
@@ -799,6 +821,18 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
  */
 async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
   return classesOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined));
+}
+
+/**
+ * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read at
+ * that moment, never a name or a table of tafs'. Coach proposes the rules after this, so a money lookup is its own rule in the
+ * notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list agreed inside a
+ * shared reads total, then refused onto a Card of its own). Empty when none is money, or when KIFF's list can't be read.
+ */
+export function moneyClassLine(tools: readonly string[], classes: ReadonlyMap<string, string>): string {
+  const money = tools.filter((t) => classes.get(t.trim().toLowerCase()) === "money");
+  if (!money.length) return "";
+  return `KIFF classes ${money.map((t) => `"${t}"`).join(", ")} money: a read among them is a money lookup, a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
@@ -1292,6 +1326,28 @@ export function approvalWords(lang: Lang = "en") {
 /** The words in English: what a test or a caller without a request reads. */
 export const WORDS = approvalWords("en");
 
+/**
+ * The approval words with every tool a note names read by its title, as the approval names it: planque's `title`, found
+ * among the grants by KIFF's name or else the vendor's. A person never reads KIFF's name, such as "read_charge" (Setup Eval
+ * run 9). Only the note changes: the answer Coach reads keeps KIFF's names, which it drafts with. A name no grant titles, a
+ * title already, an app or a figure is said as it is.
+ */
+export function titledWords(lang: Lang | undefined, grants: ApprovalGrant[]): ReturnType<typeof approvalWords> {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const titles = new Map<string, string>();
+  for (const key of ["name", "tool"] as const) {
+    for (const g of grants) for (const t of g.request.tools ?? []) {
+      const title = t.title?.trim();
+      const name = fold(t[key]);
+      if (title && name && !titles.has(name)) titles.set(name, title);
+    }
+  }
+  const W = approvalWords(lang);
+  if (!titles.size) return W;
+  const titled = (v: unknown) => (typeof v === "string" ? titles.get(fold(v)) ?? v : v);
+  return Object.fromEntries(Object.entries(W).map(([k, v]) => [k, typeof v === "function" ? (...a: unknown[]) => (v as (...a: unknown[]) => string)(...a.map(titled)) : v])) as typeof W;
+}
+
 export class ApprovalError extends Error {
   /** `code`, when set, is what the app acts on beside the words: critical_key_required, window_required. */
   constructor(readonly status: number, message: string, readonly code?: string) {
@@ -1463,7 +1519,7 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
  */
 async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
-  const W = approvalWords(ctx.lang);
+  const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
   try {
     agreement = await ctx.rulesAgreement();

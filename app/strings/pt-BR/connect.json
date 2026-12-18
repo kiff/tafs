@@ -35,6 +35,7 @@
   "connect.connecting_again_asks_you_approve": " Conectar novamente pede que você aprove e entre novamente.",
   "connect.connection_is": "Esta conexão está {status}.",
   "connect.connection_is_because": "Esta conexão está {status}: {reason}",
+  "connect.connection_not_on_phone": "Esta conexão não está neste telefone.",
   "connect.connections_could_not_disconnected_disconnect": " Não foi possível remover o acesso a {left} dos seus apps: remova-o em Conectar apps.",
   "connect.connections_disconnected": " O seu acesso aos apps foi removido.",
   "connect.could_not_connected": "Não foi possível conectar {vendor}: {why}",

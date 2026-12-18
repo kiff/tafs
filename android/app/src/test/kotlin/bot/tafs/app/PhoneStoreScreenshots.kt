@@ -169,7 +169,7 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     compose.setContent {
       phoneTheme {
         Box(Modifier.fillMaxSize().background(Theme.background)) {
-          bot.tafs.app.views.ConnectAppsSheet(model.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = {}, onClose = {}, onDisconnect = {})
+          bot.tafs.app.views.ConnectAppsSheet(model.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = { _ -> }, onClose = {}, onDisconnect = {})
         }
       }
     }
