@@ -1,3 +1,5 @@
 - **Android: the onboarding switch is gone.** The welcome with its one tick, the sign-in inside tafs, the cards and the first Home have been on in every build; the code for the switch being off, and the hand-run debug build that turned it on, are removed. Nothing a person sees changes.
 - **Android reads a computer's ask for Coach's tools step:** an ask for the gateway's batch of the control server's tools is recognised; any other batch, or the same routes on another host, is never drawn.
 - **Android answers a computer's ask for Coach's tools step:** it's drawn with KIFF's own lines for the phone's own Coach start, only when the asked batch is that start's own, and Approve starts Coach through the phone's own start under one fingerprint.
+- **Connected apps' Ask Coach opens a new conversation with the app's line written in** ("Help me connect {app} for a taf."), nothing sent, and the sheet says why apps connect through Coach.
+- **A draft's lines by category are read under KIFF's name, `category_lines`:** since KIFF renamed them, Android drew each Card's own lines in place of KIFF's groups.
