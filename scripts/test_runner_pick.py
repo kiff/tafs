@@ -97,7 +97,7 @@ def block(workflow, job):
     with open(os.path.join(HERE, "..", ".github", "workflows", workflow), encoding="utf-8") as f:
         text = f.read()
     # The job's lines, up to the next job (a line at two spaces' indent: a key or a comment).
-    return re.split(r"\n\n  (?=[a-z#])", text.split("\n  %s:\n" % job, 1)[1], 1)[0]
+    return re.split(r"\n\n  (?=[a-z#])", text.split("\n  %s:\n" % job, 1)[1], maxsplit=1)[0]
 
 
 class Wiring(unittest.TestCase):
