@@ -1397,6 +1397,9 @@ answered:
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
   The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
   Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
+  What's left is KIFF's own figure, `remaining` on each total and calls count as tafs cloud's Home passes it on, never the limit
+  minus what's used; with none (use not read), the face shows the limit and "use unavailable". Only a card the app builds itself
+  with no KIFF behind it (the sample, a draft, an older tafs cloud's lines: `TafCard.merged`) works out its own.
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the

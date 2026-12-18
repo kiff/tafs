@@ -217,10 +217,10 @@ object KiffMapping {
           rules = c.rules.map(::rule),
           total = c.total?.let { t ->
             amount(t.limit)?.let { limit ->
-              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords)
+              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords, amount(t.remaining))
             }
           },
-          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
+          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText, remaining = it.remaining) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
           // KIFF's own words for a single Card in force, each line with no direction character, as the signing screens draw them.

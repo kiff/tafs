@@ -37,6 +37,8 @@ data class HomeRule(
 data class HomeTotal<V>(
   val limit: V,
   val used: V? = null,
+  /** What's left of [limit] this window, as KIFF says it (never below zero); absent where use wasn't read. Never limit minus used. */
+  val remaining: V? = null,
   val window: String = "day",
   @SerialName("extra_room") val extraRoom: V? = null,
   @SerialName("base_limit") val baseLimit: V? = null,
