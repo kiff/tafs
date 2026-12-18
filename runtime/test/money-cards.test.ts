@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { cardsFromRules, cardsKeepRule, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -201,6 +201,12 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 50, window: "calendar_day" }]), agreed)).toMatchObject({ limit: 50, window: "calendar_day" });
     expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 5, window: "rolling_1h" }]), agreed)).toMatchObject({ limit: 5, window: "rolling_1h" });
     expect(countOnAmountWrite(stripe, built.cards, [])).toMatchObject({ limit: 5, window: "calendar_day" });
+    // "5 a day" alone, refused, with no most for each refund: no Card KIFF would take (it limits no amount), so the rules
+    // say what's missing and Coach asks the owner, never a Card error at KIFF's draft.
+    expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [five] }, "create_refund", AGENT)).toBe("refused_bound");
+    // As the rules reach it: asking past €50 each, refused past 5 a day. The refused Card would hold the count alone.
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, five] }], AGENT)).toMatchObject([{ action: "create_refund", unbuilt: "refused_bound" }]);
+    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call's amount");
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {

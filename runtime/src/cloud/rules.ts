@@ -871,7 +871,7 @@ export interface MoneyCard {
  * beside it for KIFF's count, a count of a money tool's calls (its limits are its amounts), or Cards that wouldn't hold the
  * rule's figures as stated (cardsKeepRule).
  */
-export type MoneyUnbuilt = "refused_total" | "held_bound" | "held_total" | "unkept";
+export type MoneyUnbuilt = "refused_total" | "refused_bound" | "held_bound" | "held_total" | "unkept";
 
 /** A money tool's Cards, as the agreed rules give them, or why they can't be. `tool` is named as the connection titles it. */
 export type MoneyCards = { tool: string; action: string } & ({ cards: MoneyCard[] } | { unbuilt: MoneyUnbuilt });
@@ -972,6 +972,9 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   if (refused.length) {
     const totals = refused.filter((l) => l.window !== "call").map(total);
     if (!totals.length) return "refused_total";
+    // A count of its calls is a money call's total (BoundedMoney), never its only limit: KIFF refuses a money tool's Card
+    // that limits no amount, since each call under the count could move any amount.
+    if (!refused.some((l) => summed(l.quantity))) return "refused_bound";
     out.push(card("refused", refused.filter((l) => l.window === "call").map(cap), totals));
   }
   if (asked.length) {

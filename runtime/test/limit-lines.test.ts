@@ -294,15 +294,20 @@ describe("a money figure's line takes its Card's unit", () => {
     // count, or a sum the call carries), and the rules build the count as the Card's day total (moneyCardsOf), so the rule
     // is bounded twice and its figures are said as any rule's: the owner's "up to 10 a day" is what the Card holds.
     const capCard = { on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }] }] };
-    const countCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
+    // Both refused: one Card holds the cap and the count (KIFF checks each Card on its own amount, UncappedAmounts).
+    const bothCard = { on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 500, unit: "EUR", scale: 2 }] }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }] };
     const say = (limits: unknown[], cards: unknown[], lang: never = "en" as never) => {
       const rule = { ...refunds, limits };
       return noticeLimitLines(notice([rule]), lang, cardUnitOf([grant], cards, [rule as never]))?.map((l) => l.line);
     };
     const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" };
     const ten = { quantity: "count", window: "calendar_day", limit: 10, over: "refuse" };
-    expect(cardsFromRules([grant], [{ ...refunds, limits: [each, ten] } as never], "refunds-x")[0]).toHaveProperty("cards");
-    expect(say([each, ten], [capCard, countCard])).toEqual(["Refunds: up to €5.00 each time; past that, it asks you", "Refunds: up to 10 a day; past that, it's refused"]);
+    const eachRefused = { ...each, over: "refuse" };
+    expect(cardsFromRules([grant], [{ ...refunds, limits: [eachRefused, ten] } as never], "refunds-x")[0]).toHaveProperty("cards");
+    expect(say([eachRefused, ten], [bothCard])).toEqual(["Refunds: up to €5.00 each time; past that, it's refused", "Refunds: up to 10 a day; past that, it's refused"]);
+    // Asking past the cap but refused past the count: the refused Card would hold the count alone, which KIFF refuses for a
+    // money tool, so the rules say what's missing (refused_bound) and Coach asks the owner for a refused cap.
+    expect(cardsFromRules([grant], [{ ...refunds, limits: [each, ten] } as never], "refunds-x")[0]).toMatchObject({ unbuilt: "refused_bound" });
     // A count of 0 (every call asks) is no total: the rule isn't bounded twice, and every refund asks.
     expect(say([each, { ...ten, limit: 0, over: "ask" }], [capCard])?.[0]).toBe("Refunds: every one asks you first");
   });
