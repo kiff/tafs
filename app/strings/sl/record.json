@@ -69,6 +69,7 @@
   "record.extra_room": "Dodaten prostor od vas · {at} · {summary}",
   "record.extra_room_detail": "Njegova Card je dobila prostor za to skupno vsoto, dokler se ne ponastavi. Če klic presega tudi omejitev za en klic, je zaradi tega znova zadržan",
   "record.filter.all": "Vse",
+  "record.filter.all_activity": "Vsa dejavnost",
   "record.filter.done": "Opravljeno",
   "record.filter.held": "Zadržano",
   "record.filter.money_moved": "Premaknjen denar",

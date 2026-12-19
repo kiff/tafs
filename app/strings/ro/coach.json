@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Nu găsește lucrul pe care ar trebui să-l facă",
   "coach.improve.how_is_it_going": "Cum merge?",
   "coach.improve.why_refused": "De ce a fost ceva refuzat sau reținut?",
+  "coach.improve_a_taf": "Îmbunătățiți un taf",
   "coach.improve_line": "Spuneți ce ar trebui să se schimbe sau întrebați cum merge. Modul Coach pornește de la ce a făcut {name} și ce îi permite Cardul.",
   "coach.improve_no_files": "Fișierele pleacă cu următorul mesaj: trimiteți-l mai întâi pe acesta, apoi atașați-le.",
   "coach.improve_taf": "Îmbunătățiți {taf}",

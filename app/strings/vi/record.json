@@ -63,6 +63,7 @@
   "record.extra_room": "Bạn cấp thêm dư địa · {at} · {summary}",
   "record.extra_room_detail": "Card của nó đã có dư địa cho tổng này, cho đến khi được đặt lại. Nếu còn vượt giới hạn cho một lượt gọi, lượt gọi vẫn bị giữ lại vì điều đó",
   "record.filter.all": "Tất cả",
+  "record.filter.all_activity": "Mọi hoạt động",
   "record.filter.done": "Đã làm",
   "record.filter.held": "Đang giữ",
   "record.filter.money_moved": "Tiền đã chuyển",

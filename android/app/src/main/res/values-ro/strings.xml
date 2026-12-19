@@ -540,7 +540,6 @@
     <string name="card_ended_on">Încheiat pe %1$s</string>
     <string name="card_ends">Se încheie</string>
     <string name="card_extra_room">+%1$s spațiu suplimentar %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s spațiu suplimentar "</string>
     <string name="card_extra_room_until">+%1$s spațiu suplimentar până la %2$s</string>
     <string name="card_figure_left">au rămas %1$s</string>
     <plurals name="card_heading">
@@ -659,6 +658,7 @@
     <string name="card_window_this_week">săptămâna aceasta</string>
     <string name="card_window_today">azi</string>
     <string name="card_within_card">în limitele Cardului</string>
+    <string name="card_words_unread">Textul KIFF pentru acest Card nu a putut fi citit.</string>
     <string name="chat_answer_copy_label">Copiați acest răspuns</string>
     <string name="chat_answer_more">Mai multe acțiuni</string>
     <string name="chat_answered_card_above">Ați scris în schimb</string>
@@ -1019,6 +1019,7 @@
     <string name="coach_improve_cant_find_work">Nu găsește lucrul pe care ar trebui să-l facă</string>
     <string name="coach_improve_how_is_it_going">Cum merge?</string>
     <string name="coach_improve_why_refused">De ce a fost ceva refuzat sau reținut?</string>
+    <string name="coach_improve_a_taf">Îmbunătățiți un taf</string>
     <string name="coach_improve_line">Spuneți ce ar trebui să se schimbe sau întrebați cum merge. Modul Coach pornește de la ce a făcut %1$s și ce îi permite Cardul.</string>
     <string name="coach_improve_no_files">Fișierele pleacă cu următorul mesaj: trimiteți-l mai întâi pe acesta, apoi atașați-le.</string>
     <string name="coach_improve_taf">Îmbunătățiți %1$s</string>
@@ -2538,6 +2539,7 @@
     <string name="record_extra_room">Spațiu suplimentar de la dvs. · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Cardul său a primit spațiul pentru acest total, până se resetează. Dacă depășește și limita pentru un apel, apelul este reținut din nou pentru aceasta</string>
     <string name="record_filter_all">Toate</string>
+    <string name="record_filter_all_activity">Toată activitatea</string>
     <string name="record_filter_done">Făcute</string>
     <string name="record_filter_held">Reținute</string>
     <string name="record_filter_money_moved">Bani transferați</string>
