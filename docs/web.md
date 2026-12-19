@@ -269,7 +269,7 @@ the sidebar's Halt all.
   with the whole account says nothing more.
 - **Not yet:** the Mac's drawing for every taf halted (the web carries no boards yet).
 
-## The Record (`web/src/record.js`, `web/src/ui/record.js`)
+## The Record (`web/src/record.js`, `web/src/recordlines.js`, `web/src/receipt.js`, `web/src/ui/record.js`, `web/src/ui/receipt.js`)
 
 The Mac's `Record` and `RecordView`, from the iPad's: every call the person's tafs made, newest first, opened from the
 sidebar's Record row.
@@ -285,7 +285,16 @@ sidebar's Record row.
   `calendar.yesterday_date`). Under All, a day's reads of data (KIFF's `call.read_only`) fold into one line
   (`record.reads`, Show and Hide), drawn after the day's other calls once shown. A call's line: its kind's dot (done,
   approved and started green; refused, revoked and not done red; done in tafs dim; the rest amber), its taf's colour,
-  "Taf · what it did · amount", its time, then tafs cloud's words for it.
+  "Taf · what it did · amount", its time, then its second line, and "KIFF receipt" (`receipt.kiff_receipt`) where KIFF
+  says it signed one. Every line but one done in tafs is a button that opens its sheet.
+- **A line's second line** (`line`, the Mac's `RecordLines`): what it acted on once named ("invoice …ABCDE"); then, for a
+  held call KIFF no longer holds, "no longer waiting · nothing sent"; else, for a call with a receipt or an answer, who
+  decided ("within its Card", "approved by you", "refused by an admin", by KIFF's role, never by name) and what became
+  of it ("done", "nothing sent"); else tafs cloud's words. Held or not is KIFF's held list
+  (`GET /v1/me/card-exceptions?status=held`, by proposal, a Card unit request left out): until it's read, or when one
+  of its calls doesn't read, every held line still waits. A line is named only from the person's listed tafs' calls
+  (`GET /v1/tafs/{id}/calls`), by the value whose SHA-256 is KIFF's `on_hash`; a taf whose calls can't be read keeps its
+  lines unnamed.
 - **More:** the next page loads once the list's end comes into view; a group already shown takes its calls at its end.
   A cursor tafs cloud refuses (409, a call made since) reads the list again from the top. With no next page, the end's
   words (`end_words`); with no call, `none_words`, else `common.nothing_yet`. A list that can't be read says so
@@ -304,8 +313,28 @@ sidebar's Record row.
   red and in tafs cloud's words (`failed`). Then every step, oldest first, with no case link. A case that can't be read
   says why in tafs cloud's words. The Record never sends anything again itself: a step's retry is its next step,
   through the taf.
-- **Not yet:** a call's receipt sheet and its second line (who decided, the result, what it acted on,
-  no longer waiting), a day's spent sum, and Export receipts.
+- **A line's sheet** (`receiptSheet`, the Mac's `ReceiptSheet`): a dialog with how it went in its kind's colour, Done
+  (and Escape, which put focus back on the line), the line's title and amount, then its facts (taf, when, on, outcome,
+  KIFF's why, decided by) and Open in the taf's chat for a listed taf. A search's hit or a case's step opens it too when
+  KIFF's call names its taf; over a case, it opens over the case's sheet. For a line with a receipt:
+  - **The receipt** is KIFF's signed read `GET /v1/receipts/{trace_id}` (`readBytes`: its bytes as KIFF wrote them, never
+    re-encoded), checked in the browser as the Mac's `ReceiptCheck` (`checkReceipt`): the SHA-256 of the chain's bytes
+    as written, hex, keccak-256, then the signer recovered with secp256k1 (v 0–3 or 27–30, r and s under the order, a
+    high s taken). It must be the address the receipt names, then KIFF's own (`KIFF_SIGNER`); the fake's test key is
+    taken only on the fake's localhost hosts. Repeated keys, an unknown algorithm, no chain and a signature that doesn't
+    read each fail in the shared words (`receipt.check.*`).
+  - **What happened** (KIFF's `step_words` over each signed message, else its kind) is drawn only once the receipt checks
+    out and matches the line: its payment (`on_hash`), then its amount (the same number in the same unit), then its
+    answer (`hold_settled`'s, "reject" for a refusal). A mismatch says which, in the failed panel.
+  - **The check:** checked (with the decision and when it was issued, Show the full receipt, Copy receipt); not signed
+    yet (the receipt id shown after ten minutes); doesn't check out (why); or being read, and when it can't be, why with
+    Try again.
+  - **Report this payment** where tafs cloud offers it (`report`, not reported yet): one click, `POST
+    /v1/record/{trace_id}/report` with nothing signed (it only takes authority away); once answered the button is gone,
+    the line stays reported while the Record is open, and the sidebar is read again; a failure says nothing changed.
+  - **Left out:** the receipt's Chrome step pictures ("See the page before this step"). planque's read of them needs a
+    device-key signature, and the browser signs nothing beyond its reads and Refuse.
+- **Not yet:** a day's spent sum, and Export receipts.
 
 ## Chats
 
@@ -654,7 +683,10 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   and what halting does, where Halt all shows, why a halt wasn't taken, the follow); a trial (`trial.test.js`: its read,
   none and one that doesn't read, one with no Card of its own, the guide); the Record (`record.test.js`: a page whole or
   not at all, what may be missing, groups shown and joined, the filters and the taf chip, days in the zone with reads
-  apart, the day's title, the search cut and its cursor); an id that is a step up refused, in the web and in Chrome's
+  apart, the day's title, the search cut and its cursor; `recordlines.test.js`: a line's second line as the Mac's, in
+  every shipped language, no longer waiting, a line named only by KIFF's hash, the sheet's facts, KIFF's held list;
+  `receipt.test.js`: keccak-256, a signed receipt checked, changed, unsigned or unreadable, the v cases, the steps with
+  KIFF's step words, and the payment, amount and answer held against what KIFF signed); an id that is a step up refused, in the web and in Chrome's
   Coach, and no `encodeURIComponent` in `web/src` but in a query's value (`small.test.js`, `chrome/test/coach.test.js`); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
@@ -679,7 +711,9 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   page as the end shows and a refused cursor read again from the top; a search once typing pauses with the box keeping
   its focus, More, Enter, nothing found in tafs cloud's words and the list again; a slower search dropped; a Record
   that can't be read, then Try again; a hit as its taf's Activity draws it, its case oldest first with the failed step
-  first, focus kept in it and back on its link, and a case not found in tafs cloud's words); Coach's chat from its contract;
+  first, focus kept in it and back on its link, and a case not found in tafs cloud's words; a line's sheet with KIFF's
+  receipt checked in the browser and KIFF's words drawn as text, a receipt changed, not signed yet or not read then
+  Try again, Report this payment unsigned with its failure and its done, no longer waiting, and a line named); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

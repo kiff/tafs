@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { serve, defaultRecord } from "../fake/server.mjs";
+import { serve, defaultRecord, SIGNED_RECEIPT } from "../fake/server.mjs";
 
 let browser, fake;
 before(async () => {
@@ -24,6 +24,10 @@ function fresh() {
   fake.state.recordChanged = false;
   fake.state.recordSlowFor = undefined;
   fake.state.record = defaultRecord();
+  fake.state.receipts = { "01KTRACE": SIGNED_RECEIPT };
+  fake.state.receiptFail = undefined;
+  fake.state.reportFail = undefined;
+  fake.state.tafCalls = {};
 }
 
 async function record() {
@@ -71,7 +75,10 @@ test("the Record: by day, newest first, a day's reads folded under All, the chip
   // A call's line: its taf, what it did and its amount, its time, then its words.
   assert.equal(await p.textContent('[data-entry="r1"] strong'), "Rae · Paid invoice 1042 · €150.00");
   assert.equal(await p.textContent('[data-entry="r1"] .time'), "09:12");
-  assert.equal(await p.textContent('[data-entry="r1"] .record-line'), "Within its Card · done");
+  // A line with a receipt: who decided, then the result, as the Mac draws it; "KIFF receipt" under it.
+  assert.equal(await p.textContent('[data-entry="r1"] .record-line'), "within its Card · done");
+  assert.equal(await p.textContent('[data-entry="r1"] .kiff-receipt'), "KIFF receipt");
+  assert.equal(await p.textContent('[data-entry="r4"] .record-line'), "Waiting for you");
   assert.match(await p.getAttribute('[data-entry="r5"] .kind-dot', "class"), /\bno\b/);
   // The filters keep the iPad's kinds; under one the reads aren't folded.
   await p.click('[data-filter="money_moved"]');
@@ -202,5 +209,133 @@ test("a search's hit as its taf's Activity draws it; what it's about opens its c
   await p.click("#case-done");
   assert.equal(await p.$(".record-case"), null);
   assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+const json = JSON.parse(SIGNED_RECEIPT.toString("utf8"));
+const bytesOf = (text) => Buffer.from(text, "utf8");
+
+test("a line's sheet: its facts, KIFF's receipt checked in the browser, what happened only once it checks out", async () => {
+  fresh();
+  const { ctx, p, problems } = await record();
+  await p.waitForSelector('[data-entry="r1"]');
+  // A row is a button that opens its sheet; a line done in tafs isn't.
+  assert.equal(await p.getAttribute('[data-entry="r1"]', "title"), "Shows the receipt");
+  assert.equal(await p.$eval('[data-entry="r6"]', (r) => r.tagName), "DIV");
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector('#receipt-check[data-check="ok"]');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "receipt-done");
+  assert.equal(await p.textContent("#receipt-title"), "Paid invoice 1042 · €150.00");
+  assert.equal(await p.textContent(".record-receipt .receipt-label"), "Done within the Card");
+  const facts = await p.$$eval("#receipt-facts .fact", (x) => x.map((f) => [...f.children].map((c) => c.textContent)));
+  assert.deepEqual(facts.map((f) => f[0]), ["Taf", "When", "Outcome", "Decided by"]);
+  assert.equal(facts[0][1], "Rae");
+  assert.equal(facts[2][1], "Done. €150.00 moved.");
+  assert.match(await p.textContent("#receipt-check"), /checked on this/);
+  // KIFF's words for a step are drawn as text: its "<€100>" never becomes markup.
+  const steps = await p.$$eval("#receipt-what-happened .receipt-step > div:first-child", (x) => x.map((s) => s.textContent));
+  assert.deepEqual(steps, ["Held: over <€100> & more", "Settled"]);
+  assert.equal(await p.$$eval(".record-receipt *", (x) => x.filter((n) => n.tagName === "SCRIPT" || n.tagName === "IMG").length), 0);
+  await p.click(".full-receipt summary");
+  const full = await p.textContent(".full-receipt pre");
+  assert.match(full, /^receipt 01KTRACE · signer 0x2c75…5c23\n1  held: over <€100> & more/);
+  assert.match(full, /secp256k1 \+ keccak256/);
+  // The read was KIFF's signed one, by the receipt's trace.
+  assert.deepEqual(fake.state.sent.filter((x) => x.route === "kiff/receipt").map((x) => x.trace), ["01KTRACE"]);
+  // Escape closes it; focus goes back to the row that opened it.
+  await p.keyboard.press("Escape");
+  await p.waitForSelector(".record-receipt", { state: "detached" });
+  assert.equal(await p.evaluate(() => document.activeElement?.dataset.entry), "r1");
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+test("a receipt changed after signing, one not signed yet, and one that can't be read say so, and show nothing as what happened", async () => {
+  fresh();
+  // One byte of the chain changed: the signature no longer recovers the signer it names.
+  fake.state.receipts["01KTRACE"] = bytesOf(SIGNED_RECEIPT.toString("utf8").replace('"data_hash":"aa"', '"data_hash":"ab"'));
+  let { ctx, p, problems } = await record();
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector('#receipt-check[data-check="no"]');
+  const text = await p.textContent("#receipt-check");
+  assert.match(text, /^KIFF's receipt doesn't check out/);
+  assert.match(text, /changed after KIFF signed it/);
+  assert.equal(await p.$("#receipt-what-happened"), null);
+  await ctx.close();
+  // Not signed yet: no attestation.
+  fresh();
+  const { attestation, ...unsigned } = json;
+  fake.state.receipts["01KTRACE"] = bytesOf(JSON.stringify(unsigned));
+  ({ ctx, p, problems } = await record());
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector('#receipt-check[data-check="pending"]');
+  assert.match(await p.textContent("#receipt-check"), /not signed yet/);
+  assert.equal(await p.$("#receipt-what-happened"), null);
+  await ctx.close();
+  // KIFF can't be reached: why, and Try again reads it again.
+  fresh();
+  fake.state.receiptFail = 503;
+  ({ ctx, p, problems } = await record());
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector("#receipt-error");
+  assert.match(await p.textContent("#receipt-error"), /^KIFF's receipt couldn't be loaded\./);
+  fake.state.receiptFail = undefined;
+  await p.click("#receipt-retry");
+  await p.waitForSelector('#receipt-check[data-check="ok"]');
+  assert.equal(fake.state.sent.filter((x) => x.route === "kiff/receipt").length, 2);
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+test("Report this payment: one click, unsigned, the button gone once tafs cloud answers; a failure says nothing changed", async () => {
+  fresh();
+  fake.state.reportFail = 503;
+  const { ctx, p, problems } = await record();
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector("#record-report");
+  assert.match(await p.textContent(".report-payment"), /Report a payment you didn't expect: Rae paid €150\.00 on/);
+  await p.click("#record-report");
+  await p.waitForSelector("#record-report-failed");
+  assert.ok(await p.$("#record-report"), "the button stays to try again");
+  fake.state.reportFail = undefined;
+  await p.click("#record-report");
+  await p.waitForSelector("#record-report-done");
+  assert.equal(await p.$("#record-report"), null);
+  const sent = fake.state.sent.filter((x) => x.route === "record/report");
+  assert.deepEqual(sent.map((x) => [x.trace, x.signed]), [["01KTRACE", false], ["01KTRACE", false]]);
+  // Opened again, it stays reported.
+  await p.click("#receipt-done");
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector("#record-report-done");
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+test("a held line KIFF no longer holds says so, and a line is named by the value KIFF hashed", async () => {
+  fresh();
+  const r4 = fake.state.record.find((e) => e.id === "r4");
+  r4.call = { proposal_id: "p-gone" };
+  const r1 = fake.state.record.find((e) => e.id === "r1");
+  const { createHash } = await import("node:crypto");
+  r1.call = { ...r1.call, entity_id: "inv_1", on_arg: "invoice", on_hash: "sha256:" + createHash("sha256").update("in_1042ABCDE").digest("hex") };
+  fake.state.tafCalls["taf-aaaa0000000000000000"] = [{ invocation: "inv_1", value: "in_1042ABCDE" }, { invocation: "inv_x", value: "other" }];
+  // KIFF's held list, read whole: r4's call isn't in it. With a call that doesn't read, every held line still waits.
+  const holds = fake.state.holds;
+  fake.state.holds = holds.filter((h) => typeof h.id === "string");
+  let { ctx, p, problems } = await record();
+  await p.waitForFunction(() => document.querySelector('[data-entry="r4"] .record-line')?.textContent === "no longer waiting · nothing sent");
+  await p.waitForFunction(() => document.querySelector('[data-entry="r1"] .record-line')?.textContent === "invoice …ABCDE · within its Card · done");
+  // Only the person's listed tafs are asked: Bo isn't listed.
+  assert.deepEqual(fake.state.sent.filter((x) => x.route === "taf/calls").map((x) => x.id), ["taf-aaaa0000000000000000"]);
+  await p.click('[data-entry="r1"]');
+  await p.waitForSelector('#receipt-check[data-check="ok"]');
+  const facts = await p.$$eval("#receipt-facts .fact", (x) => x.map((f) => [...f.children].map((c) => c.textContent)));
+  assert.deepEqual(facts.find((f) => f[0] === "On"), ["On", "invoice in_1042ABCDE"]);
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+  fake.state.holds = holds;
+  ({ ctx, p, problems } = await record());
+  await p.waitForFunction(() => document.querySelector('[data-entry="r1"] .record-line')?.textContent.startsWith("invoice"));
+  assert.equal(await p.textContent('[data-entry="r4"] .record-line'), "Waiting for you");
   await ctx.close();
 });

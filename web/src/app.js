@@ -5,13 +5,16 @@
 import { hostsFor, HOSTS, APP } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
-import { termsVersion, read, signOutAt } from "./kiff.js";
+import { termsVersion, read, readBytes, signOutAt } from "./kiff.js";
 const read_ = read;
 import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
 import { TYPING_PAUSE, casePath, merged, pageIsEmpty, readCase, readRecordPage, recordPath, shown } from "./record.js";
 import { recordView } from "./ui/record.js";
+import { heldProposals, naming, readCalls, tafsToName, isOn } from "./recordlines.js";
+import { KIFF_SIGNER, checkReceipt, mismatchKey, receiptSteps } from "./receipt.js";
+import { sha256 } from "../../chrome/src/crypto.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -558,7 +561,36 @@ async function showRecord() {
   choose("record");
   const session = watch.get();
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
-  const m = { state: "loading", groups: [], filter: "all", taf: undefined, openReads: new Set(), search: "", hint: "", found: undefined };
+  const m = { state: "loading", groups: [], filter: "all", taf: undefined, openReads: new Set(), search: "", hint: "", found: undefined, held: undefined, receipt: undefined };
+  const reported = new Set();
+  const fmt = {
+    time: (d) => new Intl.DateTimeFormat(lang, { timeStyle: "medium", timeZone }).format(d),
+    dateTime: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium", timeZone }).format(new Date(d)),
+    longDate: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone }).format(new Date(d)),
+  };
+  const kiffRead = (path) => read_({ fetch, base: hosts.kiff, session, keyPair, path }).catch(() => ({ status: 0 }));
+  // KIFF's held calls, for a held line's "no longer waiting": unread, or unreadable, every held line still waits.
+  const loadHeld = async (mine) => {
+    const r = await kiffRead("/v1/me/card-exceptions?status=held");
+    if (r.status === 401 && (await watch.read(401, session.token))) return false;
+    if (mine === asked) m.held = r.status === 200 ? heldProposals(r.data) : undefined;
+    return true;
+  };
+  // What the lines acted on, as the Mac's `name`: each listed taf with a hashed line not yet named has its calls read from
+  // tafs cloud, and a line is named only by the value whose SHA-256 is KIFF's. Best effort; a newer read drops it.
+  const nameLines = async (mine) => {
+    const listed = new Set((side.home?.tafs ?? []).map((t) => t.id).filter(Boolean));
+    const ids = tafsToName(m.groups.flatMap((g) => g.entries), listed);
+    if (!ids.length) return;
+    const refs = new Map();
+    for (const id of ids) {
+      const r = await cloudGet({ ...ctx, path: `/v1/tafs/${escaped(id)}/calls` }).catch(() => ({ status: 0 }));
+      for (const [invocation, value] of (r.status === 200 && readCalls(r.data)) || []) refs.set(invocation, value);
+    }
+    if (mine !== asked || left || !refs.size) return;
+    m.groups = await naming(m.groups, refs, sha256);
+    if (mine === asked) redraw();
+  };
   let left = false, asked = 0, typing, observer;
   stopChat = () => { left = true; clearTimeout(typing); observer?.disconnect(); };
   const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
@@ -571,13 +603,14 @@ async function showRecord() {
   const redraw = () => {
     if (left) return;
     // Typing goes on through a redraw: the box keeps its focus and its caret.
-    const box = document.activeElement?.id === "record-search" && !m.case ? document.activeElement : null;
+    const box = document.activeElement?.id === "record-search" && !m.case && !m.receipt ? document.activeElement : null;
     const caret = box ? [box.selectionStart, box.selectionEnd] : null;
     const tafs = (side.home?.tafs ?? []).filter((t) => t.id);
-    draw(recordView({ w, m, tafs, lang, timeZone, now: new Date(), on }));
+    draw(recordView({ w, m, tafs, lang, timeZone, now: new Date(), on, device, fmt }));
     if (caret) { const again = document.getElementById("record-search"); again?.focus(); again?.setSelectionRange(...caret); }
-    // An open case keeps the focus inside it, as a dialog does.
-    if (m.case && !document.querySelector(".record-case")?.contains(document.activeElement)) document.getElementById("case-done")?.focus();
+    // An open sheet keeps the focus inside it, as a dialog does: the receipt's over the case's.
+    if (m.receipt) { if (!document.querySelector(".record-receipt")?.contains(document.activeElement)) document.getElementById("receipt-done")?.focus(); }
+    else if (m.case && !document.querySelector(".record-case")?.contains(document.activeElement)) document.getElementById("case-done")?.focus();
     observer?.disconnect();
     const end = document.getElementById("record-continue");
     if (end && !m.found) { observer = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) more(); }); observer.observe(end); }
@@ -593,8 +626,11 @@ async function showRecord() {
     const mine = ++asked;
     const r = await read("");
     if (left || r.gone || mine !== asked) return;
-    if (r.page) { m.groups = shown(r.page); shownPage(r.page); } else { m.state = "unread"; m.why = r.why; }
+    if (r.page) { m.groups = shown(r.page); shownPage(r.page); m.held = undefined; } else { m.state = "unread"; m.why = r.why; }
     redraw();
+    if (!r.page || !(await loadHeld(mine)) || left || mine !== asked) return;
+    redraw();
+    nameLines(mine);
   };
   let continuing = false;
   const more = async () => {
@@ -607,6 +643,7 @@ async function showRecord() {
     if (r.status === 409) return load();
     if (r.page) { m.groups = merged(m.groups, r.page); shownPage(r.page); } else { m.state = "unread"; m.why = r.why; }
     redraw();
+    if (r.page) nameLines(mine);
   };
   // A search, as the Mac's `find`: its words are the search's as soon as it starts; More reads its next page.
   const find = async (words, again = false) => {
@@ -654,6 +691,66 @@ async function showRecord() {
       m.case = read ? { about, read } : { about, error: why(r) };
       redraw();
     },
+    // One line's sheet, as the Mac's `openReceipt`: the line at once; KIFF's receipt, read and checked, for one that has one.
+    openReceipt: (e) => {
+      m.receipt = { entry: e, opener: e.id, report: reported.has(e.id) ? "done" : undefined };
+      redraw();
+      document.getElementById("receipt-done")?.focus();
+      if (e.receipt) on.loadReceipt();
+    },
+    // KIFF's receipt as it wrote it (`GET /v1/receipts/{trace_id}`, a signed read), checked in this browser over its bytes.
+    // A sheet closed or moved meanwhile takes nothing.
+    loadReceipt: async () => {
+      const r0 = m.receipt;
+      if (!r0?.entry.receipt) return;
+      const e = r0.entry;
+      m.receipt = { ...r0, text: undefined, steps: undefined, check: undefined, mismatch: undefined, error: undefined };
+      redraw();
+      const r = await readBytes({ fetch, base: hosts.kiff, session, keyPair, path: `/v1/receipts/${escaped(e.receipt.traceId)}` }).catch(() => ({ status: 0 }));
+      if (left || m.receipt?.entry.id !== e.id) return;
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      if (r.status !== 200) {
+        let data = null;
+        try { data = JSON.parse(new TextDecoder().decode(r.bytes)); } catch { data = null; }
+        m.receipt = { ...m.receipt, error: why({ status: r.status, data }) };
+        return redraw();
+      }
+      const steps = receiptSteps(r.bytes);
+      const check = await checkReceipt(r.bytes, { sha256, expected: hosts.receiptSigner ?? KIFF_SIGNER });
+      const mismatch = check.verified ? await mismatchKey(steps, e, (value, hash) => isOn(value, hash, sha256)) : undefined;
+      if (left || m.receipt?.entry.id !== e.id) return;
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(r.bytes); } catch { text = undefined; }
+      m.receipt = { ...m.receipt, text, steps, check, mismatch };
+      redraw();
+    },
+    copyReceipt: () => { if (m.receipt?.text !== undefined) navigator.clipboard?.writeText(m.receipt.text).catch(() => {}); },
+    // "Report this payment", as the Mac's `report`: one click, no note, nothing signed (it only takes authority away). Once
+    // tafs cloud answers, the button is gone and the tafs are read again; a failure says nothing changed.
+    report: async () => {
+      const r0 = m.receipt;
+      const e = r0?.entry;
+      if (!e || r0.report === "sending" || r0.report === "done" || !e.report?.traceId) return;
+      m.receipt = { ...r0, report: "sending" };
+      redraw();
+      const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/record/${escaped(e.report.traceId)}/report` }).catch(() => ({ status: 0 }));
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      const done = r.status >= 200 && r.status < 300;
+      if (done) reported.add(e.id);
+      if (left || m.receipt?.entry.id !== e.id) return;
+      m.receipt = { ...m.receipt, report: done ? "done" : "failed" };
+      redraw();
+      if (done) loadSide();
+    },
+    closeReceipt: () => {
+      const id = m.receipt?.opener;
+      m.receipt = undefined;
+      redraw();
+      const sel = m.case ? ".record-case" : "main";
+      [...document.querySelectorAll(`${sel} [data-entry] button.step-open, ${sel} button.record-row`)]
+        .find((b) => (b.dataset.entry ?? b.closest("[data-entry]")?.dataset.entry) === id)?.focus();
+    },
+    openTaf: (taf) => { m.receipt = undefined; m.case = undefined; sideActions.taf(taf); },
     closeCase: () => {
       const about = m.case?.about;
       m.case = undefined;

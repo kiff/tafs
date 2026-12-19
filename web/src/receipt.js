@@ -208,3 +208,95 @@ export async function checkReceipt(raw, { sha256, expected = KIFF_SIGNER }) {
   if (recovered !== expected.toLowerCase()) return { failed: "receipt.check.not_kiff" };
   return { verified: recovered };
 }
+
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+/** RFC 3339, with or without fractional seconds, as Go writes times; undefined otherwise. */
+export function receiptDate(s) {
+  if (typeof s !== "string" || !RFC3339.test(s)) return undefined;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
+const isObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const wholeNumber = (n) => (Number.isInteger(n) ? n : undefined);
+
+/**
+ * KIFF's own words for a receipt's steps, sent beside it and outside its signature (`step_words`: `[{sequence, code,
+ * words}]`, in the reader's language), as the Mac's `ReceiptStepWords`: only a whole-number sequence with words that
+ * aren't blank counts.
+ */
+export function stepWords(receipt) {
+  const out = new Map();
+  for (const e of Array.isArray(receipt?.step_words) ? receipt.step_words : []) {
+    const n = wholeNumber(e?.sequence);
+    const text = typeof e?.words === "string" ? e.words.trim() : "";
+    if (n !== undefined && text) out.set(n, text);
+  }
+  return out;
+}
+
+/**
+ * A receipt's signed steps and its facts, as the sheet shows them (the Mac's `ReceiptSteps`): `{steps, issuedAt,
+ * signature}`, each step `{words, message, at, hash, kind, amount, answer, onHash}`. The steps are the chain as KIFF
+ * wrote it; none when it can't be read.
+ */
+export function receiptSteps(raw) {
+  let receipt;
+  try { receipt = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw)); } catch { receipt = undefined; }
+  const issuedAt = receiptDate(receipt?.issued_at);
+  const signature = isObject(receipt?.attestation) && typeof receipt.attestation.signature === "string" ? receipt.attestation.signature : undefined;
+  let list;
+  try { const chain = raw && jsonValue(raw, "causal_chain"); list = chain && JSON.parse(new TextDecoder().decode(chain)); } catch { list = undefined; }
+  if (!Array.isArray(list) || !list.every(isObject)) return { steps: [], issuedAt, signature };
+  const words = stepWords(receipt);
+  const steps = list.map((s) => {
+    const kind = typeof s.kind === "string" ? s.kind : "";
+    const message = typeof s.message === "string" && s.message ? s.message : kind.replaceAll("_", " ");
+    const hash = typeof s.data_hash === "string" ? s.data_hash : "";
+    const data = isObject(s.data) ? s.data : undefined;
+    const a = isObject(data?.amount) && typeof data.amount.value === "string" ? data.amount : undefined;
+    const n = wholeNumber(s.sequence);
+    return {
+      words: (n !== undefined && words.get(n)) || message, message, at: receiptDate(s.occurred_at),
+      hash: hash.length > 8 ? `${hash.slice(0, 4)}…${hash.slice(-4)}` : hash, kind,
+      amount: a && { value: a.value, unit: typeof a.unit === "string" ? a.unit : undefined },
+      answer: typeof data?.answer === "string" ? data.answer : undefined,
+      onHash: typeof data?.on_hash === "string" ? data.on_hash : undefined,
+    };
+  });
+  return { steps, issuedAt, signature };
+}
+
+/** A plain decimal ("150", "-3.50"), as a sign, digits and scale-free digits, never a prefix of something else. */
+function decimal(s) {
+  const m = /^(-?)([0-9]+)(?:\.([0-9]+))?$/.exec(s);
+  if (!m) return undefined;
+  const whole = m[2].replace(/^0+(?=.)/, "");
+  const frac = (m[3] ?? "").replace(/0+$/, "");
+  const zero = /^0*$/.test(whole) && !frac;
+  return `${zero ? "" : m[1]}${whole}.${frac}`;
+}
+
+/** The same amount: the same number whatever its trailing zeros, in the same unit whatever its case (the Mac's `same`). */
+export function sameAmount(a, b) {
+  if ((a.unit ?? "").toUpperCase() !== (b.unit ?? "").toUpperCase()) return false;
+  const x = decimal(a.value), y = decimal(b.value);
+  return x === undefined || y === undefined ? a.value === b.value : x === y;
+}
+
+/**
+ * The first way the line isn't what KIFF signed, in the iPad's order (its payment, then its amount, then its answer), as
+ * the shared key the sheet says it in; undefined when it matches. `isOn(value, hash)` is async (SHA-256).
+ */
+export async function mismatchKey({ steps }, { onValue, amount, answer }, isOn) {
+  const onHash = steps.find((s) => s.onHash)?.onHash;
+  if (onValue !== undefined && onHash && !(await isOn(onValue, onHash))) return "receipt.check.payment_mismatch";
+  const signedAmount = steps.find((s) => s.amount)?.amount;
+  if (amount && signedAmount && !sameAmount(amount, signedAmount)) return "receipt.check.amount_mismatch";
+  const settled = steps.find((s) => s.kind === "hold_settled")?.answer;
+  if (answer && settled !== undefined && (answer === "refused") !== (settled === "reject")) return "receipt.check.answer_mismatch";
+  return undefined;
+}
+
+/** "What happened" is drawn only once the receipt checked out as KIFF's and matches the line. */
+export const showsWhatHappened = (check, mismatch) => Boolean(check?.verified) && !mismatch;

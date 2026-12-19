@@ -13,7 +13,10 @@ test("the hosts are KIFF's, tafs cloud's and planque's; only this machine with ?
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/")), { ...HOSTS, back: RETURN, pairing: true });
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/?fake")), { ...HOSTS, back: RETURN, pairing: true }, "no page off this machine can move the hosts");
   assert.equal(hostsFor(loc("https://tafs.kiff.dev/")).pairing, true, "Add this computer is offered: KIFF takes a web pairing since cloud#833");
-  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", planque: "http://127.0.0.1:8787/fake/planque", back: "http://127.0.0.1:8787/web/?fake", pairing: true });
+  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", planque: "http://127.0.0.1:8787/fake/planque", back: "http://127.0.0.1:8787/web/?fake", pairing: true,
+    receiptSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23" });
+  // Off the fake, no receipt signer but KIFF's: the hosts carry none.
+  assert.equal(hostsFor(loc("https://tafs.kiff.dev/?fake")).receiptSigner, undefined);
   assert.equal(HOSTS.planque, "https://planque.kiff.dev", "planque's own base, as every app signs it");
   assert.deepEqual(hostsFor(loc("http://localhost:8787/web/")).kiff, HOSTS.kiff);
 });

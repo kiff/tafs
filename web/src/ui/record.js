@@ -3,22 +3,31 @@
 // shown, what it found as tafs cloud sent it. Every word is a Strings key's or tafs cloud's.
 
 import { h } from "./dom.js";
-import { FILTERS, days, dayHeading, dayTitle, keeping, only, pageIsEmpty, shown, tone } from "../record.js";
+import { FILTERS, days, dayHeading, dayTitle, keeping, only, opensSheet, pageIsEmpty, shown, tone } from "../record.js";
+import { isWaiting, line } from "../recordlines.js";
+import { receiptSheet } from "./receipt.js";
 
 const COLORS = 8;
 
-/** One call, as the iPad's `RecordRow`: its status dot; its taf's dot and "Taf · what it did · amount", its time; its line. */
-function row(e, tafs) {
+/**
+ * One call, as the iPad's `RecordRow`: its status dot; its taf's dot and "Taf · what it did · amount", its time; then what
+ * it acted on, who decided and what became of it, or "no longer waiting"; and "KIFF receipt" where KIFF says it signed one.
+ * Every line but one done in tafs opens its sheet, receipt or not.
+ */
+function row(e, { w, tafs, held, on }) {
   const taf = tafs.find((t) => t.id === e.taf.id);
   const head = [e.taf.name, e.title, e.amountText].filter((x) => x).join(" · ");
-  return h("div", { class: "panel record-row", "data-entry": e.id, "data-kind": e.kind },
-    h("span", { class: `kind-dot ${tone(e.kind)}`, "aria-hidden": "true" }),
-    h("div", { class: "record-text" },
-      h("div", { class: "record-head" },
-        h("span", { class: taf ? `tafdot c${taf.color % COLORS}` : "tafdot none", "aria-hidden": "true" }),
-        h("strong", {}, head),
-        h("span", { class: "time" }, e.time)),
-      h("div", { class: "soft record-line" }, e.detail)));
+  const text = h("div", { class: "record-text" },
+    h("div", { class: "record-head" },
+      h("span", { class: taf ? `tafdot c${taf.color % COLORS}` : "tafdot none", "aria-hidden": "true" }),
+      h("strong", {}, head),
+      h("span", { class: "time" }, e.time)),
+    h("div", { class: "soft record-line" }, line(e, w, isWaiting(e, held))),
+    e.receipt?.status === "signed" ? h("div", { class: "ok kiff-receipt" }, w("receipt.kiff_receipt")) : null);
+  const dot = h("span", { class: `kind-dot ${tone(e.kind)}`, "aria-hidden": "true" });
+  return opensSheet(e)
+    ? h("button", { class: "panel record-row opens", type: "button", "data-entry": e.id, "data-kind": e.kind, title: w("record.shows_receipt"), onclick: () => on.openReceipt(e) }, dot, text)
+    : h("div", { class: "panel record-row", "data-entry": e.id, "data-kind": e.kind }, dot, text);
 }
 
 /**
@@ -26,13 +35,17 @@ function row(e, tafs) {
  * taf's Activity draws it (title over words, its time over its amount) with its next step in tafs cloud's words; a taf
  * the person doesn't list shows the call boxed, without its next step. In a search, what it's about opens its case.
  */
-function stepRow(e, { tafs, on, opensCase }) {
+function stepRow(e, { w, tafs, on, opensCase }) {
   const listed = tafs.some((t) => t.id === e.taf.id);
   const face = h("div", { class: "step-face" },
     h("div", { class: "step-text" }, h("strong", {}, e.title), h("div", { class: "soft" }, e.detail)),
     h("div", { class: "step-side" }, h("div", { class: "time" }, e.time), e.amountText ? h("strong", {}, e.amountText) : null));
+  // A call KIFF's call names the taf of opens its sheet, receipt or not, as the iPad's `SourceActivityRow`.
+  const opened = e.hasActor
+    ? h("button", { class: "step-open", type: "button", title: w("record.shows_receipt"), onclick: () => on.openReceipt(e) }, face)
+    : face;
   const body = listed
-    ? [face, e.next ? h("p", { class: "soft next" }, e.next.words) : null]
+    ? [opened, e.next ? h("p", { class: "soft next" }, e.next.words) : null]
     : [h("div", { class: "panel overseen" }, h("strong", {}, e.title), h("div", { class: "soft" }, e.detail),
       e.amountText ? h("div", {}, e.amountText) : null, h("div", { class: "time" }, e.time))];
   return h("div", { class: "record-step", "data-entry": e.id, "data-kind": e.kind },
@@ -56,7 +69,7 @@ export function caseSheet({ w, tafs, c, on }) {
       c.read?.failed?.words?.trim() ? h("p", { class: "no strong", id: "case-failed" }, c.read.failed.words) : null,
       c.error ? h("p", { class: "no", role: "alert", id: "case-error" }, c.error) : null,
       !steps.length && !c.error ? h("p", { class: "soft", id: "case-loading" }, w("common.loading")) : null,
-      h("div", { class: "case-steps" }, steps.map((e) => stepRow(e, { tafs, on, opensCase: false })))));
+      h("div", { class: "case-steps" }, steps.map((e) => stepRow(e, { w, tafs, on, opensCase: false })))));
 }
 
 /** "All tafs", a chip for each taf with its colour, then the filters, as on the iPad. */
@@ -73,11 +86,11 @@ function chips({ w, tafs, taf, filter, on }) {
 }
 
 /** One day: its heading, its calls, then its reads folded into one line that shows them (Hide folds them again). */
-function dayView(day, { w, tafs, lang, timeZone, now, openReads, on }) {
+function dayView(day, { w, tafs, lang, timeZone, now, openReads, held, on }) {
   const open = openReads.has(day.day);
   return h("section", { class: "record-day", "data-day": day.day },
     h("h2", { class: "day-title" }, dayHeading(dayTitle(day.day, { now, timeZone, lang, w }), undefined, lang)),
-    [...day.entries, ...(open ? day.reads : [])].map((e) => row(e, tafs)),
+    [...day.entries, ...(open ? day.reads : [])].map((e) => row(e, { w, tafs, held, on })),
     day.reads.length
       ? h("button", { class: "quiet reads", type: "button", "aria-expanded": open ? "true" : "false", onclick: () => on.reads(day.day) },
         `· ${w.count("record.reads", day.reads.length)} · ${w(open ? "record.hide" : "record.show")}`)
@@ -96,7 +109,7 @@ function list(m, ctx) {
   }
   const groups = only(m.taf, keeping(m.filter, m.groups));
   if (!groups.length) parts.push(h("p", { class: "soft", id: "record-none" }, m.noneWords ?? w("common.nothing_yet")));
-  for (const day of days(groups, { timeZone: ctx.timeZone, foldingReads: m.filter === "all" })) parts.push(dayView(day, { ...ctx, openReads: m.openReads }));
+  for (const day of days(groups, { timeZone: ctx.timeZone, foldingReads: m.filter === "all" })) parts.push(dayView(day, { ...ctx, openReads: m.openReads, held: m.held }));
   // The next page loads once its end comes into view; the end's words, once there's none.
   if (m.cursor) parts.push(h("p", { class: "soft", id: "record-continue" }, w("common.loading")));
   else if (m.endWords && groups.length) parts.push(h("p", { class: "soft", id: "record-end" }, m.endWords));
@@ -111,7 +124,7 @@ function results(found, ctx) {
     for (const g of shown(page)) {
       parts.push(h("section", { class: "record-group", "data-group": g.id },
         g.title ? h("h2", { class: "group-title" }, g.title) : null,
-        g.entries.map((e) => stepRow(e, { tafs: ctx.tafs, on: ctx.on, opensCase: true }))));
+        g.entries.map((e) => stepRow(e, { w, tafs: ctx.tafs, on: ctx.on, opensCase: true }))));
     }
   }
   const none = found.pages.at(-1)?.noneWords;
@@ -126,9 +139,10 @@ function results(found, ctx) {
 
 /**
  * The Record. `m` is the model: `{state, why, groups, cursor, endWords, noneWords, hint, filter, taf, openReads, search,
- * found, case}`; `on` has `typed`, `submitted`, `taf`, `filter`, `reads`, `retry`, `more`, `openCase` and `closeCase`.
+ * found, case, held, receipt}`; `on` has `typed`, `submitted`, `taf`, `filter`, `reads`, `retry`, `more`, `openCase`,
+ * `closeCase`, `openReceipt` and the receipt sheet's (`closeReceipt`, `loadReceipt`, `copyReceipt`, `report`, `openTaf`).
  */
-export function recordView({ w, m, tafs, lang, timeZone, now, on }) {
+export function recordView({ w, m, tafs, lang, timeZone, now, on, device, fmt }) {
   const ctx = { w, tafs, lang, timeZone, now, on };
   const box = h("form", { class: "search", role: "search", onsubmit: (e) => { e.preventDefault(); on.submitted(); } },
     h("input", { id: "record-search", type: "search", value: m.search, placeholder: m.hint || w("record.search_hint"), "aria-label": m.hint || w("record.search_hint"), oninput: (e) => on.typed(e.target.value) }));
@@ -137,5 +151,7 @@ export function recordView({ w, m, tafs, lang, timeZone, now, on }) {
     h("p", { class: "soft lead" }, w("record.lead")),
     box,
     m.found ? results(m.found, ctx) : list(m, ctx),
-    m.case ? caseSheet({ w, tafs, c: m.case, on }) : null);
+    m.case ? caseSheet({ w, tafs, c: m.case, on }) : null,
+    // A line's receipt, from the list, a search or a case's step: over the case's sheet when one is open.
+    m.receipt ? receiptSheet(m.receipt, { w, lang, device, tafs, now, fmt, on }) : null);
 }

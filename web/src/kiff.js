@@ -13,11 +13,19 @@ export async function termsVersion({ fetch, base }) {
   return data.terms_version;
 }
 
-/** A signed read of KIFF: `{status, data}`. */
-export async function read({ fetch, base, session, keyPair, path }) {
+/** A signed read of KIFF, its answer's bytes as KIFF wrote them (a receipt is checked over them): `{status, bytes}`. */
+export async function readBytes({ fetch, base, session, keyPair, path }) {
   const signature = await signatureHeader(keyPair.privateKey, { tenant: session.tenant, method: "GET", path });
   const res = await fetch(base + path, { headers: { authorization: "Bearer " + session.token, accept: "application/json", "kiff-device-signature": signature } });
-  return { status: res.status, data: await res.json().catch(() => null) };
+  return { status: res.status, bytes: new Uint8Array(await res.arrayBuffer().catch(() => new ArrayBuffer(0))) };
+}
+
+/** A signed read of KIFF: `{status, data}`. */
+export async function read(args) {
+  const { status, bytes } = await readBytes(args);
+  let data = null;
+  try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { data = null; }
+  return { status, data };
 }
 
 /** Signs this browser out at KIFF (the shared sign-out flow): `ended` says whether it may forget the session. */

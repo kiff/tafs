@@ -80,3 +80,58 @@ test("a recovery id outside 0–3 is refused; 27 and up is the same signature wr
     assert.equal(signerAddress(new Uint8Array(32).fill(1), raw), undefined);
   }
 });
+
+import { receiptSteps, stepWords, sameAmount, mismatchKey, showsWhatHappened, receiptDate } from "../src/receipt.js";
+
+const bytes = (o) => new TextEncoder().encode(typeof o === "string" ? o : JSON.stringify(o));
+const chainOf = (steps, extra = {}) => bytes({ issued_at: "2026-11-14T17:30:01Z", causal_chain: steps, attestation: { signature: "0xabcdef0123" }, ...extra });
+
+test("a receipt's steps read as the Mac's ReceiptSteps: KIFF's step words over its message, its kind when there's none", () => {
+  const r = receiptSteps(chainOf([
+    { sequence: 1, kind: "decision", message: "held: over €100", occurred_at: "2026-11-14T17:30:00.25Z", data_hash: "aa12bb34cc56dd78ef34", data: { amount: { value: "150.00", unit: "EUR" }, on_hash: "sha256:00" } },
+    { sequence: 2, kind: "hold_settled", data_hash: "bb", data: { answer: "reject" } },
+    { sequence: true, kind: "tool_result" },
+  ], { step_words: [{ sequence: 1, words: " Held: over your €100 limit " }, { sequence: 2, words: "  " }, { sequence: 1.5, words: "no" }, { sequence: "3", words: "no" }] }));
+  assert.deepEqual(r.steps.map((s) => s.words), ["Held: over your €100 limit", "hold settled", "tool result"]);
+  assert.deepEqual(r.steps.map((s) => s.message), ["held: over €100", "hold settled", "tool result"]);
+  assert.deepEqual(r.steps.map((s) => s.hash), ["aa12…ef34", "bb", ""]);
+  assert.deepEqual(r.steps[0].amount, { value: "150.00", unit: "EUR" });
+  assert.equal(r.steps[0].onHash, "sha256:00");
+  assert.equal(r.steps[1].answer, "reject");
+  assert.equal(r.steps[0].at.toISOString(), "2026-11-14T17:30:00.250Z");
+  assert.equal(r.steps[1].at, undefined);
+  assert.equal(r.issuedAt.toISOString(), "2026-11-14T17:30:01.000Z");
+  assert.equal(r.signature, "0xabcdef0123");
+  assert.deepEqual([...stepWords({ step_words: "x" })], []);
+  // A chain that doesn't read shows no steps, and nothing as what happened.
+  for (const bad of [bytes("not json"), bytes({ causal_chain: "x" }), bytes({ causal_chain: [1] }), bytes({}), new Uint8Array([0xff])]) assert.deepEqual(receiptSteps(bad).steps, []);
+  assert.equal(receiptDate("2026-11-14 17:30:00"), undefined);
+  // Windows' signed fixture: its two steps, the second named by its kind.
+  const signed = receiptSteps(readFileSync(new URL("./receipt-signed.json", import.meta.url)));
+  assert.deepEqual(signed.steps.map((s) => s.words), ["held: over <€100> & more", "settled"]);
+});
+
+test("the line is held against what KIFF signed: its payment, then its amount, then its answer", async () => {
+  const isOn = async (value, hash) => hash === `h(${value})`;
+  const r = receiptSteps(chainOf([
+    { kind: "decision", data: { amount: { value: "150.00", unit: "eur" }, on_hash: "h(pi_1)" } },
+    { kind: "hold_settled", data: { answer: "approve_once" } },
+  ]));
+  const line = { onValue: "pi_1", amount: { value: "150", unit: "EUR" }, answer: "approved_once" };
+  assert.equal(await mismatchKey(r, line, isOn), undefined);
+  assert.equal(await mismatchKey(r, { ...line, onValue: "pi_2", amount: { value: "1", unit: "EUR" } }, isOn), "receipt.check.payment_mismatch");
+  assert.equal(await mismatchKey(r, { ...line, amount: { value: "150.01", unit: "EUR" }, answer: "refused" }, isOn), "receipt.check.amount_mismatch");
+  assert.equal(await mismatchKey(r, { ...line, amount: { value: "150", unit: "USD" } }, isOn), "receipt.check.amount_mismatch");
+  assert.equal(await mismatchKey(r, { ...line, answer: "refused" }, isOn), "receipt.check.answer_mismatch");
+  // A line not named, with no amount or answer, compares nothing.
+  assert.equal(await mismatchKey(r, {}, isOn), undefined);
+  assert.equal(await mismatchKey({ steps: [] }, line, isOn), undefined);
+  assert.ok(sameAmount({ value: "-0.50", unit: "EUR" }, { value: "-0.5", unit: "eur" }));
+  assert.ok(sameAmount({ value: "007", unit: "JPY" }, { value: "7.000", unit: "JPY" }));
+  assert.ok(!sameAmount({ value: "150abc", unit: "EUR" }, { value: "150", unit: "EUR" }));
+  assert.ok(sameAmount({ value: "1e2" }, { value: "1e2" }));
+  // What happened: only verified and matching.
+  assert.equal(showsWhatHappened({ verified: "0x" }, undefined), true);
+  assert.equal(showsWhatHappened({ verified: "0x" }, "receipt.check.amount_mismatch"), false);
+  for (const c of [{ notSignedYet: true }, { failed: "receipt.check.not_kiff" }, undefined]) assert.equal(showsWhatHappened(c, undefined), false);
+});

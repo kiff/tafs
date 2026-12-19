@@ -6,6 +6,7 @@
 
 import http from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { createHash, createPublicKey, createVerify } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +76,10 @@ export function fakeState() {
     // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
     // `recordSlowFor` answers that search late, after a newer one.
     record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
+    // KIFF's receipts by trace, as the bytes it answers (`GET /v1/receipts/{trace}`): the shared signed test receipt,
+    // checked against the fake's test signer; `receiptFail` answers each with that status. A taf's calls (`tafCalls`, by
+    // taf id) name the lines; `reportFail` answers Report this payment with that status.
+    receipts: { "01KTRACE": SIGNED_RECEIPT }, receiptFail: undefined, tafCalls: {}, reportFail: undefined,
     haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
 }
 
@@ -256,6 +261,20 @@ export function handler(state) {
       if (people[p]) return json(res, 200, people[p]());
       const grants = state.grants?.[decodeURIComponent(grantsOf[1])];
       return grants ? json(res, 200, { grants }) : json(res, 404, { error: "not_found" });
+    }
+    // One receipt, as KIFF wrote it: its bytes, never re-encoded.
+    const receipt = /^\/fake\/kiff\/v1\/receipts\/([^/]+)$/.exec(p);
+    if (receipt && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const trace = decodeURIComponent(receipt[1]);
+      state.sent.push({ route: "kiff/receipt", trace });
+      if (state.receiptFail) return json(res, state.receiptFail, { error: "unavailable" });
+      const bytes = state.receipts[trace];
+      if (bytes === undefined) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(bytes);
     }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -491,6 +510,22 @@ export function handler(state) {
         ...(more ? { next_cursor: `cur_${from + state.recordPage}` } : { end_words: "That's everything." }),
         ...(!entries.length && !more && q ? { none_words: `Nothing matches “${q}”.` } : {}) });
     }
+    // A taf's calls, by KIFF's key for each and the value it acted on: what names a Record line.
+    const tc = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/calls$/.exec(p);
+    if (tc && req.method === "GET") {
+      const id = decodeURIComponent(tc[1]);
+      state.sent.push({ route: "taf/calls", id });
+      return json(res, 200, { calls: state.tafCalls[id] ?? [] });
+    }
+    // Report this payment: no body, nothing signed; tafs cloud has KIFF mark the receipt and halts the taf.
+    const rp = /^\/fake\/cloud\/v1\/record\/([^/]+)\/report$/.exec(p);
+    if (rp && req.method === "POST") {
+      const trace = decodeURIComponent(rp[1]);
+      state.sent.push({ route: "record/report", trace, signed: Boolean(req.headers["kiff-device-signature"] || req.headers["planque-device-signature"]) });
+      if (state.reportFail) return json(res, state.reportFail, { error: "unavailable" });
+      for (const e of state.record) if (e.report?.trace_id === trace) { e.reported_at = new Date().toISOString(); delete e.report; }
+      return json(res, 200, { reported: true });
+    }
     // A taf's open trial and its own chat. Starting one, Install and Go back aren't the web's: the fake answers none.
     const tr = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/trial(?:\/(conversation|messages))?$/.exec(p);
     if (tr) {
@@ -623,11 +658,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
 /** The Record's calls for the fake: today a payment done, two reads and a held call; yesterday a refusal; before, a call
  * done in tafs. Each is tafs cloud's `RecordEntry`. */
+/** The shared signed test receipt (tafs-windows' fixture), as bytes: signed by the test key, never KIFF's. */
+export const SIGNED_RECEIPT = readFileSync(path.join(ROOT, "web", "test", "receipt-signed.json"));
+
 export function defaultRecord(now = Date.now()) {
   const at = (hoursAgo) => new Date(now - hoursAgo * 3600_000).toISOString();
   const taf = { id: "taf-aaaa0000000000000000", name: "Rae" }, other = { id: "taf-bbbb0000000000000000", name: "Bo" };
   return [
-    { id: "r1", at: at(0.1), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf, call: { read_only: false } },
+    { id: "r1", at: at(0.1), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf,
+      call: { read_only: false, proposal_id: "p1", actor_id: "agt_rae", amount: { value: "150.00", unit: "EUR" }, receipt: { trace_id: "01KTRACE", status: "signed" } }, report: { trace_id: "01KTRACE", at: at(0.1) } },
     { id: "r2", at: at(0.2), kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", taf, call: { read_only: true } },
     { id: "r3", at: at(0.3), kind: "done", title: "Read the customers", detail: "Within its Card · done", time: "09:08", taf, call: { read_only: true } },
     { id: "r4", at: at(0.4), kind: "held", title: "Refund order 1042", detail: "Waiting for you", time: "09:05", amount_text: "€40.00", about: "Order 1042", taf },

@@ -26,16 +26,41 @@ export function readRecordEntry(e) {
   if (!isObj(e) || !isStr(e.id) || !isStr(e.at) || Number.isNaN(Date.parse(e.at)) || !isStr(e.kind)) return undefined;
   if (!isStr(e.title) || !isStr(e.detail) || !isStr(e.time) || !isObj(e.taf) || !isStr(e.taf.id)) return undefined;
   const call = isObj(e.call) ? e.call : {};
+  const str = (v) => (isStr(v) ? v : undefined);
+  const answer = isObj(call.answer) && isStr(call.answer.decision) ? call.answer : undefined;
+  const receipt = isObj(call.receipt) && isStr(call.receipt.trace_id) && call.receipt.trace_id && isStr(call.receipt.status)
+    ? { traceId: call.receipt.trace_id, status: call.receipt.status } : undefined;
+  const amount = isObj(call.amount) && isStr(call.amount.value) ? { value: call.amount.value, unit: str(call.amount.unit) } : undefined;
+  const report = isObj(e.report) && isStr(e.report.trace_id) ? { traceId: e.report.trace_id, at: isStr(e.report.at) && !Number.isNaN(Date.parse(e.report.at)) ? e.report.at : undefined } : undefined;
   return {
     id: e.id, at: e.at, kind: e.kind, title: e.title, detail: e.detail, time: e.time,
     taf: { id: e.taf.id, name: isStr(e.taf.name) ? e.taf.name : "" },
     amountText: filled(e.amount_text), about: filled(e.about),
+    // KIFF's call, as the Mac reads it: each part that doesn't read is left out, and the line still reads.
+    receipt, amount,
+    answer: answer?.decision, answerBy: str(answer?.by), answeredByYou: answer?.you === true,
+    answerSigned: answer?.signed === true, answerDevice: str(answer?.device),
     readOnly: call.read_only === true,
+    // Approved once only when KIFF carries the owner's approval as the call's answer: a held call that went through
+    // because its Card changed has none.
+    ownerApproved: e.kind === "approved" || (call.outcome === "allowed" && call.held === true && answer !== undefined && answer.decision !== "refused"),
+    proposalId: str(call.proposal_id),
+    entityId: isStr(call.entity_id) ? visible(call.entity_id) : undefined,
+    onHash: str(call.on_hash), onArg: str(call.on_arg),
+    reason: isStr(call.reason) ? visible(call.reason) : undefined,
     // KIFF's call names the taf that made it: what opens the call's sheet from a search or a case.
     hasActor: isStr(call.actor_id),
+    action: str(call.action_name),
+    report, reportedAt: filled(e.reported_at) && !Number.isNaN(Date.parse(e.reported_at)) ? e.reported_at : undefined,
     next: readNext(e.next),
   };
 }
+
+/** A line from KIFF as the Record draws it, as the Mac's `Record.visible`: no direction character, and any other control character a space. */
+export const visible = (text) => text.replace(/[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu, "").replace(/\p{Cc}/gu, " ");
+
+/** "Report this payment" shows where tafs cloud offers it and the payment isn't reported yet, here or before. */
+export const offersReport = (e, reportedNow = false) => Boolean(e.report?.traceId) && !e.reportedAt && !reportedNow;
 
 /** A list that must read whole: absent is empty; anything else that isn't a list, or holds one that doesn't read, is none. */
 function whole(list, read) {
