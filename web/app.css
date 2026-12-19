@@ -222,7 +222,7 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 /* A taf's page (docs/web.md, "A taf's page"): head, share line, tabs, and the Card beside the chat or on its own tab. */
 .taf-page { display: grid; gap: 12px; align-content: start; }
 .taf-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
-.taf-name { font-size: 20px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taf-name { font: 700 20px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state-chip { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; }
 .state-chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 1500%, transparent); }
 .state-chip.amber { color: var(--amber-text); background: color-mix(in srgb, var(--amber) 1500%, transparent); }
@@ -232,9 +232,15 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .share-line { display: grid; gap: 6px; }
 .share-row { display: flex; align-items: center; gap: 10px; }
 .share-button { color: var(--ink); border-radius: 999px; padding: 7px 12px; }
-.taf-tabs { display: flex; background: var(--raised); border-radius: 999px; padding: 2px; }
+/* Chat, Activity and Card as the iPad's segmented picker: the system's grey track, the chosen one on its thumb (white with
+   a soft shadow; in dark, the system's grey), 13 and semibold once chosen. */
+.taf-tabs { display: flex; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; }
 .taf-tabs [role="tab"] { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
-.taf-tabs [role="tab"][aria-selected="true"] { background: var(--raised); font-weight: 600; }
+.taf-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .taf-tabs { background: rgb(118 118 128 / .24); }
+  .taf-tabs [role="tab"][aria-selected="true"] { background: #636366; box-shadow: none; }
+}
 .taf-tabs [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .taf-chat-row { display: flex; gap: 20px; align-items: flex-start; }
 .taf-chat-row > .chat { flex: 1; min-width: 0; }
