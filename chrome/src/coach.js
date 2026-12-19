@@ -189,6 +189,22 @@ export class Coach {
   }
 
   /**
+   * A taf's open trial's own chat (`GET /v1/tafs/{id}/trial/conversation`), read as its chat is: the version being tried
+   * answers there, under a Card of its own, while the live version keeps working.
+   */
+  async trialThread(id) {
+    const t = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/trial/conversation");
+    return { messages: chatMessages(t.messages), working: t.working ? t.working.session : null, failed: failedOf(t), waitsOnPhone: waitsOnPhoneOf(t.components) };
+  }
+
+  /** One message to the open trial (`POST /v1/tafs/{id}/trial/messages {text}`): words only, never streamed. */
+  async sendToTrial(id, words) {
+    const text = String(words || "").trim().slice(0, MAX_TEXT);
+    if (!text) throw Object.assign(new Error("nothing to send"), { code: "empty" });
+    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/trial/messages", { text });
+  }
+
+  /**
    * Writes the owner's words to taf `id`'s run at work (`POST /v1/tafs/{id}/steer` with `hold: true`), as the phones do
    * (docs/chat.md, "Writing while the taf works"): the run reads them at its next step, or tafs cloud holds them for that
    * chat and sends them once the taf is done (`{sent}` or `{held}`). Sent once: a refusal is never sent again from here.

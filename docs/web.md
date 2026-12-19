@@ -192,6 +192,16 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   the iPad's order when it lands.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
+- **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when
+  the page opens (`GET /v1/tafs/{id}/trial`; an answer that doesn't read is no trial). While one is open, its bar is over
+  its own chat: "Trying version n", not live; then, before its first message, tafs cloud's guide (what's new, the task to
+  try it with or to give it one, that the live taf keeps working, when it ends unused, what Install and Go back do; a
+  trial with no Card of its own in tafs cloud's own lines). The chat is the trial's (`…/trial/conversation`), and a
+  message goes to it (`POST …/trial/messages {text}`, words only), never to the live taf. Go back and Install are signed
+  (KIFF ends the trial Card with the device key; Install confirms its draft), so neither is offered here: the bar says
+  where they're answered. Once the trial ends elsewhere, the live chat comes back. **Not yet:** starting a trial (signed
+  on the key; Try it sits on the versions sheet, which the web doesn't have yet) and the versions line's "Trying v2 ·
+  Resume".
 - **The wallet:** the Cards as tafs cloud sends them with the list (`card.cards`), the chosen one in front, each behind
   it a 26px band and a shade darker; a click on a band brings that Card to the front. A Card's face: its title; the
   figure, what's left of its money ("€800", "left today of €1,000") or else of its calls, and none when KIFF couldn't say
@@ -603,7 +613,9 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   issuer, Rae's Card from `home.json`, each rule's summary held and refused, extra room and a count of 0, the figure and
   its fallbacks, KIFF's lines grouped, how it's counted, pending, the wallet's order and shade, who it's shared with); a
   halt (`halt.test.js`: its path, its read and a state that doesn't read, Halt all's sheet whole or none, the headline
-  and what halting does, where Halt all shows, why a halt wasn't taken, the follow); the jobs (the contract with the iPad's jobs, the strict
+  and what halting does, where Halt all shows, why a halt wasn't taken, the follow); a trial (`trial.test.js`: its read,
+  none and one that doesn't read, one with no Card of its own, the guide); an id that is a step up refused
+  (`small.test.js`); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
@@ -620,7 +632,9 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   be read with Try again); Halt (`halt.e2e.test.js`: a taf's row on its Card tab, Halt now with an empty body and no
   key, Halting… then Halted with every part and when, where to resume with nothing to send and what runs first, Escape back to its row;
   Halt all in the sidebar with its ⓘ in tafs cloud's words and its row in red; a halt not taken in tafs cloud's words;
-  no Halt all for someone who doesn't manage the Cards); Coach's chat from its contract;
+  no Halt all for someone who doesn't manage the Cards); an open trial (`trial.e2e.test.js`: its bar over its own
+  chat, the guide until its first message, a message to the trial only, neither Go back nor Install, nothing signed, the
+  live chat once it ends, and no bar without one); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

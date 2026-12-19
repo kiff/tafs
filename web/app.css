@@ -281,3 +281,13 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .halt-part .tick.ok { border: none; background: #3ecf8e; }
 button.outline.no { background: transparent; color: var(--no); border: 1px solid var(--no); border-radius: 12px; padding: 12px; font-weight: 600; }
 button.outline.no:disabled { opacity: .6; }
+/* An open trial over its own chat (the iPad's TrialScreen bar): amber at 8%, "not live" in an amber capsule; its guide. */
+.trial-chat { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.trial-bar { display: grid; gap: 8px; background: rgba(255, 176, 32, .08); border-radius: 14px; padding: 10px 16px; }
+.trial-bar p { margin: 0; }
+.trial-head { display: flex; align-items: center; gap: 8px; }
+.trial-title { font-size: 15px; font-weight: 600; }
+.not-live { font-size: 11px; font-weight: 700; color: #fff; background: var(--amber); border-radius: 999px; padding: 2px 7px; }
+.trial-guide { display: grid; gap: 8px; }
+.trial-guide p { margin: 0; font-size: 14px; }
+.trial-guide p.small { font-size: 13px; }

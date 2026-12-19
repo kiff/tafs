@@ -370,3 +370,23 @@ test("a taf's chat carries its question, and a choice goes to tafs cloud's answe
   await c.answerQuestion("taf-a", t.question.id, "may", t.question.session);
   assert.deepEqual(calls.at(-1), ["POST", "/v1/tafs/taf-a/components/q%201/answer", { answer: "may", session: "s7" }]);
 });
+
+test("an open trial's own chat is read and written as a taf's is: words only, to the trial", async () => {
+  const calls = [];
+  const fetch = async (url, o) => {
+    calls.push([o.method, url.replace("https://cloud.test", ""), o.body ? JSON.parse(o.body) : null]);
+    const body = url.endsWith("/trial/conversation")
+      ? { messages: [{ from: "owner", text: "A refund in French", at: "t1" }, { from: "taf", text: "Remboursé.", at: "t2" }], working: false, components: [] }
+      : { ok: true };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const c = new Coach({ token: "tok", fetch, base: "https://cloud.test" });
+  const t = await c.trialThread("taf a");
+  assert.deepEqual(calls.at(-1), ["GET", "/v1/tafs/taf%20a/trial/conversation", null]);
+  assert.deepEqual(t.messages.map((m) => m.text), ["A refund in French", "Remboursé."]);
+  assert.equal(t.working, null);
+  assert.equal(t.waitsOnPhone, false);
+  await c.sendToTrial("taf a", "  Again  ");
+  assert.deepEqual(calls.at(-1), ["POST", "/v1/tafs/taf%20a/trial/messages", { text: "Again" }]);
+  await assert.rejects(c.sendToTrial("taf a", "   "), /nothing to send/);
+});

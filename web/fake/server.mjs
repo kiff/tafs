@@ -67,6 +67,8 @@ export function fakeState() {
     // A halt is Halting at its POST and Halted at the next read; `haltRefused` answers a POST with its status and body.
     // `haltSheet` is Halt all's ⓘ sheet, served beside the account's halt.
     halts: {}, haltRefused: undefined, haltHeldLine: "2 messages wait: they run as soon as you resume, oldest first.",
+    // A taf's open trial (`GET /v1/tafs/{id}/trial`, null for none) and its own chat; a message to it is kept in `sent`.
+    trial: null, trialMessages: [],
     // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
     meCapabilities: undefined,
     haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
@@ -451,6 +453,22 @@ export function handler(state) {
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    // A taf's open trial and its own chat. Starting one, Install and Go back aren't the web's: the fake answers none.
+    const tr = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/trial(?:\/(conversation|messages))?$/.exec(p);
+    if (tr) {
+      const id = decodeURIComponent(tr[1]);
+      if (!tr[2] && req.method === "GET") return json(res, 200, { trial: state.trial });
+      if (!state.trial) return json(res, 409, { error: "no open trial" });
+      if (tr[2] === "conversation" && req.method === "GET") return json(res, 200, { messages: state.trialMessages, components: [], working: false, steering: [] });
+      if (tr[2] === "messages" && req.method === "POST") {
+        const b = JSON.parse(raw || "{}");
+        state.sent.push({ id, route: "trial/messages", body: b });
+        state.trialMessages.push({ id: `tm_${state.trialMessages.length + 1}`, from: "owner", text: b.text, at: new Date().toISOString() },
+          { id: `tm_${state.trialMessages.length + 2}`, from: "taf", text: "Version 2 here: done.", at: new Date().toISOString() });
+        return json(res, 200, { session: state.trial.session ?? "s_trial" });
+      }
+      return json(res, 404, { error: "not found" });
     }
     // A halt, a taf's or the account's: read, or halted with one call and no key. Resume is never asked of the fake.
     const halt = /^\/fake\/cloud\/v1\/(?:tafs\/([^/]+)\/)?halt$/.exec(p);

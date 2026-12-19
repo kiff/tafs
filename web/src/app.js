@@ -9,6 +9,7 @@ import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
 import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
+import { readTrial } from "./trial.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -880,6 +881,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"
   // open, and whether Share was clicked.
   const page = taf ? { tab: "chat", front: undefined, counting: undefined, said: false, kept: undefined } : null;
+  // The taf's open trial once read (docs/web.md, "A taf's page"), null for none: its chat is then the trial's own.
+  let trial;
   // Its Activity as read, when that tab opens (docs/web.md, "A taf's page"); Run now's state is the taf's, for the whole app.
   const act = taf ? { filter: "all", sending: new Set(), get runNow() { return runsNow.get(taf.id); } } : null;
   const tafPath = (rest) => `/v1/tafs/${escaped(taf.id)}${rest}`;
@@ -979,6 +982,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       issuedBy: issuer(manages, side.me?.account, w),
       share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
       counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
+      // An open trial: its bar over its chat, and its guide until its first message.
+      trial: trial ? { open: trial, empty: !thread?.messages?.length } : undefined,
       // Its halt, for whoever manages a live taf (the Mac's `TafView.halts`): the Card tab's row, and its sheet once open.
       halt: halts(manages, t.state) ? { model: haltOf(t.id), open: haltOf(t.id).open } : undefined,
       day: (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(iso)),
@@ -1016,7 +1021,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   stopChat = () => { left = true; clearTimeout(timer); observer?.disconnect(); };
   const read = async () => {
     try {
-      thread = taf ? await coach.tafThread(taf.id)
+      thread = taf ? (trial ? await coach.trialThread(taf.id) : await coach.tafThread(taf.id))
         : view?.fresh ? (await coach.coach().then((id) => (id ? { messages: [], working: null } : null)))
         : await coach.thread(view?.session ?? null);
       if (!thread && !taf) {
@@ -1030,6 +1035,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       } else note = undefined;
     } catch (e) {
       if (await watch.read(e.status, session.token)) return;
+      // The trial ended meanwhile (Install or Go back elsewhere, or unused): the taf's own chat again.
+      if (trial && (e.status === 404 || e.status === 409)) { trial = null; return read(); }
       note = e.words ?? (e.status ? w("error.cloud_answered", { status: e.status }) : w("error.offline"));
     }
     if (left) return;
@@ -1075,7 +1082,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     sending = true;
     redraw();
     try {
-      if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
+      if (taf && trial) await coach.sendToTrial(taf.id, words);
+      else if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
       else if (taf) await coach.sendToTaf(taf.id, words, id);
       else {
         const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
@@ -1110,8 +1118,15 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     clearTimeout(timer);
     read();
   };
+  // A taf's open trial, read when its page opens, before its chat: an answer that doesn't read is no trial.
+  const loadTrial = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/trial") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    if (r.status === 200) trial = readTrial(r.data) ?? null;
+  };
   redraw();
-  read();
+  if (taf) loadTrial().then(() => { if (!left) read(); });
+  else read();
 }
 
 /**
