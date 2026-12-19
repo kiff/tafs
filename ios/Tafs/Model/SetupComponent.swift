@@ -202,8 +202,8 @@ struct SetupComponent: Decodable, Equatable {
             struct Rule: Decodable { let title: String? }
             let list = try? decoder.singleValueContainer().decode([Lenient<Rule>].self)
             count = list?.count
-            // Drawn as every server's words are (`KIFFMapping.visible`): direction marks out, controls a space.
-            titles = (list ?? []).map { $0.value?.title.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } }
+            // Drawn as served words are (`TafsCloud.Handling.shown`): direction marks and characters that draw nothing out.
+            titles = (list ?? []).map { $0.value?.title.flatMap(TafsCloud.Handling.shown) }
         }
     }
 
@@ -225,9 +225,10 @@ struct SetupComponent: Decodable, Equatable {
     struct NoticeCard: Decodable, Hashable {
         var lines: [String]?
         var rule: Int?
-        /// KIFF's lines as the signing screens draw them: `visible`, and a blank line dropped.
+        /// KIFF's lines as served words are drawn (`TafsCloud.Handling.shown`): direction marks and every character that
+        /// draws nothing dropped, a control a space; a line with nothing left is dropped.
         var kiffShown: [String] {
-            (lines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            (lines ?? []).compactMap(TafsCloud.Handling.shown)
         }
     }
 
@@ -270,7 +271,8 @@ struct SetupComponent: Decodable, Equatable {
     /// and no Agree, when KIFF sent no Cards, couldn't word them (`lines_error`), left any Card without a line, or tafs
     /// cloud served no digest of them to agree to (`rows_digest`), as Android's.
     var agreeableRows: [RuleRows]? {
-        guard type == .notice, linesError == nil, rowsDigest?.isEmpty == false, let cards = noticeCards, !cards.isEmpty,
+        // A rules list read, as tafs cloud serves rows only over one: rows with no rules aren't a rules notice's.
+        guard type == .notice, linesError == nil, rowsDigest?.isEmpty == false, rules?.count != nil, let cards = noticeCards, !cards.isEmpty,
               !cards.contains(where: { $0.kiffShown.isEmpty }) else { return nil }
         let titles = rules?.titles ?? []
         var groups = titles.indices.compactMap { i -> RuleRows? in

@@ -11656,7 +11656,7 @@ final class AppModel: ObservableObject {
         // An Agree, and only an Agree, carries a fresh signed read of planque's grants (docs/coach.md, the rows): tafs cloud
         // rebuilds KIFF's rows from it; without it an Agree over rows is `rows_none`.
         var proof: String?
-        if text == "agree", planqueReady, sessionHasKey {
+        if text == "agree", rowsDigest != nil, planqueReady, sessionHasKey {
             let signer = self.signer
             planque.tenant = kiffTenant
             proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
@@ -11671,6 +11671,8 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
+            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
+            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as

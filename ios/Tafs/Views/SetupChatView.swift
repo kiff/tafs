@@ -1501,7 +1501,7 @@ struct SetupComponentView: View {
             Text(c.text ?? "").scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             // A rules notice: KIFF's own rows for each Card its rules make, the rows an Agree under it stands on.
             if let groups = c.agreeableRows {
-                if let cardTitle = c.cardTitle.map(KIFFMapping.visible), !cardTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if let cardTitle = TafsCloud.Handling.shown(c.cardTitle) {
                     Text(cardTitle).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink).padding(.top, 6)
                 }
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, group in

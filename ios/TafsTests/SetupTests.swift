@@ -3310,7 +3310,7 @@ final class SetupTests: XCTestCase {
         let rules = #","rules":[{"tool":"browse_pay"},{"tool":"door_send"}]"#
         let worded = #","cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]},{"id":"c2","rule":1,"lines":["Sends mail: asks you each time"]}],"rows_digest":"d1""#
         XCTAssertTrue(try agrees(rules + worded), "KIFF worded every Card")
-        XCTAssertTrue(try agrees(worded), "KIFF's rows stand without tafs cloud's rules list")
+        XCTAssertFalse(try agrees(worded), "rows with no rules list aren't a rules notice's: no Agree")
         XCTAssertFalse(try agrees(rules), "no Cards and a lead-in of one row: today's check holds it back")
         XCTAssertFalse(try agrees(rules + #","cards":[]"#), "no Cards")
         XCTAssertFalse(try agrees(rules + #","cards":[{"id":"c1","lines":["Buys: asks you each time"]},{"id":"c2","lines":[" "]}]"#), "a Card KIFF left blank")
@@ -3326,7 +3326,7 @@ final class SetupTests: XCTestCase {
     func testTafsCloudsAgreeableIsALockOfItsOwn() throws {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
-        let worded = #","cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1""#
+        let worded = #","rules":[{"tool":"browse_pay","title":"Buys"}],"cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1""#
         func agrees(_ verdict: String, notice rest: String = worded) throws -> Bool {
             let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
                                          component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + verdict + "}"))
@@ -3338,16 +3338,19 @@ final class SetupTests: XCTestCase {
         }
         XCTAssertTrue(try agrees(#","agreeable":true"#), "tafs cloud takes it, and the rows are drawn")
         XCTAssertFalse(try agrees(#","agreeable":false"#), "tafs cloud says no: no Agree, rows or not")
-        XCTAssertFalse(try agrees(#","agreeable":true"#, notice: #","lines_error":"preview""#), "tafs cloud's yes never stands over rows this phone couldn't draw")
+        XCTAssertFalse(try agrees(#","agreeable":true"#, notice: #","rules":[{"tool":"browse_pay"}],"lines_error":"preview""#), "tafs cloud's yes never stands over rows this phone couldn't draw")
         XCTAssertFalse(try agrees(""), "no verdict from tafs cloud: no Agree, as on Android")
+        XCTAssertFalse(try agrees(#","agreeable":null"#), "a null verdict: no Agree")
         XCTAssertEqual(try SetupTests.component(#"{"type":"confirm","id":"x","agreeable":"yes"}"#).agreeable, nil, "not a Boolean: the card still reads")
         XCTAssertFalse(try agrees(#","agreeable":"yes""#), "a verdict that doesn't read offers no Agree")
     }
 
-    /// A rule's heading over KIFF's rows is drawn as every server's words are: no direction mark of its own.
+    /// KIFF's rows and their rule's heading are drawn as served words are (`TafsCloud.Handling.shown`): no direction mark
+    /// and no character that draws nothing; a line left with nothing is dropped.
     func testARulesHeadingIsDrawnWithoutDirectionMarks() throws {
-        let notice = try SetupTests.component(#"{"type":"notice","id":"r","text":"Its rules.","rules":[{"title":"Refunds\u202e"}],"cards":[{"id":"c1","rule":0,"lines":["Refunds: asks you each time"]}],"rows_digest":"d1"}"#)
-        XCTAssertEqual(notice.agreeableRows?.first?.title, "Refunds")
+        let notice = try SetupTests.component(#"{"type":"notice","id":"r","text":"Its rules.","rules":[{"title":"Refunds\u202e\u200b"}],"cards":[{"id":"c1","rule":0,"lines":["Refunds:\u2060 asks you each time","\u200b\ufeff"]}],"rows_digest":"d1"}"#)
+        XCTAssertEqual(notice.agreeableRows?.first?.title, "Refunds", "direction marks and characters that draw nothing are out")
+        XCTAssertEqual(notice.agreeableRows?.first?.rows, [["Refunds: asks you each time"]], "a line of only hidden characters is dropped")
     }
 
     /// KIFF's rows are drawn under each rule's heading, in the rules' order, then the Cards under no rule (or a rule the
@@ -3359,16 +3362,20 @@ final class SetupTests: XCTestCase {
         model.planqueSetUp(for: "t_01")
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
-        let notice = #"{"type":"notice","id":"rules-1","text":"Its rules are below.","cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1"}"#
+        let notice = #"{"type":"notice","id":"rules-1","text":"Its rules are below.","rules":[{"tool":"browse_pay","title":"Buys"}],"cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1"}"#
+        // A notice served as before (no rows): its Agree goes with neither the digest nor the proof.
+        let plain = #"{"type":"notice","id":"rules-2","text":"Buys: asks you each time","rules":[{"tool":"browse_pay"}]}"#
+        let plainAgree = #"{"type":"confirm","id":"agree-2","agreeable":true,"agrees":"rules-2","options":[{"value":"agree","label":"Agree"}]}"#
         let confirm = #"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#
         let which = #"{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}"#
         let shown = { (seq: Int, at: String, component: String) in
             #"{"at":"2026-10-31T10:00:\#(at).000Z","session":"s1","run":"r1","seq":\#(seq),"key":"k\#(seq)","component":\#(component)}"#
         }
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":["# + shown(1, "05", notice) + ","
-            + shown(2, "10", confirm) + "," + shown(3, "15", which) + "]}")
+            + shown(2, "10", confirm) + "," + shown(3, "15", which) + "," + shown(4, "20", plain) + "," + shown(5, "25", plainAgree) + "]}")
         StubProtocol.responses["POST /v1/tafs/taf-setup/components/agree-1/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
         StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/agree-2/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
         await model.loadSetup()
         let agree = try XCTUnwrap(model.setupThread.components.first { $0.component.id == "agree-1" }?.component)
         let other = try XCTUnwrap(model.setupThread.components.first { $0.component.id == "which" }?.component)
@@ -3383,6 +3390,12 @@ final class SetupTests: XCTestCase {
         let answered = try XCTUnwrap(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/which/answer").last)
         XCTAssertNil(answered.value(forHTTPHeaderField: "Planque-Device-Signature"), "only an Agree carries it")
         XCTAssertNil(body(answered)["rows_digest"])
+
+        let plainShown = try XCTUnwrap(model.setupThread.components.first { $0.component.id == "agree-2" }?.component)
+        await model.answer(plainShown, "agree")
+        let plainSent = try XCTUnwrap(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/agree-2/answer").last)
+        XCTAssertNil(plainSent.value(forHTTPHeaderField: "Planque-Device-Signature"), "no rows, no proof, as on Android")
+        XCTAssertNil(body(plainSent)["rows_digest"])
         Keychain.delete(AppModel.planqueAccount)
     }
 
