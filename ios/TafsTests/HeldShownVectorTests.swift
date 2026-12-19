@@ -41,7 +41,7 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(KIFFMapping.visibleLines("Sends to:\r\nshop A\rshop B"), "Sends to:\nshop A\nshop B")
         XCTAssertEqual(KIFFMapping.visible("Sends to:\u{2028}shop A\u{2029}shop B"), "Sends to: shop A shop B")
         XCTAssertEqual(KIFFMapping.visibleLines("Sends to:\u{2028}shop A\u{2029}shop B"), "Sends to:\nshop A\nshop B")
-        for none in ["\u{200B}", "\u{2060}\u{FEFF}", " \u{200B}\u{200E}\u{0007} "] {
+        for none in ["\u{200B}", "\u{2060}\u{FEFF}", " \u{200B}\u{200E}\u{0007} ", "\u{00AD}", "\u{180E}\u{200D}", "\u{2064}\u{206A}\u{206F}", "\u{E0001}\u{E007F}"] {
             XCTAssertTrue(KIFFMapping.showsNothing(none), "no words")
         }
         XCTAssertFalse(KIFFMapping.showsNothing("Over\u{200B}the limit"))
