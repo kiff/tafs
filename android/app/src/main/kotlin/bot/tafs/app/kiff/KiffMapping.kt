@@ -530,11 +530,11 @@ object KiffMapping {
 
   /**
    * As [visible], but a line break stays one: KIFF's ask for a held call can run to several lines (what it sends, to whom, the
-   * subject, the message), and the owner reads them as KIFF wrote them. Only the line feed is kept (a CR LF becomes one); every
-   * other control, and every direction mark, goes as in [visible].
+   * subject, the message), and the owner reads them as KIFF wrote them. A CR LF or a lone CR is one line break, as on the iPhone
+   * and iPad (table B, vectors/held-shown.json B1f); every other control, and every direction mark, goes as in [visible].
    */
   fun visibleLines(text: String): String =
-    text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
+    text.replace("\r\n", "\n").replace('\r', '\n').split('\n').joinToString("\n") { visible(it) }
 
   /**
    * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every

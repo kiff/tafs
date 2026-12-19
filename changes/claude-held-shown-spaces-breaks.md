@@ -1,0 +1,1 @@
+- Android: a held call's reason drawn on several lines, and a held mail's body, treat a lone CR as a line break, as the iPhone and iPad do; the shared held-shown table gains two rows that pin it, and that KIFF's spaces are drawn as sent.

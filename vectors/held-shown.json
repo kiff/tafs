@@ -111,6 +111,61 @@
       }
     },
     {
+      "id": "B1e",
+      "says": "KIFF's spaces are drawn as sent: none folded, none trimmed",
+      "hold": {
+        "id": "ce_b1e",
+        "subject": "setup-acme",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "  Over  the day's 20 calls "
+      },
+      "expect": {
+        "reason": "  Over  the day's 20 calls ",
+        "approve_once": true
+      }
+    },
+    {
+      "id": "B1f",
+      "says": "A CR LF or a lone CR is one line break on the card, and each is a space on one line, as any control",
+      "hold": {
+        "id": "ce_b1f",
+        "subject": "setup-acme",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Sends to:\r\nshop A\rshop B"
+      },
+      "expect": {
+        "reason": "Sends to:  shop A shop B",
+        "reason_lines": "Sends to:\nshop A\nshop B",
+        "approve_once": true
+      }
+    },
+    {
       "id": "B2a",
       "says": "no reason_text: the outcome's words, Refuse only",
       "hold": {

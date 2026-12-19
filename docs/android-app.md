@@ -737,10 +737,11 @@ under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), 
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
 whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
-feed is kept, every other control and direction mark goes as anywhere else). Home's row, the watch and the Record
+feed is kept, a CR LF or a lone CR is one, every other control and direction mark goes as anywhere else, and KIFF's
+spaces stay as sent). Home's row, the watch and the Record
 keep the reason on one line. With no words of KIFF's (none, blank, or only direction marks and control characters once
 drawn), the reason is KIFF's outcome in the shared words, and the call is Refuse only. The table every app reads,
-`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept, and which breach decides
+`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept (CR LF and a lone CR too), spaces as sent, and which breach decides
 the words (`HeldShownVectorTest`). Under it,
 when KIFF kept the taf's words with the call, **The taf says** (`needs_you.taf_says`) shows them
 under their own heading:
