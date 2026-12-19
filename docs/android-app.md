@@ -734,9 +734,17 @@ The same `moves` on a held money call's decision in Your brief (tafs cloud copie
 under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
 
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
-action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
-badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
-whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
+action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). The action leads (the design
+book's page 3, as the iPhone's and the computers' cards):
+- With no amount (KIFF's, its "couldn't read the amount" line, or the proposed one: `leadsWithMoney`), the summary is
+  drawn at an action's size, 22 bold, so an identifier never reads as supporting text.
+- KIFF's ask is no badge up in the face. It sits in its own amber band (14 medium, full width) after Details, right above
+  "nothing is sent" and the answers (`heldAsk`, tag `held-ask`), and is read there in the card's order. A purchase keeps
+  its ask in the band too, in its own words (`purchase.words.reason`), since `PurchaseFace` doesn't draw it. Beside a held
+  mail the ask is one line, the mail itself being drawn under the face. Coach's install has none.
+
+One KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
+whole in the band, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
 feed is kept, a CR LF or a lone CR is one, every other control and direction mark goes as anywhere else, and KIFF's
 spaces stay as sent). The line and paragraph separators (U+2028, U+2029) are a break on the card and a space on one line
 (`KiffMapping.visible` makes them a space everywhere a line from KIFF is drawn). A reason that shows nothing once drawn
