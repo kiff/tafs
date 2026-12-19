@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { amountArgOf, anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -17,7 +17,6 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeLimitLines, withoutMoneyLines } from "./limit_lines.js";
 import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
@@ -4885,14 +4884,12 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
-  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is
-  // dropped. No app draws them yet: the owner reads the notice's text, Coach's (docs/coach.md).
+  // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
+  // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
+  // sent too (withoutMoneyLines); its text keeps them.
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    // The notice's own lines about a money tool are dropped from what's sent (withoutMoneyLines); its text keeps them.
-    const rest = withoutMoneyLines(given);
-    const lines = noticeLimitLines(rest, lang);
-    return lines ? { ...rest, limit_lines: lines } : rest;
+    return withoutMoneyLines(given);
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
@@ -5372,30 +5369,8 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         continue;
       }
     }
-    // The rules this Card was checked against say their money figures in the currency its draft's Cards hold them in.
-    if (info?.cards) cardMoneyLines(components, c.session, agreement, grants, info.cards, lang);
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
-  }
-}
-
-/**
- * The agreed rules notice's limit lines, written again with its money figures in the currency the draft's Cards hold
- * them in (rules.ts `cardUnitOf`), once the draft is read for an approval that signs its Card. The notice's own
- * `currency` never counts. Its count lines are as before; a figure no Card holds in one unit stays unsaid.
- */
-export function cardMoneyLines(components: ThreadComponent[], session: string, agreement: RulesAgreement | undefined, grants: ApprovalGrant[], cards: unknown[], lang: Lang): void {
-  // Only the notice the owner agreed in this chat: a newer one not agreed, or another chat's with the same id, is left as read.
-  if (agreement?.state !== "agreed") return;
-  for (const n of components) {
-    const c = n.component as Record<string, unknown> | null | undefined;
-    if (n.session !== session || !c || c.type !== "notice" || c.id !== agreement.notice || !("rules" in c)) continue;
-    const { limit_lines: _shown, ...shown } = c;
-    const rest = withoutMoneyLines(shown);
-    const rules = rulesOf(rest);
-    if (!rules) continue;
-    const lines = noticeLimitLines(rest, lang, cardUnitOf(grants, cards, rules), amountArgOf(grants, rules));
-    n.component = lines ? { ...rest, limit_lines: lines } : rest;
   }
 }
 
