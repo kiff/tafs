@@ -2,6 +2,7 @@ package bot.tafs.watchlink
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The phone acts only on the watch's requests, each exactly as the watch writes it, and only while it is fresh. */
@@ -250,8 +251,11 @@ class WatchLinkTest {
     }
   }
 
-  @Test fun theTafChatSwitchOffIsAReplyOfItsOwn() {
-    assertEquals(WatchReply.TafChatOff, WatchLink.decodeReply(WatchLink.encodeReply(WatchReply.TafChatOff)))
+  /** An older phone's `taf_chat` on the asks is read past: the asks still arrive. */
+  @Test fun anOlderPhonesTafChatSwitchIsReadPast() {
+    val older = String(WatchLink.encodeReply(WatchReply.AskList(emptyList()))).replace("\"asks\":[]", "\"asks\":[],\"taf_chat\":false")
+    assertTrue(older.contains("taf_chat"))
+    assertEquals(WatchReply.AskList(emptyList()), WatchLink.decodeReply(older.toByteArray()))
   }
 
   private val markA = "aaaaaaaaaaaaaaaaaaaaaa"

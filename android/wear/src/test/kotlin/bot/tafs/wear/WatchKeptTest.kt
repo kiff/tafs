@@ -236,22 +236,6 @@ class WatchKeptTest {
     assertEquals(listOf("why is it not connected"), model.taf.value!!.chat.turns.map { it.said })
   }
 
-  /** The account's switch off: the words go back to Check before sending, kept, and the chat says so before the next recording. */
-  @Test fun theSwitchOffKeepsTheWordsAndSaysSoBeforeRecording() = runTest {
-    val model = tafChat { Asked.Answered(WatchReply.TafChatOff) }
-    model.refresh()
-    model.openTaf("taf_1")
-    model.review("why is it not connected", tafId = "taf_1")
-    model.sendReviewed()
-    val kept = model.voice.value as WatchModel.Voice.Review
-    assertEquals("why is it not connected", kept.text)
-    assertEquals(Words.Watch.askNotOn, kept.notice)
-    assertTrue(model.tafChatOff.value)
-    model.deleteReviewed()
-    model.readyToRecord(tafId = "taf_1")
-    assertFalse("nothing recorded to be dropped", model.voice.value is WatchModel.Voice.Ready)
-  }
-
   /** A phone that refuses for another reason: the words stay too, with its words, never Open on phone alone. */
   @Test fun aRefusedTafMessageKeepsTheWords() = runTest {
     val model = tafChat { Asked.Answered(WatchReply.Failed("Open on phone")) }
@@ -347,23 +331,7 @@ class WatchKeptTest {
     assertFalse(tafThread("taf_9") in thread.threads)
   }
 
-  // MARK: tafs cloud's newer fields: the taf chat's switch with the asks, and a cut Coach answer read whole
-
-  @Test fun theSwitchWithTheAsksSaysSoBeforeRecording() = runTest {
-    var on: Boolean? = false
-    val model = model(Phone { r -> if (r is WatchRequest.Asks) Asked.Answered(WatchReply.AskList(emptyList(), tafChat = on)) else reads(r) })
-    model.readAsks()
-    assertTrue(model.tafChatOff.value)
-    model.refresh()
-    model.openTaf("taf_1")
-    model.readyToRecord(tafId = "taf_1")
-    assertNull("nothing recorded", model.voice.value)
-    // An older tafs cloud says nothing: as before, learnt from a refusal.
-    on = null
-    val older = model(Phone { r -> if (r is WatchRequest.Asks) Asked.Answered(WatchReply.AskList(emptyList(), tafChat = on)) else reads(r) })
-    older.readAsks()
-    assertFalse(older.tafChatOff.value)
-  }
+  // MARK: tafs cloud's newer fields: a cut Coach answer read whole
 
   @Test fun aCutCoachAnswerIsReadWholeAndHeardWhole() = runTest {
     val cut = done.copy(line = "Your Chrome isn't reachable (it's closed, or the computer is…", more = true)

@@ -775,10 +775,10 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   and puts it (`WatchResults.tafChat`). Only for a chat the watch has opened: the phone remembers those tafs by id alone, at
   most 20, across its restarts (`tafs.watch_chats`); a push for any other taf puts nothing. A tafs cloud that never sends the
   push leaves the first way only.
-- **The taf chat, before sending** (row 13): `GET /v1/watch/asks` answers `taf_chat` with the asks, `true` for every account
-  now, and the phone passes it on (`AskList.taf_chat`). A watch that reads `false` (or an older tafs cloud's send 404,
-  `watch_taf_chat_off`) still shows "Asking from your watch isn't on yet." (`watch.ask_not_on`) where its microphone and Type
-  would be, before anything is recorded, keeping the words in Check before sending either way (docs/watch-ask.md).
+- **The taf chat, before sending** (row 13): chatting with a taf from the watch is on for every account, so a taf's chat always
+  has its microphone and Type. tafs cloud's `taf_chat` (always `true`) isn't passed on, and the watch has no "switch off" state:
+  tafs cloud no longer sends `watch_taf_chat_off`, and a phone that once passed `AskList.taf_chat` is read past. A send tafs
+  cloud refuses still keeps the words in Check before sending, with its words (docs/watch-ask.md).
 - **A cut answer, read whole.** An answer tafs cloud says goes on past its line (`more`, now a Coach answer cut at 140 too) has
   **Read more** under it in the thread and on its card: the whole, read through the phone (`ask-full`, tafs cloud's
   `GET /v1/watch/asks/{id}?full=1` → `text`), shows in place and is what **Hear** reads; with none, "The rest is on your

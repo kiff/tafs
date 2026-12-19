@@ -118,7 +118,7 @@ in; if Coach's turn can't be started, the taf's own two sentences, checked the s
   that was (`line_run`, never shown). It's only for the person's own request, once it's final, and only while that run is
   the account's Coach's; anything else has no `text`.
 - **Whether a watch may send to a taf** is read before any send: `GET /v1/watch/asks` answers `{asks, taf_chat}`, where
-  `taf_chat` is always `true` now; a watch that reads `false` doesn't offer Send in a taf's chat.
+  `taf_chat` is always `true` now. The Wear OS watch doesn't read it: Send is always offered in a taf's chat.
 
 ## Chatting with a taf
 
