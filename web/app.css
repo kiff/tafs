@@ -310,15 +310,19 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .work-rows button, .runs .run-now, .next-step { justify-self: start; padding: 6px 14px; }
 .calls { display: grid; gap: 12px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Activity's filters, as the iPad's: outlined pills on the panel's ground; the chosen one filled in ink. */
-.filters .pill { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 400; }
-.filters .pill.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+/* A taf's Activity, as the iPad draws it on a KIFF account (`TafActivityList`, the web's data): its filters `.bordered`
+   buttons, tinted amber text when chosen, soft otherwise. */
+.filters { gap: 8px; }
+.filters .pill { background: color-mix(in srgb, var(--soft) 15%, transparent); color: var(--soft); border: 0; border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 500; }
+.filters .pill.on { background: color-mix(in srgb, var(--amber-text) 15%, transparent); color: var(--amber-text); }
 .day { display: grid; gap: 4px; }
 .day-title { font-size: 12px; font-weight: 600; color: var(--dim); margin: 8px 0 0; }
-/* Activity's rows, as the iPad's: each a panel of its own (the panel's ground, a 1 px line, rounded 16), its dot, its
-   title 15 semibold over its line, the time at the end in the mono face, dim. */
-.call-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.call-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+/* Its rows (`SourceActivityRow`): no panel and no dot; the title 15 semibold over its line 13 soft, the time 12 dim and
+   the amount 13 semibold at the end; 14 apart. Its day titles 12 semibold dim. */
+.call-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.call-row { display: flex; gap: 12px; align-items: flex-start; padding: 5px 0; }
+.call-row .dot { display: none; }
+.calls .day-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--dim); text-transform: none; letter-spacing: 0; font-family: inherit; }
 .call-row .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--amber); }
 .call-row .dot.ok { background: var(--ok); }
 .call-row .dot.no { background: var(--no); }
@@ -326,8 +330,10 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .call-main p, .call-when p { margin: 0; }
 .call-title { font-size: 15px; font-weight: 600; }
 .call-when { text-align: end; }
-.call-when .dim { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.call-main .soft.small { font-size: 15px; }
+.call-main { gap: 4px; }
+.call-main .soft.small { font-size: 13px; }
+.call-when .dim.small { font-size: 12px; }
+.call-when p:not(.dim) { font-size: 13px; font-weight: 600; }
 .card-tab .rule { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .card-tab .rule p, .card-tab .kiff-lines p, .card-tab .unit-words p { margin: 0; }
 .card-tab .rule-label { font-weight: 600; }
