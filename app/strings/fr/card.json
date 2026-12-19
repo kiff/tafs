@@ -65,7 +65,6 @@
   },
   "card.held.each_call_asks": "Chaque appel vous demande d'abord",
   "card.held.for_each": " pour chaque {name}",
-  "card.held.for_each_join": " pour chaque ",
   "card.held.for_item": " pour {item}",
   "card.held.over_count": {
     "one": "Au-delà de sa limite de {count} appel : ce serait le {nth}",
