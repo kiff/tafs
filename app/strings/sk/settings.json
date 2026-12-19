@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ten kód už bol použitý. Zobrazte na počítači nový.",
   "settings.devices.pair_yes": "Áno, spárovať",
   "settings.devices.passkey_add": "Pridať prístupový kľúč v tomto telefóne",
+  "settings.devices.passkey_add_on_phone": "Ak chcete pridať prístupový kľúč, použite telefón: Účet › Zariadenia.",
   "settings.devices.passkey_added": "Prístupový kľúč tohto telefónu je pridaný.",
   "settings.devices.passkey_admins_only": "Prístupový kľúč môžu pridať len vlastníci a správcovia účtu.",
   "settings.devices.passkey_needs_approver": "Ak chcete pridať prístupový kľúč, použite zariadenie, ktoré môže schvaľovať.",

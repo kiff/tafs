@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">O kod zaten kullanıldı. Bilgisayarınızda yeni bir kod gösterin.</string>
     <string name="settings_devices_pair_yes">Evet, eşleştir</string>
     <string name="settings_devices_passkey_add">Bu telefona bir geçiş anahtarı ekle</string>
+    <string name="settings_devices_passkey_add_on_phone">Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun geçiş anahtarı eklendi.</string>
     <string name="settings_devices_passkey_admins_only">Geçiş anahtarını yalnızca hesabın sahipleri ve yöneticileri ekleyebilir.</string>
     <string name="settings_devices_passkey_needs_approver">Bir geçiş anahtarı eklemek için onay verebilen bir cihaz kullanın.</string>

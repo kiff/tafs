@@ -57,6 +57,32 @@ final class AppEventApprovalTests: XCTestCase {
         try XCTUnwrap(model.knobs[id]?.wakes.first)
     }
 
+    /// Several cards asking for the same taf's dial at once share one read (the owner's ask: one call, not one per card); a
+    /// card that asks after that read ended reads it again, as the dial may have moved.
+    func testCardsAskingAtOnceShareOneDialRead() async throws {
+        let (model, id, _) = try await model()
+        StubProtocol.sent = []
+        async let first: Void = model.loadKnob(id)
+        async let second: Void = model.loadKnob(id)
+        async let third: Void = model.loadKnob(id)
+        _ = await (first, second, third)
+        XCTAssertEqual(requests("GET", knobPath).count, 1, "one read for three cards")
+        XCTAssertNotNil(model.knobs[id])
+        await model.loadKnob(id)
+        XCTAssertEqual(requests("GET", knobPath).count, 2, "a later card reads again")
+    }
+
+    /// An account change ends the dial reads in flight (both reset paths), and a read clears only its own place, so a newer
+    /// read for the same taf is never dropped and no read of one account is shared with the next.
+    func testAnAccountChangeEndsTheDialReadsInFlight() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift")
+        let app = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertEqual(app.components(separatedBy: "knobReads.values.forEach { $0.cancel() }; knobReads = [:]").count - 1, 2,
+                       "both account resets end them")
+        XCTAssertTrue(app.contains("if knobReads[tafID] == read { knobReads[tafID] = nil }"), "a read clears only its own place")
+    }
+
     func testApprovalSignsTheWholeFiltersAndRecordsTheServersReceipt() async throws {
         let (model, id, signer) = try await model()
         StubProtocol.responses["POST " + subscriptionPath] = (201, #"{"id":"ti_1"}"#)

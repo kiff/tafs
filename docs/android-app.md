@@ -1735,13 +1735,14 @@ and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and
 only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
 
 **Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
-names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
-signing in again, the approval sheet on the grant it has, over Connect apps). It reads tafs cloud's list afresh for the tap,
-never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and starts only if that read lists the entry as one
-that needs signing in again, on its grant: a row signed in again elsewhere is no longer one, so Sign in again never starts a
-new connection. A
+names both the sign-in's `entry` and the taf's own signed-out connection (`grant`, on the brief's `ref` and on the row), that
+connection's sign-in starts there as its row's would (`startConnectApp`: the approval sheet on that grant, over Connect apps).
+It reads tafs cloud's list afresh for the tap, never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and
+starts only if that read lists the entry as one that needs signing in again **on the named grant**: a row signed in again
+elsewhere is no longer one, so Sign in again never starts a new connection, and with two tafs on one app a row carrying the
+other taf's grant never opens. With no grant named, nothing opens over Connect apps: the person picks the row. A
 second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
-screen. With no entry, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
+screen. With no entry, no grant, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
 answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
 (`ReconnectTest`).
 

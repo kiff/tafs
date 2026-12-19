@@ -2919,6 +2919,7 @@
     <string name="settings_devices_pair_used">Codul a fost deja folosit. Afișați unul nou pe computer.</string>
     <string name="settings_devices_pair_yes">Da, asociați-l</string>
     <string name="settings_devices_passkey_add">Adăugați o cheie de acces pe acest telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Pentru a adăuga o cheie de acces, folosiți telefonul: Cont › Dispozitive.</string>
     <string name="settings_devices_passkey_added">Cheia de acces a acestui telefon a fost adăugată.</string>
     <string name="settings_devices_passkey_admins_only">Doar proprietarii și administratorii contului pot adăuga o cheie de acces.</string>
     <string name="settings_devices_passkey_needs_approver">Pentru a adăuga o cheie de acces, folosiți un dispozitiv care poate aproba.</string>
