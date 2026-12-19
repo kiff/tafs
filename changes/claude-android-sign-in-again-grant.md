@@ -1,0 +1,1 @@
+- **Android: Sign in again opens only the signed-out taf's own connection.** With two tafs on one app, Sign in again from Your brief or Needs you no longer opens the other taf's connection: it opens the connection tafs cloud names for that taf, or none, and the person picks the row in Connect apps.
