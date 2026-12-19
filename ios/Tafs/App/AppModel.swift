@@ -11648,10 +11648,23 @@ final class AppModel: ObservableObject {
            !(setupThread.components.last(where: { $0.ref == ref }).map { setupThread.mayOffer(text, on: $0) } ?? false) { return }
         answered.insert(ref)
         cardNotes[component.id] = nil
-        let session = setupThread.components.last { $0.ref == ref }?.session
+        let shown = setupThread.components.last { $0.ref == ref }
+        let session = shown?.session
+        // An Agree over KIFF's rows names the rows drawn; a 409 (they changed, or there are none) reads the thread again.
+        let rowsDigest = text == "agree" ? shown.flatMap { setupThread.notice(agreedBy: $0)?.rowsDigest } : nil
         let gen = accountGeneration
+        // An Agree, and only an Agree, carries a fresh signed read of planque's grants (docs/coach.md, the rows): tafs cloud
+        // rebuilds KIFF's rows from it; without it an Agree over rows is `rows_none`.
+        var proof: String?
+        if text == "agree", planqueReady, sessionHasKey {
+            let signer = self.signer
+            planque.tenant = kiffTenant
+            proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        }
+        guard gen == accountGeneration else { return }
         do {
-            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session)
+            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session, rowsDigest: rowsDigest,
+                                               proof: proof)
             guard gen == accountGeneration else { return }
             settleSetupChat(r.session)
             await followAnswered(s.id, run: r.run, gen: gen)
