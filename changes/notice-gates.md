@@ -1,1 +1,2 @@
+- A rules notice now says, for each tool, whether it asks you before each use, goes ahead within its limits, waits for you or is refused past them.
 - A lookup asks you before each use only where KIFF classes it as money, never by its name.

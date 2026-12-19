@@ -1600,6 +1600,53 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
   return undefined;
 }
 
+/** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`). */
+export interface GateWords { gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string }
+
+/**
+ * What a rule's data does with each call, as the owner reads it (design (A), Setup Eval runs 22 and 23: the agreed notice's
+ * words left out an ask its data held). From the rule as parsed, never from any words: asks each call (asksEachTime), refused
+ * outright (no figure, over refuse), or goes ahead within its figures, then waits for the owner or is refused past them.
+ */
+export function gatesOf(rule: AgreedRule): Array<keyof GateWords> {
+  if (asksEachTime(rule)) return ["gate_ask_each"];
+  const limits = rule.limits ?? [];
+  if (!limits.length) return rule.over === "refuse" ? ["gate_never"] : ["gate_within"];
+  const overs = new Set(limits.map((l) => l.over ?? rule.over));
+  return ["gate_within", ...(overs.has("ask") ? ["gate_waits_past" as const] : []), ...(overs.has("refuse") ? ["gate_refused_past" as const] : [])];
+}
+
+/**
+ * A rules notice with each rule's gate said by tafs cloud, from its data, in the text the owner reads, so the words they agree
+ * to always say what the Cards will hold. Coach's text is kept. A rule whose line (the notice's `lines`, by its tool) is in the
+ * text gets its gate right after that line; any other gets its own line at the end, named by the tool's title (`titles`, else
+ * its name), since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
+ * already said there isn't said twice. Unchanged with no rules or no text.
+ */
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, titles?: ReadonlyMap<string, string>): Record<string, unknown> {
+  const rules = rulesOf(notice);
+  if (!rules?.length || typeof notice.text !== "string") return notice;
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const lines = (Array.isArray(notice.lines) ? notice.lines : []) as Array<{ text?: unknown; tools?: unknown }>;
+  const named = (tool: string) => titles?.get(tool) ?? (tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()));
+  let text = notice.text;
+  for (const r of rules) {
+    const said = gatesOf(r).map((k) => words[k]).join(" ");
+    const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
+    const anchor = line ? (line.text as string).trim() : "";
+    const at = anchor ? text.indexOf(anchor) : -1;
+    if (at >= 0) {
+      const end = at + anchor.length;
+      if (text.slice(end).trimStart().startsWith(said)) continue;
+      text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
+      continue;
+    }
+    const own = `${anchor || `${named(r.tool)}:`} ${said}`;
+    if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  }
+  return text === notice.text ? notice : { ...notice, text };
+}
+
 /**
  * A rules notice with its own lines about a money tool taken out of what tafs cloud sends. No app draws a notice's
  * `lines`: the owner reads its `text`, Coach's, written from every line before this runs (docs/coach.md, "What the owner

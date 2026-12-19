@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withoutMoneyLines } from "./rules.js";
+import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -4879,10 +4879,10 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (c && c.type === "approval" && "may_do" in c) { const { may_do: _dropped, ...rest } = c as Record<string, unknown>; return rest; }
   // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
   // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
-  // sent too (withoutMoneyLines); its text keeps them.
+  // sent too (withoutMoneyLines); its text keeps them. Each rule's gate is said in the text from its data (withGateWords).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    return withoutMoneyLines(given);
+    return withoutMoneyLines(withGateWords(given, wordsIn(lang), titles));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.

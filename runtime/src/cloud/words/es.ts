@@ -120,6 +120,11 @@ export const es: Words = {
   doing_install: "Preparo la actualización…",
   doing_titled: (title: string) => `${title}…`,
   signin_yes: "Iniciar sesión",
+  gate_ask_each: "Te pregunta antes de cada uso.",
+  gate_waits_past: "Por encima de este límite, espera tu respuesta.",
+  gate_refused_past: "Por encima de este límite, se rechaza.",
+  gate_never: "Nunca permitido.",
+  gate_within: "Dentro de estos límites, actúa sin preguntarte.",
   signin_no: "Ahora no",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Lo que debes aprobar cambió desde que se mostró. Vuelve a leerlo y luego apruébalo.",
