@@ -27,6 +27,7 @@ import bot.tafs.app.views.VoiceCallScreen
 import bot.tafs.app.views.audioTap
 import bot.tafs.app.views.outputName
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -141,7 +142,9 @@ class CallControlsTest {
     screen(open.copy(outputs = listOf(speaker), output = speaker))
     compose.onNodeWithTag(CALL_AUDIO).performClick()
     compose.onNodeWithTag(CALL_ONLY_OUTPUT).assertIsDisplayed()
-    compose.onNodeWithText(Words.Voice.Call.onlyOutput("Speaker")).assertIsDisplayed()
+    compose.onNodeWithText(Words.Voice.Call.onlyOutputHeadphones("Speaker")).assertIsDisplayed()
+    // Android's line names headphones only: AirPods are the iPhone's.
+    assertFalse(Words.Voice.Call.onlyOutputHeadphones("Speaker").contains("AirPods"))
     assertNull(picked)
   }
 

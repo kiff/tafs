@@ -3608,6 +3608,7 @@
     <string name="voice_call_no_plan">Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.</string>
     <string name="voice_call_note_label">Balso pastaba · nesiunčiama jūsų taf</string>
     <string name="voice_call_only_output">Kol kas yra tik %1$s. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia.</string>
+    <string name="voice_call_only_output_headphones">Kol kas yra tik %1$s. Prijunkite ausines, kad galėtumėte jas pasirinkti čia.</string>
     <string name="voice_call_output_phone">Telefonas</string>
     <string name="voice_call_output_speaker">Garsiakalbis</string>
     <string name="voice_call_speaking">Kalba…</string>

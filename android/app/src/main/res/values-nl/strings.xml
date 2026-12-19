@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
     <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
     <string name="voice_call_only_output">%1$s is voorlopig de enige optie. Verbind een koptelefoon of AirPods om die hier te kiezen.</string>
+    <string name="voice_call_only_output_headphones">%1$s is voorlopig de enige optie. Verbind een koptelefoon om die hier te kiezen.</string>
     <string name="voice_call_output_phone">Telefoon</string>
     <string name="voice_call_output_speaker">Luidspreker</string>
     <string name="voice_call_speaking">Spreekt…</string>

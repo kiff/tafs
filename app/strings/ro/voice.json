@@ -36,6 +36,7 @@
   "voice.call.no_plan": "Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.",
   "voice.call.note_label": "Nota vocii · nu este trimisă tafului dvs.",
   "voice.call.only_output": "Deocamdată este disponibil doar {output}. Conectați căști sau AirPods pentru a le alege aici.",
+  "voice.call.only_output_headphones": "Deocamdată este disponibil doar {output}. Conectați căști pentru a le alege aici.",
   "voice.call.output_phone": "Telefon",
   "voice.call.output_speaker": "Difuzor",
   "voice.call.speaking": "Vorbește…",

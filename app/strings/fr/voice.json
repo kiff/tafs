@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Les appels vocaux sont inclus dans un forfait. Choisissez-en un pour parler à vos tafs.",
   "voice.call.note_label": "Note de la voix · non envoyée à votre taf",
   "voice.call.only_output": "{output} est la seule option pour l'instant. Connectez un casque ou des AirPods pour les choisir ici.",
+  "voice.call.only_output_headphones": "{output} est la seule option pour l'instant. Connectez un casque pour le choisir ici.",
   "voice.call.output_phone": "Téléphone",
   "voice.call.output_speaker": "Haut-parleur",
   "voice.call.speaking": "Parle…",

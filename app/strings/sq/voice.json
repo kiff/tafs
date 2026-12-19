@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.",
   "voice.call.note_label": "Shënimi i zërit · nuk i dërgohet taf-it tuaj",
   "voice.call.only_output": "Për momentin ka vetëm {output}. Lidhni kufje ose AirPods për t'i zgjedhur këtu.",
+  "voice.call.only_output_headphones": "Për momentin ka vetëm {output}. Lidhni kufje për t'i zgjedhur këtu.",
   "voice.call.output_phone": "Telefoni",
   "voice.call.output_speaker": "Altoparlanti",
   "voice.call.speaking": "Po flet…",

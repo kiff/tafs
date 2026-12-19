@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.</string>
     <string name="voice_call_note_label">ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან</string>
     <string name="voice_call_only_output">ჯერჯერობით მხოლოდ %1$s არის. ყურსასმენების ან AirPods-ის ასარჩევად დააკავშირეთ ისინი.</string>
+    <string name="voice_call_only_output_headphones">ჯერჯერობით მხოლოდ %1$s არის. ყურსასმენების ასარჩევად დააკავშირეთ ისინი.</string>
     <string name="voice_call_output_phone">ტელეფონი</string>
     <string name="voice_call_output_speaker">დინამიკი</string>
     <string name="voice_call_speaking">საუბრობს…</string>
