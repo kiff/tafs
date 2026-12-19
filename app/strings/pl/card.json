@@ -66,7 +66,6 @@
   "card.ended_on": "Zakończona {date}",
   "card.ends": "Kończy się",
   "card.extra_room": "+{extra} dodatkowego zapasu {window}",
-  "card.extra_room_prefix": "+{formatted} dodatkowego zapasu ",
   "card.extra_room_until": "+{extra} dodatkowego zapasu do {ends}",
   "card.figure_left": "Zostało {figure}",
   "card.heading": {
@@ -118,16 +117,6 @@
   "card.left_extra_room": "zostało {current} z {own} + {extra} dodatkowego zapasu{until}{note}",
   "card.limit_can_not_raised_right": "Limitu nie można teraz podnieść stąd.",
   "card.limit_raised_read_balance_again": "Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.",
-  "card.line.calls_in_window": {
-    "one": "{count} wywołanie {window}{then}",
-    "few": "{count} wywołania {window}{then}",
-    "many": "{count} wywołań {window}{then}",
-    "other": "{count} wywołania {window}{then}"
-  },
-  "card.line.more_asks": "; przy większej kwocie najpierw pyta Ciebie",
-  "card.line.then_asks": ", potem pyta Ciebie",
-  "card.line.total_in_window": "{amount} łącznie {window}{then}",
-  "card.line.up_to_each": "do {amount} za każde",
   "card.more": {
     "one": "jeszcze {count}",
     "few": "jeszcze {count}",
@@ -193,5 +182,6 @@
   "card.window.this_month": "w tym miesiącu",
   "card.window.this_week": "w tym tygodniu",
   "card.window.today": "dziś",
-  "card.within_card": "w ramach Card"
+  "card.within_card": "w ramach Card",
+  "card.words_unread": "Nie udało się odczytać opisu KIFF dla tej Card."
 }

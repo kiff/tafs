@@ -52,7 +52,6 @@
   "card.ended_on": "Ավարտվել է {date}",
   "card.ends": "Ավարտվում է",
   "card.extra_room": "+{extra} լրացուցիչ տարածք {window}",
-  "card.extra_room_prefix": "+{formatted} լրացուցիչ տարածք ",
   "card.extra_room_until": "+{extra} լրացուցիչ տարածք մինչև {ends}",
   "card.figure_left": "մնացել է՝ {figure}",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "մնացել է {current} {own}-ից + {extra} լրացուցիչ տարածք{until}{note}",
   "card.limit_can_not_raised_right": "Սահմանաչափը հիմա այստեղից հնարավոր չէ բարձրացնել։",
   "card.limit_raised_read_balance_again": "Սահմանաչափը բարձրացվեց։ Նորից կարդացեք մնացորդը, նախքան կրկին բարձրացնելը։",
-  "card.line.calls_in_window": {
-    "one": "{count} զանգ {window}{then}",
-    "other": "{count} զանգ {window}{then}"
-  },
-  "card.line.more_asks": "․ ավելիի համար նախ հարցնում է ձեզ",
-  "card.line.then_asks": ", ապա հարցնում է ձեզ",
-  "card.line.total_in_window": "{amount} ընդհանուր {window}{then}",
-  "card.line.up_to_each": "մինչև {amount} մեկ զանգի համար",
   "card.more": {
     "one": "ևս {count}",
     "other": "ևս {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "այս ամիս",
   "card.window.this_week": "այս շաբաթ",
   "card.window.today": "այսօր",
-  "card.within_card": "Card-ի շրջանակներում"
+  "card.within_card": "Card-ի շրջանակներում",
+  "card.words_unread": "KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։"
 }

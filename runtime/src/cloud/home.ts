@@ -11,6 +11,7 @@
 import { type Lang, plural, wordsIn } from "./words/index.js";
 import { amountWords } from "./activity.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
+import { showsWords } from "./plain.js";
 
 /** A number with what KIFF says it means ("EUR", 2), or a bare number (unit null). */
 export interface Money {
@@ -500,14 +501,14 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
   const environment = (m.environment ?? "").trim();
   // Passed through as KIFF words it, each under its tool's title.
   const counted = (m.counted ?? []).flatMap((c) => {
-    const lines = (c.lines ?? []).filter((l): l is string => typeof l === "string" && l.trim() !== "");
+    const lines = (c.lines ?? []).filter((l): l is string => typeof l === "string" && showsWords(l));
     if (typeof c.tool !== "string" || !c.tool || lines.length === 0) return [];
     const title = (m.grants ?? []).find((g) => g.action === c.tool)?.title?.trim() || c.tool;
     return [{ tool: c.tool, title, lines }];
   });
   const each_item = (m.aggregates ?? []).filter((a) => a.per).map((a) => eachItemWords(a, lang));
   // KIFF's own lines, passed through as sent: only strings, never empty ones.
-  const signed = (m.lines ?? []).filter((l): l is string => typeof l === "string" && l.trim() !== "");
+  const signed = (m.lines ?? []).filter((l): l is string => typeof l === "string" && showsWords(l));
   return {
     id: m.id, title: m.title?.trim() || lines[0]?.label || "No actions yet", environment, live: isLive(environment),
     active: m.active, expires: m.valid_until ?? null, rules: lines, total, calls, ...(counted.length ? { counted } : {}),

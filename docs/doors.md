@@ -939,10 +939,10 @@ reads `{cases: []}`.
   leaves out an item whose `case` names a case it drew from the cases list, and shows any other; a build that draws no
   cases ignores the mark and shows every item as before. Answered either way, it's one answer: once its case closed it,
   its own route finds it gone.
-- **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
+- **The taf's proposal:** a door's message asks the taf to end its answer with one line,
   `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
-  taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
+  taf's chat. The line is matched as it reads: in any case, with up to three characters other than
   letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
   bidi controls, a soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to
   U+E007F) ignored; only a marked line changes, so every other line goes exactly as written. The
@@ -953,13 +953,11 @@ reads `{cases: []}`.
   with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
   get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
   AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
-- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on` (kept across a rerun of
-  `infra/aws.sh`), which waits for the privacy page and the doors' impact assessment to name them, and for each app
-  (Android, iPhone and iPad, Mac, Windows, Linux) to draw a proposal's `concerns` above Send on the thread, with a
-  contract test. The account export
-  gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
-  draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
-  the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
+- **Kept for every account:** the privacy page and the doors' impact assessment name them, and each app (Android,
+  iPhone and iPad, Mac, Windows, Linux) draws a proposal's `concerns` above Send on the thread, with a contract test.
+  The account export gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)),
+  and a build that draws no cases still sees what they cover (above). Held replies and knocks still work through their
+  own routes too.
 - **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of

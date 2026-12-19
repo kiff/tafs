@@ -540,7 +540,6 @@
     <string name="card_ended_on">Beidzās %1$s</string>
     <string name="card_ends">Beidzas</string>
     <string name="card_extra_room">+%1$s papildu rezerve %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildu rezerve "</string>
     <string name="card_extra_room_until">+%1$s papildu rezerve līdz %2$s</string>
     <string name="card_figure_left">atlicis %1$s</string>
     <plurals name="card_heading">
@@ -588,15 +587,6 @@
     <string name="card_left_extra_room">atlicis %1$s no %2$s + %3$s papildu rezerve%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu pašlaik nevar palielināt no šejienes.</string>
     <string name="card_limit_raised_read_balance_again">Limits tika palielināts. Pirms to palielini vēlreiz, vēlreiz nolasi atlikumu.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">%1$s izsaukumi %2$s%3$s</item>
-        <item quantity="one">%1$s izsaukums %2$s%3$s</item>
-        <item quantity="other">%1$s izsaukumi %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; par vairāk tas vispirms jautā tev</string>
-    <string name="card_line_then_asks">, pēc tam tas jautā tev</string>
-    <string name="card_line_total_in_window">%1$s kopā %2$s%3$s</string>
-    <string name="card_line_up_to_each">līdz %1$s par katru</string>
     <plurals name="card_more">
         <item quantity="zero">vēl %1$s</item>
         <item quantity="one">vēl %1$s</item>
@@ -659,6 +649,7 @@
     <string name="card_window_this_week">šonedēļ</string>
     <string name="card_window_today">šodien</string>
     <string name="card_within_card">Card ietvaros</string>
+    <string name="card_words_unread">KIFF formulējumu šai Card nevarēja nolasīt.</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
     <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>
@@ -1019,6 +1010,7 @@
     <string name="coach_improve_cant_find_work">Tas nevar atrast darbu, kas tam jādara</string>
     <string name="coach_improve_how_is_it_going">Kā sokas?</string>
     <string name="coach_improve_why_refused">Kāpēc kaut kas tika atteikts vai aizturēts?</string>
+    <string name="coach_improve_a_taf">Uzlabot taf</string>
     <string name="coach_improve_line">Pasaki, kas jāmaina, vai pajautā, kā sokas. Coach režīms sāk no tā, ko %1$s izdarīja un ko atļauj tā Card.</string>
     <string name="coach_improve_no_files">Faili tiek sūtīti ar nākamo ziņu: vispirms nosūti šo, tad pievieno tos.</string>
     <string name="coach_improve_taf">Uzlabot %1$s</string>
@@ -1080,6 +1072,7 @@
     <string name="coach_result_see_version">Skatīt versiju %1$s</string>
     <string name="coach_result_set_up">Iestatīts · %1$s</string>
     <string name="coach_result_version_made">Versija %1$s ir izveidota.</string>
+    <string name="coach_rules_not_agreeable">Šiem noteikumiem vēl nevar piekrist.</string>
     <string name="coach_rules_not_shown">Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.</string>
     <string name="coach_send_when_answer_done">Sūtīt, kad šī atbilde būs gatava</string>
     <string name="coach_setting_up">Iestata %1$s…</string>
@@ -2538,6 +2531,7 @@
     <string name="record_extra_room">Tu devi papildu rezervi · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Tā Card saņēma rezervi šai kopsummai, līdz tā tiek atiestatīta. Ja tiek pārsniegts arī viena izsaukuma limits, izsaukums tiek atkal aizturēts tā dēļ</string>
     <string name="record_filter_all">Visi</string>
+    <string name="record_filter_all_activity">Visas aktivitātes</string>
     <string name="record_filter_done">Izdarīts</string>
     <string name="record_filter_held">Aizturēts</string>
     <string name="record_filter_money_moved">Naudas kustība</string>
@@ -3623,7 +3617,6 @@
     <string name="watch_nothing_waits">Nekas tevi negaida.</string>
     <string name="watch_open_on_phone">Atvērt tālrunī</string>
     <string name="watch_opened_on_phone">Atvērts tavā tālrunī</string>
-    <string name="watch_page_brief">Kopsavilkums</string>
     <string name="watch_page_inbox">Iesūtne</string>
     <string name="watch_paused_still_answers">Iepauzēts: tā grafiks ir izslēgts. Tas joprojām atbild uz to, ko tu sūti.</string>
     <string name="watch_phone_could_not_reach_cloud">Tālrunis nevarēja sasniegt tafs cloud. Mēģini vēlreiz.</string>

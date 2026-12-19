@@ -52,7 +52,6 @@
   "card.ended_on": "Приключила на {date}",
   "card.ends": "Приключва",
   "card.extra_room": "+{extra} допълнителен лимит {window}",
-  "card.extra_room_prefix": "+{formatted} допълнителен лимит ",
   "card.extra_room_until": "+{extra} допълнителен лимит до {ends}",
   "card.figure_left": "остават {figure}",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "остава {current} от {own} + {extra} допълнителен лимит{until}{note}",
   "card.limit_can_not_raised_right": "Лимитът не може да бъде увеличен оттук в момента.",
   "card.limit_raised_read_balance_again": "Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.",
-  "card.line.calls_in_window": {
-    "one": "{count} заявка {window}{then}",
-    "other": "{count} заявки {window}{then}"
-  },
-  "card.line.more_asks": "; за повече първо ви пита",
-  "card.line.then_asks": ", след това ви пита",
-  "card.line.total_in_window": "общо {amount} {window}{then}",
-  "card.line.up_to_each": "до {amount} всяко",
   "card.more": {
     "one": "още {count}",
     "other": "още {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "този месец",
   "card.window.this_week": "тази седмица",
   "card.window.today": "днес",
-  "card.within_card": "в рамките на Card"
+  "card.within_card": "в рамките на Card",
+  "card.words_unread": "Текстът на KIFF за тази Card не можа да бъде прочетен."
 }

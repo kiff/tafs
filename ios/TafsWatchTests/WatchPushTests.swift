@@ -5,7 +5,7 @@ import XCTest
 /// the wrist moves with no read of its own; a Send the phone didn't answer goes again by itself, under the same id.
 @MainActor
 final class WatchPushTests: XCTestCase {
-    // Kept threads are on (`WatchThreads.on`): each test starts and ends with none kept on this simulator, so no Coach or taf
+    // Threads are kept on the watch (`WatchThreads`): each test starts and ends with none kept on this simulator, so no Coach or taf
     // chat opens on what another test said.
     override func setUp() async throws {
         try await super.setUp()

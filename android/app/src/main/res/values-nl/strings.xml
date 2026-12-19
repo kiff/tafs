@@ -523,7 +523,6 @@
     <string name="card_ended_on">Beëindigd op %1$s</string>
     <string name="card_ends">Eindigt</string>
     <string name="card_extra_room">+%1$s extra ruimte %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra ruimte "</string>
     <string name="card_extra_room_until">+%1$s extra ruimte tot %2$s</string>
     <string name="card_figure_left">Nog %1$s</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">over %1$s van %2$s + %3$s extra ruimte%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">De limiet kan nu niet vanaf hier worden verhoogd.</string>
     <string name="card_limit_raised_read_balance_again">De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s aanroep %2$s%3$s</item>
-        <item quantity="other">%1$s aanroepen %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; meer vraagt het je eerst</string>
-    <string name="card_line_then_asks">, daarna vraagt het jou</string>
-    <string name="card_line_total_in_window">%1$s in totaal %2$s%3$s</string>
-    <string name="card_line_up_to_each">tot %1$s per keer</string>
     <plurals name="card_more">
         <item quantity="one">nog %1$s</item>
         <item quantity="other">nog %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">deze week</string>
     <string name="card_window_today">vandaag</string>
     <string name="card_within_card">binnen de Card</string>
+    <string name="card_words_unread">De woorden van KIFF voor deze Card konden niet worden gelezen.</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
     <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Het vindt het werk niet dat het moet doen</string>
     <string name="coach_improve_how_is_it_going">Hoe gaat het?</string>
     <string name="coach_improve_why_refused">Waarom is iets geweigerd of vastgehouden?</string>
+    <string name="coach_improve_a_taf">Een taf verbeteren</string>
     <string name="coach_improve_line">Zeg wat er moet veranderen, of vraag hoe het gaat. De Coach-modus begint bij wat %1$s heeft gedaan en wat zijn Card toestaat.</string>
     <string name="coach_improve_no_files">Bestanden gaan mee met je volgende bericht: stuur eerst dit bericht en voeg ze daarna bij.</string>
     <string name="coach_improve_taf">%1$s verbeteren</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Versie %1$s bekijken</string>
     <string name="coach_result_set_up">Ingesteld · %1$s</string>
     <string name="coach_result_version_made">Versie %1$s is gemaakt.</string>
+    <string name="coach_rules_not_agreeable">Met deze regels kan nog niet worden ingestemd.</string>
     <string name="coach_rules_not_shown">De regels zijn niet doorgekomen, dus er is nog niets om mee in te stemmen.</string>
     <string name="coach_send_when_answer_done">Verzend zodra dit antwoord klaar is</string>
     <string name="coach_setting_up">%1$s instellen…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Extra ruimte door jou · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Zijn Card kreeg de ruimte voor dit totaal, tot het wordt gereset. Gaat de aanroep ook boven een limiet voor één aanroep, dan wordt hij daarvoor opnieuw vastgehouden</string>
     <string name="record_filter_all">Alles</string>
+    <string name="record_filter_all_activity">Alle activiteit</string>
     <string name="record_filter_done">Klaar</string>
     <string name="record_filter_held">Vastgehouden</string>
     <string name="record_filter_money_moved">Geld verplaatst</string>
@@ -3523,7 +3518,6 @@
     <string name="watch_nothing_waits">Er wacht niets op je.</string>
     <string name="watch_open_on_phone">Openen op telefoon</string>
     <string name="watch_opened_on_phone">Geopend op je telefoon</string>
-    <string name="watch_page_brief">Overzicht</string>
     <string name="watch_page_inbox">Inbox</string>
     <string name="watch_paused_still_answers">Gepauzeerd: de planning staat stil. Het antwoordt nog steeds op wat je stuurt.</string>
     <string name="watch_phone_could_not_reach_cloud">Je telefoon kon tafs cloud niet bereiken. Probeer het opnieuw.</string>

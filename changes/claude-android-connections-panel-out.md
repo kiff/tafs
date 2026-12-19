@@ -1,0 +1,1 @@
+- **Android:** the taf page's old connections panel, which nothing drew any more, is gone; a taf's connections stay on its connections ring.

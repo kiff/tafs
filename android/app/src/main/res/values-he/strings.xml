@@ -540,7 +540,6 @@
     <string name="card_ended_on">הסתיים ב-%1$s</string>
     <string name="card_ends">מסתיים</string>
     <string name="card_extra_room">+%1$s מקום נוסף %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s מקום נוסף "</string>
     <string name="card_extra_room_until">+%1$s מקום נוסף עד %2$s</string>
     <string name="card_figure_left">נותרו %1$s</string>
     <plurals name="card_heading">
@@ -588,15 +587,6 @@
     <string name="card_left_extra_room">נותר %1$s מתוך %2$s + %3$s מקום נוסף%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">אי אפשר להעלות את המגבלה מכאן כרגע.</string>
     <string name="card_limit_raised_read_balance_again">המגבלה הועלתה. יש לקרוא את היתרה שוב לפני שמעלים אותה פעם נוספת.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">קריאה אחת %2$s%3$s</item>
-        <item quantity="two">שתי קריאות %2$s%3$s</item>
-        <item quantity="other">%1$s קריאות %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; יותר שואל אותך קודם</string>
-    <string name="card_line_then_asks">, ואז הוא שואל אותך</string>
-    <string name="card_line_total_in_window">%1$s בסך הכול %2$s%3$s</string>
-    <string name="card_line_up_to_each">עד %1$s לכל אחד</string>
     <plurals name="card_more">
         <item quantity="one">עוד אחד</item>
         <item quantity="two">עוד שניים</item>
@@ -659,6 +649,7 @@
     <string name="card_window_this_week">השבוע</string>
     <string name="card_window_today">היום</string>
     <string name="card_within_card">בתוך ה-Card</string>
+    <string name="card_words_unread">לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה.</string>
     <string name="chat_answer_copy_label">העתקת התשובה הזו</string>
     <string name="chat_answer_more">פעולות נוספות</string>
     <string name="chat_answered_card_above">נכתבה הודעה במקום זאת</string>
@@ -1019,6 +1010,7 @@
     <string name="coach_improve_cant_find_work">הוא לא מוצא את העבודה שהוא אמור לעשות</string>
     <string name="coach_improve_how_is_it_going">איך זה מתקדם?</string>
     <string name="coach_improve_why_refused">למה משהו נדחה או הוחזק?</string>
+    <string name="coach_improve_a_taf">שיפור taf</string>
     <string name="coach_improve_line">אפשר לומר מה צריך להשתנות, או לשאול איך זה מתקדם. מצב Coach מתחיל ממה ש-%1$s עשה ומה שה-Card שלו מתיר.</string>
     <string name="coach_improve_no_files">קבצים הולכים עם ההודעה הבאה שלך: קודם לשלוח את זו, ואז לצרף אותם.</string>
     <string name="coach_improve_taf">שיפור %1$s</string>
@@ -1080,6 +1072,7 @@
     <string name="coach_result_see_version">צפייה בגרסה %1$s</string>
     <string name="coach_result_set_up">הוגדר · %1$s</string>
     <string name="coach_result_version_made">גרסה %1$s נוצרה.</string>
+    <string name="coach_rules_not_agreeable">עדיין אי אפשר להסכים לכללים האלה.</string>
     <string name="coach_rules_not_shown">הכללים לא הגיעו, ולכן עדיין אין למה להסכים.</string>
     <string name="coach_send_when_answer_done">שליחה כשהתשובה הזו תסתיים</string>
     <string name="coach_setting_up">מגדיר את %1$s…</string>
@@ -2538,6 +2531,7 @@
     <string name="record_extra_room">מקום נוסף על ידך · %1$s · %2$s</string>
     <string name="record_extra_room_detail">ה-Card שלו קיבל את המקום לסכום הכולל הזה, עד שיתאפס. אם הקריאה חורגת גם ממגבלה לקריאה אחת, היא מוחזקת שוב בגללה</string>
     <string name="record_filter_all">הכול</string>
+    <string name="record_filter_all_activity">כל הפעילות</string>
     <string name="record_filter_done">בוצע</string>
     <string name="record_filter_held">מוחזק</string>
     <string name="record_filter_money_moved">כסף הועבר</string>
@@ -3623,7 +3617,6 @@
     <string name="watch_nothing_waits">שום דבר לא ממתין לך.</string>
     <string name="watch_open_on_phone">פתיחה בטלפון</string>
     <string name="watch_opened_on_phone">נפתח בטלפון</string>
-    <string name="watch_page_brief">סיכום</string>
     <string name="watch_page_inbox">דואר נכנס</string>
     <string name="watch_paused_still_answers">מושהה: התזמון שלו כבוי. הוא עדיין עונה להודעות שלך.</string>
     <string name="watch_phone_could_not_reach_cloud">הטלפון שלך לא הצליח להתחבר ל-tafs cloud. יש לנסות שוב.</string>

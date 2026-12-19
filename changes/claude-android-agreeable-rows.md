@@ -1,0 +1,2 @@
+- **Android: a rules notice shows KIFF's own lines, where tafs cloud serves them.** Each rule's Cards appear under its title, in KIFF's words, and Agree goes with the rows it was shown, so a change in between is caught and the notice is read again.
+- **Android: whether a rules question offers Agree is tafs cloud's answer.** The app shows Agree only where tafs cloud says it takes it (`agreeable`), the same check the answer meets, instead of working it out itself. With no answer from tafs cloud, an Agree is never offered.

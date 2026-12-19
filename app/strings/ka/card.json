@@ -52,7 +52,6 @@
   "card.ended_on": "დასრულდა {date}",
   "card.ends": "მთავრდება",
   "card.extra_room": "+{extra} დამატებითი სივრცე {window}",
-  "card.extra_room_prefix": "+{formatted} დამატებითი სივრცე ",
   "card.extra_room_until": "+{extra} დამატებითი სივრცე {ends}-მდე",
   "card.figure_left": "დარჩა: {figure}",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "დარჩა {current} {own}-დან + {extra} დამატებითი სივრცე{until}{note}",
   "card.limit_can_not_raised_right": "ლიმიტი ახლა აქედან ვერ გაიზრდება.",
   "card.limit_raised_read_balance_again": "ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.",
-  "card.line.calls_in_window": {
-    "one": "{count} ზარი {window}{then}",
-    "other": "{count} ზარი {window}{then}"
-  },
-  "card.line.more_asks": "; მეტისთვის ჯერ გეკითხებათ",
-  "card.line.then_asks": ", შემდეგ გეკითხებათ",
-  "card.line.total_in_window": "{amount} სულ {window}{then}",
-  "card.line.up_to_each": "{amount}-მდე თითო ზარზე",
   "card.more": {
     "one": "კიდევ {count}",
     "other": "კიდევ {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "ამ თვეში",
   "card.window.this_week": "ამ კვირაში",
   "card.window.today": "დღეს",
-  "card.within_card": "Card-ის ფარგლებში"
+  "card.within_card": "Card-ის ფარგლებში",
+  "card.words_unread": "ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა."
 }

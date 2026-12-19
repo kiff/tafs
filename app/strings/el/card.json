@@ -43,7 +43,6 @@
   "card.ended_on": "Έληξε {date}",
   "card.ends": "Λήγει",
   "card.extra_room": "+{extra} επιπλέον περιθώριο {window}",
-  "card.extra_room_prefix": "+{formatted} επιπλέον περιθώριο ",
   "card.extra_room_until": "+{extra} επιπλέον περιθώριο έως {ends}",
   "card.figure_left": "υπόλοιπο {figure}",
   "card.heading": {
@@ -87,14 +86,6 @@
   "card.left_extra_room": "υπόλοιπο {current} από {own} + {extra} επιπλέον περιθώριο{until}{note}",
   "card.limit_can_not_raised_right": "Το όριο δεν μπορεί να αυξηθεί από εδώ αυτή τη στιγμή.",
   "card.limit_raised_read_balance_again": "Το όριο αυξήθηκε. Διάβασε ξανά το υπόλοιπο πριν το αυξήσεις άλλη μία φορά.",
-  "card.line.calls_in_window": {
-    "one": "{count} κλήση {window}{then}",
-    "other": "{count} κλήσεις {window}{then}"
-  },
-  "card.line.more_asks": "· για περισσότερα σε ρωτά πρώτα",
-  "card.line.then_asks": ", μετά σε ρωτά",
-  "card.line.total_in_window": "{amount} συνολικά {window}{then}",
-  "card.line.up_to_each": "έως {amount} ανά κλήση",
   "card.more": {
     "one": "{count} ακόμα",
     "other": "{count} ακόμα"
@@ -152,5 +143,6 @@
   "card.window.this_month": "αυτόν τον μήνα",
   "card.window.this_week": "αυτή την εβδομάδα",
   "card.window.today": "σήμερα",
-  "card.within_card": "εντός της Card"
+  "card.within_card": "εντός της Card",
+  "card.words_unread": "Το κείμενο της KIFF για αυτή την Card δεν διαβάστηκε."
 }

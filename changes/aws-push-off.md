@@ -1,0 +1,1 @@
+- tafs cloud's deploy can make a stack with no phone pushes (for the test environment), refused anywhere it could take push from production.

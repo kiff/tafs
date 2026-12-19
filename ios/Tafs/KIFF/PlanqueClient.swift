@@ -291,7 +291,7 @@ final class PlanqueClient {
             var title = ""
             /// The title as drawn, with no direction character; the id when there's no title left.
             var shownTitle: String {
-                let shown = KIFFMapping.visible(title).trimmingCharacters(in: .whitespacesAndNewlines)
+                let shown = KIFFMapping.shownText(title)
                 return shown.isEmpty ? id : shown
             }
             enum CodingKeys: String, CodingKey { case id, title }
@@ -361,7 +361,7 @@ final class PlanqueClient {
                 state = ((try? c.decodeIfPresent(String.self, forKey: .state)) ?? nil) ?? ""
                 ok = ((try? c.decodeIfPresent(Bool.self, forKey: .ok)) ?? nil) ?? false
                 // planque's words, read through `visible` as every other line drawn from a server: no direction character.
-                words = KIFFMapping.visible((((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+                words = KIFFMapping.shownText(((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "")
             }
         }
 
@@ -385,7 +385,7 @@ final class PlanqueClient {
                 func text(_ k: CodingKeys) -> String { (((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
                 // The button's words through `visible`; `id` and `how` are codes, kept as sent.
                 id = text(.id); words = KIFFMapping.visible(text(.words)); how = text(.how)
-                let s = KIFFMapping.visible(text(.stops)); stops = s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : s
+                let s = KIFFMapping.visible(text(.stops)); stops = KIFFMapping.showsNothing(s) ? nil : s
             }
             /// One this app knows how to take, with its words: anything else isn't drawn.
             var known: Bool {
@@ -407,8 +407,8 @@ final class PlanqueClient {
         /// nil (the row then says the app). Never the provider's id for a managed app, which planque
         /// sends as `account` only to be sent back.
         var name: String? {
-            if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
-            if request.connector == nil, let a = account?.trimmingCharacters(in: .whitespaces), !a.isEmpty { return a }
+            if let t = title.map(KIFFMapping.shownText), !t.isEmpty { return t }
+            if request.connector == nil, let a = account.map(KIFFMapping.shownText), !a.isEmpty { return a }
             return nil
         }
         var connected: Bool { status == "connected" || connectedNow }
@@ -455,7 +455,7 @@ final class PlanqueClient {
         var shownAgentName: String? { Self.shown(agentName) }
         /// A server's words for a row: `visible`, and none when nothing's left. The value itself stays as sent.
         static func shown(_ text: String?) -> String? {
-            text.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            text.flatMap { KIFFMapping.showsNothing($0) ? nil : KIFFMapping.visible($0) }
         }
         /// A sign-in planque holds that no taf uses yet: the owner can see and end it.
         var holdsSignIn: Bool { listed || (status == "pending" && signedIn == true) }
@@ -655,6 +655,40 @@ final class PlanqueClient {
         let data = try await raw("POST", prepared.path, body: prepared.body, headers: [Self.keyHeader: prepared.key],
                                  together: (signedAt: prepared.signedAt, signature: signature, with: other))
         return try KIFFClient.decoder.decode(Grant.self, from: data)
+    }
+
+    /// A grant's approve as a computer's ask names it (3.1), in JCS bytes: `{"digest"}`, and for a grant with a profile
+    /// `kiff_profile` with the profile's own hash alone (`profile_sha256`). KIFF's words for the profile are this phone's
+    /// to read, as its own approval card reads them, and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
+    /// grant digest and profile hash. Nothing for a grant whose digest doesn't match, nor for one that uses the owner's own
+    /// Chrome: its approve carries this phone's signature over its sites (`chromeSitesSig`), which an ask never carries, so
+    /// it's approved on the phone's own card, as Android's.
+    static func askedApproveBody(_ grant: Grant) throws -> Data {
+        struct Asked: Encodable {
+            struct Profile: Encodable {
+                let profileSHA256: String
+                enum CodingKeys: String, CodingKey { case profileSHA256 = "profile_sha256" }
+            }
+            let digest: String
+            let kiffProfile: Profile?
+            enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile" }
+        }
+        guard grant.digestMatches else { throw PlanqueError.digestMismatch }
+        guard grant.request.browser?.driver != "extension" else { throw NotAsked() }
+        let profile = try grant.profile.map { Asked.Profile(profileSHA256: try ProfileWords.digest($0)) }
+        return try JCS.canonical(try JSONEncoder().encode(Asked(digest: grant.digest, kiffProfile: profile)))
+    }
+
+    /// A grant a computer's ask never names (`askedApproveBody`): only ever read with `try?`, so it's never shown.
+    struct NotAsked: Error {}
+
+    /// Approves `grant` for a computer's ask (3.1): this phone's own full approve body (with KIFF's words for a profile, as
+    /// shown here), in JCS bytes, naming the ask (`Kiff-Ask`), so planque has KIFF close that ask when it checks the
+    /// signature. Signed with the approval key, never in a window.
+    func approveAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil) async throws -> Approved {
+        let body = try JCS.canonical(try JSONEncoder().encode(try Self.approveBody(grant, words: words)))
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: body, headers: [Asks.header: ask])
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 
     /// Approves `grant` as shown, with KIFF's words for its profile when it has one.

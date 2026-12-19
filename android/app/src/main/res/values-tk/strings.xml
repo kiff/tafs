@@ -523,7 +523,6 @@
     <string name="card_ended_on">%1$s gutardy</string>
     <string name="card_ends">Gutarýar</string>
     <string name="card_extra_room">+%1$s goşmaça ýer %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s goşmaça ýer "</string>
     <string name="card_extra_room_until">+%1$s goşmaça ýer %2$s çenli</string>
     <string name="card_figure_left">%1$s galdy</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s goşmaça ýerden %1$s galdy%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Çägi häzir bu ýerden ýokary galdyryp bolmaýar.</string>
     <string name="card_limit_raised_read_balance_again">Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çagyryş%3$s</item>
-        <item quantity="other">%2$s %1$s çagyryş%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; has köp bolsa ilki sizden soraýar</string>
-    <string name="card_line_then_asks">, soňra ol sizden soraýar</string>
-    <string name="card_line_total_in_window">%2$s jemi %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri %1$s çenli</string>
     <plurals name="card_more">
         <item quantity="one">ýene %1$s</item>
         <item quantity="other">ýene %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">şu hepde</string>
     <string name="card_window_today">şu gün</string>
     <string name="card_within_card">Card-yň çäginde</string>
+    <string name="card_words_unread">Bu Card üçin KIFF-iň sözleri okalyp bilinmedi.</string>
     <string name="chat_answer_copy_label">Bu jogaby göçüriň</string>
     <string name="chat_answer_more">Has köp hereket</string>
     <string name="chat_answered_card_above">Muňa derek ýazdyňyz</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Ol etmeli işini tapyp bilmeýär</string>
     <string name="coach_improve_how_is_it_going">Işler nähili barýar?</string>
     <string name="coach_improve_why_refused">Näme üçin bir zat ret edildi ýa-da saklandy?</string>
+    <string name="coach_improve_a_taf">Bir taf-y kämilleşdiriň</string>
     <string name="coach_improve_line">Näme üýtgemelidigini aýdyň, ýa-da işleriň nähili barýandygyny soraň. Coach rejimi %1$s-yň eden zadyndan we Card-yň rugsat berýänindan başlaýar.</string>
     <string name="coach_improve_no_files">Faýllar indiki habaryňyz bilen gidýär: ilki muny iberiň, soňra olary goşuň.</string>
     <string name="coach_improve_taf">%1$s-y kämilleşdiriň</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s wersiýany görüň</string>
     <string name="coach_result_set_up">Guruldy · %1$s</string>
     <string name="coach_result_version_made">%1$s wersiýa edildi.</string>
+    <string name="coach_rules_not_agreeable">Bu düzgünler bilen entek ylalaşyp bolmaýar.</string>
     <string name="coach_rules_not_shown">Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok.</string>
     <string name="coach_send_when_answer_done">Bu jogap gutaranda iberiň</string>
     <string name="coach_setting_up">%1$s gurulýar…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Siz goşmaça ýer berdiňiz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Onuň Card-y bu jem üçin, täzeden başlanýança, ýer aldy. Bir çagyryş üçin çäkden hem artyk bolsa, çagyryş ol üçin täzeden saklanýar</string>
     <string name="record_filter_all">Hemmesi</string>
+    <string name="record_filter_all_activity">Ähli işjeňlik</string>
     <string name="record_filter_done">Edildi</string>
     <string name="record_filter_held">Saklanan</string>
     <string name="record_filter_money_moved">Pul geçdi</string>
@@ -3523,7 +3518,6 @@
     <string name="watch_nothing_waits">Size hiç zat garaşmaýar.</string>
     <string name="watch_open_on_phone">Telefonda açyň</string>
     <string name="watch_opened_on_phone">Telefonyňyzda açyldy</string>
-    <string name="watch_page_brief">Gysgaça maglumat</string>
     <string name="watch_page_inbox">Inbox</string>
     <string name="watch_paused_still_answers">Bes edildi: onuň tertibi öçük. Ol henizem iberýän zadyňyza jogap berýär.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonyňyz tafs cloud-a baglanyp bilmedi. Täzeden synanyşyň.</string>

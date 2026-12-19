@@ -3,17 +3,22 @@
 Our own runners are few and take one job at a time: the cloud Macs (a `cloud-mac-<hex>` or `release-<hex>` label per
 job, one job per host) and the PC (`pc-ci`). GitHub's runners are many. A job that asks for ours waits for it even
 while GitHub's sit free, so on 18 Dec ten iOS jobs and eight Android ones queued behind three machines. This counts
-the jobs already queued or running on a pool, across the workflows that use it, and sends the next job to GitHub's
-runner once the pool is full.
+the jobs already queued or running on a pool, across the workflows that use it. The next job stays on our runner only
+while none of the pool's jobs is waiting and one of its machines is free; else it goes to GitHub's runner at once, so
+no queue builds up behind our machines. A job handed to one of ours waits for it even after the hand-off starts, so a
+queued job always counts as waiting.
 
 A failed read keeps the job on our runner, the routing before this, so an API hiccup never moves work by surprise.
 
-  python3 scripts/runner_pick.py <pool> <slots> <workflow file>...
+  python3 scripts/runner_pick.py <pool> <slots> [--jobs N] <workflow file>...
       prints "own" or "github" on stdout, and why on stderr. Needs GH_TOKEN (actions: read) and GITHUB_REPOSITORY;
-      GITHUB_RUN_ID (this run) is left out of the count.
+      GITHUB_RUN_ID (this run) is left out of the count. With --jobs N, places N jobs of this run at once: N lines, in
+      order, each counting the ones before it as queued where they were placed, so N jobs read in the same second
+      never all land on one free machine.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -34,12 +39,45 @@ def busy(jobs, pool):
     return sum(1 for j in jobs if j.get("status") in ACTIVE and asks(j, pool))
 
 
+def waiting(jobs, pool):
+    return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"} and asks(j, pool))
+
+
+def github_waiting(jobs, pool):
+    """GitHub's own queue for the same kind of machine: for cloud-mac, jobs queued on a macos-* label. GitHub caps how
+    many macOS jobs an organization runs at once, so its queue can be the longer one."""
+    if pool != "cloud-mac":
+        return None
+    return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"}
+               and any(l.startswith("macos-") for l in (j.get("labels") or [])))
+
+
 def decide(jobs, pool, slots):
-    """(where, why): "own" while fewer than `slots` of the pool's jobs are queued or running, else "github"."""
-    n = busy(jobs, pool)
-    if n < slots:
-        return "own", f"{pool}: {n} of {slots} busy"
-    return "github", f"{pool}: {n} of {slots} busy, so GitHub's runner"
+    """(where, why): "own" while none of the pool's jobs waits and fewer than `slots` are queued or running; else
+    whichever queue is shorter: ours while it holds fewer waiting jobs than GitHub's own queue for that machine (a job
+    handed to one of our hosts shows as queued through GitHub's hand-off, so ours is never empty while hosts work); a
+    tie goes to GitHub, whose free runner starts at once, else "github"."""
+    n, w = busy(jobs, pool), waiting(jobs, pool)
+    if w == 0 and n < slots:
+        return "own", f"{pool}: {n} of {slots} busy, none waiting"
+    g = github_waiting(jobs, pool)
+    if g is not None and w < g:
+        return "own", f"{pool}: {n} of {slots} busy, {w} waiting; GitHub's queue is {g}, so ours (shorter)"
+    return "github", f"{pool}: {n} of {slots} busy, {w} waiting" + (f"; GitHub's queue is {g}" if g is not None else "") + ", so GitHub's runner"
+
+
+def decide_many(jobs, pool, slots, n):
+    """N decisions for N jobs of one run, in order: each one placed counts where it went, so the next sees it. On
+    ours, a job placed while a machine is free takes it (running), else it waits (queued); on GitHub's, it's queued."""
+    jobs, out = list(jobs), []
+    for _ in range(n):
+        where, why = decide(jobs, pool, slots)
+        out.append((where, why))
+        if where == "own":
+            jobs.append({"status": "in_progress" if busy(jobs, pool) < slots else "queued", "labels": ["cloud-mac-placed" if pool == "cloud-mac" else pool]})
+        else:
+            jobs.append({"status": "queued", "labels": ["macos-26"]})
+    return out
 
 
 def gh(path):
@@ -59,18 +97,26 @@ def jobs_now(repo, workflows, this_run):
 
 
 def main(argv):
-    if len(argv) < 4 or not argv[2].isdigit():
-        sys.exit("usage: runner_pick.py <pool> <slots> <workflow file>...")
-    pool, slots, workflows = argv[1], int(argv[2]), argv[3:]
+    usage = "usage: runner_pick.py <pool> <slots> [--jobs N] <workflow file>..."
+
+    def small(v):  # ASCII digits only, at most two: never "²" or a huge number int() refuses
+        return re.fullmatch(r"[0-9]{1,2}", v) is not None
+    if len(argv) < 4 or not small(argv[2]):
+        sys.exit(usage)
+    pool, slots, rest, n = argv[1], int(argv[2]), argv[3:], 1
+    if rest[0] == "--jobs":
+        if len(rest) < 3 or not small(rest[1]) or not 1 <= int(rest[1]) <= 10:
+            sys.exit(usage + " (N from 1 to 10)")
+        n, rest = int(rest[1]), rest[2:]
     try:
-        jobs = jobs_now(os.environ["GITHUB_REPOSITORY"], workflows, os.environ.get("GITHUB_RUN_ID", ""))
+        jobs = jobs_now(os.environ["GITHUB_REPOSITORY"], rest, os.environ.get("GITHUB_RUN_ID", ""))
     except Exception as e:  # noqa: BLE001 - any failed read keeps today's routing
-        print("own")
+        print("\n".join(["own"] * n))
         print(f"{pool}: couldn't read the queue ({type(e).__name__}), so our runner, as before", file=sys.stderr)
         return
-    where, why = decide(jobs, pool, slots)
-    print(where)
-    print(why, file=sys.stderr)
+    for where, why in decide_many(jobs, pool, slots, n):
+        print(where)
+        print(why, file=sys.stderr)
 
 
 if __name__ == "__main__":

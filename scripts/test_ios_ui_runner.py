@@ -46,12 +46,12 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         body = [l[10:] for l in lines[i + 1:] if l.startswith("          ")]
         return env, "\n".join(body)
 
-    def run_label(self, text, own, ci, ui="off", name="mac-label"):
+    def run_label(self, text, own, ci, ui="off", name="mac-label", **extra):
         _, script = self.label_step(text, name)
         out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "mac-label-out-%d" % os.getpid())
         open(out, "w").close()
         subprocess.run(["bash", "-c", script], check=True,
-                       env={**os.environ, "OWN": own, "CLOUD_MAC": ci, "CLOUD_MAC_UI": ui, "GITHUB_OUTPUT": out})
+                       env={**os.environ, "OWN": own, "CLOUD_MAC": ci, "CLOUD_MAC_UI": ui, "GITHUB_OUTPUT": out, **extra})
         got = dict(l.split("=", 1) for l in open(out).read().split())
         os.remove(out)
         return got
@@ -63,9 +63,14 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         self.assertRegex(own["ci"], r"^cloud-mac-[0-9a-f]{32}$")
         self.assertRegex(own["ui"], r"^cloud-mac-ui-[0-9a-f]{32}$")
         self.assertNotEqual(own["ci"], self.run_label(self.text, "true", "on")["ci"])  # a new label every run
-        # A fork's pull request, a tag, another branch: macos-26, whatever the switches say. Switches off: macos-26.
-        self.assertEqual(self.run_label(self.text, "false", "on", "on"), {"ci": "macos-26", "ui": "macos-26"})
-        self.assertEqual(self.run_label(self.text, "true", "off", "off"), {"ci": "macos-26", "ui": "macos-26"})
+        # The screenshots keep GitHub's macos-26 off a pull request (a push to main, a dispatch): only a pull request from
+        # this repository may place them on a cloud Mac, through runner_pick.
+        self.assertEqual(own["shots"], "macos-26")
+        # A fork's pull request, a tag, another branch: macos-26 for all three, whatever the switches say. Switches off: macos-26.
+        fork = {"ci": "macos-26", "ui": "macos-26", "shots": "macos-26"}
+        self.assertEqual(self.run_label(self.text, "false", "on", "on"), fork)
+        self.assertEqual(self.run_label(self.text, "false", "on", "on", EVENT="pull_request", RUN_TEST="true", RUN_SHOTS="true"), fork)
+        self.assertEqual(self.run_label(self.text, "true", "off", "off"), fork)
         self.assertNotIn("secrets.", "\n".join(job(self.text, "mac-label")))
         self.assertEqual(runs_on(job(self.text, "mac-label")), "runs-on: ubuntu-latest")
 
@@ -93,18 +98,20 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             self.assertIn("one job at a time", comment, name)
 
     def test_the_screenshot_jobs_run_on_githubs_macs(self):
-        for name in ("screenshots", "watch-store-shots"):
-            self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
+        # The store's watch shots are dispatch only: always GitHub's. The screenshots take mac-label's shots label, which is
+        # macos-26 but on a pull request from this repository (test_each_cloud_mac_job…), and macos-26 if it's missing.
+        self.assertEqual(runs_on(job(self.text, "watch-store-shots")), "runs-on: macos-26")
+        self.assertEqual(runs_on(job(self.text, "screenshots")), "runs-on: ${{ needs.mac-label.outputs.shots || 'macos-26' }}")
 
     def test_no_other_job_asks_for_a_cloud_mac(self):
-        # No job names a shared cloud Mac label any more; only test and ui-tests take mac-label's.
+        # No job names a shared cloud Mac label any more; only test, ui-tests and the screenshots take mac-label's.
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:"):
                 self.assertNotIn("cloud-mac-ci", line)
                 self.assertNotIn("'cloud-mac-ui'", line)
         takers = sorted(n for n in ("test", "ui-tests", "watch", "ipad", "screenshots", "watch-store-shots")
                         if "mac-label.outputs" in runs_on(job(self.text, n)))
-        self.assertEqual(takers, ["test", "ui-tests"])
+        self.assertEqual(takers, ["screenshots", "test", "ui-tests"])
         # The trigger is pull_request only, never pull_request_target (a fork's code with the repository's secrets).
         self.assertFalse(re.search(r"^\s*pull_request_target\s*:", self.text, re.M))
 

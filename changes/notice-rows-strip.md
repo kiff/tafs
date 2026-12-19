@@ -1,0 +1,1 @@
+- **A notice's rows are only ever KIFF's** (tafs cloud): a notice never carries rows, a title for them, their digest or why there are none when Coach wrote them, with the rows switch on or off and on a notice with no rules. So no app draws Coach's lines as the rows KIFF signs, and an Agree stands only on KIFF's.

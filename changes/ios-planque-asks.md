@@ -1,0 +1,1 @@
+- iPhone and iPad: a computer that can't sign can ask the phone to approve a Coach connection; the phone draws it from its own read of planque and approves it with Face ID or Touch ID, only when the request is the one it would send itself.

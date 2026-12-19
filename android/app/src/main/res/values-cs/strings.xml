@@ -557,7 +557,6 @@
     <string name="card_ended_on">Skončila %1$s</string>
     <string name="card_ends">Končí</string>
     <string name="card_extra_room">+%1$s prostoru navíc %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s prostoru navíc "</string>
     <string name="card_extra_room_until">+%1$s prostoru navíc do %2$s</string>
     <string name="card_figure_left">zbývá %1$s</string>
     <plurals name="card_heading">
@@ -609,16 +608,6 @@
     <string name="card_left_extra_room">zbývá %1$s z %2$s + %3$s prostoru navíc%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit teď odsud nelze zvýšit.</string>
     <string name="card_limit_raised_read_balance_again">Limit byl zvýšen. Než ho zvýšíte znovu, načtěte zůstatek znovu.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s volání %2$s%3$s</item>
-        <item quantity="few">%1$s volání %2$s%3$s</item>
-        <item quantity="many">%1$s volání %2$s%3$s</item>
-        <item quantity="other">%1$s volání %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; víc se vás nejdřív zeptá</string>
-    <string name="card_line_then_asks">, pak se zeptá vás</string>
-    <string name="card_line_total_in_window">celkem %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">až %1$s za každé</string>
     <plurals name="card_more">
         <item quantity="one">ještě %1$s</item>
         <item quantity="few">ještě %1$s</item>
@@ -685,6 +674,7 @@
     <string name="card_window_this_week">tento týden</string>
     <string name="card_window_today">dnes</string>
     <string name="card_within_card">v rámci Card</string>
+    <string name="card_words_unread">Slova KIFF k této Card se nepodařilo načíst.</string>
     <string name="chat_answer_copy_label">Kopírovat tuto odpověď</string>
     <string name="chat_answer_more">Další akce</string>
     <string name="chat_answered_card_above">Místo toho jste napsali</string>
@@ -1053,6 +1043,7 @@
     <string name="coach_improve_cant_find_work">Nemůže najít práci, kterou má dělat</string>
     <string name="coach_improve_how_is_it_going">Jak mu to jde?</string>
     <string name="coach_improve_why_refused">Proč bylo něco odmítnuto nebo zadrženo?</string>
+    <string name="coach_improve_a_taf">Vylepšit taf</string>
     <string name="coach_improve_line">Řekněte, co se má změnit, nebo se zeptejte, jak mu to jde. Režim Coach vychází z toho, co %1$s udělal a co dovoluje jeho Card.</string>
     <string name="coach_improve_no_files">Soubory jdou s vaší další zprávou: nejdřív odešlete tuto, pak je přiložte.</string>
     <string name="coach_improve_taf">Vylepšit %1$s</string>
@@ -1114,6 +1105,7 @@
     <string name="coach_result_see_version">Zobrazit verzi %1$s</string>
     <string name="coach_result_set_up">Nastaveno · %1$s</string>
     <string name="coach_result_version_made">Verze %1$s je vytvořená.</string>
+    <string name="coach_rules_not_agreeable">S těmito pravidly zatím nelze souhlasit.</string>
     <string name="coach_rules_not_shown">Pravidla nedorazila, takže zatím není s čím souhlasit.</string>
     <string name="coach_send_when_answer_done">Odeslat, až bude tato odpověď hotová</string>
     <string name="coach_setting_up">Nastavuji %1$s…</string>
@@ -2616,6 +2608,7 @@
     <string name="record_extra_room">Víc prostoru od vás · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jeho Card dostala prostor pro tento celkový limit, dokud se nevynuluje. Pokud je volání i přes limit na jedno volání, znovu se kvůli tomu zadrží</string>
     <string name="record_filter_all">Vše</string>
+    <string name="record_filter_all_activity">Veškerá aktivita</string>
     <string name="record_filter_done">Hotovo</string>
     <string name="record_filter_held">Zadrženo</string>
     <string name="record_filter_money_moved">Převedené peníze</string>
@@ -3723,7 +3716,6 @@
     <string name="watch_nothing_waits">Nic na vás nečeká.</string>
     <string name="watch_open_on_phone">Otevřít v telefonu</string>
     <string name="watch_opened_on_phone">Otevřeno v telefonu</string>
-    <string name="watch_page_brief">Přehled</string>
     <string name="watch_page_inbox">Doručené</string>
     <string name="watch_paused_still_answers">Pozastaveno: jeho plán je vypnutý. Na to, co pošlete, pořád odpovídá.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefon se nemohl spojit s tafs cloud. Zkuste to znovu.</string>

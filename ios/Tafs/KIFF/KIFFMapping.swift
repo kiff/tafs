@@ -43,8 +43,8 @@ enum KIFFMapping {
     /// title as KIFF gives it, else the action in words. The title is Setup's, set on the
     /// grant the owner signed, else the vendor's label (kiff/planque#37); the action's own
     /// name, a grant prefix included, stays out (kiff/tafs#138, items 52, 53). Never a name
-    /// made up here. A vendor's label can be shared by several tools (/// review), so where it would read alike, a Card's lines and a held call add the action
-    /// in words (`DraftCard.lines`, `says`); planque refuses two titles alike (kiff/planque#38).
+    /// made up here. A vendor's label can be shared by several tools (/// review), so where it would read alike, a held call adds the action
+    /// in words (`says`); planque refuses two titles alike (kiff/planque#38).
     static func name(_ action: String, title: String?) -> String {
         let t = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return t.isEmpty ? toolWords(action) : visible(t)
@@ -321,11 +321,11 @@ enum KIFFMapping {
     /// `coach`: the account's Setup agent, once the app has connected Coach's tools itself; a
     /// held version_install is Coach's only from it (kiff/tafs#206).
     static func held(_ e: KIFFClient.CardException, tafID: UUID, coach: String? = nil) -> HeldCall {
-        // Once KIFF sends its own view of the amount (`moves`), no figure is built from the call's parameters, here or on
-        // the card: an amount KIFF couldn't read is never shown beside "KIFF couldn't read the amount" (fail-closed).
-        let fromParameters = e.movesField == nil ? moneyReason(e) : nil
-        let reason = e.reasonText.flatMap { $0.isEmpty ? nil : $0 } ?? fromParameters ?? countReason(e)
-            ?? reasonBreach(e)?.reason ?? e.reason ?? outcomeText(reasonBreach(e)?.outcome)
+        // Why it's held is KIFF's own words for it (`kiffReason`: `reason_text`, in the reader's language), else the
+        // breach's outcome in the shared words (`outcomeText`), never KIFF's machine `reason`. The app never words a breach
+        // itself: no amount, limit or count of calls is written here from the call's parameters or the breach's figures. A
+        // hold without `reason_text` is Refuse only (`partlyRead`), as on every app.
+        let reason = e.kiffReason ?? outcomeText(reasonBreach(e)?.outcome)
         // A gateway call is filed under its tool call's id, which says nothing to the owner:
         // what it's on is in its arguments, as KIFF keeps them (kiff/tafs#102).
         let name = visible(says(e.action, title: e.title))
@@ -365,6 +365,8 @@ enum KIFFMapping {
         call.tafReason = tafWords(e.tafReason, max: 280)
         call.agent = e.subject
         call.breachOutcomes = e.breaches.map(\.outcome)
+        // "Allow this from now on" only where KIFF says so, and never on a hold read only in part (as Android).
+        call.kiffAllowable = e.allowable?.value == true && !e.partlyRead ? true : nil
         // The summary stays KIFF's: planque's words for the act carry the element's own label, which the page wrote,
         // so they're drawn only in the block's page part, never as what the card asks.
         call.browser = browserStep(e.browser)
@@ -439,39 +441,6 @@ enum KIFFMapping {
         return e.breaches.first
     }
 
-    /// Why a call is held, with its amounts written as the app writes money everywhere else
-    /// (kiff/tafs#206 6.8), when KIFF declares the limit's unit and it is the amount's: "€150
-    /// is over the €100 limit for one call". Otherwise nil, and KIFF's own words show.
-    /// A hold over a count of calls, in the Card's words, for a KIFF that doesn't send its own:
-    /// a limit of 0 means each call asks first; otherwise which call this would be. Never the
-    /// machine's "count limit 0 per calendar_day reached".
-    static func countReason(_ e: KIFFClient.CardException) -> String? {
-        guard let b = reasonBreach(e), b.outcome == "limit_reached", b.quantity == "count", let limit = b.limit else { return nil }
-        if limit == 0 { return Words.Card.Held.eachCallAsks }
-        let nth = ordinal((b.used ?? limit) + (b.draw ?? 1))
-        guard let raw = b.window else { return Words.Card.overLimitCallsWould(limit: "\(limit)", nth: "\(nth)") }
-        // A total for each item apart says so, and which item: "… for each invoice id: this would be the 2nd for in_42".
-        let each = b.per.flatMap { $0.isEmpty ? nil : Words.Card.Held.forEach(name: $0.lowercased().replacingOccurrences(of: "_", with: " ")) } ?? ""
-        let item = each.isEmpty ? "" : b.value.flatMap { $0.isEmpty ? nil : Words.Card.Held.forItem(item: $0) } ?? ""
-        return Words.Card.Held.countInWindow(count: Int(limit), window: Window(raw).label, each: each, nth: nth, item: item)
-    }
-
-    /// 1st, 2nd, 3rd, 11th, 21st.
-    static func ordinal(_ n: Int64) -> String {
-        Words.ordinal(Int(n))
-    }
-
-    static func moneyReason(_ e: KIFFClient.CardException) -> String? {
-        guard let b = reasonBreach(e), let limit = b.limit, let unit = b.unit, b.unitAmbiguous != true,
-              let amount = amount(of: e), amount.currency == unit else { return nil }
-        let cap = Money(minor: limit, currency: unit, scale: b.scale ?? amount.scale).formatted
-        switch b.outcome {
-        case "per_action_exceeded": return Words.Card.Held.overOneCall(amount: "\(amount.formatted)", cap: "\(cap)")
-        case "limit_reached": return Words.Card.Held.overTotal(amount: "\(amount.formatted)", cap: "\(cap)")
-        default: return nil
-        }
-    }
-
     /// What a held gateway call is on, as KIFF keeps its arguments ("payment_intent: pi_…"): one line an argument,
     /// and a list or object written out in full below its name, each item (1, 2, …) or field on its own line, two
     /// spaces deeper each level, keys in code point order at every level (contracts/held-arguments.json). Nothing the
@@ -543,15 +512,31 @@ enum KIFFMapping {
     static func visible(_ text: String) -> String {
         var kept = String.UnicodeScalarView()
         for scalar in text.unicodeScalars where !FileText.isDirection(scalar) {
-            kept.append(FileText.isControl(scalar) ? " " : scalar)
+            // A control, or a Unicode line or paragraph separator (U+2028, U+2029), is a space on one line (table B, B1g).
+            kept.append(FileText.isControl(scalar) || scalar.value == 0x2028 || scalar.value == 0x2029 ? " " : scalar)
         }
         return String(kept)
     }
 
+    /// Words that show nothing once drawn: blank, or only direction marks, controls, line separators and the characters
+    /// that draw nothing (`TafsCloud.Handling.hidden`: U+00AD, U+180E, U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F,
+    /// tags). They are no words (table B's B2 rows, B2g). One of those inside real words is drawn as sent (B1h).
+    static func showsNothing(_ text: String) -> Bool {
+        visible(text).unicodeScalars.allSatisfy { TafsCloud.Handling.hidden($0) || $0.properties.isWhitespace }
+    }
+
+    /// A server's words as drawn (`visible`), trimmed: empty when they show nothing (`showsNothing`), so every check for
+    /// "no words" (a mail's To, a move's text, a computer's name, a setup line) treats invisible-only words as none, as a
+    /// held reason does (table B, B2g).
+    static func shownText(_ text: String) -> String {
+        showsNothing(text) ? "" : visible(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// `visible`, keeping the text's line breaks: a held call's ask, which KIFF writes on several lines, is drawn on as
-    /// many. "\r\n" and "\r" are one break; every other control character still becomes a space.
+    /// many. "\r\n", "\r", U+2028 and U+2029 are one break (table B, B1f, B1g); every other control character still becomes a space.
     static func visibleLines(_ text: String) -> String {
         text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n").replacingOccurrences(of: "\u{2029}", with: "\n")
             .split(separator: "\n", omittingEmptySubsequences: false).map { visible(String($0)) }.joined(separator: "\n")
     }
 

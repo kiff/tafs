@@ -63,7 +63,7 @@ class SetupTabTest {
         changeKnobSize = { _, setting -> log += "setting $setting" },
       ),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
       setPaused = { _, paused -> log += "pause $paused" },
       setResults = { _, places -> log += "results $places" },
     )

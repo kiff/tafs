@@ -523,7 +523,6 @@
     <string name="card_ended_on">Bitdi: %1$s</string>
     <string name="card_ends">Bitir</string>
     <string name="card_extra_room">+%1$s əlavə yer %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s əlavə yer "</string>
     <string name="card_extra_room_until">+%1$s əlavə yer %2$s tarixinədək</string>
     <string name="card_figure_left">%1$s qalıb</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">qalıb %1$s, %2$s + %3$s əlavə yerdən%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit hazırda buradan artırıla bilmir.</string>
     <string name="card_limit_raised_read_balance_again">Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çağırış%3$s</item>
-        <item quantity="other">%2$s %1$s çağırış%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; çoxu əvvəlcə sizdən soruşur</string>
-    <string name="card_line_then_asks">, sonra sizdən soruşur</string>
-    <string name="card_line_total_in_window">%2$s cəmi %1$s%3$s</string>
-    <string name="card_line_up_to_each">hər biri %1$s-dək</string>
     <plurals name="card_more">
         <item quantity="one">daha %1$s</item>
         <item quantity="other">daha %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">bu həftə</string>
     <string name="card_window_today">bu gün</string>
     <string name="card_within_card">Card daxilində</string>
+    <string name="card_words_unread">KIFF-in bu Card üçün sözləri oxuna bilmədi.</string>
     <string name="chat_answer_copy_label">Bu cavabı kopyalayın</string>
     <string name="chat_answer_more">Digər əməliyyatlar</string>
     <string name="chat_answered_card_above">Bunun əvəzinə yazdınız</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Görməli olduğu işi tapa bilmir</string>
     <string name="coach_improve_how_is_it_going">Necə gedir?</string>
     <string name="coach_improve_why_refused">Niyə nəsə rədd edildi və ya saxlanıldı?</string>
+    <string name="coach_improve_a_taf">Bir taf-ı təkmilləşdirin</string>
     <string name="coach_improve_line">Nəyin dəyişməli olduğunu deyin və ya necə getdiyini soruşun. Coach rejimi %1$s taf-ının etdiklərindən və Card-ının icazə verdiyindən başlayır.</string>
     <string name="coach_improve_no_files">Fayllar növbəti mesajınızla gedir: əvvəlcə bunu göndərin, sonra onları əlavə edin.</string>
     <string name="coach_improve_taf">%1$s taf-ını təkmilləşdirin</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s versiyasına baxın</string>
     <string name="coach_result_set_up">Quraşdırıldı · %1$s</string>
     <string name="coach_result_version_made">%1$s versiyası hazırlandı.</string>
+    <string name="coach_rules_not_agreeable">Bu qaydalarla hələ razılaşmaq olmur.</string>
     <string name="coach_rules_not_shown">Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur.</string>
     <string name="coach_send_when_answer_done">Bu cavab bitəndə göndərin</string>
     <string name="coach_setting_up">%1$s qurulur…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Siz əlavə yer verdiniz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-ı bu cəm üçün yeri aldı, o sıfırlanana qədər. Bir çağırış limitini də aşırsa, çağırış bunun üçün yenidən saxlanılır</string>
     <string name="record_filter_all">Hamısı</string>
+    <string name="record_filter_all_activity">Bütün fəaliyyət</string>
     <string name="record_filter_done">Tamamlananlar</string>
     <string name="record_filter_held">Saxlanılanlar</string>
     <string name="record_filter_money_moved">Pul köçürülənlər</string>
@@ -3523,7 +3518,6 @@
     <string name="watch_nothing_waits">Sizi heç nə gözləmir.</string>
     <string name="watch_open_on_phone">Telefonda açın</string>
     <string name="watch_opened_on_phone">Telefonunuzda açıldı</string>
-    <string name="watch_page_brief">Xülasə</string>
     <string name="watch_page_inbox">Gələnlər</string>
     <string name="watch_paused_still_answers">Fasilədədir: cədvəli söndürülüb. O, hələ də göndərdiklərinizə cavab verir.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonunuz tafs cloud ilə əlaqə qura bilmədi. Yenidən cəhd edin.</string>

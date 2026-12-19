@@ -59,7 +59,6 @@
   "card.ended_on": "Skončila {date}",
   "card.ends": "Končí",
   "card.extra_room": "+{extra} prostoru navíc {window}",
-  "card.extra_room_prefix": "+{formatted} prostoru navíc ",
   "card.extra_room_until": "+{extra} prostoru navíc do {ends}",
   "card.figure_left": "zbývá {figure}",
   "card.heading": {
@@ -107,15 +106,6 @@
   "card.left_extra_room": "zbývá {current} z {own} + {extra} prostoru navíc{until}{note}",
   "card.limit_can_not_raised_right": "Limit teď odsud nelze zvýšit.",
   "card.limit_raised_read_balance_again": "Limit byl zvýšen. Než ho zvýšíte znovu, načtěte zůstatek znovu.",
-  "card.line.calls_in_window": {
-    "one": "{count} volání {window}{then}",
-    "few": "{count} volání {window}{then}",
-    "other": "{count} volání {window}{then}"
-  },
-  "card.line.more_asks": "; víc se vás nejdřív zeptá",
-  "card.line.then_asks": ", pak se zeptá vás",
-  "card.line.total_in_window": "celkem {amount} {window}{then}",
-  "card.line.up_to_each": "až {amount} za každé",
   "card.more": {
     "one": "ještě {count}",
     "few": "ještě {count}",
@@ -177,5 +167,6 @@
   "card.window.this_month": "tento měsíc",
   "card.window.this_week": "tento týden",
   "card.window.today": "dnes",
-  "card.within_card": "v rámci Card"
+  "card.within_card": "v rámci Card",
+  "card.words_unread": "Slova KIFF k této Card se nepodařilo načíst."
 }

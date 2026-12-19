@@ -506,7 +506,6 @@
     <string name="card_ended_on">%1$s結束</string>
     <string name="card_ends">結束</string>
     <string name="card_extra_room">%2$s額外額度 +%1$s</string>
-    <string name="card_extra_room_prefix">"額外額度 +%1$s "</string>
     <string name="card_extra_room_until">額外額度 +%1$s，至 %2$s</string>
     <string name="card_figure_left">剩餘 %1$s</string>
     <plurals name="card_heading">
@@ -546,13 +545,6 @@
     <string name="card_left_extra_room">剩餘 %1$s，共 %2$s + %3$s 額外額度%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">目前無法從這裡提高上限。</string>
     <string name="card_limit_raised_read_balance_again">上限已提高。再次提高之前，請重新讀取餘額。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s %1$s 次呼叫%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">；超過的部分會先詢問您</string>
-    <string name="card_line_then_asks">，之後它會詢問您</string>
-    <string name="card_line_total_in_window">%2$s合計 %1$s%3$s</string>
-    <string name="card_line_up_to_each">每次最多 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">另有 %1$s 項</item>
     </plurals>
@@ -607,6 +599,7 @@
     <string name="card_window_this_week">本週</string>
     <string name="card_window_today">今天</string>
     <string name="card_within_card">在 Card 範圍內</string>
+    <string name="card_words_unread">無法讀取 KIFF 針對此 Card 的文字。</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
     <string name="chat_answered_card_above">您改為輸入了訊息</string>
@@ -951,6 +944,7 @@
     <string name="coach_improve_cant_find_work">它找不到該做的工作</string>
     <string name="coach_improve_how_is_it_going">進行得如何？</string>
     <string name="coach_improve_why_refused">為什麼有項目被拒絕或保留？</string>
+    <string name="coach_improve_a_taf">改進 taf</string>
     <string name="coach_improve_line">說明需要變更什麼，或詢問進行得如何。Coach 模式會從 %1$s 做過的事以及它的 Card 所允許的範圍開始。</string>
     <string name="coach_improve_no_files">檔案會隨您的下一則訊息送出：請先傳送這一則，再附加檔案。</string>
     <string name="coach_improve_taf">改進 %1$s</string>
@@ -1012,6 +1006,7 @@
     <string name="coach_result_see_version">查看版本 %1$s</string>
     <string name="coach_result_set_up">已設定 · %1$s</string>
     <string name="coach_result_version_made">版本 %1$s 已建立。</string>
+    <string name="coach_rules_not_agreeable">目前還無法同意這些規則。</string>
     <string name="coach_rules_not_shown">未收到規則，因此目前還沒有可同意的內容。</string>
     <string name="coach_send_when_answer_done">待此回覆完成後傳送</string>
     <string name="coach_setting_up">正在設定 %1$s…</string>
@@ -2382,6 +2377,7 @@
     <string name="record_extra_room">由您增加額度 · %1$s · %2$s</string>
     <string name="record_extra_room_detail">它的 Card 取得了這個總額的額度，直到重設為止。若同時超過單次呼叫的上限，這次呼叫會因此再次被保留</string>
     <string name="record_filter_all">全部</string>
+    <string name="record_filter_all_activity">所有活動</string>
     <string name="record_filter_done">已完成</string>
     <string name="record_filter_held">已保留</string>
     <string name="record_filter_money_moved">金額異動</string>
@@ -3423,7 +3419,6 @@
     <string name="watch_nothing_waits">沒有需要您處理的項目。</string>
     <string name="watch_open_on_phone">在手機上開啟</string>
     <string name="watch_opened_on_phone">已在手機上開啟</string>
-    <string name="watch_page_brief">摘要</string>
     <string name="watch_page_inbox">收件匣</string>
     <string name="watch_paused_still_answers">已暫停：它的排程已關閉。它仍會回覆您傳送的內容。</string>
     <string name="watch_phone_could_not_reach_cloud">您的手機無法連線到 tafs cloud。請再試一次。</string>
