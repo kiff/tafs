@@ -11005,7 +11005,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@53,draft-the-card@120,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@53,draft-the-card@121,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -11013,23 +11013,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@120,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@121,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@53,draft-the-card@120,halting@3,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@53,draft-the-card@121,halting@3,set-up-a-taf@30,the-job@2,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@120,halting@3,set-up-a-taf@30,the-job@2,the-tafs@6,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@121,halting@3,set-up-a-taf@30,the-job@2,the-tafs@6,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@120,halting@3,improve-a-taf@14,the-job@2,the-tafs@6`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@121,halting@3,improve-a-taf@14,the-job@2,the-tafs@6`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -11046,7 +11046,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@36,cards-and-holds@4,connect-an-app@53,draft-the-card@120,halting@3,improve-a-taf@14,the-job@2,the-tafs@6`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@36,cards-and-holds@4,connect-an-app@53,draft-the-card@121,halting@3,improve-a-taf@14,the-job@2,the-tafs@6`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@36");
@@ -11068,7 +11068,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@120,halting@3,set-up-a-taf@2,the-job@2,the-tafs@0,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@53,draft-the-card@121,halting@3,set-up-a-taf@2,the-job@2,the-tafs@0,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -13099,6 +13099,30 @@ describe("GET /v1/brief and Later", () => {
   // 17 Dec (the owner, the desk account): the brief's urgent "Outlook needs you to sign in again" led to Needs you, which had
   // no row for it. Needs you lists the same reconnect, counted, for an app that draws it, and both carry the entry its
   // sign-in starts from.
+  // 19 Dec, the Android 200 read-back: two tafs on one Outlook, one signed out. Sign in again from the brief opened the other
+  // taf's connection (a send-capable one), since the ref named no grant. It names this taf's signed-out grant now, and none
+  // when planque gives none, or one that isn't an id.
+  it("names the taf's own signed-out grant on a connection decision, never another taf's on the same app", async () => {
+    const w = world();
+    const conns = [
+      { agent: "rae", grant: "g_rae", vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "needs_reconnect" },
+      { agent: "max", grant: "g_max", vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "connected" },
+      { agent: "max", grant: "not an id", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const brief = JSON.parse((await handle({ rawPath: "/v1/brief", rawQueryString: "", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    const refs = (brief.decisions as Array<{ ref: Record<string, unknown> }>).map((d) => d.ref).filter((r) => r.kind === "connection");
+    expect(refs).toContainEqual({ kind: "connection", id: "Outlook", taf: RAE, entry: "microsoft-outlook", grant: "g_rae" });
+    expect(refs.every((r) => r.grant !== "g_max")).toBe(true);
+    expect(refs.find((r) => r.id === "Slack")?.grant).toBeUndefined();
+    // Home's Needs you row names the same grant.
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", rawQueryString: "can=reconnect", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    expect(home.reconnects).toContainEqual(expect.objectContaining({ id: `connection:${RAE}:Outlook`, entry: "microsoft-outlook", grant: "g_rae" }));
+    expect((home.reconnects as Array<{ grant?: string }>).every((r) => r.grant !== "g_max")).toBe(true);
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [

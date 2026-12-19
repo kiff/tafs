@@ -1301,7 +1301,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             phoneLines = phoneLines,
             onOpenRoute = { model.open(it) },
             reconnects = reconnects,
-            onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id) }) else null,
+            onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id, item.grant) }) else null,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             asks = asks,

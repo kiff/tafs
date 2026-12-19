@@ -9257,7 +9257,7 @@ class AppModel(
     // A connection to sign in again opens Connect apps, and that app's sign-in there when tafs cloud names its entry.
     if (open == BriefRoutes.CONNECT_APPS) {
       _state.update { it.copy(briefOpen = null) }
-      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null })
+      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null }, decision.ref.grant)
       return
     }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
@@ -9274,21 +9274,25 @@ class AppModel(
    * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
    * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
    * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
-   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
-   * one). With no entry, or one the read doesn't hold that way,
+   * signing in again on the very [grant] tafs cloud names for that taf: never a new connection from a Sign in again (a row signed
+   * in again elsewhere isn't one), and never another taf's connection on the same app. With no entry, no grant named, or a
+   * read that doesn't hold it that way,
    * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
    * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
    */
-  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
+  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?, grant: String? = null) {
     open(AppRoute.AccountApps)
     connectAppsSignInJob?.cancel()
     val wanted = entry?.takeIf(String::isNotBlank) ?: return
+    // Only the signed-out connection tafs cloud names for this taf: with two tafs on one app, the app's row may carry the other
+    // taf's grant, so with no grant named nothing opens over Connect apps, and the person picks the row.
+    val named = grant?.takeIf(String::isNotBlank) ?: return
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
         try {
-          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) && it.grant == named }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
