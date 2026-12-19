@@ -831,16 +831,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 /** The shared signed test receipt (tafs-windows' fixture), as bytes: signed by the test key, never KIFF's. */
 export const SIGNED_RECEIPT = readFileSync(path.join(ROOT, "web", "test", "receipt-signed.json"));
 
-export function defaultRecord(now = Date.now()) {
+/**
+ * The Record's entries: four today, one yesterday, one three days back. With `sinceMidnight` (the hours since midnight in
+ * the zone the page draws in), each lands on its day whatever the hour: today's within the time since midnight, yesterday's
+ * and the older one at about noon. Without it, at fixed hours before now, which a run just after midnight splits.
+ */
+export function defaultRecord(now = Date.now(), sinceMidnight = undefined) {
   const at = (hoursAgo) => new Date(now - hoursAgo * 3600_000).toISOString();
+  const today = (h) => (sinceMidnight === undefined ? h : h * Math.min(1, sinceMidnight / 0.5));
+  const daysBack = (days, h) => (sinceMidnight === undefined ? h : sinceMidnight + 24 * (days - 1) + 12);
   const taf = { id: "taf-aaaa0000000000000000", name: "Rae" }, other = { id: "taf-bbbb0000000000000000", name: "Bo" };
   return [
-    { id: "r1", at: at(0.1), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf,
+    { id: "r1", at: at(today(0.1)), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf,
       call: { read_only: false, proposal_id: "p1", actor_id: "agt_rae", amount: { value: "150.00", unit: "EUR" }, receipt: { trace_id: "01KTRACE", status: "signed" } }, report: { trace_id: "01KTRACE", at: at(0.1) } },
-    { id: "r2", at: at(0.2), kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", taf, call: { read_only: true } },
-    { id: "r3", at: at(0.3), kind: "done", title: "Read the customers", detail: "Within its Card · done", time: "09:08", taf, call: { read_only: true } },
-    { id: "r4", at: at(0.4), kind: "held", title: "Refund order 1042", detail: "Waiting for you", time: "09:05", amount_text: "€40.00", about: "Order 1042", taf },
-    { id: "r5", at: at(26), kind: "refused", title: "Refund order 977", detail: "Refused by its Card", time: "Yesterday", amount_text: "€900.00", about: "Order 977", taf: other },
-    { id: "r6", at: at(74), kind: "in_tafs", title: "Wrote the weekly summary", detail: "Done in tafs", time: "Mon", taf },
+    { id: "r2", at: at(today(0.2)), kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", taf, call: { read_only: true } },
+    { id: "r3", at: at(today(0.3)), kind: "done", title: "Read the customers", detail: "Within its Card · done", time: "09:08", taf, call: { read_only: true } },
+    { id: "r4", at: at(today(0.4)), kind: "held", title: "Refund order 1042", detail: "Waiting for you", time: "09:05", amount_text: "€40.00", about: "Order 1042", taf },
+    { id: "r5", at: at(daysBack(1, 26)), kind: "refused", title: "Refund order 977", detail: "Refused by its Card", time: "Yesterday", amount_text: "€900.00", about: "Order 977", taf: other },
+    { id: "r6", at: at(daysBack(3, 74)), kind: "in_tafs", title: "Wrote the weekly summary", detail: "Done in tafs", time: "Mon", taf },
   ];
 }
