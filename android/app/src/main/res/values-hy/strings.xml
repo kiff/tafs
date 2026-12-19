@@ -3523,7 +3523,6 @@
     <string name="watch_nothing_waits">Ոչինչ չի սպասում ձեզ։</string>
     <string name="watch_open_on_phone">Բացեք հեռախոսում</string>
     <string name="watch_opened_on_phone">Բացվեց հեռախոսում</string>
-    <string name="watch_page_brief">Ամփոփում</string>
     <string name="watch_page_inbox">Մուտքային</string>
     <string name="watch_paused_still_answers">Դադարեցված է․ նրա ժամանակացույցը անջատված է։ Այն դեռ պատասխանում է նրան, ինչ ուղարկում եք։</string>
     <string name="watch_phone_could_not_reach_cloud">Ձեր հեռախոսը չկարողացավ կապվել tafs cloud-ի հետ։ Փորձեք նորից։</string>

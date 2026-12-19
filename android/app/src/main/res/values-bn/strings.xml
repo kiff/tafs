@@ -3523,7 +3523,6 @@
     <string name="watch_nothing_waits">আপনার অপেক্ষায় কিছু নেই।</string>
     <string name="watch_open_on_phone">ফোনে খুলুন</string>
     <string name="watch_opened_on_phone">ফোনে খোলা হয়েছে</string>
-    <string name="watch_page_brief">সারসংক্ষেপ</string>
     <string name="watch_page_inbox">ইনবক্স</string>
     <string name="watch_paused_still_answers">বিরতিতে আছে: এর সূচি বন্ধ। আপনি যা পাঠান তার উত্তর এটি এখনও দেয়।</string>
     <string name="watch_phone_could_not_reach_cloud">আপনার ফোন tafs cloud-এ পৌঁছাতে পারেনি। আবার চেষ্টা করুন।</string>

@@ -125,7 +125,6 @@
     <string name="watch_nothing_waits">Miski ei oota sind.</string>
     <string name="watch_open_on_phone">Ava telefonis</string>
     <string name="watch_opened_on_phone">Avatud sinu telefonis</string>
-    <string name="watch_page_brief">Kokkuvõte</string>
     <string name="watch_page_inbox">Postkast</string>
     <string name="watch_paused_still_answers">Pausil: selle ajakava on väljas. See vastab ikka sellele, mida saadad.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefon ei saanud tafs cloudiga ühendust. Proovi uuesti.</string>
