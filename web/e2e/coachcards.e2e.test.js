@@ -1,6 +1,6 @@
 // Coach's cards in its chat, end to end against the fake (docs/web.md, "Coach's cards"): each card where tafs cloud placed
-// it, drawn as the Mac draws it, and none answered here: an approval, a sign-in and a drive say to approve on another
-// device, a question waits for words written in the chat, and a hand-over opens the taf once the account lists it.
+// it, drawn as the Mac draws it: an approval, a sign-in and a drive say to approve on another device, a questions card is
+// answered here as on the Mac, and a hand-over opens the taf once the account lists it.
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -41,7 +41,7 @@ function coachChat() {
   return { messages, components: items.filter((i) => i.type === "card").map((i) => i.card), items, working: null };
 }
 
-async function coachOpen() {
+async function coachOpen(chat = coachChat()) {
   const ctx = await browser.newContext({ locale: "en-GB", timezoneId: "Europe/Paris" });
   const p = await ctx.newPage();
   const problems = [], sent = [];
@@ -54,7 +54,7 @@ async function coachOpen() {
   await p.click("#lets-go");
   await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
-  fake.state.chats.set("coach-1", coachChat());
+  fake.state.chats.set("coach-1", chat);
   fake.state.drafts = { drf_1: { id: "drf_1", agent_id: "rae", status: "draft", version: "1", label: "Rae", cards: [{ lines: ["Refund up to €50 a call", "Ask you past €200 a day"] }] } };
   p.on("request", (r) => { if (r.method() !== "GET" && /\/fake\//.test(r.url())) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   // What the fake heard, from this chat's opening on.
@@ -74,7 +74,7 @@ test("every card where it came, drawn by its kind, with nothing to approve here"
   assert.equal(await text("s1#old"), "Approved · Setup asked for more below", "a request a newer one replaced is history");
   assert.match(await text("s1#card"), /Needs you · approve.*Refunds' Card.*This device can't approve/);
   assert.match(await text("s1#si"), /Needs you · sign in.*Sign in at Shippo.*This device can't approve/);
-  assert.match(await text("s1#q"), /Refunds' limits.*Most for one refund\?.*Needs you · a question/);
+  assert.match(await text("s1#q"), /Refunds' limits.*0 of 1 answered.*1\. Most for one refund\?.*Something else….*Send answers.*Chat about this/);
   assert.match(await text("s1#dr"), /Needs you · let Coach drive.*Open the Stripe app.*Approve on your phone instead/);
   assert.match(await text("s1#new"), /This needs a newer tafs/);
   assert.match(await text("s1#done"), /Set up · Rae.*Rae is ready\./);
@@ -171,5 +171,74 @@ test("planque refusing the read leaves the cards as they read without it, and it
     await ctx.close();
   } finally {
     fake.state.planqueGrantsFail = undefined;
+  }
+});
+
+/** Coach's chat with one questions card of two questions, a choice and a multi one, waiting. */
+function questionsChat() {
+  const chat = coachChat();
+  const q = chat.components.find((c) => c.component.id === "q");
+  q.component = { type: "questions", id: "q", title: "Refunds' limits", text: "Two things first.", waits: "owner", questions: [
+    { id: "mode", text: "Test or live?", options: [{ value: "test", label: "Test mode", description: "Nothing real moves" }, { value: "live", label: "Live" }] },
+    { id: "days", text: "Which days?", multi: true, note: "Pick any.", options: [{ value: "mon", label: "Mon" }, { value: "tue", label: "Tue" }] },
+  ] };
+  return chat;
+}
+
+test("a questions card is answered here: a choice, Something else in the person's words, then Send answers once each has one", async () => {
+  const { ctx, p, problems } = await coachOpen(questionsChat());
+  const q = '[data-key="s1#q"]';
+  const send = p.locator("#q-send-s1\\#q");
+  assert.match(await p.textContent(q), /Two things first\..*Refunds' limits.*0 of 2 answered.*1\. Test or live\?.*Test mode.*Nothing real moves.*2\. Which days\?.*Pick any\./);
+  assert.equal(await send.isDisabled(), true, "nothing answered yet");
+  await p.click("#q-s1\\#q-mode-o0");
+  assert.equal(await p.getAttribute("#q-s1\\#q-mode-o0", "aria-pressed"), "true");
+  assert.match(await p.textContent(q), /1 of 2 answered/);
+  await p.click("#q-s1\\#q-days-o1");
+  await p.click("#q-s1\\#q-days-o0");
+  assert.match(await p.textContent(q), /2 of 2 answered/);
+  // Something else takes the picks away, and the person writes there next.
+  await p.click("#q-s1\\#q-days-own");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "q-s1#q-days-words");
+  assert.equal(await p.getAttribute("#q-s1\\#q-days-words", "aria-label"), "Your own answer to: Which days?");
+  assert.equal(await p.getAttribute("#q-s1\\#q-days-o0", "aria-pressed"), "false");
+  assert.equal(await send.isDisabled(), true, "an own answer with no words is none");
+  await p.keyboard.type("Weekends only");
+  assert.equal(await send.isDisabled(), true, "typing redraws nothing");
+  // A pick elsewhere redraws the card: what was typed stays.
+  await p.click("#q-s1\\#q-mode-o1");
+  assert.equal(await p.inputValue("#q-s1\\#q-days-words"), "Weekends only");
+  assert.equal(await send.isDisabled(), false);
+  fake.state.sent.length = 0;
+  await send.click();
+  await p.waitForSelector(`${q} .card-outcome`);
+  const answered = fake.state.sent.filter((s) => s.route === "components");
+  assert.deepEqual(answered.map((s) => s.body), [{ answer: { mode: { value: "live" }, days: { own: "Weekends only" } }, session: "s1" }]);
+  assert.equal(await p.textContent(q), "Your answers · live · Weekends only", "tafs cloud's words for the answer (the fake's are its values)");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+test("an answer that doesn't reach Setup says so and keeps the picks; Chat about this puts the card away and back", async () => {
+  fake.state.answerFail = 500;
+  try {
+    const { ctx, p, problems } = await coachOpen(questionsChat());
+    const q = '[data-key="s1#q"]';
+    await p.click("#q-s1\\#q-mode-o0");
+    await p.click("#q-s1\\#q-days-o0");
+    await p.click("#q-send-s1\\#q");
+    await p.waitForSelector(`${q} [role="alert"]`);
+    assert.equal(await p.textContent(`${q} [role="alert"]`), "Your answer didn't reach Setup. Tap it again.");
+    assert.equal(await p.getAttribute("#q-s1\\#q-mode-o0", "aria-pressed"), "true", "the picks stay");
+    assert.equal(await p.isDisabled("#q-send-s1\\#q"), false, "and Send answers works again");
+    await p.click("#q-chat-s1\\#q");
+    assert.match(await p.textContent(q), /You're talking these questions through with Coach\. Show them again/);
+    assert.equal(await p.evaluate(() => document.activeElement?.id), "message", "the person writes in the chat next");
+    await p.click("#q-again-s1\\#q");
+    assert.equal(await p.getAttribute("#q-s1\\#q-mode-o0", "aria-pressed"), "true", "shown again as it was");
+    assert.deepEqual(problems.filter((x) => !/500/.test(x)), []);
+    await ctx.close();
+  } finally {
+    fake.state.answerFail = undefined;
   }
 });

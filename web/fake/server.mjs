@@ -754,6 +754,14 @@ export function handler(state) {
       if (chat[2] === "steer") return json(res, 200, { sent: true });
       const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));
       if (!card) return json(res, 409, { error: "not_waiting", words: "That question was already answered." });
+      // `answerFail` answers a card's answer with that status, the card left waiting.
+      if (state.answerFail) return json(res, state.answerFail, { error: "fake_refused" });
+      if (body.answer && typeof body.answer === "object") {
+        // A questions card's answers, held as tafs cloud holds them: answered, in the person's words.
+        const said = Object.values(body.answer).map((a) => a.value ?? a.values?.join(", ") ?? a.own).join(" · ");
+        card.answer = { state: "answered", words: said };
+        return json(res, 200, { session: card.session ?? "s1", run: "r_answered", status: "running" });
+      }
       card.answer = body.answer;
       return json(res, 200, {});
     }

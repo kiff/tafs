@@ -503,9 +503,9 @@ Coach's chat draws each card where tafs cloud placed it (the thread's `items` of
 `cardsOf`, placed among the messages by time as a held call is), read and drawn as the Mac's `CoachView.card`
 (`web/src/coachcards.js`, `web/src/ui/coachcards.js`; tafs-macos `Thread.Card`, `ApprovalLines`, `DriveAsk`,
 `ImprovementCard`). A card is read leniently: one with no id isn't read; an answer whose `state`, `words` or `by` isn't
-text is no answer; words that draw nothing are none. **Nothing here answers a card:** an approval, a sign-in and a drive
-are the phone's, and a choice or a question is answered by writing in the chat, which tafs cloud takes as its answer
-(docs/chat.md, "Cards that wait for an answer"). Drawing them sends nothing.
+text is no answer; words that draw nothing are none. **Only a questions card is answered here**, as on the Mac (below):
+an approval, a sign-in and a drive are the phone's, and a choice is answered by writing in the chat, which tafs cloud
+takes as its answer (docs/chat.md, "Cards that wait for an answer"). Drawing them sends nothing.
 
 | Card | Drawn |
 | --- | --- |
@@ -516,7 +516,8 @@ are the phone's, and a choice or a question is answered by writing in the chat, 
 | `approval` | waiting: "Needs you · approve", its title and text, and "This device can't approve…"; with its connection already connected or signed in at planque, "{vendor} is connected" or "Signed in at {vendor} · reading what it offers" in place of its text; answered: the one line it folds to (approved or declined with its title, already approved, approved with its vendor connected, or signed in to its vendor); approved only from tafs cloud's settled `answer` or its exact English, never by default, and never by planque's state alone; failed: "Didn't go through" with tafs cloud's line, or planque's words for a connection it failed or disconnected since (a decline stays one); a newer request for the same connection makes it a line of history; a note from tafs cloud (asked again, rules first) is that note alone |
 | `sign_in` | waiting: "Needs you · sign in", "Sign in at {vendor}", its note, and "This device can't approve…"; answered: its words and the vendor; with no answer yet, "Signed in · {vendor}" once planque holds the sign-in or connected it, or planque's words once it failed it |
 | `drive` | waiting: "Needs you · let Coach drive", the task, "Approve on your phone instead"; answered: Coach drove the app, or Not now |
-| `questions`, `confirm`, a `result` with no taf | what it asks, in Coach's words, and "Needs you · a question" while it waits; answered: one line with what was chosen |
+| `questions` | waiting, with every question read: Coach's text, its title (else "Setup needs") and "{answered} of {total} answered", each question numbered with Coach's options and "Something else…", Send answers and Chat about this (below); with any question that doesn't read, as a `confirm`; answered: "Your answers · " and tafs cloud's words |
+| `confirm`, a `result` with no taf | what it asks, in Coach's words, and "Needs you · a question" while it waits; answered: one line with what was chosen |
 | a door, a dial, an app event, a phone line | "This needs a newer tafs. Open it on another device, or update the app." while it waits |
 | a kind no app here knows | the same line, while it waits |
 
@@ -555,7 +556,22 @@ read, and a refusal is final. An approval approved with a signed draft folds to 
 **Words:** the web fills `{name|possessive}` and `{name|this}` by the shared table's rule (app/strings/generate.py's
 `POSSESSIVE` and `THIS`; `web/src/words.js`): "Refunds' Card", "Rae's Card", "Klaus' Card", "cet appareil".
 
-Not yet on the web: a rules notice's Card rows and its Agree, and the questions card's own answers.
+**A questions card** is answered here as the Mac's `QuestionsCard` answers it (tafs-macos `Questions.swift`,
+`web/src/questions.js`), in Coach's own chat only. Its questions are read whole: each needs an id (once) and words, and its
+options a value and a label (with Coach's description under it); a card with a question that doesn't read is drawn as a
+`confirm` and answered by writing. A question's answer is one of Coach's options, several on a `multi` question (sent in
+Coach's order), or the person's own words under "Something else…", never both: opening it clears the picks and focuses
+its field ("Your own answer to: {text}"), and a pick closes it. Send answers works once every question has an answer, and
+sends `POST /v1/tafs/{coach}/components/{card}/answer {answer: {<id>: {value} | {values} | {own}}, session}` with the
+session token; it grants nothing, so it isn't signed. One card is answered at a time, "Sending your answer…" while it
+goes. Answered, the run goes on in the chat tafs cloud names (a new conversation becomes it) and the chat is read at
+once. A card that no longer waits (409) is read again as it is; one refused for want of the AI-data consent opens tafs
+cloud's consent screen, and Allow sends it again; anything else, a refusal too, says "Your answer didn't reach Setup. Tap
+it again." under it, its picks kept. Chat about this puts the card away ("You're talking these questions through with
+Coach." and Show them again) and moves to the message box. The picks, what was typed (its caret too) and Chat about
+this stay across every read while the chat is on show.
+
+Not yet on the web: a rules notice's Card rows and its Agree.
 
 ### The AI-data consent
 

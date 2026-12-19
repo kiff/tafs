@@ -36,6 +36,7 @@ import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
 import { readSetup, readStart, startAsk } from "./coachstart.js";
+import { noSelection, pick as pickOption, toggleOwn, writeOwn, answersOf } from "./questions.js";
 import { readCards as readCoachCards, draftIDs, draftPath, readDraft, grantsPath, readGrants as readPlanqueGrants } from "./coachcards.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
@@ -1394,6 +1395,62 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   };
   // Coach's plan shows every step once opened, as the Mac's, for as long as this chat is on show.
   let planOpen = false;
+  // A questions card answered here (the Mac's `QuestionsCard` and `CoachModel.answer(_:questions:)`): each card's picks and
+  // "Chat about this", kept by its key across every read while this chat is on show; the one card on its way (one answer at
+  // a time); and a card's note when its answer didn't reach Setup.
+  const asks = new Map(), cardNotes = new Map();
+  let answering = null;
+  const askOf = (key) => asks.get(key) ?? { sel: noSelection(), chatting: false };
+  const questions = {
+    state: askOf,
+    busy: (key) => answering === key,
+    note: (key) => cardNotes.get(key),
+    pick: (card, q, value) => { asks.set(card.key, { ...askOf(card.key), sel: pickOption(askOf(card.key).sel, q, value) }); redraw(); },
+    own: (card, q) => {
+      const sel = toggleOwn(askOf(card.key).sel, q);
+      asks.set(card.key, { ...askOf(card.key), sel });
+      redraw();
+      // Opened: the person writes there next.
+      if (sel.ownOpen.includes(q.id)) document.getElementById(`q-${card.key}-${q.id}-words`)?.focus();
+    },
+    // Kept as it's typed, with no redraw: the field is the person's until they're done.
+    write: (card, q, words) => asks.set(card.key, { ...askOf(card.key), sel: writeOwn(askOf(card.key).sel, q, words) }),
+    chat: (card, on) => {
+      asks.set(card.key, { ...askOf(card.key), chatting: on });
+      redraw();
+      document.getElementById(on ? "message" : `q-chat-${card.key}`)?.focus();
+    },
+    send: async (card) => {
+      const answers = answersOf(askOf(card.key).sel, card.asked ?? []);
+      if (answering || !answers || card.state !== undefined) return;
+      answering = card.key;
+      cardNotes.delete(card.key);
+      redraw();
+      try {
+        const answered = await coach.answerQuestion(await coach.coach(), card.id, answers, card.session);
+        if (left) return;
+        asks.delete(card.key);
+        // The run that waited goes on in the chat tafs cloud names: a new conversation becomes it.
+        if (view) view = afterSend(view, answered);
+        sentAt = Date.now();
+      } catch (e) {
+        if (await watch.read(e.status, session.token)) return;
+        if (left) return;
+        if (e.code === "ai_consent_required") {
+          // tafs cloud's consent screen says why; the card stays as chosen, and Allow sends it again.
+          const screen = await readConsent(ctx).catch(() => undefined);
+          if (screen) consent = { screen, retry: () => questions.send(card), keys: { tabbed: false, lastKey: "" } };
+          else cardNotes.set(card.key, w("coach.answer_did_not_reach_setup"));
+        } else if (e.status !== 409) {
+          // A card that no longer waits (409) is read again as it is; anything else, a refusal too, didn't reach Setup.
+          cardNotes.set(card.key, w("coach.answer_did_not_reach_setup"));
+        }
+      }
+      answering = null;
+      clearTimeout(timer);
+      read();
+    },
+  };
   // A hand-over's See it: the taf's page once the account lists it (the Mac's `listed`), else none.
   const listedTaf = (agent) => {
     const t = agent ? side.home?.tafs?.find((x) => x.agent === agent) : undefined;
@@ -1455,15 +1512,21 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     // On a taf's page the box is gone while another tab is open: what was typed waits for the chat to come back.
     const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : page?.kept ?? null;
     const focusedID = document.activeElement?.id;
+    // A questions card's own field keeps where its caret was too.
+    const caret = document.activeElement?.tagName === "INPUT" ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
     const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
-      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, grants, tafName: listedName } });
+      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, grants, tafName: listedName, questions } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
     const again = document.getElementById("message");
     if (page) page.kept = !again && kept ? { ...kept, focused: false } : undefined;
-    if (focusedID && focusedID !== "message" && !consent) document.getElementById(focusedID)?.focus();
+    if (focusedID && focusedID !== "message" && !consent) {
+      const el = document.getElementById(focusedID);
+      el?.focus();
+      if (caret && el?.tagName === "INPUT" && caret[0] !== null) el.setSelectionRange(caret[0], caret[1]);
+    }
     if (focusedCard) document.querySelector(`[data-card="${CSS.escape(focusedCard)}"]`)?.focus();
     if (kept && again && !cleared) {
       again.value = kept.value;
@@ -1695,7 +1758,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         return redraw();
       }
       consent = r.screen ? { screen: r.screen, words, id, keys: { tabbed: false, lastKey: "" } } : null;
-      if (r.given) return onSend(words, id);
+      if (r.given) return asked.retry ? asked.retry() : onSend(words, id);
       if (!r.screen) note = w("error.cloud_answered", { status: r.status });
       redraw();
     },
