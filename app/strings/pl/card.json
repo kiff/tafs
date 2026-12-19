@@ -117,16 +117,6 @@
   "card.left_extra_room": "zostało {current} z {own} + {extra} dodatkowego zapasu{until}{note}",
   "card.limit_can_not_raised_right": "Limitu nie można teraz podnieść stąd.",
   "card.limit_raised_read_balance_again": "Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.",
-  "card.line.calls_in_window": {
-    "one": "{count} wywołanie {window}{then}",
-    "few": "{count} wywołania {window}{then}",
-    "many": "{count} wywołań {window}{then}",
-    "other": "{count} wywołania {window}{then}"
-  },
-  "card.line.more_asks": "; przy większej kwocie najpierw pyta Ciebie",
-  "card.line.then_asks": ", potem pyta Ciebie",
-  "card.line.total_in_window": "{amount} łącznie {window}{then}",
-  "card.line.up_to_each": "do {amount} za każde",
   "card.more": {
     "one": "jeszcze {count}",
     "few": "jeszcze {count}",

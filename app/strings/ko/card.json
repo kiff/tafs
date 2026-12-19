@@ -84,13 +84,6 @@
   "card.left_extra_room": "{own} + 추가 허용 {extra}{until} 중 {current} 남음{note}",
   "card.limit_can_not_raised_right": "지금은 여기서 한도를 올릴 수 없습니다.",
   "card.limit_raised_read_balance_again": "한도를 올렸습니다. 다시 올리기 전에 잔액을 다시 확인하세요.",
-  "card.line.calls_in_window": {
-    "other": "{window} 호출 {count}회{then}"
-  },
-  "card.line.more_asks": "; 그 이상은 먼저 나에게 묻습니다",
-  "card.line.then_asks": ", 그 이상은 나에게 묻습니다",
-  "card.line.total_in_window": "{window} 합계 {amount}{then}",
-  "card.line.up_to_each": "건당 최대 {amount}",
   "card.more": {
     "other": "{count}개 더"
   },
