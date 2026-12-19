@@ -667,6 +667,15 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     sends them. The report names KIFF's new draft (`{result: "confirmed", draft}`); an answer with no draft id is
     `failed`. tafs cloud answers "approved" only when KIFF's record says it's issued, for the same agent, with every
     signed term.
+  **The built Cards with an app's tools** (`tools_and_cards` with `request`, E4 3a′; `AppModel.approveToolsAndBuilt`), as
+  Android's: Approve also says `built_combined` on the same condition (never for a grant on the owner's own Chrome).
+  tafs cloud may then ask `tools_and_cards` with KIFF's draft route (`request`) in place of Coach's draft (`kiff`).
+  - It's read as strictly (`ApprovalDecision.Ask.Built.readCombined`): the ask's own keys plus `planque`, `scheme`
+    `kiff.requests.v1`, an empty `message`, no `kiff`. The planque part must be this card's approve for the digest shown
+    (`toolsAndBuiltIsThisCards`); a tap that didn't say `built_combined` signs nothing.
+  - The Cards are held to this phone's own KIFF preview of its canonical bytes and drawn on `BuiltCardsSheet`, exactly as
+    `built_cards`. Then one Face ID signs `kiff.requests.v1` over planque's approve and the draft request. The tools go
+    first, and the draft only once planque says the app is connected. The report names KIFF's new draft.
 - **What a grant's digest covers** (`PlanqueClient.digestCovers`): the phone recomputes planque's
   digest before it shows or signs a grant, and refuses one that doesn't match. Without `digest_v`,
   it covers the request alone (v1). With `digest_v: 2`, it covers `{"lang", "request", "text"}`, so

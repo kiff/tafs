@@ -264,7 +264,7 @@ final class BuiltCardsTests: XCTestCase {
         let previewed = sent("POST", "api.test", "/v1/me/agent-drafts/preview")
         XCTAssertEqual(previewed.count, 1)
         XCTAssertEqual(previewed.first?.httpBody, bytes, "KIFF previews exactly the bytes to be signed")
-        XCTAssertEqual(body(sent("POST", "cloud.test", Self.approvalPath).last)["can"] as? [String], ["tools_and_cards", "built_cards", "signs"])
+        XCTAssertEqual(body(sent("POST", "cloud.test", Self.approvalPath).last)["can"] as? [String], ["tools_and_cards", "built_cards", "built_combined", "signs"])
         XCTAssertTrue(signer.prompts.isEmpty, "no Face ID before the sheet's Approve")
         XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts").isEmpty, "nothing sent to KIFF before it")
         XCTAssertTrue(sent("POST", "cloud.test", Self.approvalPath + "/ask_b").isEmpty, "nothing reported before it")
@@ -459,6 +459,14 @@ final class BuiltCardsTests: XCTestCase {
         XCTAssertNil(undrawn.reask)
         XCTAssertFalse(built(undrawn), "a setup_reads_ask with no digest, not drawn as a re-ask")
         XCTAssertTrue(built(try grant(extra: #","setup_reads_ask":null"#)), "null is none")
+        // A setup_reads_ask that isn't an object leaves the grant unread (its decoding throws), so it's never offered.
+        XCTAssertThrowsError(try grant(extra: #","setup_reads_ask":"x""#))
+        XCTAssertThrowsError(try grant(extra: #","setup_reads_ask":[]"#))
+        // The built set with the tools (built_combined) is offered on the same bar, never apart from built_cards.
+        for g in [try grant(), try grant(browser: #","browser":{"driver":"extension"}"#), try grant(matched: false)] {
+            let can = AppModel.canSign(grant: g, shown: "d")
+            XCTAssertEqual(can.contains(RequestsTogether.builtCombined), can.contains(RequestsTogether.builtCards))
+        }
     }
 
 }
