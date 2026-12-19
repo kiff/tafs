@@ -7769,13 +7769,12 @@ class AppModel(
           noApp -> emptyList()
           // `built_combined`: either combined step may carry tafs cloud's built set in place of Coach's draft (3.2 step 4), signed
           // with planque's part under the one fingerprint. Only for a card with a draft, whose agent the built set must be for.
-          together != null -> listOf("key_and_cards") + (if (c.draft != null && builtOffered(grantId)) listOf("built_combined") else emptyList()) + drawsSigns
+          together != null -> listOf("key_and_cards") + (if (c.draft != null && builtOffered(grantId, shownDigest)) listOf("built_combined") else emptyList()) + drawsSigns
           // Not for a grant that uses the owner's own Chrome: its sites take the approval key's one signature behind the fingerprint.
           // `built_cards` beside it: where rules were agreed, tafs cloud may offer the Cards it built from them in place of Coach's.
-          // The built set only for a grant this phone holds and that isn't the owner's own Chrome (`builtOffered`): one it hasn't
-          // listed yet can't be told apart from an own-Chrome one.
+          // The built set only where `builtOffered` says so: a grant this phone holds, read as shown, in no browser or the hosted one.
           c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) ->
-            listOf("tools_and_cards") + (if (builtOffered(grantId)) listOf("built_cards", "built_combined") else emptyList()) + drawsSigns
+            listOf("tools_and_cards") + (if (builtOffered(grantId, shownDigest)) listOf("built_cards", "built_combined") else emptyList()) + drawsSigns
           else -> emptyList()
         }
         if (can.isNotEmpty()) put("can", kotlinx.serialization.json.buildJsonArray { can.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
@@ -7816,7 +7815,7 @@ class AppModel(
             came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant, c.draft) ?: return true
           } else if (asked.step == "built_cards") {
             // The Cards tafs cloud built from the agreed rules, in place of Coach's: shown in KIFF's words, then signed.
-            came = builtCards(asked, c.id, c.draft, grantId, tenant) ?: return true
+            came = builtCards(asked, c.id, c.draft, grantId, shownDigest, tenant) ?: return true
           } else if (reaskGrant != null && asked.step == "connect" && askedDigest(asked) == reaskGrant.setupReadsAsk?.digest) {
             // tafs cloud's connect step at the re-ask's digest: the person's picks go in, from KIFF's preview read for exactly them,
             // and the approval key signs it behind its own fingerprint, never a window's tap, whatever tafs cloud's hint says.
@@ -7988,7 +7987,7 @@ class AppModel(
     if (p.body != built) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     // tafs cloud's built set in place of Coach's draft (`built_combined`): held to KIFF's own preview and shown in KIFF's words on its
     // own screen, before the one fingerprint; Cancel there signs nothing.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, tenant) ?: return null else null
+    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, shownDigest, tenant) ?: return null else null
     // Encoded once, so the hash signed is the hash of what's sent.
     val body = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), built).toByteArray()
     planque.tenant = tenant
@@ -8038,8 +8037,8 @@ class AppModel(
    * Coach's own start is signed. KIFF's answer names the draft it made: that's the report. Null when nothing was signed (said on the
    * card).
    */
-  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, grantId: String, tenant: String): Came? {
-    val (r, bytes) = builtDraftApproved(asked, noteKey, cardDraft, grantId, tenant) ?: return null
+  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, grantId: String, shownDigest: String?, tenant: String): Came? {
+    val (r, bytes) = builtDraftApproved(asked, noteKey, cardDraft, grantId, shownDigest, tenant) ?: return null
     approvalReason = asked.reason
     var prepared: KiffClient.Prepared? = null
     val signature = try {
@@ -8076,11 +8075,12 @@ class AppModel(
     noteKey: String,
     cardDraft: String?,
     grantId: String,
+    shownDigest: String?,
     tenant: String,
   ): Pair<bot.tafs.app.kiff.BuiltRequest, ByteArray>? {
-    // Only where this phone asked for it (`can`): the approval key held and not lost, and not a grant in the owner's own Chrome.
+    // Only where this phone asked for it (`can`): the approval key held and not lost, and the grant one `builtOffered` takes.
     // tafs cloud answering the step anyway never makes it signed.
-    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || !builtOffered(grantId)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
+    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || !builtOffered(grantId, shownDigest)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val r = asked.request ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     val draftId = cardDraft ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     kiff.tenant = tenant
@@ -8202,7 +8202,7 @@ class AppModel(
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
     val words = grant.request.profile?.let { _state.value.profileWordsFor(grant) ?: run { note(noteKey, Words.Connect.profileWordsUnread); return null } }
     // tafs cloud's built set in place of Coach's draft (`built_combined`), as for the tools: shown in KIFF's words before the fingerprint.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, tenant) ?: return null else null
+    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, shownDigest, tenant) ?: return null else null
     planque.tenant = tenant
     planque.deviceLoader = { kiff.thisDeviceId() }
     kiff.tenant = tenant
@@ -8580,11 +8580,17 @@ class AppModel(
   }
 
   /**
-   * Whether tafs cloud's built set may be offered and signed for [grantId]: only a grant this phone holds, whose browser isn't the
-   * owner's own Chrome. A grant not yet in its list says nothing about its browser, so it's never offered (as the iPhone's
-   * `builtOffered` and the computers' do).
+   * Whether tafs cloud's built set may be offered and signed for [grantId], failing closed: only a grant this phone holds, whose
+   * digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown ([shownDigest]), that isn't a
+   * re-ask of Setup's reads (any `setup_reads_ask`), and that runs in no browser or in planque's hosted one (a browser with no
+   * driver), as Windows reads it. The owner's own Chrome, a driver this app doesn't know, or one written another way is never
+   * offered; a browser or a re-ask that doesn't read drops the grant, so it's none. A grant not yet in its list says nothing, so
+   * it's never offered.
    */
-  private fun builtOffered(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.let { !it.request.usesOwnChrome } == true
+  private fun builtOffered(grantId: String, shownDigest: String?): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.let {
+    it.digestMatches && shownDigest != null && it.digest == shownDigest && it.setupReadsAsk == null &&
+      (it.request.browser == null || it.request.browser.driver == null)
+  } == true
 
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
