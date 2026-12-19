@@ -84,7 +84,7 @@ approval's report (`POST /v1/tafs/{id}/components/{component}/approval/{ask}`) r
 `POST /v1/me/device-signature` as `passkey`, as it came, in place of `signature`. KIFF answers a
 passkey as the approval key with no window, so each route's key rule holds as it is. A request
 carrying both headers is refused before KIFF is asked (400, `signature_twice`), and one with
-neither is unsigned (`signature_missing`, or the unsigned removal while `TAFS_SIGNED_REMOVE` is off).
+neither is unsigned (`signature_missing`, or `signature_required` on a removal).
 A session that doesn't approve with a passkey gets KIFF's `passkey_not_this_session`, in tafs
 cloud's words, and the same assertion twice gets 409 (`signature_taken`).
 

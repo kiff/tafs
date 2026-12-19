@@ -50,14 +50,86 @@
 # function URL. The us-east-1 pair was deleted on 27 Oct 2026.
 # Usage: infra/aws.sh path/to/lambda.zip
 #
+# TAFS_STACK (unset: production, as before; or test) builds the test stack in its own account (kiff-test): every name
+# this script makes ends in -test (tafs-cloud-test, tafs-cloud-test-stream, tafs-cloud-test-lambda, tafs-cloud-test-names,
+# ...), so neither stack can write over the other's; it reads kiff/agents' test stack (agents-test, agents-test/, ...);
+# push is off (TAFS_PUSH=off, so TAFS_EXPECT_ACCOUNT must name the account); no GitHub deploy or Android release role
+# is made; and its own address and planque's are given, PLANQUE_URL and, after the first run, TAFS_PUBLIC_URL (the
+# first takes the function's own URL), neither of them a kiff.dev host or an address by number. Every other address or
+# domain it's given (doors, the voice relay, the welcome video) is held to the same, and a secret named by ARN must be in
+# the expected account. It refuses production's account (by its hash, as kiff/agents' infra/stack.sh pins it), and a
+# production run refuses any other account. KIFF stays production's (api.kiff.dev) on test by design: the test stack
+# uses KIFF through test accounts, as kiff/agents' does.
+#
 # Applied on 2026-10-14 step by step (each part checked before the next), not by
 # running this file; it records what exists and can repair it.
 set -euo pipefail
 
 REGION=eu-west-1
 DATA_REGION=eu-west-1
-TAFS_PUBLIC_URL=https://cloud.tafs.kiff.dev
-FN=tafs-cloud
+# Which stack this run builds: unset is production, as before; test is kiff-test's. Every name below ends with the
+# stack's suffix: none on production, -test on the test stack.
+STACK=${TAFS_STACK:-}
+case "$STACK" in
+  "") S="" ;;
+  test) S=-test ;;
+  *) echo "TAFS_STACK is test or unset, not \"$STACK\"" >&2; exit 1 ;;
+esac
+# A test stack's own address or planque's: https, and never production's (a kiff.dev host, any case, port, user part
+# or trailing dot) or an address by number.
+test_domain_ok() { # name, host or domain
+  local host
+  host=$(printf '%s' "${2%.}" | tr '[:upper:]' '[:lower:]')
+  case "$host" in
+    ""|*[!a-z0-9.-]*) echo "$1 has no plain host name (\"$2\") on the test stack: refused, nothing changed" >&2; return 1 ;;
+    kiff.dev|*.kiff.dev) echo "$1 is production's ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
+    *[!0-9.]*) ;;
+    *) echo "$1 is an address by number ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
+  esac
+}
+test_host_ok() { # name, url, scheme (https unless given)
+  local scheme=${3:-https} rest host
+  case "$2" in "$scheme"://*) rest=${2#"$scheme"://} ;; *) echo "$1 must start with $scheme://, not \"$2\"" >&2; return 1 ;; esac
+  host=${rest%%[/?#]*}; host=${host##*@}; host=${host%%:*}
+  test_domain_ok "$1" "$host"
+}
+# The other settings a test stack could point at production, as given or as the function keeps them: each address and
+# domain through the same check, and a secret named by ARN only in the expected account.
+test_values_ok() {
+  local v d
+  for v in DOORS_PUBLIC_URL TAFS_VOICE_RELAY_KEYS_URL TAFS_WELCOME_VIDEO_URL; do
+    [ -z "${!v:-}" ] || test_host_ok "$v" "${!v}" || return 1
+  done
+  [ -z "${TAFS_VOICE_RELAY_URL:-}" ] || test_host_ok TAFS_VOICE_RELAY_URL "$TAFS_VOICE_RELAY_URL" wss || return 1
+  [ -z "${DOORS_EMAIL_DOMAIN:-}" ] || test_domain_ok DOORS_EMAIL_DOMAIN "$DOORS_EMAIL_DOMAIN" || return 1
+  for d in ${DOORS_OWN_MAIL_DOMAINS:+${DOORS_OWN_MAIL_DOMAINS//[;,]/ }}; do test_domain_ok DOORS_OWN_MAIL_DOMAINS "$d" || return 1; done
+  for v in TAFS_SECRET_ID SEALED_CLAIM_SECRET_ID DOORS_SECRET_ID; do
+    case "${!v:-}" in
+      arn:*) [ "$(printf '%s' "${!v}" | cut -d: -f5)" = "${TAFS_EXPECT_ACCOUNT:-}" ] || {
+        echo "$v names a secret in another account than TAFS_EXPECT_ACCOUNT on the test stack: refused, nothing changed" >&2; return 1; } ;;
+    esac
+  done
+}
+# Production's AWS account, as the SHA-256 of its id (kiff/agents' infra/stack.sh pins the same: tafs cloud and kiff/agents
+# share it). The hash keeps the id out of this public repository.
+PRODUCTION_ACCOUNT_SHA256=4a239c5ff57402fba6420ffd0141271a353fceae91dab1f0234dad291580193e
+sha256_of() {
+  if command -v sha256sum >/dev/null; then printf '%s' "$1" | sha256sum | cut -c1-64
+  else printf '%s' "$1" | shasum -a 256 | cut -c1-64; fi
+}
+if [ "$STACK" = test ]; then
+  [ "${TAFS_PUSH:-off}" = off ] || { echo "TAFS_STACK=test pushes nothing: TAFS_PUSH must be off or unset" >&2; exit 1; }
+  TAFS_PUSH=off
+  PLANQUE_URL=${PLANQUE_URL:?set PLANQUE_URL to the planque of the test stack}
+  test_host_ok PLANQUE_URL "$PLANQUE_URL" || exit 1
+  # Given, or kept from the function below; a first run takes the function's own URL once it exists.
+  TAFS_PUBLIC_URL=${TAFS_PUBLIC_URL:-}
+  [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  test_values_ok || exit 1
+else
+  TAFS_PUBLIC_URL=https://cloud.tafs.kiff.dev
+fi
+FN=tafs-cloud$S
 APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
@@ -80,8 +152,8 @@ if [ "$PUSH" = on ]; then
   APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
 fi
 APNS_TOPIC=bot.tafs.app
-LAMBDA_ROLE=tafs-cloud-lambda
-TABLE=tafs-cloud-names
+LAMBDA_ROLE=tafs-cloud$S-lambda
+TABLE=tafs-cloud$S-names
 DEPLOY_ROLE=tafs-github-deploy
 # GitHub sends kiff/tafs's immutable subject (owner and repo by id), so a
 # renamed or recreated repo can't take over the role.
@@ -107,6 +179,15 @@ set_trust() {
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+# Production's account builds production alone, and the test stack never builds there: by the account's hash, before
+# any change.
+if [ "$STACK" = test ]; then
+  [ "$(sha256_of "$ACCOUNT")" != "$PRODUCTION_ACCOUNT_SHA256" ] || {
+    echo "TAFS_STACK=test: these credentials are production's account: refused, nothing changed" >&2; exit 1; }
+else
+  [ "$(sha256_of "$ACCOUNT")" = "$PRODUCTION_ACCOUNT_SHA256" ] || {
+    echo "production's run (no TAFS_STACK) in another account than production's: refused, nothing changed" >&2; exit 1; }
+fi
 if [ "$PUSH" = off ]; then
   [ -n "${TAFS_EXPECT_ACCOUNT:-}" ] && [ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ] || {
     echo "TAFS_PUSH=off runs only where TAFS_EXPECT_ACCOUNT names this account: refused, nothing changed" >&2; exit 1; }
@@ -198,7 +279,7 @@ fi
 # with this role, and the region's secrets it reads the tafs' KIFF keys and the
 # accounts' alert secrets from. tafs cloud writes those and never reads them.
 AGENTS_REGION=eu-west-1
-AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents
+AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents$S
 AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # The doors (docs/doors.md), off unless a deployment sets them up: each setting
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
@@ -238,7 +319,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_SIGNED_REMOVE, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_BRIEF_PUSH, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES, TAFS_NOTICE_ROWS (the same), TAFS_PHONE_LIVE (the same), TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS,: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES, TAFS_NOTICE_ROWS (the same), TAFS_PHONE_LIVE (the same): each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
@@ -247,13 +328,13 @@ done
 # platform's lowest app build Talk is offered on ("ios:4400;windows:1.2.14", ";" between them), TAFS_VOICE_TURN_BUILDS,
 # the same for the builds that read the voice's own turns in a chat, TAFS_VOICE_RELAY_URL,
 # the relay's wss address, and the relay's Entra identity, TAFS_VOICE_RELAY_ISSUERS (";"), TAFS_VOICE_RELAY_AUDIENCE,
-# TAFS_VOICE_RELAY_OBJECT_ID and TAFS_VOICE_RELAY_KEYS_URL, settings and never secrets; and a taf's items, TAFS_ITEMS, and "Download my data", TAFS_DATA_EXPORT, and the taf's running list, TAFS_CHAT_HANDLING, with TAFS_CHAT_HANDLING_TENANTS (";" between tenant ids) for some accounts only, and its state lines, TAFS_CHAT_STATE_LINES, with TAFS_CHAT_STATE_LINES_TENANTS the same way, and the owner's own door message going to their run at work, TAFS_DOOR_STEER, with TAFS_DOOR_STEER_TENANTS the same way,
+# TAFS_VOICE_RELAY_OBJECT_ID and TAFS_VOICE_RELAY_KEYS_URL, settings and never secrets, and the taf's running list, TAFS_CHAT_HANDLING, with TAFS_CHAT_HANDLING_TENANTS (";" between tenant ids) for some accounts only, and its state lines, TAFS_CHAT_STATE_LINES, with TAFS_CHAT_STATE_LINES_TENANTS the same way, and the owner's own door message going to their run at work, TAFS_DOOR_STEER, with TAFS_DOOR_STEER_TENANTS the same way,
 # "on" or unset), and the test accounts, TAFS_TEST_TENANTS (";" between tenant ids), which a halt's log line names as
 # test rather than a customer's (haltwatch.ts), kept
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_SIGNED_REMOVE TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_BRIEF_PUSH TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_NOTICE_ROWS TAFS_PHONE_LIVE TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_COACH_START_ONE TAFS_COACH_TALKS_FIRST TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_NOTICE_ROWS TAFS_PHONE_LIVE TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -287,6 +368,8 @@ esac
 case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
+# What a test stack's function keeps is held to the same as what's given (a value set there by hand included).
+if [ "$STACK" = test ]; then test_values_ok || exit 1; fi
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""
 if [ -n "$TAFS_SECRET_ID" ]; then
@@ -320,19 +403,28 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
+     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
     {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"
 LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn --output text)
 
 # The function.
-AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents --query FunctionUrl --output text)
-AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents-kiffalerts --query FunctionUrl --output text)kiff/alerts
+AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name "agents$S" --query FunctionUrl --output text)
+AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name "agents$S-kiffalerts" --query FunctionUrl --output text)kiff/alerts
+# The test stack's own: kiff/agents' test secrets (agents-test/, agents-test-accounts/) and its planque, which Coach's
+# definition names (setupdef.ts). Production names none of them, as before.
+STACK_ENV=""
+if [ "$STACK" = test ]; then
+  [ -n "$TAFS_PUBLIC_URL" ] || TAFS_PUBLIC_URL=$(aws lambda get-function-configuration --function-name "$FN" --query Environment.Variables.TAFS_PUBLIC_URL --output text 2>/dev/null || true)
+  [ "$TAFS_PUBLIC_URL" = None ] && TAFS_PUBLIC_URL=""
+  [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  STACK_ENV=",AGENTS_SECRETS_PREFIX=agents$S/,KIFF_ACCOUNTS_PREFIX=agents$S-accounts/,PLANQUE_URL=$PLANQUE_URL"
+fi
 # The push settings, only with push on: a stack with TAFS_PUSH=off has none.
 PUSH_ENV=""
 [ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \
@@ -368,11 +460,21 @@ has_permission "$FN" public-url || aws lambda add-permission --function-name "$F
 has_permission "$FN" public-url-invoke || aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
   --principal '*' --invoked-via-function-url >/dev/null \
   || needs_person "$FN's URL-only InvokeFunction permission (see the comment above)"
+# A test stack's first run: its address is its own function URL, now that it exists (the streaming function, made
+# below, takes it from the same environment).
+if [ "$STACK" = test ] && [ -z "$TAFS_PUBLIC_URL" ]; then
+  TAFS_PUBLIC_URL=${URL%/}
+  test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  ENV=${ENV/TAFS_PUBLIC_URL=,/TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,}
+  aws lambda update-function-configuration --function-name "$FN" --environment "$ENV" >/dev/null
+  aws lambda wait function-updated-v2 --function-name "$FN"
+  echo "set TAFS_PUBLIC_URL to $FN's own URL"
+fi
 
 # The streaming function (kiff/tafs#60): the same code and role, one route
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
 # minutes, so it has 15; every other route stays on tafs-cloud's 60 seconds.
-SFN=tafs-cloud-stream
+SFN=tafs-cloud$S-stream
 if ! aws lambda get-function --function-name "$SFN" >/dev/null 2>&1; then
   aws lambda create-function --function-name "$SFN" --runtime nodejs22.x --architectures arm64 \
     --handler index.stream --role "$LAMBDA_ROLE_ARN" --zip-file "fileb://$ZIP" \
@@ -400,11 +502,14 @@ has_permission "$SFN" public-url-invoke || aws lambda add-permission --function-
   --principal '*' --invoked-via-function-url >/dev/null \
   || needs_person "$SFN's URL-only InvokeFunction permission (see above)"
 
+FN_ARN=$(aws lambda get-function --function-name "$FN" --query Configuration.FunctionArn --output text)
+SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.FunctionArn --output text)
+# The test stack has no GitHub deploy or Android release role: its own CI role is made with the account, and trusts only
+# the protected "test" environment.
+if [ "$STACK" != test ]; then
 # The deploy role, for kiff/tafs main only: it updates both functions' code,
 # and invokes tafs-cloud directly (never its URL) for the definitions upgrade
 # (kiff/tafs#69, the upgrade workflow).
-FN_ARN=$(aws lambda get-function --function-name "$FN" --query Configuration.FunctionArn --output text)
-SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.FunctionArn --output text)
 TRUST="{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
@@ -474,6 +579,7 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
      \"Resource\": \"$UPLOAD_KEY_ARN\"}
   ]
 }"
+fi
 
 # The tick: every 5 minutes, EventBridge invokes tafs-cloud directly, once per
 # group of sweeps ({"sweep":"tick-1"} to "tick-5", runtime/src/cloud/tick.ts
@@ -482,17 +588,17 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
 # phone. A URL request can't take that shape, as for the upgrade. The one
 # target that ran every sweep ({"sweep":"deletions"}) is removed, or a rerun
 # would run each sweep twice.
-aws events put-rule --name tafs-cloud-deletions --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
-RULE_ARN=$(aws events describe-rule --name tafs-cloud-deletions --query Arn --output text)
+aws events put-rule --name "tafs-cloud$S-deletions" --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
+RULE_ARN=$(aws events describe-rule --name "tafs-cloud$S-deletions" --query Arn --output text)
 has_permission "$FN" deletions-sweep || aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
   --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null || needs_person "the tick's permission on $FN"
 TICK_TARGETS=""
 for g in tick-1 tick-2 tick-3 tick-4 tick-5; do
   TICK_TARGETS="$TICK_TARGETS${TICK_TARGETS:+,}{\"Id\":\"tafs-cloud-$g\",\"Arn\":\"$FN_ARN\",\"Input\":\"{\\\"sweep\\\":\\\"$g\\\"}\"}"
 done
-aws events put-targets --rule tafs-cloud-deletions --targets "[$TICK_TARGETS]" >/dev/null
-if [ -n "$(aws events list-targets-by-rule --rule tafs-cloud-deletions --query "Targets[?Id=='tafs-cloud'].Id" --output text)" ]; then
-  aws events remove-targets --rule tafs-cloud-deletions --ids tafs-cloud >/dev/null
+aws events put-targets --rule "tafs-cloud$S-deletions" --targets "[$TICK_TARGETS]" >/dev/null
+if [ -n "$(aws events list-targets-by-rule --rule "tafs-cloud$S-deletions" --query "Targets[?Id=='tafs-cloud'].Id" --output text)" ]; then
+  aws events remove-targets --rule "tafs-cloud$S-deletions" --ids tafs-cloud >/dev/null
 fi
 
 # The consent sweep, once, now: a taf whose runs have no one's consent to AI use has its schedules switched off
@@ -500,6 +606,6 @@ fi
 aws lambda invoke --function-name "$FN" --cli-binary-format raw-in-base64-out --payload '{"sweep":"consent"}' /dev/null >/dev/null
 echo "swept consent"
 
-echo "deploy role $(aws iam get-role --role-name "$DEPLOY_ROLE" --query Role.Arn --output text)"
+[ "$STACK" = test ] || echo "deploy role $(aws iam get-role --role-name "$DEPLOY_ROLE" --query Role.Arn --output text)"
 echo "url $URL"
 echo "stream url $STREAM_URL"

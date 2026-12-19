@@ -132,6 +132,13 @@ final class CardStepTests: XCTestCase {
         let noFace = full.replacingOccurrences(of: #""face":"Approve with face","#, with: "")
         XCTAssertEqual(start(noFace)?.cardStep(face: true), false, "no button for this phone's way: Start's screen as before")
         XCTAssertEqual(start(noFace)?.cardStep(face: false), true)
+        // A line or a button that draws nothing is missing: Start's screen as before, never a blank step.
+        let unseenFace = full.replacingOccurrences(of: #""face":"Approve with face""#, with: #""face":"\u200b""#)
+        XCTAssertNotEqual(unseenFace, full, "the fixture has the face button")
+        XCTAssertEqual(start(unseenFace)?.cardStep(face: true), false, "a button that draws nothing")
+        let unseenLead = full.replacingOccurrences(of: #""lead":"l""#, with: #""lead":"\u2060\ufeff""#)
+        XCTAssertNotEqual(unseenLead, full, "the fixture has the lead")
+        XCTAssertNil(start(unseenLead)?.words, "Start's own words that draw nothing are none")
         // No `locked` from tafs cloud: still the Card step, and the box stays locked under the app's own line.
         let noLocked = full.replacingOccurrences(of: #","locked":"Approve this first, then you can write to Coach.""#, with: "")
         XCTAssertEqual(start(noLocked)?.cardStep(face: true), true, "no locked line: still the step, still locked")

@@ -84,5 +84,10 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(card.kiffShown, ["Refunds up to 50 EUR"], "a line of only U+3164 or U+2800 is no row")
         let rules = try JSONDecoder().decode(SetupComponent.RuleCount.self, from: Data(#"[{"title":"\u3164"},{"title":"Refunds"}]"#.utf8))
         XCTAssertEqual(rules.titles, [nil, "Refunds"], "a rule title of only U+3164 is no heading")
+        // A moved check and a Setup approval's sign words: words that draw nothing are none.
+        XCTAssertNil(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"\u200b"}"#.utf8)).value)
+        XCTAssertEqual(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"Check: x"}"#.utf8)).value?.words, "Check: x")
+        XCTAssertNil(try JSONDecoder().decode(SetupComponent.Signs.self, from: Data(#"{"card":false,"words":"\u2060\ufeff"}"#.utf8)).words)
+        XCTAssertEqual(try JSONDecoder().decode(SetupComponent.Signs.self, from: Data(#"{"card":false,"words":"Signed next"}"#.utf8)).words, "Signed next")
     }
 }

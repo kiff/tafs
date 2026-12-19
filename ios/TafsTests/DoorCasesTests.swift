@@ -159,6 +159,9 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertEqual(c.drawnActions.map(\.id), ["send", "edit", "archive"], "no prompt, unknown, or blank label: not drawn")
         c.actions = [A(id: "edit", label: "Edit"), A(id: "close", label: "Close")]
         XCTAssertEqual(c.drawnActions.map(\.id), ["close"], "Edit only beside Send")
+        // A prompt or a label that draws nothing is blank: nothing is signed under it, and it isn't drawn.
+        c.actions = [A(id: "send", label: "Send", signed: true, prompt: "\u{200B}"), A(id: "archive", label: "\u{2060}\u{FEFF}"), A(id: "close", label: "Close")]
+        XCTAssertEqual(c.drawnActions.map(\.id), ["close"], "a prompt or a label that draws nothing: not drawn, never signed")
     }
 
     /// Send of the draft as drawn names only its hash, and only when this device's hash is tafs cloud's; an edit sends the

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ta koda je bila že uporabljena. Na računalniku prikažite novo.",
   "settings.devices.pair_yes": "Da, seznani",
   "settings.devices.passkey_add": "Dodaj ključ za dostop v tem telefonu",
+  "settings.devices.passkey_add_on_phone": "Za dodajanje ključa za dostop uporabite telefon: Račun › Naprave.",
   "settings.devices.passkey_added": "Ključ za dostop tega telefona je dodan.",
   "settings.devices.passkey_admins_only": "Ključ za dostop lahko dodajo samo lastniki in skrbniki računa.",
   "settings.devices.passkey_needs_approver": "Za dodajanje ključa za dostop uporabite napravo, ki lahko odobrava.",

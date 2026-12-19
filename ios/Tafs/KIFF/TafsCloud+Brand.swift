@@ -418,7 +418,7 @@ extension TafsCloud {
             let answer = try JCS.parse(data)
             guard let form = answer["signed_form"], case .object = form, let jcs = answer["jcs"]?.string,
                   let sha = answer["kit_sha256"]?.string, let prompt = answer["prompt"]?.string,
-                  !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  !KIFFMapping.showsNothing(prompt),
                   case .array(let hosts)? = answer["hosts_ascii"] else { return nil }
             var ascii: [String] = []
             for h in hosts {

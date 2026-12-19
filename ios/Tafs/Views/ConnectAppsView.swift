@@ -943,8 +943,17 @@ struct ConnectApprovalSheet: View {
     @State private var given = false
     @State private var detailsOpen = false
     @State private var disconnecting = false
+    /// The connections were read once for a grant this device didn't list: still none, the sheet says why, never a blank one.
+    @State private var grantRead = false
 
     private var grant: PlanqueClient.Grant? { model.grants.first { $0.id == start.grant } }
+
+    /// What the sheet says when the connection it opened on isn't among this device's after a read: where to start when it
+    /// can't read them, or that it couldn't read this one.
+    static func noGrantLine(reads: Bool, readError: String?, device: String) -> String {
+        reads ? Words.Connect.approveNotRead(why: readError ?? Words.Connect.noSuchConnection)
+            : Words.Connect.startConnectedToolsFirst(device: device)
+    }
     /// The card's draft as this phone read it from KIFF: what Its Card shows, and the version that's signed.
     private var cardDraft: KIFFClient.AgentDraft? {
         guard let draft = card?.draft.flatMap({ model.setupDrafts[$0] }), !draft.confirmed, draft.cards != nil else { return nil }
@@ -975,8 +984,16 @@ struct ConnectApprovalSheet: View {
                         } else {
                             plainKeySheet(grant)
                         }
-                    } else {
+                    } else if !grantRead {
                         Text(Words.Connect.readingRequest).scaledFont(14).foregroundColor(Theme.dim)
+                    } else {
+                        // Read, and still not on this device: why, and a way out.
+                        Text(Self.noGrantLine(reads: model.readsConnections, readError: model.connectionsReadError, device: "\(ThisDevice.kind)"))
+                            .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("connect.sheet.no-grant")
+                        Button(Words.Common.close) { dismiss() }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .accessibilityIdentifier("connect.sheet.no-grant.close")
                     }
                 }
                 .padding(20)
@@ -990,6 +1007,11 @@ struct ConnectApprovalSheet: View {
                 }
             }
             .interactiveDismissDisabled(given)
+            .task(id: start.grant) {
+                // A connection this device hasn't listed (an iPad that never read them, a list from before): read once.
+                if grant == nil { await model.refreshConnections() }
+                grantRead = true
+            }
             .task(id: start.grant) {
                 guard start.needsKey else { return }
                 // tafs cloud's words for this grant. One that doesn't serve them yet leaves the plain sheet.

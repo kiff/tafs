@@ -362,7 +362,7 @@ reads every note in What it remembers.
 - Forgetting a note (`DELETE /v1/tafs/{id}/memory/{note}`) is final: kiff/agents keeps
   no versions. A person forgets their own notes (named `@…`); a shared note takes
   managing the taf.
-- **A taf never says it kept a note it didn't write.** Once `TAFS_NOTE_CLAIMS=on`, every
+- **A taf never says it kept a note it didn't write.** Every
   taf's definition carries a wording rule (`runtime/src/cloud/taf-wording.ts`): a
   message that says it noted, remembered or saved something to its notes is held,
   unless the same run made a memory write that went through. kiff/agents tells the agent why, and the agent

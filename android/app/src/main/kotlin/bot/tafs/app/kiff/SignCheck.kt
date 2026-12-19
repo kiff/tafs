@@ -48,7 +48,9 @@ object SignCheck {
       // Every Card is the step's agent's: a Card with no subject, or another's, signs nothing.
       if (text(card["subject"]) != expected.agent) return Out.Refuse("agent")
       val said = worded[text(card["id"]) ?: return Out.Refuse("unworded")] ?: return Out.Refuse("unworded")
-      val words = (said["lines"] as? JsonArray).orEmpty().mapNotNull { text(it) }.filter { it.isNotBlank() }
+      // A line that shows nothing once drawn (blank, or only characters that draw nothing: KiffMapping.shownLines) is no word, so a
+      // Card worded only by U+200B signs nothing, as on the draft's own Cards.
+      val words = (said["lines"] as? JsonArray).orEmpty().mapNotNull { text(it) }.filter { KiffMapping.shownLines(listOf(it)).isNotEmpty() }
       if (words.isEmpty()) return Out.Refuse("unworded")
       lines += words
     }

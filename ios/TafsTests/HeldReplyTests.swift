@@ -33,6 +33,21 @@ final class HeldReplyTests: XCTestCase {
         StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == path }
     }
 
+    func testSendAndReplyNeedWordsThatShowSomething() throws {
+        func reply(_ send: String, _ prompt: String) throws -> TafsCloud.HeldReply.Words {
+            try JSONDecoder().decode(TafsCloud.HeldReply.Words.self, from: Data(#"{"line":"l","send":"\#(send)","discard":"d","prompt":"\#(prompt)","changed":"c"}"#.utf8))
+        }
+        XCTAssertTrue(try reply("Send", "Send this reply to Ben").signable)
+        XCTAssertFalse(try reply("Send", #"\u200b"#).signable, "a prompt that draws nothing: nothing is signed under it")
+        XCTAssertFalse(try reply(#"\u2060"#, "Send this reply to Ben").signable, "a Send that draws nothing isn't drawn")
+        func writer(_ label: String, _ prompt: String) throws -> TafsCloud.Unanswered.Words {
+            try JSONDecoder().decode(TafsCloud.Unanswered.Words.self, from: Data(#"{"line":"l","reply":"\#(label)","ignore":"i","prompt":"\#(prompt)","changed":"c"}"#.utf8))
+        }
+        XCTAssertTrue(try writer("Answer them yourself", "Send your answer to Léa").signable)
+        XCTAssertFalse(try writer("Answer them yourself", #"\ufeff"#).signable)
+        XCTAssertFalse(try writer(#"\u200b"#, "Send your answer to Léa").signable)
+    }
+
     func testTheDoorsReadGivesHeldRepliesAndWritersOneAtATime() throws {
         let r = try KIFFClient.decoder.decode(TafsCloud.Doors.self, from: Data(Self.doorsJSON.utf8))
         XCTAssertEqual(r.replies.map(\.run), ["run_1"], "a reply without its words isn't drawn, and never hides the others")

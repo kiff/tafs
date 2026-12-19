@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Aquest codi ja s\'ha utilitzat. Mostra\'n un de nou al teu ordinador.</string>
     <string name="settings_devices_pair_yes">Sí, aparella\'l</string>
     <string name="settings_devices_passkey_add">Afegeix una clau d\'accés en aquest telèfon</string>
+    <string name="settings_devices_passkey_add_on_phone">Per afegir una clau d\'accés, utilitza el telèfon: Compte › Dispositius.</string>
     <string name="settings_devices_passkey_added">La clau d\'accés d\'aquest telèfon s\'ha afegit.</string>
     <string name="settings_devices_passkey_admins_only">Només els propietaris i administradors del compte poden afegir una clau d\'accés.</string>
     <string name="settings_devices_passkey_needs_approver">Per afegir una clau d\'accés, utilitza un dispositiu que pugui aprovar.</string>

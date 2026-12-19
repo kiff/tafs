@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Тој код е веќе искористен. Прикажи нов на твојот компјутер.</string>
     <string name="settings_devices_pair_yes">Да, спари го</string>
     <string name="settings_devices_passkey_add">Додај клуч за пристап на овој телефон</string>
+    <string name="settings_devices_passkey_add_on_phone">За да додадеш клуч за пристап, користи го твојот телефон: Сметка › Уреди.</string>
     <string name="settings_devices_passkey_added">Клучот за пристап на овој телефон е додаден.</string>
     <string name="settings_devices_passkey_admins_only">Само сопствениците и администраторите на сметката можат да додадат клуч за пристап.</string>
     <string name="settings_devices_passkey_needs_approver">За да додадеш клуч за пристап, користи уред што може да одобрува.</string>

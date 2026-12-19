@@ -1,5 +1,5 @@
 {
-  "about": "A real job: the company's order system hands Refunds each refund request through a door. On an account the door isn't switched on for (TAFS_API_DOORS), Coach is told to say so and draft nothing, and nothing is kept. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "A real job: the company's order system hands Refunds each refund request through a door. Where tafs cloud keeps no doors (no door store configured), Coach is told to say so and draft nothing, and nothing is kept. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "state": {
     "tafs": []
