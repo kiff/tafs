@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Не намира работата, която трябва да свърши</string>
     <string name="coach_improve_how_is_it_going">Как върви?</string>
     <string name="coach_improve_why_refused">Защо нещо беше отказано или задържано?</string>
+    <string name="coach_improve_a_taf">Подобряване на taf</string>
     <string name="coach_improve_line">Кажете какво да се промени или попитайте как върви. Режимът Coach започва от това, което %1$s е направил, и от това, което позволява неговата Card.</string>
     <string name="coach_improve_no_files">Файловете отиват със следващото ви съобщение: първо изпратете това, после ги прикачете.</string>
     <string name="coach_improve_taf">Подобряване на %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Допълнителен лимит от вас · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговата Card получи лимита за този общ лимит, докато не се нулира. Ако е и над лимита за една заявка, заявката се задържа отново заради това</string>
     <string name="record_filter_all">Всички</string>
+    <string name="record_filter_all_activity">Цялата дейност</string>
     <string name="record_filter_done">Направени</string>
     <string name="record_filter_held">Задържани</string>
     <string name="record_filter_money_moved">Преведени пари</string>

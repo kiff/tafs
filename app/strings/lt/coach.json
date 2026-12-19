@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Jis neranda darbo, kurį turėtų atlikti",
   "coach.improve.how_is_it_going": "Kaip sekasi?",
   "coach.improve.why_refused": "Kodėl kažkas atmesta ar sulaikyta?",
+  "coach.improve_a_taf": "Tobulinti taf",
   "coach.improve_line": "Pasakykite, ką pakeisti, arba paklauskite, kaip sekasi. Coach režimas pradeda nuo to, ką padarė {name} ir ką leidžia jo Card.",
   "coach.improve_no_files": "Failai siunčiami su kita jūsų žinute: pirmiausia išsiųskite šią, tada juos pridėkite.",
   "coach.improve_taf": "Tobulinti {taf}",

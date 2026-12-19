@@ -1053,6 +1053,7 @@
     <string name="coach_improve_cant_find_work">Nemôže nájsť prácu, ktorú má robiť</string>
     <string name="coach_improve_how_is_it_going">Ako mu to ide?</string>
     <string name="coach_improve_why_refused">Prečo bolo niečo odmietnuté alebo pozdržané?</string>
+    <string name="coach_improve_a_taf">Vylepšiť taf</string>
     <string name="coach_improve_line">Povedzte, čo sa má zmeniť, alebo sa opýtajte, ako mu to ide. Režim Coach vychádza z toho, čo %1$s urobil a čo dovoľuje jeho Card.</string>
     <string name="coach_improve_no_files">Súbory idú s vašou ďalšou správou: najprv odošlite túto, potom ich priložte.</string>
     <string name="coach_improve_taf">Vylepšiť %1$s</string>
@@ -2616,6 +2617,7 @@
     <string name="record_extra_room">Viac priestoru od vás · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jeho Card dostala priestor pre tento celkový limit, kým sa nevynuluje. Ak je volanie aj nad limit na jedno volanie, znova sa pre to pozdrží</string>
     <string name="record_filter_all">Všetko</string>
+    <string name="record_filter_all_activity">Všetka aktivita</string>
     <string name="record_filter_done">Hotovo</string>
     <string name="record_filter_held">Pozdržané</string>
     <string name="record_filter_money_moved">Prevedené peniaze</string>

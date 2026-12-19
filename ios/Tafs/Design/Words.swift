@@ -1897,6 +1897,8 @@ enum Words {
             /// Why was something refused or held?
             static var whyRefused: String { Words.line("coach.improve.why_refused") }
         }
+        /// Improve a taf
+        static var improveATaf: String { Words.line("coach.improve_a_taf") }
         /// Say what should change, or ask how it's going. Coach mode starts from what {name} did and what its Card allows.
         static func improveLine(name: String) -> String { Words.line("coach.improve_line", name) }
         /// Files go with your next message: send this one first, then attach them.
@@ -4792,6 +4794,8 @@ enum Words {
         enum Filter {
             /// All
             static var all: String { Words.line("record.filter.all") }
+            /// All activity
+            static var allActivity: String { Words.line("record.filter.all_activity") }
             /// Done
             static var done: String { Words.line("record.filter.done") }
             /// Held

@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Görməli olduğu işi tapa bilmir</string>
     <string name="coach_improve_how_is_it_going">Necə gedir?</string>
     <string name="coach_improve_why_refused">Niyə nəsə rədd edildi və ya saxlanıldı?</string>
+    <string name="coach_improve_a_taf">Bir taf-ı təkmilləşdirin</string>
     <string name="coach_improve_line">Nəyin dəyişməli olduğunu deyin və ya necə getdiyini soruşun. Coach rejimi %1$s taf-ının etdiklərindən və Card-ının icazə verdiyindən başlayır.</string>
     <string name="coach_improve_no_files">Fayllar növbəti mesajınızla gedir: əvvəlcə bunu göndərin, sonra onları əlavə edin.</string>
     <string name="coach_improve_taf">%1$s taf-ını təkmilləşdirin</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Siz əlavə yer verdiniz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-ı bu cəm üçün yeri aldı, o sıfırlanana qədər. Bir çağırış limitini də aşırsa, çağırış bunun üçün yenidən saxlanılır</string>
     <string name="record_filter_all">Hamısı</string>
+    <string name="record_filter_all_activity">Bütün fəaliyyət</string>
     <string name="record_filter_done">Tamamlananlar</string>
     <string name="record_filter_held">Saxlanılanlar</string>
     <string name="record_filter_money_moved">Pul köçürülənlər</string>

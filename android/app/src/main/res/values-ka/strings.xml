@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">ვერ პოულობს სამუშაოს, რომელიც უნდა გააკეთოს</string>
     <string name="coach_improve_how_is_it_going">როგორ მიდის?</string>
     <string name="coach_improve_why_refused">რატომ უარყვეს ან დააკავეს რამე?</string>
+    <string name="coach_improve_a_taf">გააუმჯობესეთ taf</string>
     <string name="coach_improve_line">თქვით, რა უნდა შეიცვალოს, ან ჰკითხეთ, როგორ მიდის. Coach-ის რეჟიმი იწყება იმით, რაც გააკეთა %1$s-მა და რასაც მისი Card უშვებს.</string>
     <string name="coach_improve_no_files">ფაილები მიდის თქვენს შემდეგ შეტყობინებასთან ერთად: ჯერ ეს გააგზავნეთ, შემდეგ მიამაგრეთ.</string>
     <string name="coach_improve_taf">გააუმჯობესეთ %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">დამატებითი სივრცე თქვენგან · %1$s · %2$s</string>
     <string name="record_extra_room_detail">მისმა Card-მა მიიღო სივრცე ამ ჯამისთვის, განულებამდე. თუ ერთ ზარზე ლიმიტსაც აღემატება, ზარი ხელახლა იკავება ამის გამო</string>
     <string name="record_filter_all">ყველა</string>
+    <string name="record_filter_all_activity">ყველა აქტივობა</string>
     <string name="record_filter_done">შესრულებული</string>
     <string name="record_filter_held">დაკავებული</string>
     <string name="record_filter_money_moved">ფული გადავიდა</string>

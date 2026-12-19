@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">اسے وہ کام نہیں مل رہا جو اسے کرنا ہے</string>
     <string name="coach_improve_how_is_it_going">کیسا چل رہا ہے؟</string>
     <string name="coach_improve_why_refused">کچھ مسترد یا روکا کیوں گیا؟</string>
+    <string name="coach_improve_a_taf">کسی taf کو بہتر بنائیں</string>
     <string name="coach_improve_line">بتائیں کیا بدلنا چاہیے، یا پوچھیں کیسا چل رہا ہے۔ Coach موڈ اس سے شروع ہوتا ہے جو %1$s نے کیا اور جس کی اجازت اس کا Card دیتا ہے۔</string>
     <string name="coach_improve_no_files">فائلیں آپ کے اگلے پیغام کے ساتھ جاتی ہیں: پہلے یہ بھیجیں، پھر انہیں منسلک کریں۔</string>
     <string name="coach_improve_taf">%1$s کو بہتر بنائیں</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">آپ کی طرف سے اضافی گنجائش · %1$s · %2$s</string>
     <string name="record_extra_room_detail">اس کے Card کو اس کل کی گنجائش ملی، ری سیٹ ہونے تک۔ ایک کال کی حد سے بھی اوپر ہو تو کال اسی کے لیے دوبارہ روکی جاتی ہے</string>
     <string name="record_filter_all">سب</string>
+    <string name="record_filter_all_activity">تمام سرگرمی</string>
     <string name="record_filter_done">ہو گیا</string>
     <string name="record_filter_held">روکا گیا</string>
     <string name="record_filter_money_moved">رقم منتقل ہوئی</string>

@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Не ја наоѓа работата што треба да ја врши</string>
     <string name="coach_improve_how_is_it_going">Како оди?</string>
     <string name="coach_improve_why_refused">Зошто нешто е одбиено или задржано?</string>
+    <string name="coach_improve_a_taf">Подобри taf</string>
     <string name="coach_improve_line">Кажи што треба да се промени, или прашај како оди. Режимот Coach започнува од тоа што направил %1$s и што дозволува неговиот Card.</string>
     <string name="coach_improve_no_files">Датотеките одат со твојата следна порака: прво испрати ја оваа, па прикачи ги.</string>
     <string name="coach_improve_taf">Подобри го %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Дополнителен простор од тебе · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговиот Card го доби просторот за овој вкупен износ, додека не се врати. Ако е и над лимитот за едно барање, барањето повторно се задржува за тоа</string>
     <string name="record_filter_all">Сите</string>
+    <string name="record_filter_all_activity">Сета активност</string>
     <string name="record_filter_done">Направено</string>
     <string name="record_filter_held">Задржано</string>
     <string name="record_filter_money_moved">Пари се префрлени</string>
