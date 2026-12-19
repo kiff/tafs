@@ -164,6 +164,9 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", ...g }] })], reads), JSON.stringify(g))
         .toMatchObject({ kind: "on_exceed" });
     }
+    // A rule with a figure of the owner's is never exempt, even beside a Card whose only total is KIFF's guard.
+    const owned: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], owned)).toBeDefined();
     // A rule with a figure of the owner's is matched as before, guard or not.
     const counted: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
     expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard, { quantity: "count", limit: 50, window: "calendar_day" }] })], counted))

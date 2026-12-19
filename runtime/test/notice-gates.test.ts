@@ -177,7 +177,7 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
 
 // 19 Dec, the Android 200 read-back: on Coach's chat the given titles are Coach's own tools', never the drafted taf's, so the
 // gate lines Approve asked for named a reads-only taf's tools by their catalog names, and Coach showed them as given:
-// "OUTLOOK QUERY EMAILS: Goes ahead without asking you" (legal-i18n: words nobody can agree to). The lines name the rule's own
+// "OUTLOOK QUERY EMAILS: Goes ahead without asking you", words nobody can agree to. The lines name the rule's own
 // title when no title is given, and a name written all in capitals reads as a sentence, wherever they're worded.
 describe("a gate line names its tool by the rule's title, never a catalog name in capitals", () => {
   const reads = {

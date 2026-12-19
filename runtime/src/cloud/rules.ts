@@ -1748,7 +1748,7 @@ export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): s
  * tool named only in capitals (a catalog's name, "OUTLOOK_QUERY_EMAILS") that they don't title, the notice's own rule's
  * `title` when no other rule there has it. On Coach's chat the given titles are Coach's own tools', never the drafted taf's,
  * so such a tool's gate line read "OUTLOOK QUERY EMAILS: Goes ahead without asking you" (19 Dec, the Android 200
- * read-back; legal-i18n: words nobody can agree to). Any other name keeps its words as before ("create_refund" → "Create
+ * read-back: words nobody can agree to). Any other name keeps its words as before ("create_refund" → "Create
  * refund"), and a title two rules share would make a line read as either's, so it's none. Read alike where the notice is
  * served and where Approve checks it.
  */
