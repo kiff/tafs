@@ -7,11 +7,12 @@ import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false }) {
   const screen = direction(w.lang);
-  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
-  if (!thread && start) return h("main", { class: "chat" }, top, startAskView(w, start));
-  if (!thread) return h("main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
+  // On a taf's page the chat is its first tab: the page draws the taf's name, and there is no Back, as on the Mac.
+  const top = embedded ? null : h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
+  if (!thread && start) return h(embedded ? "div" : "main", { class: "chat" }, top, startAskView(w, start));
+  if (!thread) return h(embedded ? "div" : "main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
   for (const m of thread.messages) {
     const body = h("div", { class: "body" });
@@ -45,7 +46,7 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
     box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
   parts.push(form);
-  return h("main", { class: "chat" }, parts);
+  return h(embedded ? "div" : "main", { class: "chat" }, parts);
 }
 
 /** Six lines of the box's own text, its padding included: as tall as it grows before it scrolls. */

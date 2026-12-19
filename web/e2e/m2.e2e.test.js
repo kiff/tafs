@@ -31,11 +31,12 @@ async function signedIn() {
   return { ctx, p, problems };
 }
 
-test("a Home row opens its taf's chat: its question answered by a choice, a message sent, Back to Home", async () => {
+test("a Home row opens its taf's page on its chat: its question answered by a choice, a message sent, the Overview again", async () => {
   const { ctx, p, problems } = await signedIn();
   await p.click("tr[data-taf]");
   await p.waitForSelector(".msg.theirs");
-  assert.equal(await p.textContent(".chat-title"), "Rae");
+  assert.equal(await p.textContent(".taf-name"), "Rae");
+  assert.equal(await p.locator("#back").count(), 0, "a taf's page has no Back, as on the Mac");
   assert.equal(await p.textContent(".msg.theirs strong"), "2 refunds", "the taf's Markdown is drawn");
   await p.click("text=The largest");
   await p.waitForFunction(() => !document.querySelector(".question"));
@@ -47,7 +48,7 @@ test("a Home row opens its taf's chat: its question answered by a choice, a mess
   const sent = fake.state.sent.find((s) => s.route === "messages");
   assert.equal(sent.body.text, "Thanks, go ahead");
   assert.match(sent.body.client_message_id, /^web_/);
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.waitForSelector("tr[data-taf]");
   assert.deepEqual(problems, []);
   await ctx.close();

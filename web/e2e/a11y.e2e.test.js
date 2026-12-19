@@ -63,7 +63,9 @@ test("every screen: each control named, one main landmark, a heading, no tabinde
   await p.click("tr[data-taf]");
   await p.waitForSelector("#message");
   await check("a taf's chat");
-  await p.click("#back");
+  await p.click("#tab-card");
+  await p.waitForSelector("#card-rules");
+  await check("a taf's Card");
   await p.click("#side-coach");
   await p.waitForSelector("#message");
   await check("Coach's chat");

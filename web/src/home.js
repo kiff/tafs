@@ -24,6 +24,10 @@ function tafOf(t) {
     jobSummary: str(t.job_summary),
     waiting: Number.isInteger(t.waiting) ? t.waiting : 0,
     workLine: str(t.work?.line),
+    workStatus: str(t.work?.status),
+    // tafs cloud's words for the zone its times are in, and for a schedule kept in another zone, as sent.
+    timeZoneWords: str(t.time_zone_words),
+    scheduleTimeZoneWords: str(t.schedule_time_zone_words),
     attention: t.work?.attention === true,
     healthLevel: str(t.health?.level),
     healthLine: Array.isArray(t.health?.lines) ? str(t.health.lines[0]) : undefined,

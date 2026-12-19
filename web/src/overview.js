@@ -187,3 +187,27 @@ export function usedBy(grants, groups = [], people = [], w) {
   }
   return `${names.join(", ")} · ${w.count("people.count", subjects.size).replaceAll(" ", "\u00a0")}`;
 }
+
+/**
+ * Who a taf is shared with, under its head on its page for whoever manages it (the Mac's `Shares.sharedWith`): "Sharing…"
+ * until its grants are read; KIFF's default group alone in its own sentence; else "Shared with " and each group and person,
+ * never the person signed in; "Not shared" with none.
+ */
+export function sharedWith(grants, groups = [], people = [], email, w) {
+  if (!grants) return w("people.sharing");
+  if (grants.length === 1 && grants[0].group && groups.find((g) => g.id === grants[0].group)?.everyone) return w("people.shared_with_everyone");
+  const mine = email?.toLowerCase();
+  const you = (subject) => {
+    const p = people.find((x) => x.subject === subject);
+    return p?.you === true || (mine !== undefined && (p?.email?.toLowerCase() === mine || subject.toLowerCase() === mine));
+  };
+  const names = grants.flatMap((g) => {
+    const group = g.group ? groups.find((x) => x.id === g.group) : undefined;
+    if (group) return [group.everyone ? w("people.everyone_group") : group.name];
+    return g.subject && !you(g.subject) ? [label(g.subject, people)] : [];
+  });
+  if (!names.length) return w("people.not_shared");
+  let list;
+  try { list = new Intl.ListFormat(w.lang, { type: "conjunction" }).format(names); } catch { list = names.join(", "); }
+  return w("people.shared_with_prefix") + list;
+}

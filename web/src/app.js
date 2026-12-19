@@ -35,7 +35,9 @@ import { shellLayout, sidebarView } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, RETRY_WAITS } from "./sidebar.js";
 import { readRecipes, homeWords, mayUseCoach } from "./recipes.js";
 import { noTafView, recipeSheet } from "./ui/recipes.js";
-import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy } from "./overview.js";
+import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
+import { readCards, issuer } from "./taf.js";
+import { tafPage } from "./ui/taf.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
 
@@ -77,7 +79,7 @@ let layout = null;
 const drawBare = (view) => { stopSide(); forgetSignedIn(); layout = null; root.replaceChildren(view); };
 // Signed out (or not yet in): nothing read for the last person stays to be drawn for the next.
 function forgetSignedIn() {
-  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
+  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, me: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
   Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined });
   chosen = "overview";
   sideTries = 0;
@@ -134,6 +136,8 @@ async function loadSide() {
   if (await watch.read(me.status, session.token)) return null;
   if (me.status === 200) {
     side.account = accountLine(me.data);
+    // Who is signed in, for a Card's issuer (the account's name) and the share line (never naming the person).
+    side.me = { email: typeof me.data?.email === "string" ? me.data.email : undefined, account: typeof me.data?.account === "string" ? me.data.account : undefined };
     side.capabilities = Array.isArray(me.data?.capabilities) ? me.data.capabilities : undefined;
   }
   const cloud = (path) => cloudGet({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
@@ -286,8 +290,8 @@ async function readLastResults(home, gone, redraw) {
 }
 
 /** Who uses each taf the person manages (KIFF's grants), named from the account's groups and people. One unread shows no line. */
-async function readShares(home, gone, redraw) {
-  const managed = home.tafs.filter((t) => t.agent && side.access[t.agent]?.manage).map((t) => t.agent);
+async function readShares(home, gone, redraw, only) {
+  const managed = only ?? home.tafs.filter((t) => t.agent && side.access[t.agent]?.manage).map((t) => t.agent);
   if (!managed.length) return;
   const session = watch.get();
   const kiff = (path) => read_({ fetch, base: hosts.kiff, session, keyPair, path }).catch(() => ({ status: 0 }));
@@ -730,11 +734,17 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
-    const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
+    // On a taf's page the box is gone while another tab is open: what was typed waits for the chat to come back.
+    const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : page?.kept ?? null;
     const focusedID = document.activeElement?.id;
+    const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
-    draw(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea() }), consentDrawn()].filter(Boolean));
+    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf) });
+    draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     const again = document.getElementById("message");
+    if (page) page.kept = !again && kept ? { ...kept, focused: false } : undefined;
+    if (focusedID && focusedID !== "message" && !consent) document.getElementById(focusedID)?.focus();
+    if (focusedCard) document.querySelector(`[data-card="${CSS.escape(focusedCard)}"]`)?.focus();
     if (kept && again && !cleared) {
       again.value = kept.value;
       // As tall as its text, as it was before the redraw.
@@ -764,6 +774,34 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   };
   let cleared = false;
   const onBack = () => { stopChat(); showHome(); };
+  // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"
+  // open, and whether Share was clicked.
+  const page = taf ? { tab: "chat", front: undefined, counting: undefined, said: false, kept: undefined } : null;
+  const tafPageDrawn = (chatEl) => {
+    const t = side.home?.tafs?.find((x) => x.id === taf.id) ?? { id: taf.id, name: taf.name, color: 0, state: "", cards: [] };
+    const manages = Boolean(t.agent && side.access[t.agent]?.manage);
+    const cards = readCards(t.cards);
+    const again = (focus) => { redraw(); if (focus) document.getElementById(focus)?.focus(); };
+    return tafPage({
+      w, taf: t, tabs: ["chat", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages,
+      issuedBy: issuer(manages, side.me?.account, w),
+      share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
+      counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
+      day: (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(iso)),
+      on: {
+        tab: (next) => { page.tab = next; again(`tab-${next}`); },
+        front: (id) => { page.front = id; redraw(); },
+        share: () => { page.said = true; again("taf-share"); },
+        counted: (id) => { page.counting = id; again("counted-done"); },
+        closeCounted: () => { page.counting = undefined; again("card-counted"); },
+        reconnect: () => showChat(null, { fresh: true }),
+      },
+    });
+  };
+  if (taf) {
+    const t = side.home?.tafs?.find((x) => x.id === taf.id);
+    if (t?.agent && side.access[t.agent]?.manage) readShares(side.home, () => left, () => { if (!left) redraw(); }, [t.agent]);
+  }
   stopChat = () => { left = true; clearTimeout(timer); };
   const read = async () => {
     try {

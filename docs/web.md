@@ -176,6 +176,35 @@ Ported from the Mac's `Recipes`, `HomeRecipesView` and `RecipeSheet` (the iPad's
   tafs cloud's `/v1/logos/` and drawn from its bytes, as Connect apps will; until then, the name alone (what the Mac
   draws when a logo is refused). How tafs works, from the first Home, comes with item 3.
 
+## A taf's page (`web/src/taf.js`, `web/src/ui/taf.js`)
+
+A taf opened from the Overview, the sidebar or Needs you opens its page, the iPad's in a browser (tafs-macos
+`docs/taf.md`, `TafView` and `TafCardTab`). It has no Back: the sidebar is the way out.
+
+- **Head:** the taf's avatar in its colour, its name, and at the right tafs cloud's state as a chip (`taf.state.*`):
+  Working only while `work.status` says a run is open; between runs, tafs cloud's `work.line` ("Next run Thu 19:00"),
+  else Ready; nothing while the taf needs the person.
+- **Who it's shared with,** for whoever manages it (KIFF's access, `manage`): Share, then "Shared with Support and
+  ana@example.com" from KIFF's grants, groups and people, never naming the person signed in ("Sharing…" until read). A
+  change of who uses a taf is an approval KIFF takes from a key this browser hasn't: Share says
+  `approval.device_can_not_approve_approve` and sends nothing.
+- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat and Card. Activity and Setup join them
+  in the iPad's order as they land.
+- **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
+  and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
+- **The wallet:** the Cards as tafs cloud sends them with the list (`card.cards`), the chosen one in front, each behind
+  it a 26px band and a shade darker; a click on a band brings that Card to the front. A Card's face: its title; the
+  figure, what's left of its money ("€800", "left today of €1,000") or else of its calls, and none when KIFF couldn't say
+  what was used; its first limit for each call (`card.rule.up_to_each` or `card.rule.at_most_each`, or
+  `card.no_actions_short`); how many tools past one; "Issued by" You for whoever manages the taf, else the account's
+  name; and Ended, Until with its day, or No end date. A Card that isn't active is faded.
+- **Card tab:** tafs cloud's words for its time zone, and in amber for a schedule kept in another; the wallet; what the
+  front Card lets the taf do, as KIFF's own lines when it sent them for every Card shown, else each rule with what
+  happens outside it (`card.outside_held`, `card.outside_refused`) and its limits in the shared words (held or refused
+  above them, the Card's own total with its extra room apart); its totals for each item (`each_item`); "How this is
+  counted", a dialog of KIFF's lines for each tool (Escape or Done closes it, and focus goes back); what's pending, for
+  a live and active Card; and why its total has no currency, with Reconnect it in Coach for whoever manages it.
+
 ## Chats
 
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
@@ -187,7 +216,7 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
   it.
-- **Drawn:** its name and **Back**; the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
+- **Drawn:** its name and **Back** (Coach's; a taf's page draws its own head, with no Back); the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
   as written, each by the one right-to-left rule; "Working…" (`chat.working`) while it works; a turn that failed, in
   tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
   and choices; and "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the person's signature,
@@ -504,13 +533,18 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   consent's screen from its contract; the sidebar's readers (relevant now, access, setting up, the gallery from the
   iPad's sample, the plan line, the held rows and their lines, KIFF's outcome words, Account's line); the Overview's
   (money as each language writes it, the Card's line from `home.json` and every fallback, Last result from the runs and
-  report contracts, labels and their filter, who uses a taf); the jobs (the contract with the iPad's jobs, the strict
+  report contracts, labels and their filter, who uses a taf); a taf's page (`taf.test.js`: the head for every state, the
+  issuer, Rae's Card from `home.json`, each rule's summary held and refused, extra room and a count of 0, the figure and
+  its fallbacks, KIFF's lines grouped, how it's counted, pending, the wallet's order and shade, who it's shared with); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
   session KIFF ended; Terms that changed; a session that could approve, signed out; a stranger's return redeeming
   nothing; Sign out, with the next sign-in under a new key; French; Arabic mirrored; words that can't be read; a Home
-  row opening its taf's chat, its question answered by a choice, a message sent and Back; Coach's chat from its contract;
+  row opening its taf's page on its chat, its question answered by a choice, a message sent and the Overview again;
+  a taf's page (`taf.e2e.test.js`: the head with no Back, the share line and Share's line, the Card beside the chat, the
+  Card tab's rule, tabs by the keyboard, typed words kept, two Cards with a band clicked to the front, KIFF's lines,
+  "How this is counted" and its focus, a Card's words drawn as text, and a taf shared with the person); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

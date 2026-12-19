@@ -223,9 +223,8 @@ test("Needs you lists Home's parts before the held calls, in the Mac's order, ea
   assert.deepEqual(order.filter((x) => x !== "other").slice(0, 4), ["coach", "reply", "reconnect", "hold"]);
   assert.match(await p.textContent("[data-reply]"), /Rae.*Rae asked you a question\..*Which order first\?/s);
   await p.click("[data-reply] button");
-  await p.waitForSelector(".chat-title");
-  assert.equal(await p.textContent(".chat-title"), "Rae");
-  await p.click("#back");
+  await p.waitForSelector(".taf-name");
+  assert.equal(await p.textContent(".taf-name"), "Rae");
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-reconnect]");
   await p.click("[data-reconnect] button");

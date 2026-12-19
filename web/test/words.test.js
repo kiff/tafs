@@ -60,7 +60,7 @@ test("every key the web names is an English line, in a file it reads", async () 
 
 test("every shipped language fills every line the web names, with no brace left", async () => {
   const keys = namedKeys();
-  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP", what: "X", app: "Ap", tafs: "Ts", words: "Wd", title: "Ti", window: "Wi", limit: "L" };
+  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP", what: "X", app: "Ap", tafs: "Ts", words: "Wd", title: "Ti", window: "Wi", limit: "L", extra: "E", amount: "Am", taf: "Tf" };
   for (const lang of languages.shipped) {
     const w = makeWords(await loadTable(fsFetch, new URL("app/strings", ROOT).href, lang), lang);
     for (const k of keys) {
