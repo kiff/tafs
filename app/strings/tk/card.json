@@ -95,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} goşmaça ýerden {current} galdy{until}{note}",
   "card.limit_can_not_raised_right": "Çägi häzir bu ýerden ýokary galdyryp bolmaýar.",
   "card.limit_raised_read_balance_again": "Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çagyryş{then}",
-    "other": "{window} {count} çagyryş{then}"
-  },
-  "card.line.more_asks": "; has köp bolsa ilki sizden soraýar",
-  "card.line.then_asks": ", soňra ol sizden soraýar",
-  "card.line.total_in_window": "{window} jemi {amount}{then}",
-  "card.line.up_to_each": "her biri {amount} çenli",
   "card.more": {
     "one": "ýene {count}",
     "other": "ýene {count}"

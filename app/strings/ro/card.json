@@ -106,15 +106,6 @@
   "card.left_extra_room": "rămas {current} din {own} + {extra} spațiu suplimentar{until}{note}",
   "card.limit_can_not_raised_right": "Limita nu poate fi mărită de aici acum.",
   "card.limit_raised_read_balance_again": "Limita a fost mărită. Citiți din nou soldul înainte de a o mări încă o dată.",
-  "card.line.calls_in_window": {
-    "one": "{count} apel {window}{then}",
-    "few": "{count} apeluri {window}{then}",
-    "other": "{count} de apeluri {window}{then}"
-  },
-  "card.line.more_asks": "; pentru mai mult vă întreabă mai întâi",
-  "card.line.then_asks": ", apoi vă întreabă",
-  "card.line.total_in_window": "{amount} în total {window}{then}",
-  "card.line.up_to_each": "până la {amount} fiecare",
   "card.more": {
     "one": "încă {count}",
     "few": "încă {count}",

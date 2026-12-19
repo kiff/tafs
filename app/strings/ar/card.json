@@ -139,18 +139,6 @@
   "card.left_extra_room": "المتبقي {current} من {own} + {extra} مساحة إضافية{until}{note}",
   "card.limit_can_not_raised_right": "لا يمكن رفع الحد من هنا الآن.",
   "card.limit_raised_read_balance_again": "تم رفع الحد. اقرأ الرصيد مرة أخرى قبل رفعه مرة أخرى.",
-  "card.line.calls_in_window": {
-    "zero": "لا استدعاءات {window}{then}",
-    "one": "استدعاء واحد {window}{then}",
-    "two": "استدعاءان {window}{then}",
-    "few": "{count} استدعاءات {window}{then}",
-    "many": "{count} استدعاءً {window}{then}",
-    "other": "{count} استدعاء {window}{then}"
-  },
-  "card.line.more_asks": "؛ والمزيد يسألك أولًا",
-  "card.line.then_asks": "، ثم يسألك",
-  "card.line.total_in_window": "{amount} إجمالًا {window}{then}",
-  "card.line.up_to_each": "حتى {amount} لكل استدعاء",
   "card.more": {
     "zero": "لا مزيد",
     "one": "واحد آخر",
