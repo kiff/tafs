@@ -94,7 +94,7 @@ import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { INVISIBLE, plain, UNSEEN, withoutMarks } from "./plain.js";
+import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
@@ -4587,7 +4587,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Words the owner wrote while the card waited answered it: they show as their message, as sent. kiff/agents records
         // the whole turn Coach was given ([tafs coach lines], [tafs time zone]… then "The owner says: …"): only the owner's
         // words are theirs, the same as an owner_message's (go-to-market job 3, 13 Nov: the envelope showed as the owner's).
-        const wrote = typeof b.wrote === "string" ? ownerWords(b.wrote.trim()) : "";
+        const wrote = typeof b.wrote === "string" && showsWords(b.wrote) ? ownerWords(b.wrote.trim()) : "";
         if (wrote) {
           // Recorded also as the run's message, at the same time: one message, marked as the answer.
           const same = sameOwnerMessage(messages, r.session.id, iso(e.time), wrote);
@@ -5885,7 +5885,7 @@ async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Threa
 /** An `answered` event's body as the app shows it. */
 function cardAnswer(b: { type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown }, at: string, lang: Lang = "en"): CardAnswer {
   if (b.unanswered === true) return { state: "no_answer", words: "", at };
-  if (typeof b.wrote === "string" && b.wrote.trim()) return { state: "wrote", words: ownerWords(b.wrote.trim()), at };
+  if (typeof b.wrote === "string" && showsWords(b.wrote)) return { state: "wrote", words: ownerWords(b.wrote.trim()), at };
   const out: CardAnswer = { state: "answered", words: approvalAnswerWords(b, lang) ?? (typeof b.words === "string" ? b.words : ""), at };
   const settled = b.type === "approval" ? settledApprovalAnswer(b.answer) : undefined;
   if (settled) out.answer = settled;
@@ -7260,9 +7260,6 @@ export function blindAgree(events: ReadonlyArray<{ kind: string; body?: unknown 
   return agreeRefused(events, agrees, confirm) !== undefined;
 }
 
-/** brand.ts HIDDEN, every match: what a rules notice's row is made of when it shows nothing (agreeRefused). */
-const HIDDEN_ROW = new RegExp(HIDDEN.source, "gu");
-
 /**
  * The check itself, on a chat's events: whether an Agree on the confirm `confirm` (its newest showing, or the showing at that index), to the notice
  * `agrees` names, would be blind. The conversation read and the stream serve its answer on each confirm as `agreeable`,
@@ -7290,12 +7287,10 @@ export function agreeRefused(events: ReadonlyArray<{ kind: string; body?: unknow
       if (b.tool === "planque" && b.input?.action === "request") app = true;
     }
   });
-  // A row counts only where it shows something: with every hidden character gone (brand.ts HIDDEN, and plain.ts INVISIBLE for
-  // the joiners words keep), never by trim() alone, which keeps a zero-width space (table B's "has words", tafs cloud's side).
-  const shows = (r: string): boolean => r.replace(HIDDEN_ROW, "").replace(INVISIBLE, "").trim() !== "";
+  // A row counts only where it shows something (plain.ts showsWords), never by trim() alone: table B's "has words".
   const blank = (n: { rules?: unknown; text?: unknown } | undefined): boolean => {
     if (!n || !Array.isArray(n.rules)) return true;
-    const rows = String(n.text ?? "").split("\n").filter(shows).length;
+    const rows = String(n.text ?? "").split("\n").filter(showsWords).length;
     if (rows < Math.max(n.rules.length, 1)) return true;
     return app && n.rules.length === 0;
   };
@@ -7303,7 +7298,7 @@ export function agreeRefused(events: ReadonlyArray<{ kind: string; body?: unknow
   // other rules is agreed under its own confirm, never under the Agree given to the first.
   const same = (a: { rules?: unknown; text?: unknown } | undefined, b: { rules?: unknown; text?: unknown } | undefined): boolean =>
     a === b || (!!a && !!b && JSON.stringify(a.rules) === JSON.stringify(b.rules) && rowsOf(a) === rowsOf(b));
-  const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").filter(shows).map((r) => r.trim()).join("\n");
+  const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").filter(showsWords).map((r) => r.trim()).join("\n");
   if (blank(above) || blank(newest)) return "blank";
   return same(above, newest) ? undefined : "changed";
 }
@@ -14790,7 +14785,7 @@ async function callsNotDone(tenant: string, runs: Run[], taf: Taf, deps: Deps, p
     // Each tool's newest call KIFF let past its Card, for a reader that asks (taf_check): a later one clears an older closed refusal.
     if (past && typeof b.tool === "string" && typeof b.outcome === "string" && pastTheCard(b.outcome) && (past.get(b.tool) ?? "") < e.time) past.set(b.tool, e.time);
     if (typeof b.tool !== "string" || typeof b.outcome !== "string" || !notDone(b.outcome)) continue;
-    const said = typeof b.reason === "string" && b.reason.trim() ? b.reason.trim().slice(0, 300) : undefined;
+    const said = typeof b.reason === "string" && showsWords(b.reason) ? b.reason.trim().slice(0, 300) : undefined;
     const next = b.outcome === "failed" ? nextForCalled(b.tool, said, taf.name) : undefined;
     const list = out.get(e.run) ?? [];
     list.unshift({ tool: b.tool, outcome: b.outcome, at: e.time, ...(said ? { said } : {}), ...(next ? { next } : {}), ...(closedOnCard(b.outcome, said) ? { closed_on_card: true as const } : {}), ...(limitOnCard(b.outcome, said) ? { limit_on_card: true as const } : {}) });

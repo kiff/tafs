@@ -1,3 +1,4 @@
+import { HIDDEN } from "./brand.js";
 /**
  * Text that may be a stranger's words (an email's sender, a model's answer to one), as plain text for every app to
  * draw and every voice to read: no control, format or direction character, so nothing reorders what is shown or hides
@@ -84,4 +85,17 @@ export function answerOf(output: string | undefined, max: number): { answer?: st
   const answer = [...plain(withoutMarks(output ?? ""))];
   if (!answer.length) return {};
   return answer.length > max ? { answer: answer.slice(0, max).join(""), answer_cut: true } : { answer: answer.join("") };
+}
+
+/** brand.ts HIDDEN, every match. */
+const HIDDEN_ALL = new RegExp(HIDDEN.source, "gu");
+
+/**
+ * Whether words show anything: what's left once every hidden character is gone (brand.ts HIDDEN, and INVISIBLE for the joiners
+ * words keep elsewhere) and the spaces around. trim() alone keeps a zero-width space and the rest. It covers the apps' hidden
+ * set (table B) and a few more that draw no word either (direction marks, U+061C); a few it counts as hidden draw a mark of
+ * their own (U+0600-0605, U+06DD, U+08E2), which only ever refuses more. Every "has words" gate of tafs cloud's reads this.
+ */
+export function showsWords(s: string): boolean {
+  return s.replace(HIDDEN_ALL, "").replace(INVISIBLE, "").trim() !== "";
 }
