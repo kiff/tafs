@@ -495,7 +495,9 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
   it.
-- **Drawn:** its name and **Back** (Coach's; a taf's page draws its own head, with no Back); the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
+- **Drawn:** its name, inline in the bar, on Coach mode's own wash, with no Back (the sidebar stays beside it, as in the
+  iPad's split view; a taf's page draws its own head); the messages as the iPad's `ChatBubble` (the person's in the brand's
+  sweep, white; Coach's and a taf's full width with no bubble, at 16), the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
   as written, each by the one right-to-left rule; "Working…" (`chat.working`) while it works; a turn that failed, in
   tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
   and choices; and, in a taf's chat, "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the

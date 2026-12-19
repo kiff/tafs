@@ -98,7 +98,7 @@ test("Not now closes even when tafs cloud can't be reached: no note, no consent,
   assert.deepEqual(sent("ai-consent"), [], "Not now never gives consent");
   await p.click("#side-coach");
   await p.waitForSelector(".chat-title");
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.waitForSelector("tr[data-taf]");
   await p.waitForTimeout(300);
   assert.equal(await p.locator(".consent-screen").count(), 0, "not asked again on this page");
@@ -113,7 +113,7 @@ test("a tafs cloud that doesn't keep Not now yet (404) still closes it for this 
   await p.waitForFunction(() => !document.querySelector(".consent-screen"));
   await p.click("#side-coach");
   await p.waitForSelector(".chat-title");
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.waitForSelector("tr[data-taf]");
   await p.waitForTimeout(300);
   assert.equal(await p.locator(".consent-screen").count(), 0, "answered on this page");

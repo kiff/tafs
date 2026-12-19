@@ -16,10 +16,12 @@ import { coachCardView, setupShapeView } from "./coachcards.js";
  */
 export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards }) {
   const screen = direction(w.lang);
-  // On a taf's page the chat is its first tab: the page draws the taf's name, and there is no Back, as on the Mac.
-  const top = embedded ? null : h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
-  if (!thread && start) return h(embedded ? "div" : "main", { class: "chat" }, top, startAskView(w, start));
-  if (!thread) return h(embedded ? "div" : "main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
+  // On a taf's page the chat is its first tab: the page draws the taf's name. Alone, it's Coach's, as the iPad's: its
+  // title in the bar, inline, on Coach's own wash; no Back, since the sidebar stays beside it (the iPad's split view).
+  const top = embedded ? null : h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, title));
+  const page = embedded ? "chat" : "chat coach-chat";
+  if (!thread && start) return h(embedded ? "div" : "main", { class: page }, top, startAskView(w, start));
+  if (!thread) return h(embedded ? "div" : "main", { class: page }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
   // Coach's chat draws its cards where tafs cloud placed them (docs/web.md, "Coach's cards"); a taf's, its held calls.
   const cards = coachCards ? readCards(thread.cards) : [];
@@ -72,7 +74,7 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   // Coach's chat on a wide Coach: "Taking shape" beside it, as the Mac's and the iPad's, at 780 across or wider (a container
   // query in app.css); there the plan is the panel's, and narrower the panel is gone and the plan is in the chat.
   if (coachCards) return h("main", { class: "chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards, coachCards.drafts, coachCards.grants)));
-  return h(embedded ? "div" : "main", { class: "chat" }, parts);
+  return h(embedded ? "div" : "main", { class: page }, parts);
 }
 
 /** Needs you's line: a held call is answered in Needs you, never in the chat. */

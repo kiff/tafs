@@ -52,12 +52,18 @@ table.overview { width: 100%; border-collapse: collapse; }
 tr.opens { cursor: pointer; }
 tr.opens:hover td, tr.opens:focus td { background: var(--raised); }
 .chat { display: grid; gap: 14px; }
-.chat-title { font-size: 22px; }
+/* Coach's chat, as the iPad's: its title inline in the bar (17 semibold, centred), on Coach mode's own wash. */
+.chat-bar { justify-content: center; }
+.chat-title { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+.detail:has(> main.coach-chat) { background: var(--coach-wash); }
 .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.msg .body { padding: 10px 14px; border-radius: 14px; max-width: 72ch; }
-.msg.theirs .body { background: var(--raised); }
-.msg.mine { justify-self: end; }
-.msg.mine .body { background: var(--line); }
+/* Messages, as the iPad's `ChatBubble`: the person's in the brand's sweep, white, rounded 18, 48 kept clear beside it;
+   Coach's and a taf's full width, with no bubble, at 16 (#58). */
+.msg .body { max-width: 72ch; }
+.msg.theirs .body { padding: 2px 0; font-size: 16px; color: var(--ink); max-width: none; }
+.msg.mine { justify-self: end; margin-inline-start: 48px; }
+.msg.mine .body { padding: 10px 14px; border-radius: 18px; font-size: 15px; color: #fff; background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); }
+.msg.mine .body a { color: #fff; }
 .msg .body p { margin: 0 0 6px; }
 .question { background: var(--raised); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -568,12 +574,11 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .shape-panel { display: none; }
 @container (min-width: 780px) {
   .coach-split { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
-  .shape-panel { display: grid; gap: 22px; align-content: start; position: sticky; top: 0; background: var(--coach-wash); border-radius: 18px; padding: 20px; }
+  .shape-panel { display: grid; gap: 22px; align-content: start; position: sticky; top: 0; background: var(--coach-panel); border-radius: 18px; padding: 20px; }
   .messages .coach-card-slot:has(> .coach-card.plan) { display: none; }
 }
 .shape-panel p { margin: 0; }
-.shape-panel .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
-.shape-name { margin: 0; font-size: 26px; }
+.shape-name { margin: 0; font: 700 26px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
 .shape-plan { display: grid; gap: 10px; }
 .shape-panel .step { align-items: flex-start; }
 .step-words { display: grid; gap: 2px; }
