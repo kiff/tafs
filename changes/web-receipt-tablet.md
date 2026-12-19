@@ -1,1 +1,2 @@
 - **tafs on the web: a call on a taf's Activity opens its receipt sheet**, as on the iPad: the Record's own sheet, with KIFF's receipt checked in the browser and Report this payment where offered; a call KIFF names no taf for stays a plain row (web, not yet served).
+- **Download my data on the web names the tablet too:** the whole account's download is started from tafs on your phone, tablet or computer, in every language, since the iPad and Android tablets start it as well (web, not yet served).

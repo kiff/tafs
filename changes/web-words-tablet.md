@@ -1,1 +1,0 @@
-- **Download my data on the web names the tablet too:** the whole account's download is started from tafs on your phone, tablet or computer, in every language, since the iPad and Android tablets start it as well (web, not yet served).
