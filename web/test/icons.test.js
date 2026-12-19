@@ -8,7 +8,7 @@ import { readFileSync, existsSync } from "node:fs";
 globalThis.document ??= { documentElement: { lang: "en" } };
 const { ICONS, ASSET_FILES, face, initial } = await import("../src/ui/brand.js");
 
-const DRAWABLES = { bell: "ic_bell", list: "ic_list", calendar: "ic_calendar", chart: "ic_chart", connect: "ic_connect", hand: "ic_hand", person: "ic_person" };
+const DRAWABLES = { bell: "ic_bell", list: "ic_list", calendar: "ic_calendar", chart: "ic_chart", connect: "ic_connect", hand: "ic_hand", person: "ic_person", sparkle: "ic_sparkle" };
 
 test("each icon is its Android drawable's paths and stroke widths, unchanged", () => {
   assert.deepEqual(Object.keys(ICONS).sort(), Object.keys(DRAWABLES).sort());

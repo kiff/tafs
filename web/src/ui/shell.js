@@ -120,7 +120,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
     foot.push(h("button", { class: `plan-line ${side.plan.tone === "waiting" ? "no" : "amber"}`, id: "side-plan", title: w("home.opens_plan", { title: w("usage.title") }), onclick: on.screen.usage },
       h("span", { class: "line" }, side.plan.line), h("span", { class: "title" }, w("usage.title"))));
   }
-  foot.push(h("button", { class: "foot-button coach", id: "side-coach", "aria-current": current(isChosen("coach")), onclick: on.coach }, w("coach.title")));
+  foot.push(h("button", { class: "foot-button coach", id: "side-coach", "aria-current": current(isChosen("coach")), onclick: on.coach }, icon("sparkle"), w("coach.title")));
   foot.push(h("button", { class: "account", id: "side-account", "aria-current": current(isChosen("account")), onclick: on.account },
     icon("person"), h("span", { class: "lines" }, h("span", { class: "title" }, w("settings.title")), side.account ? h("span", { class: "line" }, side.account) : null)));
   parts.push(h("div", { class: "foot" }, foot));

@@ -110,15 +110,17 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .apps .usage { font-size: 12px; }
 .apps .search input { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 8px 14px; }
 /* The signed-in page, as the iPad's split view: a 300 wide sidebar on the raised ground that stays, the screen beside. */
-.shell { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
-.sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 0 28px 16px; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+/* The iPad's split view (iPadOS 26): the sidebar floats, inset from the window's edges, rounded, lifted by a soft shadow,
+   beside the screen chosen. */
+.shell { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+.sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 28px 14px 14px; margin: 12px 0 12px 12px; border-radius: 26px; box-shadow: 0 10px 30px rgb(0 0 0 / .08), 0 1px 3px rgb(0 0 0 / .05); position: sticky; top: 12px; height: calc(100vh - 24px); overflow: hidden; }
 .detail { min-width: 0; }
 .layer { display: contents; }
 .sidebar button { background: none; color: var(--ink); border-radius: 10px; padding: 0; text-align: start; width: 100%; }
 .sidebar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 /* The sidebar's header, as the iPad's `brand`: the mascot at 34 and the app's name, 22 bold rounded, 10 apart. */
-.sidebar .mark { display: flex; align-items: center; gap: 10px; padding: 34px 0 22px; font: 700 22px/1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.sidebar .mark { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 4px 18px; border-radius: 999px; font: 700 22px/1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
 .mascot-img, .taf-mascot { flex: none; display: block; object-fit: contain; }
 /* The apps' line icons (ui/brand.js), in the text's colour, as a Label's symbol beside its title. */
 .icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -129,24 +131,32 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .sidebar .account[aria-current="page"] .icon { color: var(--amber-text); }
 /* Halt all's hand stays red, whatever the row's colour. */
 .sidebar .icon.hand, .icon.hand { color: var(--no); }
-.sidebar .item { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; margin: 0 -12px; width: calc(100% + 24px); font-size: 15px; font-weight: 600; }
+/* A screen's row, as the iPad's sidebar `Label`: its symbol and title, 15 semibold, about 52 high; the chosen one a
+   capsule. Its count at the far end, soft, amber once chosen. */
+.sidebar .item { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.sidebar .item .icon { width: 22px; height: 22px; }
 .sidebar .item .title { flex: 1; }
-.sidebar .count { color: var(--soft); font-weight: 400; }
-.sidebar .item[aria-current="page"], .sidebar .row[aria-current="page"] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.sidebar .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 26px; }
-.sidebar .eyebrow { margin: 10px 0 0; }
+.sidebar .count { color: var(--soft); font-weight: 400; font-size: 15px; }
+.sidebar .item[aria-current="page"] .count { color: var(--amber-text); }
+.sidebar .item[aria-current="page"], .sidebar .row[aria-current="page"], .sidebar .mark[aria-current="page"] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.sidebar .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 22px; }
+.sidebar .eyebrow { margin: 12px 0 0; padding-inline-start: 18px; }
 .sidebar .eyebrow.amber { color: var(--amber-text); }
-.sidebar .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); border-radius: 16px; font-weight: 400; }
+.sidebar .row { display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 22px; font-weight: 400; }
 .sidebar .lines { display: grid; gap: 2px; min-width: 0; }
 .sidebar .lines .title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar .lines .line { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar .amber { color: var(--amber-text); }
 .sidebar .no { color: var(--no); }
 .sidebar .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+/* A held call's row under NEEDS YOU, as the iPad's: "Taf: what it asks" 14 semibold, its line 12 soft. */
+.sidebar .held-row .lines .title { font-size: 14px; }
+.sidebar .held-row .lines .line { font-size: 12px; color: var(--soft); }
 .sidebar .job .bar { flex: none; width: 4px; height: 28px; border-radius: 2px; background: var(--line); }
 .sidebar .job .title { font-size: 14px; }
-.sidebar .foot { display: grid; gap: 8px; padding-top: 12px; }
-.sidebar .foot-button { padding: 10px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.sidebar .foot { display: grid; gap: 10px; padding: 12px 4px 0; }
+/* + New and Coach, as the iPad's foot: capsules, 15 semibold, 44 high; Coach in ink with its sparkle. */
+.sidebar .foot-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 15px; }
 .sidebar .foot-button.new { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); color: #fff; }
 .sidebar .foot-button.coach { background: var(--ink); color: var(--ground); }
 .sidebar .plan-line { display: grid; gap: 2px; font-size: 12px; }
@@ -154,7 +164,7 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .sidebar .plan-line.no .line { color: var(--no); }
 .sidebar .plan-line.amber .line { color: var(--amber-text); }
 .sidebar .unreachable { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--soft); margin: 0; }
-.sidebar .account { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-top: 8px; text-align: start; }
+.sidebar .account { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 0; text-align: start; }
 .sidebar .account .lines { display: grid; gap: 1px; min-width: 0; }
 .sidebar .account .title { font-size: 14px; font-weight: 600; }
 .sidebar .account .line { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -5,3 +5,4 @@
 - **tafs on the web: Needs you is laid out as on the iPad,** with its title, its picture when nothing is waiting, and the count of calls it couldn't read in its own box.
 - **tafs on the web: a held call's card is the iPad's,** with the amount or the action leading and why it's held in its own band, right above your answer.
 - **tafs on the web: Coach looks as on the iPad,** on its own blue, with your messages in the tafs colours and Coach's written across the page.
+- **tafs on the web: the sidebar floats beside the screen, as on the iPad,** with the same rows, sizes and Coach button.
