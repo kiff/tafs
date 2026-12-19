@@ -58,6 +58,9 @@ import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.SetupComponent
+import bot.tafs.app.kiff.rowsByRule
+import bot.tafs.app.kiff.rulesRowsShown
+import bot.tafs.app.kiff.servesRows
 import bot.tafs.app.kiff.SetupQuestion
 import bot.tafs.app.kiff.ShownComponent
 import bot.tafs.app.model.ChatMessage
@@ -487,6 +490,12 @@ internal fun StepMark(status: String) {
 class CoachActions(
   /** The owner's answer to a card: its type, its id and the answer. */
   val answer: (String, String, String) -> Unit,
+  /**
+   * The owner's Agree on a confirm, with the digest of KIFF's rows this screen drew above it (none: no rows drawn). It goes as drawn,
+   * never as the thread reads at the send, so a reload between the draw and the tap can't agree to rows the owner didn't see: tafs
+   * cloud refuses other rows (409 `rows_changed`) and the thread is read again.
+   */
+  val agree: (String, String?) -> Unit = { id, _ -> answer("confirm", id, "agree") },
   /** Approves a card's connection or Cards, as shown: its grant's digest and its draft's version. */
   val approve: (SetupComponent, String?, String?) -> Unit,
   /** The owner gave up waiting on the vendor's sign-in page. */
@@ -556,9 +565,28 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
   when (c.type) {
     "notice" -> NoticeCard(c)
     "confirm" -> {
-      // Its notice from the same thread: Coach's setup chat or a taf's own (a confirm that agrees to rules needs them drawn).
-      val thread = state.coachComponents + state.tafCards.values.flatten()
-      ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread), onTryAgain = actions.rereadThread)
+      // Whether its Agree is taken is tafs cloud's answer (`agreeable`). Without one (a tafs cloud from before it), only a confirm
+      // that agrees to no rules and offers no Agree is offered: an Agree is never offered unseen.
+      // A notice tafs cloud served with `lines_error` has no rows to agree to (it answers any Agree with `rows_none`), so it offers none.
+      // tafs cloud's `agreeable` reads the notice in its own record of the chat, not whether this phone drew it: a confirm that agrees
+      // to a notice this phone doesn't hold (its read behind or paged, or the id not matching) offers no Agree, whatever it says.
+      val notice = if (c.agrees != null) bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) else null
+      // Over a notice tafs cloud served rows on (`cards`, `lines_error` or a digest), Agree stands only on rows drawn (servesRows), as
+      // the iPhone's `drawn && agreeable`; a notice served as before (none of them) leaves tafs cloud's verdict alone.
+      // Served as before (no rows), its own text still needs a row that draws something per rule (rulesRowsShown), beside
+      // `agreeable`, until tafs cloud counts rows with the same hidden set.
+      val rowsKept = notice?.component?.let { n ->
+        if (n.cards == null && n.linesError == null && n.rowsDigest == null) n.rulesRowsShown() else n.servesRows()
+      } ?: true
+      val agreeable = (c.agrees == null || notice != null) && notice?.component?.linesError == null && rowsKept &&
+        (c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" }))
+      // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that
+      // they weren't shown.
+      val rulesDrawn = notice != null
+      // The digest of the rows drawn now, kept with this drawing: the Agree sends it.
+      val drawn = notice?.component?.takeIf { it.servesRows() }?.rowsDigest
+      val onAnswer: (String, String, String) -> Unit = { type, id, value -> if (value == "agree") actions.agree(id, drawn) else actions.answer(type, id, value) }
+      ConfirmCard(c, answered, error, onAnswer, agreeable = agreeable, rulesDrawn = rulesDrawn, onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)
@@ -796,10 +824,36 @@ private fun toneColor(tone: String?): Color = when (tone) {
 private fun NoticeCard(c: SetupComponent) {
   Panel(stroke = toneColor(c.tone).copy(alpha = 0.4f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
-    // A rules notice's text is every rule, one a line, with where each is kept: what the owner agrees to.
+    // A rules notice's text is every rule, one a line, with where each is kept: what the owner agrees to. Served with KIFF's rows,
+    // it's only the lead-in, and the rows below are what's agreed to.
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_TEXT)) }
+    if (c.servesRows()) NoticeRows(c)
   }
 }
+
+/**
+ * KIFF's rows on a rules notice (docs/coach.md, "The notice's rows"): KIFF's title, then each rule's title with KIFF's lines for
+ * the Cards under it, then the Cards under no rule. Every word is KIFF's or the rule's; every Card served is drawn.
+ */
+@Composable
+private fun NoticeRows(c: SetupComponent) {
+  // Every word as served words are drawn (shownRow): direction marks and characters that draw nothing out, a line left empty dropped.
+  bot.tafs.app.kiff.shownRow(c.cardTitle)?.let {
+    Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NOTICE_CARD_TITLE))
+  }
+  c.rowsByRule().forEach { (title, under) ->
+    title?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 6.dp).testTag(NOTICE_RULE_TITLE)) }
+    under.forEach { card ->
+      bot.tafs.app.kiff.rowLines(card.lines).forEach { line ->
+        Text(line, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_ROW))
+      }
+    }
+  }
+}
+
+internal const val NOTICE_CARD_TITLE = "coach-notice-card-title"
+internal const val NOTICE_RULE_TITLE = "coach-notice-rule-title"
+internal const val NOTICE_ROW = "coach-notice-row"
 
 /**
  * A proposed phone line (`phone_line`), tafs cloud's own card: its title and line, and while it waits its button, which opens the
@@ -827,7 +881,10 @@ internal const val PHONE_LINE_ANSWERED = "coach-phone-line-answered"
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable
-private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true, onTryAgain: (() -> Unit)? = null) {
+private fun ConfirmCard(
+  c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true,
+  rulesDrawn: Boolean = false, onTryAgain: (() -> Unit)? = null,
+) {
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
@@ -838,10 +895,11 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
     } else if (!agreeable && options.any { it.value == "agree" }) {
-      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen, and the card says so, under its
-      // question. Try again reads the thread again, so Agree shows under the notice if it arrives. Its other answers ("Change
-      // something") agree to nothing, so they stay: the owner's way out. As on the Mac and the iPhone.
-      Text(Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      // tafs cloud doesn't take its Agree: no Agree, and the card says why, under its question. Over rules drawn above it, they
+      // can't be agreed to yet (tafs cloud said so); over rules this phone didn't draw, they weren't shown, so they're never agreed
+      // to unseen. Try again reads the thread again. Its other answers ("Change something") agree to nothing, so they stay: the
+      // owner's way out. The not-shown line is the Mac's and the iPhone's too.
+      Text(if (rulesDrawn) Words.Coach.rulesNotAgreeable else Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
       onTryAgain?.let { retry ->
         Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))

@@ -155,6 +155,7 @@
   "coach.result.see_version": "צפייה בגרסה {version}",
   "coach.result.set_up": "הוגדר · {taf}",
   "coach.result.version_made": "גרסה {version} נוצרה.",
+  "coach.rules_not_agreeable": "עדיין אי אפשר להסכים לכללים האלה.",
   "coach.rules_not_shown": "הכללים לא הגיעו, ולכן עדיין אין למה להסכים.",
   "coach.send_when_answer_done": "שליחה כשהתשובה הזו תסתיים",
   "coach.setting_up": "מגדיר את {name}…",

@@ -155,6 +155,7 @@
   "coach.result.see_version": "ورژن {version} دیکھیں",
   "coach.result.set_up": "سیٹ اپ · {taf}",
   "coach.result.version_made": "ورژن {version} بن گیا۔",
+  "coach.rules_not_agreeable": "ان قواعد سے ابھی اتفاق نہیں کیا جا سکتا۔",
   "coach.rules_not_shown": "قواعد نہیں پہنچے، اس لیے ابھی متفق ہونے کے لیے کچھ نہیں ہے۔",
   "coach.send_when_answer_done": "اس جواب کے مکمل ہونے پر بھیجیں",
   "coach.setting_up": "{name} سیٹ اپ ہو رہا ہے…",
