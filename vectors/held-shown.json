@@ -1,5 +1,5 @@
 {
-  "about": "A hold is approved only as it's shown (E1, the apps' link, table B). Each row is one hold as KIFF serves it in /v1/me/exceptions. 'reason' is KIFF's reason_text exactly as drawn on one line; 'outcome' is KIFF's outcome code, drawn in the app's shared words for it (an empty code is 'outside the Card'); 'reason_lines' is the card's text when KIFF's words keep line breaks; 'approve_once' false means Refuse only. A row an app answers otherwise is that app's bug, fixed in the same batch.",
+  "about": "A hold is approved only as it's shown (E1, the apps' link, table B). Each row is one hold as KIFF serves it in /v1/me/exceptions, with the fields KIFF always sends (entity_id, status) and its expires_at. 'reason' is KIFF's reason_text exactly as drawn on one line; 'outcome' is KIFF's outcome code, drawn in the app's shared words for it (an empty code is 'outside the Card'); 'reason_lines' is the card's text when KIFF's words keep line breaks; 'approve_once' false means Refuse only. A row an app answers otherwise is that app's bug, fixed in the same batch.",
   "rows": [
     {
       "id": "B1a",
@@ -7,8 +7,11 @@
       "hold": {
         "id": "ce_b1a",
         "subject": "setup-acme",
+        "entity_id": "call_b1a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -34,8 +37,11 @@
       "hold": {
         "id": "ce_b1b",
         "subject": "setup-acme",
+        "entity_id": "call_b1b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -62,8 +68,11 @@
       "hold": {
         "id": "ce_b1c",
         "subject": "setup-acme",
+        "entity_id": "call_b1c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -89,8 +98,11 @@
       "hold": {
         "id": "ce_b1d",
         "subject": "setup-acme",
+        "entity_id": "call_b1d",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": [
           {
@@ -116,8 +128,11 @@
       "hold": {
         "id": "ce_b1e",
         "subject": "setup-acme",
+        "entity_id": "call_b1e",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -143,8 +158,11 @@
       "hold": {
         "id": "ce_b1f",
         "subject": "setup-acme",
+        "entity_id": "call_b1f",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -171,8 +189,11 @@
       "hold": {
         "id": "ce_b2a",
         "subject": "setup-acme",
+        "entity_id": "call_b2a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -197,8 +218,11 @@
       "hold": {
         "id": "ce_b2b",
         "subject": "setup-acme",
+        "entity_id": "call_b2b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -224,8 +248,11 @@
       "hold": {
         "id": "ce_b2c",
         "subject": "setup-acme",
+        "entity_id": "call_b2c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -251,8 +278,11 @@
       "hold": {
         "id": "ce_b2d",
         "subject": "setup-acme",
+        "entity_id": "call_b2d",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -278,8 +308,11 @@
       "hold": {
         "id": "ce_b2e",
         "subject": "setup-acme",
+        "entity_id": "call_b2e",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -305,8 +338,11 @@
       "hold": {
         "id": "ce_b2f",
         "subject": "setup-acme",
+        "entity_id": "call_b2f",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -332,8 +368,11 @@
       "hold": {
         "id": "ce_b3a",
         "subject": "setup-acme",
+        "entity_id": "call_b3a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": [
           {
@@ -366,8 +405,11 @@
       "hold": {
         "id": "ce_b3b",
         "subject": "setup-acme",
+        "entity_id": "call_b3b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -400,8 +442,11 @@
       "hold": {
         "id": "ce_b3c",
         "subject": "setup-acme",
+        "entity_id": "call_b3c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": []
       },
