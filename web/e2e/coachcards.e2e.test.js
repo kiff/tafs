@@ -30,7 +30,7 @@ function coachChat() {
     card(2, { type: "steps", id: "plan", steps: [{ label: "Connect Stripe", status: "done" }, { label: "Agree the Card", status: "active" }, { label: "Try it", status: "pending" }] }),
     card(4, { type: "notice", id: "n1", tone: "warning", title: "Heads up", text: "Refunds over €50 ask you." }),
     card(6, { type: "approval", id: "old", grant: "g1", title: "Connect Stripe", waits: "owner" }, { state: "answered", words: "Approved", answer: "approved" }),
-    card(8, { type: "approval", id: "card", grant: "g1", title: "Refunds' Card", text: "Approve the Card for Refunds.", waits: "owner" }),
+    card(8, { type: "approval", id: "card", grant: "g1", draft: "drf_1", title: "Refunds' Card", text: "Approve the Card for Refunds.", waits: "owner" }),
     card(10, { type: "sign_in", id: "si", service: "Shippo", waits: "owner" }),
     card(12, { type: "questions", id: "q", title: "Refunds' limits", questions: [{ id: "a", text: "Most for one refund?", options: [] }], waits: "owner" }),
     card(14, { type: "drive", id: "dr", text: "Open the Stripe app", waits: "owner" }),
@@ -54,7 +54,10 @@ async function coachOpen() {
   await p.click("#lets-go");
   await p.waitForSelector("tr[data-taf]");
   fake.state.chats.set("coach-1", coachChat());
+  fake.state.drafts = { drf_1: { id: "drf_1", agent_id: "rae", status: "draft", version: "1", label: "Rae", cards: [{ lines: ["Refund up to €50 a call", "Ask you past €200 a day"] }] } };
   p.on("request", (r) => { if (r.method() !== "GET" && /\/fake\//.test(r.url())) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+  // What the fake heard, from this chat's opening on.
+  fake.state.sent.length = 0;
   await p.click("#side-coach");
   await p.waitForSelector(".coach-card.notice");
   return { ctx, p, problems, sent };
@@ -111,6 +114,19 @@ test("Taking shape shows beside a wide Coach, its plan the panel's; narrower, it
   await p.setViewportSize({ width: 760, height: 900 });
   await p.waitForSelector(".shape-panel", { state: "hidden" });
   assert.equal(await p.isVisible('[data-key="s1#plan"]'), true);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+test("Taking shape's Card is KIFF's draft, read once with the session, dashed until it's confirmed", async () => {
+  const { ctx, p, problems, sent } = await coachOpen();
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.waitForSelector(".shape-card");
+  assert.match(await p.textContent(".shape-card"), /Card · draft · by KIFF.*Rae's Card.*Refund up to €50 a call.*Ask you past €200 a day.*A draft until you approve it/);
+  assert.equal(await p.locator(".shape-card-face.confirmed").count(), 0);
+  await p.waitForTimeout(500);
+  assert.equal(fake.state.sent.filter((s) => s.route === "kiff/draft").length, 1, "read once while its card stays as it is");
+  assert.deepEqual(sent, [], "only reads");
   assert.deepEqual(problems, []);
   await ctx.close();
 });

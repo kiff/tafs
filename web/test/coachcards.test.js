@@ -3,8 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome, setupShape, stepMark, waitingKey } from "../src/coachcards.js";
+import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome, setupShape, stepMark, waitingKey, readDraft, draftTitle, draftIDs, draftPath } from "../src/coachcards.js";
 import { cardsOf } from "../../chrome/src/coach.js";
+import { escaped } from "../src/cloud.js";
 
 const card = (component, extra = {}) => readCard({ at: "2026-12-19T10:00:00Z", session: "s1", key: "s1#" + (component.id ?? "x"), component, ...extra });
 const w = (k, v = {}) => k + JSON.stringify(v);
@@ -112,4 +113,32 @@ test("Taking shape with no plan: what Coach asked, and where each stands; only t
     { label: 'coach.sign_in.at{"vendor":"Shippo"}', state: "to_do" },
     { label: 'coach.shape.approve_named{"vendor":"coach.shape.the_connection{}"}', state: "needs_you" },
   ]);
+});
+
+test("KIFF's draft: its Cards' own lines, a line that draws nothing left out, no direction character kept; signed once confirmed or claimed", () => {
+  const d = readDraft({ id: "drf_1", status: "draft", label: "Refunds", cards: [{ lines: ["Refund up to €50 a call", " \u200b ", "\u202eAsk you past €200 a day"] }, { lines: ["Read orders"] }, null] });
+  assert.deepEqual(d.lines, ["Refund up to €50 a call", "Ask you past €200 a day", "Read orders"]);
+  assert.equal(d.holdsTools, true);
+  assert.equal(d.signed, false);
+  assert.equal(readDraft({ id: "x", status: "claimed" }).signed, true);
+  assert.equal(readDraft({ id: "x", status: "confirmed" }).confirmed, true);
+  assert.equal(readDraft({ id: "x", status: "draft", no_tools: true }).holdsTools, false);
+  assert.equal(readDraft({ status: "draft" }), null);
+  const en = (k, v = {}) => ({ "coach.card_of": `${v.owner}' Card`, "card.the_tafs_card": "The taf's Card" })[k] ?? k;
+  assert.equal(draftTitle(en, d), "Refunds' Card");
+  assert.equal(draftTitle(en, readDraft({ id: "x", status: "draft", label: "  " })), "The taf's Card");
+  assert.equal(draftPath("drf/1"), "/v1/me/agent-drafts/" + escaped("drf/1"));
+});
+
+test("the drafts approvals name, each once; Taking shape's Card is the latest that holds tools, and an approval signed with one is titled by it", () => {
+  const a = (id, draft, answer) => readCard({ key: "s#" + id, component: { id, type: "approval", title: "Connect Stripe", draft, waits: "owner" }, ...(answer ? { answer } : {}) });
+  const cards = [a("a1", "drf_setup"), a("a2", "drf_1"), a("a3", "drf_1"), a("a4")];
+  assert.deepEqual(draftIDs(cards), ["drf_setup", "drf_1"]);
+  const drafts = { drf_setup: readDraft({ id: "drf_setup", status: "claimed", no_tools: true }), drf_1: readDraft({ id: "drf_1", status: "draft", label: "Refunds", cards: [{ lines: ["Refund up to €50"] }] }) };
+  assert.deepEqual(setupShape(cards, w, drafts).card, { title: 'coach.card_of{"owner":"Refunds"}', lines: ["Refund up to €50"], confirmed: false });
+  assert.equal(setupShape(cards, w, {}).card, undefined);
+  const signed = readDraft({ id: "drf_1", status: "confirmed", label: "Refunds", cards: [] });
+  const done = a("a5", "drf_1", { state: "answered", words: "Approved", answer: "approved" });
+  assert.equal(approvalOutcome(w, done, "done", signed), 'coach.answer.approved_title{"title":"coach.card_of{\\"owner\\":\\"Refunds\\"}"}');
+  assert.equal(approvalOutcome(w, done, "done", drafts.drf_1), 'coach.answer.approved_title{"title":"Connect Stripe"}', "a draft not signed yet doesn't title it");
 });

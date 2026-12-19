@@ -489,3 +489,8 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .step.to_do .step-label, .step.skipped .step-label { color: var(--soft); }
 .step.skipped .step-label { text-decoration: line-through; }
 .step-needs { font-size: 12px; font-weight: 600; color: var(--amber); }
+.shape-card { display: grid; gap: 10px; }
+.shape-card-face { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--raised); border: 1px dashed rgba(242, 242, 244, .25); font: 12px/1.4 ui-monospace, monospace; }
+.shape-card-face.confirmed { border: 1px solid #2ecc8f; }
+.shape-card-title { font-size: 13px; font-weight: 600; }
+.shape-panel .small { font-size: 12px; }

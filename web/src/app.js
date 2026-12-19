@@ -34,6 +34,7 @@ import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
 import { readSetup, readStart, startAsk } from "./coachstart.js";
+import { readCards as readCoachCards, draftIDs, draftPath, readDraft } from "./coachcards.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
@@ -1362,6 +1363,27 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const t = agent ? side.home?.tafs?.find((x) => x.agent === agent) : undefined;
     return t ? () => showChat({ id: t.id, name: t.name }) : null;
   };
+  // A new version's taf by the name the account lists it under (tafs cloud's id), else none.
+  const listedName = (id) => side.home?.tafs?.find((x) => x.id === id)?.name;
+  // KIFF's drafts of Cards that Coach's approvals name (`GET /v1/me/agent-drafts/{id}`), read with the session and only
+  // read: each once, and again when its approval's answer changes (approved, it reads as signed). One that can't be read
+  // is none: the card and Taking shape draw without it.
+  const drafts = {};
+  const draftsRead = new Map();
+  const readDrafts = async () => {
+    const cards = readCoachCards(thread?.cards);
+    for (const id of draftIDs(cards)) {
+      const mark = cards.filter((c) => c.draft === id).map((c) => c.state ?? "").join(",");
+      if (draftsRead.get(id) === mark) continue;
+      draftsRead.set(id, mark);
+      const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: draftPath(id) }).catch(() => ({ status: 0 }));
+      if (left) return;
+      if (await watch.read(r.status, session.token)) return;
+      const d = r.status === 200 ? readDraft(r.data) : null;
+      // Not reached, or tafs-side trouble: read again with the next read of the chat; a refusal or no such draft is final.
+      if (d) { drafts[id] = d; redraw(); } else if (r.status === 0 || r.status >= 500) draftsRead.delete(id);
+    }
+  };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
@@ -1373,7 +1395,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
     const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
-      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf } });
+      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, tafName: listedName } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
     const again = document.getElementById("message");
@@ -1579,6 +1601,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     }
     if (left) return;
     redraw();
+    if (!taf && thread?.cards) readDrafts();
     // A new conversation has no chat to read yet: nothing polls it until its first message names one.
     const next = pollDelay({ view: view ?? { fresh: false }, working: Boolean(thread?.working), sentAt });
     if (next !== null) timer = setTimeout(read, next);

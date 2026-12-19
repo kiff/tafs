@@ -91,6 +91,8 @@ export function fakeState() {
     // Download my data (`/v1/me/data-export`, contracts/data-export.json): its state; `dataExportOff` answers 404; a start
     // is `preparing` for `dataExportReads` reads, then ready; `dataExportFail` refuses each start with that status.
     dataExport: { status: "none" }, dataExportOff: false, dataExportReads: 1, dataExportFail: undefined,
+    // KIFF's drafts of Cards by id, as `GET /v1/me/agent-drafts/{id}` answers them; one not here is 404.
+    drafts: {},
     // The Record (`GET /v1/record`), as tafs cloud answers it: `record` holds every call, newest first; a page is
     // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
     // `recordSlowFor` answers that search late, after a newer one.
@@ -271,6 +273,16 @@ export function handler(state) {
       // KIFF's own fields (cloud api/internal/handlers/me.go): the account's slug and name, the zone, and the role.
       return json(res, 200, { subject: "sub_fake", tenant_id: s.tenant, tenant_slug: "fake-shop", tenant_display_name: state.meAccount, time_zone: state.meZone,
         member_role: "owner", approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
+    }
+    // A draft of Cards (`GET /v1/me/agent-drafts/{id}`), signed by the device key as every KIFF read.
+    const draft = /^\/fake\/kiff\/v1\/me\/agent-drafts\/([^/]+)$/.exec(p);
+    if (draft && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(draft[1]);
+      state.sent.push({ route: "kiff/draft", id });
+      return state.drafts[id] ? json(res, 200, state.drafts[id]) : json(res, 404, { error: "not_found" });
     }
     // KIFF's usage (`GET /v1/me/usage`), signed by the device key as every KIFF read: who bills the plan (`kiffUsage`).
     if (p === "/fake/kiff/v1/me/usage" && req.method === "GET") {

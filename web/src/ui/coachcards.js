@@ -28,7 +28,7 @@ function eyebrow(tone, words) {
  * One card, or null for none. `cards` is the chat's cards (for an approval a newer one replaced); `planOpen` whether the
  * plan shows every step; `openTaf(agent)` opens a listed taf's page, or is null for one not listed.
  */
-export function coachCardView({ w, card, cards, planOpen, onPlan, openTaf }) {
+export function coachCardView({ w, card, cards, drafts = {}, planOpen, onPlan, openTaf, tafName }) {
   const kind = cardKind(card);
   // Beside the chat while "Taking shape" shows (a wide Coach), the plan is the panel's: in the chat it shows only when narrow.
   if (kind === "plan") return planView(w, card, planOpen, onPlan);
@@ -39,9 +39,9 @@ export function coachCardView({ w, card, cards, planOpen, onPlan, openTaf }) {
       card.text ? h("p", { class: "cc-text" }, card.text) : null);
   }
   if (kind === "handover") return handOver(w, card, openTaf);
-  if (kind === "improvement") return improvement(w, card);
+  if (kind === "improvement") return improvement(w, card, tafName?.(card.improves));
   if (kind === "sign_in") return signIn(w, card);
-  if (kind === "approval") return approval(w, card, cards);
+  if (kind === "approval") return approval(w, card, cards, card.draft ? drafts[card.draft] : undefined);
   if (kind === "questions") {
     if (card.state === "answered") return outcome("ok", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
     return asking(w, card);
@@ -87,14 +87,16 @@ function handOver(w, card, openTaf) {
 }
 
 /** A taf's next version (the Mac's `ImprovementCard`): made, not made (tafs cloud's why), or being made. */
-function improvement(w, card) {
+function improvement(w, card, listedName) {
   const o = card.outcome;
   const failed = o?.failed?.replace(/^[. ]+|[. ]+$/g, "");
+  // The name the taf goes by, listed, else the result's own.
+  const name = listedName ?? card.tafName ?? "";
   return panel("ok", card.key,
     eyebrow("ok", w("coach.result.new_version", { taf: card.tafName ?? "" })),
     card.text ? h("p", { class: "cc-text" }, card.text) : null,
     card.tafNote ? h("p", { class: "soft" }, card.tafNote) : null,
-    failed ? h("p", { class: "no" }, failed) : null,
+    failed ? h("p", { class: "no" }, w("coach.not_improved", { owner: name, why: failed })) : null,
     failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
     !failed && o?.version !== undefined ? h("p", { class: "soft" }, w("coach.result.version_made", { version: o.version })) : null,
     !failed && o?.version === undefined ? h("p", { class: "soft" }, w("coach.result.preparing")) : null);
@@ -118,7 +120,7 @@ function signIn(w, card) {
  * An approval (the Mac's `approval`, with no grant or Card draft read): tafs cloud's note alone; one a newer request
  * replaced, a line of history; answered, the line it folds to; waiting or failed, the card, approved on another device.
  */
-function approval(w, card, cards) {
+function approval(w, card, cards, draft) {
   const state = approvalState(card);
   if (state === "noted") {
     const note = approvalAnswer(card)?.note;
@@ -128,7 +130,7 @@ function approval(w, card, cards) {
     const a = approvalAnswer(card)?.kind;
     return outcome("dim", w(a === "approved" ? "coach.answer.approved_more_below" : a === "declined" ? "coach.answer.declined_again_below" : "coach.setup_changed_request_see_below"), card.key);
   }
-  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state), card.key);
+  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state, draft), card.key);
   if (state !== "failed" && !waitsForPerson(card)) return null;
   const failed = state === "failed";
   const refused = failed ? approvalAnswer(card)?.refused : undefined;
@@ -170,8 +172,8 @@ const MARK_WORDS = { done: "coach.plan.step_done", failed: "coach.plan.step_fail
  * "Taking shape", beside Coach's conversation on a wide Coach (the Mac's `SetupShapePanel`): the taf's name or the plan's
  * title, and the plan with where each step stands; before anything, what will show here. Only what the chat holds.
  */
-export function setupShapeView(w, cards) {
-  const shape = setupShape(cards, w);
+export function setupShapeView(w, cards, drafts) {
+  const shape = setupShape(cards, w, drafts);
   const done = shape.steps.filter((s) => s.state === "done").length;
   const heading = shape.name ?? shape.title;
   return h("aside", { class: "shape-panel", "aria-label": w("coach.shape.taking_shape") },
@@ -186,5 +188,16 @@ export function setupShapeView(w, cards) {
           h("span", { class: `step-mark ${mark}`, role: "img", "aria-label": w(s.state === "skipped" ? "coach.plan.step_skipped" : MARK_WORDS[mark]) }),
           h("span", { class: "step-words" }, h("span", { class: "step-label" }, s.label),
             s.state === "needs_you" ? h("span", { class: "step-needs" }, w("needs_you.title")) : null));
-      }))) : null);
+      }))) : null,
+    shape.card ? shapeCard(w, shape.card) : null);
+}
+
+/** The Card KIFF drafted, in KIFF's lines: dashed until the owner confirms it (the Mac's `ShapeCard`). */
+function shapeCard(w, card) {
+  return h("section", { class: "shape-card" },
+    h("p", { class: "eyebrow" }, w(card.confirmed ? "card.card_confirmed_kiff" : "card.card_draft_kiff")),
+    h("div", { class: `shape-card-face${card.confirmed ? " confirmed" : ""}` },
+      h("p", { class: "shape-card-title" }, card.title),
+      ...(card.lines.length ? card.lines.map((l) => h("p", { class: "shape-card-line" }, l)) : [h("p", { class: "shape-card-line" }, w("card.no_actions_short"))])),
+    card.confirmed ? null : h("p", { class: "soft small" }, w("coach.shape.draft_until_approved")));
 }

@@ -4,6 +4,9 @@
 // choice or a question is answered by writing in the chat, which tafs cloud takes as the answer (docs/chat.md, "Cards
 // that wait for an answer").
 
+import { visible } from "./record.js";
+import { escaped } from "./cloud.js";
+
 /** Words that draw nothing: none, or only spaces and format characters. */
 function said(value) {
   if (typeof value !== "string") return undefined;
@@ -56,6 +59,8 @@ export function readCard(raw) {
     options,
     waits: said(c.waits),
     grant: said(c.grant),
+    // The KIFF draft of Cards an approval names, read with the session and only read: confirming it is the phone's.
+    draft: said(c.draft),
     state,
     // What the person chose, in tafs cloud's words: only for an answer they chose.
     answered: state === "answered" ? said(words) : undefined,
@@ -182,11 +187,15 @@ export function replaced(card, cards) {
  * The line an answered approval folds to (`ApprovalLines.outcome`), with no Card draft or grant read: already approved
  * with its title or vendor; else approved or declined with its title; else by its vendor.
  */
-export function approvalOutcome(w, card, state) {
+export function approvalOutcome(w, card, state, draft) {
   const vendor = card.service ?? w("coach.the_vendor");
   const title = card.title?.trim() || undefined;
-  if (state === "done" && approvalAnswer(card)?.kind === "already") return `${w("coach.already_approved")} · ${title ?? vendor}`;
+  // The Card an approved card signed: KIFF took the signature, and it holds tools.
+  const signed = state === "done" && draft?.signed && draft.holdsTools ? draftTitle(w, draft) : undefined;
+  if (state === "done" && approvalAnswer(card)?.kind === "already") return `${w("coach.already_approved")} · ${signed ?? title ?? vendor}`;
+  if (signed) return w("coach.answer.approved_title", { title: signed });
   if (title) return w(state === "declined" ? "coach.answer.declined_title" : "coach.answer.approved_title", { title });
+  if (draft?.holdsTools) return w(state === "declined" ? "coach.answer.declined_title" : "coach.answer.approved_title", { title: draftTitle(w, draft) });
   if (state === "declined") return w("coach.answer.declined_title", { title: vendor });
   return w("coach.approved_signed", { vendor });
 }
@@ -213,7 +222,7 @@ export function waitingKey(cards) {
  * With no plan shown, what Coach asked of the person and where each stands. planque's grants and KIFF's drafts, which
  * add the tools and the Card, aren't read here yet.
  */
-export function setupShape(cards, w) {
+export function setupShape(cards, w, drafts = {}) {
   const waiting = waitingKey(cards);
   const name = cards.findLast((c) => c.type === "result" && c.tafName)?.tafName;
   const plan = cards.findLast((c) => c.type === "steps");
@@ -242,10 +251,49 @@ export function setupShape(cards, w) {
       return { label, state: { done: "done", declined: "skipped", noted: "skipped", failed: "failed" }[state] ?? "to_do" };
     });
   }
-  return { name, title: plan?.title, steps, empty: !name && !steps.length };
+  // The latest draft an approval names that KIFF has shown, holding tools: the taf's Card.
+  const draft = cards.filter((c) => c.type === "approval" && c.draft).map((c) => drafts[c.draft]).filter((d) => d?.holdsTools).at(-1);
+  const card = draft ? { title: draftTitle(w, draft), lines: draft.lines, confirmed: draft.confirmed } : undefined;
+  return { name, title: plan?.title, steps, card, empty: !name && !steps.length && !card };
 }
 
 /** A shape step's mark (`SetupShape.Step.mark`). */
 export function stepMark(state) {
   return { done: "done", failed: "failed", needs_you: "active", now: "active" }[state] ?? "pending";
+}
+
+/** The path of a KIFF draft of Cards (`GET /v1/me/agent-drafts/{id}`), its id one segment. */
+export function draftPath(id) {
+  return "/v1/me/agent-drafts/" + escaped(id);
+}
+
+/**
+ * KIFF's draft as the Mac reads it (`AccountClient.Draft`), as far as Taking shape and an approval's line go: its status,
+ * the name it was submitted with, whether it holds tools, and each Card's own lines (KIFF's, a line that draws nothing
+ * left out). Null for an answer with no id or status.
+ */
+export function readDraft(data) {
+  if (!data || typeof data !== "object" || typeof data.id !== "string" || typeof data.status !== "string") return null;
+  const cards = Array.isArray(data.cards) ? data.cards.filter((c) => c && typeof c === "object") : [];
+  return {
+    id: data.id,
+    status: data.status,
+    label: typeof data.label === "string" ? data.label : undefined,
+    holdsTools: data.no_tools !== true,
+    confirmed: data.status === "confirmed",
+    signed: data.status === "confirmed" || data.status === "claimed",
+    // Through `visible`, as every app draws KIFF's lines: no direction character can make a cap read otherwise.
+    lines: cards.flatMap((c) => (Array.isArray(c.lines) ? c.lines : []).filter((l) => said(l)).map(visible)),
+  };
+}
+
+/** "Refunds' Card": the name the draft was submitted with, else "The taf's Card" (`Draft.cardTitle`). */
+export function draftTitle(w, draft) {
+  const name = draft.label?.trim();
+  return name ? w("coach.card_of", { owner: name }) : w("card.the_tafs_card");
+}
+
+/** The drafts the chat's approvals name, each once, in the order they came. */
+export function draftIDs(cards) {
+  return [...new Set(cards.filter((c) => c.type === "approval" && c.draft).map((c) => c.draft))];
 }

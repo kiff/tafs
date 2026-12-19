@@ -482,7 +482,7 @@ are the phone's, and a choice or a question is answered by writing in the chat, 
 | `steps` (the plan) | tafs cloud's `line`, else "Plan · {done} of {total}", and the step in hand with its mark; a click opens every step (done, active, failed, skipped struck through) and folds them again |
 | `notice` | its title in its tone's colour, and its text |
 | `result` with a taf | "Set up · {taf}", tafs cloud's words, and **See it on {taf}** (or the card's `yes`) once the account lists the taf, which opens its page; else "Setting up {name}…"; a failed outcome says why and that Coach knows; a plan needed says tafs cloud's words |
-| `result` improving a taf | "New version · {taf}", its words and what changed, then the version made, tafs cloud's why it wasn't, or "Preparing the new version…" |
+| `result` improving a taf | "New version · {taf}", its words and what changed, then the version made, "{taf}'s new version wasn't made: {why}." with Coach knowing, or "Preparing the new version…" |
 | `approval` | waiting: "Needs you · approve", its title and text, and "This device can't approve…"; answered: the one line it folds to (approved or declined with its title, already approved, or signed in to its vendor); approved only from tafs cloud's settled `answer` or its exact English, never by default; failed: "Didn't go through" with tafs cloud's line; a newer request for the same connection makes it a line of history; a note from tafs cloud (asked again, rules first) is that note alone |
 | `sign_in` | waiting: "Needs you · sign in", "Sign in at {vendor}", its note, and "This device can't approve…"; answered: its words and the vendor |
 | `drive` | waiting: "Needs you · let Coach drive", the task, "Approve on your phone instead"; answered: Coach drove the app, or Not now |
@@ -499,8 +499,19 @@ active step while a card waits for the person (the latest ask that still waits; 
 needs them). With no plan shown, it lists what Coach asked and where each stands. Before anything, it says what will
 show there (`billing.conversation_goes_plan_tools_being`). While it shows, the plan is the panel's, not the chat's.
 
-Not yet on the web: the panel's tools and Card, a rules notice's Card rows and its Agree, and the questions card's own
-answers, which read planque's grants and KIFF's drafts.
+**The Card** under the plan is KIFF's draft of the taf's Cards: the latest an approval names (`draft`) that holds tools,
+read with `GET /v1/me/agent-drafts/{id}` (the device key's read signature, as every KIFF read; only read: confirming a
+draft is the phone's). It's "{name}'s Card" (`coach.card_of`, else `card.the_tafs_card`) with each Card's own lines from
+KIFF, a line that draws nothing left out and no direction character kept; "no actions yet" with none. It's dashed, "Card
+· draft · by KIFF", with "A draft until you approve it in the conversation", until KIFF says it's confirmed. Each draft
+is read once, and again when its approval's answer changes; one that can't be reached is read with the chat's next
+read, and a refusal is final. An approval approved with a signed draft folds to "Approved · {name}'s Card".
+
+**Words:** the web fills `{name|possessive}` and `{name|this}` by the shared table's rule (app/strings/generate.py's
+`POSSESSIVE` and `THIS`; `web/src/words.js`): "Refunds' Card", "Rae's Card", "Klaus' Card", "cet appareil".
+
+Not yet on the web: the panel's tools (planque's grants, which planque doesn't yet let this origin read), a rules
+notice's Card rows and its Agree, and the questions card's own answers.
 
 ### The AI-data consent
 
