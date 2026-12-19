@@ -19,7 +19,7 @@ final class PurchaseApprovalTests: XCTestCase {
     private func held(_ purchase: Any) throws -> KIFFClient.CardException {
         let one: [String: Any] = ["id": "exc_7f3a", "proposal_id": "tc_1", "subject": "agent_shop", "action": "buy", "entity_id": "",
                                   "status": "held", "breaches": [], "created_at": "2026-11-28T09:14:00Z", "accounting_version": 1,
-                                  "purchase": purchase]
+                                  "reason_text": "A purchase asks you each time", "purchase": purchase]
         return try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: JSONSerialization.data(withJSONObject: one))
     }
 
@@ -106,6 +106,8 @@ final class PurchaseApprovalTests: XCTestCase {
         }
         let wordsBroken: [(String, (inout [String: Any]) -> Void)] = [
             ("no total", words { $0["total"] = " " }),
+            ("a shop of only a zero-width space", words { $0["title"] = "\u{200B}" }),
+            ("a total of only characters that draw nothing", words { $0["total"] = "\u{2060}\u{FEFF}" }),
             ("no prompt", words { $0["prompt"] = nil }),
             ("no delivery", words { $0["delivery"] = nil }),
             ("a line that doesn't read", words { $0["lines"] = [["name": "x"]] }),

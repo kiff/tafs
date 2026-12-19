@@ -242,7 +242,7 @@ final class AsksModelTests: XCTestCase {
     /// phone doesn't have gets no frame, so Decline only.
     func testApproveOnceIsDrawnFromThePhonesOwnHeldCallOrNotAtAll() async throws {
         let model = await kiffModel()
-        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
         await model.refresh()
         XCTAssertEqual(model.held.compactMap(\.kiffID), ["ce_1"], "the phone's own read")
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -261,7 +261,7 @@ final class AsksModelTests: XCTestCase {
     /// and nothing is answered.
     func testApproveOnceRereadsTheHoldBeforeFaceID() async throws {
         let model = await kiffModel()
-        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#
+        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, line)
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -283,7 +283,7 @@ final class AsksModelTests: XCTestCase {
     func testApproveOnceRereadsAnExpiredHoldThatsStillListed() async throws {
         let model = await kiffModel()
         let soon = ISO8601DateFormatter().string(from: Date().addingTimeInterval(2))
-        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"\#(soon)","accounting_version":2}]}"#
+        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"\#(soon)","accounting_version":2}]}"#
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, line)
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -366,7 +366,7 @@ final class AsksModelTests: XCTestCase {
         let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
         guard case .draft(let draft)? = model.askFrames["a1"] else { return XCTFail("the confirm is drawn with its draft") }
@@ -378,7 +378,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(model.askAct(model.asks[3]))
 
         // The draft moved on: the version the body names isn't drawn, so it isn't signed either.
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertNil(model.askFrames["a1"])
         let approved = await model.approveAsk(model.asks[0], reason: "Approve")

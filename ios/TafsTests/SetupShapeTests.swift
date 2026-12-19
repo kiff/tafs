@@ -16,7 +16,7 @@ final class SetupShapeTests: XCTestCase {
     }
 
     private func draft(_ status: String, id: String = "drf_1", noTools: Bool = false) throws -> KIFFClient.AgentDraft {
-        let json = #"{"id":"\#(id)","agent_id":"refunds-x","status":"\#(status)","version":"v1","no_tools":\#(noTools),"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}]}]}"#
+        let json = #"{"id":"\#(id)","agent_id":"refunds-x","status":"\#(status)","version":"v1","no_tools":\#(noTools),"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#
         return try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
     }
 
@@ -105,9 +105,8 @@ final class SetupShapeTests: XCTestCase {
         let card = try XCTUnwrap(drafted.card)
         XCTAssertFalse(card.confirmed)
         XCTAssertEqual(card.agent, "refunds-x")
-        // No unit declared: bare numbers, in words (kiff/tafs#94).
-        // No title or unit from KIFF: the action in words, never its id (#138), and a bare number.
-        XCTAssertEqual(card.lines, ["refund payment: up to \(Money.bare(15000).formatted) each", "\(Money.bare(200000).formatted) in total a day"])
+        // KIFF's own lines for the Card, as sent: never words the app makes from its figures.
+        XCTAssertEqual(card.lines, ["Refund a payment: up to 150 each", "2,000 in total a day"])
 
         let confirmed = SetupShape(thread: thread, grants: [], drafts: ["drf_1": try draft("confirmed")], waiting: nil, states: [:])
         XCTAssertEqual(confirmed.card?.confirmed, true)
