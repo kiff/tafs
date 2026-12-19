@@ -204,8 +204,8 @@ runs once, for its last run and its work line.
 
 A Card's totals carry KIFF's own `window` and its words, `window_words: {each, now}`, in the
 person's language (`Accept-Language`, all eight: `window_words` in tafs cloud's words), which the
-app shows as they are. English below; never English inside another language's line. Setup's
-limit lines and Coach's prompt, still in English, read the English ones:
+app shows as they are. English below; never English inside another language's line. Coach's
+prompt, still in English, reads the English ones:
 
 | `window` | `each` ("€300 …") | `now` ("€40 used …") |
 |---|---|---|
