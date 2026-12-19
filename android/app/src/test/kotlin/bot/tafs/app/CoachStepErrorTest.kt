@@ -70,7 +70,7 @@ class CoachStepErrorTest {
       mode = Mode.kiff, ready = true, kiffAccount = Account("t_01", "acme", capabilities = listOf("members.manage")),
       coachChecked = true, coachStart = start, coachToolsError = why,
     )
-    val fingerprint = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprint = true)
+    val fingerprint = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true)
     assertTrue("the fixture is the Card step", start.cardStep(fingerprint) && start.cardStepSigns)
     compose.setContent {
       CompositionLocalProvider(LocalBiometry provides fingerprint) {
