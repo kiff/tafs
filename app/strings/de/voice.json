@@ -34,6 +34,8 @@
   "voice.call.no_plan": "Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen.",
   "voice.call.note_label": "Notiz der Stimme · nicht an deinen taf gesendet",
   "voice.call.only_output": "{output} ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen.",
+  "voice.call.output_phone": "Telefon",
+  "voice.call.output_speaker": "Lautsprecher",
   "voice.call.speaking": "Spricht…",
   "voice.call.still_there": "Noch da?",
   "voice.call.tap_to_go_on": "Tippen, um weiterzumachen",

@@ -3608,6 +3608,8 @@
     <string name="voice_call_no_plan">Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi.</string>
     <string name="voice_call_note_label">Opomba glasu · ni poslana vašemu tafu</string>
     <string name="voice_call_only_output">Za zdaj je na voljo samo %1$s. Povežite slušalke ali AirPods, da jih izberete tukaj.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Zvočnik</string>
     <string name="voice_call_speaking">Govori…</string>
     <string name="voice_call_still_there">Ste še tam?</string>
     <string name="voice_call_tap_to_go_on">Tapnite za nadaljevanje</string>

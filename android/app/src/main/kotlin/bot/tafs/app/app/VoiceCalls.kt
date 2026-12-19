@@ -40,6 +40,10 @@ data class VoiceUi(
   val muted: Boolean = false,
   /** When the call opened (ms), for the bar's time; null before it does. */
   val openedAt: Long? = null,
+  /** Where the call can play now, for the call screen's Audio; empty before the call's audio says. */
+  val outputs: List<bot.tafs.app.kiff.CallOutput> = emptyList(),
+  /** Where the call plays now, one of [outputs]. */
+  val output: bot.tafs.app.kiff.CallOutput? = null,
 ) {
   /** The Talk bubble shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole. */
   val talkable: Boolean get() = read?.on == true && (read.given || read.drawable)
@@ -205,7 +209,24 @@ class VoiceCalls(
     if (_ui.value.call != null) _ui.update { it.copy(small = on) }
   }
 
-  /** Mute from the call bar: the microphone sends silence until Unmute, and the call goes on. */
+  /** The call's own audio, while a call runs: Audio reads its outputs and plays the call on the one the person picks. */
+  private var sound: VoiceAudio? = null
+
+  /** The call's outputs and the one in use, read again (the call screen showing, a device joining or leaving, a pick). */
+  fun readOutputs() {
+    val s = sound
+    _ui.update { if (s == null) it.copy(outputs = emptyList(), output = null) else it.copy(outputs = s.outputs(), output = s.output()) }
+  }
+
+  /** Audio's pick: the call plays on [id], one of the outputs the screen shows, while it's connected. */
+  fun useOutput(id: Int) {
+    val s = sound ?: return
+    if (_ui.value.outputs.none { it.id == id }) return
+    s.useOutput(id)
+    readOutputs()
+  }
+
+  /** Mute from the call bar or the call screen: the microphone sends silence until Unmute, and the call goes on. */
   fun mute(on: Boolean) {
     val call = session ?: return
     call.mute(on)
@@ -238,7 +259,8 @@ class VoiceCalls(
     if (session != null && !over) endOnCloud()
     following?.cancel()
     session = null
-    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }
+    sound = null
+    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null, outputs = emptyList(), output = null) }
     was?.let { id -> scope.launch { ended(id) } }
   }
 
@@ -247,7 +269,8 @@ class VoiceCalls(
     if (_ui.value.call?.phase == VoiceCallState.Phase.Connecting || _ui.value.call?.phase == VoiceCallState.Phase.Open) return
     following?.cancel()
     session = null
-    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }
+    sound = null
+    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null, outputs = emptyList(), output = null) }
   }
 
   /** Signed out: hang up, and nothing of the account stays. */
@@ -255,6 +278,7 @@ class VoiceCalls(
     session?.hangUp()
     following?.cancel()
     session = null
+    sound = null
     _ui.value = VoiceUi()
   }
 
@@ -311,6 +335,8 @@ class VoiceCalls(
     }
     val call = VoiceSession(started, dialer, sound, scope)
     session = call
+    this.sound = sound
+    sound.watchOutputs { readOutputs() }
     callId = started.call.ifBlank { null }
     following?.cancel()
     following = scope.launch {
