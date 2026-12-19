@@ -177,13 +177,16 @@ class Main(unittest.TestCase):
         self.assertEqual(where.split("\n"), ["own"] * 3)
 
     def test_jobs_n_bad_count_exits(self):
-        for bad in (["--jobs", "0", "ios.yml"], ["--jobs", "11", "ios.yml"], ["--jobs", "x", "ios.yml"], ["--jobs", "2"]):
+        for bad in (["--jobs", "0", "ios.yml"], ["--jobs", "11", "ios.yml"], ["--jobs", "x", "ios.yml"], ["--jobs", "2"],
+                    ["--jobs", "\u00b2", "ios.yml"], ["--jobs", "9" * 5000, "ios.yml"]):
             with self.assertRaises(SystemExit):
                 runner_pick.main(["x", "cloud-mac", "3", *bad])
 
     def test_bad_usage_exits(self):
-        with self.assertRaises(SystemExit):
-            runner_pick.main(["x", "cloud-mac", "two", "ios.yml"])
+        for slots in ("two", "\u00b2", "9" * 5000):
+            with self.assertRaises(SystemExit) as e:
+                runner_pick.main(["x", "cloud-mac", slots, "ios.yml"])
+            self.assertIn("usage", str(e.exception.code))
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

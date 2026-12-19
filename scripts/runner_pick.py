@@ -18,6 +18,7 @@ A failed read keeps the job on our runner, the routing before this, so an API hi
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -97,11 +98,14 @@ def jobs_now(repo, workflows, this_run):
 
 def main(argv):
     usage = "usage: runner_pick.py <pool> <slots> [--jobs N] <workflow file>..."
-    if len(argv) < 4 or not argv[2].isdigit():
+
+    def small(v):  # ASCII digits only, at most two: never "²" or a huge number int() refuses
+        return re.fullmatch(r"[0-9]{1,2}", v) is not None
+    if len(argv) < 4 or not small(argv[2]):
         sys.exit(usage)
     pool, slots, rest, n = argv[1], int(argv[2]), argv[3:], 1
     if rest[0] == "--jobs":
-        if len(rest) < 3 or not rest[1].isdigit() or not 1 <= int(rest[1]) <= 10:
+        if len(rest) < 3 or not small(rest[1]) or not 1 <= int(rest[1]) <= 10:
             sys.exit(usage + " (N from 1 to 10)")
         n, rest = int(rest[1]), rest[2:]
     try:
