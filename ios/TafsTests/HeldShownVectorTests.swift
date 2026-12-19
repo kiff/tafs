@@ -75,5 +75,14 @@ final class HeldShownVectorTests: XCTestCase {
         }
         XCTAssertFalse(KIFFMapping.showsNothing("\u{2764}\u{FE0F}"), "an emoji with its variation selector shows")
         XCTAssertEqual(KIFFMapping.shownText(" \u{2764}\u{FE0F} "), "\u{2764}\u{FE0F}", "drawn as sent, its selector kept")
+        // A served word (`Handling.shown`) of only those is none too, so a rules notice's Card line or rule title of
+        // only U+3164 is no row and no heading: Agree never stands on it.
+        XCTAssertNil(TafsCloud.Handling.shown("\u{3164}"))
+        XCTAssertNil(TafsCloud.Handling.shown(" \u{115F}\u{1160} "))
+        XCTAssertEqual(TafsCloud.Handling.shown("Hi \u{2764}\u{FE0F}"), "Hi \u{2764}\u{FE0F}")
+        let card = try JSONDecoder().decode(SetupComponent.NoticeCard.self, from: Data(#"{"lines":["\u3164","Refunds up to 50 EUR"," \u2800 "]}"#.utf8))
+        XCTAssertEqual(card.kiffShown, ["Refunds up to 50 EUR"], "a line of only U+3164 or U+2800 is no row")
+        let rules = try JSONDecoder().decode(SetupComponent.RuleCount.self, from: Data(#"[{"title":"\u3164"},{"title":"Refunds"}]"#.utf8))
+        XCTAssertEqual(rules.titles, [nil, "Refunds"], "a rule title of only U+3164 is no heading")
     }
 }
