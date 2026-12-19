@@ -14,12 +14,12 @@ describe("infra/aws.sh TAFS_PUSH", () => {
   it("keeps production's APNs requirement with push on", () => {
     expect(script).toMatch(/if \[ "\$PUSH" = on \]; then\n  APNS_KEY_ID=\$\{APNS_KEY_ID:\?set APNS_KEY_ID/);
     expect(script).toContain('[ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"');
-    expect(script).toContain("NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV,");
+    expect(script).toContain("NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,");
   });
 
   it("refuses off unless TAFS_EXPECT_ACCOUNT is the account it runs in, and where tafs cloud already pushes", () => {
     const at = script.indexOf("ACCOUNT=$(aws sts get-caller-identity");
-    const guard = script.slice(at, at + 700);
+    const guard = script.slice(at, at + 1400);
     expect(guard).toContain('[ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ]');
     expect(guard).toContain("Environment.Variables.APNS_KEY_ID");
     expect(guard).toMatch(/already pushes .*exit 1/);

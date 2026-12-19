@@ -2,7 +2,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { OP_ARG } from "../src/cloud/coach.js";
 import { type Deps, handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs, removalSig } from "./fakes.js";
 
 /**
  * Coach's tools as KIFF's gateway reaches them: an account with Refunds and Coach's own taf, KIFF's permit for exactly
@@ -48,6 +48,7 @@ export function world() {
     kiffBase: ISSUER, now: () => new Date("2026-10-16T12:00:00Z"),
     fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify(ME));
+      if (url.endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }));
       if (url.endsWith("/v1/coach/act")) {
         // By default the person uses and manages Refunds, with a run grant for it.
         const body = JSON.parse(String(init?.body)) as { permit: string; agent?: string };
@@ -89,7 +90,7 @@ export function world() {
     return { isError: r.result?.isError === true, text, json: (() => { try { return JSON.parse(text); } catch { return undefined; } })() };
   };
   const send = async (method: string, path: string, body?: unknown, token?: string) => {
-    const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { host: HOST, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+    const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { host: HOST, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...removalSig(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
     return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : undefined };
   };
   return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed, extra };

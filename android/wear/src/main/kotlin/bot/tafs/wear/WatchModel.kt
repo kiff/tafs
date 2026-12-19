@@ -437,8 +437,8 @@ class WatchModel(
       TafChat(history = if (k.lines.isEmpty()) TafChat.History.Reading else TafChat.History.Read(k.lines), turns = k.turns.map { TafTurn(it.said.text, it.said.at, it.ask) })
     } ?: TafChat()
     _taf.value = OpenTaf(tafId, listed, TafRead.Asking, chat)
-    // Opened here: it's kept, and stays while it's opened within 30 days. tafs cloud's
-    // TAFS_WATCH_TAF_CHAT decides per account whether a message is the taf's.
+    // Opened here: it's kept, and stays while it's opened within 30 days. A message sent from it goes into the taf's own
+    // chat.
     keptWrite { all -> all + (tafThread(tafId) to (all[tafThread(tafId)] ?: KeptThread(now())).copy(openedAt = now())) }
     readTafChat(tafId)
     readTaf(tafId)
