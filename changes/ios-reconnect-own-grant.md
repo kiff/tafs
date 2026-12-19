@@ -1,0 +1,1 @@
+- **iPhone and iPad: Sign in again from Needs you starts only this taf's own connection.** When tafs cloud names the signed-out grant, the sign-in starts only from a Connect apps row for that grant; otherwise Connect apps opens, so it never starts another taf's connection to the same app.

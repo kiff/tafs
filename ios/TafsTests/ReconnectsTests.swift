@@ -55,6 +55,20 @@ final class ReconnectsTests: XCTestCase {
         XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect", connected: true)))
         XCTAssertFalse(AppModel.startsReconnect(try app("needs_setup")))
         XCTAssertFalse(AppModel.startsReconnect(try app("available")))
+        // With this taf's own signed-out grant named: only a row starting that one.
+        var ours = try app("needs_reconnect")
+        ours.grant = "gr_inbox"
+        XCTAssertTrue(AppModel.startsReconnect(ours, grant: "gr_inbox"))
+        XCTAssertFalse(AppModel.startsReconnect(ours, grant: "gr_replies"), "another taf's grant: Connect apps opens instead")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect"), grant: "gr_inbox"), "a row naming no grant")
+    }
+
+    func testAReconnectReadsTheTafsOwnGrantAndABlankOneIsNone() throws {
+        XCTAssertNil(try list(one).first?.grant)
+        let named = one.replacingOccurrences(of: #""entry":"microsoft-outlook","#, with: #""entry":"microsoft-outlook","grant":"gr_inbox","#)
+        XCTAssertEqual(try list(named).first?.grant, "gr_inbox")
+        let blank = one.replacingOccurrences(of: #""entry":"microsoft-outlook","#, with: #""entry":"microsoft-outlook","grant":" ","#)
+        XCTAssertNil(try list(blank).first?.grant)
     }
 
     func testOneConnectionIsOneRow() throws {
