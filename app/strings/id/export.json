@@ -1,7 +1,7 @@
 {
   "export.device_not_saved": "{device} ini tidak dapat menyimpan file.",
   "export.download_about": "Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.",
-  "export.download_account_elsewhere": "Unduhan akunmu dimulai dari tafs di ponsel atau Mac. Setelah siap, kamu bisa menyimpannya di sini.",
+  "export.download_account_elsewhere": "Unduhan seluruh akunmu dimulai dari tafs di ponsel atau Mac. Setelah siap, kamu bisa menyimpannya di sini.",
   "export.download_failed": "Data Anda tidak dapat disiapkan.",
   "export.download_gone": "Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.",
   "export.download_kept": "Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.",

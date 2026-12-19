@@ -90,13 +90,17 @@ test("the sidebar: the screens, the held calls, the person's tafs and the shared
   fake.state.access = { agents: { rae: { use: true, oversee: true, manage: true } } };
 });
 
-test("+ New opens a new conversation in Coach", async () => {
-  const { ctx, p, problems } = await signedIn();
-  await p.click("#side-new");
-  await p.waitForSelector("#message");
-  assert.equal(await p.getAttribute("#side-coach", "aria-current"), "page");
-  assert.deepEqual(problems, []);
-  await ctx.close();
+test("+ New with no gallery from tafs cloud opens a new conversation in Coach", async () => {
+  const had = fake.state.gallery;
+  fake.state.gallery = undefined;
+  try {
+    const { ctx, p, problems } = await signedIn();
+    await p.click("#side-new");
+    await p.waitForSelector("#message");
+    assert.equal(await p.getAttribute("#side-coach", "aria-current"), "page");
+    assert.deepEqual(problems, []);
+    await ctx.close();
+  } finally { fake.state.gallery = had; }
 });
 
 test("Home that can't be read says so at the foot with KIFF's status page, tries again, and clears once read", async () => {

@@ -433,3 +433,7 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .settings .download-head p { margin: 4px 0 0; font-size: 13px; }
 .settings .row.ok { color: #2ecc8f; font-weight: 600; }
 .settings a.row { text-decoration: none; }
+/* + New's and Explore's gallery: the jobs as the Overview lists them, in a wider sheet. */
+.gallery-sheet { max-width: 760px; }
+.gallery-sheet .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gallery-sheet .gallery-jobs { display: grid; gap: 10px; }

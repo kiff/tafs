@@ -1732,7 +1732,7 @@
     <string name="error_youre_signed_out">გამოხვედით. შედით ხელახლა.</string>
     <string name="export_device_not_saved">ამ მოწყობილობამ (%1$s) ფაილები ვერ შეინახა.</string>
     <string name="export_download_about">თქვენი ჩატები და ჩანაწერები, თქვენი დამტკიცებები და მოწყობილობები, და ის, რისი ნახვის უფლებასაც თქვენი როლი გაძლევთ ანგარიშის taf-ებიდან, Card-ებიდან და კავშირებიდან, ერთ ჩამოტვირთვაში.</string>
-    <string name="export_download_account_elsewhere">თქვენი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან Mac-ზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ.</string>
+    <string name="export_download_account_elsewhere">თქვენი მთლიანი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან Mac-ზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ.</string>
     <string name="export_download_failed">თქვენი მონაცემების მომზადება ვერ მოხერხდა.</string>
     <string name="export_download_gone">ეს ჩამოტვირთვა აღარ ინახება. ახალი დაიწყეთ აქედან: „ჩემი მონაცემების ჩამოტვირთვა“.</string>
     <string name="export_download_kept">ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის.</string>

@@ -46,8 +46,8 @@ import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { shellLayout, sidebarView, sidebarLayer } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, outcomeLine, RETRY_WAITS } from "./sidebar.js";
-import { readRecipes, homeWords, mayUseCoach } from "./recipes.js";
-import { noTafView, recipeSheet } from "./ui/recipes.js";
+import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
+import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
 import { readCards, issuer, halts } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
@@ -95,6 +95,7 @@ const drawBare = (view) => { stopSide(); forgetSignedIn(); layout = null; root.r
 function forgetSignedIn() {
   Object.assign(side, { home: undefined, holds: [], heldRead: false, access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, me: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
   Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined });
+  Object.assign(jobs, { mode: undefined, open: undefined, picked: undefined, from: undefined });
   chosen = "overview";
   sideTries = 0;
   haltsRead.clear();
@@ -201,13 +202,74 @@ const sideActions = {
   overview: () => showHome(),
   screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
-  // + New, as the iPad's `startNewTaf`: a new conversation in Coach (the gallery, where tafs cloud sends it, comes with it).
-  newTaf: () => showChat(null, { fresh: true }),
+  // + New, as the iPad's `startNewTaf`: every ready-made job where tafs cloud sends the gallery; without it, Coach.
+  newTaf: () => (side.gallery ? openJobs("create") : showChat(null, { fresh: true })),
+  // Explore jobs and See all jobs: the same gallery to browse, with nothing created until a job is handed to Coach.
+  explore: () => openJobs("browse"),
+  // A job in the strip: its sheet, over the page open.
+  recipe: (id) => {
+    const r = galleryRecipes(side.gallery, side.recipes?.labels)?.recipes.find((x) => x.id === id);
+    if (!r) return;
+    Object.assign(jobs, { open: r, from: document.activeElement?.closest("[id], [data-side-recipe]") });
+    drawSide();
+    document.getElementById("recipe-close")?.focus();
+  },
   coach: () => showChat(null),
   account: () => showSettings(),
   haltAll: () => openHalt(null, haltRedraw(drawSide), "halt-now"),
   haltAllSheet: haltSheetActions(null, haltRedraw(drawSide), "side-halt-all"),
 };
+
+/**
+ * The jobs over the page open, as the iPad's sheets: + New's gallery or Explore's (`mode`), and a job's sheet (`open`),
+ * from the gallery or the strip. `from` is the element focus goes back to once they close.
+ */
+const jobs = { mode: undefined, open: undefined, picked: undefined, from: undefined };
+
+function openJobs(mode) {
+  Object.assign(jobs, { mode, open: undefined, picked: undefined, from: document.activeElement });
+  drawSide();
+  document.getElementById("gallery-close")?.focus();
+}
+
+/** Everything closed: focus back where it opened from. */
+function closeJobs() {
+  const from = jobs.from;
+  Object.assign(jobs, { mode: undefined, open: undefined, picked: undefined, from: undefined });
+  drawSide();
+  const id = from?.id, recipe = from?.getAttribute?.("data-side-recipe");
+  (id ? document.getElementById(id) : recipe ? document.querySelector(`[data-side-recipe="${CSS.escape(recipe)}"]`) : null)?.focus();
+}
+
+function jobsLayer() {
+  if (!side.gallery || (!jobs.mode && !jobs.open)) return [];
+  const browse = jobs.mode === "browse";
+  const recipes = galleryRecipes(side.gallery, side.recipes?.labels);
+  const canHand = mayUseCoach(side.access, side.capabilities);
+  // A job's words go in a new conversation's box in Coach, to edit and send: nothing is sent for the person.
+  const hand = (say) => { closeJobs(); showChat(null, { fresh: true, draft: say }); };
+  const out = [];
+  if (jobs.mode) {
+    out.push(galleryView({ w, title: galleryTitle(side.gallery, browse), all: side.gallery.words?.all?.trim() || undefined,
+      ownWords: galleryOwnWords(side.gallery, jobs.mode === "create", canHand), recipes, picked: jobs.picked,
+      onPick: (id) => { jobs.picked = id; drawSide(); document.querySelector(`.gallery-sheet [data-category="${CSS.escape(id ?? "")}"]`)?.focus(); },
+      onOpen: (r) => { jobs.open = r; drawSide(); document.getElementById("recipe-close")?.focus(); },
+      onOwnWords: () => hand(undefined), onClose: closeJobs }));
+  }
+  if (jobs.open) {
+    const id = jobs.open.id;
+    out.push(recipeSheet({ w, recipe: jobs.open, recipes, canHand, sampleLabel: gallerySample(side.gallery),
+      buttonWords: jobs.mode ? galleryHand(side.gallery, browse, recipes.labels) : undefined,
+      onClose: () => {
+        if (!jobs.mode) return closeJobs();
+        jobs.open = undefined;
+        drawSide();
+        document.querySelector(`.gallery-sheet [data-recipe="${CSS.escape(id)}"]`)?.focus();
+      },
+      onHand: () => hand(jobs.open.say) }));
+  }
+  return out;
+}
 
 /** The sidebar drawn again from what was read; focus stays on the row it was on. */
 function drawSide() {
@@ -218,7 +280,10 @@ function drawSide() {
   const a = document.activeElement, inSide = a && layout.aside.contains(a);
   const key = inSide ? ["id", "data-side-taf", "data-side-hold", "data-side-recipe"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
   layout.aside.replaceChildren(...sidebarView({ w, time, side, chosen, on: sideActions }));
-  layout.layer.replaceChildren(...sidebarLayer({ w, time, side, on: sideActions }));
+  // Focus inside the jobs' sheets stays where it was when the sidebar's reads draw them again.
+  const inLayer = a && layout.layer.contains(a) ? (a.id ? `#${CSS.escape(a.id)}` : a.dataset.recipe ? `[data-recipe="${CSS.escape(a.dataset.recipe)}"]` : a.dataset.category ? `[data-category="${CSS.escape(a.dataset.category)}"]` : undefined) : undefined;
+  layout.layer.replaceChildren(...sidebarLayer({ w, time, side, on: sideActions }), ...jobsLayer());
+  if (inLayer) layout.layer.querySelector(inLayer)?.focus();
   if (key) [...layout.aside.querySelectorAll(`[${key[0]}]`)].find((el) => el.getAttribute(key[0]) === key[1])?.focus();
 }
 

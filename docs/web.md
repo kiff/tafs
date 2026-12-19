@@ -89,12 +89,12 @@ screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is
 | The held calls, under Needs you's amber eyebrow: "Taf: what it asks", then why · answer by | KIFF's `GET /v1/me/card-exceptions?status=held`: `summary`, `reason_text` as it's shown (below, Needs you) else the breach's outcome in `card.outcome.*`, `expires_at` (`home.reason_answer_by`, `needs_you.answer_by`) | The taf's page when Home lists its taf (`subject`), else Needs you |
 | **Your tafs**: the person's own tafs relevant now, then those being set up | Home's `tafs` and `setting_up` | A taf's page |
 | **Shared with you**: tafs shared to use, not to manage | KIFF's `GET /v1/me/access`: an agent with `use` and not `manage` | A taf's page |
-| Explore jobs; the strip's title, its jobs with their category's colour, See all jobs | tafs cloud's `GET /v1/recipes/gallery` (`words.explore`, `strip`, `categories`, `words.see_all` else `words.all`) | The gallery, once drawn |
-| + Start a new taf | `home.start_new_taf` | A new conversation in Coach (the gallery, once drawn, where tafs cloud sends it) |
+| Explore jobs; the strip's title, its jobs with their category's colour, See all jobs | tafs cloud's `GET /v1/recipes/gallery` (`words.explore`, `strip`, `categories`, `words.see_all` else `words.all`) | Explore and See all: the gallery to browse (below, "The gallery"); a strip job: its sheet, over the screen open |
+| + Start a new taf | `home.start_new_taf` | The gallery, where tafs cloud sends it; else a new conversation in Coach |
 | Can't reach KIFF · trying again, and Status | `home.cant_reach_kiff` or `home.couldnt_load_from_kiff`, `home.status_retrying`, `home.status` | `https://status.kiff.dev` |
 | The plan's line (red when its tone waits, else amber) and Plan & usage | tafs cloud's `GET /v1/usage/balance`: `home_line`, `plan_tone` | Plan & usage, once drawn |
 | Coach | `coach.title` | Coach's chat |
-| Account and the person's email | `settings.title`; KIFF's `/v1/me` `email`, else `account` | Account |
+| Account and the person's email | `settings.title`; KIFF's `/v1/me` `email`, else the account's name (`tenant_display_name`, else `tenant_slug`) | Account |
 
 - **Relevant now** (the owner's layout, the Mac's `Home.Taf.relevant`): tafs cloud's `relevant_now` whenever Home sends
   it; else a taf with a held call, waiting on the person, or that ran or changed (`last_run`, `last_change`) in the last
@@ -111,6 +111,24 @@ screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is
   read, the line at the foot says so and the page tries again after 2, 10, 30, 60 and 120 seconds, then waits for the next
   read. A read that fails keeps what was drawn.
 - **Narrow windows** (under 760 wide) draw the sidebar above the screen.
+
+### The gallery
+
++ New and Explore jobs, as the iPad's `RecipeGallerySheet` (`web/src/recipes.js` `galleryRecipes`, `web/src/ui/recipes.js`
+`galleryView`): every job tafs cloud's gallery lists, drawn as the Overview lists them with no taf (a chip per category,
+each job led by the problem it ends, its line and its apps, on an edge in its category's colour), in a sheet over the
+screen open. Every word is tafs cloud's.
+
+- **From + New** its title is `words.title`, and "Say it in your own words" (`words.own_words`, `words.own_words_line`)
+  comes first, for someone who may use Coach: it opens a new conversation in Coach with an empty box.
+- **Browsing** (Explore jobs, See all jobs) its title is `words.explore`, with no own-words row: nothing is created until a
+  job is handed to Coach.
+- **A job** opens its sheet over the gallery. Its one button is `words.try` when browsing, else the sheet's own
+  `labels.hand` (the gallery's, else `/v1/recipes`'); with neither, or for someone who may not use Coach, there's no
+  button. It puts the job's words in a new conversation's box in Coach, to change or send: nothing is sent for the person.
+- **A strip job** opens its sheet alone, over the screen open, with `labels.hand`.
+- **Read item by item**, as the iPad: a category or job that doesn't read is left out, the rest stay.
+- **Close and Escape** close the sheet on top; focus goes back to the job's row, then to the row that opened the gallery.
 
 ## Home (the Overview)
 

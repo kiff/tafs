@@ -1732,7 +1732,7 @@
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
     <string name="export_device_not_saved">Ez az eszköz (%1$s) nem tudta menteni a fájlokat.</string>
     <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
-    <string name="export_download_account_elsewhere">A fiókod letöltését a telefonodon vagy a Maceden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.</string>
+    <string name="export_download_account_elsewhere">A teljes fiókod letöltését a telefonodon vagy a Maceden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.</string>
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
     <string name="export_download_gone">Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése.</string>
     <string name="export_download_kept">A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.</string>

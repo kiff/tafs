@@ -427691,31 +427691,31 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يبدأ تنزيل حسابك من تطبيق tafs على هاتفك أو جهاز Mac. عندما يصبح جاهزًا، يمكنك حفظه هنا."
+            "value": "يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو جهاز Mac. عندما يصبح جاهزًا، يمكنك حفظه هنا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabınızın yüklənməsi telefonunuzdakı və ya Mac-dəki tafs-dan başladılır. Hazır olduqda onu burada saxlaya bilərsiniz."
+            "value": "Bütün hesabınızın yüklənməsi telefonunuzdakı və ya Mac-dəki tafs-dan başladılır. Hazır olduqda onu burada saxlaya bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изтеглянето за акаунта ви се стартира от tafs на телефона или на Mac. Когато е готово, можете да го запазите тук."
+            "value": "Изтеглянето за целия ви акаунт се стартира от tafs на телефона или на Mac. Когато е готово, можете да го запазите тук."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার অ্যাকাউন্টের ডাউনলোড আপনার ফোন বা Mac-এর tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।"
+            "value": "আপনার পুরো অ্যাকাউন্টের ডাউনলোড আপনার ফোন বা Mac-এর tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La baixada del teu compte s'inicia des de tafs al telèfon o al Mac. Quan estigui a punt, la pots desar aquí."
+            "value": "La baixada de tot el teu compte s'inicia des de tafs al telèfon o al Mac. Quan estigui a punt, la pots desar aquí."
           }
         },
         "cs": {
@@ -427727,73 +427727,73 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Download deines Kontos wird in tafs auf deinem Telefon oder Mac gestartet. Sobald er bereit ist, kannst du ihn hier speichern."
+            "value": "Der Download deines gesamten Kontos wird in tafs auf deinem Telefon oder Mac gestartet. Sobald er bereit ist, kannst du ihn hier speichern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your account's download is started from tafs on your phone or Mac. Once it's ready, you can save it here."
+            "value": "Your whole account's download is started from tafs on your phone or Mac. Once it's ready, you can save it here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La descarga de tu cuenta se inicia desde tafs en tu teléfono o tu Mac. Cuando esté lista, puedes guardarla aquí."
+            "value": "La descarga de toda tu cuenta se inicia desde tafs en tu teléfono o tu Mac. Cuando esté lista, puedes guardarla aquí."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konto allalaadimine alustatakse tafsis telefonis või Macis. Kui see on valmis, saad selle siin salvestada."
+            "value": "Kogu konto allalaadimine alustatakse tafsis telefonis või Macis. Kui see on valmis, saad selle siin salvestada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le téléchargement de votre compte se lance depuis tafs sur votre téléphone ou votre Mac. Une fois prêt, vous pouvez l'enregistrer ici."
+            "value": "Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone ou votre Mac. Une fois prêt, vous pouvez l'enregistrer ici."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההורדה של החשבון מתחילה מ-tafs בטלפון או ב-Mac. כשהיא מוכנה, אפשר לשמור אותה כאן."
+            "value": "ההורדה של כל החשבון מתחילה מ-tafs בטלפון או ב-Mac. כשהיא מוכנה, אפשר לשמור אותה כאן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके खाते का डाउनलोड आपके फ़ोन या Mac पर tafs से शुरू किया जाता है। तैयार होने पर आप उसे यहाँ सेव कर सकते हैं।"
+            "value": "आपके पूरे खाते का डाउनलोड आपके फ़ोन या Mac पर tafs से शुरू किया जाता है। तैयार होने पर आप उसे यहाँ सेव कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preuzimanje za vaš račun pokreće se iz tafsa na telefonu ili Macu. Kad bude spremno, možete ga spremiti ovdje."
+            "value": "Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu ili Macu. Kad bude spremno, možete ga spremiti ovdje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A fiókod letöltését a telefonodon vagy a Maceden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted."
+            "value": "A teljes fiókod letöltését a telefonodon vagy a Maceden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում կամ Mac-ում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։"
+            "value": "Ձեր ամբողջ հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում կամ Mac-ում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unduhan akunmu dimulai dari tafs di ponsel atau Mac. Setelah siap, kamu bisa menyimpannya di sini."
+            "value": "Unduhan seluruh akunmu dimulai dari tafs di ponsel atau Mac. Setelah siap, kamu bisa menyimpannya di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il download del tuo account si avvia da tafs sul telefono o sul Mac. Quando è pronto, puoi salvarlo qui."
+            "value": "Il download di tutto il tuo account si avvia da tafs sul telefono o sul Mac. Quando è pronto, puoi salvarlo qui."
           }
         },
         "ja": {
@@ -427805,13 +427805,13 @@
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან Mac-ზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ."
+            "value": "თქვენი მთლიანი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან Mac-ზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការទាញយកគណនីរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬ Mac របស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។"
+            "value": "ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬ Mac របស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។"
           }
         },
         "ko": {
@@ -427823,43 +427823,43 @@
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການດາວໂຫຼດບັນຊີຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ ຫຼື Mac ຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້."
+            "value": "ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ ຫຼື Mac ຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paskyros atsisiuntimas pradedamas tafs programėlėje telefone arba „Mac“. Kai jis bus paruoštas, galėsite jį išsaugoti čia."
+            "value": "Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone arba „Mac“. Kai jis bus paruoštas, galėsite jį išsaugoti čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konta lejupielāde tiek sākta tafs lietotnē tālrunī vai Mac datorā. Kad tā būs gatava, varēsi to saglabāt šeit."
+            "value": "Visa konta lejupielāde tiek sākta tafs lietotnē tālrunī vai Mac datorā. Kad tā būs gatava, varēsi to saglabāt šeit."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Преземањето за вашата сметка се започнува од tafs на телефонот или на Mac. Кога ќе биде подготвено, може да го зачувате тука."
+            "value": "Преземањето за целата ваша сметка се започнува од tafs на телефонот или на Mac. Кога ќе биде подготвено, може да го зачувате тука."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны бүртгэлийн татан авалтыг утас эсвэл Mac дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно."
+            "value": "Таны бүх бүртгэлийн татан авалтыг утас эсвэл Mac дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको खाताको डाउनलोड तपाईंको फोन वा Mac मा रहेको tafs बाट सुरु गरिन्छ। तयार भएपछि तपाईं यसलाई यहाँ सेभ गर्न सक्नुहुन्छ।"
+            "value": "तपाईंको सम्पूर्ण खाताको डाउनलोड तपाईंको फोन वा Mac मा रहेको tafs बाट सुरु गरिन्छ। तयार भएपछि तपाईं यसलाई यहाँ सेभ गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De download van je account start je in tafs op je telefoon of Mac. Zodra die klaar is, kun je hem hier opslaan."
+            "value": "De download van je hele account start je in tafs op je telefoon of Mac. Zodra die klaar is, kun je hem hier opslaan."
           }
         },
         "pl": {
@@ -427871,19 +427871,19 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A transferência da sua conta é iniciada a partir do tafs no telemóvel ou no Mac. Quando estiver pronta, pode guardá-la aqui."
+            "value": "A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel ou no Mac. Quando estiver pronta, pode guardá-la aqui."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O download da sua conta é iniciado pelo tafs no celular ou no Mac. Quando estiver pronto, você pode salvá-lo aqui."
+            "value": "O download da sua conta inteira é iniciado pelo tafs no celular ou no Mac. Quando estiver pronto, você pode salvá-lo aqui."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descărcarea pentru contul tău se pornește din tafs de pe telefon sau de pe Mac. Când e gata, o poți salva aici."
+            "value": "Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon sau de pe Mac. Când e gata, o poți salva aici."
           }
         },
         "sk": {
@@ -427895,49 +427895,49 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prenos za vaš račun se zažene v tafs v telefonu ali na Macu. Ko bo pripravljen, ga lahko shranite tukaj."
+            "value": "Prenos za vaš celoten račun se zažene v tafs v telefonu ali na Macu. Ko bo pripravljen, ga lahko shranite tukaj."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shkarkimi i llogarisë tënde nisët nga tafs në telefon ose në Mac. Kur të jetë gati, mund ta ruash këtu."
+            "value": "Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon ose në Mac. Kur të jetë gati, mund ta ruash këtu."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preuzimanje za vaš nalog pokreće se iz tafs-a na telefonu ili Mac-u. Kada bude spremno, možete ga sačuvati ovde."
+            "value": "Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu ili Mac-u. Kada bude spremno, možete ga sačuvati ovde."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การดาวน์โหลดของบัญชีคุณเริ่มจาก tafs บนโทรศัพท์หรือ Mac เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่"
+            "value": "การดาวน์โหลดของทั้งบัญชีคุณเริ่มจาก tafs บนโทรศัพท์หรือ Mac เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasabyňyzyň göçürip alynmagy telefonyňyzdaky ýa-da Mac-daky tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz."
+            "value": "Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky ýa-da Mac-daky tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabının indirmesi telefonundaki veya Mac'indeki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin."
+            "value": "Tüm hesabının indirmesi telefonundaki veya Mac'indeki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے اکاؤنٹ کا ڈاؤن لوڈ آپ کے فون یا Mac پر tafs سے شروع کیا جاتا ہے۔ تیار ہونے پر آپ اسے یہاں محفوظ کر سکتے ہیں۔"
+            "value": "آپ کے پورے اکاؤنٹ کا ڈاؤن لوڈ آپ کے فون یا Mac پر tafs سے شروع کیا جاتا ہے۔ تیار ہونے پر آپ اسے یہاں محفوظ کر سکتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản tải xuống của tài khoản được bắt đầu từ tafs trên điện thoại hoặc máy Mac của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây."
+            "value": "Bản tải xuống của toàn bộ tài khoản được bắt đầu từ tafs trên điện thoại hoặc máy Mac của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây."
           }
         },
         "zh-Hant": {

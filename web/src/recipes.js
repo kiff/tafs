@@ -76,3 +76,33 @@ export function mayUseCoach(access, capabilities) {
   if (setup) return setup.use;
   return Array.isArray(capabilities) && capabilities.includes("members.manage");
 }
+
+const said = (v) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+
+/**
+ * The gallery (`GET /v1/recipes/gallery`, as `readGallery` kept it) as recipes, so it draws as the Overview's list does, as
+ * the iPad's `Gallery.asRecipes`: read item by item, as the iPad's lenient read (a category or job that doesn't read is
+ * left out, the rest stay), with its sheet's words, else `fallback`'s from `/v1/recipes`.
+ */
+export function galleryRecipes(gallery, fallback) {
+  if (!gallery) return undefined;
+  const categories = (gallery.categories ?? []).map((c) => readRecipes({ categories: [c] })?.categories[0]).filter(Boolean);
+  const recipes = (gallery.recipes ?? []).map((r) => readRecipes({ recipes: [r] })?.recipes[0]).filter(Boolean);
+  const labels = (gallery.labels && readRecipes({ labels: gallery.labels })?.labels) || fallback;
+  return { categories, recipes, shown: true, home: undefined, labels };
+}
+
+/** The gallery's title: browsing, tafs cloud's "Explore jobs" where it sends it; else, and from + New, its title. */
+export const galleryTitle = (gallery, browse) => (browse ? said(gallery?.words?.explore) : undefined) ?? said(gallery?.words?.title) ?? "";
+
+/** A job's one button in the gallery: browsing, "Try it with Coach" (`words.try`); else the sheet's own (`labels.hand`). */
+export const galleryHand = (gallery, browse, labels) => (browse ? said(gallery?.words?.try) : undefined) ?? said(labels?.hand);
+
+/** The label over a job's sample; undefined when tafs cloud sends none. */
+export const gallerySample = (gallery) => said(gallery?.words?.sample);
+
+/** "Say it in your own words" and its line, only from + New, for someone who may use Coach, where tafs cloud sends it. */
+export function galleryOwnWords(gallery, create, mayCoach) {
+  const title = said(gallery?.words?.own_words);
+  return create && mayCoach && title ? { title, line: said(gallery.words.own_words_line) ?? "" } : undefined;
+}

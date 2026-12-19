@@ -31,26 +31,7 @@ export function noTafView({ w, recipes, picked, mayUseCoach, onPick, onOpen, onO
         h("span", { class: "lines" }, h("span", { class: "strong" }, own.title), own.line ? h("span", { class: "soft" }, own.line) : null),
         h("span", { class: "soft", "aria-hidden": "true" }, "›")));
     }
-    const all = byCategory(recipes);
-    if (all.length > 1) {
-      parts.push(h("div", { class: "chips", role: "group" }, all.map(({ category }) => {
-        const on = picked === category.id;
-        const chip = h("button", { class: "chip category", "data-category": category.id, "aria-pressed": on ? "true" : "false", onclick: () => onPick?.(on ? undefined : category.id) }, category.title);
-        if (category.color) {
-          chip.style.borderColor = category.color;
-          if (on) { chip.style.backgroundColor = category.color; chip.style.color = "var(--ground)"; } else chip.style.color = category.color;
-        }
-        return chip;
-      })));
-    }
-    for (const g of groups(recipes, picked)) {
-      parts.push(h("h2", { class: "eyebrow" }, g.category.title));
-      parts.push(h("ul", { class: "recipes" }, g.recipes.map((r) => h("li", {},
-        tinted(h("button", { class: "panel recipe", "data-recipe": r.id, onclick: () => onOpen?.(r) },
-          h("span", { class: "strong" }, r.lead),
-          r.line ? h("span", { class: "soft" }, r.line) : null,
-          r.apps.length ? h("span", { class: "apps" }, r.apps.map((a) => h("span", { class: "app" }, a.name))) : null), "borderInlineStartColor", g.category.color)))));
-    }
+    parts.push(...jobList({ recipes, picked, onPick, onOpen }));
     return h("div", { class: "no-taf" }, parts);
   }
   const cloud = homeWords(recipes);
@@ -62,6 +43,32 @@ export function noTafView({ w, recipes, picked, mayUseCoach, onPick, onOpen, onO
   }
   // Anyone else: tafs cloud's empty line, whoever reads it, else the app's own, which says where shared tafs show.
   return h("div", { class: "panel empty" }, h("p", { class: "strong" }, cloud ?? w("home.no_tafs")), cloud ? null : h("p", { class: "soft" }, w("home.empty.shared")));
+}
+
+/** A chip per category (with more than one), then each job by category, led by the problem it ends, as the iPad's `HomeRecipes`. */
+function jobList({ recipes, picked, onPick, onOpen }) {
+  const parts = [];
+  const all = byCategory(recipes);
+  if (all.length > 1) {
+    parts.push(h("div", { class: "chips", role: "group" }, all.map(({ category }) => {
+      const on = picked === category.id;
+      const chip = h("button", { class: "chip category", "data-category": category.id, "aria-pressed": on ? "true" : "false", onclick: () => onPick?.(on ? undefined : category.id) }, category.title);
+      if (category.color) {
+        chip.style.borderColor = category.color;
+        if (on) { chip.style.backgroundColor = category.color; chip.style.color = "var(--ground)"; } else chip.style.color = category.color;
+      }
+      return chip;
+    })));
+  }
+  for (const g of groups(recipes, picked)) {
+    parts.push(h("h2", { class: "eyebrow" }, g.category.title));
+    parts.push(h("ul", { class: "recipes" }, g.recipes.map((r) => h("li", {},
+      tinted(h("button", { class: "panel recipe", "data-recipe": r.id, onclick: () => onOpen?.(r) },
+        h("span", { class: "strong" }, r.lead),
+        r.line ? h("span", { class: "soft" }, r.line) : null,
+        r.apps.length ? h("span", { class: "apps" }, r.apps.map((a) => h("span", { class: "app" }, a.name))) : null), "borderInlineStartColor", g.category.color)))));
+  }
+  return parts;
 }
 
 /**
@@ -81,4 +88,21 @@ export function recipeSheet({ w, recipe, recipes, canHand, buttonWords, sampleLa
     recipe.proved ? h("p", { class: "ink strong proved" }, h("span", { "aria-hidden": "true" }, "✓ "), recipe.proved) : null,
     recipe.sample ? h("div", { class: "panel sample" }, sampleLabel ? h("h3", { class: "eyebrow" }, sampleLabel) : null, h("p", { class: "ink" }, recipe.sample)) : null,
     hand ? h("button", { class: "brand", id: "recipe-hand", onclick: onHand }, hand) : null);
+}
+
+/**
+ * The gallery, as the iPad's `RecipeGallerySheet`: from + New (`create`), "Say it in your own words" first, then every job
+ * under tafs cloud's "All jobs"; browsing (Explore jobs, See all jobs), the same jobs with nothing created until a job's
+ * sheet hands it to Coach. Every word is tafs cloud's; Close or Escape closes it.
+ */
+export function galleryView({ w, title, all, ownWords, recipes, picked, onPick, onOpen, onOwnWords, onClose }) {
+  return h("div", { class: "consent-screen gallery-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "gallery-title",
+    onkeydown: (e) => { if (e.key === "Escape" && !document.querySelector(".recipe-sheet")) onClose(); } },
+    h("header", { class: "top" }, h("h2", { id: "gallery-title" }, title),
+      h("button", { class: "quiet", id: "gallery-close", type: "button", onclick: onClose }, w("common.close"))),
+    ownWords ? h("button", { class: "panel row-button", id: "gallery-own-words", onclick: onOwnWords },
+      h("span", { class: "lines" }, h("span", { class: "strong" }, ownWords.title), ownWords.line ? h("span", { class: "soft" }, ownWords.line) : null),
+      h("span", { class: "soft", "aria-hidden": "true" }, "›")) : null,
+    all ? h("h2", { class: "eyebrow" }, all) : null,
+    h("div", { class: "gallery-jobs" }, jobList({ recipes, picked, onPick, onOpen })));
 }

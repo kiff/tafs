@@ -1794,7 +1794,7 @@
     <string name="error_youre_signed_out">Sesiunea este închisă. Conectați-vă din nou.</string>
     <string name="export_device_not_saved">Acest dispozitiv (%1$s) nu a putut salva fișierele.</string>
     <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
-    <string name="export_download_account_elsewhere">Descărcarea pentru contul tău se pornește din tafs de pe telefon sau de pe Mac. Când e gata, o poți salva aici.</string>
+    <string name="export_download_account_elsewhere">Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon sau de pe Mac. Când e gata, o poți salva aici.</string>
     <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
     <string name="export_download_gone">Această descărcare nu mai este păstrată. Începeți una nouă din Descărcați datele mele.</string>
     <string name="export_download_kept">Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.</string>
