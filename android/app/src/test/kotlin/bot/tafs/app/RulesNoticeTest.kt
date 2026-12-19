@@ -212,6 +212,20 @@ class RulesNoticeTest {
     compose.onNodeWithText("Change something").assertIsDisplayed()
   }
 
+  /**
+   * tafs cloud's `agreeable` reads the notice in its own record of the chat. A confirm that agrees to a notice this phone doesn't
+   * hold (its read behind, paged, or the id not matching) offers no Agree even where `agreeable` says true, and says the rules
+   * didn't come through, so an Agree is never offered over rules this phone never drew. Fails when Agree follows `agreeable` alone
+   * (plant: drop `c.agrees == null || notice != null`).
+   */
+  @Test fun aConfirmWhoseNoticeThisPhoneDoesntHoldOffersNoAgreeWhatAgreeableSays() {
+    val thread = listOf(shown(served(true)))
+    compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+  }
+
   @Test fun aConfirmTafsCloudTakesSaysNothingOfMissingRules() {
     val thread = listOf(shown(notice), shown(served(true), at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }

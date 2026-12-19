@@ -561,8 +561,10 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       // Whether its Agree is taken is tafs cloud's answer (`agreeable`). Without one (a tafs cloud from before it), only a confirm
       // that agrees to no rules and offers no Agree is offered: an Agree is never offered unseen.
       // A notice tafs cloud served with `lines_error` has no rows to agree to (it answers any Agree with `rows_none`), so it offers none.
+      // tafs cloud's `agreeable` reads the notice in its own record of the chat, not whether this phone drew it: a confirm that agrees
+      // to a notice this phone doesn't hold (its read behind or paged, or the id not matching) offers no Agree, whatever it says.
       val notice = if (c.agrees != null) bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) else null
-      val agreeable = notice?.component?.linesError == null &&
+      val agreeable = (c.agrees == null || notice != null) && notice?.component?.linesError == null &&
         (c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" }))
       // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that
       // they weren't shown.
