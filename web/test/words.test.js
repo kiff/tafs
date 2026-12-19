@@ -60,7 +60,7 @@ test("every key the web names is an English line, in a file it reads", async () 
 
 test("every shipped language fills every line the web names, with no brace left", async () => {
   const keys = namedKeys();
-  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP", what: "X", app: "Ap", tafs: "Ts" };
+  const values = { device: "D", why: "W", status: 409, account: "A", devices: "Ds", add: "Ad", time: "T", kiff_terms: "K", tafs_terms: "T", kiff_privacy: "KP", tafs_privacy: "TP", what: "X", app: "Ap", tafs: "Ts", words: "Wd", title: "Ti", window: "Wi", limit: "L", extra: "E", amount: "Am", taf: "Tf", who: "Wh", changed: "Ch", try_with: "Tw", name: "Nm", date: "Dt", n: "2", role: "Ro", at: "At", month: "Mo", year: "Y", weekday: "Wd", day: "Dy", from_day: "Fd", to_day: "Td", from_month: "Fm", to_month: "Tm", from_year: "Fy", to_year: "Ty", first: "Fi", count: 2, size: "Sz", label: "Lb", page: "Pg", files: "Fs", vendor: "Vn", done: 1, total: 2, version: 3, task: "Tk", owner: "Refunds" };
   for (const lang of languages.shipped) {
     const w = makeWords(await loadTable(fsFetch, new URL("app/strings", ROOT).href, lang), lang);
     for (const k of keys) {
@@ -83,4 +83,17 @@ test("a variant reads its base language under it: no named line is English where
       if (own[k] !== undefined && JSON.stringify(own[k]) !== JSON.stringify(en[k])) assert.notDeepEqual(table[k], en[k], `${variant}: ${k} reads as English`);
     }
   }
+});
+
+test("a name's possessive and \"this name\" follow the line's language, as every app's generated words", () => {
+  const w = (lang, line) => makeWords({ k: line }, lang);
+  assert.equal(w("en", "{owner|possessive} Card")("k", { owner: "Refunds" }), "Refunds' Card");
+  assert.equal(w("en", "{owner|possessive} Card")("k", { owner: "Rae" }), "Rae's Card");
+  assert.equal(w("en-GB", "{owner|possessive} Card")("k", { owner: "Rae" }), "Rae's Card", "a variant takes its base's rule");
+  assert.equal(w("de", "{owner|possessive} Card")("k", { owner: "Klaus" }), "Klaus' Card");
+  assert.equal(w("de", "{owner|possessive} Card")("k", { owner: "Rae" }), "Raes Card");
+  assert.equal(w("es", "{owner|possessive}")("k", { owner: "Rae" }), "Rae", "no rule: the name as it is");
+  assert.equal(w("fr", "{device|This} est prêt, {device|this}")("k", { device: "appareil" }), "Cet appareil est prêt, cet appareil");
+  assert.equal(w("fr", "{device|this}")("k", { device: "Mac" }), "ce Mac");
+  assert.equal(w("en", "{owner|possessive}")("k", {}), "{owner|possessive}", "a missing value stays, so a test catches it");
 });

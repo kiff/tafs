@@ -1774,6 +1774,7 @@ object Words {
   object Export {
     fun deviceNotSaved(device: String): String = Res.s(R.string.export_device_not_saved, device, Words.demonstrative(device, capital = true))
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
+    val downloadAccountElsewhere: String get() = Res.s(R.string.export_download_account_elsewhere)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadGone: String get() = Res.s(R.string.export_download_gone)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)

@@ -1,6 +1,7 @@
 {
   "export.device_not_saved": "Bu {device} dosyaları kaydedemedi.",
   "export.download_about": "Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs'larından, Card'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.",
+  "export.download_account_elsewhere": "Tüm hesabının indirmesi telefonundaki veya Mac'indeki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin.",
   "export.download_failed": "Verileriniz hazırlanamadı.",
   "export.download_gone": "Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir.",
   "export.download_kept": "İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.",

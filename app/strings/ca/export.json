@@ -1,6 +1,7 @@
 {
   "export.device_not_saved": "Aquest dispositiu ({device}) no ha pogut desar els fitxers.",
   "export.download_about": "Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.",
+  "export.download_account_elsewhere": "La baixada de tot el teu compte s'inicia des de tafs al telèfon o al Mac. Quan estigui a punt, la pots desar aquí.",
   "export.download_failed": "No s'han pogut preparar les teves dades.",
   "export.download_gone": "Aquesta baixada ja no es conserva. Comença'n una de nova des de «Baixa les meves dades».",
   "export.download_kept": "La baixada es conserva 24 hores. Una de nova la substitueix.",
