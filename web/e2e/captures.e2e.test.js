@@ -7,12 +7,48 @@ import { test, before, after } from "node:test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 import { serve } from "../fake/server.mjs";
+
+// The iPad's own sample (ios.yml's screenshots, `ipad-signed-in`), so the owner sees the same screen twice: five tafs, three
+// of them waiting on a held call each, with the iPad's names, colours, Card counts and reasons (ios Words.Sample). Built
+// from the Home contract's own taf entry, so every field the page reads stays in tafs cloud's shape.
+const HOME = JSON.parse(readFileSync(new URL("../../contracts/home.json", import.meta.url), "utf8")).answer;
+const SAMPLE = [
+  // name, id, KIFF agent, colour (Theme.tafColors), waiting, Card calls used of limit
+  ["Support replies", "taf-supp0000000000000000", "support", 4, true, 12, 40],
+  ["Deploys", "taf-depl0000000000000000", "deploys", 1, true, 1, 10],
+  ["Late parcels", "taf-parc0000000000000000", "parcels", 3, true, 1, 100],
+  ["Lead follow-up", "taf-lead0000000000000000", "leads", 0, false, 2, 50],
+  ["Access", "taf-accs0000000000000000", "access", 2, false, 1, 40],
+];
+const sampleTafs = () => SAMPLE.map(([name, id, agent, color, waiting, used, limit]) => {
+  const base = structuredClone(HOME.tafs[0]);
+  const card = base.card.cards[0];
+  delete card.total;
+  card.calls = { ...card.calls, limit, used };
+  base.card.cards = [card];
+  return { ...base, id, name, kiff_agent: agent, color, state: waiting ? "waiting" : "working", waiting: waiting ? 1 : 0,
+    work: { status: waiting ? "waiting" : "idle", line: "", needs_you: waiting ? 1 : 0, attention: false }, health: undefined,
+    relevant_now: waiting, next_run_words: undefined, next_run: undefined };
+});
+const sampleHolds = () => {
+  const later = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+  const hold = (id, subject, title, reason) => ({ id, subject, title, reason_text: reason, created_at: "2026-12-19T09:00:00Z", expires_at: later,
+    accounting_version: 1, askable: false, askable_reason: "phone_only" });
+  return [
+    hold("exc_deploy", "deploys", "Run migration 0042_orders_index", "Schema migrations: always asks you"),
+    hold("exc_parcel", "parcels", "Send a new parcel for order #5098", "Reships: always asks you"),
+    hold("exc_promise", "support", "Promise a replacement on ticket #7802", "Promises: always asks you"),
+  ];
+};
 
 const out = process.env.TAFS_WEB_CAPTURES;
 let browser, fake;
 before(async () => {
   fake = await serve(0);
+  fake.state.homeNeeds = { tafs: sampleTafs(), needs_you: { count: 3, words: "3 need you." } };
+  fake.state.holds = sampleHolds();
   browser = await chromium.launch();
 });
 after(async () => {
