@@ -2029,6 +2029,8 @@ enum Words {
             /// Version {version} is made.
             static func versionMade(version: String) -> String { Words.line("coach.result.version_made", version) }
         }
+        /// These rules can't be agreed to yet.
+        static var rulesNotAgreeable: String { Words.line("coach.rules_not_agreeable") }
         /// The rules didn't come through, so there's nothing to agree to yet.
         static var rulesNotShown: String { Words.line("coach.rules_not_shown") }
         /// Send when this answer is done

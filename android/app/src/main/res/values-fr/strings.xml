@@ -1047,6 +1047,7 @@
     <string name="coach_result_see_version">Voir la version %1$s</string>
     <string name="coach_result_set_up">Configuré · %1$s</string>
     <string name="coach_result_version_made">La version %1$s est créée.</string>
+    <string name="coach_rules_not_agreeable">Ces règles ne peuvent pas encore être acceptées.</string>
     <string name="coach_rules_not_shown">Les règles ne sont pas arrivées, il n\'y a donc encore rien à accepter.</string>
     <string name="coach_send_when_answer_done">Envoyer quand cette réponse sera terminée</string>
     <string name="coach_setting_up">Configuration de %1$s…</string>
