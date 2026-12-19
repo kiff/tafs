@@ -1,4 +1,4 @@
-import type { AccountConnection } from "./connections.js";
+import type { SignInConnection } from "./connections.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /**
@@ -25,7 +25,7 @@ export interface ReconnectItem {
 }
 
 export function reconnectsOf(
-  conns: readonly Pick<AccountConnection, "agent" | "vendor" | "status" | "entry" | "grant">[],
+  conns: readonly Pick<SignInConnection, "agent" | "vendor" | "status" | "entry" | "grant">[],
   tafs: ReadonlyArray<{ id: string; name: string; kiffAgent: string }>,
   lang: Lang,
 ): ReconnectItem[] {

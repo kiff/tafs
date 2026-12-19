@@ -269,7 +269,8 @@ function routeRank(a: CatalogApp): number[] {
  * taf (a removed one's) changes nothing. Without the grants read, the entries are as planque gives them.
  * An entry lifted so names the signed-out grant as its `grant` (Sign in again starts that one), never the entry's first,
  * which may be another taf's still connected (19 Dec, the Android 200 read-back: Sign in again for one taf opened another
- * taf's send-capable connection); with no id read, it names none, and the app opens Connect apps with no sheet.
+ * taf's send-capable connection); with no id read, or two tafs' signed out on it, it names none, and the app opens
+ * Connect apps with no sheet.
  */
 export function signedOutEntries(
   apps: CatalogApp[],
@@ -277,13 +278,15 @@ export function signedOutEntries(
   tafOf: ((agent: string) => unknown) | undefined,
 ): CatalogApp[] {
   if (!grants || !tafOf) return apps;
-  // Each entry to sign in again, and the first signed-out grant of a live taf on it ("" when its id wasn't read).
+  // Each entry to sign in again, and the signed-out grant of a live taf on it: "" when its id wasn't read, or when more than
+  // one taf's is signed out there, since the row can't say whose it would start (the app then opens Connect apps with no
+  // sheet; each taf's own Sign in again names its grant, brief.ts and reconnects.ts).
   const out = new Map<string, string>();
   for (const g of grants) {
     const agent = g.request?.agent;
-    if (g.status === "needs_reconnect" && g.entry && typeof agent === "string" && tafOf(agent) !== undefined && !out.has(g.entry)) {
-      out.set(g.entry, typeof g.id === "string" ? g.id : "");
-    }
+    if (g.status !== "needs_reconnect" || !g.entry || typeof agent !== "string" || tafOf(agent) === undefined) continue;
+    const id = typeof g.id === "string" ? g.id : "";
+    out.set(g.entry, out.has(g.entry) && out.get(g.entry) !== id ? "" : id);
   }
   return apps.map((a) => {
     const id = out.get(a.entry);

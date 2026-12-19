@@ -275,6 +275,10 @@ describe("Connect apps", () => {
       const unnamed = signedOutEntries([outlook], grants.map((g) => ({ ...g, id: undefined })), tafOf);
       expect(unnamed[0]).toMatchObject({ state: "needs_reconnect" });
       expect(unnamed[0]!.grant).toBeUndefined();
+      // Two tafs' signed out on one entry: the row can't say whose, so it names none (each taf's Sign in again names its own).
+      const both = signedOutEntries([outlook], [...grants, { id: "g7", entry: "connector:p:outlook", status: "needs_reconnect", request: { agent: "rae" } }], tafOf);
+      expect(both[0]).toMatchObject({ state: "needs_reconnect" });
+      expect(both[0]!.grant).toBeUndefined();
       // Without the grants read, the entries are planque's.
       expect(signedOutEntries([outlook, gmail], undefined, tafOf)).toEqual([outlook, gmail]);
       // An app an operator has to set up stays so.
