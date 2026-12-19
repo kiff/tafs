@@ -2197,10 +2197,10 @@ cloud marks each waiting approval card with `signs: {card, words?}` (read lenien
   `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), and a read KIFF refused or
   didn't answer says so on the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`,
   `AppState.draftErrors`, `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
-  A Card that opens a category (K4: irreversible, delete, money; every door Card opens `irreversible`) or is scoped to
-  named values (`resources`: "only to: …") is drawn only in KIFF's lines, which word the opening ("May do what can't be
-  undone") and the scope. The app's own lines, for a KIFF that sends none, can't, so such a draft without them (a new
-  Card, the terms in force it revises, or a Card it retires) is refused when it's
+  A Card is drawn only in KIFF's lines (cardwords, in the reader's language), which word its limits, an opening ("May do
+  what can't be undone") and a scope. The app never words a Card itself (`DraftCard.lines` is KIFF's alone), so a draft
+  with a Card that has terms (grants or totals) and no line of KIFF's (a new Card, the terms in force it revises, or a
+  Card it retires) is refused when it's
   read, on every path that draws a Card before a confirmation (Coach's setup, a version, a trial): "KIFF's words for
   this Card are missing, so it can't be approved. Nothing was approved." (`KiffClient.draft`/`draftRaw`,
   `AgentDraft.opensUnworded`, `approval.card_words_missing`; `VersionsTest`, `PlanqueTest`). A draft signed already is

@@ -447,6 +447,11 @@ data class Taf(
   @Serializable(with = InstantAsString::class) val nextRun: Instant? = null,
   /** tafs cloud's words for the next run ("Next run Mon 08:00"), drawn in place of the app's own format of [nextRun]. */
   val nextRunWords: String? = null,
+  /**
+   * tafs cloud's `work.attention` (docs/api.md): its line is the taf's status alone, with no state chip and no next run, so a taf
+   * whose app is signed out never reads "Ready" beside it.
+   */
+  val attention: Boolean = false,
   /** It works from its chat: no schedule runs it, so there's nothing to run now or pause (kiff/tafs#138). */
   val worksFromChat: Boolean = false,
   /** tafs cloud's line for a taf with no schedule ("Works from its doors and its chat"), drawn on its Runs panel in place of the app's own. */
