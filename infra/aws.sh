@@ -102,7 +102,7 @@ test_values_ok() {
   done
   [ -z "${TAFS_VOICE_RELAY_URL:-}" ] || test_host_ok TAFS_VOICE_RELAY_URL "$TAFS_VOICE_RELAY_URL" wss || return 1
   [ -z "${DOORS_EMAIL_DOMAIN:-}" ] || test_domain_ok DOORS_EMAIL_DOMAIN "$DOORS_EMAIL_DOMAIN" || return 1
-  for d in ${DOORS_OWN_MAIL_DOMAINS//[;,]/ }; do test_domain_ok DOORS_OWN_MAIL_DOMAINS "$d" || return 1; done
+  for d in ${DOORS_OWN_MAIL_DOMAINS:+${DOORS_OWN_MAIL_DOMAINS//[;,]/ }}; do test_domain_ok DOORS_OWN_MAIL_DOMAINS "$d" || return 1; done
   for v in TAFS_SECRET_ID SEALED_CLAIM_SECRET_ID DOORS_SECRET_ID; do
     case "${!v:-}" in
       arn:*) [ "$(printf '%s' "${!v}" | cut -d: -f5)" = "${TAFS_EXPECT_ACCOUNT:-}" ] || {
