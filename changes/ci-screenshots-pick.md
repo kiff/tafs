@@ -1,1 +1,0 @@
-- CI: on a pull request, the screenshots job goes to a cloud Mac while ours is the shorter queue, placed with the unit tests so the two never land on one free Mac.
