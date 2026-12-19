@@ -17,6 +17,16 @@ phone (approving, a Card, a built set, a pick) and what needs a device's own har
 Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
 approval (see Hosting).
 
+## The look: the iPad's Theme
+
+`web/app.css` takes the iPad's `Theme` (`ios/Tafs/Design/Theme.swift`) name for name, as CSS variables: `--ground`,
+`--panel`, `--raised`, `--ink`, `--soft`, `--dim`, `--line`, `--amber` (fills), `--amber-text` (amber words), `--ok`, `--no`,
+`--coach`, `--coach-wash` and `--coach-panel`. It's light by default, and dark where the system asks (`prefers-color-scheme`),
+with the iPad's dark values. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
+iPad's six (`Theme.tafColors`), picked by the same index and wrapped the same way (`ui/tafcolor.js`), so a taf has one colour
+on every app. `e2e/captures.e2e.test.js` saves each main screen at an iPad's size, light and dark, and the Web workflow
+uploads them (`web-captures`), for the owner to set beside the iPad's.
+
 ## Signing in
 
 KIFF's app sign-in (kiff/cloud `api/internal/appsignin/README.md`), as the macOS 12 app's `AppSignIn`, with this page as

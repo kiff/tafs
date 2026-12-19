@@ -1,1 +1,2 @@
 - **tafs on the web: Not now on the AI consent's what's new closes it at once,** as the iPad's does, even when tafs cloud can't be reached. Nothing is given by Not now.
+- **tafs on the web takes the iPad's colours,** light and dark as your system is set, and each taf keeps the same colour as on the iPad.

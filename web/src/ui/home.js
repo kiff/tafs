@@ -4,12 +4,12 @@
 // you. The screens, Coach and Account are the sidebar's.
 
 import { h } from "./dom.js";
+import { tafColorClass } from "./tafcolor.js";
 import { nowLine } from "../home.js";
 import { cardLine, labelsOf, filtered, lastRanLine } from "../overview.js";
 import { appendParagraphs } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-const COLORS = 8;
 
 /**
  * `held`: the sidebar's held rows; `chosen`: the label chip chosen (undefined for All) and whether the chips are all
@@ -67,7 +67,7 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       const used = usedBy(t);
       return h("tr", { "data-taf": t.id, tabindex: "0", class: "opens", onclick: open, onkeydown: (e) => { if (e.key === "Enter") open(); } },
         h("td", {}, h("div", { class: "taf-cell" },
-          h("span", { class: `square c${t.color % COLORS}`, "aria-hidden": "true" }, (t.name.trim()[0] ?? "").toUpperCase()),
+          h("span", { class: `square ${tafColorClass(t.color)}`, "aria-hidden": "true" }, (t.name.trim()[0] ?? "").toUpperCase()),
           h("div", {}, text("div", { class: "name" }, t.name),
             used ? h("div", { class: "soft small used-by" }, used) : null,
             tagged.length ? h("div", { class: "tags" }, tagged.slice(0, 2).map((l) => h("span", { class: "tag" }, l.name)), tagged.length > 2 ? h("span", { class: "tag" }, `+${tagged.length - 2}`) : null) : null))),
@@ -81,7 +81,7 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
   // The tafs being set up, as Home lists them apart: each by name, with where it stopped.
   if (home.settingUp?.length) {
     parts.push(h("ul", { class: "setting-up-list" }, home.settingUp.map((s) => h("li", { class: "panel setting-up", "data-setting-up": s.agent },
-      h("span", { class: `square c${s.color % COLORS}`, "aria-hidden": "true" }, (s.name.trim()[0] ?? "").toUpperCase()),
+      h("span", { class: `square ${tafColorClass(s.color)}`, "aria-hidden": "true" }, (s.name.trim()[0] ?? "").toUpperCase()),
       h("div", {}, h("div", { class: "name" }, s.name), s.finishWords ? h("div", { class: "amber small" }, s.finishWords) : null)))));
   }
   if (home.tafs.length) parts.push(h("p", { class: "soft small" }, w("home.overview.each_line_opens")));

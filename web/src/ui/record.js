@@ -2,6 +2,7 @@
 // cloud's hint, then either the list (chips, then every call by day, reads folded under All) or, while a search is
 // shown, what it found as tafs cloud sent it. Every word is a Strings key's or tafs cloud's.
 
+import { tafColorClass } from "./tafcolor.js";
 import { h } from "./dom.js";
 import { EXPORT_DAYS, FILTERS, days, dayHeading, dayTitle, keeping, only, opensSheet, pageIsEmpty, shown, tone } from "../record.js";
 import { isWaiting, line, spentWords } from "../recordlines.js";
@@ -9,7 +10,6 @@ import { isWaiting, line, spentWords } from "../recordlines.js";
 import currencies from "../../../vectors/currency-digits.json" with { type: "json" };
 import { receiptSheet } from "./receipt.js";
 
-const COLORS = 8;
 
 /**
  * One call, as the iPad's `RecordRow`: its status dot; its taf's dot and "Taf · what it did · amount", its time; then what
@@ -21,7 +21,7 @@ function row(e, { w, tafs, held, on }) {
   const head = [e.taf.name, e.title, e.amountText].filter((x) => x).join(" · ");
   const text = h("div", { class: "record-text" },
     h("div", { class: "record-head" },
-      h("span", { class: taf ? `tafdot c${taf.color % COLORS}` : "tafdot none", "aria-hidden": "true" }),
+      h("span", { class: taf ? `tafdot ${tafColorClass(taf.color)}` : "tafdot none", "aria-hidden": "true" }),
       h("strong", {}, head),
       h("span", { class: "time" }, e.time)),
     h("div", { class: "soft record-line" }, line(e, w, isWaiting(e, held))),
@@ -81,7 +81,7 @@ function chips({ w, tafs, taf, filter, on }) {
   return [
     h("div", { class: "chips", id: "record-tafs" },
       chip(w("record.all_tafs"), !taf, () => on.taf(undefined), { "data-taf": "" }),
-      tafs.map((t) => chip(t.name, taf === t.id, () => on.taf(t.id), { "data-taf": t.id }, h("span", { class: `tafdot c${t.color % COLORS}`, "aria-hidden": "true" })))),
+      tafs.map((t) => chip(t.name, taf === t.id, () => on.taf(t.id), { "data-taf": t.id }, h("span", { class: `tafdot ${tafColorClass(t.color)}`, "aria-hidden": "true" })))),
     h("div", { class: "chips", id: "record-filters" },
       FILTERS.map((f) => chip(w(f.key), filter === f.id, () => on.filter(f.id), { "data-filter": f.id }))),
   ];

@@ -3,13 +3,13 @@
 // the agenda under both. Every word is a Strings key's or tafs cloud's; the web works out no time of its own.
 
 import { h } from "./dom.js";
+import { tafColorClass } from "./tafcolor.js";
 import {
   MODES, NOTHING, countOn, dayHeadingOf, daysShown, eventsIn, eventsOn, hoursCovering, marks, mediumDate, monthGrid,
   partsOf, saysWhy, titleOf, weekOf,
 } from "../calendar.js";
 
-const COLORS = 8;
-const dot = (color, cls = "cal-dot") => h("span", { class: `${cls} c${color % COLORS}`, "aria-hidden": "true" });
+const dot = (color, cls = "cal-dot") => h("span", { class: `${cls} ${tafColorClass(color)}`, "aria-hidden": "true" });
 
 /** What a screen reader says for a chip: "Rae, at 09:00", or "Rae, 108 times from 09:00". */
 const slotLabel = (e, w) => (e.count > 1 ? w.count("calendar.slot_times", e.count, { name: e.name, first: e.time }) : w("calendar.slot_at", { name: e.name, first: e.time }));
@@ -21,7 +21,7 @@ const slotLabel = (e, w) => (e.count > 1 ? w.count("calendar.slot_times", e.coun
 function chip(e, { w, mode, on, listed }) {
   const parts = [dot(e.color), h("span", { class: "cal-name" }, mode === "day" ? `${e.time} · ${e.name}` : e.name),
     e.count > 1 ? h("span", { class: "cal-times" }, w.count("calendar.times", e.count)) : null];
-  const attrs = { class: `cal-chip t${e.color % COLORS}`, "data-event": e.id, "aria-label": slotLabel(e, w), title: e.words || undefined };
+  const attrs = { class: `cal-chip t${tafColorClass(e.color).slice(1)}`, "data-event": e.id, "aria-label": slotLabel(e, w), title: e.words || undefined };
   return listed(e) ? h("button", { ...attrs, type: "button", onclick: () => on.openTaf(e) }, parts) : h("span", attrs, parts);
 }
 

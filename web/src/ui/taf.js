@@ -5,10 +5,10 @@
 import { haltRow, haltSheet } from "./halt.js";
 import { trialBar } from "./trial.js";
 import { h } from "./dom.js";
+import { tafColorClass } from "./tafcolor.js";
 import { workRows, shownLine, needsAttention, entryTone, promiseWords, PROMISE_CHOICES, runsLine } from "../activity.js";
 import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary, outsideWords, pending, unitWords } from "../taf.js";
 
-const COLORS = 8;
 
 /**
  * The page. `tabs`: the tabs drawn, in the iPad's order; `tab`: the one chosen; `chat`: the chat's own element, for the
@@ -20,7 +20,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
-      h("span", { class: `avatar c${taf.color % COLORS}`, "aria-hidden": "true" }),
+      h("span", { class: `avatar ${tafColorClass(taf.color)}`, "aria-hidden": "true" }),
       h("h1", { class: "taf-name" }, taf.name),
       head?.chip ? h("span", { class: `state-chip ${head.chip.tone}`, id: "taf-state" }, w(head.chip.key))
         : head?.line ? h("span", { class: "soft work-line", id: "taf-state" }, head.line) : null),
@@ -97,7 +97,7 @@ export function cardFace({ w, taf, card, issuedBy, day }) {
   const ends = !card.active ? [h("span", { class: "strong" }, w("card.ended"))]
     : card.expires ? [h("span", { class: "small" }, w("card.until")), h("span", { class: "strong" }, day(card.expires))]
     : [h("span", { class: "small" }, w("card.ends")), h("span", { class: "strong" }, w("card.no_end_date"))];
-  return h("div", { class: `card-face c${taf.color % COLORS}${card.active ? "" : " faded"}` },
+  return h("div", { class: `card-face ${tafColorClass(taf.color)}${card.active ? "" : " faded"}` },
     h("span", { class: "card-title mono" }, card.title),
     fig ? h("span", { class: "card-figure" }, fig.big) : null,
     fig ? h("span", { class: "card-figure-line" }, fig.line) : null,

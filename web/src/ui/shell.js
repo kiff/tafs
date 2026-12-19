@@ -4,10 +4,10 @@
 
 import { haltAllItem, haltSheet } from "./halt.js";
 import { h } from "./dom.js";
+import { tafColorClass } from "./tafcolor.js";
 import { nowLine, healthNow } from "../home.js";
 import { SCREENS, heldRows, heldLine, STATUS_PAGE } from "../sidebar.js";
 
-const COLORS = 8;
 
 // The job's category colour bar: set through the element's style object, which the page's CSP (`style-src 'self'`) allows
 // where a style attribute it would refuse; the colour is a `#RRGGBB` the reader checked, else the line's grey.
@@ -79,7 +79,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
       ? h("span", { class: `line ${t.healthLevel === "failing" ? "no" : "amber"}` }, wrong)
       : t.finishWords ? h("span", { class: "line amber" }, t.finishWords) : h("span", { class: "line soft" }, nowLine(t, w, time));
     return h("li", {}, h("button", { class: "row taf-row", "data-side-taf": t.id, "aria-current": current(chosen?.taf === t.id), onclick: () => on.taf?.(t) },
-      h("span", { class: `avatar c${t.color % COLORS}`, "aria-hidden": "true" }),
+      h("span", { class: `avatar ${tafColorClass(t.color)}`, "aria-hidden": "true" }),
       h("span", { class: "lines" }, h("span", { class: "title" }, t.name), line)));
   };
   if (own.length || settingUp.length || side.home?.tafs?.length === 0) {
@@ -87,7 +87,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
     if (tafs.length === 0 && side.noTafsLine) list.push(h("p", { class: "soft small" }, side.noTafsLine));
     list.push(h("ul", { class: "tafs", id: "side-own" }, own.map(tafRow), settingUp.map((s) => h("li", {},
       h("div", { class: "row setting-up", "data-side-setting-up": s.agent },
-        h("span", { class: `avatar c${s.color % COLORS}`, "aria-hidden": "true" }),
+        h("span", { class: `avatar ${tafColorClass(s.color)}`, "aria-hidden": "true" }),
         h("span", { class: "lines" }, h("span", { class: "title" }, s.name), s.finishWords ? h("span", { class: "line amber" }, s.finishWords) : null))))));
   }
   if (shared.length) {
