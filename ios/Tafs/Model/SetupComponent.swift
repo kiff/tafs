@@ -153,7 +153,7 @@ struct SetupComponent: Decodable, Equatable {
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             card = try? c.decodeIfPresent(Bool.self, forKey: .card)
-            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
             takes = try? c.decodeIfPresent(String.self, forKey: .takes)
         }
         /// The Card isn't signed by this approval: it comes next.
@@ -190,7 +190,7 @@ struct SetupComponent: Decodable, Equatable {
         /// Read leniently: a mark of another shape is no mark, never the card unread.
         init(from decoder: Decoder) throws {
             guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { words = nil; return }
-            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
         }
     }
 

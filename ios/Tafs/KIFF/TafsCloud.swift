@@ -1531,7 +1531,7 @@ final class TafsCloud {
                 guard let shown = try? Shown(from: decoder), shown.component.type == "confirm", shown.component.loop != nil,
                       shown.component.id.hasPrefix("tafs-loop-") else { card = nil; return }
                 let options = (shown.component.options ?? []).compactMap { o -> Option? in
-                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty,
+                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(label),
                           let value = o.value, !value.isEmpty else { return nil }
                     return Option(label: label, value: value)
                 }
@@ -2145,7 +2145,7 @@ final class TafsCloud {
         }
 
         /// Every line there: a read with one missing or blank shows no Delete at all.
-        var complete: Bool { ![item, confirmTitle, confirmBody, confirmButton, failed].contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        var complete: Bool { ![item, confirmTitle, confirmBody, confirmButton, failed].contains(where: KIFFMapping.showsNothing) }
     }
 
     /// A chats-list read: the chats, newest first, and the words for deleting one when tafs cloud sends them.
