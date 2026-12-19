@@ -97,6 +97,7 @@
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
+    <string name="approval_biometry_face_or_fingerprint">顔または指紋</string>
     <string name="approval_biometry_fingerprint">指紋</string>
     <string name="approval_biometry_screen_lock">画面ロック</string>
     <string name="approval_biometry_timed_out">%1$sがタイムアウトしました。もう一度お試しください。</string>

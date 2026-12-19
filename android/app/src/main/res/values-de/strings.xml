@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
+    <string name="approval_biometry_face_or_fingerprint">deinem Gesicht oder Fingerabdruck</string>
     <string name="approval_biometry_fingerprint">deinem Fingerabdruck</string>
     <string name="approval_biometry_screen_lock">deiner Displaysperre</string>
     <string name="approval_biometry_timed_out">Zeitüberschreitung bei %1$s. Versuch es erneut.</string>

@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "चेहरे या फ़िंगरप्रिंट से पुष्टि करें। {time} बाकी।",
   "approval.asked_from_device": "यह {device} से आया है।",
   "approval.biometry.face": "चेहरे से अनलॉक",
+  "approval.biometry.face_or_fingerprint": "आपका चेहरा या फ़िंगरप्रिंट",
   "approval.biometry.fingerprint": "आपका फ़िंगरप्रिंट",
   "approval.biometry.screen_lock": "आपका स्क्रीन लॉक",
   "approval.biometry_timed_out": "{biometry} का समय खत्म हो गया। फिर कोशिश करें।",

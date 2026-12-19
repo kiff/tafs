@@ -212,6 +212,8 @@ enum Words {
         enum Biometry {
             /// face unlock
             static var face: String { Words.line("approval.biometry.face") }
+            /// your face or fingerprint
+            static var faceOrFingerprint: String { Words.line("approval.biometry.face_or_fingerprint") }
             /// your fingerprint
             static var fingerprint: String { Words.line("approval.biometry.fingerprint") }
             /// your screen lock

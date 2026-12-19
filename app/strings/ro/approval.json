@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Confirmați cu fața sau cu amprenta. Au rămas {time}.",
   "approval.asked_from_device": "Solicitarea vine de la {device}.",
   "approval.biometry.face": "deblocarea facială",
+  "approval.biometry.face_or_fingerprint": "fața sau amprenta dvs.",
   "approval.biometry.fingerprint": "amprenta dvs.",
   "approval.biometry.screen_lock": "blocarea ecranului",
   "approval.biometry_timed_out": "{biometry}: timpul a expirat. Încercați din nou.",

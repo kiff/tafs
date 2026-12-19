@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
+    <string name="approval_biometry_face_or_fingerprint">üzünüzü və ya barmaq izinizi</string>
     <string name="approval_biometry_fingerprint">barmaq izinizi</string>
     <string name="approval_biometry_screen_lock">ekran kilidinizi</string>
     <string name="approval_biometry_timed_out">Vaxt bitdi: %1$s. Yenidən cəhd edin.</string>

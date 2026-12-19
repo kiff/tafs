@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "얼굴이나 지문으로 확인하세요. {time} 남음.",
   "approval.asked_from_device": "{device}에서 보낸 요청입니다.",
   "approval.biometry.face": "얼굴 인식",
+  "approval.biometry.face_or_fingerprint": "얼굴 또는 지문",
   "approval.biometry.fingerprint": "지문",
   "approval.biometry.screen_lock": "화면 잠금",
   "approval.biometry_timed_out": "{biometry} 시간이 초과되었습니다. 다시 시도하세요.",

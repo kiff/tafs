@@ -99,6 +99,7 @@
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
+    <string name="approval_biometry_face_or_fingerprint">הפנים או טביעת האצבע שלך</string>
     <string name="approval_biometry_fingerprint">טביעת האצבע שלך</string>
     <string name="approval_biometry_screen_lock">נעילת המסך שלך</string>
     <string name="approval_biometry_timed_out">הזמן של %1$s אזל. יש לנסות שוב.</string>

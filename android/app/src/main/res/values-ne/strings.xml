@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
+    <string name="approval_biometry_face_or_fingerprint">तपाईंको अनुहार वा फिंगरप्रिन्ट</string>
     <string name="approval_biometry_fingerprint">तपाईंको फिंगरप्रिन्ट</string>
     <string name="approval_biometry_screen_lock">तपाईंको स्क्रिन लक</string>
     <string name="approval_biometry_timed_out">%1$s को समय सकियो। फेरि प्रयास गर्नुहोस्।</string>

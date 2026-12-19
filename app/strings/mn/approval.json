@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. {time} үлдсэн.",
   "approval.asked_from_device": "Илгээсэн төхөөрөмж: {device}.",
   "approval.biometry.face": "царайгаар түгжээ тайлах",
+  "approval.biometry.face_or_fingerprint": "таны царай эсвэл хурууны хээ",
   "approval.biometry.fingerprint": "таны хурууны хээ",
   "approval.biometry.screen_lock": "таны дэлгэцийн түгжээ",
   "approval.biometry_timed_out": "{biometry}-ийн хугацаа хэтэрсэн. Дахин оролдоно уу.",

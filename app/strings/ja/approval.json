@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "顔または指紋で確認してください。残り{time}。",
   "approval.asked_from_device": "{device} からのリクエストです。",
   "approval.biometry.face": "顔認証",
+  "approval.biometry.face_or_fingerprint": "顔または指紋",
   "approval.biometry.fingerprint": "指紋",
   "approval.biometry.screen_lock": "画面ロック",
   "approval.biometry_timed_out": "{biometry}がタイムアウトしました。もう一度お試しください。",

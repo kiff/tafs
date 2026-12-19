@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו {time}.",
   "approval.asked_from_device": "הבקשה מגיעה מ-{device}.",
   "approval.biometry.face": "פתיחה בזיהוי פנים",
+  "approval.biometry.face_or_fingerprint": "הפנים או טביעת האצבע שלך",
   "approval.biometry.fingerprint": "טביעת האצבע שלך",
   "approval.biometry.screen_lock": "נעילת המסך שלך",
   "approval.biometry_timed_out": "הזמן של {biometry} אזל. יש לנסות שוב.",

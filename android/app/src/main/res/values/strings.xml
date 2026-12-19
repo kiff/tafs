@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
+    <string name="approval_biometry_face_or_fingerprint">your face or fingerprint</string>
     <string name="approval_biometry_fingerprint">your fingerprint</string>
     <string name="approval_biometry_screen_lock">your screen lock</string>
     <string name="approval_biometry_timed_out">%1$s timed out. Try again.</string>

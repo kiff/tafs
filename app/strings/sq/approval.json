@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten {time}.",
   "approval.asked_from_device": "Kërkesa vjen nga pajisja {device}.",
   "approval.biometry.face": "zhbllokimin me fytyrë",
+  "approval.biometry.face_or_fingerprint": "fytyrën ose gjurmën tuaj të gishtit",
   "approval.biometry.fingerprint": "gjurmën tuaj të gishtit",
   "approval.biometry.screen_lock": "kyçjen tuaj të ekranit",
   "approval.biometry_timed_out": "Koha për: {biometry} mbaroi. Provoni sërish.",

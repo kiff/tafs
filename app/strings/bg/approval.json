@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Потвърдете с лицето си или с пръстов отпечатък. Остават {time}.",
   "approval.asked_from_device": "Заявката идва от {device}.",
   "approval.biometry.face": "отключване с лице",
+  "approval.biometry.face_or_fingerprint": "лицето или пръстовия ви отпечатък",
   "approval.biometry.fingerprint": "пръстовия ви отпечатък",
   "approval.biometry.screen_lock": "заключването на екрана",
   "approval.biometry_timed_out": "{biometry}: времето изтече. Опитайте отново.",

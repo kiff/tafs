@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Potvrdite licem ili otiskom prsta. Preostalo: {time}.",
   "approval.asked_from_device": "Traži ga uređaj {device}.",
   "approval.biometry.face": "otključavanje licem",
+  "approval.biometry.face_or_fingerprint": "vaše lice ili otisak prsta",
   "approval.biometry.fingerprint": "vaš otisak prsta",
   "approval.biometry.screen_lock": "vaše zaključavanje ekrana",
   "approval.biometry_timed_out": "Isteklo je vreme za: {biometry}. Pokušajte ponovo.",

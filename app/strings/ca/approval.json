@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Confirma-ho amb la cara o l'empremta. Queden {time}.",
   "approval.asked_from_device": "Ho demana {device}.",
   "approval.biometry.face": "el desbloqueig facial",
+  "approval.biometry.face_or_fingerprint": "la teva cara o la teva empremta",
   "approval.biometry.fingerprint": "la teva empremta",
   "approval.biometry.screen_lock": "el teu bloqueig de pantalla",
   "approval.biometry_timed_out": "S'ha esgotat el temps de {biometry}. Torna-ho a provar.",

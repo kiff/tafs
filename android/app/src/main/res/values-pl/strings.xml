@@ -100,6 +100,7 @@
     <string name="approval_ask_wait_left">Potwierdź twarzą lub odciskiem palca. Zostało %1$s.</string>
     <string name="approval_asked_from_device">Prosi o to urządzenie %1$s.</string>
     <string name="approval_biometry_face">rozpoznawanie twarzy</string>
+    <string name="approval_biometry_face_or_fingerprint">twarz lub odcisk palca</string>
     <string name="approval_biometry_fingerprint">odcisk palca</string>
     <string name="approval_biometry_screen_lock">blokada ekranu</string>
     <string name="approval_biometry_timed_out">%1$s: upłynął limit czasu. Spróbuj ponownie.</string>

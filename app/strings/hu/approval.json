@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. {time} van hátra.",
   "approval.asked_from_device": "Küldő eszköz: {device}.",
   "approval.biometry.face": "arcalapú feloldás",
+  "approval.biometry.face_or_fingerprint": "arcod vagy ujjlenyomatod",
   "approval.biometry.fingerprint": "ujjlenyomatod",
   "approval.biometry.screen_lock": "képernyőzárad",
   "approval.biometry_timed_out": "Időtúllépés: {biometry}. Próbáld újra.",

@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ {time}.",
   "approval.asked_from_device": "ຄຳຂໍນີ້ມາຈາກ {device}.",
   "approval.biometry.face": "ການປົດລັອກດ້ວຍໃບໜ້າ",
+  "approval.biometry.face_or_fingerprint": "ໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ",
   "approval.biometry.fingerprint": "ລາຍນິ້ວມືຂອງທ່ານ",
   "approval.biometry.screen_lock": "ການລັອກໜ້າຈໍຂອງທ່ານ",
   "approval.biometry_timed_out": "{biometry} ໝົດເວລາ. ລອງໃໝ່.",

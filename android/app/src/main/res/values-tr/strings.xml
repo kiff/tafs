@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
+    <string name="approval_biometry_face_or_fingerprint">yüzünüz veya parmak iziniz</string>
     <string name="approval_biometry_fingerprint">parmak iziniz</string>
     <string name="approval_biometry_screen_lock">ekran kilidiniz</string>
     <string name="approval_biometry_timed_out">Zaman aşımı: %1$s. Tekrar deneyin.</string>

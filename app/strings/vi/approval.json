@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn {time}.",
   "approval.asked_from_device": "Yêu cầu này đến từ {device}.",
   "approval.biometry.face": "mở khóa bằng khuôn mặt",
+  "approval.biometry.face_or_fingerprint": "khuôn mặt hoặc vân tay của bạn",
   "approval.biometry.fingerprint": "vân tay của bạn",
   "approval.biometry.screen_lock": "khóa màn hình của bạn",
   "approval.biometry_timed_out": "{biometry} đã hết thời gian. Hãy thử lại.",

@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
     <string name="approval_biometry_face">царайгаар түгжээ тайлах</string>
+    <string name="approval_biometry_face_or_fingerprint">таны царай эсвэл хурууны хээ</string>
     <string name="approval_biometry_fingerprint">таны хурууны хээ</string>
     <string name="approval_biometry_screen_lock">таны дэлгэцийн түгжээ</string>
     <string name="approval_biometry_timed_out">%1$s-ийн хугацаа хэтэрсэн. Дахин оролдоно уу.</string>

@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Potwierdź twarzą lub odciskiem palca. Zostało {time}.",
   "approval.asked_from_device": "Prosi o to urządzenie {device}.",
   "approval.biometry.face": "rozpoznawanie twarzy",
+  "approval.biometry.face_or_fingerprint": "twarz lub odcisk palca",
   "approval.biometry.fingerprint": "odcisk palca",
   "approval.biometry.screen_lock": "blokada ekranu",
   "approval.biometry_timed_out": "{biometry}: upłynął limit czasu. Spróbuj ponownie.",

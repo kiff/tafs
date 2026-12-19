@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
+    <string name="approval_biometry_face_or_fingerprint">fytyrën ose gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_screen_lock">kyçjen tuaj të ekranit</string>
     <string name="approval_biometry_timed_out">Koha për: %1$s mbaroi. Provoni sërish.</string>

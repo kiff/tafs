@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ {time}",
   "approval.asked_from_device": "คำขอนี้มาจาก {device}",
   "approval.biometry.face": "การปลดล็อกด้วยใบหน้า",
+  "approval.biometry.face_or_fingerprint": "ใบหน้าหรือลายนิ้วมือของคุณ",
   "approval.biometry.fingerprint": "ลายนิ้วมือของคุณ",
   "approval.biometry.screen_lock": "การล็อกหน้าจอของคุณ",
   "approval.biometry_timed_out": "{biometry} หมดเวลา ลองอีกครั้ง",

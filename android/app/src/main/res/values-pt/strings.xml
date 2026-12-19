@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Confirme com o rosto ou a impressão digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
+    <string name="approval_biometry_face_or_fingerprint">o seu rosto ou a sua impressão digital</string>
     <string name="approval_biometry_fingerprint">a sua impressão digital</string>
     <string name="approval_biometry_screen_lock">o seu bloqueio de ecrã</string>
     <string name="approval_biometry_timed_out">%1$s: o tempo esgotou. Tente novamente.</string>

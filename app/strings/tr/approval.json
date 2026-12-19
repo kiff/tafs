@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Yüzünüz veya parmak izinizle onaylayın. {time} kaldı.",
   "approval.asked_from_device": "Bu istek {device} cihazından geliyor.",
   "approval.biometry.face": "yüz tanıma",
+  "approval.biometry.face_or_fingerprint": "yüzünüz veya parmak iziniz",
   "approval.biometry.fingerprint": "parmak iziniz",
   "approval.biometry.screen_lock": "ekran kilidiniz",
   "approval.biometry_timed_out": "Zaman aşımı: {biometry}. Tekrar deneyin.",

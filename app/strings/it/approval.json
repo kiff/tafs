@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Conferma con il volto o l'impronta. {time} rimanenti.",
   "approval.asked_from_device": "Arriva da {device}.",
   "approval.biometry.face": "lo sblocco con il volto",
+  "approval.biometry.face_or_fingerprint": "il tuo volto o la tua impronta",
   "approval.biometry.fingerprint": "la tua impronta",
   "approval.biometry.screen_lock": "il blocco schermo",
   "approval.biometry_timed_out": "{biometry}: tempo scaduto. Riprova.",

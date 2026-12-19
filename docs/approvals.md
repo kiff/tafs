@@ -354,6 +354,13 @@ needed, never only at a prompt that fails.
     in a moment, with **Check again**;
   - unsupported (no strong biometric at all): approve from another supported device, with
     neither button.
+- **Naming the method** (`approval.biometry.*`, the `{biometry}` in "Approve with …", "… timed out",
+  "signed with …" and the rest): only a method the phone is known to ask. On Android:
+  - "your fingerprint" when the fingerprint service says one is set up;
+  - "face unlock" when it says none is and the phone has a face sensor;
+  - "your face or fingerprint" (`approval.biometry.face_or_fingerprint`) when it gives no answer, since all that's known
+    then is that a strong face or fingerprint is set up;
+  - "your screen lock" only where no strong method is set up, and an approve button then names no method.
 - **No screen of its own on Android** (1.20): the states show where they're needed, at Coach's
   Start and at each approval, never as a step before sign-in.
 - **Sign-in never waits on it** (Android 1.20). Without approvals the person can still sign in,

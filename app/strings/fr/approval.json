@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Confirmez avec votre visage ou votre empreinte digitale. {time} restant.",
   "approval.asked_from_device": "Cette demande vient de l'appareil {device}.",
   "approval.biometry.face": "le déverrouillage par le visage",
+  "approval.biometry.face_or_fingerprint": "votre visage ou votre empreinte digitale",
   "approval.biometry.fingerprint": "votre empreinte digitale",
   "approval.biometry.screen_lock": "votre verrouillage d'écran",
   "approval.biometry_timed_out": "{biometry} : délai dépassé. Réessayez.",

@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Potrdite z obrazom ali prstnim odtisom. Še {time}.",
   "approval.asked_from_device": "Zahtevo pošilja naprava {device}.",
   "approval.biometry.face": "odklepanje z obrazom",
+  "approval.biometry.face_or_fingerprint": "vaš obraz ali prstni odtis",
   "approval.biometry.fingerprint": "vaš prstni odtis",
   "approval.biometry.screen_lock": "vaše zaklepanje zaslona",
   "approval.biometry_timed_out": "Čas za {biometry} je potekel. Poskusite znova.",

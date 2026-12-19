@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Apstiprini to ar seju vai pirksta nospiedumu. Atlicis {time}.",
   "approval.asked_from_device": "Pieprasījumu sūtīja ierīce {device}.",
   "approval.biometry.face": "sejas atbloķēšanu",
+  "approval.biometry.face_or_fingerprint": "seju vai pirksta nospiedumu",
   "approval.biometry.fingerprint": "pirksta nospiedumu",
   "approval.biometry.screen_lock": "ekrāna bloķēšanu",
   "approval.biometry_timed_out": "Laikā neizdevās pārbaudīt {biometry}. Mēģini vēlreiz.",

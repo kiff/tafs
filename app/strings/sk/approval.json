@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Potvrďte to tvárou alebo odtlačkom prsta. Zostáva {time}.",
   "approval.asked_from_device": "Žiada o to zariadenie {device}.",
   "approval.biometry.face": "odomknutie tvárou",
+  "approval.biometry.face_or_fingerprint": "vaša tvár alebo odtlačok prsta",
   "approval.biometry.fingerprint": "váš odtlačok prsta",
   "approval.biometry.screen_lock": "vaša zámka obrazovky",
   "approval.biometry_timed_out": "Čas pre {biometry} vypršal. Skúste to znova.",

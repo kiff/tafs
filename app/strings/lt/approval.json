@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Patvirtinkite veidu arba piršto atspaudu. Liko {time}.",
   "approval.asked_from_device": "Prašymą atsiuntė įrenginys {device}.",
   "approval.biometry.face": "atrakinimas veidu",
+  "approval.biometry.face_or_fingerprint": "jūsų veidas arba piršto atspaudas",
   "approval.biometry.fingerprint": "jūsų piršto atspaudas",
   "approval.biometry.screen_lock": "jūsų ekrano užraktas",
   "approval.biometry_timed_out": "Baigėsi laikas ({biometry}). Bandykite dar kartą.",

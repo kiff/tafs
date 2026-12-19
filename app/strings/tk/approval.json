@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. {time} galdy.",
   "approval.asked_from_device": "Haýyşy iberen enjam: {device}.",
   "approval.biometry.face": "ýüz bilen açmak",
+  "approval.biometry.face_or_fingerprint": "ýüzüňiz ýa-da barmak yzyňyz",
   "approval.biometry.fingerprint": "barmak yzyňyz",
   "approval.biometry.screen_lock": "ekran gulpyňyz",
   "approval.biometry_timed_out": "{biometry} wagty gutardy. Täzeden synanyşyň.",

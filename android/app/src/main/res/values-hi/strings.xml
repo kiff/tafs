@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
+    <string name="approval_biometry_face_or_fingerprint">आपका चेहरा या फ़िंगरप्रिंट</string>
     <string name="approval_biometry_fingerprint">आपका फ़िंगरप्रिंट</string>
     <string name="approval_biometry_screen_lock">आपका स्क्रीन लॉक</string>
     <string name="approval_biometry_timed_out">%1$s का समय खत्म हो गया। फिर कोशिश करें।</string>

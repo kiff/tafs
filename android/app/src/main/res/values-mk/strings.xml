@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
+    <string name="approval_biometry_face_or_fingerprint">твоето лице или отисок</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>
     <string name="approval_biometry_screen_lock">заклучувањето на твојот екран</string>
     <string name="approval_biometry_timed_out">%1$s истече. Обиди се повторно.</string>

@@ -97,6 +97,7 @@
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
+    <string name="approval_biometry_face_or_fingerprint">មុខ ឬស្នាមម្រាមដៃរបស់អ្នក</string>
     <string name="approval_biometry_fingerprint">ស្នាមម្រាមដៃរបស់អ្នក</string>
     <string name="approval_biometry_screen_lock">ការចាក់សោអេក្រង់របស់អ្នក</string>
     <string name="approval_biometry_timed_out">%1$s អស់ពេល។ សូមព្យាយាមម្តងទៀត។</string>

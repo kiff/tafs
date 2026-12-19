@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Confirm it with your face or fingerprint. {time} left.",
   "approval.asked_from_device": "This comes from {device}.",
   "approval.biometry.face": "face unlock",
+  "approval.biometry.face_or_fingerprint": "your face or fingerprint",
   "approval.biometry.fingerprint": "your fingerprint",
   "approval.biometry.screen_lock": "your screen lock",
   "approval.biometry_timed_out": "{biometry} timed out. Try again.",

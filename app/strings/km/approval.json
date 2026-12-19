@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ {time}។",
   "approval.asked_from_device": "សំណើនេះមកពី {device}។",
   "approval.biometry.face": "ការដោះសោដោយមុខ",
+  "approval.biometry.face_or_fingerprint": "មុខ ឬស្នាមម្រាមដៃរបស់អ្នក",
   "approval.biometry.fingerprint": "ស្នាមម្រាមដៃរបស់អ្នក",
   "approval.biometry.screen_lock": "ការចាក់សោអេក្រង់របស់អ្នក",
   "approval.biometry_timed_out": "{biometry} អស់ពេល។ សូមព្យាយាមម្តងទៀត។",

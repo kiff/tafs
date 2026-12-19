@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "請使用臉部或指紋確認。剩餘 {time}。",
   "approval.asked_from_device": "此請求來自 {device}。",
   "approval.biometry.face": "臉部解鎖",
+  "approval.biometry.face_or_fingerprint": "您的臉部或指紋",
   "approval.biometry.fingerprint": "您的指紋",
   "approval.biometry.screen_lock": "您的螢幕鎖定",
   "approval.biometry_timed_out": "{biometry}逾時。請再試一次。",

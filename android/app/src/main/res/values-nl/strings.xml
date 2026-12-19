@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
+    <string name="approval_biometry_face_or_fingerprint">je gezicht of vingerafdruk</string>
     <string name="approval_biometry_fingerprint">je vingerafdruk</string>
     <string name="approval_biometry_screen_lock">je schermvergrendeling</string>
     <string name="approval_biometry_timed_out">%1$s is verlopen. Probeer het opnieuw.</string>

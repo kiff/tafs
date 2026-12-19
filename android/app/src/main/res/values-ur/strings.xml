@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
+    <string name="approval_biometry_face_or_fingerprint">آپ کا چہرہ یا فنگر پرنٹ</string>
     <string name="approval_biometry_fingerprint">آپ کا فنگر پرنٹ</string>
     <string name="approval_biometry_screen_lock">آپ کا اسکرین لاک</string>
     <string name="approval_biometry_timed_out">%1$s کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>

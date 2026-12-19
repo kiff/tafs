@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "چہرے یا فنگر پرنٹ سے تصدیق کریں۔ {time} باقی۔",
   "approval.asked_from_device": "یہ {device} سے آئی ہے۔",
   "approval.biometry.face": "چہرے سے ان لاک",
+  "approval.biometry.face_or_fingerprint": "آپ کا چہرہ یا فنگر پرنٹ",
   "approval.biometry.fingerprint": "آپ کا فنگر پرنٹ",
   "approval.biometry.screen_lock": "آپ کا اسکرین لاک",
   "approval.biometry_timed_out": "{biometry} کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔",

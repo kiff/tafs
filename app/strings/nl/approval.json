@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Bevestig het met je gezicht of vingerafdruk. Nog {time}.",
   "approval.asked_from_device": "Dit komt van {device}.",
   "approval.biometry.face": "gezichtsontgrendeling",
+  "approval.biometry.face_or_fingerprint": "je gezicht of vingerafdruk",
   "approval.biometry.fingerprint": "je vingerafdruk",
   "approval.biometry.screen_lock": "je schermvergrendeling",
   "approval.biometry_timed_out": "{biometry} is verlopen. Probeer het opnieuw.",

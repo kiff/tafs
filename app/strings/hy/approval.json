@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է {time}։",
   "approval.asked_from_device": "Հարցումը ուղարկվել է {device} սարքից։",
   "approval.biometry.face": "դեմքով ապակողպումը",
+  "approval.biometry.face_or_fingerprint": "ձեր դեմքը կամ մատնահետքը",
   "approval.biometry.fingerprint": "ձեր մատնահետքը",
   "approval.biometry.screen_lock": "ձեր էկրանի կողպումը",
   "approval.biometry_timed_out": "Ժամանակը սպառվեց՝ {biometry}։ Փորձեք նորից։",

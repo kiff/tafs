@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
+    <string name="approval_biometry_face_or_fingerprint">la teva cara o la teva empremta</string>
     <string name="approval_biometry_fingerprint">la teva empremta</string>
     <string name="approval_biometry_screen_lock">el teu bloqueig de pantalla</string>
     <string name="approval_biometry_timed_out">S\'ha esgotat el temps de %1$s. Torna-ho a provar.</string>

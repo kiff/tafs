@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي {time}.",
   "approval.asked_from_device": "يأتي هذا الطلب من {device}.",
   "approval.biometry.face": "فتح القفل بالوجه",
+  "approval.biometry.face_or_fingerprint": "وجهك أو بصمتك",
   "approval.biometry.fingerprint": "بصمتك",
   "approval.biometry.screen_lock": "قفل الشاشة",
   "approval.biometry_timed_out": "انتهت مهلة {biometry}. حاول مرة أخرى.",

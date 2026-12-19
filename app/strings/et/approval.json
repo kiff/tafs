@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Kinnita see näo või sõrmejäljega. {time} jäänud.",
   "approval.asked_from_device": "Taotlus tuleb seadmest {device}.",
   "approval.biometry.face": "näoga avamise",
+  "approval.biometry.face_or_fingerprint": "näo või sõrmejälje",
   "approval.biometry.fingerprint": "sõrmejälje",
   "approval.biometry.screen_lock": "ekraaniluku",
   "approval.biometry_timed_out": "{biometry} kontrolli aeg sai otsa. Proovi uuesti.",

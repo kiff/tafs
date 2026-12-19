@@ -97,6 +97,7 @@
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
+    <string name="approval_biometry_face_or_fingerprint">ใบหน้าหรือลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_screen_lock">การล็อกหน้าจอของคุณ</string>
     <string name="approval_biometry_timed_out">%1$s หมดเวลา ลองอีกครั้ง</string>

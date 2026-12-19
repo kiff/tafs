@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Επιβεβαίωσέ το με το πρόσωπο ή το δακτυλικό σου αποτύπωμα. Απομένουν {time}.",
   "approval.asked_from_device": "Το αίτημα προέρχεται από τη συσκευή {device}.",
   "approval.biometry.face": "το ξεκλείδωμα με πρόσωπο",
+  "approval.biometry.face_or_fingerprint": "το πρόσωπο ή το δακτυλικό σου αποτύπωμα",
   "approval.biometry.fingerprint": "το δακτυλικό σου αποτύπωμα",
   "approval.biometry.screen_lock": "το κλείδωμα οθόνης σου",
   "approval.biometry_timed_out": "Έληξε ο χρόνος για {biometry}. Δοκίμασε ξανά.",

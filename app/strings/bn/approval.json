@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। {time} বাকি।",
   "approval.asked_from_device": "এটি {device} থেকে এসেছে।",
   "approval.biometry.face": "মুখ দিয়ে আনলক",
+  "approval.biometry.face_or_fingerprint": "আপনার মুখ বা আঙুলের ছাপ",
   "approval.biometry.fingerprint": "আপনার আঙুলের ছাপ",
   "approval.biometry.screen_lock": "আপনার স্ক্রিন লক",
   "approval.biometry_timed_out": "{biometry}-এর সময় শেষ হয়েছে। আবার চেষ্টা করুন।",

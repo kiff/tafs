@@ -100,6 +100,7 @@
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
     <string name="approval_biometry_face">odemknutí obličejem</string>
+    <string name="approval_biometry_face_or_fingerprint">váš obličej nebo otisk prstu</string>
     <string name="approval_biometry_fingerprint">váš otisk prstu</string>
     <string name="approval_biometry_screen_lock">váš zámek obrazovky</string>
     <string name="approval_biometry_timed_out">Čas pro %1$s vypršel. Zkuste to znovu.</string>

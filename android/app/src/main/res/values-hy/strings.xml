@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
+    <string name="approval_biometry_face_or_fingerprint">ձեր դեմքը կամ մատնահետքը</string>
     <string name="approval_biometry_fingerprint">ձեր մատնահետքը</string>
     <string name="approval_biometry_screen_lock">ձեր էկրանի կողպումը</string>
     <string name="approval_biometry_timed_out">Ժամանակը սպառվեց՝ %1$s։ Փորձեք նորից։</string>

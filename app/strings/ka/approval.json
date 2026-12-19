@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა {time}.",
   "approval.asked_from_device": "მოთხოვნა მოდის მოწყობილობიდან: {device}.",
   "approval.biometry.face": "სახით განბლოკვა",
+  "approval.biometry.face_or_fingerprint": "თქვენი სახე ან თითის ანაბეჭდი",
   "approval.biometry.fingerprint": "თქვენი თითის ანაბეჭდი",
   "approval.biometry.screen_lock": "თქვენი ეკრანის ჩაკეტვა",
   "approval.biometry_timed_out": "ამოიწურა დრო: {biometry}. სცადეთ ხელახლა.",

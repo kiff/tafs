@@ -25,6 +25,7 @@
   "approval.ask_wait_left": "Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch {time}.",
   "approval.asked_from_device": "Das kommt von {device}.",
   "approval.biometry.face": "der Entsperrung per Gesicht",
+  "approval.biometry.face_or_fingerprint": "deinem Gesicht oder Fingerabdruck",
   "approval.biometry.fingerprint": "deinem Fingerabdruck",
   "approval.biometry.screen_lock": "deiner Displaysperre",
   "approval.biometry_timed_out": "Zeitüberschreitung bei {biometry}. Versuch es erneut.",

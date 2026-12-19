@@ -98,6 +98,7 @@
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
+    <string name="approval_biometry_face_or_fingerprint">arcod vagy ujjlenyomatod</string>
     <string name="approval_biometry_fingerprint">ujjlenyomatod</string>
     <string name="approval_biometry_screen_lock">képernyőzárad</string>
     <string name="approval_biometry_timed_out">Időtúllépés: %1$s. Próbáld újra.</string>
