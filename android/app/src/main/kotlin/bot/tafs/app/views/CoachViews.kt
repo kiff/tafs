@@ -820,13 +820,14 @@ private fun NoticeCard(c: SetupComponent) {
  */
 @Composable
 private fun NoticeRows(c: SetupComponent) {
-  c.cardTitle?.takeIf { it.isNotBlank() && c.linesError == null }?.let {
+  // Every word as served words are drawn (KiffMapping.visible, shownLines): direction marks out, a line left empty dropped.
+  c.cardTitle?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() && c.linesError == null }?.let {
     Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NOTICE_CARD_TITLE))
   }
   c.rowsByRule().forEach { (title, under) ->
     title?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 6.dp).testTag(NOTICE_RULE_TITLE)) }
     under.forEach { card ->
-      card.lines.filter { it.isNotBlank() }.forEach { line ->
+      bot.tafs.app.kiff.KiffMapping.shownLines(card.lines).forEach { line ->
         Text(line, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_ROW))
       }
     }

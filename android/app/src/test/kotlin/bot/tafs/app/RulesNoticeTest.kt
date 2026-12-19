@@ -93,6 +93,35 @@ class RulesNoticeTest {
   }
 
   /**
+   * KIFF's and the rule's words are drawn as served words are (KiffMapping.visible, shownLines): a direction mark is never drawn,
+   * and a line or title left empty by that is dropped, as on the iPhone.
+   */
+  @Test fun aNoticesRowsAreDrawnWithoutDirectionMarksAndNoLineLeftEmpty() {
+    val notice = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1",
+       "rules":[{"tool":"list_charges","title":"Reading\u202E charges"},{"tool":"create_refund","title":"\u200F"}],
+       "card_title":"\u2066\u2069",
+       "cards":[{"id":"c-read","rule":0,"lines":["May read\u202E your charges","\u200E"]},{"id":"c-refund","rule":1,"lines":["May refund"]}]}
+    """.trimIndent())
+    compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }
+    val text = { tag: String -> compose.onAllNodesWithTag(tag).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString() } }
+    assertEquals(listOf("Reading charges"), text(bot.tafs.app.views.NOTICE_RULE_TITLE))
+    assertEquals(listOf("May read your charges", "May refund"), text(bot.tafs.app.views.NOTICE_ROW))
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).fetchSemanticsNodes().size)
+  }
+
+  /** Rows served on a notice with no rules list aren't a rules notice's: none is drawn, only its text. */
+  @Test fun rowsOnANoticeWithNoRulesAreNotDrawn() {
+    val notice = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"n-1","text":"A note.","card_title":"Refunds","rows_digest":"d1","cards":[{"id":"c1","lines":["Coach's own line"]}]}
+    """.trimIndent())
+    compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }
+    compose.onNodeWithText("A note.").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_ROW).fetchSemanticsNodes().size)
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).fetchSemanticsNodes().size)
+  }
+
+  /**
    * KIFF couldn't word the Cards (`lines_error`): KIFF's card title isn't drawn as if they were worded, the lead-in still is,
    * and every row served is still drawn under its rule, never left out or shown as whole.
    */

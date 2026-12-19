@@ -943,8 +943,11 @@ data class SkippedFiring(
   val words: String = "",
 )
 
-/** Whether tafs cloud serves this notice with KIFF's rows (or why it has none): then those rows are drawn under its lead-in. */
-fun SetupComponent.servesRows(): Boolean = cards != null || linesError != null
+/**
+ * Whether tafs cloud serves this notice with KIFF's rows (or why it has none): then those rows are drawn under its lead-in. Only
+ * over a rules list, as tafs cloud serves rows only on a rules notice: rows on any other notice aren't a rules notice's.
+ */
+fun SetupComponent.servesRows(): Boolean = (cards != null || linesError != null) && rules is kotlinx.serialization.json.JsonArray
 
 /**
  * A rules notice's rows as drawn: for each rule, in order, its title and the Cards under it; then the Cards under no rule (or a
@@ -956,7 +959,8 @@ fun SetupComponent.rowsByRule(): List<Pair<String?, List<NoticeRowCard>>> {
   val titled = rules.indices.mapNotNull { i ->
     val under = all.filter { it.rule == i }
     if (under.isEmpty()) null
-    else ((rules[i] as? kotlinx.serialization.json.JsonObject)?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNullSafe() to under
+    else ((rules[i] as? kotlinx.serialization.json.JsonObject)?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNullSafe()
+      ?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() } to under
   }
   val loose = all.filter { it.rule == null || it.rule !in rules.indices }
   return titled + if (loose.isEmpty()) emptyList() else listOf<Pair<String?, List<NoticeRowCard>>>(null to loose)
