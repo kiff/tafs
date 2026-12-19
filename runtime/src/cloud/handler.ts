@@ -17,7 +17,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
@@ -88,7 +88,7 @@ import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToo
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, markUpgradeSeen, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
@@ -212,6 +212,7 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/suggestions             the account's "Show suggestions" setting, with its words
  *   GET  /v1/me/ai-consent              whether this person allowed AI use, with the consent screen's words
  *   POST /v1/me/ai-consent              {version}: they allow it; DELETE withdraws it (docs/accounts.md)
+ *   POST /v1/me/ai-consent/upgrade-seen {version}: Not now on what's new, kept for that version on their record
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
@@ -1157,6 +1158,15 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       // Their tafs follow at once: paused on a withdrawal, resumed (and what waited started) on a yes.
       if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${errorKind(err)}`));
     }
+    return { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "ai-consent" && parts[3] === "upgrade-seen" && method === "POST") {
+    // Not now on what's new (consent.ts markUpgradeSeen): kept on the person's record, so no app keeps it on a device.
+    const me = await person(event, deps);
+    const lang = langOf(event);
+    if (!deps.coach) throw new HTTPError(503, "the consent can't be kept here");
+    const seen = await markUpgradeSeen(deps.coach, me.tenantID, me.subject, parseBody(event).version, deps.now?.() ?? new Date());
+    if (seen === "stale") throw new HTTPError(409, "the consent's words changed: read them again", { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) });
     return { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "page-consent" && (method === "GET" || method === "POST" || method === "DELETE")) {
@@ -4853,11 +4863,17 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
   if (c && c.type === "approval" && "may_do" in c) { const { may_do: _dropped, ...rest } = c as Record<string, unknown>; return rest; }
-  // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
-  // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
-  // sent too (withoutMoneyLines); its text keeps them. Each rule's gate is said in the text from its data (withGateWords).
-  if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
-    const { limit_lines: _given, ...given } = c as Record<string, unknown>;
+  // A notice's row keys are tafs cloud's own (its rows, their title and digest, why there are none; and `limit_lines`, which
+  // the apps once read): any a notice brings are Coach's, and are dropped on every notice, rules or none, switch on or
+  // off (withoutRows), so no app draws Coach's words as KIFF's rows. noticeRowsShown sets them afterwards where they're
+  // KIFF's. A rules notice's own lines about a money tool are dropped from what's sent too (withoutMoneyLines); its text
+  // keeps them. Each rule's gate is said in the text from its data (withGateWords).
+  if (c && c.type === "notice" && ROW_KEYS.some((k) => k in c)) {
+    const given = withoutRows(c as Record<string, unknown>);
+    if (!("rules" in given)) return given;
+  }
+  if (c && c.type === "notice" && "rules" in c) {
+    const given = withoutRows(c as Record<string, unknown>);
     // The gates in the notice's own language (its `lang`, the owner's), as Approve checks them (approval.ts gatesUnsaidOf), so
     // what's served is what's stored: never a second gate in the reader's app language.
     const own = typeof given.lang === "string" ? given.lang.trim().toLowerCase() : "";
@@ -7326,7 +7342,9 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
   const shown = events.findLast((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | null)?.id === card.agrees && (e.body as { type?: unknown }).type === "notice");
   // No such notice: the blind-Agree check answers it.
   if (!shown) return undefined;
-  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: shown.body as ThreadComponent["component"] };
+  // The stored notice as Coach wrote it, less any row key it brings (withoutRows): the rows an Agree stands on are only
+  // ever the ones built here, never a digest or a lines_error of Coach's.
+  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: withoutRows(shown.body as Record<string, unknown>) as ThreadComponent["component"] };
   noticeEvents.set(c, events);
   await noticeRowsShown(event, me, taf, [c], deps);
   const rows = c.component as { lines_error?: unknown; rows_digest?: unknown };

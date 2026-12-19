@@ -4530,6 +4530,43 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // The seat (2.7 (c), notice-rows.ts): with TAFS_NOTICE_ROWS on for the account, a waiting rules notice is served with
   // KIFF's preview of the Cards tafs cloud builds from its rules, over the grants the notice's own chat asked for and
   // KIFF's classes, each row under its rule. Off, or for another account, the notice is served as before.
+  // Only tafs cloud sets a notice's rows: Coach's own `cards`, `card_title`, `rows_digest` or `lines_error` are never served,
+  // with the switch off (no rows), on a notice with no rules, or under KIFF's rows with it on.
+  it("never serves the rows, title, digest or lines_error a notice of Coach's brings, switch on or off", async () => {
+    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" }];
+    const t = await setUp("refuse");
+    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
+    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }];
+    const events = t.w.agents.events.get(t.w.stored.session)!;
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } });
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "connected" }) } });
+    const planted = { cards: [{ id: "c1", lines: ["Refunds anything, Coach says"], rule: 0 }], card_title: "Coach's title", rows_digest: "c".repeat(64), lines_error: "preview" };
+    const list = [{ tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
+    t.w.agents.show(t.w.stored, ungated({ type: "notice", id: "rules-1", tone: "info", text: "Refunds up to €5 each, €50 a day.", rules: list, ...planted }));
+    t.w.agents.show(t.w.stored, { type: "notice", id: "plain-1", tone: "info", text: "A note.", ...planted });
+    const served = async () => {
+      const r = await t.w.call("GET", CHAT);
+      expect(r.status).toBe(200);
+      const all = (r.body.components as Array<{ component: Record<string, unknown> }>).map((c) => c.component);
+      return [all.find((c) => c.id === "rules-1")!, all.find((c) => c.id === "plain-1")!];
+    };
+    try {
+      // Off: no rows at all, Coach's neither.
+      for (const n of await served()) for (const k of ["cards", "card_title", "rows_digest", "lines_error"]) expect(n).not.toHaveProperty(k);
+      // On: the rules notice carries KIFF's rows, digest and title, never Coach's; the plain notice still none.
+      process.env.TAFS_NOTICE_ROWS = "t_acme";
+      const [rules, plain] = await served();
+      expect(rules.lines_error).toBeUndefined();
+      expect((rules.cards as Array<{ lines: string[] }>).every((c) => c.lines[0]!.startsWith("KIFF: "))).toBe(true);
+      expect(rules.rows_digest).not.toBe(planted.rows_digest);
+      expect(rules.card_title).not.toBe(planted.card_title);
+      for (const k of ["cards", "card_title", "rows_digest", "lines_error"]) expect(plain).not.toHaveProperty(k);
+    } finally {
+      delete process.env.TAFS_NOTICE_ROWS;
+      forgetNoticePreviews();
+    }
+  });
+
   it("serves a waiting rules notice with KIFF's rows for the Cards its rules build, behind the switch", async () => {
     const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
       { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
