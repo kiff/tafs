@@ -55,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -366,6 +367,10 @@ enum class Tab(private val named: () -> String, val icon: Int) {
 
 /** Test tags for the tap install's Install and Cancel. */
 internal const val TAP_INSTALL = "tap-install"
+/** The built Cards' screen (`built_cards`): each Card's lines, its Approve and its Cancel. */
+internal const val BUILT_CARD = "built-card"
+internal const val BUILT_CARDS_APPROVE = "built-cards-approve"
+internal const val BUILT_CARDS_CANCEL = "built-cards-cancel"
 internal const val TAP_INSTALL_CANCEL = "tap-install-cancel"
 
 @Composable
@@ -502,6 +507,28 @@ fun RootView(model: AppModel) {
       text = { Text(ask.message) },
       confirmButton = { TextButton({ model.answerTapInstall(true) }, Modifier.testTag(TAP_INSTALL).confirms()) { Text(Words.Version.install, color = Theme.amber) } },
       dismissButton = { TextButton({ model.answerTapInstall(false) }, Modifier.testTag(TAP_INSTALL_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
+      containerColor = Theme.panel,
+    )
+  }
+  // The Cards tafs cloud built from the agreed rules (`built_cards`): KIFF's words for exactly what's signed, on their own screen
+  // after the card's Approve. Approve here goes to the fingerprint; dismissed any other way, it's Cancel, and nothing is signed.
+  val builtCards by model.builtCardsShown.collectAsState()
+  builtCards?.let { ask ->
+    DriveAlert(
+      onDismissRequest = { model.answerBuiltCards(false) },
+      title = { Text(ask.title) },
+      text = {
+        androidx.compose.foundation.layout.Column(
+          Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+          verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        ) {
+          ask.lines.forEach { card ->
+            androidx.compose.foundation.layout.Column(Modifier.testTag(BUILT_CARD)) { card.forEach { Text(it) } }
+          }
+        }
+      },
+      confirmButton = { TextButton({ model.answerBuiltCards(true) }, Modifier.testTag(BUILT_CARDS_APPROVE).confirms()) { Text(Words.Approval.approve, color = Theme.amber) } },
+      dismissButton = { TextButton({ model.answerBuiltCards(false) }, Modifier.testTag(BUILT_CARDS_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
   }
@@ -841,7 +868,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       sendChat = { text, tafId, withFiles, onNotSent -> model.sendChat(text, tafId, withFiles, onNotSent) },
       issuer = model.issuer,
       doors = doorActions,
-      connections = ConnectionActions(refresh = model::refreshConnections, disconnect = model::disconnect, disconnectUnused = model::disconnectUnused, reconnect = model::startReconnect, reconnectId = model::startReconnectId, replaceKey = model::openReplaceKey, siteSignIn = model::openSiteSignIn),
+      connections = ConnectionActions(disconnect = model::disconnect, disconnectUnused = model::disconnectUnused, reconnect = model::startReconnect, reconnectId = model::startReconnectId, replaceKey = model::openReplaceKey, siteSignIn = model::openSiteSignIn),
       stopChat = model::stopChat,
       connectAgain = model::startConnectAgain,
       retryUnsent = model::retryUnsent,

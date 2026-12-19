@@ -199,6 +199,12 @@ enum Words {
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
+        /// The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.
+        static func askStale(device: String) -> String { Words.line("approval.ask_stale", device) }
+        /// This request changed after {device} asked. Nothing was approved: ask again from {device} to see the new one.
+        static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
+        /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
+        static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
@@ -237,6 +243,8 @@ enum Words {
         static var continueWithout: String { Words.line("approval.continue_without") }
         /// This device can't approve. Approve on another device signed in to your account.
         static var deviceCanNotApproveApprove: String { Words.line("approval.device_can_not_approve_approve") }
+        /// This device can't approve this. Approve it on your phone.
+        static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
         /// Face ID
@@ -1026,8 +1034,6 @@ enum Words {
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
             ///  for each {name}
             static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
-            ///  for each 
-            static var forEachJoin: String { Words.line("card.held.for_each_join") }
             ///  for {item}
             static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
             /// Over its limit of {count} calls: this would be the {nth}

@@ -93,10 +93,18 @@ export const TOOLS: ToolDef[] = [
     description: "Stops a run of a taf. Its held calls are withdrawn in KIFF, and nothing more is sent. KIFF holds each stop for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
-    name: "taf_pause", line: "Pause or resume a taf's schedule",
-    properties: { taf: TAF, action: { type: "string", enum: ["pause", "resume"] } },
-    required: ["taf", "action"],
-    description: "Pauses a taf's schedule, or resumes it. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+    name: "taf_pause", line: "Pause a taf's schedule",
+    properties: { taf: TAF, action: { type: "string", enum: ["pause"] } },
+    required: ["taf"],
+    description: "Pauses a taf's schedule: it stops starting on its own. Resuming is taf_resume, asked on its own. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+  },
+  {
+    // Not a reduction: a resume restarts what runs, so it is never among Coach's own tools that KIFF adds with no new
+    // signature (KIFF's list), and the owner approves each one.
+    name: "taf_resume", line: "Resume a taf's schedule",
+    properties: { taf: TAF },
+    required: ["taf"],
+    description: "Resumes a taf's paused schedule: it starts on its own again. It never lifts a halt: a halted taf stays halted, and only the person lifts a halt, in tafs. Read tafs_state first, and tell the person, before you ask, whether the taf is halted and how much mail is held. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
     name: "taf_phone_line", line: "Propose a phone number for a taf",
@@ -326,6 +334,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   // Stopping and pausing act on a taf: each waits for the person's yes (Coach helps, the taf executes).
   { id: "coach-run-stop", actions: ["run_stop"], limit: 0, asks: true },
   { id: "coach-taf-pause", actions: ["taf_pause"], limit: 0, asks: true },
+  // A Card of its own, as every Card added later: resuming restarts what runs, so each waits for the person's yes.
+  { id: "coach-taf-resume", actions: ["taf_resume"], limit: 0, asks: true },
   { id: "coach-version-install", actions: ["version_install"], limit: 0, asks: true },
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
@@ -367,7 +377,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 /** Coach's tools in the four groups the tools step shows, in TOOLS' order within each. */
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
-  { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
+  { id: "run", tools: ["taf_task", "run_stop", "taf_pause", "taf_resume"] },
   { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api", "taf_phone_line"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
@@ -397,24 +407,14 @@ export interface CoachToolsStep {
 }
 
 /**
- * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each
- * tool's limit is its Card's (COACH_CARDS), never written by hand: a Card's limit a day, counted with
- * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
- * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
+ * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
+ * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
+ * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
  */
 export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
-  const limit = (tool: string): string => {
-    const card = COACH_CARDS.find((c) => c.actions.includes(tool));
-    if (!card) return "";
-    if (card.limit === 0) return card.asks ? w.cts_always_asks : "";
-    const other = card.actions.find((a) => a !== tool);
-    if (card.asks) return w.cts_up_to_asks(n(card.limit));
-    return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
-  };
   // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
   // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
   if (opts.newOnly) {
@@ -429,7 +429,7 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
       tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
-        return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
+        return { name: word(`cts_${t}`), does: word(`cts_${t}_does`), why: word(`cts_${t}_why`),
           tool: t, card: card.id, limit: card.limit, asks: card.asks, in_draft: !opts.drafted || opts.drafted.has(card.id) };
       }),
     })),

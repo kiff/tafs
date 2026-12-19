@@ -271,11 +271,11 @@ object KeptResults {
 
     companion object {
       fun of(context: Context): Stores = Stores(
-        thread = if (WATCH_V2 && KEEP_THREADS) KeptThreadStore.of(context) else null,
-        inbox = if (WATCH_V2) KeptInboxStore.of(context) else null,
+        thread = KeptThreadStore.of(context),
+        inbox = KeptInboxStore.of(context),
         marks = PreferencesMarkStore(context),
-        cache = if (WATCH_V2) KeystoreCacheStore(context) else null,
-        drafts = if (WATCH_V2) PreferencesDraftStore(context) else null,
+        cache = KeystoreCacheStore(context),
+        drafts = PreferencesDraftStore(context),
         tile = EncryptedTileStore.of(context),
         // Recordings, and the pins, the last calls and the Talk tile's names, which the app keeps apart from these stores.
         others = {

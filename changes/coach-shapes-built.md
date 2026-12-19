@@ -1,0 +1,1 @@
+- **tafs cloud:** where a phone signs the Cards tafs cloud builds, Coach's draft is only which tools the taf gets: every check of a Card's shape reads the built set, which is what's signed. A phone can now sign the built set with an app's tools or key too, in one approval (`built_combined`). See [docs/secure-connection.md](docs/secure-connection.md).

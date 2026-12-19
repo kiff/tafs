@@ -125,7 +125,7 @@ class TabletScreenshots {
       sendChat = { _, _, _, _ -> }, issuer = "KIFF",
       doors = bot.tafs.app.views.DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = bot.tafs.app.views.CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-      connections = bot.tafs.app.views.ConnectionActions({}, { false }),
+      connections = bot.tafs.app.views.ConnectionActions({ false }),
     )
     compose.setContent {
       TafsTheme {
@@ -160,7 +160,7 @@ class TabletScreenshots {
     sendChat = { _, _, _, _ -> }, issuer = "KIFF",
     doors = bot.tafs.app.views.DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = bot.tafs.app.views.CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = bot.tafs.app.views.ConnectionActions({}, { false }),
+    connections = bot.tafs.app.views.ConnectionActions({ false }),
   )
 
   private fun page(state: bot.tafs.app.app.AppState) = compose.setContent {

@@ -250,6 +250,8 @@ final class TafsCloud {
             /// and those tools. None otherwise.
             var unitWords: String?
             var unitMissing: UnitMissing?
+            /// What's left of `limit` this window, as KIFF says it (never below zero): none where KIFF read no use.
+            var remaining: Value?
 
             struct UnitMissing: Decodable, Equatable, Sendable {
                 var tools: [String] = []
@@ -262,6 +264,7 @@ final class TafsCloud {
                 case extraRoom = "extra_room", baseLimit = "base_limit", roomWindowEnd = "room_window_end"
                 case pendingText = "pending_text"
                 case unitWords = "unit_words", unitMissing = "unit_missing"
+                case remaining
             }
         }
 
@@ -3722,10 +3725,6 @@ final class TafsCloud {
 
     /// Where KIFF posts the account's held calls, for tafs cloud to push to its phones.
     var alertsURL: URL { URL(string: "/v1/kiff/alerts", relativeTo: baseURL)!.absoluteURL }
-
-    /// Coach's tools (kiff/tafs#206): the MCP server KIFF's gateway calls, and the audience
-    /// its permits name.
-    var mcpURL: URL { URL(string: "/v1/mcp", relativeTo: baseURL)!.absoluteURL }
 
     /// What tafs cloud says after a phone registers: whether this person's phones are alerted
     /// (they may answer held calls), and whether tafs cloud holds a KIFF secret for the account.

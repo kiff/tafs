@@ -42,7 +42,7 @@ test("the first start reads as the Mac reads it, from tafs cloud's contract", ()
   assert.equal(s.listed, 2);
   assert.equal(together(s), true);
   const draft = s.requests.find((r) => r.id === "draft");
-  assert.equal(draft.cards, 20, "the draft's Cards in KIFF's words");
+  assert.equal(draft.cards, 21, "the draft's Cards in KIFF's words");
   assert.equal(readStart(JSON.stringify({ setup: { id: "x" }, start: SETUP_START.start })), undefined, "Coach exists");
   assert.equal(readStart("{}"), undefined);
   assert.equal(readStart("nope"), undefined);

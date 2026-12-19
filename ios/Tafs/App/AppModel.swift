@@ -9443,7 +9443,10 @@ final class AppModel: ObservableObject {
 
     /// The person's picks on a setup approval: kept, then KIFF's preview of the draft with them is read, so the lines drawn
     /// and signed are KIFF's. No picks: the draft as it is.
-    func pickKinds(_ picks: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
+    /// Only a pick KIFF offers for its grant is kept (`kind_choices`, as `ToolKinds.rows` keeps them), so one it doesn't serve
+    /// is never previewed or signed, whatever was asked (`servedPicks`). KIFF checks again at issue.
+    func pickKinds(_ asked: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
+        let picks = Self.servedPicks(asked, in: draft)
         let key = Self.kindPicksKey(draft)
         kindPicks[key] = picks.isEmpty ? nil : picks
         kindPickWhy[key] = nil
@@ -9485,6 +9488,13 @@ final class AppModel: ObservableObject {
         var said: [String: String] = [:]
         for card in kindPreviews[key]?.cards ?? [] { if let id = card.id, let digest = card.kindsSaid { said[id] = digest } }
         return KIFFClient.KindPicks(kinds: picks.mapValues(\.rawValue), kindsSaid: said)
+    }
+
+    /// The picks KIFF offers for their grants in `draft` (`kind_choices`); none without the draft.
+    nonisolated static func servedPicks(_ picks: [String: ToolKind], in draft: KIFFClient.AgentDraft?) -> [String: ToolKind] {
+        var served: [String: [String]] = [:]
+        for card in draft?.cards ?? [] { for g in card.grants ?? [] where served[g.action] == nil { served[g.action] = g.kindChoices ?? [] } }
+        return picks.filter { action, kind in served[action]?.contains(kind.rawValue) == true }
     }
 
     /// Whether this draft's version has a pick whose KIFF preview hasn't come: its confirm waits, signed by nothing.
@@ -13115,7 +13125,7 @@ enum Screenshots {
     /// with its replies counted against the day's limit. No money moves in the new samples, so no amount.
     static func cards(_ taf: Taf) -> [TafCard] {
         let support = TafCard(id: "sample-support", title: Words.Sample.Card.refundsStripe, rules: taf.card.rules,
-                              calls: CardTotal(limit: 40, used: 12, window: .day))
+                              calls: CardTotal(limit: 40, used: 12, window: .day, remaining: 28))
         return [support]
     }
 

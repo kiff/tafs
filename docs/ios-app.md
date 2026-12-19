@@ -1060,7 +1060,9 @@ A tool KIFF doesn't know (`kind_known: false`, its class irreversible only becau
 
 **On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_unknown: true`, on any floor, and the
 section counts every such row, as KIFF and the desktops do. Only where KIFF also serves `kind_floor: read` above the class (the app
-marks it read-only and the Card counts its calls) are its choices `read`, or its class and stricter, never `write` (`kindBelowFloor`):
+marks it read-only and the Card counts its calls) are its choices `read`, or its class's stricter kinds, never `write`. The choices
+are KIFF's own `kind_choices` for the grant, as served (`ToolKinds.choices(served:)`): never worked out here, and none served offers
+nothing:
 a tap there says `unknown_why` and offers "It only reads", whose line shows before OK keeps the pick. On any other floor a tap says
 `unknown_why_write`, with no button. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
 its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card

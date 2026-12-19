@@ -129,12 +129,6 @@ object ConnectionWords {
    */
   fun signedOut(g: Grant): String = g.statusWords?.takeIf { it.isNotBlank() } ?: Words.Connect.Status.signedOutPlain
 
-  /** The tools the taf has through it, in words; Coach's own reads are not the taf's. */
-  fun tools(g: Grant): String = g.request.tools.filter { it.tafs }.joinToString(" · ") { it.words }
-
-  /** What planque last did, as it writes it ("Approved from tafs on Android phone"). */
-  fun lastEvent(g: Grant): String? = g.events.lastOrNull()?.what?.takeIf { it.isNotBlank() }
-
 
   /**
    * Disconnect's question, naming the one taf it ends ([taf], or none once its taf was removed), and [alsoStops], the

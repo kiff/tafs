@@ -1,0 +1,3 @@
+- **Setup:** a refund or other money tool you agreed with no amount stays closed: Coach never drafts its Card open without your figures, and asks you for them first. A tool you agreed asks you each time, a write or a money tool as much as a read, is signed only on Cards where KIFF holds every call for you ([coach.md](docs/coach.md)).
+
+A count of 0 holds a write only where KIFF counts that write's calls: the Card grants it, the count has no `per`, and its `actions` are empty or name it. A 0 scoped to another action, per item, or on another Card leaves the write unasked, and the draft is refused.

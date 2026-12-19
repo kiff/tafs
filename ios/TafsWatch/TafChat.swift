@@ -41,7 +41,7 @@ struct TafChatPage: View {
     let taf: WatchTaf
     @ObservedObject var chat: CoachModel
     @State private var asking = false
-    /// The watch's own recording, behind `WatchVoice.on` (row 44, A): its text then opens Check before sending.
+    /// The watch's own recording (row 44, A): its text then opens Check before sending.
     @State private var recording = false
 
     var body: some View {
@@ -83,8 +83,8 @@ struct TafChatPage: View {
                 }
                 // Right under the newest message: the microphone and the keyboard (the owner's call 4).
                 ThreadInput(speak: Words.Chat.messageTaf(taf: taf.name), listen: {
-                    // The watch's own recording when it's on (row 44, A), else the system's dictation in one tap.
-                    if WatchVoice.on, chat.listensFirst {
+                    // The watch's own recording (row 44, A) where the chat listens first, else the system's dictation in one tap.
+                    if chat.listensFirst {
                         recording = true
                     } else {
                         Task { if await WatchDictation.talk(to: chat) { asking = true } }

@@ -24,7 +24,7 @@ import { GreetingError, greetingText, greetingWords } from "./greeting.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
 import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, steerTaken, untakenSteer } from "./steer.js";
-import { caseID, casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
+import { caseID, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -52,12 +52,6 @@ export interface DoorsConfig {
   secretsPrefix: string;
   /** The secret planque signs Slack messages with when it hands them over (POST /v1/doors/planque): the Slack door's. */
   planqueHandoffSecret?: string;
-  /**
-   * Whether doors keep cases at all (DOORS_KEEP_CASES, cases.ts). Off until the privacy page, the doors' impact
-   * assessment and the account export name what a case keeps: until then no door message makes one, and the case
-   * routes list none.
-   */
-  keepCases?: boolean;
   /**
    * Whether the owner's own door message goes to their run at work in the taf (steer.ts: TAFS_DOOR_STEER, and
    * TAFS_DOOR_STEER_TENANTS for some accounts only). Off: it starts its own run, as before.
@@ -243,7 +237,7 @@ export const CANT_DO = "TAFS_CANT_DO";
 export const FOR_OWNER = "TAFS_FOR_OWNER";
 
 /**
- * The line a door's taf ends its answer with, where cases are kept, to propose what becomes of the message: its kind,
+ * The line a door's taf ends its answer with, to propose what becomes of the message: its kind,
  * then one short sentence in its own words for the owner. The kinds are the proposal's shape, never a reading of the
  * mail: `reply` (the answer above is for the writer), `archive` (nothing to answer) or `needs_you` (it needs the owner's
  * judgment). Never sent to the writer, wherever it is (plain.ts withoutMarks).
@@ -268,7 +262,7 @@ export function proposalIn(output: string | undefined): { kind: ProposalKind; re
 }
 
 /**
- * A can't-do's draft, where cases are kept: what the taf wrote on the lines under its CANT_DO line, for the owner to send
+ * A can't-do's draft: what the taf wrote on the lines under its CANT_DO line, for the owner to send
  * as their own or not. Never sent by the taf. Empty when it wrote none.
  */
 export function cantDoDraft(output: string | undefined): string {
@@ -348,7 +342,7 @@ const proposalAsk = (ownerLang?: Lang) => `; last, on a line of its own that the
  * shows the message without that line (`parseDoorMessage`), stamped with its
  * door.
  */
-export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[], paired = true, cases = false, itemKey?: string, ownerLang?: Lang): string {
+export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[], paired = true, itemKey?: string, ownerLang?: Lang): string {
   const who = a.name ? `${a.name} <${a.from}>` : a.from;
   // On a door that answers any proven sender, someone not paired is whoever wrote to it: their address is proven,
   // nothing more, so the taf answers them about their own message only.
@@ -358,7 +352,7 @@ export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: strin
   // message is a knock, never a run). So the taf does what they ask within its job, reads included, and
   // answers with what they asked for. What went wrong is only "not now", never an error, a tool, an id or how anything
   // is connected.
-  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line ${FOR_OWNER}; only when nothing you could write would help them, answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, ${cases ? "and, on the lines under it, if you can, a short reply the owner could send them as their own, which only the owner sends" : "and nothing else"}, and tafs asks the owner while they get nothing; write plain text, with no Markdown (no asterisks, hash marks or bracketed links); if your answer leaves part of what they ask for a person (you tell them someone will look at it or follow up), end it with the line ${FOR_OWNER}, which they never see, and tafs keeps their message waiting for the owner${cases ? proposalAsk(ownerLang) : ""}`;
+  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line ${FOR_OWNER}; only when nothing you could write would help them, answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, ${"and, on the lines under it, if you can, a short reply the owner could send them as their own, which only the owner sends"}, and tafs asks the owner while they get nothing; write plain text, with no Markdown (no asterisks, hash marks or bracketed links); if your answer leaves part of what they ask for a person (you tell them someone will look at it or follow up), end it with the line ${FOR_OWNER}, which they never see, and tafs keeps their message waiting for the owner${proposalAsk(ownerLang)}`;
   // One conversation, one item: the key is the case's id (door, writer, thread's root), so a follow-up updates its item.
   const item = itemKey ? `; if you keep an item for this conversation, its key is ${itemKey}: create it once, and when that key is taken, update the item it names` : "";
   const subject = a.subject ? `Subject: ${a.subject}\n\n` : "";
@@ -522,7 +516,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const notes: string[] = [];
   if (a.attachments) notes.push(`It had ${a.attachments} attachment${a.attachments === 1 ? "" : "s"}; only its text was read.`);
   if (wasCut) notes.push(`It was cut at ${DOOR.maxChars.toLocaleString("en")} characters.`);
-  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes, door.keys.some((k) => k.id === a.from), await casesOn(ctx), caseID(door.id, a.from, a.threadKey), await ownerLangOf(ctx, tenant));
+  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes, door.keys.some((k) => k.id === a.from), caseID(door.id, a.from, a.threadKey), await ownerLangOf(ctx, tenant));
   // A thread is its sender's: the root is the sender's to write, so another's root never opens their chat.
   const threadKey = doorKeys.thread(tenant, taf.id, door.id, hash(a.from, a.threadKey));
   const prior = (await store.get(threadKey)) as { session?: string } | undefined;
@@ -888,7 +882,6 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   const app = door && appOf(cfg, door.app);
   const base = { run: runID, door: reply.door, app: door?.app ?? "", at: ctx.now.toISOString() };
   const text = taf ? replyText(taf, r, reply) : "";
-  const cases = await casesOn(ctx);
   // Each place the taf's results go, once: a place done on an earlier try isn't sent again.
   const done = new Set(reply.done ?? []);
   let retry = false;
@@ -906,12 +899,12 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       const { why: cantDoWhy, needs } = cantDo(r);
       // Where cases are kept: the taf's proposal and its own reason, and a can't-do's draft for the owner.
       // Archive means nothing to answer: with anything else written, it proposes nothing, and the answer goes as any other.
-      const said = cases ? proposalIn(r.output) : undefined;
+      const said = proposalIn(r.output);
       const proposal = said?.kind === "archive" && replyBody(r) ? undefined : said;
       const reason = proposal?.reason ? { reason: proposal.reason } : {};
       if (cantDoWhy) {
         // The draft, if the taf wrote one, is the owner's reply to send as their own: held, never sent by the taf.
-        const draft = cases && cantDoWhy !== "unfinished" ? cantDoDraft(r.output) : "";
+        const draft = cantDoWhy !== "unfinished" ? cantDoDraft(r.output) : "";
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: draft, at: ctx.now.toISOString(), cant_do: cantDoWhy, ...(needs ? { needs } : {}), ...reason });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, cantDoWhy, taf.name, whoOf(reply.name, reply.to), needs), `reply-${ref}`, "knock");
@@ -1359,7 +1352,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   // their own words in its place (cases.ts). Only a reply the taf sends on its own carries the line.
   const draft = heldDraft(held, taf.writesFor);
   let text = draft;
-  // A writer the taf couldn't answer has no draft unless it wrote the owner one (where cases are kept): without one,
+  // A writer the taf couldn't answer has no draft unless it wrote the owner one: without one,
   // Send always takes the owner's own words.
   const own = action === "send" && ((Boolean(held.cant_do) && !held.text) || (typeof body.text === "string" && body.text !== held.text && body.text !== draft));
   if (own) {

@@ -67,7 +67,7 @@ export function rowsDigest(cards: readonly unknown[]): string {
 
 /**
  * The notice as served with its rows: KIFF's preview Cards, each exactly as KIFF sent it plus `rule`, in the built
- * order; KIFF's `card_title`; and the rows' digest. Its `limit_lines` (tafs cloud's own words) go: KIFF's lines say it.
+ * order; KIFF's `card_title`; and the rows' digest. Any `limit_lines` it brings (Coach's) goes, as in withLine.
  * A preview whose Cards aren't the built ones, by id, is no row the owner can agree to (`preview`).
  */
 export function withRows(notice: Record<string, unknown>, built: readonly Built[], brief: Brief, rules: readonly AgreedRule[], preview: { card_title?: unknown; cards: unknown[] }): Record<string, unknown> {
