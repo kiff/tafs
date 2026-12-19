@@ -69,6 +69,21 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(Offering.visible(" Pro "), " Pro ")
         XCTAssertNil(PlanqueClient.Grant.shown("\u{FEFF}\u{00AD}"))
         XCTAssertEqual(PlanqueClient.Grant.shown("Refunds"), "Refunds")
+        // B2i: tafs cloud's other blank characters are no words alone, and stay as sent inside real words.
+        for blank in ["\u{3164}", "\u{115F}\u{1160}", " \u{FFA0} ", "\u{2800}", "\u{034F}", "\u{FE0F}", "\u{1D173}\u{1BCA0}"] {
+            XCTAssertTrue(KIFFMapping.showsNothing(blank), "B2i: \(blank.unicodeScalars.map { String($0.value, radix: 16) })")
+        }
+        XCTAssertFalse(KIFFMapping.showsNothing("\u{2764}\u{FE0F}"), "an emoji with its variation selector shows")
+        XCTAssertEqual(KIFFMapping.shownText(" \u{2764}\u{FE0F} "), "\u{2764}\u{FE0F}", "drawn as sent, its selector kept")
+        // A served word (`Handling.shown`) of only those is none too, so a rules notice's Card line or rule title of
+        // only U+3164 is no row and no heading: Agree never stands on it.
+        XCTAssertNil(TafsCloud.Handling.shown("\u{3164}"))
+        XCTAssertNil(TafsCloud.Handling.shown(" \u{115F}\u{1160} "))
+        XCTAssertEqual(TafsCloud.Handling.shown("Hi \u{2764}\u{FE0F}"), "Hi \u{2764}\u{FE0F}")
+        let card = try JSONDecoder().decode(SetupComponent.NoticeCard.self, from: Data(#"{"lines":["\u3164","Refunds up to 50 EUR"," \u2800 "]}"#.utf8))
+        XCTAssertEqual(card.kiffShown, ["Refunds up to 50 EUR"], "a line of only U+3164 or U+2800 is no row")
+        let rules = try JSONDecoder().decode(SetupComponent.RuleCount.self, from: Data(#"[{"title":"\u3164"},{"title":"Refunds"}]"#.utf8))
+        XCTAssertEqual(rules.titles, [nil, "Refunds"], "a rule title of only U+3164 is no heading")
         // A moved check and a Setup approval's sign words: words that draw nothing are none.
         XCTAssertNil(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"\u200b"}"#.utf8)).value)
         XCTAssertEqual(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"Check: x"}"#.utf8)).value?.words, "Check: x")
