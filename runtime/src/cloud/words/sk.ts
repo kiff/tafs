@@ -187,6 +187,7 @@ export const sk: Words = {
   version_money_write_closed: "Túto verziu zatiaľ nemožno použiť: jeden z jej nástrojov presúva peniaze, ale jej Card to nedovoľuje. Coach môže jej Card navrhnúť znova. Nič sa nezmenilo.",
   approval_rules_line_figure: (figure: string) => `Pravidlá, s ktorými ste súhlasili, uvádzajú ${figure}, ale žiadny limit v nich nie je ${figure}, takže by ho žiadna Card nedodržala. Nič nebolo schválené. Coach pravidlá ukáže znova, aby ste s nimi najprv súhlasili.`,
   approval_rules_unsaid: "Pravidlá, s ktorými ste súhlasili, neuvádzali každý limit, ktorý táto Card obsahuje. Nič nebolo schválené. Coach pravidlá ukáže znova s každým limitom, aby ste s nimi najprv súhlasili.",
+  approval_rules_gates_unsaid: "Pravidlá, s ktorými ste súhlasili, neuvádzali, kedy sa vás každý nástroj opýta, pokračuje alebo je zamietnutý, ako to robí táto Card. Nič nebolo schválené. Coach znova ukáže pravidlá s týmto údajom, aby ste najprv súhlasili.",
   approval_rules_unagreed: "Coach to pripravil skôr, než ste súhlasili s pravidlami, ktoré ukázal. Nič nebolo schválené. Najprv s pravidlami súhlaste a Coach to pripraví znova.",
   approval_rules_required: "Coach to pripravil bez toho, aby vám ukázal pravidlá, s ktorými máte súhlasiť. Nič nebolo schválené. Coach vám najprv ukáže pravidlá.",
   approval_rules_first: "Najprv pravidlá: odsúhlaste ich a Coach vám ukáže schválenie.",

@@ -194,6 +194,7 @@ export const ja: Words = {
   version_money_write_closed: "このバージョンはまだ使えません。このバージョンのツールの1つはお金を動かしますが、Cardがそれを許可していません。CoachがCardをもう一度作成できます。何も変更されていません。",
   approval_rules_line_figure: (figure: string) => `あなたが合意したルールには${figure}と書かれていますが、その中に${figure}という上限はないため、どのCardもそれを守りません。何も承認されていません。Coachがルールをもう一度表示するので、先に合意してください。`,
   approval_rules_unsaid: "あなたが合意したルールには、このCardのすべての上限が書かれていませんでした。何も承認されていません。Coachが各上限を含めたルールをもう一度表示するので、先に合意してください。",
+  approval_rules_gates_unsaid: "同意したルールには、このCardのとおり各ツールがいつ確認するか、進めるか、拒否されるかが書かれていませんでした。何も承認されていません。Coachがそれを含めてルールをもう一度表示しますので、先に同意してください。",
   approval_rules_unagreed: "Coachは、表示したルールにあなたが合意する前にこれを作成しました。何も承認されていません。先にルールに合意すると、Coachが下書きを作り直します。",
   approval_rules_required: "Coachは、合意するルールを表示せずにこれを作成しました。何も承認されていません。Coachが先にルールを表示します。",
   approval_rules_first: "まずルールです。同意すると、Coachが承認を表示します。",

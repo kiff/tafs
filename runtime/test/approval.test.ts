@@ -4954,7 +4954,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       shown.lang = lang;
       off.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
       const r = await off.tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesGatesUnsaid });
       expect(String(r.answer)).toContain(`"${line}"`);
       expect(String(r.answer)).toContain("Change no rule");
       expect(off.s.checks).toEqual([]);

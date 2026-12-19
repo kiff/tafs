@@ -1380,6 +1380,7 @@ export function approvalWords(lang: Lang = "en") {
     rulesFigures: w.approval_rules_figures,
     rulesLineFigure: w.approval_rules_line_figure,
     rulesUnsaid: w.approval_rules_unsaid,
+    rulesGatesUnsaid: w.approval_rules_gates_unsaid,
     rulesUnagreed: w.approval_rules_unagreed,
     rulesRequired: w.approval_rules_required,
     criticalKey: w.approval_critical_key,
@@ -1700,7 +1701,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     if (ungated === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "gates_unread" };
     if (ungated.length > 0) {
       console.log(`approval rules: gates the notice's words don't say: ${ungated.length}`);
-      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesUnsaid, code: "rules_gates_unsaid" };
+      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesGatesUnsaid, code: "rules_gates_unsaid" };
     }
     return undefined;
   }

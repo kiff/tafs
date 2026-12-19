@@ -1,0 +1,1 @@
+- When Approve refuses because the agreed rules didn't say when a tool asks you, goes ahead or is refused, its note now says exactly that.

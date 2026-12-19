@@ -187,6 +187,7 @@ export const sl: Words = {
   version_money_write_closed: "Te različice še ni mogoče uporabiti: eno od njenih orodij premika denar, a njena Card tega ne dovoli. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
   approval_rules_line_figure: (figure: string) => `Pravila, s katerimi ste se strinjali, navajajo ${figure}, vendar nobena omejitev v njih ni ${figure}, zato je noben Card ne bi upošteval. Nič ni bilo odobreno. Coach znova pokaže pravila, da se z njimi najprej strinjate.`,
   approval_rules_unsaid: "Pravila, s katerimi ste se strinjali, niso povedala vsake omejitve, ki jo ta Card vsebuje. Nič ni bilo odobreno. Coach znova pokaže pravila z vsako omejitvijo, da se z njimi najprej strinjate.",
+  approval_rules_gates_unsaid: "Pravila, s katerimi ste se strinjali, niso povedala, kdaj vas vsako orodje vpraša, nadaljuje ali je zavrnjeno, kot to počne ta Card. Nič ni bilo odobreno. Coach znova pokaže pravila s tem podatkom, da se najprej strinjate.",
   approval_rules_unagreed: "Coach je to pripravil, preden ste se strinjali s pravili, ki jih je pokazal. Nič ni bilo odobreno. Najprej se strinjajte s pravili in Coach bo to pripravil znova.",
   approval_rules_required: "Coach je to pripravil, ne da bi vam pokazal pravila, s katerimi naj se strinjate. Nič ni bilo odobreno. Coach vam najprej pokaže pravila.",
   approval_rules_first: "Najprej pravila: strinjajte se z njimi in Coach vam pokaže odobritev.",

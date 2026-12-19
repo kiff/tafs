@@ -193,6 +193,7 @@ export const fr: Words = {
   version_money_write_closed: "Cette version ne peut pas encore être utilisée : un de ses outils déplace de l'argent, mais sa Card ne le permet pas. Coach peut rédiger à nouveau sa Card. Rien n'a été modifié.",
   approval_rules_line_figure: (figure: string) => `Les règles que vous avez acceptées disent ${figure}, mais aucune de leurs limites n'est ${figure} : aucune Card ne la tiendrait. Rien n'a été approuvé. Coach montre à nouveau les règles, pour que vous les acceptiez d'abord.`,
   approval_rules_unsaid: "Les règles que vous avez acceptées ne disaient pas toutes les limites de cette Card. Rien n'a été approuvé. Coach montre à nouveau les règles avec chaque limite, pour que vous les acceptiez d'abord.",
+  approval_rules_gates_unsaid: "Les règles que vous avez acceptées ne disaient pas quand chaque outil vous demande, agit ou est refusé, comme le fait cette Card. Rien n'a été approuvé. Coach montre à nouveau les règles en le disant, pour que vous les acceptiez d'abord.",
   approval_rules_unagreed: "Coach a rédigé ceci avant que vous acceptiez les règles qu'il a montrées. Rien n'a été approuvé. Acceptez d'abord les règles, et Coach le rédige à nouveau.",
   approval_rules_required: "Coach a rédigé ceci sans vous montrer les règles à accepter. Rien n'a été approuvé. Coach vous montre d'abord les règles.",
   approval_rules_first: "D'abord les règles : acceptez-les, puis Coach vous montre l'approbation.",

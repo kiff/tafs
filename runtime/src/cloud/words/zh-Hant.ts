@@ -187,6 +187,7 @@ export const zhHant: Words = {
   version_money_write_closed: "此版本尚無法使用：它有一個工具會移動款項，但它的 Card 不允許這麼做。Coach 可以重新草擬它的 Card。沒有任何變更。",
   approval_rules_line_figure: (figure: string) => `您同意的規則寫著 ${figure}，但其中沒有任何上限是 ${figure}，因此沒有 Card 會遵守它。未核准任何內容。Coach 會再次顯示規則，供您先同意。`,
   approval_rules_unsaid: "您同意的規則沒有說明此 Card 所含的每一項上限。未核准任何內容。Coach 會再次顯示規則，並列出每一項上限，供您先同意。",
+  approval_rules_gates_unsaid: "您同意的規則沒有說明每個工具何時會先問您、直接進行或被拒絕，與此 Card 的做法不符。沒有任何項目獲得核准。Coach 會再次顯示含有這些說明的規則，請您先同意。",
   approval_rules_unagreed: "Coach 在您同意其顯示的規則之前就擬定了這份內容。未核准任何內容。請先同意規則，Coach 會重新擬定。",
   approval_rules_required: "Coach 擬定這份內容時沒有向您顯示要同意的規則。未核准任何內容。Coach 會先向您顯示規則。",
   approval_rules_first: "先看規則：您同意後，Coach 會顯示核准。",

@@ -187,6 +187,7 @@ export const vi: Words = {
   version_money_write_closed: "Chưa thể dùng phiên bản này: một công cụ của nó chuyển tiền, nhưng Card của nó không cho phép điều đó. Coach có thể soạn lại Card của nó. Chưa có gì thay đổi.",
   approval_rules_line_figure: (figure: string) => `Các quy tắc bạn đã đồng ý nêu ${figure}, nhưng không giới hạn nào trong đó là ${figure}, nên không Card nào giữ được nó. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc, để bạn đồng ý trước.`,
   approval_rules_unsaid: "Các quy tắc bạn đã đồng ý không nêu mọi giới hạn mà Card này có. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc kèm từng giới hạn, để bạn đồng ý trước.",
+  approval_rules_gates_unsaid: "Các quy tắc bạn đã đồng ý không nói khi nào mỗi công cụ hỏi bạn, tiếp tục hay bị từ chối, như Card này làm. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc kèm điều đó để bạn đồng ý trước.",
   approval_rules_unagreed: "Coach soạn mục này trước khi bạn đồng ý với các quy tắc nó đã hiển thị. Chưa có gì được phê duyệt. Hãy đồng ý với các quy tắc trước, rồi Coach soạn lại.",
   approval_rules_required: "Coach soạn mục này mà không hiển thị các quy tắc để bạn đồng ý. Chưa có gì được phê duyệt. Coach sẽ hiển thị các quy tắc cho bạn trước.",
   approval_rules_first: "Quy tắc trước: hãy đồng ý, rồi Coach sẽ hiển thị phần phê duyệt.",

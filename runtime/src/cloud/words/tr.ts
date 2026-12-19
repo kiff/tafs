@@ -187,6 +187,7 @@ export const tr: Words = {
   version_money_write_closed: "Bu sürüm henüz kullanılamaz: araçlarından biri para taşıyor ama Card'ı buna izin vermiyor. Coach, bu sürümün Card'ını yeniden hazırlayabilir. Hiçbir şey değiştirilmedi.",
   approval_rules_line_figure: (figure: string) => `Kabul ettiğiniz kurallar ${figure} diyor, ancak içlerinde ${figure} olan bir limit yok; bu yüzden hiçbir Card bunu tutmaz. Hiçbir şey onaylanmadı. Coach kuralları, önce kabul etmeniz için tekrar gösterir.`,
   approval_rules_unsaid: "Kabul ettiğiniz kurallar, bu Card'ın taşıdığı her limiti belirtmedi. Hiçbir şey onaylanmadı. Coach kuralları, önce kabul etmeniz için her limitle birlikte tekrar gösterir.",
+  approval_rules_gates_unsaid: "Kabul ettiğiniz kurallar, bu Card'ın yaptığı gibi her aracın ne zaman size sorduğunu, devam ettiğini veya reddedildiğini söylemiyordu. Hiçbir şey onaylanmadı. Coach bunu belirterek kuralları yeniden gösterir; önce siz kabul edin.",
   approval_rules_unagreed: "Coach bunu, gösterdiği kuralları kabul etmenizden önce hazırladı. Hiçbir şey onaylanmadı. Önce kuralları kabul edin, Coach onu yeniden hazırlar.",
   approval_rules_required: "Coach bunu, kabul etmeniz gereken kuralları size göstermeden hazırladı. Hiçbir şey onaylanmadı. Coach önce size kuralları gösterir.",
   approval_rules_first: "Önce kurallar: kabul edin, ardından Coach size onayı gösterir.",

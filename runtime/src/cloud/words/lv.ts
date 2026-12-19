@@ -187,6 +187,7 @@ export const lv: Words = {
   version_money_write_closed: "Šo versiju vēl nevar izmantot: viens no tās rīkiem pārvieto naudu, bet tās Card to neatļauj. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
   approval_rules_line_figure: (figure: string) => `Noteikumos, par kuriem vienojies, teikts ${figure}, bet neviens to limits nav ${figure}, tāpēc neviena Card to neievērotu. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus, lai tu vispirms tiem piekristu.`,
   approval_rules_unsaid: "Noteikumos, par kuriem vienojies, nebija minēti visi šīs Card limiti. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus ar katru limitu tajos, lai tu vispirms tiem piekristu.",
+  approval_rules_gates_unsaid: "Noteikumi, kuriem piekriti, nenorādīja, kad katrs rīks tev jautā, darbojas vai tiek noraidīts, kā to dara šī Card. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus ar to, lai tu vispirms piekristu.",
   approval_rules_unagreed: "Coach to sagatavoja, pirms tu piekriti noteikumiem, ko tas parādīja. Nekas netika apstiprināts. Vispirms piekrīti noteikumiem, un Coach sagatavos to no jauna.",
   approval_rules_required: "Coach to sagatavoja, neparādot tev noteikumus, kam piekrist. Nekas netika apstiprināts. Coach vispirms parādīs tev noteikumus.",
   approval_rules_first: "Vispirms noteikumi: piekrīti tiem, un Coach parādīs tev apstiprinājumu.",
