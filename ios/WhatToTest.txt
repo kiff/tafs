@@ -1,11 +1,13 @@
 What to test in this build (iPhone, iPad and Mac):
 
-1. Ask your phone. On a computer running tafs that can't approve on its own, start Coach. It asks your iPhone or iPad. The phone shows KIFF's own lines for starting Coach and signs only those, once you approve with Face ID or Touch ID.
+1. A taf's rules. When Coach asks you to agree to a taf's rules, each rule shows KIFF's own lines under it. Agree is offered only when every rule has them; otherwise there is nothing to sign.
 
-2. Once Coach exists. From the computer, ask again for Coach's tools. The phone shows its own Give step, with that step's Cards in KIFF's words, and gives them with one Face ID or Touch ID.
+2. The Cards Coach built. When Coach has built a taf's Cards, you approve them on KIFF's own preview of each Card, with a Face ID or Touch ID of their own.
 
-3. A paused computer. If three of a computer's asks are declined or go unanswered within an hour, it stops asking your phone and says so. The phone can't let it ask again yet: if this happens to you, tell us.
+3. A computer's ask for a connection. When a computer running tafs asks to connect an app through Coach, the phone shows the request from its own read and approves it with Face ID or Touch ID.
+
+4. What's left. A Card's "left" amount is KIFF's own count, not the limit less what the app counted.
 
 On a Mac, this app answers a computer's ask like an iPad, with Touch ID.
 
-Tell us anything that reads oddly, or any screen where you weren't sure what to do next.
+Tell us anything that reads oddly, any screen with empty lines or blank words, or any screen where you weren't sure what to do next.
