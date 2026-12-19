@@ -31,4 +31,25 @@ final class HeldShownVectorTests: XCTestCase {
             XCTAssertEqual(call.approvableOnce, expect["approve_once"] as? Bool ?? false, "\(id): approve once")
         }
     }
+
+    /// The table's next rows, held here until the vector carries them. B1e, B1f: KIFF's spaces as sent; a CR LF or a lone CR
+    /// one break on the card, a space on one line. B1g: U+2028 and U+2029 the same. B2g: words made only of U+200B, U+2060
+    /// or U+FEFF are no words (outcome, Refuse only); inside real words they're drawn as sent.
+    func testTheTablesNextRowsDrawAsTheySay() throws {
+        XCTAssertEqual(KIFFMapping.visible("  Over  the day's 20 calls "), "  Over  the day's 20 calls ")
+        XCTAssertEqual(KIFFMapping.visible("Sends to:\r\nshop A\rshop B"), "Sends to:  shop A shop B")
+        XCTAssertEqual(KIFFMapping.visibleLines("Sends to:\r\nshop A\rshop B"), "Sends to:\nshop A\nshop B")
+        XCTAssertEqual(KIFFMapping.visible("Sends to:\u{2028}shop A\u{2029}shop B"), "Sends to: shop A shop B")
+        XCTAssertEqual(KIFFMapping.visibleLines("Sends to:\u{2028}shop A\u{2029}shop B"), "Sends to:\nshop A\nshop B")
+        for none in ["\u{200B}", "\u{2060}\u{FEFF}", " \u{200B}\u{200E}\u{0007} "] {
+            XCTAssertTrue(KIFFMapping.showsNothing(none), "no words")
+        }
+        XCTAssertFalse(KIFFMapping.showsNothing("Over\u{200B}the limit"))
+        let hold = #"{"id":"e","subject":"a","action":"refund","created_at":"2026-11-14T18:00:00Z","reason_text":"\u200b\ufeff","breaches":[{"outcome":"limit_reached"}],"can_approve_once":true}"#
+        let e = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(hold.utf8))
+        XCTAssertNil(e.kiffReason, "B2g: no reason of KIFF's")
+        let call = KIFFMapping.held(e, tafID: UUID())
+        XCTAssertEqual(call.reason, KIFFMapping.outcomeText("limit_reached"))
+        XCTAssertFalse(call.approvableOnce, "B2g: Refuse only")
+    }
 }

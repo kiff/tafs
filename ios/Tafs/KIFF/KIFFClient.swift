@@ -848,8 +848,7 @@ final class KIFFClient {
         /// outcome's label and is Refuse only (`partlyRead`), as on every app. Decided on the text as drawn, never the raw one;
         /// KIFF's text itself is returned, so its readers draw it (`visible`, or `visibleLines`, which keeps its line breaks).
         var kiffReason: String? {
-            guard let reasonText,
-                  !KIFFMapping.visible(reasonText).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            guard let reasonText, !KIFFMapping.showsNothing(reasonText) else { return nil }
             return reasonText
         }
 

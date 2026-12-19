@@ -510,15 +510,23 @@ enum KIFFMapping {
     static func visible(_ text: String) -> String {
         var kept = String.UnicodeScalarView()
         for scalar in text.unicodeScalars where !FileText.isDirection(scalar) {
-            kept.append(FileText.isControl(scalar) ? " " : scalar)
+            // A control, or a Unicode line or paragraph separator (U+2028, U+2029), is a space on one line (table B, B1g).
+            kept.append(FileText.isControl(scalar) || scalar.value == 0x2028 || scalar.value == 0x2029 ? " " : scalar)
         }
         return String(kept)
     }
 
+    /// Words that show nothing once drawn: blank, or only direction marks, controls, line separators and the invisible
+    /// U+200B, U+2060 and U+FEFF. They are no words (table B's B2 rows, B2g). One of those inside real words is drawn as sent.
+    static func showsNothing(_ text: String) -> Bool {
+        visible(text).unicodeScalars.allSatisfy { [0x200B, 0x2060, 0xFEFF].contains($0.value) || $0.properties.isWhitespace }
+    }
+
     /// `visible`, keeping the text's line breaks: a held call's ask, which KIFF writes on several lines, is drawn on as
-    /// many. "\r\n" and "\r" are one break; every other control character still becomes a space.
+    /// many. "\r\n", "\r", U+2028 and U+2029 are one break (table B, B1f, B1g); every other control character still becomes a space.
     static func visibleLines(_ text: String) -> String {
         text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n").replacingOccurrences(of: "\u{2029}", with: "\n")
             .split(separator: "\n", omittingEmptySubsequences: false).map { visible(String($0)) }.joined(separator: "\n")
     }
 
