@@ -99,7 +99,7 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   schema, fix it as planque says and resend the same request with every tool:
   a tool dropped and added later is a second approval.
   Leave every other argument to the taf (arguments): its Card limits what
-  changes things; never narrow an argument to stand in for a limit. Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…; never "cents": cents are scale 2),
+  changes things; never narrow an argument to stand in for a limit. Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…, a unit unit_lookup reads from the item too; never "cent" or "cents": cents are scale 2),
   and make it required. Never a scale without its unit: KIFF refuses it at the owner's approval. The amount is only an argument the vendor's operation takes for the
   money it moves, in its own units, named from its fields as the vendor's docs give them, never one you make up. A tool that changes
   data but moves no money (posting a reply, moving a meeting, sharing a file)
