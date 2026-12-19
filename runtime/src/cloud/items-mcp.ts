@@ -18,6 +18,7 @@ import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from
 import { type ProductRead, buildProducts } from "./products.js";
 import type { ProductReadResult } from "./planque-products.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
+import { KIFF_SHOWN_ON_CARD, KIFF_SHOWN_ON_GRANT, KIFF_SHOWN_ON_LINE } from "./rules.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
@@ -183,10 +184,6 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
-    const ITEM_GRANT_SHOWN = [
-      "action", "title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown",
-      "gate", "gate_why", "gate_else", "gate_within", "gate_from", "gate_limit",
-    ];
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
     // Each check in turn, by name; the first that fails is the refusal. All of them hold for a Card that's right.
     const checks: Array<[ItemCardCheck, boolean]> = [
@@ -194,7 +191,7 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
       // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
       ["revises", c.revises === undefined || c.revises === c.id],
       ["unchanged", c.unchanged === undefined || typeof c.unchanged === "boolean"],
-      ["card_keys", only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged", "kinds_said"])],
+      ["card_keys", only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", ...KIFF_SHOWN_ON_CARD])],
       // No hold, ever: `hold_expiry` isn't among those keys, and this keeps it refused if that list ever grows.
       ["card_keys", c.hold_expiry === undefined],
       // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
@@ -206,10 +203,12 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
       // they're taken; every key that grants anything still has to be exactly tafs cloud's.
       // KIFF also marks each grant with its tool's class, floor, kind mark and app (withKindFloors), for the apps to draw,
       // and what it does with the grant's calls (card_gate.go: `gate` and its `gate_*` words, the apps' "may do" row).
-      ["grant_keys", grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => ITEM_GRANT_SHOWN.includes(k)))],
+      // Each of these lists is KIFF's one (rules.ts KIFF_SHOWN_*, pinned to KIFF's inForceGrantKeys), never a copy: a
+      // second copy missed the gate words, and every item draft was refused at Approve (19 Dec).
+      ["grant_keys", grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || KIFF_SHOWN_ON_GRANT.includes(k)))],
       ["actions", actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))],
       ["aggregates", aggs.length === 1],
-      ["count_keys", only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"])],
+      ["count_keys", only(agg, ["quantity", "limit", "window", ...KIFF_SHOWN_ON_LINE])],
       ["count_terms", agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day"],
     ];
     const failed = checks.find(([, ok]) => !ok);
