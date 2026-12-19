@@ -38,9 +38,10 @@ class AllowFromNowOnTest {
   private val signer = softwareSigner(auth)
   private val t0 = Instant.parse("2026-11-12T09:00:00Z")
 
-  private fun held(breaches: String = """[{"outcome":"per_action_exceeded","limit":15000,"quantity":"amount","unit":"EUR","scale":2}]""", kind: String = "") =
+  /** A held call as KIFF serves it, with its answer on "Allow this from now on" ([allowable]; null: a KIFF from before it). */
+  private fun held(breaches: String = """[{"outcome":"per_action_exceeded","limit":15000,"quantity":"amount","unit":"EUR","scale":2}]""", kind: String = "", allowable: Boolean? = true) =
     """{"id":"ce_9","subject":"refunds-1","action":"create_refund","title":"Refund a payment","entity_id":"ch_1","accounting_version":3,
-       "reason_text":"Over the Card's limit for one action","breaches":$breaches,"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"$kind}"""
+       "reason_text":"Over the Card's limit for one action","breaches":$breaches,"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"$kind${allowable?.let { ",\"allowable\":$it" } ?: ""}}"""
 
   private val home = """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}"""
 
@@ -124,16 +125,26 @@ class AllowFromNowOnTest {
     assertTrue("no request is made to draw it", transport.requestsTo(allow).isEmpty())
   }
 
-  @Test fun noButtonForACurrencyMismatch() = runTest {
-    // A currency the Card has no limit for is its own card, never a held call with this answer: that's Coach's to fix.
-    reads(held = held(kind = ""","kind":"card_unit""""))
-    val m = model()
-    assertTrue(m.state.value.held.none { m.state.value.offersAllow(it) })
+  /** Whether a Card change can lift the hold is KIFF's answer: on a hold the app would once have offered it, KIFF's no stands. */
+  @Test fun noButtonWhereKiffSaysNo() = runTest {
+    reads(held = held(allowable = false))
+    assertFalse(model().let { it.state.value.offersAllow(it.state.value.held.single()) })
   }
 
-  @Test fun noButtonForABreachNoCardChangeLifts() = runTest {
-    reads(held = held(breaches = """[{"outcome":"per_action_exceeded"},{"outcome":"something_new"}]"""))
+  /** A KIFF from before it serves `allowable`: no answer, no button. */
+  @Test fun noButtonWithoutKiffsAnswer() = runTest {
+    reads(held = held(allowable = null))
     assertFalse(model().let { it.state.value.offersAllow(it.state.value.held.single()) })
+  }
+
+  /** KIFF's yes on a hold one of whose fields didn't read: never offered, since the person couldn't see what it allows. */
+  @Test fun noButtonOnAHoldThatDoesntReadEvenWhereKiffSaysYes() = runTest {
+    reads(held = held(kind = ""","summary":["not words"]"""))
+    val m = model()
+    val call = m.state.value.held.single()
+    assertTrue(call.unreadable)
+    assertFalse(m.state.value.offersAllow(call))
+    assertFalse(m.openAllowNow(call))
   }
 
   @Test fun noButtonUntilKiffSaysItsLive() = runTest {
