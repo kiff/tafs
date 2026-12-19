@@ -77,6 +77,21 @@ class CallControlsTest {
     assertEquals("Phone", outputName(phone))
     assertEquals("Speaker", outputName(speaker))
     assertEquals("Pixel Buds Pro", outputName(buds))
+    // A nearby device names itself: its direction characters never draw, and a name that shows nothing is the app's word.
+    assertEquals("Pixel Buds Pro", outputName(CallOutput(8, CallOutput.Kind.Headset, "\u202EPixel Buds Pro\u202C")))
+    assertEquals(Words.Voice.Call.audio, outputName(CallOutput(9, CallOutput.Kind.Headset, "\u200B\u2066")))
+  }
+
+  @Test fun aSafeSpeakerBesideTheSpeakerIsNoSecondRowAndThePairStillSwitches() {
+    val outs = AndroidVoiceAudio.outputsOf(listOf(
+      Triple(1, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE, null),
+      Triple(2, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, null),
+      Triple(3, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE, null),
+    ))
+    assertEquals(listOf(phone, speaker), outs)
+    assertEquals(AudioTap.Switch(2), audioTap(outs, phone))
+    // Alone, the safe speaker is the loudspeaker.
+    assertEquals(listOf(CallOutput(3, CallOutput.Kind.Speaker)), AndroidVoiceAudio.outputsOf(listOf(Triple(3, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE, null))))
   }
 
   private var muted: Boolean? = null

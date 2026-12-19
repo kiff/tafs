@@ -428,8 +428,13 @@ private fun CallControl(icon: Int, name: String, fill: Color, ink: Color, tag: S
   }
 }
 
-/** An output's name: the device's own, or the app's word for the phone's earpiece and loudspeaker. */
-internal fun outputName(o: bot.tafs.app.kiff.CallOutput): String = o.name ?: when (o.kind) {
+/**
+ * An output's name: the device's own, as drawn ([bot.tafs.app.kiff.KiffMapping.visible]: no direction character, controls as
+ * spaces, since a nearby device names itself), or the app's word for the phone's earpiece and loudspeaker, and for a device whose
+ * name shows nothing.
+ */
+internal fun outputName(o: bot.tafs.app.kiff.CallOutput): String =
+  o.name?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) } ?: when (o.kind) {
   bot.tafs.app.kiff.CallOutput.Kind.Phone -> Words.Voice.Call.outputPhone
   bot.tafs.app.kiff.CallOutput.Kind.Speaker -> Words.Voice.Call.outputSpeaker
   else -> Words.Voice.Call.audio

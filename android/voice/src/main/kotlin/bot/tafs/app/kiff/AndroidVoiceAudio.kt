@@ -121,8 +121,9 @@ class AndroidVoiceAudio(
     if (mediaPlayback) return
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val device = am.availableCommunicationDevices.firstOrNull { it.id == id } ?: return
+      // Android may refuse the device: then the call stays where it was, and nothing is held as the person's pick.
+      if (!am.setCommunicationDevice(device)) return
       chosen = id
-      am.setCommunicationDevice(device)
       loudspeaker = device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
     } else {
       if (legacyOutputs(am).none { it.id == id }) return
@@ -482,7 +483,10 @@ class AndroidVoiceAudio(
      * The call's outputs from devices (id, type, the device's own name): one per device, and a name only for a device that has
      * one of its own. The phone's earpiece and loudspeaker are named by the app, never by the phone's model.
      */
-    fun outputsOf(devices: List<Triple<Int, Int, String?>>): List<CallOutput> = devices.mapNotNull { (id, type, name) ->
+    fun outputsOf(devices: List<Triple<Int, Int, String?>>): List<CallOutput> = devices.filterNot { (_, type, _) ->
+      // A phone that lists its safe speaker beside its speaker has one loudspeaker to offer, never two rows called Speaker.
+      type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE && devices.any { it.second == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+    }.mapNotNull { (id, type, name) ->
       val kind = outputKind(type) ?: return@mapNotNull null
       val own = name?.trim()?.takeIf { it.isNotEmpty() && kind != CallOutput.Kind.Phone && kind != CallOutput.Kind.Speaker }
       CallOutput(id, kind, own)

@@ -160,13 +160,15 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   after the hello, which always goes first.
 - **The call screen's three buttons** (Android, as the iPhone's): Mute (Unmute while muted), End call, and Audio, each a
   round button with its name under it (`VoiceViews.kt` `CallControl`). Audio's icon and name are the output in use: a
-  device's own name (headphones, a hands-free, a car, as `AudioDeviceInfo.productName` gives it), or "Phone" and "Speaker"
+  device's own name (headphones, a hands-free, a car, as `AudioDeviceInfo.productName` gives it, drawn with no direction
+  character, as any name from outside is), or "Phone" and "Speaker"
   for the phone's own earpiece and loudspeaker (`voice.call.output_phone`, `voice.call.output_speaker`), which Android
   names only by the phone's model; "Audio" before the call's audio has said. Its tap (`audioTap`): with only the phone's
   own two, it switches to the other, as a phone call does; with more, it lists them over the call, the one in use marked,
   and a pick plays the call there; with one, the line under the buttons says it's the only one for now
   (`voice.call.only_output`), for 4 seconds, read out by TalkBack. The outputs come from Android 12's communication
-  devices (`AndroidVoiceAudio.outputs`, `useOutput`); a pick holds while that device is connected, then the call's own
+  devices (`AndroidVoiceAudio.outputs`, `useOutput`; a safe speaker listed beside the speaker is one Speaker); a pick that
+  Android takes holds while that device is connected, then the call's own
   order picks again, and a device joining or leaving reads them again. Android 11 has no such list: Audio switches the
   earpiece and loudspeaker, or shows the headset the call is on alone (`CallControlsTest`).
 - **The call made small and Mute** (iPhone and iPad), as Android's: the chevron at the start side of the taf's name on the
