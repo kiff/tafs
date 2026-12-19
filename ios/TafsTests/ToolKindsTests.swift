@@ -33,6 +33,11 @@ final class ToolKindsTests: XCTestCase {
         {"action":"desk.read","title":"Read tickets","tool_class":"write","kind_floor":"read"}
         """), picks: ["desk.read": .read])
         XCTAssertFalse(picked[0].picked, "no read offered by KIFF: the pick isn't kept")
+        // The same rule where a pick is stored, so one KIFF doesn't offer is never previewed or signed.
+        let draft = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d9","agent_id":"a","status":"draft","version":"v1","cards":[{"id":"c","grants":[{"action":"desk.reply","tool_class":"write","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"desk.read","tool_class":"write","kind_floor":"read"}]}]}"#.utf8))
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .read, "desk.read": .read], in: draft), ["desk.reply": .read], "only a pick KIFF offers")
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .write], in: draft), [:], "write isn't offered on a read floor")
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .read], in: nil), [:], "no draft: nothing kept")
     }
 
     func testEachToolIsGroupedByKindKnownOrGuessedWithItsChoicesFromTheFloorUp() throws {

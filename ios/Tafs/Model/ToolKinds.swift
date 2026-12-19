@@ -131,8 +131,6 @@ enum ToolKinds {
         g.gateWhy == nil || g.gateWhy == "access" ? ToolKindRow.Gate.of(g.gate) : .missing
     }
 
-    /// From the floor up to delete; money stays money. On a `read` floor above a read class, `read` or the class and
-    /// stricter, never `write`: KIFF refuses a change there (`kindBelowFloor`).
     /// The kinds the person may pick: KIFF's own `kind_choices` for the grant, in its order, any kind this app doesn't know
     /// dropped. Never worked out here (the old ladder offered `write` on a `read` floor, which KIFF won't issue). None served
     /// is no choice: the row shows its kind, and nothing is offered to change it.
