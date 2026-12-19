@@ -157,6 +157,12 @@ final class KeyAndCardsTests: XCTestCase {
         XCTAssertTrue(try at("if given.connected {") < (try at("kiff.confirmDraft(confirm")), "the Card only for a key that went in")
         XCTAssertTrue(flow.contains("prepareConfirmDraft(id: draftID, version: shownDraft"), "the version the person was shown is what's confirmed")
         XCTAssertFalse(flow.contains("cloud.") && flow.contains("key: key, session"), "the key never goes to tafs cloud")
+        // The Card's picks are held to what approveAsked holds, before anything is asked or signed: none waiting for KIFF's
+        // lines, and every one still served by the draft read now (dropsUnservedPicks). Else .failed, with the card's note.
+        XCTAssertTrue(try at("if kindsWaiting(draftID, version: shownDraft) {") < (try at("cloud.approval(")), "no pick waiting for KIFF's lines")
+        XCTAssertTrue(try at("if dropsUnservedPicks(draftID, version: shownDraft, drawn: setupDrafts[draftID]) {") < (try at("cloud.approval(")),
+                      "no pick the draft no longer serves")
+        XCTAssertTrue(try at("dropsUnservedPicks(draftID") < (try at("signer.signApproval(")), "nor anything signed")
     }
 
     /// On the sheet: under one signature the card is answered already, so closing the receipt doesn't approve it again.

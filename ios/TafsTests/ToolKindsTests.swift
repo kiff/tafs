@@ -40,6 +40,36 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(AppModel.servedPicks(["desk.reply": .read], in: nil), [:], "no draft: nothing kept")
     }
 
+    /// At the confirm, any kept pick the draft read now doesn't serve drops them all with their preview, so nothing is signed:
+    /// neither the rest nor the plain draft, since neither was shown. As Android's and the Mac's; the check comes before the ask.
+    @MainActor
+    func testAConfirmWhosePicksTheDraftNoLongerServesSignsNothing() throws {
+        let model = AppModel()
+        func draft(_ grants: String) throws -> KIFFClient.AgentDraft {
+            try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data((#"{"id":"d9","agent_id":"a","status":"draft","version":"v1","cards":[{"id":"c","grants":["# + grants + "]}]}").utf8))
+        }
+        let both = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"wiki.edit","tool_class":"delete","kind_floor":"irreversible","kind_choices":["irreversible","delete"]}"#)
+        model.pickKinds(["wiki.page": .read, "wiki.edit": .irreversible], for: both)
+        XCTAssertFalse(model.dropsUnservedPicks("d9", version: "v1", drawn: both), "all still served: nothing dropped")
+        XCTAssertNotNil(model.kindPicks["d9@v1"])
+        // Some dropped: one of two no longer served. Never a subset signed under the full set's preview: both go.
+        let one = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"wiki.edit","tool_class":"delete","kind_floor":"delete","kind_choices":["delete"]}"#)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: one))
+        XCTAssertNil(model.kindPicks["d9@v1"])
+        XCTAssertNil(model.kindsToSign("d9", version: "v1"), "neither pick signed")
+        // All dropped, and no draft read: the same.
+        model.pickKinds(["wiki.page": .read], for: both)
+        let none = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"irreversible","kind_choices":["irreversible","delete"]}"#)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: none))
+        model.pickKinds(["wiki.page": .read], for: both)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: nil), "no draft read: dropped, never signed")
+        XCTAssertNil(model.kindPreviews["d9@v1"], "the preview goes with them")
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("if let id = component.draft, let version = shownDraft, dropsUnservedPicks(id, version: version, drawn: setupDrafts[id]) {"),
+                      "checked before anything is asked")
+    }
+
     func testEachToolIsGroupedByKindKnownOrGuessedWithItsChoicesFromTheFloorUp() throws {
         let rows = ToolKinds.rows(try cards("""
         {"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_choices":["read","irreversible","delete"]},
