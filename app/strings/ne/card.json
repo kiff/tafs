@@ -52,7 +52,6 @@
   "card.ended_on": "{date} मा सकियो",
   "card.ends": "सकिन्छ",
   "card.extra_room": "{window} +{extra} थप ठाउँ",
-  "card.extra_room_prefix": "+{formatted} थप ठाउँ ",
   "card.extra_room_until": "{ends} सम्म +{extra} थप ठाउँ",
   "card.figure_left": "{figure} बाँकी",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} थप ठाउँमध्ये {current} बाँकी{until}{note}",
   "card.limit_can_not_raised_right": "सीमा अहिले यहाँबाट बढाउन सकिँदैन।",
   "card.limit_raised_read_balance_again": "सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} कल{then}",
-    "other": "{window} {count} कल{then}"
-  },
-  "card.line.more_asks": "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ",
-  "card.line.then_asks": ", त्यसपछि तपाईंलाई सोध्छ",
-  "card.line.total_in_window": "{window} जम्मा {amount}{then}",
-  "card.line.up_to_each": "प्रति एक {amount} सम्म",
   "card.more": {
     "one": "थप {count}",
     "other": "थप {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "यो महिना",
   "card.window.this_week": "यो हप्ता",
   "card.window.today": "आज",
-  "card.within_card": "Card भित्र"
+  "card.within_card": "Card भित्र",
+  "card.words_unread": "यो Card का लागि KIFF का शब्द पढ्न सकिएन।"
 }

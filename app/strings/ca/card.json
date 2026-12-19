@@ -52,7 +52,6 @@
   "card.ended_on": "Acabat el {date}",
   "card.ends": "Acaba",
   "card.extra_room": "+{extra} de marge addicional {window}",
-  "card.extra_room_prefix": "+{formatted} de marge addicional ",
   "card.extra_room_until": "+{extra} de marge addicional fins al {ends}",
   "card.figure_left": "Queden {figure}",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "queda {current} de {own} + {extra} de marge addicional{until}{note}",
   "card.limit_can_not_raised_right": "Ara mateix el límit no es pot pujar des d'aquí.",
   "card.limit_raised_read_balance_again": "El límit s'ha pujat. Torna a llegir el saldo abans de tornar-lo a pujar.",
-  "card.line.calls_in_window": {
-    "one": "{count} crida {window}{then}",
-    "other": "{count} crides {window}{then}"
-  },
-  "card.line.more_asks": "; més et pregunta primer",
-  "card.line.then_asks": ", i després et pregunta",
-  "card.line.total_in_window": "{amount} en total {window}{then}",
-  "card.line.up_to_each": "fins a {amount} cada un",
   "card.more": {
     "one": "{count} més",
     "other": "{count} més"
@@ -161,5 +152,6 @@
   "card.window.this_month": "aquest mes",
   "card.window.this_week": "aquesta setmana",
   "card.window.today": "avui",
-  "card.within_card": "dins del Card"
+  "card.within_card": "dins del Card",
+  "card.words_unread": "No s'han pogut llegir les paraules de KIFF per a aquest Card."
 }

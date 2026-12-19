@@ -1,0 +1,1 @@
+- iPhone and iPad: a rules notice shows KIFF's own lines for each Card under the rule it belongs to, and Agree stands only on those lines, where tafs cloud serves them.

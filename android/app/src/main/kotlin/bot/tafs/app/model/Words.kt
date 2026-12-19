@@ -552,7 +552,6 @@ object Words {
     fun endedOn(date: String): String = Res.s(R.string.card_ended_on, date)
     val ends: String get() = Res.s(R.string.card_ends)
     fun extraRoom(extra: String, window: String): String = Res.s(R.string.card_extra_room, extra, window)
-    fun extraRoomPrefix(formatted: String): String = Res.s(R.string.card_extra_room_prefix, formatted)
     fun extraRoomUntil(extra: String, ends: String): String = Res.s(R.string.card_extra_room_until, extra, ends)
     fun figureLeft(figure: String): String = Res.s(R.string.card_figure_left, figure)
     fun heading(count: Int): String = Res.p(R.plurals.card_heading, count, Res.number(count))
@@ -588,13 +587,6 @@ object Words {
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)
-    object Line {
-      fun callsInWindow(count: Int, window: String, then: String): String = Res.p(R.plurals.card_line_calls_in_window, count, Res.number(count), window, then)
-      val moreAsks: String get() = Res.s(R.string.card_line_more_asks)
-      val thenAsks: String get() = Res.s(R.string.card_line_then_asks)
-      fun totalInWindow(amount: String, window: String, then: String): String = Res.s(R.string.card_line_total_in_window, amount, window, then)
-      fun upToEach(amount: String): String = Res.s(R.string.card_line_up_to_each, amount)
-    }
     fun more(count: Int): String = Res.p(R.plurals.card_more, count, Res.number(count))
     val noActions: String get() = Res.s(R.string.card_no_actions)
     val noActionsShort: String get() = Res.s(R.string.card_no_actions_short)
@@ -647,6 +639,7 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
+    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -1019,6 +1012,7 @@ object Words {
       val howIsItGoing: String get() = Res.s(R.string.coach_improve_how_is_it_going)
       val whyRefused: String get() = Res.s(R.string.coach_improve_why_refused)
     }
+    val improveATaf: String get() = Res.s(R.string.coach_improve_a_taf)
     fun improveLine(name: String): String = Res.s(R.string.coach_improve_line, name)
     val improveNoFiles: String get() = Res.s(R.string.coach_improve_no_files)
     fun improveTaf(taf: String): String = Res.s(R.string.coach_improve_taf, taf)
@@ -1088,6 +1082,7 @@ object Words {
       fun setUp(taf: String): String = Res.s(R.string.coach_result_set_up, taf)
       fun versionMade(version: String): String = Res.s(R.string.coach_result_version_made, version)
     }
+    val rulesNotAgreeable: String get() = Res.s(R.string.coach_rules_not_agreeable)
     val rulesNotShown: String get() = Res.s(R.string.coach_rules_not_shown)
     val sendWhenAnswerDone: String get() = Res.s(R.string.coach_send_when_answer_done)
     fun settingUp(name: String): String = Res.s(R.string.coach_setting_up, name)
@@ -2571,6 +2566,7 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
+      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)
@@ -3744,7 +3740,6 @@ object Words {
     val openOnPhone: String get() = Res.s(R.string.watch_open_on_phone)
     val openedOnPhone: String get() = Res.s(R.string.watch_opened_on_phone)
     object Page {
-      val brief: String get() = Res.s(R.string.watch_page_brief)
       val inbox: String get() = Res.s(R.string.watch_page_inbox)
     }
     val pausedStillAnswers: String get() = Res.s(R.string.watch_paused_still_answers)

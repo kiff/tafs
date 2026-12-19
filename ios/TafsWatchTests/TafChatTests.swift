@@ -4,7 +4,7 @@ import XCTest
 /// Chatting with a taf from the wrist (docs/watch-app.md, "Chatting with a taf"): the owner's picks 1A and 2A, and Read more.
 @MainActor
 final class TafChatTests: XCTestCase {
-    // Kept threads are on (`WatchThreads.on`): each test starts and ends with none kept on this simulator, so no Coach or taf
+    // Threads are kept on the watch (`WatchThreads`): each test starts and ends with none kept on this simulator, so no Coach or taf
     // chat opens on what another test said.
     override func setUp() async throws {
         try await super.setUp()

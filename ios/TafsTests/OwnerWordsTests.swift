@@ -19,59 +19,19 @@ final class OwnerWordsTests: XCTestCase {
         XCTAssertEqual(Money(minor: 12000, currency: nil, scale: 0).figure, "12,000")
     }
 
-    /// The owner's iPad test: "create_refund: at most 10000 sum(amount) each" while the chat
-    /// said €100. With the units KIFF now gives, the lines say €100.00, and
-    /// each action reads by its title, never its name (kiff/tafs#138, items 52, 53).
-    func testADraftsLinesSayTheAmountsInTheirUnit() throws {
+    /// A draft's Cards read only in KIFF's own words for them (each Card's `lines`), kept as sent, never words the app makes
+    /// from the figures: no amount, window, count or action name of the app's. The title is the taf's name, never its id.
+    func testADraftsLinesAreKIFFsOwn() throws {
         let d = try draft(#"""
         {"id":"drf_1","agent_id":"refunds-k5j6m5qx","label":"Refunds assistant","status":"draft","version":"v1",
          "cards":[{"grants":[{"action":"create_refund_k3f9","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":10000,"unit":"EUR","scale":2}]}],
                    "aggregates":[{"quantity":"sum(amount)","limit":100000,"window":"calendar_day","unit":"EUR","scale":2},
-                                 {"quantity":"count","limit":20,"window":"calendar_day"}]}]}
+                                 {"quantity":"count","limit":20,"window":"calendar_day"}],
+                   "lines":["Refund a payment: up to €100 each","€1,000 a day in all","20 a day"]}]}
         """#)
-        let euros = { (minor: Int64) in Money(minor: minor, currency: "EUR", scale: 2).formatted }
-        XCTAssertEqual(d.cards?.flatMap(\.lines), [
-            "Refund a payment: up to \(euros(10000)) each",
-            "\(euros(100000)) in total a day",
-            "20 calls a day",
-        ])
+        XCTAssertEqual(d.cards?.flatMap(\.lines), ["Refund a payment: up to €100 each", "€1,000 a day in all", "20 a day"])
+        XCTAssertEqual(d.lines, d.cards?.flatMap(\.lines))
         XCTAssertEqual(d.cardTitle, "Refunds assistant's Card", "the taf's name, never refunds-k5j6m5qx")
-        for line in d.cards?.flatMap(\.lines) ?? [] {
-            XCTAssertFalse(line.contains("sum("), line)
-            XCTAssertFalse(line.contains("10000"), line)
-            XCTAssertFalse(line.contains("create_refund_k3f9"), line)
-        }
-    }
-
-    /// Two tools on one vendor tool share its label ("Write Stripe API data", a taf set up
-    /// before Setup gave titles): each line adds its action in words, never the grant prefix.
-    /// A title of its own stays alone (kiff/tafs#138).
-    func testTwoToolsThatReadAlikeAddTheirActionInWords() throws {
-        let d = try draft(#"""
-        {"id":"drf_1","agent_id":"refunds-x","label":"Refunds assistant","status":"draft","version":"v1",
-         "cards":[{"grants":[{"action":"bxkwf7vi_refund_payment","title":"Write Stripe API data"},
-                             {"action":"bxkwf7vi_cancel_payment","title":"Write Stripe API data"},
-                             {"action":"bxkwf7vi_get_charge","title":"Read a charge"}]}]}
-        """#)
-        XCTAssertEqual(d.cards?.flatMap(\.lines), [
-            "Write Stripe API data · refund payment",
-            "Write Stripe API data · cancel payment",
-            "Read a charge",
-        ])
-    }
-
-    /// The owner reads every Card of a draft together: one tool each on two Cards, under one
-    /// vendor label (or one title in another case), add their action (kiff/tafs#138).
-    func testToolsOnTwoCardsThatReadAlikeAddTheirAction() throws {
-        let d = try draft(#"""
-        {"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"v1",
-         "cards":[{"grants":[{"action":"bxkwf7vi_refund_payment","title":"Write Stripe API data"},{"action":"a_get","title":"Read a charge"}]},
-                  {"grants":[{"action":"bxkwf7vi_cancel_payment","title":"write stripe API data"}]}]}
-        """#)
-        XCTAssertEqual(d.lines, ["Write Stripe API data · refund payment", "Read a charge", "write stripe API data · cancel payment"])
-        XCTAssertEqual(d.cardLines, [["Write Stripe API data · refund payment", "Read a charge"], ["write stripe API data · cancel payment"]],
-                       "each Card's own lines, as the version sheet shows them")
-        XCTAssertEqual(d.cards?.last?.lines, ["write stripe API data"], "one Card alone has nothing to tell apart")
     }
 
     /// A held call is approved alone: a vendor's shared label adds the action in words; a
@@ -128,8 +88,9 @@ final class AfterTheTestTests: XCTestCase {
         let held = KIFFMapping.held(e, tafID: UUID())
         XCTAssertEqual(held.proposed.summary, "Refund a payment", "no tool-call id, and no tool name")
         XCTAssertEqual(held.details, ["payment_intent: pi_3USLXh"], "the amount shows above it, and KIFF's operation id isn't the owner's")
-        // Its amounts as the app writes money everywhere else (kiff/tafs#206 6.8).
-        XCTAssertEqual(held.reason, "\(Money(minor: 15000, currency: "EUR", scale: 2).formatted) is over the \(Money(minor: 10000, currency: "EUR", scale: 2).formatted) limit for one call")
+        // Without KIFF's `reason_text`, the breach's outcome in the shared words: never KIFF's machine reason, never one the
+        // app words from its figures.
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overOneAction)
     }
 
     // A call over both its limit for one call and a day's total gives one reason: the total,
@@ -147,7 +108,7 @@ final class AfterTheTestTests: XCTestCase {
         let e = try decoder.decode(List.self, from: Data(json.utf8)).exceptions[0]
         let held = KIFFMapping.held(e, tafID: UUID())
         XCTAssertFalse(held.approvableOnce)
-        XCTAssertEqual(held.reason, "\(Money(minor: 30000, currency: "EUR", scale: 2).formatted) would go over the \(Money(minor: 25000, currency: "EUR", scale: 2).formatted) total")
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overTotal, "the total's outcome, in the shared words")
     }
 
     func testTheRecordIsWhatKIFFRecorded() throws {
@@ -250,7 +211,7 @@ final class ApproveOnceTests: XCTestCase {
     /// The answer is KIFF's own `can_approve_once`, never a copy of its rule.
     private func held(_ extra: String) throws -> HeldCall {
         let json = """
-        {"id":"exc-1","proposal_id":"tc-1","subject":"claude","action":"refund","entity_id":"ord_1","status":"held",
+        {"id":"exc-1","proposal_id":"tc-1","subject":"claude","action":"refund","entity_id":"ord_1","status":"held","reason_text":"Over the Card's limit for one call",
          "breaches":[{"mandate_id":"mdt-any","outcome":"aggregate_exceeded","limit":25000}],\(extra)
          "created_at":"2026-10-09T08:00:00Z"}
         """
@@ -297,48 +258,23 @@ final class ToolWordsTests: XCTestCase {
         XCTAssertEqual(KIFFMapping.vendorWords("access.stripe.com"), "Access")
     }
 
-    private func card(_ onExceed: String?, count: Int64, window: String = "calendar_day") throws -> KIFFClient.DraftCard {
-        let policy = onExceed.map { #","on_exceed":"\#($0)""# } ?? ""
-        return try JSONDecoder().decode(KIFFClient.DraftCard.self, from: Data(#"""
-        {"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":4000,"unit":"USD","scale":2}]}],
-         "aggregates":[{"quantity":"sum(amount)","limit":30000,"window":"\#(window)","unit":"USD","scale":2},{"quantity":"count","limit":\#(count),"window":"\#(window)"}]\#(policy)}
-        """#.utf8))
-    }
-
-    /// A Card that asks the owner past its limits says so on every limit, in the words KIFF's
-    /// Cards and both apps use; a count of 0 never reads "0 calls a day".
-    func testADraftCardThatAsksPastItsLimitsSaysSo() throws {
-        let each = Money(minor: 4000, currency: "USD", scale: 2).formatted
-        let total = Money(minor: 30000, currency: "USD", scale: 2).formatted
-        XCTAssertEqual(try card("owner", count: 0).lines,
-                       ["Refund a payment: up to \(each) each; more asks you first", "\(total) in total a day, then it asks you", "Each call asks you first"])
-        XCTAssertEqual(try card("owner", count: 1).lines.last, "1 call a day, then it asks you")
-        XCTAssertEqual(try card("owner", count: 20).lines.last, "20 calls a day, then it asks you")
-        XCTAssertEqual(try card("owner", count: 20, window: "rolling_1h").lines,
-                       ["Refund a payment: up to \(each) each; more asks you first", "\(total) in any hour, then it asks you", "20 calls in any hour, then it asks you"])
-        for policy in ["refuse", nil, "something_new"] {
-            XCTAssertEqual(try card(policy, count: 0).lines,
-                           ["Refund a payment: up to \(each) each", "\(total) in total a day", "0 calls a day"], policy ?? "none")
-        }
-    }
-
-    /// KIFF's own lines are shown as they come, on each side of a revision; without them,
-    /// each side reads its own policy.
-    func testKIFFsOwnLinesWinAndARevisionReadsEachSidesPolicy() throws {
+    /// KIFF's own lines are shown as they come, on each side of a revision; without them, neither side has a line: the
+    /// app words no Card, whatever its policy past its limits.
+    func testKIFFsOwnLinesAreTheOnlyLinesOnEachSideOfARevision() throws {
         let sent = try JSONDecoder().decode(KIFFClient.DraftCard.self, from: Data(#"""
         {"on_exceed":"owner","aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}],"lines":["In KIFF's words"],
          "current":{"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}],"lines":["Now, in KIFF's words"]}}
         """#.utf8))
         XCTAssertEqual(sent.lines, ["In KIFF's words"])
-        XCTAssertEqual(sent.lines(alike: ["anything"]), ["In KIFF's words"])
         XCTAssertEqual(sent.current?.lines, ["Now, in KIFF's words"])
 
         let own = try JSONDecoder().decode(KIFFClient.DraftCard.self, from: Data(#"""
-        {"revises":"c1","on_exceed":"owner","aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}],
+        {"revises":"c1","on_exceed":"owner","grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":4000,"unit":"USD","scale":2}]}],
+         "aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}],
          "current":{"on_exceed":"refuse","aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}}
         """#.utf8))
-        XCTAssertEqual(own.lines, ["Each call asks you first"])
-        XCTAssertEqual(own.current?.lines, ["20 calls a day"])
+        XCTAssertEqual(own.lines, [])
+        XCTAssertEqual(own.current?.lines, [])
     }
 
     /// A taf's Card reads a rule held past its limits in the same words (its `outside`).
@@ -355,8 +291,8 @@ final class ToolWordsTests: XCTestCase {
     }
 }
 
-/// Why a call is held, as the owner reads it (phone check 4): KIFF's own `reason_text` when it
-/// sends one; for a count of calls without it, the Card's words; never the machine's reason.
+/// Why a call is held, as the owner reads it: KIFF's own `reason_text`, in the reader's language, when it sends one;
+/// without it, the breach's reason as KIFF sent it. The app never words a breach itself.
 @MainActor
 final class HeldReasonWordsTests: XCTestCase {
     private func held(breach: String, extra: String = "") throws -> HeldCall {
@@ -379,24 +315,56 @@ final class HeldReasonWordsTests: XCTestCase {
                        "Each call asks you first, in KIFF's words")
     }
 
-    func testACountWithoutKIFFsWordsSaysTheCards() throws {
-        XCTAssertEqual(try held(breach: count(0, used: 0)).reason, "Each call asks you first")
-        XCTAssertEqual(try held(breach: count(20, used: 20)).reason, "20 calls a day: this would be the 21st")
-        XCTAssertEqual(try held(breach: count(1, used: 1, window: "rolling_1h")).reason, "1 call in any hour: this would be the 2nd")
-        XCTAssertEqual(try held(breach: count(5, used: 5, window: nil)).reason, "Over its limit of 5 calls: this would be the 6th")
-        XCTAssertFalse(try held(breach: count(0, used: 0)).reason.contains("calendar_day"))
+    /// Every breach is drawn in KIFF's words: its `reason_text` when sent, for a count, a count of 0, a total for each item
+    /// and an amount alike; without it, the breach's outcome in the shared words, never KIFF's machine `reason`. None of the
+    /// app's own breach words is ever drawn.
+    func testABreachIsDrawnOnlyInKIFFsWords() throws {
+        let money = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2,"reason":"KIFF: over one call"}"#
+        let breaches = [count(0, used: 0), count(20, used: 20), count(5, used: 5, window: nil),
+                        count(1, used: 1, window: "rolling_7d", per: #""per":"invoice_id","value":"in_42","#), money]
+        let amount = #""parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"#
+        for breach in breaches {
+            XCTAssertEqual(try held(breach: breach, extra: amount + #""reason_text":"Served words","#).reason, "Served words", breach)
+            let without = try held(breach: breach, extra: amount).reason
+            let outcome = breach == money ? Words.Card.Outcome.overOneAction : Words.Card.Outcome.overTotal
+            XCTAssertEqual(without, outcome, "the outcome's shared words, never KIFF's machine reason")
+            for own in [Words.Card.Held.eachCallAsks, "this would be the", "is over the", "would go over the", "for each invoice id"] {
+                XCTAssertFalse(without.contains(own), "no app-made breach words: \(without)")
+            }
+        }
+        // The source words no breach: none of its own breach lines is left in the held call's mapping.
+        let mapping = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/KIFF/KIFFMapping.swift"), encoding: .utf8)
+        for gone in ["Words.Card.Held.", "func countReason", "func moneyReason", "Words.Card.overLimitCallsWould"] {
+            XCTAssertFalse(mapping.contains(gone), gone)
+        }
     }
 
-    /// A total for each item apart says which: the argument it counts by, and this call's item.
-    func testACountForEachItemSaysItsItem() throws {
-        XCTAssertEqual(try held(breach: count(1, used: 1, window: "rolling_7d", per: #""per":"invoice_id","value":"in_42","#)).reason,
-                       "1 call in any 7 days for each invoice id: this would be the 2nd for in_42")
-        XCTAssertEqual(try held(breach: count(1, used: 1, window: "rolling_7d", per: #""per":"invoice_id","#)).reason,
-                       "1 call in any 7 days for each invoice id: this would be the 2nd")
+    /// With no `reason_text` (or a blank one), the call is never approved: it's read only in part, Refuse only, and nothing
+    /// is worded from its figures. KIFF's machine `reason` on the breach doesn't count. With `reason_text`, it's answered as
+    /// before.
+    func testAHoldWithNoneOfKIFFsWordsIsRefuseOnly() throws {
+        let money = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}"#
+        let amount = #""parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"#
+        let machine = #"{"outcome":"per_action_exceeded","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2,"reason":"KIFF: over one call"}"#
+        // Only invisible characters (a direction mark, an isolate pair, a control character) are no reason either: the why
+        // would be drawn empty, so it's decided on the text as drawn.
+        for (breach, extra) in [(money, amount), (money, amount + #""reason_text":"  ","#), (money, amount + #""reason_text":"\u200e","#), (money, amount + #""reason_text":"\u2066\u2069","#), (money, amount + #""reason_text":"\u0007","#), (machine, amount)] {
+            let call = try held(breach: breach, extra: extra)
+            XCTAssertEqual(call.partlyRead, true, extra)
+            XCTAssertFalse(call.approvableOnce, extra)
+            XCTAssertFalse(call.offersNextSteps, extra)
+            XCTAssertFalse(call.reason.contains("150"), call.reason)
+            XCTAssertFalse(call.reason.contains("100"), call.reason)
+        }
+        let worded = try held(breach: money, extra: amount + #""reason_text":"Over the limit, in KIFF's words","#)
+        XCTAssertNil(worded.partlyRead)
+        XCTAssertTrue(worded.approvableOnce)
+        XCTAssertEqual(worded.reason, "Over the limit, in KIFF's words")
     }
 
     func testOrdinals() {
-        let got = [1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map { KIFFMapping.ordinal(Int64($0)) }
+        let got = [1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map { Words.ordinal($0) }
         XCTAssertEqual(got, ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th"])
     }
 

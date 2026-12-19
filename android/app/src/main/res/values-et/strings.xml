@@ -523,7 +523,6 @@
     <string name="card_ended_on">Lõppes %1$s</string>
     <string name="card_ends">Lõpeb</string>
     <string name="card_extra_room">+%1$s lisaruumi %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s lisaruumi "</string>
     <string name="card_extra_room_until">+%1$s lisaruumi kuni %2$s</string>
     <string name="card_figure_left">%1$s jäänud</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">jäänud %1$s, limiit %2$s + %3$s lisaruumi%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limiiti ei saa praegu siit suurendada.</string>
     <string name="card_limit_raised_read_balance_again">Limiiti suurendati. Enne uuesti suurendamist loe saldo uuesti.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s päring %2$s%3$s</item>
-        <item quantity="other">%1$s päringut %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; rohkema korral küsib see kõigepealt sinult</string>
-    <string name="card_line_then_asks">, siis küsib see sinult</string>
-    <string name="card_line_total_in_window">%1$s kokku %2$s%3$s</string>
-    <string name="card_line_up_to_each">kuni %1$s korraga</string>
     <plurals name="card_more">
         <item quantity="one">veel %1$s</item>
         <item quantity="other">veel %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">sel nädalal</string>
     <string name="card_window_today">täna</string>
     <string name="card_within_card">Cardi piires</string>
+    <string name="card_words_unread">KIFFi sõnu selle Cardi kohta ei õnnestunud lugeda.</string>
     <string name="chat_answer_copy_label">Kopeeri see vastus</string>
     <string name="chat_answer_more">Rohkem toiminguid</string>
     <string name="chat_answered_card_above">Kirjutasid selle asemel</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">See ei leia tööd, mida peaks tegema</string>
     <string name="coach_improve_how_is_it_going">Kuidas läheb?</string>
     <string name="coach_improve_why_refused">Miks millestki keelduti või miks see kinni peeti?</string>
+    <string name="coach_improve_a_taf">Täiusta tafi</string>
     <string name="coach_improve_line">Ütle, mis peaks muutuma, või küsi, kuidas läheb. Coachi režiim lähtub sellest, mida %1$s tegi ja mida selle Card lubab.</string>
     <string name="coach_improve_no_files">Failid lähevad koos sinu järgmise sõnumiga: saada kõigepealt see, siis lisa need.</string>
     <string name="coach_improve_taf">Täiusta tafi %1$s</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Vaata versiooni %1$s</string>
     <string name="coach_result_set_up">Seadistatud · %1$s</string>
     <string name="coach_result_version_made">Versioon %1$s on loodud.</string>
+    <string name="coach_rules_not_agreeable">Nende reeglitega ei saa veel nõustuda.</string>
     <string name="coach_rules_not_shown">Reeglid ei jõudnud kohale, seega pole veel millega nõustuda.</string>
     <string name="coach_send_when_answer_done">Saada, kui see vastus on valmis</string>
     <string name="coach_setting_up">Seadistan: %1$s…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Sinu antud lisaruum · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Selle Card sai selle kogusumma jaoks ruumi, kuni see lähtestub. Kui see ületab ka ühe päringu limiidi, peetakse päring selle tõttu uuesti kinni</string>
     <string name="record_filter_all">Kõik</string>
+    <string name="record_filter_all_activity">Kõik tegevused</string>
     <string name="record_filter_done">Tehtud</string>
     <string name="record_filter_held">Kinni peetud</string>
     <string name="record_filter_money_moved">Raha liikus</string>
@@ -3523,7 +3518,6 @@
     <string name="watch_nothing_waits">Miski ei oota sind.</string>
     <string name="watch_open_on_phone">Ava telefonis</string>
     <string name="watch_opened_on_phone">Avatud sinu telefonis</string>
-    <string name="watch_page_brief">Kokkuvõte</string>
     <string name="watch_page_inbox">Postkast</string>
     <string name="watch_paused_still_answers">Pausil: selle ajakava on väljas. See vastab ikka sellele, mida saadad.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefon ei saanud tafs cloudiga ühendust. Proovi uuesti.</string>

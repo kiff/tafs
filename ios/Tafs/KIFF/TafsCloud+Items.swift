@@ -137,14 +137,14 @@ extension TafsCloud {
                 // words, so they're drawn as KIFF's lines are (`KIFFMapping.visible`): no direction character can
                 // reorder how an amount looks (€399 as €993).
                 let was = was.flatMap { w -> String? in
-                    guard let d = w.display.map(KIFFMapping.visible), !d.isEmpty, w.value?.currency == currency else { return nil }
-                    return d
+                    guard let d = w.display, !KIFFMapping.showsNothing(d), w.value?.currency == currency else { return nil }
+                    return KIFFMapping.visible(d)
                 }
+                guard !KIFFMapping.showsNothing(display) else { return nil }
                 let shown = KIFFMapping.visible(display)
-                guard !shown.isEmpty else { return nil }
                 let picture = thumb.flatMap { t -> String? in
-                    guard let src = t.src, TafItem.thumbAllowed(src), let alt = t.alt.map(KIFFMapping.visible), !alt.isEmpty else { return nil }
-                    return alt
+                    guard let src = t.src, TafItem.thumbAllowed(src), let alt = t.alt, !KIFFMapping.showsNothing(alt) else { return nil }
+                    return KIFFMapping.visible(alt)
                 }
                 return Pick(product: product, rank: rank, title: title, price: shown, from: price.from == true, shop: shop, was: was,
                             pictureAlt: picture)

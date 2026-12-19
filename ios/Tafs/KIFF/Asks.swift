@@ -40,8 +40,8 @@ struct Ask: Decodable, Equatable, Identifiable {
     /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
     /// Through `KIFFMapping.visible`, as every other served name: no direction mark or control character drawn.
     var from: String {
-        let name = KIFFMapping.visible(computerName).trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? KIFFMapping.visible(computer).trimmingCharacters(in: .whitespacesAndNewlines) : name
+        let name = KIFFMapping.shownText(computerName)
+        return name.isEmpty ? KIFFMapping.shownText(computer) : name
     }
 
     /// KIFF's list of the asks waiting on this phone, each read on its own: one that doesn't read is left out, never the list.
@@ -80,13 +80,24 @@ enum AskAct: Equatable {
     /// tafs cloud's start, never from the ask's body, and sends it with Coach's draft under one signature. As Android's
     /// `AskAct.CoachTools`.
     case coachTools
+    /// A Coach connection's approve at planque (`POST /v1/accounts/{tenant}/grants/{id}/approve`), asked with the approve
+    /// body the computer showed, hashes only, in JCS bytes. The phone reads the grant itself from planque, builds its own
+    /// approve body, and signs only when its bytes are the ask's (3.1, the owner's P1). As Android's `AskAct.PlanqueGrant`.
+    case planqueGrant(tenant: String, grant: String)
 
-    /// KIFF's own routes (its gateway's included): sent to KIFF. The rest are tafs cloud's.
+    /// KIFF's own routes (its gateway's included): sent to KIFF. planque's grant approve goes to planque; the rest are tafs
+    /// cloud's.
     var onKIFF: Bool {
         switch self {
         case .confirmDraft, .newCard, .extraRoom, .approveOnce, .coachTools: return true
-        case .switchTo, .live, .trialInstall: return false
+        case .switchTo, .live, .trialInstall, .planqueGrant: return false
         }
+    }
+
+    /// planque's grant approve: sent to planque, never to KIFF or tafs cloud.
+    var onPlanque: Bool {
+        if case .planqueGrant = self { return true }
+        return false
     }
 }
 
@@ -115,7 +126,7 @@ enum Asks {
     /// `tafs`'s own host (no user info, no other port, no query or fragment); a route not in `AskAct`; one service's route on
     /// the other's host; or a body whose SHA-256 isn't the one KIFF stored. Never a guess: an ask with no act is declined, never
     /// signed.
-    static func act(_ ask: Ask, kiff: URL, tafs: URL, gateway: URL? = nil) -> AskAct? {
+    static func act(_ ask: Ask, kiff: URL, tafs: URL, gateway: URL? = nil, planque: URL? = nil) -> AskAct? {
         guard ask.method == "POST", bodyMatches(ask), let parts = URLComponents(string: ask.url) else { return nil }
         guard parts.scheme == "https", parts.user == nil, parts.password == nil, parts.percentEncodedQuery == nil,
               parts.percentEncodedFragment == nil, parts.port == nil || parts.port == 443,
@@ -124,7 +135,9 @@ enum Asks {
         let onTafs = host == tafs.host?.lowercased()
         // KIFF's gateway, only where the caller names it: Coach's tools step is its one askable route.
         let onGateway = gateway.map { host == $0.host?.lowercased() } ?? false
-        guard onKIFF || onTafs || onGateway else { return nil }
+        // planque, only where the caller names it: a connection's approve is its one askable route.
+        let onPlanque = planque.map { host == $0.host?.lowercased() } ?? false
+        guard onKIFF || onTafs || onGateway || onPlanque else { return nil }
         // The path as written, never decoded: an encoded dot or slash a server might decode isn't drawn.
         let path = parts.percentEncodedPath.components(separatedBy: "/")
         guard path.count >= 3, path[0] == "", path[1] == "v1" else { return nil }
@@ -132,6 +145,10 @@ enum Asks {
         // Each part as the route writes it: URL-safe characters a server never decodes (no %), never a "." or ".." step.
         guard seg.allSatisfy({ isSegment($0) && $0 != "." && $0 != ".." }) else { return nil }
         if onGateway, seg == ["connections", "batch"] { return batchAskable(ask.body) ? .coachTools : nil }
+        if onPlanque {
+            guard seg.count == 5, seg[0] == "accounts", seg[2] == "grants", seg[4] == "approve", grantApproveAskable(ask.body) else { return nil }
+            return .planqueGrant(tenant: seg[1], grant: seg[3])
+        }
         if onKIFF {
             if seg.count == 4, seg[0] == "me", seg[1] == "agent-drafts", seg[3] == "confirm" { return .confirmDraft(draft: seg[2]) }
             if seg.count == 2, seg[0] == "me", seg[1] == "mandates" { return .newCard }
@@ -240,6 +257,27 @@ enum Asks {
             guard i > start, let read = try? JSONSerialization.jsonObject(with: Data(s[start..<i]), options: .fragmentsAllowed) else { return false }
             return read is NSNumber || read is NSNull
         }
+    }
+
+    /// Whether `body` is a grant approve body a computer may ask for, as KIFF's `GrantApproveAskable` takes it: exactly its
+    /// own JCS bytes, with `digest` (64 lower-case hex) and, for a grant with a profile, `kiff_profile` with `profile_sha256`
+    /// alone (64 lower-case hex): no `words_sha256` or `words_lang` in an ask. Hashes only: no word of the grant.
+    static func grantApproveAskable(_ body: String) -> Bool {
+        let bytes = Data(body.utf8)
+        var keys = KeysOnce(Array(body.utf8))
+        guard keys.wholeValue(), let value = try? JCS.parse(bytes), let canonical = try? JCS.canonical(value), canonical == bytes,
+              let fields = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any],
+              let digest = fields["digest"] as? String, isHex64(digest),
+              fields.keys.allSatisfy({ $0 == "digest" || $0 == "kiff_profile" }) else { return false }
+        guard let profile = fields["kiff_profile"] else { return true }
+        // A profile is named by its own hash alone: KIFF's words for it are this phone's to read and sign.
+        guard let p = profile as? [String: Any], p.count == 1, let ps = p["profile_sha256"] as? String, isHex64(ps) else { return false }
+        return true
+    }
+
+    /// A SHA-256 as KIFF takes one in an ask: 64 lower-case hex digits.
+    static func isHex64(_ s: String) -> Bool {
+        s.utf8.count == 64 && s.utf8.allSatisfy { ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x61 && $0 <= 0x66) }
     }
 
     /// Whether `ask`'s body is the one KIFF stored: its SHA-256, hex, as `body_sha256` says.

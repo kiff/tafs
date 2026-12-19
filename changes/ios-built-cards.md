@@ -1,0 +1,1 @@
+- **iPhone and iPad: approving a taf's Cards built from what you agreed shows KIFF's own preview first**, then asks for Face ID once more before they're made; anything else in the request is refused and nothing is signed ([docs/secure-connection.md](../docs/secure-connection.md)).

@@ -52,7 +52,6 @@
   "card.ended_on": "Terminée le {date}",
   "card.ends": "Fin",
   "card.extra_room": "+{extra} de marge supplémentaire {window}",
-  "card.extra_room_prefix": "+{formatted} de marge supplémentaire ",
   "card.extra_room_until": "+{extra} de marge supplémentaire jusqu'au {ends}",
   "card.figure_left": "{figure} restants",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "restants {current} sur {own} + {extra} de marge supplémentaire{until}{note}",
   "card.limit_can_not_raised_right": "La limite ne peut pas être relevée d'ici pour le moment.",
   "card.limit_raised_read_balance_again": "La limite a été relevée. Relisez le solde avant de la relever encore.",
-  "card.line.calls_in_window": {
-    "one": "{count} appel {window}{then}",
-    "other": "{count} appels {window}{then}"
-  },
-  "card.line.more_asks": " ; au-delà, il vous demande d'abord",
-  "card.line.then_asks": ", puis il vous demande",
-  "card.line.total_in_window": "{amount} au total {window}{then}",
-  "card.line.up_to_each": "jusqu'à {amount} chacun",
   "card.more": {
     "one": "{count} de plus",
     "other": "{count} de plus"
@@ -161,5 +152,6 @@
   "card.window.this_month": "ce mois-ci",
   "card.window.this_week": "cette semaine",
   "card.window.today": "aujourd'hui",
-  "card.within_card": "dans la Card"
+  "card.within_card": "dans la Card",
+  "card.words_unread": "Les textes de KIFF pour cette Card n'ont pas pu être lus."
 }

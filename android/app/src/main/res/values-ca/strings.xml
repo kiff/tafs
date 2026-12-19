@@ -523,7 +523,6 @@
     <string name="card_ended_on">Acabat el %1$s</string>
     <string name="card_ends">Acaba</string>
     <string name="card_extra_room">+%1$s de marge addicional %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de marge addicional "</string>
     <string name="card_extra_room_until">+%1$s de marge addicional fins al %2$s</string>
     <string name="card_figure_left">Queden %1$s</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">queda %1$s de %2$s + %3$s de marge addicional%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ara mateix el límit no es pot pujar des d\'aquí.</string>
     <string name="card_limit_raised_read_balance_again">El límit s\'ha pujat. Torna a llegir el saldo abans de tornar-lo a pujar.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s crida %2$s%3$s</item>
-        <item quantity="other">%1$s crides %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; més et pregunta primer</string>
-    <string name="card_line_then_asks">, i després et pregunta</string>
-    <string name="card_line_total_in_window">%1$s en total %2$s%3$s</string>
-    <string name="card_line_up_to_each">fins a %1$s cada un</string>
     <plurals name="card_more">
         <item quantity="one">%1$s més</item>
         <item quantity="other">%1$s més</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">aquesta setmana</string>
     <string name="card_window_today">avui</string>
     <string name="card_within_card">dins del Card</string>
+    <string name="card_words_unread">No s\'han pogut llegir les paraules de KIFF per a aquest Card.</string>
     <string name="chat_answer_copy_label">Copia aquesta resposta</string>
     <string name="chat_answer_more">Més accions</string>
     <string name="chat_answered_card_above">Has escrit en lloc d\'això</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">No troba la feina que ha de fer</string>
     <string name="coach_improve_how_is_it_going">Com va?</string>
     <string name="coach_improve_why_refused">Per què s\'ha rebutjat o retingut alguna cosa?</string>
+    <string name="coach_improve_a_taf">Millora un taf</string>
     <string name="coach_improve_line">Digues què ha de canviar, o pregunta com va. El mode Coach comença pel que ha fet %1$s i el que permet el seu Card.</string>
     <string name="coach_improve_no_files">Els fitxers van amb el teu missatge següent: envia primer aquest i després adjunta\'ls.</string>
     <string name="coach_improve_taf">Millora %1$s</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Mira la versió %1$s</string>
     <string name="coach_result_set_up">Configurat · %1$s</string>
     <string name="coach_result_version_made">La versió %1$s està feta.</string>
+    <string name="coach_rules_not_agreeable">Encara no es poden acceptar aquestes regles.</string>
     <string name="coach_rules_not_shown">Les regles no han arribat, així que encara no hi ha res a acceptar.</string>
     <string name="coach_send_when_answer_done">Envia quan aquesta resposta acabi</string>
     <string name="coach_setting_up">Configurant %1$s…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Marge addicional per tu · %1$s · %2$s</string>
     <string name="record_extra_room_detail">El seu Card ha rebut el marge per a aquest total, fins que es reiniciï. Si també supera un límit per a una crida, la crida es reté de nou per això</string>
     <string name="record_filter_all">Tot</string>
+    <string name="record_filter_all_activity">Tota l\'activitat</string>
     <string name="record_filter_done">Fets</string>
     <string name="record_filter_held">Retinguts</string>
     <string name="record_filter_money_moved">Diners moguts</string>
@@ -3523,7 +3518,6 @@
     <string name="watch_nothing_waits">No t\'espera res.</string>
     <string name="watch_open_on_phone">Obre al telèfon</string>
     <string name="watch_opened_on_phone">Obert al telèfon</string>
-    <string name="watch_page_brief">Resum</string>
     <string name="watch_page_inbox">Safata d\'entrada</string>
     <string name="watch_paused_still_answers">En pausa: la seva programació està desactivada. Encara respon el que li envies.</string>
     <string name="watch_phone_could_not_reach_cloud">El teu telèfon no ha pogut connectar amb tafs cloud. Torna-ho a provar.</string>

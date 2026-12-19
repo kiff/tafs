@@ -339,10 +339,10 @@ final class ApprovalWindowTests: XCTestCase {
         await model.refreshConnections()
         let grant = try XCTUnwrap(model.grants.first)
         XCTAssertEqual(grant.reask?.digest, reaskDigest)
-        let card = #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#
+        let card = #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#
         StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page"] = (200, card)
         StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page&kind=wiki.page%3Aread"] = (200,
-            #"{"id":"setup-reads-g_01","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
+            #"{"id":"setup-reads-g_01","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#)
         await model.loadReask(grant)
         let message = "tafs.connect.v1|t_01|g_01|\(reaskDigest)"
         // tafs cloud hints a tap: a re-ask takes Face ID all the same.
@@ -381,7 +381,7 @@ final class ApprovalWindowTests: XCTestCase {
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(connected)]}"#)
         await model.refreshConnections()
         StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page"] = (200,
-            #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
+            #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#)
         await model.loadReask(try XCTUnwrap(model.grants.first))
         let message = "tafs.connect.v1|t_01|g_01|sha256:aa"
         StubProtocol.responses[askRoute] = (200, #"{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"\#(message)","reason":"Let Setup read Stripe again","key":"window","planque":{"grant":"g_01","body":{"digest":"sha256:aa"}}}}"#)

@@ -63,6 +63,7 @@
   "record.extra_room": "คุณเพิ่มพื้นที่ · {at} · {summary}",
   "record.extra_room_detail": "Card ของมันได้รับพื้นที่สำหรับยอดรวมนี้ จนกว่าจะรีเซ็ต หากยังเกินขีดจำกัดสำหรับหนึ่งการเรียกด้วย การเรียกนั้นจะถูกพักไว้อีกครั้งเพราะเรื่องนั้น",
   "record.filter.all": "ทั้งหมด",
+  "record.filter.all_activity": "กิจกรรมทั้งหมด",
   "record.filter.done": "ทำแล้ว",
   "record.filter.held": "พักไว้",
   "record.filter.money_moved": "เงินเคลื่อนไหว",

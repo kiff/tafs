@@ -311,6 +311,17 @@ export const he: Partial<Words> = {
   doing_install: "מכין את העדכון…",
   doing_titled: (title) => `${title}…`,
   signin_yes: "התחברות",
+  // A rules notice's gate for each rule, said by tafs cloud from the rule's data (rules.ts withGateWords), in the app's own
+  // terms (may_do.kind.asks_each, may_do.goes_ahead, card.check.never_allowed). A draft no native speaker has read yet.
+  gate_ask_each: "שואל אותך לפני כל שימוש.",
+  gate_waits_past: "מעבר למגבלה הזו, ממתין לך.",
+  gate_refused_past: "מעבר למגבלה הזו, נדחה.",
+  gate_never: "אף פעם לא מותר.",
+  gate_within: "בתוך המגבלות האלה, ממשיך בלי לשאול אותך.",
+  gate_goes_ahead: "ממשיך בלי לשאול אותך.",
+  gate_waits_past_figure: (figure: string) => `מעבר ל-${figure}, ממתין לך.`,
+  gate_refused_past_figure: (figure: string) => `מעבר ל-${figure}, נדחה.`,
+  gate_each: "לכל שימוש",
   signin_no: "לא עכשיו",
   connect_again_title: "חיבור מחדש",
   connect_again_words: (app, taf) => `ההתחברות ל-${app} פגה, ולכן ${taf} לא יכול להשתמש בה. יש להתחבר מחדש.`,

@@ -32,7 +32,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Chatting with a taf from the watch (docs/watch-wear.md; the owner's picks 1A, 2A and Read more): the words go to the taf the
+ * Chatting with a taf from the watch (docs/watch-wear.md: the chat first among its pages, a paused taf still answering, and Read more): the words go to the taf the
  * person chose, named at every start, never to Coach; its chat's turns are kept nowhere (no Inbox, no Coach conversation); a
  * long answer is read whole only on Read more.
  */

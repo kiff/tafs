@@ -201,7 +201,7 @@ internal fun onboardingSampleTafs(): List<Taf> =
 /** The Card the store screenshots show: "Support replies · Zendesk" with Support replies' own rules, 12 of 40 replies used today. */
 internal fun onboardingSampleCard(): TafCard =
   TafCard(id = "onboarding-support", title = Words.Sample.Card.refundsStripe, rules = TafTemplates.support.rules,
-    calls = CardTotal(limit = 40, used = 12, window = Window.day))
+    calls = CardTotal(limit = 40, used = 12, window = Window.day, remaining = 28))
 
 /**
  * How tafs works, any time (docs/onboarding.md): the four cards again, each opening where it's tapped, and the four legal pages

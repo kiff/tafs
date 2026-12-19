@@ -52,7 +52,6 @@
   "card.ended_on": "Beëindigd op {date}",
   "card.ends": "Eindigt",
   "card.extra_room": "+{extra} extra ruimte {window}",
-  "card.extra_room_prefix": "+{formatted} extra ruimte ",
   "card.extra_room_until": "+{extra} extra ruimte tot {ends}",
   "card.figure_left": "Nog {figure}",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "over {current} van {own} + {extra} extra ruimte{until}{note}",
   "card.limit_can_not_raised_right": "De limiet kan nu niet vanaf hier worden verhoogd.",
   "card.limit_raised_read_balance_again": "De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.",
-  "card.line.calls_in_window": {
-    "one": "{count} aanroep {window}{then}",
-    "other": "{count} aanroepen {window}{then}"
-  },
-  "card.line.more_asks": "; meer vraagt het je eerst",
-  "card.line.then_asks": ", daarna vraagt het jou",
-  "card.line.total_in_window": "{amount} in totaal {window}{then}",
-  "card.line.up_to_each": "tot {amount} per keer",
   "card.more": {
     "one": "nog {count}",
     "other": "nog {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "deze maand",
   "card.window.this_week": "deze week",
   "card.window.today": "vandaag",
-  "card.within_card": "binnen de Card"
+  "card.within_card": "binnen de Card",
+  "card.words_unread": "De woorden van KIFF voor deze Card konden niet worden gelezen."
 }

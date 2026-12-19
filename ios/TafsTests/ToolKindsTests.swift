@@ -10,13 +10,73 @@ final class ToolKindsTests: XCTestCase {
         return [try KIFFClient.decoder.decode(KIFFClient.DraftCard.self, from: Data(json.utf8))]
     }
 
+    /// A tool's choices are KIFF's own `kind_choices`, as served: on a `read` floor KIFF never offers `write` (it won't issue
+    /// one), and the app never works the list out itself. None served offers nothing, nor does a list with a kind this app
+    /// doesn't know; a value that isn't a list is none, and never fails the grant.
+    func testTheChoicesAreKIFFsKindChoicesAsServed() throws {
+        let rows = ToolKinds.rows(try cards("""
+        {"action":"desk.reply","title":"Reply to a ticket","tool_class":"write","kind_floor":"read","kind_choices":["read","irreversible","delete"]},
+        {"action":"desk.read","title":"Read tickets","tool_class":"read","kind_floor":"read"},
+        {"action":"desk.tag","title":"Tag a ticket","tool_class":"write","kind_floor":"write","kind_choices":["write","shiny","delete"]},
+        {"action":"desk.note","title":"Add a note","tool_class":"write","kind_floor":"write","kind_choices":"write"}
+        """))
+        let reply = try XCTUnwrap(rows.first { $0.action == "desk.reply" })
+        XCTAssertEqual(reply.choices, [.read, .irreversible, .delete], "KIFF's list: read, or the class's stricter kinds; never write")
+        XCTAssertTrue(reply.readFloor, "It only reads is offered where KIFF's list starts with read")
+        let read = try XCTUnwrap(rows.first { $0.action == "desk.read" })
+        XCTAssertEqual(read.choices, [], "none served: nothing is offered")
+        XCTAssertFalse(read.readFloor)
+        XCTAssertEqual(rows.first { $0.action == "desk.tag" }?.choices, [], "a list with a kind this app doesn't know offers nothing, as Android")
+        XCTAssertEqual(rows.first { $0.action == "desk.note" }?.choices, [], "not a list: none, and the grant is still read")
+        // A pick of read is kept only where KIFF offers read.
+        let picked = ToolKinds.rows(try cards("""
+        {"action":"desk.read","title":"Read tickets","tool_class":"write","kind_floor":"read"}
+        """), picks: ["desk.read": .read])
+        XCTAssertFalse(picked[0].picked, "no read offered by KIFF: the pick isn't kept")
+        // The same rule where a pick is stored, so one KIFF doesn't offer is never previewed or signed.
+        let draft = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d9","agent_id":"a","status":"draft","version":"v1","cards":[{"id":"c","grants":[{"action":"desk.reply","tool_class":"write","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"desk.read","tool_class":"write","kind_floor":"read"}]}]}"#.utf8))
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .read, "desk.read": .read], in: draft), ["desk.reply": .read], "only a pick KIFF offers")
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .write], in: draft), [:], "write isn't offered on a read floor")
+        XCTAssertEqual(AppModel.servedPicks(["desk.reply": .read], in: nil), [:], "no draft: nothing kept")
+    }
+
+    /// At the confirm, any kept pick the draft read now doesn't serve drops them all with their preview, so nothing is signed:
+    /// neither the rest nor the plain draft, since neither was shown. As Android's and the Mac's; the check comes before the ask.
+    @MainActor
+    func testAConfirmWhosePicksTheDraftNoLongerServesSignsNothing() throws {
+        let model = AppModel()
+        func draft(_ grants: String) throws -> KIFFClient.AgentDraft {
+            try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data((#"{"id":"d9","agent_id":"a","status":"draft","version":"v1","cards":[{"id":"c","grants":["# + grants + "]}]}").utf8))
+        }
+        let both = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"wiki.edit","tool_class":"delete","kind_floor":"irreversible","kind_choices":["irreversible","delete"]}"#)
+        model.pickKinds(["wiki.page": .read, "wiki.edit": .irreversible], for: both)
+        XCTAssertFalse(model.dropsUnservedPicks("d9", version: "v1", drawn: both), "all still served: nothing dropped")
+        XCTAssertNotNil(model.kindPicks["d9@v1"])
+        // Some dropped: one of two no longer served. Never a subset signed under the full set's preview: both go.
+        let one = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"wiki.edit","tool_class":"delete","kind_floor":"delete","kind_choices":["delete"]}"#)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: one))
+        XCTAssertNil(model.kindPicks["d9@v1"])
+        XCTAssertNil(model.kindsToSign("d9", version: "v1"), "neither pick signed")
+        // All dropped, and no draft read: the same.
+        model.pickKinds(["wiki.page": .read], for: both)
+        let none = try draft(#"{"action":"wiki.page","tool_class":"irreversible","kind_floor":"irreversible","kind_choices":["irreversible","delete"]}"#)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: none))
+        model.pickKinds(["wiki.page": .read], for: both)
+        XCTAssertTrue(model.dropsUnservedPicks("d9", version: "v1", drawn: nil), "no draft read: dropped, never signed")
+        XCTAssertNil(model.kindPreviews["d9@v1"], "the preview goes with them")
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("if let id = component.draft, let version = shownDraft, dropsUnservedPicks(id, version: version, drawn: setupDrafts[id]) {"),
+                      "checked before anything is asked")
+    }
+
     func testEachToolIsGroupedByKindKnownOrGuessedWithItsChoicesFromTheFloorUp() throws {
         let rows = ToolKinds.rows(try cards("""
-        {"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read"},
-        {"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write"},
-        {"action":"gmail.draft","title":"Save a draft reply","tool_class":"write","kind_floor":"write"},
-        {"action":"shop.refund","title":"Refund an order","tool_class":"money","kind_floor":"money"},
-        {"action":"gmail.trash","title":"Delete a draft","tool_class":"delete","kind_floor":"irreversible","kind":"delete"},
+        {"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_choices":["read","irreversible","delete"]},
+        {"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write","kind_choices":["write","irreversible","delete"]},
+        {"action":"gmail.draft","title":"Save a draft reply","tool_class":"write","kind_floor":"write","kind_choices":["write","irreversible","delete"]},
+        {"action":"shop.refund","title":"Refund an order","tool_class":"money","kind_floor":"money","kind_choices":["money"]},
+        {"action":"gmail.trash","title":"Delete a draft","tool_class":"delete","kind_floor":"irreversible","kind":"delete","kind_choices":["irreversible","delete"]},
         {"action":"old.tool","title":"No class"}
         """))
         XCTAssertEqual(rows.map(\.action), ["gmail.list", "gmail.label", "gmail.draft", "shop.refund", "gmail.trash"], "a grant with no class isn't drawn")
@@ -33,12 +93,12 @@ final class ToolKindsTests: XCTestCase {
 
     /// Known only on KIFF's own word (`kind_known: true`); anything else isn't.
     func testKnownOnlyWhenKIFFSaysReviewCoversTheTool() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"a.r","tool_class":"write","kind_floor":"write","kind_known":true},{"action":"a.s","tool_class":"write","kind_floor":"write","kind_known":"yes"},{"action":"a.t","tool_class":"irreversible","kind_floor":"write","kind_known":false}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"a.r","tool_class":"write","kind_floor":"write","kind_known":true,"kind_choices":["write","irreversible","delete"]},{"action":"a.s","tool_class":"write","kind_floor":"write","kind_known":"yes","kind_choices":["write","irreversible","delete"]},{"action":"a.t","tool_class":"irreversible","kind_floor":"write","kind_known":false,"kind_choices":["write","irreversible","delete"]}"#))
         XCTAssertEqual(rows.map(\.sureness), [.known, .unmarked, .guessed])
     }
 
     func testAKindOfAnotherShapeIsNoneNeverTheDraft() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"a.b","tool_class":7,"kind_floor":"write"},{"action":"a.c","tool_class":"write","kind":["x"]}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"a.b","tool_class":7,"kind_floor":"write"},{"action":"a.c","tool_class":"write","kind":["x"],"kind_choices":["write","irreversible","delete"]}"#))
         XCTAssertEqual(rows.map(\.action), ["a.c"], "a class of another shape is none, and the draft is still read")
         XCTAssertEqual(rows.first?.kind, .write, "a kind of another shape falls back to the class")
     }
@@ -49,14 +109,14 @@ final class ToolKindsTests: XCTestCase {
     /// "Not known" is KIFF's own word, `kind_unknown`, on any floor: one on a read floor and one on its class are two, the
     /// second with no "It only reads"; a read class on a read floor without it is unmarked; a `"true"` string isn't KIFF's word.
     func testNotKnownIsKIFFsKindUnknownOnAnyFloorAndCountsEveryOne() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"wiki.edit","title":"Edit a page","tool_class":"write","kind_floor":"write","kind_unknown":true},{"action":"wiki.tag","title":"Tag","tool_class":"write","kind_floor":"write","kind_unknown":"true"},{"action":"wiki.list","title":"List pages","tool_class":"read","kind_floor":"read"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]},{"action":"wiki.edit","title":"Edit a page","tool_class":"write","kind_floor":"write","kind_unknown":true,"kind_choices":["write","irreversible","delete"]},{"action":"wiki.tag","title":"Tag","tool_class":"write","kind_floor":"write","kind_unknown":"true","kind_choices":["write","irreversible","delete"]},{"action":"wiki.list","title":"List pages","tool_class":"read","kind_floor":"read","kind_choices":["read","irreversible","delete"]}"#))
         XCTAssertEqual(rows.map(\.sureness), [.unknown, .unknown, .unmarked, .unmarked])
         XCTAssertEqual(ToolKinds.unknownCount(rows), 2)
         XCTAssertEqual(Words.MayDo.Kind.unknownCount(count: 2), "2 tools KIFF doesn't know")
         XCTAssertTrue(rows[0].mayBeSaidToRead)
         XCTAssertFalse(rows[1].mayBeSaidToRead, "off a read floor: no It only reads")
         // A read class on a read floor that KIFF doesn't know: not known, but nothing stricter to say, so no It only reads.
-        let readClass = ToolKinds.rows(try cards(#"{"action":"wiki.count","title":"Count pages","tool_class":"read","kind_floor":"read","kind_unknown":true}"#))
+        let readClass = ToolKinds.rows(try cards(#"{"action":"wiki.count","title":"Count pages","tool_class":"read","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}"#))
         XCTAssertEqual(readClass.first?.sureness, .unknown)
         XCTAssertEqual(readClass.first?.mayBeSaidToRead, false)
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -66,7 +126,7 @@ final class ToolKindsTests: XCTestCase {
     }
 
     func testAToolKIFFDoesntKnowOnAReadFloorMayBeSaidToOnlyRead() throws {
-        let grants = #"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write"},{"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_known":true}"#
+        let grants = #"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]},{"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write","kind_choices":["write","irreversible","delete"]},{"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_known":true,"kind_choices":["read","irreversible","delete"]}"#
         let rows = ToolKinds.rows(try cards(grants))
         let page = try XCTUnwrap(rows.first { $0.action == "wiki.page" })
         XCTAssertEqual(page.sureness, .unknown)
@@ -136,10 +196,10 @@ final class ToolKindsTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
         await model.useSession("kiff_dev_x", tenant: "t_01")
-        let draft = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read"}],"aggregates":[]}]}"#.utf8))
+        let draft = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]}],"aggregates":[]}]}"#.utf8))
         XCTAssertNil(model.kindsToSign("d1", version: "v2"), "no pick: the confirm as it always was")
         let preview = "GET /v1/me/agent-drafts/d1?kind=wiki.page%3Aread"
-        StubProtocol.responses[preview] = (200, #"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","kinds_said":"sha256:ab","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind":"read"}],"aggregates":[]}]}"#)
+        StubProtocol.responses[preview] = (200, #"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","kinds_said":"sha256:ab","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_choices":["read","irreversible","delete"]}],"aggregates":[]}]}"#)
         model.pickKinds(["wiki.page": .read], for: draft)
         // Before KIFF's preview came, the setup card waits: nothing is signed (no Face ID on a body KIFF would refuse). Asked
         // anyway, the pick goes with no digest, and KIFF refuses it (read again), never a confirm that drops it.
@@ -229,7 +289,7 @@ final class ToolKindsTests: XCTestCase {
 
     /// One heading never holds two rules: the same kind with two served gates is two groups.
     func testAKindWithTwoServedGatesIsTwoHeadings() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"a.lookup","tool_class":"money","gate":"closed"},{"action":"a.refund","tool_class":"money","gate":"asks"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"a.lookup","tool_class":"money","gate":"closed","kind_choices":["money"]},{"action":"a.refund","tool_class":"money","gate":"asks","kind_choices":["money"]}"#))
         let groups = ToolKinds.groups(rows)
         XCTAssertEqual(groups.map(\.kind), [.money, .money])
         XCTAssertEqual(groups.map { ToolKinds.rule($0.rows[0]) }, [Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed])
@@ -238,21 +298,21 @@ final class ToolKindsTests: XCTestCase {
     /// "It only reads" is offered only where the drafted kind is above a read: a Card already signed a read has nothing more
     /// to say, and its why is the change's.
     func testItOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},{"action":"signed","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"asks","gate_why":"access","gate_else":"limits"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]},{"action":"signed","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"asks","gate_why":"access","gate_else":"limits","kind_choices":["read","irreversible","delete"]}"#))
         XCTAssertTrue(rows[0].mayBeSaidToRead)
         XCTAssertFalse(rows[1].mayBeSaidToRead, "already signed a read: saying it again changes nothing")
         XCTAssertTrue(rows[1].readFloor, "still a read floor")
         XCTAssertEqual(ToolKinds.unknownWhy(rows[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
         XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyWrite)
         // A pick on this approval is still the person's to take back: its why stays "you can say so".
-        let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"}"#), picks: ["drafted": .read])
+        let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]}"#), picks: ["drafted": .read])
         XCTAssertTrue(picked[0].mayBeSaidToRead)
     }
 
     /// KIFF's "you said it only reads" mark (`gate_from: person_read`) is drawn only beside a `limits` gate for every call, with
     /// no why, under the tool's class, never under Reads.
     func testKIFFsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"limits","gate_from":"person_read"},{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"asks","gate_from":"person_read"},{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read"},{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads"},{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true},{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"limits","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"asks","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads","kind_choices":["read","irreversible","delete"]},{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true,"kind_choices":["read","irreversible","delete"]},{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","kind_choices":["read","irreversible","delete"]}"#))
         XCTAssertEqual(rows.filter(\.markedRead).map(\.action), ["marked"])
         let marked = try XCTUnwrap(rows.first)
         XCTAssertNil(ToolKinds.unknownWhy(marked, app: "Stripe"), "no why on a read KIFF counts")
@@ -265,7 +325,7 @@ final class ToolKindsTests: XCTestCase {
 
     /// A row whose gate isn't known is marked "not known" before any ✓ or guess: a `kind_known` grant with no gate is never ✓.
     func testARowWhoseGateIsntKnownIsMarkedNotKnownBeforeAnyCheck() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"known","tool_class":"irreversible","kind_known":true},{"action":"guessed","tool_class":"irreversible","kind_floor":"write"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"known","tool_class":"irreversible","kind_known":true,"kind_choices":["irreversible","delete"]},{"action":"guessed","tool_class":"irreversible","kind_floor":"write","kind_choices":["write","irreversible","delete"]}"#))
         XCTAssertEqual(rows.map(\.sureness), [.known, .guessed])
         XCTAssertTrue(rows.allSatisfy(\.gateNotKnown))
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -275,7 +335,7 @@ final class ToolKindsTests: XCTestCase {
 
     /// The served gate describes the drafted kind, never the person's pick: a re-picked row's rule is read from what KIFF drafted.
     func testARepickedRowsRuleIsTheDraftedKinds() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"none"}"#), picks: ["t": .irreversible])
+        let rows = ToolKinds.rows(try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"none","kind_choices":["read","irreversible","delete"]}"#), picks: ["t": .irreversible])
         XCTAssertEqual(rows[0].kind, .irreversible, "the pick")
         XCTAssertEqual(ToolKinds.rule(rows[0]), Words.MayDo.Kind.readRule, "the drafted read's rule, as Android")
     }
@@ -283,21 +343,21 @@ final class ToolKindsTests: XCTestCase {
     /// An access gate KIFF can't say yet names nothing about the access calls, only what the other calls get; and a
     /// `gate_why` this app doesn't know reads "not known", with no said-reads mark beside it.
     func testAnAccessGateNotYetKnownAndAnUnknownGateWhyClaimNothing() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"a","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits"},{"action":"b","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"spend","gate_from":"person_read"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"a","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits","kind_choices":["irreversible","delete"]},{"action":"b","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"spend","gate_from":"person_read","kind_choices":["read","irreversible","delete"]}"#))
         XCTAssertEqual(ToolKinds.accessLines(rows[0]), [Words.MayDo.Kind.accessElse(rule: Words.MayDo.Kind.openedLimits)])
         XCTAssertTrue(rows[1].gateNotKnown, "a gate_why this app doesn't know")
         XCTAssertFalse(rows[1].markedRead, "no said-reads mark beside it")
         XCTAssertEqual(ToolKinds.rule(rows[1]), Words.MayDo.Kind.unknown)
         XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyGateMissing)
         // Every call hands out access, and KIFF can't say yet: no access line at all.
-        let every = ToolKinds.rows(try cards(#"{"action":"c","tool_class":"irreversible","gate":"unknown","gate_why":"access"}"#))
+        let every = ToolKinds.rows(try cards(#"{"action":"c","tool_class":"irreversible","gate":"unknown","gate_why":"access","kind_choices":["irreversible","delete"]}"#))
         XCTAssertEqual(ToolKinds.accessLines(every[0]), [])
     }
 
     /// A gate value this app doesn't know (one KIFF may add later) reads "not known", on a read and on a change alike: never
     /// "always allowed" or the change rule, which a fallback to `none` would draw.
     func testAGateValueThisAppDoesntKnowIsNotKnownOnAReadAndAChange() throws {
-        let rows = ToolKinds.rows(try cards(#"{"action":"r","tool_class":"read","gate":"later"},{"action":"w","tool_class":"write","gate":"later"}"#))
+        let rows = ToolKinds.rows(try cards(#"{"action":"r","tool_class":"read","gate":"later","kind_choices":["read","irreversible","delete"]},{"action":"w","tool_class":"write","gate":"later","kind_choices":["write","irreversible","delete"]}"#))
         XCTAssertEqual(rows.map(\.action), ["r", "w"])
         for row in rows {
             XCTAssertEqual(row.gate, .missing, row.action)
@@ -310,8 +370,8 @@ final class ToolKindsTests: XCTestCase {
     /// With the picks' preview read, a row's gate is the preview's grant for its action; the kind, floor, offer and KIFF's
     /// said-reads mark stay the draft's (the Mac's rule, tafs-macos's ToolKinds.rows).
     func testWithThePicksPreviewARowsGateIsThePreviewsAndItsMarkStaysTheDrafts() throws {
-        let draft = try cards(#"{"action":"t","title":"Refund","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","gate":"asks"},{"action":"u","tool_class":"money","gate":"closed"}"#)
-        let preview = try cards(#"{"action":"t","tool_class":"write","kind_floor":"write","kind":"read","gate":"unknown","gate_when":"later","gate_from":"person_read"}"#)
+        let draft = try cards(#"{"action":"t","title":"Refund","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","gate":"asks","kind_choices":["read","irreversible","delete"]},{"action":"u","tool_class":"money","gate":"closed","kind_choices":["money"]}"#)
+        let preview = try cards(#"{"action":"t","tool_class":"write","kind_floor":"write","kind":"read","gate":"unknown","gate_when":"later","gate_from":"person_read","kind_choices":["write","irreversible","delete"]}"#)
         let r = ToolKinds.rows(draft, picks: ["t": .read], preview: preview)
         XCTAssertEqual(r.map(\.action), ["t", "u"])
         XCTAssertEqual(r[0].gate, .unknown)
@@ -328,8 +388,8 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(ToolKinds.rows(draft, picks: ["t": .read], preview: []).map(\.gate), [.asks, .closed])
 
         // An access gate, what the other calls get and the safety limit come from the preview too, never the draft.
-        let plain = try cards(#"{"action":"v","tool_class":"irreversible","gate":"asks"}"#)
-        let opened = try cards(#"{"action":"v","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits","gate_limit":"guard"}"#)
+        let plain = try cards(#"{"action":"v","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}"#)
+        let opened = try cards(#"{"action":"v","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits","gate_limit":"guard","kind_choices":["irreversible","delete"]}"#)
         let v = ToolKinds.rows(plain, preview: opened)
         XCTAssertTrue(v[0].access, "the preview's access gate")
         XCTAssertEqual(v[0].gateElse, .limits, "the preview's gate_else")
@@ -339,8 +399,8 @@ final class ToolKindsTests: XCTestCase {
 
         // A preview marks the pick `person_read` before anything is signed: the row isn't marked, and its why (with the
         // pick's Cancel beside it) still says why it asks, from the draft's gate.
-        let unknown = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_unknown":true,"gate":"asks"}"#)
-        let said = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits","gate_from":"person_read"}"#)
+        let unknown = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]}"#)
+        let said = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits","gate_from":"person_read","kind_choices":["read","irreversible","delete"]}"#)
         let picked = ToolKinds.rows(unknown, picks: ["t": .read], preview: said)
         XCTAssertEqual(picked[0].gate, .limits)
         XCTAssertFalse(picked[0].markedRead, "the mark is the draft's: nothing is signed yet")
@@ -349,7 +409,7 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(ToolKinds.unknownWhy(picked[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
 
         // A pick that isn't a read keeps the preview's why: picked as a change, the preview closes it.
-        let closed = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_from":"person","gate":"closed"}"#)
+        let closed = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_from":"person","gate":"closed","kind_choices":["read","irreversible","delete"]}"#)
         let pw = ToolKinds.rows(unknown, picks: ["t": .irreversible], preview: closed)
         XCTAssertEqual(pw[0].gate, .closed)
         XCTAssertFalse(pw[0].saidReads, "a change is no said read")

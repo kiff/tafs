@@ -52,7 +52,6 @@
   "card.ended_on": "{date} کو ختم ہوا",
   "card.ends": "ختم ہوتا ہے",
   "card.extra_room": "+{extra} اضافی جگہ {window}",
-  "card.extra_room_prefix": "+{formatted} اضافی جگہ ",
   "card.extra_room_until": "+{extra} اضافی جگہ {ends} تک",
   "card.figure_left": "{figure} باقی",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} اضافی جگہ میں سے {current} باقی{until}{note}",
   "card.limit_can_not_raised_right": "حد ابھی یہاں سے بڑھائی نہیں جا سکتی۔",
   "card.limit_raised_read_balance_again": "حد بڑھائی گئی۔ اسے دوبارہ بڑھانے سے پہلے بقیہ رقم دوبارہ پڑھیں۔",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} کال{then}",
-    "other": "{window} {count} کال{then}"
-  },
-  "card.line.more_asks": "؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے",
-  "card.line.then_asks": "، پھر وہ آپ سے پوچھتا ہے",
-  "card.line.total_in_window": "{window} کل {amount}{then}",
-  "card.line.up_to_each": "ہر ایک کے لیے {amount} تک",
   "card.more": {
     "one": "{count} اور",
     "other": "{count} اور"
@@ -161,5 +152,6 @@
   "card.window.this_month": "اس ماہ",
   "card.window.this_week": "اس ہفتے",
   "card.window.today": "آج",
-  "card.within_card": "Card کے اندر"
+  "card.within_card": "Card کے اندر",
+  "card.words_unread": "اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔"
 }

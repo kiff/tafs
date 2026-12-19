@@ -81,7 +81,7 @@ class CloudTafActivityTest {
       sendChat = { _, _, _, _ -> }, issuer = "You",
       doors = DoorActions({ doorsLoaded += it }, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
       loadWork = { loaded += it },
       askCoachAbout = { id, words -> coach += id to words },
     )

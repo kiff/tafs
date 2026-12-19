@@ -70,7 +70,7 @@ struct PurchaseReceipt: Equatable {
         if case .object(let inner)? = top["value"] { value = inner } else { value = top }
         guard value["schema"]?.string == schema, case .object(let w)? = value["words"] else { return nil }
         func word(_ key: String) -> String? {
-            w[key]?.string.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            w[key]?.string.flatMap { KIFFMapping.showsNothing($0) ? nil : KIFFMapping.visible($0) }
         }
         guard let line = word("line"), let state = word("state"),
               let caseID = value["case_id"]?.string, let digest = value["digest"]?.string,

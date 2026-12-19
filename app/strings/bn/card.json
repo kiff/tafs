@@ -52,7 +52,6 @@
   "card.ended_on": "{date} শেষ হয়েছে",
   "card.ends": "শেষ হয়",
   "card.extra_room": "+{extra} বাড়তি জায়গা {window}",
-  "card.extra_room_prefix": "+{formatted} বাড়তি জায়গা ",
   "card.extra_room_until": "+{extra} বাড়তি জায়গা {ends} পর্যন্ত",
   "card.figure_left": "{figure} বাকি",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "বাকি {current}, {own} + {extra} বাড়তি জায়গার মধ্যে{until}{note}",
   "card.limit_can_not_raised_right": "এখন এখান থেকে সীমা বাড়ানো যায় না।",
   "card.limit_raised_read_balance_again": "সীমা বাড়ানো হয়েছে। আবার বাড়ানোর আগে ব্যালেন্স আবার পড়ুন।",
-  "card.line.calls_in_window": {
-    "one": "{window} {count}টি কল{then}",
-    "other": "{window} {count}টি কল{then}"
-  },
-  "card.line.more_asks": "; বেশি হলে আগে আপনাকে জিজ্ঞেস করে",
-  "card.line.then_asks": ", তারপর আপনাকে জিজ্ঞেস করে",
-  "card.line.total_in_window": "{window} মোট {amount}{then}",
-  "card.line.up_to_each": "প্রতিটি {amount} পর্যন্ত",
   "card.more": {
     "one": "আরও {count}টি",
     "other": "আরও {count}টি"
@@ -161,5 +152,6 @@
   "card.window.this_month": "এই মাসে",
   "card.window.this_week": "এই সপ্তাহে",
   "card.window.today": "আজ",
-  "card.within_card": "Card-এর মধ্যে"
+  "card.within_card": "Card-এর মধ্যে",
+  "card.words_unread": "এই Card-এর জন্য KIFF-এর কথা পড়া যায়নি।"
 }

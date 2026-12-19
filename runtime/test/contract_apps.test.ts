@@ -55,6 +55,8 @@ async function answers() {
     { name: "withdrawn", ...await call("DELETE", "/v1/me/ai-consent") },
     { name: "not given yet, in French", ...await call("GET", "/v1/me/ai-consent", undefined, "fr") },
     { name: "an earlier yes, with what's new", ...await call.keptYes("4").then(() => call("GET", "/v1/me/ai-consent")) },
+    // Not now on what's new, kept on the person's record: what's new isn't served again, on any device.
+    { name: "an earlier yes, Not now on what's new", ...await call("POST", "/v1/me/ai-consent/upgrade-seen", { version: AI_CONSENT_VERSION }) },
   ];
 }
 
@@ -75,5 +77,8 @@ describe("the contract with the apps: the AI-data consent", () => {
     expect(by("given")).toMatchObject({ status: 200, body: { consent: { given: true } } });
     expect(by("withdrawn")).toMatchObject({ status: 200, body: { consent: { given: false } } });
     expect(by("an earlier yes, with what's new")).toMatchObject({ status: 200, body: { consent: { given: true, version: AI_CONSENT_VERSION, given_version: "4", upgrade: {} } } });
+    const notNow = by("an earlier yes, Not now on what's new") as { status: number; body: { consent: { given: boolean; given_version?: string; upgrade?: unknown } } };
+    expect(notNow).toMatchObject({ status: 200, body: { consent: { given: true, version: AI_CONSENT_VERSION, given_version: "4" } } });
+    expect(notNow.body.consent.upgrade).toBeUndefined();
   });
 });

@@ -1,12 +1,5 @@
 import SwiftUI
 
-/// Watch v2 (docs/watch-app.md, "Version 2"): on since 19 Nov, once every step was in and the privacy text for Sign out
-/// on this watch was live in 8 languages. Built one step at a time behind this switch, as Wear OS's `WATCH_V2`; turned
-/// off, a watch shows v1 whole.
-enum WatchV2 {
-    static let on = true
-}
-
 /// v2's pages, one under the other, moved between with the crown or a swipe: Coach is home, since talking to Coach is
 /// what the wrist is for.
 enum WatchPage: String, CaseIterable, Identifiable {
@@ -111,7 +104,7 @@ struct CoachHome: View {
     /// Your tafs, for the tafs talked to first (frame 0): the pinned ones, or those talked to lately. Behind `WatchTalkSwitch`.
     var tafs: TafsModel? = nil
     @State private var asking = false
-    /// The watch's own recording, behind `WatchVoice.on` (row 44, A): its text then opens Check before sending.
+    /// The watch's own recording (row 44, A): its text then opens Check before sending.
     @State private var recording = false
 
     var body: some View {
@@ -122,7 +115,7 @@ struct CoachHome: View {
                 if WatchTalkSwitch.on, let tafs { WatchTalkFirst(tafs: tafs) }
                 // W4: Ask Coach as one conversation, oldest first, so the newest turn sits just over the microphone. A header
                 // where a day starts and every time in the account's zone, as a taf's chat and Wear OS read (row 44, C).
-                // The thread's stored copy first (the owner's call 1, behind `WatchThreads.on`), then this visit's turns.
+                // The thread's stored copy first (the owner's call 1, `WatchThreads`), then this visit's turns.
                 let days = coach.history.map(\.at) + coach.turns.map(\.at)
                 ForEach(Array(coach.history.enumerated()), id: \.element.id) { i, line in
                     if ChatTime.startsDay(days, at: i, calendar: coach.calendar) { WatchChatDay(date: line.at, calendar: coach.calendar) }
@@ -185,9 +178,9 @@ struct CoachHome: View {
         .onChange(of: coach.askRequests) { _, _ in if coach.takeAskPending() { listen() } }
     }
 
-    /// The microphone: the watch's own recording when it's on (row 44, A), else the system's dictation in one tap.
+    /// The microphone: the watch's own recording (row 44, A) where Coach listens first, else the system's dictation in one tap.
     private func listen() {
-        if WatchVoice.on, coach.listensFirst {
+        if coach.listensFirst {
             recording = true
         } else {
             Task { if await WatchDictation.talk(to: coach) { asking = true } }
