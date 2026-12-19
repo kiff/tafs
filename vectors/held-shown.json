@@ -184,6 +184,67 @@
       }
     },
     {
+      "id": "B1g",
+      "says": "The line and paragraph separators (U+2028, U+2029) are one line break on the card, as a line feed is, and a space on one line",
+      "hold": {
+        "id": "ce_b1g",
+        "subject": "setup-acme",
+        "entity_id": "call_b1g",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Sends to:\u2028shop A\u2029shop B"
+      },
+      "expect": {
+        "reason": "Sends to: shop A shop B",
+        "reason_lines": "Sends to:\nshop A\nshop B",
+        "approve_once": true
+      }
+    },
+    {
+      "id": "B1h",
+      "says": "A character that draws nothing inside real words is drawn as sent: the words still count",
+      "hold": {
+        "id": "ce_b1h",
+        "subject": "setup-acme",
+        "entity_id": "call_b1h",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Over\u200bthe day's 20 calls"
+      },
+      "expect": {
+        "reason": "Over\u200bthe day's 20 calls",
+        "approve_once": true
+      }
+    },
+    {
       "id": "B2a",
       "says": "no reason_text: the outcome's words, Refuse only",
       "hold": {
@@ -356,6 +417,36 @@
           }
         ],
         "reason_text": "\u0007"
+      },
+      "expect": {
+        "outcome": "limit_reached",
+        "approve_once": false
+      }
+    },
+    {
+      "id": "B2g",
+      "says": "Words of only characters that draw nothing (U+200B, U+2060, U+FEFF), alone or with spaces, direction marks or controls, are no words: the outcome's words, and Refuse only",
+      "hold": {
+        "id": "ce_b2g",
+        "subject": "setup-acme",
+        "entity_id": "call_b2g",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "\u200b \u2060\u2066\ufeff\u0007"
       },
       "expect": {
         "outcome": "limit_reached",

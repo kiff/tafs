@@ -417,7 +417,7 @@ object KiffMapping {
     // shared words (`outcomeText`). Never KIFF's machine reason, and never the app's own wording of a breach's figures.
     // Decided as it's drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none. Kept as
     // KIFF sent it otherwise: its line breaks are drawn on the card (`visibleLines`), never folded into one line here.
-    val kiffWhy = e.reasonText?.takeIf { visible(it).isNotBlank() }
+    val kiffWhy = e.reasonText?.takeIf(::shows)
     val reason = kiffWhy ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
@@ -510,8 +510,8 @@ object KiffMapping {
   /**
    * A line from KIFF, a vendor or a taf as an approval, the record, a notification or the watch draws it: no
    * direction character (U+202A–U+202E, U+2066–U+2069, U+200E, U+200F, U+061C, the set iOS's `FileText.isDirection` names), so a
-   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character becomes a space. Right-to-left
-   * letters themselves stay.
+   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character, and the line and paragraph
+   * separators (U+2028, U+2029), become a space. Right-to-left letters themselves stay.
    */
   fun visible(text: String): String {
     val out = StringBuilder(text.length)
@@ -520,7 +520,7 @@ object KiffMapping {
       val c = text.codePointAt(i)
       when {
         isDirection(c) -> Unit
-        Character.isISOControl(c) -> out.append(' ')
+        Character.isISOControl(c) || c == 0x2028 || c == 0x2029 -> out.append(' ')
         else -> out.appendCodePoint(c)
       }
       i += Character.charCount(c)
@@ -530,11 +530,11 @@ object KiffMapping {
 
   /**
    * As [visible], but a line break stays one: KIFF's ask for a held call can run to several lines (what it sends, to whom, the
-   * subject, the message), and the owner reads them as KIFF wrote them. A CR LF or a lone CR is one line break, as on the iPhone
-   * and iPad (table B, vectors/held-shown.json B1f); every other control, and every direction mark, goes as in [visible].
+   * subject, the message), and the owner reads them as KIFF wrote them. A CR LF, a lone CR, or a line or paragraph separator (U+2028,
+   * U+2029) is one line break (table B, vectors/held-shown.json B1f, B1g); every other control, and every direction mark, goes as in [visible].
    */
   fun visibleLines(text: String): String =
-    text.replace("\r\n", "\n").replace('\r', '\n').split('\n').joinToString("\n") { visible(it) }
+    text.replace("\r\n", "\n").replace('\r', '\n').replace('\u2028', '\n').replace('\u2029', '\n').split('\n').joinToString("\n") { visible(it) }
 
   /**
    * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
@@ -544,6 +544,15 @@ object KiffMapping {
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
+
+  /**
+   * A character that takes no space and draws nothing: the zero-width space (U+200B), the word joiner (U+2060) and the byte order
+   * mark (U+FEFF). Inside words it's drawn as sent; words of only these (with spaces, controls or direction marks) say nothing.
+   */
+  fun isInvisible(c: Int): Boolean = c == 0x200B || c == 0x2060 || c == 0xFEFF
+
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2g). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null
