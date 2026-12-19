@@ -1,0 +1,1 @@
+- **iPhone and iPad 1.3.6, What's New in 30 languages**: what 1.3.6 adds, on top of 1.3.5's text, for when the version goes to Apple.

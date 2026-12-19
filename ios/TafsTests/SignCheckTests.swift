@@ -40,6 +40,12 @@ final class SignCheckTests: XCTestCase {
         refused(draftCheck(two), "unworded")
         refused(draftCheck(preview: preview(cards: #"[{"id":"c1","lines":[]}]"#)), "unworded")
         refused(draftCheck(preview: preview(cards: "[]")), "unworded")
+        // Lines that draw nothing are none: a zero-width space alone, or only hidden characters, spaces and a direction mark.
+        refused(draftCheck(preview: preview(cards: #"[{"id":"c1","lines":["\u200b"]}]"#)), "unworded")
+        refused(draftCheck(preview: preview(cards: #"[{"id":"c1","lines":["\u2060\ufeff"," \u00ad\u200e"]}]"#)), "unworded")
+        // One inside a line keeps the line, as sent; a line beside it that draws nothing goes.
+        XCTAssertEqual(draftCheck(preview: preview(cards: #"[{"id":"c1","lines":["Claim: this one\u200b number","\u200b"]}]"#)),
+                       .sign(lines: [["Claim: this one\u{200B} number"]]))
     }
 
     /// Condition 2: a key a draft doesn't hold refuses.

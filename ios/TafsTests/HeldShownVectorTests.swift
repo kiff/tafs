@@ -69,5 +69,10 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(Offering.visible(" Pro "), " Pro ")
         XCTAssertNil(PlanqueClient.Grant.shown("\u{FEFF}\u{00AD}"))
         XCTAssertEqual(PlanqueClient.Grant.shown("Refunds"), "Refunds")
+        // A moved check and a Setup approval's sign words: words that draw nothing are none.
+        XCTAssertNil(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"\u200b"}"#.utf8)).value)
+        XCTAssertEqual(try JSONDecoder().decode(TafsCloud.CheckMovedSent.self, from: Data(#"{"tool":"x","grant":"g","words":"Check: x"}"#.utf8)).value?.words, "Check: x")
+        XCTAssertNil(try JSONDecoder().decode(SetupComponent.Signs.self, from: Data(#"{"card":false,"words":"\u2060\ufeff"}"#.utf8)).words)
+        XCTAssertEqual(try JSONDecoder().decode(SetupComponent.Signs.self, from: Data(#"{"card":false,"words":"Signed next"}"#.utf8)).words, "Signed next")
     }
 }

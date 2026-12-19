@@ -1659,8 +1659,8 @@ final class KIFFClient {
                 let all = (try? [Lenient](from: decoder)) ?? []
                 let read: [Line?] = all.map { item in
                     guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
-                          let category = raw.category?.trimmingCharacters(in: .whitespaces), !category.isEmpty,
-                          let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !words.isEmpty else { return nil }
+                          let category = raw.category?.trimmingCharacters(in: .whitespaces), !KIFFMapping.showsNothing(category),
+                          let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(words) else { return nil }
                     return Line(group: group, category: category, words: words)
                 }
                 // One line that doesn't read and none are kept: never a list with a permission missing.
@@ -2012,7 +2012,9 @@ final class KIFFClient {
         guard let cards = raw as? [[String: Any]] else { return true }
         // A preview drops a Card it can't word, so its Cards would no longer line up with the body's: fewer Cards drawn
         // with lines than the body holds is refused whatever they grant, since the owner would sign Cards they didn't read.
-        let readable = drawn.filter { lines in lines.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        // A line counts only if it shows something once drawn (`KIFFMapping.showsNothing`: not blank, not only direction marks
+        // or characters that draw nothing), here and for each Card below.
+        let readable = drawn.filter { lines in lines.contains { !KIFFMapping.showsNothing($0) } }
         if readable.count < cards.count { return true }
         for (i, card) in cards.enumerated() {
             // Grants that aren't a list of objects aren't a Card KIFF drafted: never read as no grants, so never a Card
@@ -2030,7 +2032,7 @@ final class KIFFClient {
                 return !opens && !scoped
             }
             if worded { continue }
-            if i >= drawn.count || drawn[i].allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { return true }
+            if i >= drawn.count || drawn[i].allSatisfy(KIFFMapping.showsNothing) { return true }
         }
         return false
     }

@@ -452,7 +452,7 @@ data class BrandCheck(
       val form = answer["signed_form"] as? JsonObject ?: return null
       val jcs = string(answer["jcs"]) ?: return null
       val sha = string(answer["kit_sha256"]) ?: return null
-      val prompt = string(answer["prompt"])?.takeIf { it.isNotBlank() } ?: return null
+      val prompt = string(answer["prompt"])?.takeIf(KiffMapping::shows) ?: return null
       val hosts = answer["hosts_ascii"] as? JsonArray ?: return null
       val ascii = hosts.map { h ->
         // A host in a prompt is drawn as it resolves: ASCII only (punycode for any other).
