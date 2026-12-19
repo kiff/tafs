@@ -783,7 +783,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   const heldHere = (exception) => {
     if (!side.heldRead) return undefined;
     const hold = side.holds.find((x) => x.id === exception);
-    return hold ? heldCallCard(w, hold, hold.reason ?? outcomeLine(hold.outcome, w)) : null;
+    return hold ? heldCallCard(w, hold, hold.reasonLines ?? outcomeLine(hold.outcome, w)) : null;
   };
   const onBack = () => { stopChat(); showHome(); };
   // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"

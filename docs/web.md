@@ -86,7 +86,7 @@ screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is
 | The screens, in the iPad's order: Needs you, Record, Calendar, Plan & usage, Connect apps | `needs_you.title`, `record.title`, `calendar.heading`, `usage.title`, `connect.apps.title` | Each its screen; a screen this page doesn't draw yet isn't listed |
 | Needs you's count, at its row's end | Home's `needs_you.count`, read out as `needs_you.count` | |
 | Halt all | `halt_all.title` | Halt all, once drawn |
-| The held calls, under Needs you's amber eyebrow: "Taf: what it asks", then why · answer by | KIFF's `GET /v1/me/card-exceptions?status=held`: `summary`, `reason_text` else the breach's outcome in `card.outcome.*`, `expires_at` (`home.reason_answer_by`, `needs_you.answer_by`) | The taf's page when Home lists its taf (`subject`), else Needs you |
+| The held calls, under Needs you's amber eyebrow: "Taf: what it asks", then why · answer by | KIFF's `GET /v1/me/card-exceptions?status=held`: `summary`, `reason_text` as it's shown (below, Needs you) else the breach's outcome in `card.outcome.*`, `expires_at` (`home.reason_answer_by`, `needs_you.answer_by`) | The taf's page when Home lists its taf (`subject`), else Needs you |
 | **Your tafs**: the person's own tafs relevant now, then those being set up | Home's `tafs` and `setting_up` | A taf's page |
 | **Shared with you**: tafs shared to use, not to manage | KIFF's `GET /v1/me/access`: an agent with `use` and not `manage` | A taf's page |
 | Explore jobs; the strip's title, its jobs with their category's colour, See all jobs | tafs cloud's `GET /v1/recipes/gallery` (`words.explore`, `strip`, `categories`, `words.see_all` else `words.all`) | The gallery, once drawn |
@@ -398,8 +398,15 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   dropped; a list that doesn't read says so, never "Nothing needs you."
 - **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
   "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
-  name for the call and its reason; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
+  name for the call and why it's held; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
   approve." An empty list says "Nothing needs you" alone (the apps' hint about the lock screen isn't true here).
+- **Why it's held, as it's shown** (`vectors/held-shown.json`, table B, as every app reads it): KIFF's `reason_text` with
+  its direction marks and embeddings dropped, on one line in lists (every control and U+2028/U+2029 a space) and with its
+  breaks on the card (a line feed, CR LF, a lone CR, U+2028 or U+2029 one break). Words that show nothing once drawn
+  (blank, or only direction marks, controls and characters that draw nothing: U+00AD, U+180E, U+200B–U+200D,
+  U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F) are no reason: the card draws the outcome in the shared words
+  (`card.outcome.*`, "outside the Card" for none), and the hold is Refuse only. One inside real words is drawn as sent.
+  `web/test/held.test.js` reads every row of the table.
 - **Refuse** asks first (the hold's name, Refuse and Cancel), then the device key signs `kiff.answer.v1` (the account, the
   hold, `reject`, its accounting version, the time) in the body, and the request is signed as every KIFF write is
   (`POST /v1/me/card-exceptions/{id}/reject`). A refusal KIFF doesn't take stays on the card with KIFF's reason. A

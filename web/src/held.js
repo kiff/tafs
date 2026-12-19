@@ -9,6 +9,31 @@ import { escaped } from "./cloud.js";
 
 const str = (v) => (typeof v === "string" && v ? v : undefined);
 
+// KIFF's words as drawn (tafs vectors/held-shown.json, table B, as every app reads it): the direction marks and embeddings
+// drawn words never carry, the line separators, and the characters that draw nothing (the iPhone's `Handling.hidden`).
+const DIRECTION = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu;
+const HIDDEN = /[\u00AD\u180E\u200B-\u200D\u2060-\u2064\uFEFF\u206A-\u206F\u{E0000}-\u{E007F}]/u;
+
+/** KIFF's words on one line, for lists: direction marks dropped, every control and line separator a space, spaces as sent. */
+export const oneLine = (text) => text.replace(DIRECTION, "").replace(/[\p{Cc}\u2028\u2029]/gu, " ");
+
+/**
+ * KIFF's words as the card draws them: direction marks dropped, a line feed, a CR LF, a lone CR, U+2028 or U+2029 one line
+ * break, any other control a space, spaces as sent.
+ */
+export const asDrawn = (text) =>
+  text.replace(/\r\n?/g, "\n").replace(DIRECTION, "").replace(/[\u2028\u2029]/g, "\n").replace(/[^\P{Cc}\n]/gu, " ");
+
+/**
+ * KIFF's words, or undefined when nothing would show once drawn: blank, or only direction marks, controls, line separators
+ * and characters that draw nothing. Then the hold has no reason of KIFF's: its outcome is drawn, and it's Refuse only. A
+ * character that draws nothing inside real words is drawn as sent.
+ */
+export function shown(text) {
+  if (typeof text !== "string") return undefined;
+  return [...oneLine(text)].some((c) => !/\p{White_Space}/u.test(c) && !HIDDEN.test(c)) ? text : undefined;
+}
+
 const given = (c, k) => k in c && c[k] !== null && c[k] !== undefined;
 const isInt = (v) => Number.isInteger(v);
 
@@ -63,11 +88,14 @@ function holdOf(c) {
       && typeof moves.currency === "string" && /^[A-Z]{3}$/.test(moves.currency) && str(moves.text?.trim?.());
     amount = read ? { text: moves.text.trim() } : { unread: true };
   }
+  const why = shown(c.reason_text);
   return {
     id: c.id,
     agent: str(c.subject),
     title: str(c.summary) ?? str(c.title) ?? str(c.action) ?? "",
-    reason: str(c.reason_text),
+    // On one line for lists, with its breaks on the card; none when nothing would show.
+    reason: why === undefined ? undefined : oneLine(why),
+    reasonLines: why === undefined ? undefined : asDrawn(why),
     tafAbout: str(c.taf_about),
     tafReason: str(c.taf_reason),
     outcome: reasonOutcome(c),
@@ -76,7 +104,8 @@ function holdOf(c) {
     purchase: c.purchase !== undefined && c.purchase !== null,
     // KIFF's own rule first (`askable`, served on every held call: held, in time, approvable once, no install, not one only
     // the phone answers), then that the card read whole here. A hold without KIFF's yes offers no ask.
-    approveOnce: c.askable === true && asksOnce(c),
+    // A hold whose reason draws nothing is Refuse only (table B's B2 rows): it's approved only as it's shown.
+    approveOnce: c.askable === true && asksOnce(c) && why !== undefined,
     // A held sealed fill: KIFF's answer signs over its browser block's hash (`browser_sha256`), which the web doesn't draw,
     // so it isn't refused here (the phone, which draws it, answers it).
     sealed: typeof c.browser_sha256 === "string" || (c.browser !== undefined && c.browser !== null),

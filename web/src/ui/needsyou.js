@@ -6,6 +6,7 @@ import { h } from "./dom.js";
 
 import { timeLeft, refusable } from "../held.js";
 import { anyPart } from "../needsparts.js";
+import { outcomeLine } from "../sidebar.js";
 
 /** Home's parts, in the Mac's order: Coach's waiting chats, a taf's questions, Your turn, sign-ins, then apps to sign in again. */
 function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes = {}, stepBusy = {}, onSetAside, onSetAllAside, coachBusy = {}, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes = {} }) {
@@ -100,7 +101,8 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
       hold.amount?.text ? h("div", { class: "amount" }, hold.amount.text) : null,
       hold.amount?.unread ? h("p", { class: "soft" }, w("needs_you.moves_unread")) : null,
       h("div", { class: "hold-title" }, hold.title),
-      hold.reason ? h("span", { class: "pill" }, hold.reason) : null,
+      // Why it's held: KIFF's words with their breaks, else its outcome in the shared words. A held call always says why.
+      h("span", { class: "pill why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
       hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "eyebrow" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", {}, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       h("p", { class: "soft small" }, w("needs_you.nothing_sent")),
       askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),

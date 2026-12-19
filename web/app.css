@@ -218,6 +218,7 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .work-rows button, .runs .run-now, .next-step { justify-self: start; padding: 6px 14px; }
 .calls { display: grid; gap: 12px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill.why { white-space: pre-line; border-radius: 12px; }
 .filters .pill { background: transparent; color: var(--soft); border: 1px solid #2a2d38; border-radius: 999px; padding: 4px 12px; font-weight: 500; }
 .filters .pill.on { background: #23262f; color: var(--ink); }
 .day { display: grid; gap: 4px; }
@@ -253,6 +254,6 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .held-card p, .held-needs { margin: 0; }
 .held-amount { font-size: 24px; font-weight: 700; }
 .held-title { font-size: 15px; font-weight: 600; }
-.held-why { font-size: 12px; font-weight: 500; color: var(--amber); background: rgba(255, 176, 32, .14); border-radius: 999px; padding: 5px 10px; }
+.held-why { white-space: pre-line; font-size: 12px; font-weight: 500; color: var(--amber); background: rgba(255, 176, 32, .14); border-radius: 999px; padding: 5px 10px; }
 .held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber); }
 .held-needs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
