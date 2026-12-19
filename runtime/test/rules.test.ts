@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** payRulesOff with the owner having ticked, on the ways question, the ways the pay's rule names (unless `ticked` says). */
 const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], ticked = rules.find((r) => r.ways)?.ways) =>
@@ -364,8 +364,8 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner")], split)).toHaveLength(1);
     // Beside a day's total for each customer only: KIFF's count is named, and so is the customer's total the rule doesn't give.
     expect(rulesUnnamedFigures([stripe], [refund(500, [kiffs], "owner"), refund(undefined, [day(5000, { per: "customer" })])], split)).toHaveLength(2);
-    // A rule with no figures names none to compare: nothing is named.
-    expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }])).toEqual([]);
+    // A write's rule with no figures names none: every figure a Card adds on it is one the owner never agreed, named.
+    expect(rulesUnnamedFigures([stripe], cards, [{ tool: "refund_charge", over: "refuse" }]).length).toBeGreaterThan(0);
   });
 
   // Kiff Admin Worker's edge on #1267: a total for each item is a figure the owner agrees like the others.
@@ -491,7 +491,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
     { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] },
   ];
   const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
-  const card = (pay: Record<string, unknown> = {}, aggregates: unknown[] = [{ quantity: "count", limit: 10_000, window: "calendar_day" }]) => [
+  const card = (pay: Record<string, unknown> = {}, aggregates: unknown[] = [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }]) => [
     { id: "shop-reads", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] },
     { id: "shop-buys", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase: { ...purchase, ...pay } }], aggregates },
   ];
@@ -501,6 +501,9 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(isCheckoutPay({ name: "browse_pay_vqdf" })).toBe(true);
     expect(isCheckoutPay({ tool: "browse_payment_report" })).toBe(false);
     expect(payRulesOff([grant], card(), agreed)).toBeUndefined();
+    // KIFF's count is the one marked as KIFF's (isKiffsGuard): the same count drafted with no mark is a total of the pay's,
+    // refused, never read as KIFF's by its shape (run 19: KIFF's count reached tafs cloud unmarked).
+    expect(payRulesOff([grant], card({}, [{ quantity: "count", limit: 10_000, window: "calendar_day" }]), agreed)).toMatchObject({ kind: "total", limit: 10_000 });
     // The money and figure checks leave the pay: no sum(amount) Cards are built for it, and no figure is "missing".
     expect(cardsFromRules([grant], agreed, "agt_shop")).toEqual([]);
     expect(rulesMismatch([grant], card(), agreed)).toBeUndefined();
@@ -671,7 +674,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
 });
 
 describe("payShapeOff", () => {
-  const kiffs = { quantity: "count", limit: 10000, window: "calendar_day" };
+  const kiffs = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
   it("reads a pay's Card from the draft alone: KIFF's count is its only total, and the pay has no per_action_max", () => {
     expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", purchase: { mode: "ask_each_time" } }], aggregates: [kiffs] }])).toBeUndefined();
     expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }]))
@@ -715,5 +718,31 @@ describe("a tool name two connections share (twinnedName)", () => {
     // that kept only A's name and names B can't be told apart from the taf's tools; the app's dial reads planque's list.
     expect(twinnedName("list_files_driv", b, ["list_files_driv"])).toBe(false);
     expect(anotherConnectionsTool("list_files_driv", b, ["list_files_driv"])).toBeUndefined();
+  });
+});
+
+describe("a rules notice's own lines about a money tool are dropped (withoutMoneyLines)", () => {
+  const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }] };
+  const pay = { tool: "browse_pay", over: "ask", title: "Purchases", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] };
+  const replies = { tool: "gmail_send", over: "ask", title: "Replies", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] };
+  const ALONE = { text: "Refunds: up to €5 each on its own", tools: ["stripe_refund"] };
+  const notice = (lines: unknown[], rules: unknown[] = [refunds, replies, pay]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules, lines });
+
+  it("drops each line naming a money tool, kept or not, in any case; keeps the rest as written", () => {
+    const other = { text: "Replies: up to 40 a day", tools: ["gmail_send"] };
+    const none = { text: "Your rules for refunds", tools: [] };
+    const payLine = { text: "Purchases: up to €50 each", tools: ["browse_pay"] };
+    const lines = [ALONE, { ...ALONE, tools: ["gmail_send", " Stripe_Refund "] }, { ...ALONE, kept: "connection" }, { ...ALONE, kept: "card" },
+      { ...ALONE, kept: "kiff" }, { ...ALONE, kept: "instructions" }, other, none, payLine, { text: "no tools field" }];
+    expect(withoutMoneyLines(notice(lines)).lines).toEqual([other, none, payLine, { text: "no tools field" }]);
+  });
+
+  it("leaves a notice with no money tool, no lines, or no rules read whole as it came", () => {
+    const n = notice([ALONE], [replies]);
+    expect(withoutMoneyLines(n)).toBe(n);
+    const bare = { type: "notice", id: "rules-1", text: "Your rules", rules: [refunds] };
+    expect(withoutMoneyLines(bare)).toBe(bare);
+    const unread = { type: "notice", id: "rules-1", text: "Your rules", rules: [{ ...refunds, over: "maybe" }], lines: [ALONE] };
+    expect(withoutMoneyLines(unread)).toBe(unread);
   });
 });
