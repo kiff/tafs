@@ -523,7 +523,6 @@
     <string name="card_ended_on">Përfundoi më %1$s</string>
     <string name="card_ends">Përfundon</string>
     <string name="card_extra_room">+%1$s hapësirë shtesë %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s hapësirë shtesë "</string>
     <string name="card_extra_room_until">+%1$s hapësirë shtesë deri më %2$s</string>
     <string name="card_figure_left">mbeten: %1$s</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">këtë javë</string>
     <string name="card_window_today">sot</string>
     <string name="card_within_card">brenda Card-it</string>
+    <string name="card_words_unread">Fjalët e KIFF për këtë Card nuk u lexuan dot.</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
     <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Nuk e gjen punën që duhet të bëjë</string>
     <string name="coach_improve_how_is_it_going">Si po shkon?</string>
     <string name="coach_improve_why_refused">Pse u refuzua ose u mbajt diçka?</string>
+    <string name="coach_improve_a_taf">Përmirësoni një taf</string>
     <string name="coach_improve_line">Thoni çfarë duhet të ndryshojë, ose pyesni si po shkon. Mënyra Coach nis nga ajo që bëri %1$s dhe ajo që lejon Card-i i tij.</string>
     <string name="coach_improve_no_files">Skedarët shkojnë me mesazhin tuaj të radhës: dërgojeni më parë këtë, pastaj bashkëngjitini.</string>
     <string name="coach_improve_taf">Përmirësoni %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Hapësirë shtesë nga ju · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-i i tij mori hapësirën për këtë total, deri sa të rivendoset. Mbi një kufi për një thirrje gjithashtu, thirrja mbahet sërish për këtë</string>
     <string name="record_filter_all">Të gjitha</string>
+    <string name="record_filter_all_activity">I gjithë aktiviteti</string>
     <string name="record_filter_done">Të kryera</string>
     <string name="record_filter_held">E mbajtur</string>
     <string name="record_filter_money_moved">Para të zhvendosura</string>
@@ -3523,7 +3525,6 @@
     <string name="watch_nothing_waits">Asgjë nuk ju pret.</string>
     <string name="watch_open_on_phone">Hapni në telefon</string>
     <string name="watch_opened_on_phone">U hap në telefon</string>
-    <string name="watch_page_brief">Përmbledhja</string>
     <string name="watch_page_inbox">Kutia hyrëse</string>
     <string name="watch_paused_still_answers">Pezulluar: orari i tij është joaktiv. Ende u përgjigjet atyre që dërgoni.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefoni juaj nuk arriti të lidhej me tafs cloud. Provoni sërish.</string>

@@ -65,6 +65,7 @@
   "record.extra_room": "Լրացուցիչ տարածք՝ ձեր կողմից · {at} · {summary}",
   "record.extra_room_detail": "Նրա Card-ը ստացավ տարածք այս ընդհանուրի համար, մինչև վերակայումը։ Եթե գերազանցում է նաև մեկ զանգի սահմանաչափը, զանգը նորից պահվում է դրա համար",
   "record.filter.all": "Բոլորը",
+  "record.filter.all_activity": "Ամբողջ գործունեությունը",
   "record.filter.done": "Կատարված",
   "record.filter.held": "Պահված",
   "record.filter.money_moved": "Գումարը տեղափոխվեց",

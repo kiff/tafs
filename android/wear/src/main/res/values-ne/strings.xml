@@ -125,7 +125,6 @@
     <string name="watch_nothing_waits">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="watch_open_on_phone">फोनमा खोल्नुहोस्</string>
     <string name="watch_opened_on_phone">फोनमा खोलियो</string>
-    <string name="watch_page_brief">सारांश</string>
     <string name="watch_page_inbox">इनबक्स</string>
     <string name="watch_paused_still_answers">पज गरिएको: यसको तालिका बन्द छ। तपाईंले पठाएकालाई यसले अझै जवाफ दिन्छ।</string>
     <string name="watch_phone_could_not_reach_cloud">तपाईंको फोनले tafs cloud मा पुग्न सकेन। फेरि प्रयास गर्नुहोस्।</string>

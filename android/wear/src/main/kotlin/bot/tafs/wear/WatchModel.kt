@@ -379,7 +379,7 @@ class WatchModel(
   data class OpenTaf(val tafId: String, val listed: TafLine?, val read: TafRead, val chat: TafChat = TafChat()) {
     val name: String get() = (read as? TafRead.Read)?.page?.name ?: listed?.name.orEmpty()
     val halted: Boolean get() = (read as? TafRead.Read)?.page?.halted ?: listed?.halted ?: false
-    /** Its schedule is paused: a message still goes, and it answers it now (the owner's 2A). */
+    /** Its schedule is paused: a message still goes, and it answers it now. */
     val paused: Boolean get() = !halted && listed?.paused == true
   }
 
