@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import runner_pick  # noqa: E402
-from runner_pick import asks, busy, decide
+from runner_pick import asks, busy, decide, waiting
 
 
 def job(status, *labels):
@@ -50,6 +50,29 @@ class Decide(unittest.TestCase):
         where, why = decide(jobs, "cloud-mac", 3)
         self.assertEqual(where, "github")
         self.assertIn("3 of 3", why)
+
+    def test_a_waiting_job_sends_the_next_to_github(self):
+        # One machine is free by count, but a job already waits for ours: the next one goes to GitHub at once.
+        jobs = [job("in_progress", MAC), job("queued", MAC)]
+        self.assertEqual(waiting(jobs, "cloud-mac"), 1)
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "github")
+        self.assertIn("1 waiting", why)
+
+    def test_free_machine_and_nothing_waiting_is_ours(self):
+        jobs = [job("in_progress", MAC), job("in_progress", REL), job("queued", "macos-26")]
+        self.assertEqual(waiting(jobs, "cloud-mac"), 0)
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "own")
+        self.assertIn("none waiting", why)
+
+    def test_every_machine_running_goes_to_github(self):
+        jobs = [job("in_progress", MAC)] * 3
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "github")
+
+    def test_a_waiting_job_on_another_pool_doesnt_count(self):
+        jobs = [job("queued", "macos-26"), job("queued", UI), job("queued", "self-hosted", "pc-ci")]
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "own")
 
     def test_one_pc(self):
         self.assertEqual(decide([], "pc-ci", 1)[0], "own")
