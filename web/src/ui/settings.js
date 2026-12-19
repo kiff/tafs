@@ -9,7 +9,7 @@ const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2
 const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
 
 export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
-  onBack, onAccount, onPair, onApps, onLanguage, onConsent, onWithdraw, onSignOut }) {
+  onBack, onAccount, onPair, onApps, onHowItWorks, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
     h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
     group(w("settings.your_account"),
@@ -43,6 +43,8 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
     if (consentNote) rows.push(h("p", { class: "note row", role: "alert" }, consentNote));
     parts.push(group(null, ...rows));
   }
+  // How tafs works: one entry, the four cards again with the privacy and terms pages, as the iPad's.
+  if (onHowItWorks) parts.push(group(null, h("button", { class: "row link", id: "how-it-works", onclick: onHowItWorks }, w("onboarding.how_it_works"))));
   // tafs's own pages, in the page's language where kiff.dev has them, else saying they're in English, as the iPad's.
   const link = (id, words, href) => h("a", { class: "row link amber", id, href, target: "_blank", rel: "noopener noreferrer" }, legalLabel(w, words, language));
   parts.push(group(w("settings.legal"), link("legal-terms", w("settings.terms"), legal.tafsTerms(language)),

@@ -38,6 +38,7 @@ async function usage() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("#side-usage");
   p.on("request", (r) => { if (/\/fake\/(cloud|kiff)\//.test(r.url())) methods.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   await p.click("#side-usage");

@@ -35,6 +35,7 @@ async function onRae(edit) {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await p.click("tr[data-taf]");
   await p.waitForSelector(".taf-name");
@@ -164,6 +165,7 @@ test("a held call in the taf's chat where the taf made it, from Needs you's list
     await q.click("#continue");
     await q.click("#approve");
     await q.click("#lets-go");
+    await q.click("#onboarding-skip");
     await q.waitForSelector("tr[data-taf]");
     await q.click("tr[data-taf]");
     await q.waitForSelector(".messages [data-message=m1]");

@@ -52,6 +52,7 @@ async function coachOpen() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   fake.state.chats.set("coach-1", coachChat());
   fake.state.drafts = { drf_1: { id: "drf_1", agent_id: "rae", status: "draft", version: "1", label: "Rae", cards: [{ lines: ["Refund up to €50 a call", "Ask you past €200 a day"] }] } };

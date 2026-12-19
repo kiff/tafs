@@ -58,6 +58,9 @@ test("every screen: each control named, one main landmark, a heading, no tabinde
   await p.waitForSelector("#lets-go");
   await check("connected");
   await p.click("#lets-go");
+  await p.waitForSelector("#onboarding-next");
+  await check("How tafs works' cards");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await check("home");
   await p.click("tr[data-taf]");

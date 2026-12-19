@@ -33,6 +33,7 @@ async function noTafs() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   return { ctx, p, problems };
 }
 

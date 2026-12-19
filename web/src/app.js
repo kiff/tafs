@@ -24,6 +24,8 @@ import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from
 import { browserName } from "./names.js";
 import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
+import { onboardingCardsView, howTafsWorksView } from "./ui/onboarding.js";
+import { steps as cardSteps, advance as cardAdvance, forward as cardForward, back as cardBack, skip as cardSkip, showsCards, cardsSeen } from "./onboarding.js";
 import { homeView } from "./ui/home.js";
 import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
@@ -71,6 +73,8 @@ const GRANTS_EVERY_MS = 15_000;
 // The language chosen on Account, kept on this browser (it isn't a secret): it comes before the browser's own.
 const LANGUAGE_KEY = "tafs.language";
 const chosenLanguage = (() => { try { return localStorage.getItem(LANGUAGE_KEY); } catch { return null; } })();
+// This browser's own store for what isn't the person's data: the language chosen and that the cards were seen.
+const local = (() => { try { return localStorage; } catch { return null; } })();
 let lang, w, shippedLanguages = [];
 try {
   const languages = await (await fetch(`${STRINGS}/languages.json`)).json();
@@ -378,12 +382,41 @@ async function signInReturned(back) {
   const r = await exchange({ fetch, kiff: hosts.kiff, body: await tokenBody({ ...back, redirect: hosts.back, keyPair, name }) }).catch(() => ({ error: "offline" }));
   if (r.session) {
     await watch.keep(r.session);
-    return drawBare(connectedView({ w, onGo: showHome }));
+    // The four cards follow, once on this browser, then the first Home (the iPad's celebration, then its cards).
+    return drawBare(connectedView({ w, onGo: () => (showsCards(local) ? showCards({ bare: true, done: () => { cardsSeen(local); showHome(); } }) : showHome()) }));
   }
   if (r.error === "terms_outdated") return signIn(w("onboarding.terms_changed"));
   if (r.error === "unsupported_client") return signIn(r.words ?? w("sign_in.in_app_not_on"));
   if (r.error === "offline") return signIn(w("error.offline"));
   signIn(w("sign_in.didnt_work"));
+}
+
+// How tafs works (docs/web.md, "How tafs works"): the four cards, after the first sign-in on this browser (the page alone,
+// before the first Home) or from How tafs works (beside the sidebar). Skip, or Get started on the last, ends them: `done`.
+function showCards({ start = "tafs", bare = false, done }) {
+  stopChat();
+  let state = cardSteps(start);
+  const go = (next) => {
+    state = next;
+    if (state.finished) return done();
+    redraw();
+    document.getElementById("onboarding-next")?.focus();
+  };
+  const redraw = () => {
+    const view = onboardingCardsView({ w, state, onNext: () => go(cardAdvance(state)), onForward: () => go(cardForward(state)),
+      onBack: () => go(cardBack(state)), onSkip: () => go(cardSkip(state)) });
+    if (bare) drawBare(view); else draw(view);
+  };
+  redraw();
+  document.getElementById("onboarding-next")?.focus();
+}
+
+/** How tafs works, from the first Home or Account: each card opens where it's chosen, and Back goes where it came from. */
+function showHowItWorks(from = showHome) {
+  stopChat();
+  draw(howTafsWorksView({ w, language: lang, onBack: from,
+    onOpen: (page) => showCards({ start: page, done: () => { showHowItWorks(from); document.getElementById(`how-${page}`)?.focus(); } }) }));
+  document.getElementById("back")?.focus();
 }
 
 // What the Overview keeps (tafs-macos docs/overview.md): the chip chosen and whether every chip shows, each taf's Last
@@ -416,6 +449,7 @@ async function showHome() {
     onPick: (id) => { overview.picked = id; redraw(); },
     onOpen: (r) => { overview.sheet = r; redraw(); document.getElementById("recipe-close")?.focus(); },
     onOwnWords: () => showChat(null, { fresh: true }),
+    onHowItWorks: () => showHowItWorks(showHome),
     onHandSay: (say) => showChat(null, { fresh: true, draft: say }) }) : undefined);
   const closeSheet = () => {
     const id = overview.sheet?.id;
@@ -564,7 +598,7 @@ async function showSettings() {
   choose("account");
   const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {

@@ -14,7 +14,7 @@ const tinted = (el, prop, color) => {
 };
 
 /** The no-taf part of the Overview. `picked`: the category chip chosen; `mayUseCoach`: Own words and the first taf. */
-export function noTafView({ w, recipes, picked, mayUseCoach, onPick, onOpen, onOwnWords, onHandSay }) {
+export function noTafView({ w, recipes, picked, mayUseCoach, onPick, onOpen, onOwnWords, onHowItWorks, onHandSay }) {
   if (listsRecipes(recipes)) {
     const parts = [];
     const first = mayUseCoach ? firstTafCard(recipes) : undefined;
@@ -36,10 +36,11 @@ export function noTafView({ w, recipes, picked, mayUseCoach, onPick, onOpen, onO
   }
   const cloud = homeWords(recipes);
   if (mayUseCoach) {
-    // The first Home: tafs cloud's line, else "No tafs yet" and what Coach does; Ask Coach.
+    // The first Home: tafs cloud's line, else "No tafs yet" and what Coach does; Ask Coach, and How tafs works.
     return h("div", { class: "no-taf" },
       h("div", { class: "panel" }, h("p", { class: "strong" }, cloud ?? w("home.no_tafs")), cloud ? null : h("p", { class: "soft" }, w("onboarding.home_lead"))),
-      h("div", { class: "actions" }, h("button", { id: "first-home-coach", onclick: onOwnWords }, w("coach.ask"))));
+      h("div", { class: "actions" }, h("button", { id: "first-home-coach", onclick: onOwnWords }, w("coach.ask")),
+        onHowItWorks ? h("button", { class: "outline", id: "first-home-how", onclick: onHowItWorks }, w("onboarding.how_it_works")) : null));
   }
   // Anyone else: tafs cloud's empty line, whoever reads it, else the app's own, which says where shared tafs show.
   return h("div", { class: "panel empty" }, h("p", { class: "strong" }, cloud ?? w("home.no_tafs")), cloud ? null : h("p", { class: "soft" }, w("home.empty.shared")));

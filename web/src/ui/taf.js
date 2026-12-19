@@ -91,7 +91,7 @@ function wallet({ w, taf, cards, front, issuedBy, day, on }) {
 }
 
 /** A Card's face (the Mac's `CardFace`): title, the figure, its first fact and tools, who issued it and until when. */
-function cardFace({ w, taf, card, issuedBy, day }) {
+export function cardFace({ w, taf, card, issuedBy, day }) {
   const fig = figure(card, w);
   const fact = card.rules.length ? card.rules.map((r) => eachFact(r, w)).find(Boolean) : w("card.no_actions_short");
   const ends = !card.active ? [h("span", { class: "strong" }, w("card.ended"))]

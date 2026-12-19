@@ -44,6 +44,7 @@ async function record() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("#side-record");
   await p.click("#side-record");
   await p.waitForSelector("main.record");

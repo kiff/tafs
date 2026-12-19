@@ -506,3 +506,29 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .shape-card-face.confirmed { border: 1px solid #2ecc8f; }
 .shape-card-title { font-size: 13px; font-weight: 600; }
 .shape-panel .small { font-size: 12px; }
+
+/* How tafs works' cards, as the iPad's: a phone's width, centred; Skip, the picture, the title and lines, the dots, Next. */
+.onboarding { box-sizing: border-box; display: grid; grid-template-rows: auto 1fr auto auto auto; gap: 24px; width: 100%; max-width: 520px; min-height: 100vh; margin: 0 auto; padding: 16px 24px 24px; }
+.onboarding .ob-top { display: flex; justify-content: flex-end; }
+.onboarding .ob-art { display: grid; place-items: center; pointer-events: none; }
+.onboarding .ob-words { display: grid; gap: 12px; }
+.onboarding .ob-words h1 { margin: 0; font-size: 30px; line-height: 1.15; }
+.onboarding .ob-words p { margin: 0; font-size: 16px; }
+.onboarding .ob-dots { display: flex; justify-content: center; gap: 8px; }
+.onboarding .ob-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(163, 166, 177, .4); }
+.onboarding .ob-dots span.on { background: var(--amber); }
+#onboarding-next { width: 100%; }
+.ob-picture { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.ob-picture p { margin: 0; }
+.ob-taf { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--raised); }
+.ob-taf .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.ob-taf .lines { display: grid; gap: 2px; min-width: 0; }
+.ob-taf .one-line { font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ob-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 15px; }
+.ob-bubble.mine { justify-self: end; background: var(--ink); color: var(--ground); }
+.ob-bubble.theirs { justify-self: start; display: grid; gap: 6px; padding: 14px; background: var(--raised); }
+.ob-bubble .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
+.ob-held { margin: 0; }
+.ob-held .approve { justify-self: start; background: var(--ink); color: var(--ground); border-radius: 10px; padding: 10px 18px; font-weight: 600; }
+.ob-credits { display: grid; gap: 10px; }
+.no-taf .actions button.outline { background: transparent; color: var(--ink); border: 1px solid #2a2d38; }

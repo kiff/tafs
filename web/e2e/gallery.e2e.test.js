@@ -32,6 +32,7 @@ async function signedIn(setup = { use: true, oversee: false, manage: false }) {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await p.waitForSelector("#side-explore");
   p.on("request", (r) => { if (r.method() !== "GET" && /\/fake\//.test(r.url())) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });

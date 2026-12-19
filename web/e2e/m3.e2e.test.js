@@ -27,6 +27,7 @@ test("Needs you draws KIFF's holds; Refuse asks first, signs with the device key
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold=exc_refund_1]");
@@ -56,6 +57,7 @@ async function signedIn() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   return { ctx, p };
 }

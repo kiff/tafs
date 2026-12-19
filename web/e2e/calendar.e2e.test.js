@@ -35,6 +35,7 @@ async function calendar(timezoneId = "Europe/Paris") {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("#side-calendar");
   await p.click("#side-calendar");
   await p.waitForSelector("main.calendar");

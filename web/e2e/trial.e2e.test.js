@@ -31,6 +31,7 @@ async function onRae() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   const from = fake.state.calls.length;
   await p.click("tr[data-taf]");

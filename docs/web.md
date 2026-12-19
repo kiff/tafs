@@ -192,7 +192,31 @@ Ported from the Mac's `Recipes`, `HomeRecipesView` and `RecipeSheet` (the iPad's
   its box (own words: an empty box). Nothing is sent until the person sends it.
 - **Not yet:** the apps' logos. The page's CSP draws images only from itself or `data:`, so a logo will be read from
   tafs cloud's `/v1/logos/` and drawn from its bytes, as Connect apps will; until then, the name alone (what the Mac
-  draws when a logo is refused). How tafs works, from the first Home, comes with item 3.
+  draws when a logo is refused).
+- **How tafs works** is under Ask Coach on the first Home (see "How tafs works").
+
+## How tafs works (`web/src/onboarding.js`, `web/src/ui/onboarding.js`)
+
+The iPad's `OnboardingCards` and `HowTafsWorksView` (docs/onboarding.md). There are four cards, in order: "Your tafs work
+for you", "Coach sets it up with you", "A Card is your permission" and "Credits pay for the work". Each card has its title
+and lines in the shared words, and a picture drawn with the page's own parts and the sample's words. The pictures are
+Home's rows for the sample's Support replies, Late parcels and Lead follow-up; Coach's first exchange; the sample's
+Card face ("Support replies · Zendesk", 28 of 40 left today, issued by you) with a held Deploys call; and Plan & usage's
+balance with its meter. A picture is hidden from screen readers and takes no clicks.
+
+- **When:** after the first sign-in on this browser, between Let's go and the first Home, once. This browser keeps that
+  they were seen (`localStorage` `tafs.cards_seen`, as it keeps the language chosen). A browser that keeps nothing
+  shows none rather than fail. Skip, or Get started on the last card, goes to Home.
+- **Moving:** Next goes on; the arrow keys go on and back and never pass either end. Only Get started or Skip ends
+  them. Focus starts on Next.
+- **The Card card** says what a Card is (`onboarding.card_lead`). It says nothing of approving on this device: the
+  phones' and computers' lines name Face ID, Touch ID or this computer, and a browser approves nothing.
+- **How tafs works** (from the first Home, under Ask Coach, and from Account) lists the four cards, each opening the
+  cards where it's chosen; Skip or Get started comes back to the page, on that card's row. Then KIFF's and tafs's
+  privacy and terms pages (`onboarding.row_*`), each opening apart in the page's language where kiff.dev has it, else
+  saying it's in English. Back goes where it came from.
+- Nothing is sent. Not on the web: the iPad's Chrome section and the emailed code's, which say what the person can use
+  on a device that pairs a Chrome or turns the code on.
 
 ## A taf's page (`web/src/taf.js`, `web/src/ui/taf.js`)
 
@@ -577,6 +601,7 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
 - **Language:** the one tafs's lines are in, by its own name, and the page's own list of the shipped languages. A choice
   is kept on this browser (`localStorage`, `tafs.language`: a preference, never a secret) and comes before the browser's
   own languages; the page loads again in it.
+- **How tafs works:** its own page (see "How tafs works"); Back comes back to Account.
 - **AI use:** tafs cloud's own words. Given: its "given" line and **Withdraw** (`DELETE /v1/me/ai-consent`), which waits
   for its answer and then reads the row again (a withdrawal tafs cloud took reads not given even if that read fails). Not given: its title opens the consent screen, as in the chat (Not now in
   focus, no key allows by accident); Allow gives it to the version read.

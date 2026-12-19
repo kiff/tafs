@@ -31,6 +31,7 @@ async function signedIn() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   return { ctx, p, problems };
 }

@@ -33,6 +33,7 @@ async function kiffAccount() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("#side-account");
   p.on("request", (r) => { if (/\/fake\/(cloud|kiff|planque)\//.test(r.url())) calls.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   await p.click("#side-account");

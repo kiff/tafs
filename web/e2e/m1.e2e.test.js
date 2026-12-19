@@ -49,6 +49,7 @@ test("sign in with KIFF, come back view-only, and see Home", async () => {
   assert.equal(sent.approval_public_key, undefined);
   assert.equal(sent.terms_version, "2026-12-01");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   assert.equal(await p.textContent("h1"), "Overview");
   assert.match(await p.textContent("tr[data-taf]"), /Rae/);
@@ -65,6 +66,7 @@ test("a session KIFF ended sends the page back to sign-in, once, saying so", asy
   const { ctx, p } = await page();
   await signIn(p);
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await fetch(`${fake.url}/fake/revoke`);
   await p.reload();
@@ -114,6 +116,7 @@ test("Sign out ends the session at KIFF and forgets it here", async () => {
   const { ctx, p } = await page();
   await signIn(p);
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   const keyBefore = fake.state.tokens.at(-1).public_key;
   await p.click("#side-account");

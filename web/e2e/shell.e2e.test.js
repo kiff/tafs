@@ -35,6 +35,7 @@ async function signedIn(edit) {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   await p.waitForSelector("#side-account .line");
   return { ctx, p, problems };
