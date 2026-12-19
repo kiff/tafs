@@ -52,7 +52,7 @@ final class BuiltCardsTests: XCTestCase {
         XCTAssertTrue(AppModel.stepsSignedHere.contains(RequestsTogether.builtCards))
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift")
         let file = try String(contentsOf: app, encoding: .utf8)
-        XCTAssertTrue(file.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(ownChrome: ownChrome) : nil"))
+        XCTAssertTrue(file.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(grant: grant, shown: shown) : nil"))
         XCTAssertTrue(AppModel.stepMatchesMark(SetupComponent.Signs(card: true), step: RequestsTogether.builtCards))
         XCTAssertFalse(AppModel.stepMatchesMark(SetupComponent.Signs(card: false, words: "Its Card: you approve it next"), step: RequestsTogether.builtCards))
         for step in ["built_cards", "tools_and_cards", "key_and_cards"] {
@@ -424,11 +424,40 @@ final class BuiltCardsTests: XCTestCase {
         }
     }
 
-    /// A grant on the owner's own Chrome is never offered `built_cards`, as Android; any other connected grant is.
-    func testAnOwnChromeGrantIsNeverOfferedBuiltCards() {
-        XCTAssertFalse(AppModel.canSign(ownChrome: true).contains(RequestsTogether.builtCards))
-        XCTAssertTrue(AppModel.canSign(ownChrome: true).contains(RequestsTogether.toolsAndCards))
-        XCTAssertTrue(AppModel.canSign(ownChrome: false).contains(RequestsTogether.builtCards))
+    /// The built set is offered only over a grant read here with an allowed browser (none, or hosted), planque's digest
+    /// matched and no re-ask, as Windows and the Mac. The owner's own Chrome, a driver this app doesn't know, a digest not
+    /// matched, a re-ask or a grant not read never are; the tools and the signs steps stay as they were.
+    func testTheBuiltSetIsOfferedOnlyOverAnAllowedBrowserAMatchedDigestAndNoReask() throws {
+        func grant(browser: String = "", extra: String = "", matched: Bool = true) throws -> PlanqueClient.Grant {
+            let json = #"{"id":"g1","status":"connected","text":"","digest":"d","request":{"server":"https://mcp.example.com","agent":"a","tools":[]\#(browser)}\#(extra),"events":[]}"#
+            var g = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(json.utf8))
+            g.digestMatches = matched
+            return g
+        }
+        func built(_ g: PlanqueClient.Grant?, shown: String? = "d") -> Bool { AppModel.canSign(grant: g, shown: shown).contains(RequestsTogether.builtCards) }
+        // planque's hosted browser has no driver (it writes only "extension" there); none, or null, is offered.
+        for ok in ["", #","browser":null"#, #","browser":{}"#, #","browser":{"driver":null}"#, #","browser":{"sites":["shop.example"]}"#] {
+            XCTAssertTrue(built(try grant(browser: ok)), "offered: \(ok)")
+        }
+        for refused in [#","browser":{"driver":"extension"}"#, #","browser":{"driver":"Extension"}"#, #","browser":{"driver":"hosted"}"#,
+                        #","browser":{"driver":""}"#] {
+            XCTAssertFalse(built(try grant(browser: refused)), "not offered: \(refused)")
+            XCTAssertTrue(AppModel.canSign(grant: try grant(browser: refused), shown: "d").contains(RequestsTogether.toolsAndCards), "the tools step stays")
+        }
+        // A browser this app can't read leaves the grant unread, and a grant not read is never offered.
+        XCTAssertThrowsError(try grant(browser: #","browser":"extension""#))
+        XCTAssertFalse(built(nil))
+        XCTAssertFalse(built(try grant(matched: false)), "a digest not matched")
+        XCTAssertFalse(built(try grant(), shown: "other"), "a digest other than the one shown")
+        XCTAssertFalse(built(try grant(), shown: nil), "no digest shown")
+        // Any setup_reads_ask planque sent, the re-ask drawn or one with no digest, is never offered.
+        let reasked = try grant(extra: #","setup_reads_ask":{"tools":["wiki.page"],"digest":"sha256:aa"}"#)
+        XCTAssertNotNil(reasked.reask)
+        XCTAssertFalse(built(reasked), "a re-ask")
+        let undrawn = try grant(extra: #","setup_reads_ask":{"tools":["wiki.page"]}"#)
+        XCTAssertNil(undrawn.reask)
+        XCTAssertFalse(built(undrawn), "a setup_reads_ask with no digest, not drawn as a re-ask")
+        XCTAssertTrue(built(try grant(extra: #","setup_reads_ask":null"#)), "null is none")
     }
 
 }

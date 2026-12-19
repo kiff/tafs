@@ -11715,10 +11715,11 @@ final class AppModel: ObservableObject {
             // On the same condition, tafs cloud's Cards built from what the owner agreed (`built_cards`): shown as KIFF's
             // own preview on their own sheet, then signed behind a Face ID of their own.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            // Never for a grant on the owner's own Chrome, as Android: its approve needs the Chrome's own signed sites, so tafs
-            // cloud's built set is never offered over it.
-            let ownChrome = grants.first { $0.id == grantID }?.request.browser?.driver == "extension"
-            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(ownChrome: ownChrome) : nil
+            // The built set only over a grant read here that `builtOffered` takes (an allowed browser, planque's digest matched
+            // and the one shown, no setup_reads_ask), as Windows: never the owner's own Chrome, whose approve needs the
+            // Chrome's own signed sites.
+            let grant = grants.first { $0.id == grantID }
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(grant: grant, shown: shown) : nil
             // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
                 grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
@@ -12242,10 +12243,25 @@ final class AppModel: ObservableObject {
         return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards, RequestsTogether.builtCards].contains(step)
     }
 
-    /// The steps an approval offers to sign with a drawn Card: `built_cards` only off the owner's own Chrome.
-    nonisolated static func canSign(ownChrome: Bool) -> [String] {
-        ownChrome ? [RequestsTogether.toolsAndCards, RequestsTogether.signs]
-                  : [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
+    /// The steps an approval offers to sign with a drawn Card: `built_cards` only where `builtOffered` takes the grant.
+    nonisolated static func canSign(grant: PlanqueClient.Grant?, shown: String?) -> [String] {
+        builtOffered(grant, shown: shown) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
+                                          : [RequestsTogether.toolsAndCards, RequestsTogether.signs]
+    }
+
+    /// Whether tafs cloud's built set may be offered over `grant`, to the one bar every app holds to (Windows' `offerBuilt`,
+    /// the Mac's `canSign`):
+    /// - a grant read here (one planque sent that didn't read, an unreadable browser too, is none);
+    /// - planque's digest matched what it covers (`digestMatches`), and is the one the card showed (`shown`);
+    /// - no `setup_reads_ask` at all, read or not, which is answered on its own;
+    /// - a browser on the allow-list: none, or planque's hosted one, whose `driver` is absent (planque writes only
+    ///   `"extension"` there). The owner's own Chrome, whose approve needs the Chrome's own signed sites, and any other
+    ///   driver (`"hosted"` too) never are.
+    nonisolated static func builtOffered(_ grant: PlanqueClient.Grant?, shown: String?) -> Bool {
+        guard let grant, grant.digestMatches, let shown, grant.digest == shown, grant.setupReadsAsk == nil, grant.reask == nil
+        else { return false }
+        guard let browser = grant.request.browser else { return true }
+        return browser.driver == nil
     }
 
     /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
