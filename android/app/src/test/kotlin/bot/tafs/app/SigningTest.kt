@@ -219,22 +219,25 @@ class SigningTest {
   // MARK: What the phone asks with
 
   @Test fun theBiometricIsNamedInWordsTheOwnerKnows() {
-    assertEquals("your fingerprint", Biometry.name(strongEnrolled = true, face = false, fingerprint = true))
-    assertEquals("face unlock", Biometry.name(strongEnrolled = true, face = true, fingerprint = false))
-    // Face unlock is seldom strong on Android, and only strong approves: a phone with a sensor names the fingerprint alone.
-    assertEquals("your fingerprint", Biometry.name(strongEnrolled = true, face = true, fingerprint = true))
+    assertEquals("your fingerprint", Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true))
+    // A fingerprint set up is named, face sensor or not.
+    assertEquals("your fingerprint", Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = true))
+    // A fingerprint reader with no fingerprint set up, and a strong face unlock: the face, never an assumed fingerprint.
+    assertEquals("face unlock", Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = false))
+    // A strong method that's neither: no method named on an approve button.
+    assertNull(Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false)))
   }
 
   @Test fun anApproveButtonNamesOnlyTheMethodThePhoneWillAsk() {
     // The screen lock never approves, and a fingerprint isn't assumed: with no strong biometric, no method is named (book page 4).
-    val noStrong = Biometry.name(strongEnrolled = false, face = true, fingerprint = true)
+    val noStrong = Biometry.name(strongEnrolled = false, face = true, fingerprintEnrolled = true)
     assertNull(Biometry.approvingMethod(noStrong))
-    assertEquals("face unlock", Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = true, fingerprint = false)))
-    assertEquals("your fingerprint", Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = false, fingerprint = true)))
+    assertEquals("face unlock", Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = false)))
+    assertEquals("your fingerprint", Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true)))
   }
 
   @Test fun withoutAnEnrolledBiometricItIsTheScreenLock() {
-    assertEquals("your screen lock", Biometry.name(strongEnrolled = false, face = true, fingerprint = true))
-    assertEquals("your screen lock", Biometry.name(strongEnrolled = true, face = false, fingerprint = false))
+    assertEquals("your screen lock", Biometry.name(strongEnrolled = false, face = true, fingerprintEnrolled = true))
+    assertEquals("your screen lock", Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false))
   }
 }

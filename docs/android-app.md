@@ -754,10 +754,12 @@ book's page 3, as the iPhone's and the computers' cards):
   its ask in the band too, in its own words (`purchase.words.reason`), since `PurchaseFace` doesn't draw it. Beside a held
   mail the ask is one line, the mail itself being drawn under the face. Coach's install has none.
 - Its answers (the design book's page 4, "Read the amount and payee together"):
-  - Approve once names the method this phone will really ask, the strong biometric `Biometry.name` finds (face unlock or
-    your fingerprint): `approveOnceWords`, from `Biometry.approvingMethod`. It is never the screen lock, which never
-    approves, and never an assumed fingerprint: with none, the button says plain "Approve once". Install and Extra room do
-    the same. `ApprovalGate` is unchanged; with no strong biometric enrolled it draws what to do in the button's place.
+  - Approve once names the method this phone will really ask: your fingerprint only when one is set up (`Biometry.of` asks
+    the fingerprint service, `USE_FINGERPRINT`), else face unlock where the phone has a face sensor, else no method
+    (`approveOnceWords`, from `Biometry.approvingMethod`). It's never named from the sensor alone, never the screen lock,
+    which never approves, and never an assumed fingerprint: with no method known, the button says plain "Approve once".
+    Install and Extra room do the same (`installWords`, `extraRoomWords`). `ApprovalGate` is unchanged; with no strong
+    biometric enrolled it draws what to do in the button's place.
   - While an answer is on its way, the primary button says "Sending…" (`common.sending`) and every choice waits. What came
     of it is tafs cloud's; the card never shows a success of its own.
   - The other choices (next steps, Change, Refuse) sit side by side, and stack one per line, each the card's width, from

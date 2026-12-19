@@ -379,6 +379,14 @@ internal const val HELD_CHOICES = "held-choices"
 internal fun approveOnceWords(biometry: String): String =
   Biometry.approvingMethod(biometry)?.let(Words.NeedsYou::approveOnceWith) ?: Words.NeedsYou.approveOnce
 
+/** Install's words, as [approveOnceWords]: the method only when it's the one this phone will ask. */
+internal fun installWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.Version::installWith) ?: Words.Version.install
+
+/** Extra room's words, as [approveOnceWords]. */
+internal fun extraRoomWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.NeedsYou::extraRoomWith) ?: Words.NeedsYou.extraRoom
+
 /** Whether the held card's other choices stack, one per line: at the large text sizes, 1.3× and up. */
 internal fun choicesStack(fontScale: Float): Boolean = fontScale >= 1.3f
 
@@ -625,8 +633,7 @@ private fun Answers(
       } else if (call.install != null) {
         // Installing is approving: the version goes live, then Coach hears. Not offered where it can't be done.
         if (install != null) ApprovalGate {
-          val method = Biometry.approvingMethod(biometry)
-          PrimaryButton(if (sending) Words.Version.installing else method?.let(Words.Version::installWith) ?: Words.Version.install, install, enabled = !sending)
+          PrimaryButton(if (sending) Words.Version.installing else installWords(biometry), install, enabled = !sending)
         }
       } else if (call.approvableOnce) {
         // Back after extra room: the first step went through, and this is the second, said plainly with KIFF's reason.
@@ -656,9 +663,8 @@ private fun Answers(
         // How much of its totals is from calls the tool refused, in KIFF's words: they count until KIFF confirms nothing moved.
         state.taf(call.tafId)?.let(::pendingLines)?.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
         if (state.canManageCards) ApprovalGate {
-          val method = Biometry.approvingMethod(biometry)
           PrimaryButton(
-            if (sending) Words.Common.sending else method?.let(Words.NeedsYou::extraRoomWith) ?: Words.NeedsYou.extraRoom,
+            if (sending) Words.Common.sending else extraRoomWords(biometry),
             { send(Answer.ExtraRoom) },
             enabled = !sending,
           )

@@ -130,14 +130,15 @@ class BiometricAuthenticator(private val context: Context) : Authenticator {
 
 /**
  * What this phone asks for before it signs, in the words the owner knows (kiff/tafs#87): for "Approve once with …". An
- * approval takes a strong biometric only, and face unlock on most Android phones isn't one, so a phone with a fingerprint
- * sensor names the fingerprint alone; face unlock only where there's no sensor. With no strong biometric enrolled it's the
- * screen lock, which signs what takes authority away; approving then says to add a fingerprint.
+ * approval takes a strong biometric only. The fingerprint is named only when one is set up ([fingerprintEnrolled]), never
+ * from the sensor alone: a phone with a fingerprint reader whose strong method is its face names face unlock. A strong
+ * method that's neither is the screen lock's value here, so an approve button names no method (`approvingMethod`). With no
+ * strong biometric enrolled it's the screen lock, which signs what takes authority away; approving then says to add one.
  */
 object Biometry {
-  fun name(strongEnrolled: Boolean, face: Boolean, fingerprint: Boolean): String = when {
+  fun name(strongEnrolled: Boolean, face: Boolean, fingerprintEnrolled: Boolean): String = when {
     !strongEnrolled -> Words.Approval.Biometry.screenLock
-    fingerprint -> Words.Approval.Biometry.fingerprint
+    fingerprintEnrolled -> Words.Approval.Biometry.fingerprint
     face -> Words.Approval.Biometry.face
     else -> Words.Approval.Biometry.screenLock
   }
@@ -153,8 +154,18 @@ object Biometry {
   fun of(context: Context): String {
     val strong = BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
     val pm = context.packageManager
-    return name(strong, pm.hasSystemFeature(PackageManager.FEATURE_FACE), pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT))
+    return name(strong, pm.hasSystemFeature(PackageManager.FEATURE_FACE), fingerprintEnrolled(context))
   }
+
+  /**
+   * Whether a fingerprint is set up on this phone. Android's biometric library answers only "a strong method", not which, so
+   * this reads the fingerprint service (`USE_FINGERPRINT`, granted at install). No sensor, or no answer: not enrolled, so
+   * the fingerprint is never assumed.
+   */
+  @Suppress("DEPRECATION")
+  private fun fingerprintEnrolled(context: Context): Boolean =
+    context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT) &&
+      runCatching { androidx.core.hardware.fingerprint.FingerprintManagerCompat.from(context).hasEnrolledFingerprints() }.getOrDefault(false)
 }
 
 /**

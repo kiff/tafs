@@ -1,1 +1,0 @@
-- Android: Coach's empty chat starts with the job. "Ask anything about your tafs" leads in Coach's blue, Coach's tools come under it, and "Improve a taf" is said once above the tafs' names.

@@ -25,6 +25,8 @@ import bot.tafs.app.views.HELD_APPROVE
 import bot.tafs.app.views.HeldCallCard
 import bot.tafs.app.views.LocalApprovalReadiness
 import bot.tafs.app.views.approveOnceWords
+import bot.tafs.app.views.extraRoomWords
+import bot.tafs.app.views.installWords
 import bot.tafs.app.design.LocalBiometry
 import bot.tafs.app.model.ApprovalReadiness
 import bot.tafs.app.views.choicesStack
@@ -77,6 +79,21 @@ class HeldPaymentReviewTest {
     assertEquals(Words.NeedsYou.approveOnce, approveOnceWords(Words.Approval.Biometry.screenLock))
     assertEquals(Words.NeedsYou.approveOnceWith(Words.Approval.Biometry.face), approveOnceWords(Words.Approval.Biometry.face))
     assertEquals(Words.NeedsYou.approveOnceWith(Words.Approval.Biometry.fingerprint), approveOnceWords(Words.Approval.Biometry.fingerprint))
+  }
+
+  @Test fun aFingerprintReaderWithNoFingerprintSetUpNamesNoFingerprintOnAnyButton() {
+    // A strong method set up, a reader, no fingerprint: the face where there's a face sensor, else no method, on all three.
+    val faceOnly = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = false)
+    assertEquals(Words.NeedsYou.approveOnceWith(Words.Approval.Biometry.face), approveOnceWords(faceOnly))
+    assertEquals(Words.Version.installWith(Words.Approval.Biometry.face), installWords(faceOnly))
+    assertEquals(Words.NeedsYou.extraRoomWith(Words.Approval.Biometry.face), extraRoomWords(faceOnly))
+    val unnamed = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false)
+    assertEquals(Words.NeedsYou.approveOnce, approveOnceWords(unnamed))
+    assertEquals(Words.Version.install, installWords(unnamed))
+    assertEquals(Words.NeedsYou.extraRoom, extraRoomWords(unnamed))
+    for (words in listOf(approveOnceWords(faceOnly), installWords(faceOnly), extraRoomWords(faceOnly), approveOnceWords(unnamed), installWords(unnamed), extraRoomWords(unnamed))) {
+      assertFalse(words, Words.Approval.Biometry.fingerprint in words)
+    }
   }
 
   @Test fun withTheScreenLockOnlyTheGateStillOffersNoApproval() {

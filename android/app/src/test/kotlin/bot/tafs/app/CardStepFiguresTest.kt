@@ -82,7 +82,7 @@ class CardStepFiguresTest {
     RuntimeEnvironment.setQualifiers("en-w411dp-h891dp-port-xxhdpi")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     val state = AppState(mode = Mode.kiff, ready = true, kiffAccount = Account("t_01", "acme", capabilities = listOf("members.manage")), coachChecked = true, coachStart = s)
-    val fingerprint = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprint = true)
+    val fingerprint = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true)
     assertTrue("the fixture is the Card step", s.cardStep(fingerprint))
     compose.setContent {
       CompositionLocalProvider(LocalBiometry provides fingerprint) {
