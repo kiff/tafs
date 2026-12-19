@@ -1,0 +1,9 @@
+Novedades:
+• Una computadora que no puede aprobar por sí sola puede pedírselo a este teléfono, con tu huella.
+• En «Dispositivos», puedes dejar que una computadora que KIFF pausó vuelva a pedir.
+• Lo nuevo sobre el uso de IA se muestra una vez, y tu «Ahora no» vale en todos tus dispositivos.
+
+Correcciones:
+• Una ventana de aprobación termina tras unos cinco minutos sin uso.
+• Una aprobación fallida dice por qué en tu idioma.
+• Una solicitud con palabras vacías o invisibles nunca se ofrece.

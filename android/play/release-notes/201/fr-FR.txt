@@ -1,0 +1,9 @@
+Nouveau :
+• Un ordinateur qui ne peut approuver seul peut le demander à ce téléphone, avec votre empreinte.
+• Dans « Appareils », un ordinateur que KIFF a suspendu peut redemander.
+• Les nouveautés sur l'IA s'affichent une fois ; votre « Pas maintenant » vaut sur tous vos appareils.
+
+Corrections :
+• Une fenêtre d'approbation se ferme après environ cinq minutes d'inactivité.
+• Une approbation refusée dit pourquoi dans votre langue.
+• Une demande aux mots vides ou invisibles n'est jamais proposée.

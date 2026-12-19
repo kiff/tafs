@@ -1,9 +1,9 @@
 New:
-• A computer that can't approve on its own can ask this phone to approve it, with your fingerprint.
-• In Devices, a computer KIFF paused can be let ask again, with your fingerprint.
-• What's new in how tafs uses AI is shown once, and your Not now holds on every device.
+• A computer that can't approve on its own can ask this phone; you approve with your fingerprint.
+• In Devices, you can let a computer KIFF paused ask again.
+• What's new in AI use is shown once, and your Not now holds on every device.
 
 Fixes:
 • An approval window ends after about five minutes of no use.
-• When an approval doesn't go through, its reason reads in your language.
-• A request whose words are blank or invisible is never offered for approval.
+• A failed approval says why in your language.
+• A request with blank or invisible words is never offered for approval.

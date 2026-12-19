@@ -1,0 +1,9 @@
+Novità:
+• Un computer che non può approvare da solo può chiederlo a questo telefono, con la tua impronta.
+• In «Dispositivi», un computer messo in pausa da KIFF può tornare a chiedere.
+• Le novità sull'uso dell'IA si vedono una volta, e il tuo «Non ora» vale su ogni dispositivo.
+
+Correzioni:
+• Una finestra di approvazione si chiude dopo circa cinque minuti senza uso.
+• Un'approvazione non riuscita dice perché nella tua lingua.
+• Una richiesta con parole vuote o invisibili non viene mai proposta.
