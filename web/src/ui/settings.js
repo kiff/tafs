@@ -11,7 +11,8 @@ const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h
 export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
   onBack, onAccount, onPair, onApps, onHowItWorks, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
-    h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
+    // The iPad's Account: its large title, and no Back, since the sidebar stays beside it (the split view).
+    h("header", { class: "top" }, h("h1", { class: "large-title" }, w("settings.title"))),
     group(w("settings.your_account"),
       row(w("settings.mode"), w("settings.mode_kiff")),
       // The KIFF account's own page, as the iPad's row: its name, opening its id, zone, data and Delete account.
