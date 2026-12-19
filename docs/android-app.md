@@ -1404,6 +1404,9 @@ answered:
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
   The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
   Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
+  What's left is KIFF's own figure, `remaining` on each total and calls count as tafs cloud's Home passes it on, never the limit
+  minus what's used; with none (use not read), the face shows the limit and "use unavailable". Only a card the app builds itself
+  with no KIFF behind it (the sample, a draft, an older tafs cloud's lines: `TafCard.merged`) works out its own.
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1606,10 +1609,9 @@ like this one go on their own.
 
 - **The button** shows only once KIFF's `GET /v1/me` lists the `holds.allow` capability, which it
   sends once its `allow-draft` answers (`AppState.allowLive`; never assumed when missing). Then
-  it follows the app's own rule, from the held call KIFF sent, with no request
-  (`AppState.offersAllow`, `HoldAllow.allowable`): someone who manages Cards, on a hold that isn't a
-  currency mismatch (`card_unit`) or Coach's install, whose every breach is `per_action_exceeded`,
-  `limit_reached` or `resource_not_on_card`.
+  it follows KIFF's own answer on the held call, with no request (`AppState.offersAllow`): someone who
+  manages Cards, on a held call KIFF marks `allowable` and whose every field read
+  (`KiffMapping.held`). The app keeps no rule of its own for which holds a Card change can lift.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
@@ -1866,7 +1868,9 @@ the same action, never from the unpicked one. The kind, its choices and the sign
 a pick can be changed or taken back. On 14 Dec a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the
 unpicked **closed**, while KIFF served `unknown` for that pick (`ToolKindsTest.afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes`).
 Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
-grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
+grant with no class isn't drawn). The kinds a row offers are KIFF's `kind_choices` for the grant, in its order
+(`ToolKinds.choices`), never worked out here: with none served, or one with a kind the app doesn't know, the row offers no
+change. A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
 it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
 (`ToolKindRow.mayBeSaidToRead`) on a card that may still change, and "it asks you each time" otherwise, a confirmed

@@ -95,7 +95,7 @@ class CoachScreenTest {
     sendChat = { _, _, _, _ -> }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
   )
 
   private fun show(live: LiveAnswer?) = rule.setShown {
@@ -196,7 +196,7 @@ class CoachScreenTest {
       sendChat = { _, _, _, _ -> }, issuer = "KIFF",
       doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, openPlan = { plans += Unit }),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
     )
     rule.setShown {
       TafsTheme { CompositionLocalProvider(LocalBiometry provides "your fingerprint") { CoachScreen(withResult, withPlan, loadCoach = {}, onBack = {}) } }

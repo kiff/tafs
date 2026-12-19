@@ -182,17 +182,6 @@ data class CardRule(
       return roomEnds?.let { Words.Card.extraRoomUntil(extra.formatted, endsWords(it)) } ?: Words.Card.extraRoom(extra.formatted, window.current)
     }
 
-  /**
-   * What's left of its total this window ("€800 left today"), given what it has used, when both are in
-   * the same unit; null otherwise.
-   */
-  fun left(used: Money?): String? {
-    val total = perWindow ?: return null
-    if (used == null || total.currency != used.currency || total.scale != used.scale) return null
-    val left = Money.of(maxOf(0, total.minor - used.minor), total.currency, total.scale)
-    return Words.Card.left(left.formatted, window.current)
-  }
-
   val summary: String
     get() {
       if (never) return Words.Card.Rule.never
@@ -229,6 +218,8 @@ data class CardTotal<V>(
   val pending: String? = null,
   /** KIFF's words for why its amount has no currency (a tool the Card grants isn't connected); null otherwise. */
   val unitWords: String? = null,
+  /** What's left of [limit] this window, as KIFF says it; null where it says none. Drawn as served, never limit minus used. */
+  val remaining: V? = null,
 )
 
 /**
@@ -279,9 +270,8 @@ data class TafCard(
         val unitless = !t.limit.hasUnit
         val shown = { m: Money -> if (unitless) m.figure else m.formatted }
         val note = if (unitless) " · " + Words.Card.Hero.noCurrency else ""
-        val used = t.used
-        if (used != null && used.currency == t.limit.currency && used.scale == t.limit.scale) {
-          val left = Money.of(maxOf(0, t.limit.minor - used.minor), t.limit.currency, t.limit.scale)
+        val left = t.remaining
+        if (left != null && left.currency == t.limit.currency && left.scale == t.limit.scale) {
           // The Card's own total and the extra room apart, as KIFF says them.
           if (t.extra != null && t.base != null) {
             val words = t.roomEnds?.let { Words.Card.Hero.leftOfExtraUntil(t.window.current, shown(t.base), shown(t.extra), endsWords(it)) }
@@ -293,8 +283,7 @@ data class TafCard(
         return Hero(shown(t.limit), Words.Card.Hero.useUnavailable(t.window.label) + note)
       }
       calls?.let { c ->
-        val used = c.used ?: return Hero(Res.number(c.limit), Words.Card.Hero.callsUseUnavailable(c.window.label))
-        val left = maxOf(0, c.limit - used)
+        val left = c.remaining ?: return Hero(Res.number(c.limit), Words.Card.Hero.callsUseUnavailable(c.window.label))
         return Hero(Res.number(left), Words.Card.Hero.callsLeftOf(count = left, window = c.window.current, limit = Res.number(c.limit)))
       }
       return null
@@ -309,8 +298,7 @@ data class TafCard(
     get() {
       val hero = hero ?: return null
       val c = calls?.takeIf { total == null }
-      val used = c?.used ?: return "${hero.figure} ${hero.words}"
-      val left = maxOf(0, c.limit - used)
+      val left = c?.remaining ?: return "${hero.figure} ${hero.words}"
       return Words.Card.callsLeftLine(count = left, window = c.window.current, limit = Res.number(c.limit))
     }
 
@@ -320,11 +308,11 @@ data class TafCard(
       val hero = hero ?: return null
       total?.let { t ->
         val figure = if (t.limit.hasUnit) hero.figure else Words.Card.noCurrency(hero.figure)
-        // The hero says what's left only when the use was read in the limit's own unit.
-        val leftShown = t.used != null && t.used.currency == t.limit.currency && t.used.scale == t.limit.scale
+        // The hero says what's left only when KIFF says it, in the limit's own unit.
+        val leftShown = t.remaining != null && t.remaining.currency == t.limit.currency && t.remaining.scale == t.limit.scale
         return if (leftShown) Words.Card.figureLeft(figure) else figure
       }
-      calls?.let { c -> if (c.used != null) return Words.Card.callsLeft(count = maxOf(0, c.limit - c.used)) }
+      calls?.let { c -> c.remaining?.let { return Words.Card.callsLeft(count = it) } }
       return null
     }
 
@@ -363,10 +351,12 @@ data class TafCard(
       if (money?.perWindow != null) {
         val limit = money.perWindow
         val read = used[money.action] ?: if (money.action in unknown) null else Money.of(0, limit.currency, limit.scale)
-        card = card.copy(total = CardTotal(limit, read, money.window))
+        // No KIFF here (the sample, a draft, an older tafs cloud): what's left is this card's own, the one place it's worked out.
+        card = card.copy(total = CardTotal(limit, read, money.window, remaining = read?.let { Money.of(maxOf(0, limit.minor - it.minor), limit.currency, limit.scale) }))
       } else if (count?.countPerWindow != null) {
         // As the money total: no count is none used, unless KIFF couldn't read it.
-        card = card.copy(calls = CardTotal(count.countPerWindow, counted[count.action] ?: if (count.action in unknown) null else 0, count.window))
+        val callsUsed = counted[count.action] ?: if (count.action in unknown) null else 0
+        card = card.copy(calls = CardTotal(count.countPerWindow, callsUsed, count.window, remaining = callsUsed?.let { maxOf(0, count.countPerWindow - it) }))
       }
       return card
     }
@@ -601,6 +591,8 @@ data class HeldCall(
    * window, or the answer's accounting version): the call is listed, with Refuse only, and never approved or allowed from now on.
    */
   val unreadable: Boolean = false,
+  /** Whether it offers "Allow this from now on": KIFF's `allowable`, and only when every field read ([unreadable] false). */
+  val allowable: Boolean = false,
   /** Other answers the Card allows besides approve and refuse ("return first"). */
   val nextSteps: List<String> = emptyList(),
   /** What the call is on, one line each, as KIFF keeps its arguments. */
