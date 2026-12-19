@@ -1082,6 +1082,7 @@ object Words {
       fun setUp(taf: String): String = Res.s(R.string.coach_result_set_up, taf)
       fun versionMade(version: String): String = Res.s(R.string.coach_result_version_made, version)
     }
+    val rulesNotAgreeable: String get() = Res.s(R.string.coach_rules_not_agreeable)
     val rulesNotShown: String get() = Res.s(R.string.coach_rules_not_shown)
     val sendWhenAnswerDone: String get() = Res.s(R.string.coach_send_when_answer_done)
     fun settingUp(name: String): String = Res.s(R.string.coach_setting_up, name)

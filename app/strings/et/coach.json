@@ -155,6 +155,7 @@
   "coach.result.see_version": "Vaata versiooni {version}",
   "coach.result.set_up": "Seadistatud · {taf}",
   "coach.result.version_made": "Versioon {version} on loodud.",
+  "coach.rules_not_agreeable": "Nende reeglitega ei saa veel nõustuda.",
   "coach.rules_not_shown": "Reeglid ei jõudnud kohale, seega pole veel millega nõustuda.",
   "coach.send_when_answer_done": "Saada, kui see vastus on valmis",
   "coach.setting_up": "Seadistan: {name}…",
