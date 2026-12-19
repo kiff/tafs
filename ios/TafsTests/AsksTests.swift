@@ -328,7 +328,7 @@ final class AsksModelTests: XCTestCase {
         let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
         guard case .draft(let draft)? = model.askFrames["a1"] else { return XCTFail("the confirm is drawn with its draft") }
@@ -340,7 +340,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(model.askAct(model.asks[3]))
 
         // The draft moved on: the version the body names isn't drawn, so it isn't signed either.
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertNil(model.askFrames["a1"])
         let approved = await model.approveAsk(model.asks[0], reason: "Approve")

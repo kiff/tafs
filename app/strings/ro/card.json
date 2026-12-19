@@ -59,7 +59,6 @@
   "card.ended_on": "Încheiat pe {date}",
   "card.ends": "Se încheie",
   "card.extra_room": "+{extra} spațiu suplimentar {window}",
-  "card.extra_room_prefix": "+{formatted} spațiu suplimentar ",
   "card.extra_room_until": "+{extra} spațiu suplimentar până la {ends}",
   "card.figure_left": "au rămas {figure}",
   "card.heading": {
@@ -177,5 +176,6 @@
   "card.window.this_month": "luna aceasta",
   "card.window.this_week": "săptămâna aceasta",
   "card.window.today": "azi",
-  "card.within_card": "în limitele Cardului"
+  "card.within_card": "în limitele Cardului",
+  "card.words_unread": "Textul KIFF pentru acest Card nu a putut fi citit."
 }

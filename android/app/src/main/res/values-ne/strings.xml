@@ -523,7 +523,6 @@
     <string name="card_ended_on">%1$s मा सकियो</string>
     <string name="card_ends">सकिन्छ</string>
     <string name="card_extra_room">%2$s +%1$s थप ठाउँ</string>
-    <string name="card_extra_room_prefix">"+%1$s थप ठाउँ "</string>
     <string name="card_extra_room_until">%2$s सम्म +%1$s थप ठाउँ</string>
     <string name="card_figure_left">%1$s बाँकी</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">यो हप्ता</string>
     <string name="card_window_today">आज</string>
     <string name="card_within_card">Card भित्र</string>
+    <string name="card_words_unread">यो Card का लागि KIFF का शब्द पढ्न सकिएन।</string>
     <string name="chat_answer_copy_label">यो जवाफ प्रतिलिपि गर्नुहोस्</string>
     <string name="chat_answer_more">थप कार्यहरू</string>
     <string name="chat_answered_card_above">तपाईंले यसको सट्टा लेख्नुभयो</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">यसले गर्नुपर्ने काम भेट्टाउँदैन</string>
     <string name="coach_improve_how_is_it_going">कस्तो चलिरहेको छ?</string>
     <string name="coach_improve_why_refused">किन केही अस्वीकार वा रोकियो?</string>
+    <string name="coach_improve_a_taf">एउटा taf सुधार्नुहोस्</string>
     <string name="coach_improve_line">के परिवर्तन गर्नुपर्छ भन्नुहोस्, वा कस्तो चलिरहेको छ सोध्नुहोस्। Coach मोड %1$s ले के गर्‍यो र यसको Card ले के अनुमति दिन्छ त्यहीँबाट सुरु हुन्छ।</string>
     <string name="coach_improve_no_files">फाइलहरू तपाईंको अर्को सन्देशसँग जान्छन्: पहिले यो पठाउनुहोस्, त्यसपछि संलग्न गर्नुहोस्।</string>
     <string name="coach_improve_taf">%1$s सुधार्नुहोस्</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">तपाईंले थप ठाउँ दिनुभयो · %1$s · %2$s</string>
     <string name="record_extra_room_detail">यसको Card ले यो जम्माका लागि ठाउँ पायो, रिसेट नभएसम्म। एउटा कलको सीमाभन्दा पनि बढी भए, कल त्यसका लागि फेरि रोकिन्छ</string>
     <string name="record_filter_all">सबै</string>
+    <string name="record_filter_all_activity">सबै गतिविधि</string>
     <string name="record_filter_done">सम्पन्न</string>
     <string name="record_filter_held">रोकिएको</string>
     <string name="record_filter_money_moved">पैसा सरेको</string>
