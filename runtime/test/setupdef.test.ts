@@ -406,7 +406,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A money argument's unit is the currency code, cents being its scale: a Card in "cents" with the call in EUR had KIFF
     // refuse every refund (Eval 44871215788, setup EN run 1), and an invalid unit wasn't registered (Eval 44861045509).
     // Any currency, the one the operation uses, so a USD account's refund tool is in USD.
-    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…; never "cents": cents are scale 2), and make it required');
+    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…, a unit unit_lookup reads from the item too; never "cent" or "cents": cents are scale 2), and make it required');
     // A scale without its unit: planque took it, and KIFF refused the tool only at the owner's approval (the Setup Eval,
     // 18 Dec).
     expect(flat).toContain("and make it required. Never a scale without its unit: KIFF refuses it at the owner's approval. The amount is only an argument the vendor's operation takes for the money it moves");
