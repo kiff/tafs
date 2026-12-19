@@ -313,6 +313,17 @@ export const ar: Partial<Words> = {
   doing_install: "يُعدّ التحديث…",
   doing_titled: (title) => `${title}…`,
   signin_yes: "تسجيل الدخول",
+  // A rules notice's gate for each rule, said by tafs cloud from the rule's data (rules.ts withGateWords), in the app's own
+  // terms (may_do.kind.asks_each, may_do.goes_ahead, card.check.never_allowed). A draft no native speaker has read yet.
+  gate_ask_each: "يسألك قبل كل استخدام.",
+  gate_waits_past: "بعد تجاوز هذا الحد، ينتظر موافقتك.",
+  gate_refused_past: "بعد تجاوز هذا الحد، يُرفض.",
+  gate_never: "غير مسموح أبدًا.",
+  gate_within: "ضمن هذه الحدود، يمضي دون أن يسألك.",
+  gate_goes_ahead: "يمضي دون أن يسألك.",
+  gate_waits_past_figure: (figure: string) => `بعد تجاوز ${figure}، ينتظر موافقتك.`,
+  gate_refused_past_figure: (figure: string) => `بعد تجاوز ${figure}، يُرفض.`,
+  gate_each: "لكل استخدام",
   signin_no: "ليس الآن",
   connect_again_title: "التوصيل مرة أخرى",
   connect_again_words: (app, taf) => `انتهت صلاحية تسجيل الدخول في ${app}، لذا لا يمكن لـ ${taf} استخدامه. وصّل مرة أخرى لتسجيل الدخول.`,

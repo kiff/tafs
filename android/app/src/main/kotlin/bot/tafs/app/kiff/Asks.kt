@@ -66,7 +66,18 @@ sealed interface AskAct {
    * is never asked: the computer submits it and asks for its confirm ([ConfirmDraft]).
    */
   data object CoachTools : AskAct
+
+  /**
+   * A connection's approve at planque (`POST /v1/accounts/{tenant}/grants/{id}/approve`), asked with the approve body the computer
+   * showed: hashes only, in its JCS bytes ([Asks.grantApproveAskable]). The phone reads the grant itself from planque, builds its
+   * own approve body, and signs only when its bytes are the ask's. Sent to planque, never to KIFF or tafs cloud ([onPlanque]).
+   * As the iPhone's `AskAct.planqueGrant`.
+   */
+  data class PlanqueGrant(val tenant: String, val grant: String) : AskAct
 }
+
+/** planque's grant approve: sent to planque alone, never to KIFF or tafs cloud. */
+val AskAct.onPlanque: Boolean get() = this is AskAct.PlanqueGrant
 
 /**
  * What the phone shows for an ask before it signs it (design/add-this-mac.md, "The phone signs what it shows"), read from what
@@ -88,6 +99,13 @@ sealed interface AskFrame {
    * found there wherever it's drawn or approved (`heldAskable`), so a later read of the held calls draws it.
    */
   data class Held(val exception: String) : AskFrame
+
+  /**
+   * A connection's approve: the grant as this phone's own read of planque has it (a request nobody answered, its digest planque's),
+   * drawn in planque's own words for it, never the computer's copy, and for a grant with a profile KIFF's [words] for exactly that
+   * profile, in this phone's language: what the fingerprint signs.
+   */
+  data class Grant(val grant: bot.tafs.app.kiff.Grant, val words: ProfileWords? = null) : AskFrame
 }
 
 object Asks {
@@ -111,7 +129,7 @@ object Asks {
    * [tafs]'s own host (no user info, no other port, no query or fragment); a route not in [AskAct]; one service's route on the
    * other's host; or a body whose SHA-256 isn't the one KIFF stored. Never a guess: a null ask is declined, never signed.
    */
-  fun act(ask: Ask, kiff: String, tafs: String, gateway: String? = null): AskAct? {
+  fun act(ask: Ask, kiff: String, tafs: String, gateway: String? = null, planque: String? = null): AskAct? {
     if (ask.method != "POST") return null
     if (!bodyMatches(ask)) return null
     val uri = runCatching { URI(ask.url) }.getOrNull() ?: return null
@@ -122,13 +140,20 @@ object Asks {
     val onTafs = host == hostOf(tafs)
     // KIFF's gateway, only where the caller names it: Coach's tools step is its one askable route.
     val onGateway = gateway != null && host == hostOf(gateway)
-    if (!onKiff && !onTafs && !onGateway) return null
+    // planque, only where the caller names it: a connection's approve is its one askable route.
+    val onPlanque = planque != null && host == hostOf(planque)
+    if (!onKiff && !onTafs && !onGateway && !onPlanque) return null
     val parts = (uri.rawPath ?: return null).split("/")
     if (parts.size < 3 || parts[0] != "" || parts[1] != "v1") return null
     val seg = parts.drop(2)
     // Each part as the route writes it: URL-safe characters a server never decodes (no %), and never a "." or ".." path step.
     // An id outside them isn't drawn, so the person does that act on the phone itself.
     if (seg.any { !SEGMENT.matches(it) || it == "." || it == ".." }) return null
+    if (onPlanque) {
+      return if (seg.size == 5 && seg[0] == "accounts" && seg[2] == "grants" && seg[4] == "approve" && grantApproveAskable(ask.body)) {
+        AskAct.PlanqueGrant(seg[1], seg[3])
+      } else null
+    }
     return when {
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "agent-drafts" && seg[3] == "confirm" -> AskAct.ConfirmDraft(seg[2])
       onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "mandates" -> AskAct.NewCard
@@ -174,6 +199,29 @@ object Asks {
       val control = (c as? kotlinx.serialization.json.JsonObject)?.get("control") as? kotlinx.serialization.json.JsonPrimitive
       control != null && !control.isString && control.content == "true"
     }
+  }
+
+  /**
+   * Whether [body] is a grant approve body a computer may ask for, as KIFF's `GrantApproveAskable` takes it: exactly its own JCS
+   * bytes, with `digest` (64 lower-case hex) and, for a grant with a profile, `kiff_profile` with `profile_sha256` alone (64
+   * lower-case hex). A profile is named by its own hash: KIFF's words for it are this phone's to read, in its own language, and
+   * sign. Hashes only: no word of the grant.
+   */
+  fun grantApproveAskable(body: String): Boolean {
+    if (!JsonKeysOnce(body).wholeValue()) return false
+    val value = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(body) }.getOrNull() as? kotlinx.serialization.json.JsonObject ?: return false
+    if (runCatching { Jcs.canonical(value) }.getOrNull() != body) return false
+    if (!value.keys.all { it == "digest" || it == "kiff_profile" }) return false
+    if (!isHex64(value["digest"])) return false
+    val profile = value["kiff_profile"] ?: return true
+    val p = profile as? kotlinx.serialization.json.JsonObject ?: return false
+    return p.keys == setOf("profile_sha256") && isHex64(p["profile_sha256"])
+  }
+
+  /** A SHA-256 as KIFF takes one in an ask: a JSON string of 64 lower-case hex digits. */
+  private fun isHex64(v: kotlinx.serialization.json.JsonElement?): Boolean {
+    val p = v as? kotlinx.serialization.json.JsonPrimitive ?: return false
+    return p.isString && p.content.length == 64 && p.content.all { it in '0'..'9' || it in 'a'..'f' }
   }
 
   /** Reads one JSON value whole, false on any object naming a key twice, bad JSON, or anything after the value. */
