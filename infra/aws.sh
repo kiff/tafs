@@ -257,9 +257,6 @@ esac
 case "${TAFS_QONTO_ACCOUNTS:-}" in
   *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;
 esac
-case "${TAFS_API_DOORS:-}" in
-  *,*|*=*) echo "TAFS_API_DOORS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
-esac
 case "${TAFS_PHONE_TENANTS:-}" in
   *,*|*=*) echo "TAFS_PHONE_TENANTS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
