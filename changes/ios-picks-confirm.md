@@ -1,0 +1,1 @@
+- iPhone and iPad: a setup confirm whose kind picks the draft no longer serves signs nothing; the picks go, and the card says it changed.

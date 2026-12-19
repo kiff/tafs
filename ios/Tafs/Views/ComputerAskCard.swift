@@ -31,6 +31,13 @@ struct ComputerAskCard: View {
                     if let draft { lines(draft.lines) }
                 case .lines(let shown):
                     lines(shown)
+                case .grant(let grant):
+                    // planque's own words for the request, from this phone's own read: what Face ID approves.
+                    Text(grant.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    // KIFF's words for its profile, as this phone's own approval card draws them: what's signed with it.
+                    if grant.profile != nil {
+                        ProfileWordsView(words: model.shownWords(for: grant), error: model.profileWordsError[grant.id])
+                    }
                 case nil:
                     EmptyView()
                 }
@@ -83,6 +90,7 @@ struct ComputerAskCard: View {
             case .extraRoom: return Words.NeedsYou.extraRoom
             case .approveOnce: return Words.NeedsYou.approveOnce
             case .coachTools: return Words.Coach.Prompt.connectTools
+            case .planqueGrant: return Words.Connect.approveTitle
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
             case .trialInstall(let taf):

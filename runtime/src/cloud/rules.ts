@@ -398,10 +398,24 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     // KIFF's own count is never the owner's: a notice may show it ("KIFF adds it"), but it isn't a figure they agreed,
     // so it is neither held to the notice's words nor required on a Card.
     const owners = limits.filter((l) => !kiffsCountAgreed(l));
-    out.push(owners.length ? { tool: tool.trim(), over, limits: owners, ...at } : { tool: tool.trim(), over, ...at });
+    if (owners.length) {
+      out.push({ tool: tool.trim(), over, limits: owners, ...at });
+      continue;
+    }
+    const rule: AgreedRule = { tool: tool.trim(), over, ...at };
+    kiffsCountOnly.add(rule);
+    out.push(rule);
   }
   return out;
 }
+
+/**
+ * Rules whose only figures were KIFF's own count, dropped as KIFF's (kiffsCountAgreed, readsCountDropped): their `over`
+ * says what happens past KIFF's count, never on each call, so asksEachTime never reads one as "asks you each time"
+ * (a Setup Eval, 19 Dec, run 22: a lookup agreed as "KIFF's 10,000, then ask" was pushed to ask on every call, and its
+ * Card drafted to, an ask the owner never agreed). Marked as read, never stored or sent: a notice read again is marked again.
+ */
+const kiffsCountOnly = new WeakSet<AgreedRule>();
 
 /**
  * Whether an agreed figure is KIFF's own count (KIFF_COUNT_A_DAY a calendar day, for no item), which Coach's rules may
@@ -635,7 +649,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
  * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
  */
 export function asksEachTime(rule: AgreedRule | undefined): boolean {
-  if (!rule) return false;
+  if (!rule || kiffsCountOnly.has(rule)) return false;
   const limits = rule.limits ?? [];
   if (!limits.length) return rule.over === "ask";
   return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
@@ -764,7 +778,9 @@ function boundsMoney(card: { grants?: unknown; aggregates?: unknown }, name: str
  * KIFF's count anyway, so Coach may write it with `over: "refuse"`; read as the owner's, it was asked for in each read
  * tool's words, and the notice's one 10,000 line per read tool then didn't match the reads Card's one count (an Eval,
  * 26 Nov, run 2: "it merges the two limits into one count"). Writes and money keep their figures as agreed, so an owner's
- * "refuse past 10,000 sends a day" stays theirs. A read rule left with no figure keeps its `over`.
+ * "refuse past 10,000 sends a day" stays theirs. A read rule left with no figure keeps its `over` for what happens past
+ * KIFF's count, never on each call: it is never read as "asks you each time" (kiffsCountOnly, asksEachTime). A rule
+ * written with no figure at all is left as agreed.
  */
 export function readsCountDropped(rules: readonly AgreedRule[], grants: readonly ApprovalGrant[]): AgreedRule[] {
   // A rule a write maps to too (one found by a connector's or job's name) keeps its figures: a write's own 10,000 stays the
@@ -783,7 +799,10 @@ export function readsCountDropped(rules: readonly AgreedRule[], grants: readonly
   return rules.map((r) => {
     if (!reads.has(r) || !r.limits?.some(kiffs)) return r;
     const kept = r.limits.filter((l) => !kiffs(l));
-    return kept.length ? { ...r, limits: kept } : { tool: r.tool, over: r.over };
+    if (kept.length) return { ...r, limits: kept };
+    const open: AgreedRule = { tool: r.tool, over: r.over };
+    kiffsCountOnly.add(open);
+    return open;
   });
 }
 

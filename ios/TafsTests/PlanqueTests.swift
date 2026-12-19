@@ -184,6 +184,105 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
     }
 
+    /// A computer's ask for a connection's approve (3.1) names it in JCS bytes: the digest alone for a grant with no profile,
+    /// and nothing for one whose digest doesn't match. KIFF closes the ask on a signed approve with the same digest.
+    func testAnAskedApproveBodyIsThisPhonesOwnInJCSBytes() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(Self.grantJSONFor("g_01"))]}"#)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
+        XCTAssertTrue(grant.digestMatches)
+        XCTAssertEqual(String(decoding: try PlanqueClient.askedApproveBody(grant), as: UTF8.self), #"{"digest":"\#(Self.digest)"}"#)
+        var unmatched = grant
+        unmatched.digestMatches = false
+        XCTAssertThrowsError(try PlanqueClient.askedApproveBody(unmatched), "a digest that doesn't match is never asked")
+
+        // The phone's frame for a computer's ask: only its own read, on its own account, with the ask's bytes its own.
+        func ask(_ body: String) -> Ask {
+            Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve", body: body,
+                bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let mine = ask(#"{"digest":"\#(Self.digest)"}"#)
+        XCTAssertEqual(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01")?.id, "g_01", "its own bytes: drawn")
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: ask(#"{"digest":"\#(String(repeating: "b", count: 64))"}"#), tenant: "t_01", own: "t_01"),
+                     "another digest than this phone's own: Decline only")
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_02", own: "t_01"), "another account's grant")
+        XCTAssertNil(AppModel.grantAskFrame(nil, ask: mine, tenant: "t_01", own: "t_01"), "a grant this phone didn't read")
+        XCTAssertNil(AppModel.grantAskFrame(unmatched, ask: mine, tenant: "t_01", own: "t_01"), "planque's digest doesn't match")
+
+        // The asked approve names the ask (`Kiff-Ask`) and sends exactly the JCS bytes the ask carries.
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00.5Z"}"#)
+        StubProtocol.sent = []
+        _ = try await planque.approveAsked(grant, ask: "ask_1")
+        let sentApprove = try XCTUnwrap(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)
+        XCTAssertEqual(sentApprove.value(forHTTPHeaderField: Asks.header), "ask_1", "the ask is named")
+        XCTAssertEqual(sentApprove.httpBody, Data(#"{"digest":"\#(Self.digest)"}"#.utf8), "the ask's own bytes")
+    }
+
+    /// A grant that uses the owner's own Chrome is never drawn from an ask: its approve carries this phone's signature over its
+    /// sites, which an ask never carries, so it's approved on the phone's own card (Decline only here), as Android's.
+    func testAnOwnChromeGrantIsNeverAsked() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        // The same request with the owner's own Chrome, its digest planque's: only the Chrome keeps it from the ask.
+        let request = Self.request.replacingOccurrences(of: #"{"v":"planque.grant.v1","#,
+                                                        with: #"{"browser":{"driver":"extension","chrome":"chr_1","sites":["shop.example"]},"v":"planque.grant.v1","#)
+        XCTAssertNotEqual(request, Self.request)
+        let digest = SHA256.hash(data: try JCS.canonical(Data(request.utf8))).map { String(format: "%02x", $0) }.joined()
+        let json = #"{"id":"g_01","status":"pending","text":"t","digest":"\#(digest)","request":\#(request),"vendor":"Stripe","events":[]}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(json)]}"#)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
+        XCTAssertTrue(grant.digestMatches, "the digest is planque's")
+        XCTAssertEqual(grant.request.browser?.driver, "extension")
+        XCTAssertThrowsError(try PlanqueClient.askedApproveBody(grant), "the owner's own Chrome is never asked")
+        let mine = Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve",
+                       body: #"{"digest":"\#(digest)"}"#,
+                       bodySha256: SHA256.hash(data: Data(#"{"digest":"\#(digest)"}"#.utf8)).map { String(format: "%02x", $0) }.joined())
+        XCTAssertNil(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01"), "Decline only")
+    }
+
+    /// A grant with a profile is asked by the profile's own hash alone, and the phone signs its own full approve: KIFF's
+    /// words for the profile, as its own approval card reads them, with the same grant digest and profile hash.
+    func testAProfiledGrantIsAskedByItsProfileHashAndApprovedWithThePhonesOwnWords() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        let (json, digest, wordsJSON) = try profiledGrant(status: "pending")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(json)]}"#)
+        let read = try await planque.grants()
+        let grant = try XCTUnwrap(read.first)
+        let profile = try XCTUnwrap(grant.profile)
+        let hash = try ProfileWords.digest(profile)
+        let asked = #"{"digest":"\#(digest)","kiff_profile":{"profile_sha256":"\#(hash)"}}"#
+        XCTAssertEqual(String(decoding: try PlanqueClient.askedApproveBody(grant), as: UTF8.self), asked, "the profile's hash alone")
+        XCTAssertTrue(Asks.grantApproveAskable(asked), "KIFF's shape for it")
+        let mine = Ask(id: "a", method: "POST", url: "https://planque.kiff.dev/v1/accounts/t_01/grants/g_01/approve", body: asked,
+                       bodySha256: SHA256.hash(data: Data(asked.utf8)).map { String(format: "%02x", $0) }.joined())
+        XCTAssertEqual(AppModel.grantAskFrame(grant, ask: mine, tenant: "t_01", own: "t_01")?.id, "g_01", "drawn")
+
+        // Approved with the phone's own words: the full body, in JCS bytes, naming the ask.
+        let words = try ProfileWords.checked(Data(wordsJSON.utf8), profile: profile)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/authorize?x=1","expires_at":"2026-10-17T10:15:00Z"}"#)
+        StubProtocol.sent = []
+        _ = try await planque.approveAsked(grant, ask: "ask_2", words: words)
+        let sentApprove = try XCTUnwrap(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").last)
+        XCTAssertEqual(sentApprove.value(forHTTPHeaderField: Asks.header), "ask_2")
+        let full = #"{"digest":"\#(digest)","kiff_profile":{"profile_sha256":"\#(hash)","words_sha256":"\#(words.wordsSHA256)"}}"#
+        XCTAssertEqual(sentApprove.httpBody.map { String(decoding: $0, as: UTF8.self) }, full, "the phone's own approve, with its words")
+        // Without its words, nothing is sent.
+        do {
+            _ = try await planque.approveAsked(grant, ask: "ask_2")
+            XCTFail("a profile approved without KIFF's words")
+        } catch {}
+    }
+
     /// One grant this app can't read leaves only itself out, and a request that only reads what a vendor offers (no
     /// tools, no agent, or null) is read: the other grants keep their own positions, so each still matches its own bytes.
     /// Before, one such grant failed the whole read, and every approval card stayed on "Reading…" (the iPad, 18 Dec).
