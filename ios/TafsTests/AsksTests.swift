@@ -76,6 +76,44 @@ final class AsksTests: XCTestCase {
         }
     }
 
+    /// A Coach connection's approve, asked by a computer (3.1): drawn only on planque's own host, only as its approve route,
+    /// only with a body of hashes in exactly its JCS bytes (KIFF's `GrantApproveAskable`). As Android's AsksTest.
+    func testAConnectionsApproveIsPlanquesRouteWithItsJCSHashesOnly() {
+        let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
+        let planque = URL(string: "https://planque.kiff.dev")!
+        let d = String(repeating: "a", count: 64), h = String(repeating: "b", count: 64), w = String(repeating: "c", count: 64)
+        func ask(_ url: String, _ body: String) -> Ask {
+            Ask(id: "a", method: "POST", url: url, body: body,
+                bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let url = "https://planque.kiff.dev/v1/accounts/t1/grants/grt_AbCdEfGhIjKlMnOp/approve"
+        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                       .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        // A grant with a profile: the profile's own hash alone (KIFF's words are this phone's to read and sign).
+        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"}}"#),
+                                kiff: kiff, tafs: tafs, planque: planque), .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertFalse(AskAct.planqueGrant(tenant: "t1", grant: "g").onKIFF)
+        XCTAssertTrue(AskAct.planqueGrant(tenant: "t1", grant: "g").onPlanque)
+        // Not planque's host, or no planque named: never drawn.
+        XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs))
+        XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/accounts/t1/grants/g/approve", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque))
+        // Bodies KIFF wouldn't take: none, empty object, upper-case or short hex, another field, a key twice, keys out of JCS
+        // order, whitespace, an empty profile, KIFF's words or their language in an ask.
+        for body in ["", "{}", #"{"digest":"\#(d.uppercased())"}"#, #"{"digest":"\#(d.dropLast())"}"#, #"{"digest":"\#(d)","text":"x"}"#,
+                     #"{"digest":"\#(d)","digest":"\#(h)"}"#, #"{ "digest":"\#(d)"}"#,
+                     #"{"kiff_profile":{"profile_sha256":"\#(h)"},"digest":"\#(d)"}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_lang":"fr","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h.uppercased())"}}"#] {
+            XCTAssertNil(Asks.act(ask(url, body), kiff: kiff, tafs: tafs, planque: planque), body)
+        }
+        // planque's other routes: never drawn.
+        for path in ["grants/g/sites/approve", "grants/g/sign-in", "grants/g", "grants"] {
+            XCTAssertNil(Asks.act(ask("https://planque.kiff.dev/v1/accounts/t1/\(path)", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque), path)
+        }
+    }
+
     /// Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host,
     /// only as the control server's tools. A draft's submit is never asked, on any host. As Android's AsksTest. Fails when the
     /// batch's check is dropped (plant: `batchAskable` always true).

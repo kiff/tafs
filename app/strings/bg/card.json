@@ -52,7 +52,6 @@
   "card.ended_on": "Приключила на {date}",
   "card.ends": "Приключва",
   "card.extra_room": "+{extra} допълнителен лимит {window}",
-  "card.extra_room_prefix": "+{formatted} допълнителен лимит ",
   "card.extra_room_until": "+{extra} допълнителен лимит до {ends}",
   "card.figure_left": "остават {figure}",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "този месец",
   "card.window.this_week": "тази седмица",
   "card.window.today": "днес",
-  "card.within_card": "в рамките на Card"
+  "card.within_card": "в рамките на Card",
+  "card.words_unread": "Текстът на KIFF за тази Card не можа да бъде прочетен."
 }

@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "See ei leia tööd, mida peaks tegema",
   "coach.improve.how_is_it_going": "Kuidas läheb?",
   "coach.improve.why_refused": "Miks millestki keelduti või miks see kinni peeti?",
+  "coach.improve_a_taf": "Täiusta tafi",
   "coach.improve_line": "Ütle, mis peaks muutuma, või küsi, kuidas läheb. Coachi režiim lähtub sellest, mida {name} tegi ja mida selle Card lubab.",
   "coach.improve_no_files": "Failid lähevad koos sinu järgmise sõnumiga: saada kõigepealt see, siis lisa need.",
   "coach.improve_taf": "Täiusta tafi {taf}",

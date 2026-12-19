@@ -65,6 +65,7 @@
   "record.extra_room": "Zusatzspielraum von dir · {at} · {summary}",
   "record.extra_room_detail": "Seine Card hat den Spielraum für diese Summe bekommen, bis sie zurückgesetzt wird. Liegt der Aufruf auch über einem Limit für einen Aufruf, wird er dafür erneut zurückgehalten",
   "record.filter.all": "Alle",
+  "record.filter.all_activity": "Alle Aktivitäten",
   "record.filter.done": "Erledigt",
   "record.filter.held": "Zurückgehalten",
   "record.filter.money_moved": "Geld bewegt",

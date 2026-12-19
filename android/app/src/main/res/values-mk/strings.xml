@@ -523,7 +523,6 @@
     <string name="card_ended_on">Завршен %1$s</string>
     <string name="card_ends">Завршува</string>
     <string name="card_extra_room">+%1$s дополнителен простор %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s дополнителен простор "</string>
     <string name="card_extra_room_until">+%1$s дополнителен простор до %2$s</string>
     <string name="card_figure_left">уште %1$s</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">оваа недела</string>
     <string name="card_window_today">денес</string>
     <string name="card_within_card">во рамки на Card</string>
+    <string name="card_words_unread">Зборовите на KIFF за оваа Card не можеа да се прочитаат.</string>
     <string name="chat_answer_copy_label">Копирај го овој одговор</string>
     <string name="chat_answer_more">Повеќе дејства</string>
     <string name="chat_answered_card_above">Наместо тоа напиша</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Не ја наоѓа работата што треба да ја врши</string>
     <string name="coach_improve_how_is_it_going">Како оди?</string>
     <string name="coach_improve_why_refused">Зошто нешто е одбиено или задржано?</string>
+    <string name="coach_improve_a_taf">Подобри taf</string>
     <string name="coach_improve_line">Кажи што треба да се промени, или прашај како оди. Режимот Coach започнува од тоа што направил %1$s и што дозволува неговиот Card.</string>
     <string name="coach_improve_no_files">Датотеките одат со твојата следна порака: прво испрати ја оваа, па прикачи ги.</string>
     <string name="coach_improve_taf">Подобри го %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Дополнителен простор од тебе · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговиот Card го доби просторот за овој вкупен износ, додека не се врати. Ако е и над лимитот за едно барање, барањето повторно се задржува за тоа</string>
     <string name="record_filter_all">Сите</string>
+    <string name="record_filter_all_activity">Сета активност</string>
     <string name="record_filter_done">Направено</string>
     <string name="record_filter_held">Задржано</string>
     <string name="record_filter_money_moved">Пари се префрлени</string>
@@ -3523,7 +3525,6 @@
     <string name="watch_nothing_waits">Ништо не те чека.</string>
     <string name="watch_open_on_phone">Отвори на телефонот</string>
     <string name="watch_opened_on_phone">Отворено на телефонот</string>
-    <string name="watch_page_brief">Преглед</string>
     <string name="watch_page_inbox">Приемно сандаче</string>
     <string name="watch_paused_still_answers">Паузиран: неговиот распоред е исклучен. Сè уште одговара на она што ќе му испратиш.</string>
     <string name="watch_phone_could_not_reach_cloud">Твојот телефон не можеше да стигне до tafs cloud. Обиди се повторно.</string>

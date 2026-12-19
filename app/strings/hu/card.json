@@ -52,7 +52,6 @@
   "card.ended_on": "Véget ért: {date}",
   "card.ends": "Vége",
   "card.extra_room": "+{extra} extra keret {window}",
-  "card.extra_room_prefix": "+{formatted} extra keret ",
   "card.extra_room_until": "+{extra} extra keret eddig: {ends}",
   "card.figure_left": "{figure} maradt",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "ebben a hónapban",
   "card.window.this_week": "ezen a héten",
   "card.window.today": "ma",
-  "card.within_card": "a Cardon belül"
+  "card.within_card": "a Cardon belül",
+  "card.words_unread": "A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni."
 }
