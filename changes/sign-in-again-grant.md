@@ -1,0 +1,1 @@
+- **Fixed: Sign in again for one taf could open another taf's connection** when two tafs share an app and one is signed out. tafs cloud now names the signed-out taf's own connection on the brief, on Needs you and on its Connect-apps row. Where it can't name it, the app opens Connect apps without starting a sign-in.

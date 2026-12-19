@@ -262,14 +262,19 @@ describe("Connect apps", () => {
       const gmail = app("gmail@1", "Gmail", "Gmail", { state: "connected", grant: "g2" });
       const tafOf = (agent: string) => (agent === "rae" || agent === "max" ? { id: agent, name: agent } : undefined);
       const grants = [
-        { entry: "connector:p:outlook", status: "connected", request: { agent: "rae" } },
-        { entry: "connector:p:outlook", status: "needs_reconnect", request: { agent: "max" } },
+        { id: "g1", entry: "connector:p:outlook", status: "connected", request: { agent: "rae" } },
+        { id: "g9", entry: "connector:p:outlook", status: "needs_reconnect", request: { agent: "max" } },
         // A removed taf's grant changes nothing.
         { entry: "gmail@1", status: "needs_reconnect", request: { agent: "gone" } },
       ] as Parameters<typeof signedOutEntries>[1];
       const lifted = signedOutEntries([outlook, gmail], grants, tafOf);
       expect(lifted.map((a) => a.state)).toEqual(["needs_reconnect", "connected"]);
-      expect(oneRowPerApp(lifted)[0]).toMatchObject({ app: "outlook", state: "needs_reconnect", grant: "g1" });
+      // Its grant is the signed-out one, max's, never rae's still connected (19 Dec, the Android 200 read-back).
+      expect(oneRowPerApp(lifted)[0]).toMatchObject({ app: "outlook", state: "needs_reconnect", grant: "g9" });
+      // With the signed-out grant's id unread, the row names no grant: the app opens Connect apps with no sheet.
+      const unnamed = signedOutEntries([outlook], grants.map((g) => ({ ...g, id: undefined })), tafOf);
+      expect(unnamed[0]).toMatchObject({ state: "needs_reconnect" });
+      expect(unnamed[0]!.grant).toBeUndefined();
       // Without the grants read, the entries are planque's.
       expect(signedOutEntries([outlook, gmail], undefined, tafOf)).toEqual([outlook, gmail]);
       // An app an operator has to set up stays so.

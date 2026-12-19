@@ -16,6 +16,8 @@ export const CONNECTIONS_LINES = "[tafs connections]";
 /** One connection as planque lists it: no grant id, approval, text, tool or key. */
 export interface AccountConnection {
   agent: string;
+  /** planque's grant id, when it says one (GRANT_ID's shape): what Sign in again starts for this taf's connection. */
+  grant?: string;
   vendor: string;
   kind: "vendor_sign_in" | "provider" | "key" | "browser";
   server?: string;
@@ -209,6 +211,7 @@ function parseConnections(list: unknown): AccountConnection[] {
     const api = c.api && typeof c.api === "object" && typeof (c.api as { url?: unknown }).url === "string" ? { url: (c.api as { url: string }).url } : undefined;
     out.push({
       agent: c.agent, vendor: line(c.vendor, 60) || "an app", kind: c.kind as AccountConnection["kind"], status: line(c.status, 30),
+      ...(typeof c.grant === "string" && GRANT_ID.test(c.grant) ? { grant: c.grant } : {}),
       ...(typeof c.server === "string" && c.server.startsWith("https://") ? { server: line(c.server, 300) } : {}),
       ...(typeof c.entry === "string" && c.entry ? { entry: line(c.entry, 300) } : {}),
       ...(api && api.url.startsWith("https://") ? { api: { url: line(api.url, 300) } } : {}),

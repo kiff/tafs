@@ -13408,7 +13408,9 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
       const d = t ? connectionDecision(c, tafOf(t), dw) : undefined;
-      if (d && (!seen.has(d.id) || (!seen.get(d.id)!.ref.entry && d.ref.entry))) seen.set(d.id, d);
+      // The one naming its sign-in's entry, then the one naming its signed-out grant.
+      const better = (a: BriefDecisionIn, b: BriefDecisionIn) => (!a.ref.entry && b.ref.entry) || (!!a.ref.entry === !!b.ref.entry && !a.ref.grant && !!b.ref.grant);
+      if (d && (!seen.has(d.id) || better(seen.get(d.id)!, d))) seen.set(d.id, d);
       return seen;
     }, new Map<string, BriefDecisionIn>()).values()],
     // A scheduled check that couldn't read at its last firings in a row (health.ts check_failing, counted across a version

@@ -13146,6 +13146,30 @@ describe("GET /v1/brief and Later", () => {
   // 17 Dec (the owner, the desk account): the brief's urgent "Outlook needs you to sign in again" led to Needs you, which had
   // no row for it. Needs you lists the same reconnect, counted, for an app that draws it, and both carry the entry its
   // sign-in starts from.
+  // 19 Dec, the Android 200 read-back: two tafs on one Outlook, one signed out. Sign in again from the brief opened the other
+  // taf's connection (a send-capable one), since the ref named no grant. It names this taf's signed-out grant now, and none
+  // when planque gives none, or one that isn't an id.
+  it("names the taf's own signed-out grant on a connection decision, never another taf's on the same app", async () => {
+    const w = world();
+    const conns = [
+      { agent: "rae", grant: "g_rae", vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "needs_reconnect" },
+      { agent: "max", grant: "g_max", vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "connected" },
+      { agent: "max", grant: "not an id", vendor: "Slack", kind: "vendor_sign_in", status: "needs_reconnect" },
+    ];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const brief = JSON.parse((await handle({ rawPath: "/v1/brief", rawQueryString: "", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    const refs = (brief.decisions as Array<{ ref: Record<string, unknown> }>).map((d) => d.ref).filter((r) => r.kind === "connection");
+    expect(refs).toContainEqual({ kind: "connection", id: "Outlook", taf: RAE, entry: "microsoft-outlook", grant: "g_rae" });
+    expect(refs.every((r) => r.grant !== "g_max")).toBe(true);
+    expect(refs.find((r) => r.id === "Slack")?.grant).toBeUndefined();
+    // Home's Needs you row names the same grant.
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", rawQueryString: "can=reconnect", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    expect(home.reconnects).toContainEqual(expect.objectContaining({ id: `connection:${RAE}:Outlook`, entry: "microsoft-outlook", grant: "g_rae" }));
+    expect((home.reconnects as Array<{ grant?: string }>).every((r) => r.grant !== "g_max")).toBe(true);
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [
