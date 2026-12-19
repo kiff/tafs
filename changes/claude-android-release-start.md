@@ -1,0 +1,1 @@
+- Android CI: a merge that raises versionCode sends the phone app to Play's internal track again. Since the runner pick came in, the release APK's start check, and the release after it, were skipped on every push to main and on every pull request while the PC runner is off.

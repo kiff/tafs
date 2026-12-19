@@ -387,7 +387,7 @@ is never re-run. Beside them,
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
-144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+144 closed at every launch that way). A release goes to Play only after it passed. `release-start` runs whenever `release-build` passed (`!cancelled()` and its result), on a push to main and on a pull request alike: `pc-pick`, before `release-build`, is skipped on every push and while `PC_CI` is off, and a job with no status check in its `if` is skipped when any job before it was. Both emulator jobs boot from a cached AVD
 snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an

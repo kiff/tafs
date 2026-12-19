@@ -1,7 +1,7 @@
 """android.yml's UI shards: the emulator settles before the tests (android/ci/settle-emulator.sh), and only the tests decide the
 step. The step's script is run here as it's written in android.yml, with a stub adb and a stub gradlew: a test that fails still
 fails the step, a settle that can't reach the device never does, and nothing runs the tests twice. The `ui` check that gathers
-the shards is skipped only for a run cancelled as a whole."""
+the shards is skipped only for a run cancelled as a whole, and the release APK's start runs whenever its build passed."""
 import os
 import re
 import shutil
@@ -86,6 +86,20 @@ class UiStart(unittest.TestCase):
         self.assertIn("!cancelled()", cond)
         self.assertIn("always()", cond)
         self.assertIn('test "${{ needs.ui-shard.result }}" = success', job[:job.index("\n  release-start:")])
+
+    def test_the_release_apk_start_runs_whenever_its_build_passed(self):
+        # pc-pick is skipped on every push to main and on every pull request while PC_CI is off. A job whose `if` has no
+        # status check is skipped when any job before it was, so release-start (and `release`, which needs it) would never
+        # run on a merge that raised versionCode. It goes by release-build's own result, as release-build goes by `!cancelled()`.
+        text = workflow()
+        job = text[text.index("\n  release-start:\n"):]
+        job = job[:job.index("\n  version:\n")]
+        self.assertIn("\n    needs: release-build\n", job)
+        cond = re.search(r"\n    if: (.*)\n", job).group(1)
+        self.assertIn("!cancelled()", cond)
+        self.assertIn("needs.release-build.result == 'success'", cond)
+        release = text[text.index("\n  release:\n"):text.index("\n  wear-release:\n")]
+        self.assertIn("needs.release-start.result == 'success'", release)
 
 
 if __name__ == "__main__":
