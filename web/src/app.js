@@ -12,6 +12,8 @@ import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } f
 import { readTrial } from "./trial.js";
 import { TYPING_PAUSE, casePath, exportPath, exportRange, merged, pageIsEmpty, readCase, readExport, readRecordPage, recordPath, seesEveryTaf, shown } from "./record.js";
 import { recordView } from "./ui/record.js";
+import { calendarPath, rangeOf, readCalendarPage, step, addMonths, tafOf, todayIn } from "./calendar.js";
+import { calendarView } from "./ui/calendar.js";
 import { heldProposals, naming, readCalls, tafsToName, isOn } from "./recordlines.js";
 import { KIFF_SIGNER, checkReceipt, mismatchKey, receiptSteps } from "./receipt.js";
 import { sha256 } from "../../chrome/src/crypto.js";
@@ -193,7 +195,7 @@ const haltSheetActions = (taf, redraw, back) => ({
 });
 const sideActions = {
   overview: () => showHome(),
-  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), connectApps: () => showApps() },
+  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
   // + New, as the iPad's `startNewTaf`: a new conversation in Coach (the gallery, where tafs cloud sends it, comes with it).
   newTaf: () => showChat(null, { fresh: true }),
@@ -567,6 +569,74 @@ function save({ name, type, text }) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/**
+ * The Calendar (docs/web.md, "The Calendar"), as the Mac's `CalendarModel`: Week first, on today in the account's zone.
+ * One read covers the six weeks of the month card around the day shown, so moving within them reads nothing; a slower
+ * answer for days left behind is dropped. The first read names the account's zone: if its today is another day than the
+ * browser's, the screen goes there.
+ */
+async function showCalendar() {
+  stopChat();
+  choose("calendar");
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const first = todayIn(undefined);
+  const m = { mode: "week", selected: first, today: first, page: undefined, state: "loading", why: undefined };
+  let left = false, range, zoneRead = false;
+  stopChat = () => { left = true; };
+  const key = (r) => (r ? `${r.from}|${r.to}` : "");
+  const tafs = () => (side.home?.tafs ?? []).filter((t) => t.id);
+  const redraw = () => {
+    if (left) return;
+    const focused = document.activeElement?.id;
+    draw(calendarView({ w, m, on, lang, listed: (e) => Boolean(tafOf(e, tafs())) }));
+    if (focused) document.getElementById(focused)?.focus();
+  };
+  const load = async () => {
+    const want = rangeOf(m.selected);
+    if (!want) return;
+    range = want;
+    m.state = "loading";
+    redraw();
+    const r = await cloudGet({ ...ctx, path: calendarPath(want.from, want.to) }).catch(() => ({ status: 0 }));
+    if (left || key(range) !== key(want)) return;
+    if (r.status === 401 && (await watch.read(401, session.token))) return;
+    const page = r.status === 200 ? readCalendarPage(r.data) : undefined;
+    if (!page) {
+      m.page = undefined;
+      m.state = "unread";
+      m.why = r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline");
+      return redraw();
+    }
+    m.page = page;
+    m.state = "read";
+    m.today = todayIn(page.timeZone);
+    // The account's today, once: the screen goes there if the person hasn't moved yet.
+    if (!zoneRead) {
+      zoneRead = true;
+      if (m.selected === first && m.today !== first) return show(m.today);
+    }
+    redraw();
+  };
+  // Another day: read again only when it's outside the six weeks read.
+  const show = (day) => {
+    if (!day) return;
+    m.selected = day;
+    if (key(rangeOf(day)) !== key(range) || m.state === "unread") return load();
+    redraw();
+  };
+  const on = {
+    go: show,
+    step: (n) => show(step(m.mode, m.selected, n)),
+    month: (n) => show(addMonths(n, m.selected)),
+    today: () => show(m.today),
+    mode: (x) => { m.mode = x; redraw(); },
+    retry: () => load(),
+    openTaf: (e) => { const t = tafOf(e, tafs()); if (t) sideActions.taf(t); },
+  };
+  load();
 }
 
 async function showRecord() {

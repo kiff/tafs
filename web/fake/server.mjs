@@ -78,6 +78,8 @@ export function fakeState() {
     record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
     // Export receipts: how many calls have no receipt yet, and a status that refuses the export.
     exportMissing: 1, exportFail: undefined,
+    // The Calendar: the account's zone its days are in, a status that refuses each read, and a halted account.
+    calendarZone: "Europe/Paris", calendarFail: undefined, calendarHalted: false,
     // KIFF's receipts by trace, as the bytes it answers (`GET /v1/receipts/{trace}`): the shared signed test receipt,
     // checked against the fake's test signer; `receiptFail` answers each with that status. A taf's calls (`tafCalls`, by
     // taf id) name the lines; `reportFail` answers Report this payment with that status.
@@ -489,6 +491,29 @@ export function handler(state) {
       if (!steps.length) return json(res, 404, { error: "not found", words: "No call of yours is about that." });
       const bad = [...steps].reverse().find((e) => e.kind === "not_done" || e.kind === "refused");
       return json(res, 200, { about: steps.at(-1).about, steps, ...(bad ? { failed: { id: bad.id, words: `${bad.title} didn't go through: ${bad.detail}` } } : {}) });
+    }
+    // The Calendar, tafs cloud's shape (`GET /v1/calendar?from=&to=`): every occurrence still to come in the range, each
+    // with its day, time and minute in the account's zone (`calendarZone`). Rae runs every day at 09:00; on the day after
+    // tomorrow a dense check is folded into one event ×108 at 06:30; a taf this person doesn't list (Bo) follows up at
+    // 19:30 tomorrow. `calendarFail` answers with that status; `calendarHalted` serves the halted line.
+    if (p === "/fake/cloud/v1/calendar" && req.method === "GET") {
+      const from = url.searchParams.get("from") ?? "", to = url.searchParams.get("to") ?? "";
+      state.sent.push({ route: "calendar", from, to });
+      if (state.calendarFail) return json(res, state.calendarFail, { error: "unavailable" });
+      const zone = state.calendarZone;
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const plus = (n) => new Date(Date.parse(today + "T12:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+      const ev = (taf, name, color, kind, day, time, words, count) => ({ taf, name, color, kind, at: `${day}T${time}:00Z`, day, time, minute: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), words, ...(count ? { count } : {}) });
+      const events = [];
+      if (state.calendarHalted) return json(res, 200, { time_zone: zone, events: [], words: "Halted: nothing runs until it's resumed", more: false, halted: true });
+      for (let d = from; d && d <= to; d = new Date(Date.parse(d + "T12:00:00Z") + 86_400_000).toISOString().slice(0, 10)) {
+        if (d < today) continue;
+        events.push(ev("taf-aaaa0000000000000000", "Rae", 0, "schedule", d, "09:00", "Every day at 09:00"));
+        if (d === plus(2)) events.push(ev("taf-aaaa0000000000000000", "Rae", 0, "schedule", d, "06:30", "Every 5 minutes", 108));
+        if (d === plus(1)) events.push(ev("taf-bbbb0000000000000000", "Bo", 1, "follow_up", d, "19:30", "A follow-up it set"));
+      }
+      events.push({ taf: "broken" });
+      return json(res, 200, { time_zone: zone, events, words: `${events.length - 1} to come`, more: false, halted: false });
     }
     // Export receipts, tafs cloud's shape: the range it covers, KIFF's receipts as issued, their CSV, and how many calls
     // have none yet. At most 92 days; `exportFail` answers with that status and a refusal's words.

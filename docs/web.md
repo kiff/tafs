@@ -350,6 +350,37 @@ sidebar's Record row.
   (`record.export_missing`), or why nothing was exported (`record.export_not_exported`, in tafs cloud's words or the
   status's). The page keeps neither file.
 
+## The Calendar (`web/src/calendar.js`, `web/src/ui/calendar.js`)
+
+The tafs' scheduled work still to come, as the Mac's Calendar (tafs-macos docs/calendar.md, `Agenda` and `Days`): the
+sidebar's Calendar item, read-only. Every word is a `calendar.*` key's or tafs cloud's.
+
+- **The read** (`GET /v1/calendar?from=&to=`, `readCalendarPage`): the six weeks of the month card around the day shown
+  (`rangeOf`), so moving within them reads nothing; a slower answer for days left behind is dropped. tafs cloud gives
+  each occurrence its day, time and minute in the account's zone, and the web converts no zone. An event that doesn't
+  read is left out; an answer with no list of events is unreadable (`home.couldnt_load_from_kiff`, why, Try again),
+  never an empty week.
+- **Today** is the date in the account's zone tafs cloud names (`todayIn`). The first read names it: if its today is
+  another day than the browser's and the person hasn't moved, the screen goes there.
+- **On the left, the month's card:** six weeks under the weekday names, Monday first, up to three dots in the colours of
+  the tafs with work each day (`marks`), the day shown filled amber, today ringed, a day's button labelled with its
+  date and how many are scheduled (`calendar.day_scheduled`). Its arrows go to the same day a month before or after,
+  the month's last when it's shorter (`addMonths`).
+- **On the right:** Today (quiet while today is shown), the arrows (a day, a week or a month, as the view is, labelled
+  `calendar.previous_*` and `calendar.next_*`), the range's title as the Mac's `CalendarTitle` (`titleOf`: a month
+  named mid-date is its `month_name`, the Month view's own title `month_title`), the day shown in the browser's date
+  picker (`calendar.choose_date`), tafs cloud's line for the range ("3 to come", red when the account is halted), then
+  Day / Week / Month (`calendar.view_picker`), Week first.
+- **Day and Week** draw the days' columns over an hour grid, 08:00 to 18:00, wider when an event on a day shown falls
+  outside (`hoursCovering`). Each hour's events are stacked in its cell: the taf's dot and name ("09:00 · Name" in Day),
+  "×n" for a dense schedule folded into one event (`calendar.times`), read as `calendar.slot_at` or
+  `calendar.slot_times`. A narrow week keeps a few characters of each name. **Month** draws the card larger, with each
+  day's count of firings (`countOn`). With nothing on the days shown, the app's line (`calendar.nothing_*`).
+- **The agenda**, under both: the days shown that hold work, each under its heading (`calendar.day_heading`, amber
+  for today), each event with its time, dot, name and tafs cloud's words; tafs cloud's line when there are none.
+- **An event of a taf the person lists** opens its page, as the iPad's tap does; one of a taf no longer listed opens
+  nothing.
+
 ## Chats
 
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
