@@ -3061,6 +3061,12 @@ final class SetupTests: XCTestCase {
         """)
         await model.loadSetupChats()
         XCTAssertNil(model.chatDeleteWords)
+        // Nor does a line that draws nothing.
+        StubProtocol.responses["GET /v1/tafs/taf-setup/chats"] = (200, """
+        {"chats":[\(chats)],"delete":{"item":"Delete conversation","confirm_title":"\\u200b","confirm_body":"b","confirm_button":"Delete","failed":"f"}}
+        """)
+        await model.loadSetupChats()
+        XCTAssertNil(model.chatDeleteWords, "a title that draws nothing")
 
         StubProtocol.responses["GET /v1/tafs/taf-setup/chats"] = (200, """
         {"chats":[\(chats)],"delete":{"item":"Gespräch löschen","confirm_title":"Dieses Gespräch löschen?","confirm_body":"Seine Nachrichten …","confirm_button":"Löschen","failed":"Es wurde nicht gelöscht."}}

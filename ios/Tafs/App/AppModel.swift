@@ -3758,7 +3758,7 @@ final class AppModel: ObservableObject {
               !KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)),
               let own = try? JCS.canonical(batch), let asked = try? JCS.canonical(Data(ask.body.utf8)), asked == own
         else { return nil }
-        let lines = card.cards.flatMap(\.lines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let lines = card.cards.flatMap(\.lines).filter { !KIFFMapping.showsNothing($0) }
         return lines.isEmpty ? nil : .lines(lines)
     }
 

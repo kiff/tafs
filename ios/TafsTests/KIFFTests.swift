@@ -293,6 +293,12 @@ final class KIFFTests: XCTestCase {
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, reads]), drawn: [["Read your tafs"]]), "fewer Cards drawn than signed, whatever they grant")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], []]), "an opening drawn with no lines")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["  "]]), "a scope drawn with blank lines")
+        // Lines that draw nothing are none, like blank ones: an opening or a scope drawn only with them is unworded, and a
+        // Card drawn only with them doesn't count as drawn.
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], ["\u{200B}"]]), "an opening drawn with only a zero-width space")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["\u{2060}\u{FEFF}", " \u{00AD}\u{200E}"]]), "a scope drawn with only hidden characters")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, reads]), drawn: [["Read your tafs"], ["\u{200B}"]]), "a Card drawn only with a zero-width space isn't drawn")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], ["May do what can\u{200B}'t be undone"]]), "one inside a line keeps it")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"]]), "fewer Cards drawn than the body holds")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an opening that isn't a list")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": ["action": "door_send_d1", "opens": [["class": "irreversible"]]] as [String: Any]] as [String: Any]]), drawn: [["A line"]]),

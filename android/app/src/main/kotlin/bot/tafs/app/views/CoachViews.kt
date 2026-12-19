@@ -643,7 +643,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
       grant == null -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))
       else -> {
         // Already connected, as tafs cloud marks it: its one line, then Its Card; the connection's text isn't asked again.
-        val done = c.connection?.takeIf { it.done && it.words.isNotBlank() }
+        val done = c.connection?.takeIf { it.done && bot.tafs.app.kiff.KiffMapping.shows(it.words) }
         if (done != null) Text(done.words, style = scaled(14, FontWeight.Medium, Theme.ink))
         // planque's own words for what it will do, never Coach's. An open approval's terms are the person's to read: blanked for
         // a drive, named only by its vendor (docs/drive.md).
@@ -725,7 +725,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
               }
             }
-            c.signs?.words?.isNotBlank() == true -> {
+            c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::shows) == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
               draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
@@ -733,7 +733,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         } else if (c.draft == null && c.signs?.card != true && done == null) {
           // An app's first sign-in has no draft yet (a Card is drafted over the tools it brings): tafs cloud's words still say a
           // Card comes next ("Its Card: you approve it next"), so the owner knows a second approval follows.
-          c.signs?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
+          c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
         }
         // A sign-in that asks for more than the job, said above the buttons, in tafs cloud's words (docs/chat.md).
         c.wider?.let { WiderLine(it) }
@@ -831,7 +831,9 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
-    val options = c.options.orEmpty()
+    // An option whose label shows nothing once drawn (blank, or only characters that draw nothing) is no button: nothing is answered,
+    // or agreed to, under a blank (table B, B2g/B2h).
+    val options = c.options.orEmpty().filter { bot.tafs.app.kiff.KiffMapping.shows(it.label) }
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
@@ -1002,7 +1004,7 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
     // Read, and marked by tafs cloud as nothing this fingerprint can sign (`signs.card` false, no words of its own): said at once,
     // in tafs cloud's words when it sends some, with Try again for when it names what to approve. Never "Reading…" for a minute.
     bot.tafs.app.app.AppModel.unsignableNoAppCard(c) ->
-      DraftNotRead(c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_UNSIGNABLE) { actions.retryCards() }
+      DraftNotRead(c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let(bot.tafs.app.kiff.KiffMapping::visible) ?: Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_UNSIGNABLE) { actions.retryCards() }
     // Still without its words a minute after the phone began reading it again: said, with Try again, never "Reading..." for ever.
     c.id in state.cardsNotRead -> DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
     else -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))

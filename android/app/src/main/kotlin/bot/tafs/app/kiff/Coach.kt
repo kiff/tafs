@@ -167,7 +167,7 @@ data class SetupComponent(
   /** [widerRead]'s words, when tafs cloud sent some. */
   val wider: String?
     get() = ((widerRead as? kotlinx.serialization.json.JsonObject)?.get("words") as? kotlinx.serialization.json.JsonPrimitive)
-      ?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      ?.takeIf { it.isString }?.content?.takeIf(KiffMapping::shows)
 
   /** Whether this card's fingerprint signs the Card ([SetupSigns]); none from a tafs cloud before the mark. */
   val signs: SetupSigns? get() = signsRead?.let { runCatching { bot.tafs.app.kiff.KiffClient.json.decodeFromJsonElement(SetupSigns.serializer(), it) }.getOrNull() }
@@ -414,7 +414,7 @@ data class CoachStart(
      * of them: without it, the box stays locked under the app's own line (`coach.tools.write_after`).
      */
     fun cardStep(biometry: String): Boolean =
-      listOf(title, lines.allows, lines.asks, lines.sign, lines.stop, exact, give(biometry)).none { it.isBlank() }
+      listOf(title, lines.allows, lines.asks, lines.sign, lines.stop, exact, give(biometry)).all(KiffMapping::shows)
   }
 
   @Serializable
@@ -736,13 +736,17 @@ data class CoachCardDraft(
   @SerialName("card_title") val cardTitle: String? = null,
   val cards: List<kotlinx.serialization.json.JsonElement> = emptyList(),
 ) {
-  /** Each Card in KIFF's words, its title and lines; one the app can't read is left out. */
+  /**
+   * Each Card in KIFF's words, its title and lines; one the app can't read is left out. The lines as every signing screen draws
+   * them ([KiffMapping.shownLines]): a line that shows nothing (blank, or only characters that draw nothing) is no line, so a Card
+   * worded only by U+200B has none and [unworded] holds the step back.
+   */
   val words: List<Pair<String, List<String>>>
     get() = cards.mapNotNull { element ->
       val card = element as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
       fun text(key: String) = (card[key] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
-      val lines = (card["lines"] as? kotlinx.serialization.json.JsonArray).orEmpty()
-        .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+      val lines = KiffMapping.shownLines((card["lines"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+        .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content })
       val title = text("title") ?: text("card_title") ?: text("label")
       if (title == null && lines.isEmpty()) return@mapNotNull null
       (title ?: "") to lines

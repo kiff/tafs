@@ -537,10 +537,13 @@ object KiffMapping {
     text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
 
   /**
-   * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
-   * signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this alone.
+   * KIFF's lines as drawn: direction characters out, then a line that shows nothing dropped: blank, or only characters that draw
+   * nothing ([isInvisible], table B's B2g/B2h), so a Card whose only line is U+200B has no words and is never drawn blank to sign.
+   * The Card in force and every signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this
+   * alone. Such a character inside a line is drawn as sent.
    */
-  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible).filter { it.isNotBlank() }
+  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible)
+    .filter { line -> line.codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) } }
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
@@ -552,6 +555,9 @@ object KiffMapping {
    */
   fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
     c in 0x206A..0x206F || c in 0xE0000..0xE007F
+
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2h). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null

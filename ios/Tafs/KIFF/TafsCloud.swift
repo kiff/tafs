@@ -1531,7 +1531,7 @@ final class TafsCloud {
                 guard let shown = try? Shown(from: decoder), shown.component.type == "confirm", shown.component.loop != nil,
                       shown.component.id.hasPrefix("tafs-loop-") else { card = nil; return }
                 let options = (shown.component.options ?? []).compactMap { o -> Option? in
-                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty,
+                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(label),
                           let value = o.value, !value.isEmpty else { return nil }
                     return Option(label: label, value: value)
                 }
@@ -2145,7 +2145,7 @@ final class TafsCloud {
         }
 
         /// Every line there: a read with one missing or blank shows no Delete at all.
-        var complete: Bool { ![item, confirmTitle, confirmBody, confirmButton, failed].contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        var complete: Bool { ![item, confirmTitle, confirmBody, confirmButton, failed].contains(where: KIFFMapping.showsNothing) }
     }
 
     /// A chats-list read: the chats, newest first, and the words for deleting one when tafs cloud sends them.
@@ -2973,7 +2973,8 @@ final class TafsCloud {
             /// Every line of the Card step there, the button for this device's way of approving included: then Start's screen
             /// is the Card step. Anything missing, and it's Start's screen as before.
             func cardStep(face: Bool) -> Bool {
-                ![title, allows, asks, sign, stop, exact, give(face: face)].contains { $0.isEmpty }
+                // A line that draws nothing (`KIFFMapping.showsNothing`) is missing too: the step never shows a blank line or button.
+                ![title, allows, asks, sign, stop, exact, give(face: face)].contains(where: KIFFMapping.showsNothing)
             }
         }
         var state = "unknown"
@@ -3097,7 +3098,7 @@ final class TafsCloud {
                 words.allows = line(lines, "allows"); words.asks = line(lines, "asks"); words.sign = line(lines, "sign"); words.stop = line(lines, "stop")
                 words.giveFingerprint = line(buttons, "fingerprint"); words.giveFace = line(buttons, "face")
                 words.locked = said("locked")
-                if !words.lead.isEmpty, !words.start.isEmpty { s.words = words }
+                if !KIFFMapping.showsNothing(words.lead), !KIFFMapping.showsNothing(words.start) { s.words = words }
             }
             return s
         }

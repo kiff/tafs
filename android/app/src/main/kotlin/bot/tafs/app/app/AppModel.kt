@@ -11616,7 +11616,7 @@ class AppModel(
   suspend fun sendHeldReply(tafId: String, reply: bot.tafs.app.kiff.HeldReply): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
-    val words = reply.words?.takeIf { it.prompt.isNotBlank() } ?: return false
+    val words = reply.words?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it.prompt) } ?: return false
     // The fingerprint binds the text this phone drew: its own hash of it, which must be the one tafs cloud gave. If they differ,
     // what would go isn't what's shown, so nothing is asked or sent, and the reply is read again.
     val shown = bot.tafs.app.kiff.PlanqueClient.sha256Hex(reply.text.toByteArray(Charsets.UTF_8))
@@ -11697,7 +11697,7 @@ class AppModel(
     }
     val signature = if (action.signs) {
       // Only under tafs cloud's words for the prompt: the app has none of its own for an outside mail.
-      val prompt = action.prompt?.takeIf { it.isNotBlank() } ?: return false
+      val prompt = action.prompt?.takeIf(bot.tafs.app.kiff.KiffMapping::shows) ?: return false
       signDoor(tafId, "POST", cloud.caseActionPath(cloudId, view.id), body, prompt) ?: return false
     } else null
     val generation = accountGeneration
@@ -11751,7 +11751,7 @@ class AppModel(
   suspend fun answerUnanswered(tafId: String, writer: bot.tafs.app.kiff.Unanswered, text: String): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
-    val words = writer.words?.takeIf { it.prompt.isNotBlank() } ?: return false
+    val words = writer.words?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it.prompt) } ?: return false
     if (text.isBlank()) return false
     val path = cloud.heldReplyPath(cloudId, writer.run)
     val body = cloud.ownReplyBody(text, bot.tafs.app.kiff.PlanqueClient.sha256Hex(text.toByteArray(Charsets.UTF_8)))
@@ -13726,7 +13726,8 @@ class AppModel(
      */
     fun noAppWords(c: SetupComponent): NoAppWords? {
       if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
-      fun line(s: String?): String? = s?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
+      fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
       return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
     }
 

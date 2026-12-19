@@ -102,6 +102,11 @@ final class BrandSlotsTests: XCTestCase {
     func testTheCheckSignsOnlyWhenItsHostsAreTheSlotsOwn() throws {
         let answered = try XCTUnwrap(try answer("brand-kit-v2-check.json")["answer"])
         let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(answered)))
+        // A prompt that draws nothing is none: there's nothing to sign under.
+        if case .object(var unseen) = answered {
+            unseen["prompt"] = .string("\u{200B}")
+            XCTAssertNil(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(unseen))), "a prompt that draws nothing")
+        } else { XCTFail("the answer is an object") }
         XCTAssertEqual(check.formHosts, ["acme.example", "help.acme.example", "status.acme.example"])
         XCTAssertTrue(check.consistent)
         XCTAssertTrue(check.signable)
