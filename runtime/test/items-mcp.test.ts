@@ -830,7 +830,7 @@ describe("the item tools' connection", () => {
   // grant's term beside them (an opening) still isn't.
   it("takes the item Cards as KIFF shows them with each grant's class, floor, kind mark and app", () => {
     const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
-    const marked = view.cards.map((c) => ({ ...c, kinds_said: "sha256:00", grants: c.grants.map((g) => ({ ...g, tool_class: "write", kind_floor: "write", kind_known: true, app: "tafs", kind_unknown: true })) }));
+    const marked = view.cards.map((c) => ({ ...c, kinds_said: "sha256:00", grants: c.grants.map((g) => ({ ...g, tool_class: "write", kind_floor: "write", kind_choices: ["write", "irreversible", "delete"], kind_known: true, app: "tafs", kind_unknown: true })) }));
     expect(itemCardsRefusal(marked, view.agent_id, true)).toBeUndefined();
     const opened = marked.map((c, i) => (i === 0 ? { ...c, grants: c.grants.map((g) => ({ ...g, opens: [{ class: "irreversible" }] })) } : c));
     expect(itemCardsRefusal(opened, view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);

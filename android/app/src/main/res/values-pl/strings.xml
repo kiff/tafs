@@ -574,7 +574,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Każde wywołanie najpierw pyta Ciebie</string>
     <string name="card_held_for_each">" dla każdego %1$s"</string>
-    <string name="card_held_for_each_join">" dla każdego "</string>
     <string name="card_held_for_item">" dla %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Ponad limit %1$s wywołania: to byłoby %2$s</item>

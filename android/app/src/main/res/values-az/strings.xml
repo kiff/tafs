@@ -536,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Hər çağırış əvvəlcə sizdən soruşur</string>
     <string name="card_held_for_each">" hər %1$s üçün"</string>
-    <string name="card_held_for_each_join">" hər biri üçün "</string>
     <string name="card_held_for_item">" bunun üçün: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s çağırış limitini aşır: bu, %2$s olacaq</item>

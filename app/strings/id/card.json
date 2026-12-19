@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "Setiap panggilan bertanya kepada Anda lebih dulu",
   "card.held.for_each": " untuk setiap {name}",
-  "card.held.for_each_join": " untuk setiap ",
   "card.held.for_item": " untuk {item}",
   "card.held.over_count": {
     "other": "Melebihi batasnya sebesar {count} panggilan: ini akan menjadi panggilan nomor {nth}"

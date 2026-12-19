@@ -574,7 +574,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Vsak klic najprej vpraša vas</string>
     <string name="card_held_for_each">" za vsak %1$s"</string>
-    <string name="card_held_for_each_join">" za vsak "</string>
     <string name="card_held_for_item">" za %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Prek njegove omejitve %1$s klica: to bi bil %2$s</item>

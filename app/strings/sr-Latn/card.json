@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "Svaki poziv prvo pita vas",
   "card.held.for_each": " za svaki: {name}",
-  "card.held.for_each_join": " za svaki: ",
   "card.held.for_item": " za: {item}",
   "card.held.over_count": {
     "one": "Preko ograničenja od {count} poziva: ovo bi bio {nth} poziv",

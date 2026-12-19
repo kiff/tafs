@@ -536,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ყოველი ზარი ჯერ გეკითხებათ</string>
     <string name="card_held_for_each">" თითოეულისთვის: %1$s"</string>
-    <string name="card_held_for_each_join">" თითოეულისთვის: "</string>
     <string name="card_held_for_item">" ამისთვის: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</item>

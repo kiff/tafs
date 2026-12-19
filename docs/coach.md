@@ -288,9 +288,10 @@ then shows its plan. Then, each step behind the owner's yes:
 3. **Approve the Card.** The owner reads the Card on its approval card and confirms it
    with one Face ID, which signs exactly the draft version shown (tafs cloud names it: see
    [Approving: tafs cloud decides](#approving-tafs-cloud-decides)). Each draft Card's lines
-   are KIFF's `lines` for it, as they come. For a KIFF that doesn't send them, the app words
-   them from the Card's terms and its `on_exceed`, with the same words as a taf's Card tab
-   ([tafs.md](tafs.md)): an `owner` Card says what asks the owner past each limit. An editor's draft
+   are KIFF's `lines` for it, as they come. On Android, a draft whose Card has terms and no
+   line of KIFF's is refused before anything is drawn or signed ("KIFF's words for this Card
+   are missing"). The iPhone still words such a Card from its terms and its `on_exceed` until it
+   reads KIFF's alone too. An editor's draft
    waits for an admin to confirm it in KIFF.
 4. **Start the taf.** The result card hands over the taf, with its job as Coach drafted it
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this
@@ -701,12 +702,18 @@ things (`runtime/src/cloud/approval.ts`):
   the default for a figure that says none. Each Card covering the tool then has the `on_exceed` of
   the agreed figures it carries (the tool's when it carries none), so two figures with different
   answers on one Card are refused: one Card has one `on_exceed` (`rules_on_exceed`, naming the
-  split). **A read agreed as asking each time is asked each time** (`rules_ask_unheld`): a read whose
+  split). **A tool agreed as asking each time is asked each time** (`rules_ask_unheld`), a write or a money tool as much as a read: a tool whose
   rule is `over: ask` with no figure ("Asks you each time for now") is refused when every grant covering
   it carries KIFF's `gate` and none asks (`gate: asks`, or `gate_else: asks` past a hand-out). KIFF's gate
   is the one word read: a signed `kind` that lowers the class, or a tool KIFF classes as a read, runs every
   call unasked, whatever the Card's shape (a Setup Eval, 18 Dec: the charge read agreed as asking, signed
-  with gate `none`). One covering Card that asks is enough (KIFF reads every Card covering a call together, each must have room); with none that asks, a grant with no gate (KIFF has no class stored under that name) proves nothing and is refused too, with the answer to name the tool as KIFF's connection list does. A read agreed as going ahead is never this check's. The same notice shown again with another figure's `over` is other rules. **A limit the
+  with gate `none`). One covering Card that asks is enough (KIFF reads every Card covering a call together, each must have room); with none that asks, a grant with no gate (KIFF has no class stored under that name) proves nothing and is refused too, with the answer to name the tool as KIFF's connection list does. A write is held too by a Card that grants it with `on_exceed: owner` and a count of 0 a day over its calls (each call goes past it): no `per`, and `actions` empty or naming it, as KIFF counts them. A 0 for another action, per item, or on a Card that doesn't grant the write holds nothing. A read agreed as going ahead is never this check's. The same notice shown again with another figure's `over` is other rules. **Money stays closed until the
+  owner gives it an amount** (`rules_money_unopened`, checked before any figure to drop): a write whose rule sums no amount
+  is never signed on a Card that opens money, bare, with KIFF's count, or with a total the rule never named. Coach hears to
+  draft it closed (KIFF then refuses its money calls) or to ask the owner for each call's cap and a total; asked each time,
+  money opens only on Cards that come home and bound nothing (no `within`, no cap on a call, no total but KIFF's
+  guard: any of them runs money calls unasked up to figures nobody agreed), and only where every call is then held for
+  the owner, by KIFF's gate `asks` or a count of 0 a day. **A limit the
   owner never agreed is refused** (`rules_unagreed_figure`): on a tool whose rule has figures, any
   figure a Card adds for a quantity and window the rule doesn't name, in any window (each call's, a
   day's, `rolling_1h`, `rolling_24h`, `rolling_7d`, `lifetime`). Coach hears that one figure, and to
