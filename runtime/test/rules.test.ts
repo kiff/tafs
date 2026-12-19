@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** payRulesOff with the owner having ticked, on the ways question, the ways the pay's rule names (unless `ticked` says). */
 const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], ticked = rules.find((r) => r.ways)?.ways) =>
@@ -413,6 +413,51 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     // Another figure on a read rule stays.
     const mixed = [{ tool: "list_orders", over: "refuse" as const, limits: [kiffs, { quantity: "count", window: "calendar_day", limit: 500 }] }];
     expect(readsCountDropped(mixed, [grant([{ tool: "list_orders", name: "list_orders_k3", read_only: true }])])).toEqual([{ tool: "list_orders", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 500 }] }]);
+  });
+
+  // A Setup Eval, 19 Dec (run 22, "signs what was agreed"): a lookup agreed with KIFF's 10,000 and `over: "ask"` past it
+  // lost the figure as KIFF's and kept the ask, which then read as "asks you each time" (asksEachTime): askUnheld pushed
+  // an ask on every call and cardsFromRules drafted it, an ask the owner never agreed. Read or write, it never does now.
+  it("a rule whose only figure was KIFF's count is never read as asking each time, whatever its over", () => {
+    const KIFFS = { quantity: "count", window: "calendar_day", limit: 10000 };
+    for (const tool of ["list_charges", "refund_charge"]) for (const over of ["ask", "refuse"] as const) {
+      const parsed = rulesOf({ type: "notice", rules: [{ tool, over, limits: [KIFFS] }] });
+      expect(parsed, `${tool} ${over}`).toEqual([{ tool, over }]);
+      expect(asksEachTime(parsed![0]), `${tool} ${over}: parsed`).toBe(false);
+    }
+    const grant = (tools: unknown[]) => ({ id: "grt_k3aaaaaa", request: { tools } }) as never;
+    const read = grant([{ tool: "list_charges", name: "list_charges_k3", read_only: true }]);
+    // KIFF's count with its own `over: "refuse"` is the owner's when read; dropped on a read by readsCountDropped, never asked.
+    for (const over of ["ask", "refuse"] as const) {
+      const dropped = readsCountDropped([{ tool: "list_charges", over, limits: [{ ...KIFFS, over: "refuse" as const }] }], [read]);
+      expect(dropped, over).toEqual([{ tool: "list_charges", over }]);
+      expect(asksEachTime(dropped[0]), `${over}: dropped`).toBe(false);
+    }
+    // Agreed as asking each time: with no figure at all, or 0 a day asked, it still asks.
+    expect(asksEachTime(rulesOf({ type: "notice", rules: [{ tool: "list_charges", over: "ask" }] })![0])).toBe(true);
+    expect(asksEachTime(rulesOf({ type: "notice", rules: [{ tool: "list_charges", over: "ask", limits: [{ ...KIFFS, limit: 0 }] }] })![0])).toBe(true);
+    const asked = [{ tool: "list_charges", over: "ask" as const }];
+    expect(asksEachTime(readsCountDropped(asked, [read])[0])).toBe(true);
+    // The mark is only ever the parser's, from the figures: a notice can't carry it. A rule agreed as asking each time
+    // with any field that looks like it still asks, and still drafts its asking Card.
+    for (const forged of [{ kiffsCountOnly: true }, { kiffs_count_only: true }, { kiffs_count: true }]) {
+      const asks = rulesOf({ type: "notice", rules: [{ tool: "list_charges", over: "ask", ...forged }] });
+      if (asks) expect(asksEachTime(asks[0]), JSON.stringify(forged)).toBe(true);
+      const zero = rulesOf({ type: "notice", rules: [{ tool: "list_charges", over: "ask", limits: [{ ...KIFFS, limit: 0 }], ...forged }] });
+      if (zero) expect(asksEachTime(zero[0]), `0 a day ${JSON.stringify(forged)}`).toBe(true);
+    }
+    // KIFF's count beside a figure of the owner's: the owner's figure stays, and so does its ask past it.
+    const owners = { quantity: "count", window: "calendar_day", limit: 5, per: "customer" };
+    const beside = rulesOf({ type: "notice", rules: [{ tool: "list_charges", over: "ask", limits: [KIFFS, owners] }] });
+    expect(beside).toEqual([{ tool: "list_charges", over: "ask", limits: [owners] }]);
+    expect(asksEachTime(beside![0]), "asks past the owner's 5, not each time").toBe(false);
+    expect(rulesMismatch([grantOf("g1", [tool("list_charges", "k3", { read_only: true })])],
+      [{ ...card("list_charges_k3", "refuse"), aggregates: [owners] }], beside!)).toMatchObject({ kind: "on_exceed", over: "ask" });
+    // A write past KIFF's count stays held for the owner, never run: its Card must say owner, as before.
+    const write = rulesOf({ type: "notice", rules: [{ tool: "refund_charge", over: "ask", limits: [KIFFS] }] })!;
+    const refund = [grantOf("g1", [tool("refund_charge", "k3")])];
+    expect(rulesMismatch(refund, [card("refund_charge_k3", "owner")], write)).toBeUndefined();
+    expect(rulesMismatch(refund, [card("refund_charge_k3", "refuse")], write)).toMatchObject({ kind: "on_exceed", over: "ask", onExceed: "refuse" });
   });
 
   it("1 is said in words only as a one that is never an article, beside its language's per word; anything unsure is unsaid", () => {
