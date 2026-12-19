@@ -3419,6 +3419,7 @@
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
     <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
     <string name="voice_call_only_output">%1$s é a única opção por enquanto. Conecte fones de ouvido ou AirPods para escolhê-los aqui.</string>
+    <string name="voice_call_only_output_headphones">%1$s é a única opção por enquanto. Conecte fones de ouvido para escolhê-los aqui.</string>
     <string name="voice_call_output_phone">Telefone</string>
     <string name="voice_call_output_speaker">Alto-falante</string>
     <string name="voice_call_speaking">Falando…</string>

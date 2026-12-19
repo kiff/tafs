@@ -520,9 +520,27 @@ enum KIFFMapping {
 
     /// Words that show nothing once drawn: blank, or only direction marks, controls, line separators and the characters
     /// that draw nothing (`TafsCloud.Handling.hidden`: U+00AD, U+180E, U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F,
-    /// tags). They are no words (table B's B2 rows, B2g). One of those inside real words is drawn as sent (B1h).
+    /// tags), and B2i's (`drawsNothingAlone`). They are no words (table B's B2 rows, B2g, B2i). One of those inside real
+    /// words is drawn as sent (B1h).
     static func showsNothing(_ text: String) -> Bool {
-        visible(text).unicodeScalars.allSatisfy { TafsCloud.Handling.hidden($0) || $0.properties.isWhitespace }
+        visible(text).unicodeScalars.allSatisfy { TafsCloud.Handling.hidden($0) || drawsNothingAlone($0) || $0.properties.isWhitespace }
+    }
+
+    /// Table B's B2i: the other characters that draw nothing, as tafs cloud's own check counts them (its `HIDDEN`), the
+    /// list in B2i's own words: U+034F, U+0600–U+0605, U+061C, U+06DD, U+070F, U+0890, U+0891, U+08E2, the Hangul fillers
+    /// U+115F, U+1160, U+3164 and U+FFA0, U+17B4, U+17B5, U+180B–U+180D, U+180F, the blank braille cell U+2800, the
+    /// variation selectors U+FE00–U+FE0F, U+FFF9–U+FFFB, U+110BD, U+110CD, U+13430–U+1343F, U+1BCA0–U+1BCA3 and
+    /// U+1D173–U+1D17A. They only decide whether words show: nothing drops them from what's drawn (`Handling.shown`
+    /// keeps them), so an emoji keeps its variation selector.
+    static func drawsNothingAlone(_ s: Unicode.Scalar) -> Bool {
+        switch s.value {
+        case 0x034F, 0x0600...0x0605, 0x061C, 0x06DD, 0x070F, 0x0890, 0x0891, 0x08E2, 0x115F, 0x1160, 0x3164, 0xFFA0,
+             0x17B4, 0x17B5, 0x180B...0x180D, 0x180F, 0x2800, 0xFE00...0xFE0F, 0xFFF9...0xFFFB, 0x110BD, 0x110CD,
+             0x13430...0x1343F, 0x1BCA0...0x1BCA3, 0x1D173...0x1D17A:
+            return true
+        default:
+            return false
+        }
     }
 
     /// A server's words as drawn (`visible`), trimmed: empty when they show nothing (`showsNothing`), so every check for

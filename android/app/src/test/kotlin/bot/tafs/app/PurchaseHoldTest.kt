@@ -192,6 +192,14 @@ class PurchaseHoldTest {
       val read = PurchaseHold.read(KiffClient.json.parseToJsonElement(json))
       assertTrue(key, read is PurchaseHold.Read.Unreadable && read.line != null)
     }
+    // B2i: the other characters tafs cloud counts as drawing nothing (Hangul fillers, the blank braille cell, a variation
+    // selector, U+034F) aren't words either.
+    val filler = "\\u3164\\uFFA0 \\u2800\\uFE0F\\u034F"
+    for (key in listOf("title", "total", "prompt", "delivery")) {
+      val json = approval.toString().replace(Regex(""""$key":"[^"]*"""")) { """"$key":"$filler"""" }
+      val read = PurchaseHold.read(KiffClient.json.parseToJsonElement(json))
+      assertTrue(key, read is PurchaseHold.Read.Unreadable && read.line != null)
+    }
     // Inside a word it's drawn as sent: the purchase reads.
     val inside = approval.toString().replace(Regex(""""title":"([^"]*)"""")) { """"title":"Sh\\u200Bop"""" }
     assertTrue(PurchaseHold.read(KiffClient.json.parseToJsonElement(inside)) is PurchaseHold.Read.Readable)

@@ -3609,6 +3609,7 @@
     <string name="voice_call_no_plan">Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.</string>
     <string name="voice_call_note_label">Notatka głosu · nie trafia do Twojego tafa</string>
     <string name="voice_call_only_output">%1$s to na razie jedyna opcja. Podłącz słuchawki lub AirPods, aby wybrać je tutaj.</string>
+    <string name="voice_call_only_output_headphones">%1$s to na razie jedyna opcja. Podłącz słuchawki, aby wybrać je tutaj.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Głośnik</string>
     <string name="voice_call_speaking">Mówi…</string>

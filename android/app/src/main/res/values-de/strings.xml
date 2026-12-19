@@ -3419,6 +3419,7 @@
     <string name="voice_call_no_plan">Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen.</string>
     <string name="voice_call_note_label">Notiz der Stimme · nicht an deinen taf gesendet</string>
     <string name="voice_call_only_output">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen.</string>
+    <string name="voice_call_only_output_headphones">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer, um sie hier auszuwählen.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Lautsprecher</string>
     <string name="voice_call_speaking">Spricht…</string>

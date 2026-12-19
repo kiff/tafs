@@ -6776,6 +6776,8 @@ enum Words {
             static var noteLabel: String { Words.line("voice.call.note_label") }
             /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
             static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
+            /// {output} is the only one for now. Connect headphones to choose them here.
+            static func onlyOutputHeadphones(output: String) -> String { Words.line("voice.call.only_output_headphones", output) }
             /// Phone
             static var outputPhone: String { Words.line("voice.call.output_phone") }
             /// Speaker

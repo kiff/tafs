@@ -3419,6 +3419,7 @@
     <string name="voice_call_no_plan">Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs.</string>
     <string name="voice_call_note_label">Бележка на гласа · не се изпраща на вашия taf</string>
     <string name="voice_call_only_output">Засега е налично само %1$s. Свържете слушалки или AirPods, за да ги изберете тук.</string>
+    <string name="voice_call_only_output_headphones">Засега е налично само %1$s. Свържете слушалки, за да ги изберете тук.</string>
     <string name="voice_call_output_phone">Телефон</string>
     <string name="voice_call_output_speaker">Високоговорител</string>
     <string name="voice_call_speaking">Говори…</string>

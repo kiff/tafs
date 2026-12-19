@@ -3324,6 +3324,7 @@
     <string name="voice_call_no_plan">การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ</string>
     <string name="voice_call_note_label">บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ</string>
     <string name="voice_call_only_output">ตอนนี้มีเพียง %1$s เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่</string>
+    <string name="voice_call_only_output_headphones">ตอนนี้มีเพียง %1$s เชื่อมต่อหูฟังเพื่อเลือกที่นี่</string>
     <string name="voice_call_output_phone">โทรศัพท์</string>
     <string name="voice_call_output_speaker">ลำโพง</string>
     <string name="voice_call_speaking">กำลังพูด…</string>

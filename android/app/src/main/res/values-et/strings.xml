@@ -3419,6 +3419,7 @@
     <string name="voice_call_no_plan">Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida.</string>
     <string name="voice_call_note_label">Hääle märkus · su tafile seda ei saadeta</string>
     <string name="voice_call_only_output">%1$s on praegu ainus valik. Ühenda kõrvaklapid või AirPods, et need siin valida.</string>
+    <string name="voice_call_only_output_headphones">%1$s on praegu ainus valik. Ühenda kõrvaklapid, et need siin valida.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Kõlar</string>
     <string name="voice_call_speaking">Räägib…</string>
