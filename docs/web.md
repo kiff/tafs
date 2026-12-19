@@ -24,8 +24,14 @@ approval (see Hosting).
 `--coach`, `--coach-wash` and `--coach-panel`. It's light by default, and dark where the system asks (`prefers-color-scheme`),
 with the iPad's dark values. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
 iPad's six (`Theme.tafColors`), picked by the same index and wrapped the same way (`ui/tafcolor.js`), so a taf has one colour
-on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain face for Korean, Japanese, Chinese, Arabic and the
+on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain face for Korean, Japanese, Chinese, Arabic, Nepali and the
 scripts with headstrokes; Georgian as written), whole sentences are never monospaced, and the brand's sweep runs at 135°.
+The brand is the iPad's own (`ui/brand.js`). The sidebar's header is the tafs mascot (`ios/Shared/Mascot.xcassets`) with the
+app's name. A taf's sidebar row is the mascot's still for its state (working, needs you, else idle: `TafRowMascot`), and
+everywhere else a taf is its initial on its colour (`TafAvatar`). The tab's icon is the app icon. The images are the
+iPad's, made small (`web/assets`), and the package ships each one. The iPad's sidebar icons are SF Symbols, which only
+Apple's platforms may draw, so the web draws the apps' own line icons in their place, path for path from Android's
+drawables (`icons.test.js` keeps them equal).
 `e2e/captures.e2e.test.js` saves each main screen at an iPad's size, light and dark, and the Web workflow
 uploads them (`web-captures`), for the owner to set beside the iPad's.
 

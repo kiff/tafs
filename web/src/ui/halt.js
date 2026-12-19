@@ -2,11 +2,17 @@
 // that opens a halt with where it stands, and the halt's own sheet: where it stands, who holds it, and Halt now. Resuming
 // is signed, so the sheet says where to resume instead. Every word is a Strings key or tafs cloud's own.
 
+import { icon } from "./brand.js";
 import { h } from "./dom.js";
 import { headlineKey, explanation } from "../halt.js";
 
-/** The hand: filled once halted or halting, as the Mac's `hand.raised` and `hand.raised.fill`. */
-const hand = (state) => h("span", { class: `hand${state === "running" ? "" : " held"}`, "aria-hidden": "true" });
+/** The hand: the apps' raised hand, filled once halted or halting, as the iPad's `hand.raised` and `hand.raised.fill`. */
+const hand = (state) => {
+  const el = icon("hand");
+  el.classList.add("hand");
+  if (state !== "running") el.classList.add("held");
+  return el;
+};
 
 /**
  * A taf's Halt row on its Card tab, for whoever manages it on a live taf (the Mac's `HaltRow`): "Halt", then "Stop it until

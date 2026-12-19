@@ -35,7 +35,7 @@ button.quiet { background: transparent; color: var(--soft); border: 1px solid va
 /* The iPad's Eyebrow: 12, monospaced, tracked 0.7, dim. Korean, Japanese, Chinese, Arabic and the scripts with headstrokes
    keep the plain face with no tracking (Components.swift, Eyebrow.ideographic); Georgian stays as written (never Mtavruli). */
 .eyebrow { font: 400 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); }
-:is(:lang(ko), :lang(ja), :lang(zh), :lang(ar), :lang(fa), :lang(ur), :lang(hi), :lang(bn), :lang(th), :lang(lo), :lang(km)) .eyebrow { font-family: inherit; letter-spacing: 0; }
+:is(:lang(ko), :lang(ja), :lang(zh), :lang(ar), :lang(fa), :lang(ur), :lang(hi), :lang(ne), :lang(bn), :lang(th), :lang(lo), :lang(km)) .eyebrow { font-family: inherit; letter-spacing: 0; }
 :lang(ka) .eyebrow { text-transform: none; }
 .check { font: 700 30px/1.2 ui-monospace, monospace; letter-spacing: 3px; user-select: all; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
@@ -99,8 +99,14 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .sidebar button { background: none; color: var(--ink); border-radius: 10px; padding: 0; text-align: start; width: 100%; }
 .sidebar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
-.sidebar .mark { display: flex; align-items: center; gap: 10px; padding: 34px 0 22px; font: 700 22px/1 system-ui; }
-.sidebar .mascot { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); }
+/* The sidebar's header, as the iPad's `brand`: the mascot at 34 and the app's name, 22 bold rounded, 10 apart. */
+.sidebar .mark { display: flex; align-items: center; gap: 10px; padding: 34px 0 22px; font: 700 22px/1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.mascot-img, .taf-mascot { flex: none; display: block; object-fit: contain; }
+/* The apps' line icons (ui/brand.js), in the text's colour, as a Label's symbol beside its title. */
+.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.icon .icon-fill { fill: currentColor; stroke: none; }
+.sidebar .item .icon { color: var(--ink); }
+.sidebar .account .icon { width: 22px; height: 22px; color: var(--soft); }
 .sidebar .item { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; margin: 0 -12px; width: calc(100% + 24px); font-size: 15px; font-weight: 600; }
 .sidebar .item .title { flex: 1; }
 .sidebar .count { color: var(--soft); font-weight: 400; }
@@ -114,7 +120,6 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .sidebar .lines .line { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar .amber { color: var(--amber-text); }
 .sidebar .no { color: var(--no); }
-.sidebar .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
 .sidebar .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 .sidebar .job .bar { flex: none; width: 4px; height: 28px; border-radius: 2px; background: var(--line); }
 .sidebar .job .title { font-size: 14px; }
@@ -165,7 +170,11 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .chip .n { font-size: 12px; opacity: .7; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 .taf-cell { display: flex; align-items: center; gap: 10px; }
-.square { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #fff; font-weight: 700; }
+/* A taf's initial on its colour (`TafAvatar`): a rounded square, 0.3 of its side, the initial in the display face at half. */
+.taf-avatar { flex: none; display: inline-grid; place-items: center; color: #fff; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; line-height: 1; }
+.taf-avatar.s30 { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+.taf-avatar.s34 { width: 34px; height: 34px; border-radius: 10.2px; font-size: 17px; }
+.taf-avatar.s40 { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
 .overview .name { font-weight: 600; }
 .overview .used-by { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { display: flex; gap: 4px; margin-top: 2px; }
@@ -195,7 +204,6 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 /* A taf's page (docs/web.md, "A taf's page"): head, share line, tabs, and the Card beside the chat or on its own tab. */
 .taf-page { display: grid; gap: 12px; align-content: start; }
 .taf-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
-.taf-head .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
 .taf-name { font-size: 20px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state-chip { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; }
 .state-chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 1500%, transparent); }
@@ -292,8 +300,9 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber-text); }
 .held-needs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 /* Halt (the Mac's HaltRow, HaltAllItem and HaltView): the red hand, filled once halted or halting; the halt's sheet. */
-.hand { width: 18px; height: 18px; border: 2px solid var(--no); border-radius: 6px 6px 8px 8px; flex: none; }
-.hand.held { background: var(--no); }
+/* Halt all's hand: the apps' raised hand in red, filled once halted or halting (`hand.raised`, `hand.raised.fill`). */
+.icon.hand { color: var(--no); }
+.icon.hand.held path { fill: currentColor; }
 .halt-row { display: flex; align-items: center; gap: 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 18px; padding: 16px; text-align: start; color: var(--ink); width: 100%; }
 .halt-row .lines, .item.halt-all .lines { display: grid; gap: 2px; flex: 1; }
 .halt-row .title, .item.halt-all .title { font-size: 15px; font-weight: 600; }

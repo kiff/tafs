@@ -2,6 +2,7 @@
 // name and state; who it's shared with, for whoever manages it; its tabs; and the tab chosen. Chat and Activity have the
 // Cards beside them; Card is the wallet, what the front Card lets the taf do, how KIFF counts it, and what's pending on it.
 
+import { tafAvatar } from "./brand.js";
 import { haltRow, haltSheet } from "./halt.js";
 import { trialBar } from "./trial.js";
 import { h } from "./dom.js";
@@ -20,7 +21,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
-      h("span", { class: `avatar ${tafColorClass(taf.color)}`, "aria-hidden": "true" }),
+      tafAvatar(taf, 34),
       h("h1", { class: "taf-name" }, taf.name),
       head?.chip ? h("span", { class: `state-chip ${head.chip.tone}`, id: "taf-state" }, w(head.chip.key))
         : head?.line ? h("span", { class: "soft work-line", id: "taf-state" }, head.line) : null),
