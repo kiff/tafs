@@ -83,7 +83,6 @@
   },
   "card.held.each_call_asks": "Każde wywołanie najpierw pyta Ciebie",
   "card.held.for_each": " dla każdego {name}",
-  "card.held.for_each_join": " dla każdego ",
   "card.held.for_item": " dla {item}",
   "card.held.over_count": {
     "one": "Ponad limit {count} wywołania: to byłoby {nth}",

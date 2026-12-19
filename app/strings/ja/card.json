@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "呼び出しのたびに、まずあなたに確認します",
   "card.held.for_each": "（{name}ごと）",
-  "card.held.for_each_join": "・",
   "card.held.for_item": "（{item}）",
   "card.held.over_count": {
     "other": "上限{count}回を超過：これが{nth}回目になります"
