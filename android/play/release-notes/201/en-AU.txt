@@ -1,5 +1,5 @@
 New:
-• A computer that can't approve on its own can ask this phone; you approve with your fingerprint.
+• A computer that can't approve on its own can ask this phone.
 • In Devices, you can let a computer KIFF paused ask again.
 • What's new in AI use is shown once, and your Not now holds on every device.
 

@@ -1,5 +1,5 @@
 Nowości:
-• Komputer, który nie może sam zatwierdzić, może poprosić ten telefon, odciskiem palca.
+• Komputer, który nie może sam zatwierdzić, może poprosić ten telefon.
 • W „Urządzeniach” możesz pozwolić komputerowi wstrzymanemu przez KIFF znów prosić.
 • Nowości o użyciu AI pojawiają się raz, a Twoje „Nie teraz” obowiązuje na każdym urządzeniu.
 

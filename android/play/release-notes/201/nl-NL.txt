@@ -1,5 +1,5 @@
 Nieuw:
-• Een computer die niet zelf kan goedkeuren, kan het deze telefoon vragen, met je vingerafdruk.
+• Een computer die niet zelf kan goedkeuren, kan het deze telefoon vragen.
 • Bij 'Apparaten' kun je een door KIFF gepauzeerde computer weer laten vragen.
 • Nieuws over AI-gebruik zie je één keer, en je 'Nu niet' geldt op elk apparaat.
 
