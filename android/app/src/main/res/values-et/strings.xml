@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Üksikasjad ▸</string>
     <string name="needs_you_details_open">Üksikasjad ▾</string>
     <string name="needs_you_empty_hint">Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia ja sinu lukustuskuvale.</string>
+    <string name="needs_you_empty_hint_here">Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia.</string>
     <string name="needs_you_expired">aegunud</string>
     <string name="needs_you_expired_line">Aegunud. Keegi ei vastanud õigel ajal, seega KIFF keeldus ja midagi ei saadetud.</string>
     <string name="needs_you_extra_room">Lisaruum</string>

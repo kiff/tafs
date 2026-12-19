@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">विवरण ▸</string>
     <string name="needs_you_details_open">विवरण ▾</string>
     <string name="needs_you_empty_hint">जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ और आपकी लॉक स्क्रीन पर दिखता है।</string>
+    <string name="needs_you_empty_hint_here">जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ दिखता है।</string>
     <string name="needs_you_expired">समय खत्म</string>
     <string name="needs_you_expired_line">समय खत्म। किसी ने समय पर उत्तर नहीं दिया, इसलिए KIFF ने इसे अस्वीकार कर दिया और कुछ नहीं भेजा गया।</string>
     <string name="needs_you_extra_room">अतिरिक्त जगह</string>

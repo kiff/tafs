@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Detalls ▸</string>
     <string name="needs_you_details_open">Detalls ▾</string>
     <string name="needs_you_empty_hint">Quan un taf demana alguna cosa fora del seu Card, apareix aquí i a la teva pantalla de bloqueig.</string>
+    <string name="needs_you_empty_hint_here">Quan un taf demana alguna cosa fora del seu Card, apareix aquí.</string>
     <string name="needs_you_expired">caducat</string>
     <string name="needs_you_expired_line">Caducat. Ningú no ha respost a temps, així que KIFF ho ha rebutjat i no s\'ha enviat res.</string>
     <string name="needs_you_extra_room">Marge addicional</string>

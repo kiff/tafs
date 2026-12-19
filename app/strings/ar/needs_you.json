@@ -43,6 +43,7 @@
   "needs_you.details_closed": "التفاصيل ◂",
   "needs_you.details_open": "التفاصيل ▾",
   "needs_you.empty_hint": "عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا وعلى شاشة القفل لديك.",
+  "needs_you.empty_hint_here": "عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا.",
   "needs_you.expired": "انتهت مهلته",
   "needs_you.expired_line": "انتهت المهلة. لم يرد أحد في الوقت المناسب فرفضه KIFF ولم يُرسل شيء.",
   "needs_you.extra_room": "مساحة إضافية",

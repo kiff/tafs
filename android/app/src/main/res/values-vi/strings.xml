@@ -1957,6 +1957,7 @@
     <string name="needs_you_details_closed">Chi tiết ▸</string>
     <string name="needs_you_details_open">Chi tiết ▾</string>
     <string name="needs_you_empty_hint">Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây và trên màn hình khóa của bạn.</string>
+    <string name="needs_you_empty_hint_here">Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây.</string>
     <string name="needs_you_expired">đã hết hạn</string>
     <string name="needs_you_expired_line">Đã hết hạn. Không ai trả lời kịp thời nên KIFF đã từ chối và không có gì được gửi.</string>
     <string name="needs_you_extra_room">Thêm hạn mức</string>

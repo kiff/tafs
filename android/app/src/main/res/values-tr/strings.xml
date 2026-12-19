@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Ayrıntılar ▸</string>
     <string name="needs_you_details_open">Ayrıntılar ▾</string>
     <string name="needs_you_empty_hint">Bir taf Card\'ının dışında bir şey istediğinde burada ve kilit ekranınızda görünür.</string>
+    <string name="needs_you_empty_hint_here">Bir taf Card\'ının dışında bir şey istediğinde burada görünür.</string>
     <string name="needs_you_expired">süresi doldu</string>
     <string name="needs_you_expired_line">Süresi doldu. Kimse zamanında yanıtlamadı, bu yüzden KIFF reddetti ve hiçbir şey gönderilmedi.</string>
     <string name="needs_you_extra_room">Ek pay</string>

@@ -2081,6 +2081,7 @@ object Words {
     val detailsClosed: String get() = Res.s(R.string.needs_you_details_closed)
     val detailsOpen: String get() = Res.s(R.string.needs_you_details_open)
     val emptyHint: String get() = Res.s(R.string.needs_you_empty_hint)
+    val emptyHintHere: String get() = Res.s(R.string.needs_you_empty_hint_here)
     val expired: String get() = Res.s(R.string.needs_you_expired)
     val expiredLine: String get() = Res.s(R.string.needs_you_expired_line)
     val extraRoom: String get() = Res.s(R.string.needs_you_extra_room)

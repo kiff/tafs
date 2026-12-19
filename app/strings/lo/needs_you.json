@@ -38,6 +38,7 @@
   "needs_you.details_closed": "ລາຍລະອຽດ ▸",
   "needs_you.details_open": "ລາຍລະອຽດ ▾",
   "needs_you.empty_hint": "ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້ ແລະ ໃນໜ້າຈໍລັອກຂອງທ່ານ.",
+  "needs_you.empty_hint_here": "ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້.",
   "needs_you.expired": "ໝົດອາຍຸ",
   "needs_you.expired_line": "ໝົດອາຍຸ. ບໍ່ມີໃຜຕອບທັນເວລາ ສະນັ້ນ KIFF ປະຕິເສດ ແລະ ບໍ່ມີຫຍັງຖືກສົ່ງ.",
   "needs_you.extra_room": "ພື້ນທີ່ເພີ່ມ",

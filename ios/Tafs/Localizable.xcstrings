@@ -501411,6 +501411,269 @@
         }
       }
     },
+    "needs_you.empty_hint_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf Card-ından kənar bir şey istəyəndə, o, burada görünür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когато taf поиска нещо извън своята Card, то се показва тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনো taf নিজের Card-এর বাইরে কিছু চাইলে তা এখানে দেখা যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quan un taf demana alguna cosa fora del seu Card, apareix aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když taf žádá o něco mimo svou Card, objeví se to tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a taf asks for something outside its Card, it shows up here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un taf pide algo fuera de su Card, aparece aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un taf demande quelque chose hors de sa Card, cela s'affiche ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ दिखता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha egy taf a Cardján kívül eső dolgot kér, az itt jelenik meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un taf chiede qualcosa fuori dalla sua Card, compare qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafがCardの範囲外のことを求めると、ここに表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ გამოჩნდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 Card 밖의 일을 요청하면 여기에 표시됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kai taf prašo ko nors už savo Card ribų, tai rodoma čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кога некој taf бара нешто надвор од својот Card, се појавува тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд гарч ирнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै taf ले आफ्नो Card बाहिरको कुरा माग्दा यो यहाँ देखिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als een taf om iets buiten zijn Card vraagt, verschijnt het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf pede algo fora do seu Card, aparece aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf pede algo fora do seu Card, aparece aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Când un taf cere ceva în afara Cardului său, apare aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď taf žiada o niečo mimo svojej Card, objaví sa to tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko taf prosi za nekaj zunaj svoje Card, se to prikaže tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf Card-yň daşynda bir zat soranda, ol şu ýerde görünýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf Card'ının dışında bir şey istediğinde burada görünür."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں دکھائی دیتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當 taf 要求超出其 Card 範圍的事項時，會顯示在這裡。"
+          }
+        }
+      }
+    },
     "needs_you.expired": {
       "extractionState": "manual",
       "localizations": {

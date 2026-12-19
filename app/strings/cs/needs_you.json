@@ -40,6 +40,7 @@
   "needs_you.details_closed": "Podrobnosti ▸",
   "needs_you.details_open": "Podrobnosti ▾",
   "needs_you.empty_hint": "Když taf žádá o něco mimo svou Card, objeví se to tady a na zamčené obrazovce.",
+  "needs_you.empty_hint_here": "Když taf žádá o něco mimo svou Card, objeví se to tady.",
   "needs_you.expired": "vypršelo",
   "needs_you.expired_line": "Vypršelo. Nikdo neodpověděl včas, takže to KIFF odmítl a nic se neodeslalo.",
   "needs_you.extra_room": "Více prostoru",

@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Detalls ▸",
   "needs_you.details_open": "Detalls ▾",
   "needs_you.empty_hint": "Quan un taf demana alguna cosa fora del seu Card, apareix aquí i a la teva pantalla de bloqueig.",
+  "needs_you.empty_hint_here": "Quan un taf demana alguna cosa fora del seu Card, apareix aquí.",
   "needs_you.expired": "caducat",
   "needs_you.expired_line": "Caducat. Ningú no ha respost a temps, així que KIFF ho ha rebutjat i no s'ha enviat res.",
   "needs_you.extra_room": "Marge addicional",

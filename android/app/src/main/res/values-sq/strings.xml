@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Detaje ▸</string>
     <string name="needs_you_details_open">Detaje ▾</string>
     <string name="needs_you_empty_hint">Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu dhe në ekranin tuaj të kyçur.</string>
+    <string name="needs_you_empty_hint_here">Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu.</string>
     <string name="needs_you_expired">skaduar</string>
     <string name="needs_you_expired_line">Skadoi. Askush nuk u përgjigj në kohë, ndaj KIFF e refuzoi dhe asgjë nuk u dërgua.</string>
     <string name="needs_you_extra_room">Hapësirë shtesë</string>

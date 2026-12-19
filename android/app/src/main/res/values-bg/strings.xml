@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Подробности ▸</string>
     <string name="needs_you_details_open">Подробности ▾</string>
     <string name="needs_you_empty_hint">Когато taf поиска нещо извън своята Card, то се показва тук и на заключения ви екран.</string>
+    <string name="needs_you_empty_hint_here">Когато taf поиска нещо извън своята Card, то се показва тук.</string>
     <string name="needs_you_expired">изтекло</string>
     <string name="needs_you_expired_line">Изтекло. Никой не отговори навреме, затова KIFF го отказа и нищо не беше изпратено.</string>
     <string name="needs_you_extra_room">Допълнителен лимит</string>
