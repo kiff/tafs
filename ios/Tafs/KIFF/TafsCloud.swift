@@ -250,6 +250,8 @@ final class TafsCloud {
             /// and those tools. None otherwise.
             var unitWords: String?
             var unitMissing: UnitMissing?
+            /// What's left of `limit` this window, as KIFF says it (never below zero): none where KIFF read no use.
+            var remaining: Value?
 
             struct UnitMissing: Decodable, Equatable, Sendable {
                 var tools: [String] = []
@@ -262,6 +264,7 @@ final class TafsCloud {
                 case extraRoom = "extra_room", baseLimit = "base_limit", roomWindowEnd = "room_window_end"
                 case pendingText = "pending_text"
                 case unitWords = "unit_words", unitMissing = "unit_missing"
+                case remaining
             }
         }
 

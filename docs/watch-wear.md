@@ -9,22 +9,12 @@ this page says what is there now and what each step adds.
 - **`android/wear`**, the watch app. It has the phone's package (`dev.kiff.tafs`), as the Wearable Data Layer joins a watch
   app only to a phone app with the same package and signing key. It isn't standalone
   (`com.google.android.wearable.standalone` is false): it needs the phone app.
-- **Its screen** (`WatchActivity`): **the microphone first**, "Ask tafs" (below), with one small block under it: each ask at
-  work or ready, by its taf and tafs cloud's word for it ("Calendar · Working"; past two, how many), and Needs you's count in
-  amber. Scrolling down: **Needs you**, with tafs cloud's count in its words and each held call as the phone words it (its
-  taf, what it wants, KIFF's amount, the reason), each with **Approve on your phone**; then **Your tafs**, each taf's name and
-  state. It's read from the phone each time the watch shows it (`WatchModel.refresh`, `readAsks`) and forgotten when it's put
-  away (`forget`). Without a phone it says so (`watch.phone_not_reachable`, Try again); with the phone signed out,
-  `watch.sign_in_on_phone`; with an answer it can't draw, **Open on phone**, never a guess (`WatchModelTest`).
+- **Its screen** (`WatchActivity`): the pages of Version 2 (below): Coach, the Inbox, Tafs and Account. The first screen (the
+  microphone over Needs you and Your tafs) went with the switch v2 was built behind.
 - **Open on phone** opens `tafs://open/needs-you` on the phone (`RemoteActivityHelper`), and says what it did over the screen it
   was pressed on, which stays (0.4.10, row 28): Wear's own Open on phone confirmation with "Opened on your phone"
   (`watch.opened_on_phone`), or, when the phone isn't reached, its failure confirmation with "Check your phone"
   (`OpenedOnPhone`).
-- **The all-clear** (the owner's illustration board 12): when nothing waits, no count and no held call
-  (`NeedsYouRead.allClear`), Needs you shows a green disc with a white check above its own words. It's drawn as shapes in
-  `Illustrations.kt` (`AllClearIllustration`), never an image file, and has no text in it. The words under it are the
-  screen's, in the watch's language. The disc is 0.38 of the screen's width, in the board's green (`#2E9E5B`), and the check's
-  points and stroke are shares of the disc, measured from the board. It's hidden from TalkBack, which reads the words.
 - **`DataLayerPhone`** finds the reachable phone that declares `tafs_phone_relay` and sends it a live request, 10 s at most.
 - **`android/watchlink`**, the messages the watch and the phone exchange, in plain Kotlin that both apps build on, with its
   tests on the JVM (`WatchLinkTest`).
@@ -146,12 +136,11 @@ The watch doesn't show Your brief. It was built behind a switch that never shipp
 rather than turned on: the brief stays the phone's (in Needs you's place there). The phone no longer answers a `brief` read, and a
 watch that asked for one would be refused as any unknown path (`WatchLinkTest.theBriefsPathIsGone`).
 
-## Version 2 (behind a switch, being built)
+## Version 2 (every build)
 
-Wear v2 follows the owner-approved mockup v2.1. It's built behind `WATCH_V2`
-(`wear/…/WatchPages.kt`, from `BuildConfig.WATCH_V2`): **on in every release build from 0.4.0** (400,000,005), the build the
-owner tried on a Galaxy Watch 5 and sends to Play's review, and off in debug builds and the unit tests, which pass it where they
-need it. What waits on a server piece stays behind its own switch (step vii). Steps: (i) the phone's three new reads (`taf`, `calendar`,
+Wear v2 follows the owner-approved mockup v2.1. It's the watch in every build, debug builds and the unit tests included, since
+0.4.0 (400,000,005), the build the owner tried on a Galaxy Watch 5: the switch it was built behind (`WATCH_V2`) and v1's screens are
+gone. What waits on a server piece stays behind its own switch (step vii). Steps: (i) the phone's three new reads (`taf`, `calendar`,
 `account`, above); (ii) the pages and Coach's home; (iii) record, review and send, with Type and Quick reply; (iv) the inbox
 kept on the watch; (v) Tafs, a taf's page, its settings and choosing which to halt; (vi) the held call, the calendar day and
 Account; (vii) the switches for what needs a new server piece (a watch ask as a Coach chat, the chats read, the inbox's read and
@@ -172,9 +161,8 @@ dismissed state, an ask to one taf, alerts per taf), flipped as each lands.
   header goes where a day starts (row 44, C; "When each message was sent" in docs/chat.md). TalkBack
   hears an answer as "Coach: …"; a turn at work is heard as its state line alone, which already names Coach. **One
   conversation, kept:** put away (the screen off, the keyboard's own screen, another app) it stays, and so do a taf's chat
-  open and a review's words (`WatchModel.putAway`; a review's recording is erased); on either sign-out it goes. With
-  `KEEP_THREADS` on (every release build from 0.4.8; a `-test` build before) it's also kept on the watch across
-  opens (`watch-threads.bin`, encrypted, "What the watch keeps"), as each taf's chat opened here is; off, it lives in memory while the app runs. **Send goes back to it:** the words
+  open and a review's words (`WatchModel.putAway`; a review's recording is erased); on either sign-out it goes. It's also kept on the watch across
+  opens (`watch-threads.bin`, encrypted, "What the watch keeps"), as each taf's chat opened here is. **Send goes back to it:** the words
   are the newest turn at once, with "HH:mm ✓" beside them, then tafs cloud's state once Coach is at it, and the answer lands under them in
   the thread, whole however many lines (the owner's Watch 5 test: it was cut at five lines), as in a chat; the result card no
   longer opens by itself (W3's), and the answer is unread in the Inbox too. The asks at work under the microphone are only
@@ -387,7 +375,7 @@ to them:
 **Back** (`BackHandler`, `WatchBackTest`): the system's back gesture, a swipe from the left edge, closes what's drawn over the
 pages, through the same action as its own Cancel or Close, and never the app. The menu and Quick reply close (nothing picked);
 Choose which to halt goes from the question to the choice, then to the menu (`cancelPick`); a taf's page goes from Halt this
-taf's question to its settings, from its settings to its page, then to the pages; a held call, the hand-off, the calendar
+taf's question to its settings, from its settings to its page (after its chat, 1A), then to the pages, as from its chat; a held call, the hand-off, the calendar
 (`closeCalendar`) and Sign out's question close, nothing answered or signed out; a result's card closes; on the microphone's
 screens (Ready, recording, the review, and v1's after them) back is Cancel (`closeVoice`), so the review's recording is erased as
 it's left. While the words are being sent, or a Halt is, back is taken and does nothing: the phone's answer is shown when it
@@ -892,8 +880,7 @@ tafs cloud took them, named "Sent" for TalkBack, as on the Apple Watch; `SentFoo
 **2A:** a paused taf still takes the message, with "Paused: its schedule is off. It still answers what you send." Halted,
 nothing is sent: Resume on your phone. **Read more:** a long answer shows its first part; one tap reads the whole from tafs
 cloud (`ask-full`, `?full=1`'s top-level `text`), shown in place; without it, the rest is on the phone. **Kept as Coach's is**
-(`KEEP_THREADS`, "What the watch keeps"): opened, it shows its kept thread at once and reads the phone behind it; off, its turns
-live in the open taf only. A taf chat's request (`kind: "taf"`, or sent from a chat this session) never reaches the Inbox or
+("What the watch keeps"): opened, it shows its kept thread at once and reads the phone behind it. A taf chat's request (`kind: "taf"`, or sent from a chat this session) never reaches the Inbox or
 Coach's conversation; and a taf message whose Send isn't sure is
 never offered Keep for later (which keeps the words on the watch and sends them as Coach's): Retry or Cancel only
 (`aTafsMessageIsNeverKeptForLater`). The phone answers `taf-chat` from tafs cloud's conversation for a taf it lists, and
@@ -949,9 +936,8 @@ watch doesn't know is shown as Open on phone, never guessed at.
   `Res.s` and `Res.p` set each text value apart in a right-to-left language (U+2068 … U+2069, `watchlink`'s `Bidi`, the
   one rule both apps fill their lines through), so a Latin taf name or an amount keeps its own direction in the sentence
   (`RtlWordsTest`). A count is written in the language's own digits, as on the phone.
-- **What the watch keeps:** in v1, on disk, only Needs you's count and its time, for the tile (encrypted from 0.4.10, `watch-tile.bin`), cleared on
-  sign-out and when the watch comes off the wrist; the lists, Your tafs and the asks and their results stay in memory. v2 (behind
-  `WATCH_V2`) keeps more, all in the app's private storage. **No amount is kept:** words go through watchlink's `Amounts.strip`
+- **What the watch keeps:** on disk, Needs you's count and its time, for the tile (encrypted from 0.4.10, `watch-tile.bin`), cleared on
+  sign-out and when the watch comes off the wrist, and more, all in the app's private storage. **No amount is kept:** words go through watchlink's `Amounts.strip`
   first, which takes out any figure with a currency beside it as the shared vector lists them (`vectors/watch-amounts.json`,
   the iPhone's and Apple Watch's too, every case run on both): every currency sign, ISO 4217's codes in capitals, marks such
   as R$, Kč or лв., and currency names in the apps' languages, with those that are also everyday words ("real", "lei") and
@@ -987,8 +973,8 @@ watch doesn't know is shown as Open on phone, never guessed at.
     Where the Inbox can't be kept (no screen lock), the Inbox page shows every answer the watch knows, opened ones too, so one
     read doesn't vanish (row 20), and held calls as Needs you has them.
   - `watch-threads.bin` (`KeptThreadStore`), encrypted at rest as the Inbox and the cache are (AES-GCM under the Keystore key;
-    what won't decrypt reads as none and is cleared), only with `KEEP_THREADS` on (every release build from 0.4.8; before it, a `-test` build, or `TAFS_WATCH_THREADS=1`; off in production until the
-    owner's yes and the Privacy page's line), as the Apple Watch keeps them: **the last 30 messages of each of up to 20 threads
+    what won't decrypt reads as none and is cleared), in every build since 0.4.8, with the owner's yes and the Privacy page's
+    line, as the Apple Watch keeps them: **the last 30 messages of each of up to 20 threads
     opened on the watch**, Coach's and each taf's (`KeptThreads`, `MESSAGES_MAX`, `THREADS_MAX`), text only with amounts
     stripped (`Amounts.strip`): the phone's lines of a taf's chat, and what was said from the watch with its ask's state and
     answer (a turn is two messages). When the 21st thread is opened, the one opened longest ago goes; **a thread not opened on
@@ -1049,7 +1035,7 @@ watch doesn't know is shown as Open on phone, never guessed at.
   - The Apple Watch follows with the same rule (docs/parity.md).
 
   In memory only, for the app's life, and kept when it's put away so it comes back as it was (`WatchModel.putAway`): the reads
-  (apart from the cache above), the asks, Coach's conversation (with `KEEP_THREADS` off), an open result, a taf's page and its
+  (apart from the cache above), the asks, an open result, a taf's page and its
   chat, and a review's words. Gone when it's put away: the halt pick, the calendar day, Account's read (email, account name,
   plan), and a review's recording. No tokens or keys, and no amount, merchant or person's name in a
   log on the watch or in the phone's relay.
@@ -1067,7 +1053,7 @@ watch doesn't know is shown as Open on phone, never guessed at.
   as soon as it's read, whatever the outcome, and otherwise after 2 minutes on its own timer, even if no request ever comes
   (and any a killed process left, when the relay service next starts); on the watch once the text
   is back, on Cancel, and after 2 minutes at most (`VOICE_KEEP_MS`; `TranscribeOnPhoneTest`, `VoiceTranscribeTest`). A phone
-  from before refuses `transcribe` as an unknown path, and what was heard first stands. Production builds only (`WATCH_V2`). Speaking is an instruction to a taf, never an
+  from before refuses `transcribe` as an unknown path, and what was heard first stands. Speaking is an instruction to a taf, never an
   approval: the taf acts under its own Cards.
 - **A locked watch** shows only "A taf needs you" for an alert the phone bridges to it, as a locked phone does.
 - **Words** come from `app/strings` (`watch.*` and the phone's own keys), in all 8 languages.

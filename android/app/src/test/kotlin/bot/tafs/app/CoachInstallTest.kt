@@ -30,7 +30,7 @@ class CoachInstallTest {
   private val coach = "setup-acme"
   private fun installHeld(subject: String = coach, args: String = """{"taf":"taf_1","n":2}""") =
     """{"id":"ce_7","subject":"$subject","action":"version_install","title":"Install a version","entity_id":"tc-7","proposal_id":"prop_7","accounting_version":1,
-       "breaches":[{"outcome":"limit_reached","reason":"every install waits for you"}],"arguments":$args,
+       "reason_text":"Installing a version asks you each time","breaches":[{"outcome":"limit_reached","reason":"every install waits for you"}],"arguments":$args,
        "created_at":"2026-10-28T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"}"""
 
   private val home = """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}"""

@@ -97,10 +97,6 @@ class WatchPagesTest {
       }
     }
 
-  @Test fun v2StaysOffUntilEveryStepIsIn() {
-    assertFalse("a watch shows v1 whole until the last v2 step lands", WATCH_V2)
-  }
-
   @Test fun thePagesAreCoachInboxTafsAndAccount() {
     assertEquals(listOf(Page.Coach, Page.Inbox, Page.Tafs, Page.Account), pages())
   }

@@ -560,7 +560,6 @@ object Words {
       fun countInWindow(count: Int, window: String, each: String, nth: String, item: String): String = Res.p(R.plurals.card_held_count_in_window, count, Res.number(count), window, each, nth, item)
       val eachCallAsks: String get() = Res.s(R.string.card_held_each_call_asks)
       fun forEach(name: String): String = Res.s(R.string.card_held_for_each, name)
-      val forEachJoin: String get() = Res.s(R.string.card_held_for_each_join)
       fun forItem(item: String): String = Res.s(R.string.card_held_for_item, item)
       fun overCount(count: Int, nth: String): String = Res.p(R.plurals.card_held_over_count, count, Res.number(count), nth)
       fun overOneCall(amount: String, cap: String): String = Res.s(R.string.card_held_over_one_call, amount, cap)

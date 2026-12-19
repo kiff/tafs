@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "Kiekviena užklausa pirmiausia klausia jūsų",
   "card.held.for_each": " kiekvienam: {name}",
-  "card.held.for_each_join": " kiekvienam: ",
   "card.held.for_item": " – {item}",
   "card.held.over_count": {
     "one": "Viršijamas {count} užklausos limitas: ši būtų {nth}",

@@ -1,0 +1,1 @@
+- iPhone, iPad and Apple Watch: what's left on a Card is KIFF's own figure, so a refused call can no longer make it read below zero.

@@ -1,0 +1,1 @@
+- Coach's tools step: each of Coach's tools says what it does and why, with no figure. Every figure for the Cards it signs is KIFF's own Card lines, so the screen has one source for each. The item tools keep their day limit for each taf, since their Cards are signed on each taf's own Card.

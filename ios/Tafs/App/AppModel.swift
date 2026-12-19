@@ -12911,7 +12911,7 @@ enum Screenshots {
     /// with its replies counted against the day's limit. No money moves in the new samples, so no amount.
     static func cards(_ taf: Taf) -> [TafCard] {
         let support = TafCard(id: "sample-support", title: Words.Sample.Card.refundsStripe, rules: taf.card.rules,
-                              calls: CardTotal(limit: 40, used: 12, window: .day))
+                              calls: CardTotal(limit: 40, used: 12, window: .day, remaining: 28))
         return [support]
     }
 
