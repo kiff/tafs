@@ -198,8 +198,9 @@ final class BuiltCardsTests: XCTestCase {
         model.planqueSetUp(for: "t_01")
         await model.loadSetup()
         _ = await model.refreshConnections()
-        // Coach's draft of the taf's Card, read and drawn on the card: its agent is the one the built body must name.
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_01"] = (200, #"{"id":"d_01","agent_id":"refunds","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"count","max":100}]}]}]}"#)
+        // Coach's draft of the taf's Card, read and drawn on the card: its agent is the one the built body must name. KIFF
+        // serves its lines on every draft Card, and a Card with terms and none is refused (`refusedUnworded`).
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_01"] = (200, #"{"id":"d_01","agent_id":"refunds","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"count","max":100}]}],"lines":["Refunds: up to 100 calls each"]}]}"#)
         let read = await model.readCardDraft("d_01")
         XCTAssertTrue(read)
         // KIFF's own preview, as this phone asks for it.

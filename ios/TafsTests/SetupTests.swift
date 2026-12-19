@@ -776,6 +776,15 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// KIFF's lines on the Card step are drawn with no direction character (the check keeps them raw), and a Card whose lines
+    /// show nothing is unworded: nothing is drawn as signed, so nothing is signed.
+    func testTheCardStepDrawsKIFFsLinesWithNoDirectionCharacter() {
+        let embedded = "Refunds up to "+"\u{202B}"+"500 EUR"+"\u{202C}"
+        XCTAssertEqual(AppModel.drawnCardLines([[embedded, "See your tafs"]]), [["Refunds up to 500 EUR", "See your tafs"]])
+        XCTAssertNil(AppModel.drawnCardLines([["See your tafs"], ["\u{2066}\u{2069}", " "]]), "a Card with nothing visible")
+        XCTAssertEqual(AppModel.drawnCardLines([["a", "\u{200E}"]]), [["a"]], "an invisible line is dropped, not drawn blank")
+    }
+
     /// Shown = signed, held at approval: tafs cloud's start changes between the read that was drawn and the one approved.
     /// The draft (or the batch) signed must be the bytes checked when drawn, so it's drawn again as out of date and nothing
     /// goes, even though KIFF's preview words the new draft too.
