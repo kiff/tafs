@@ -972,8 +972,6 @@ class WatchModel(
    */
   fun readyToRecord(replyTo: String? = null, tafId: String? = null) {
     if (_signedOutHere.value) return
-    // A taf's chat with the account's switch off (row 13): its page says so, and nothing is recorded to be dropped.
-    if (tafId != null && _tafChatOff.value) return
     messaging = tafId
     if (!unlocked()) {
       voiceNow = Voice.NeedsLock
@@ -999,15 +997,6 @@ class WatchModel(
    */
   private var messaging: String? = null
 
-  private val _tafChatOff = MutableStateFlow(false)
-
-  /**
-   * tafs cloud said chatting with a taf isn't on for this account ([WatchReply.TafChatOff], row 13): a taf's chat says so where
-   * its microphone and Type would be, until the app is opened again. tafs cloud gives no read of the switch, so the watch learns
-   * it from the first send.
-   */
-  val tafChatOff: StateFlow<Boolean> = _tafChatOff.asStateFlow()
-
   /** The recording the 30 s limit stopped, by when it started: its review says it was cut there (row 25). */
   private var limitHit: Long? = null
 
@@ -1018,7 +1007,7 @@ class WatchModel(
 
   private fun reviewOf(text: String, replyTo: String?, audio: VoiceAudio? = null, cut: Boolean = false): Voice.Review {
     val taf = messaging?.let { id -> _taf.value?.takeIf { it.tafId == id } }
-    val notice = if (taf != null && _tafChatOff.value) Words.Watch.askNotOn else if (cut) Words.Watch.stoppedAtLimit(limitShort()) else null
+    val notice = if (cut) Words.Watch.stoppedAtLimit(limitShort()) else null
     return Voice.Review(text.take(bot.tafs.watchlink.WatchLink.MAX_ASK_TEXT), replyTo, audio, tafId = taf?.tafId, tafName = taf?.name, notice = notice)
   }
 
@@ -1155,7 +1144,6 @@ class WatchModel(
     // the Inbox.
     val taken = ((asked as? Asked.Answered)?.reply as? WatchReply.AskTaken)?.ask
     if (sending.tafId != null && taken != null) {
-      _tafChatOff.value = false
       tafAsks += taken.id
       val turn = TafTurn(sending.text, now(), taken)
       _taf.update { open -> open?.takeIf { it.tafId == sending.tafId }?.let { it.copy(chat = it.chat.copy(turns = it.chat.turns + turn, waitedOut = false)) } ?: open }
@@ -1167,9 +1155,7 @@ class WatchModel(
     // Open on phone. "Not sure it arrived" stays as Coach's, with Retry under the same id.
     if (sending.tafId != null && !(asked is Asked.Unreachable || (asked as? Asked.Answered)?.reply == WatchReply.Unsure)) {
       val reply = (asked as? Asked.Answered)?.reply
-      if (reply == WatchReply.TafChatOff) _tafChatOff.value = true
       val notice = when (reply) {
-        WatchReply.TafChatOff -> Words.Watch.askNotOn
         is WatchReply.Failed -> reply.words
         WatchReply.SignedOut -> Words.Watch.signInOnPhone
         is WatchReply.Refused -> if (reply.reason == NotAccepted.UNKNOWN_PATH) Words.Watch.updatePhone else Words.Watch.phoneLinkFailed
@@ -1502,9 +1488,6 @@ class WatchModel(
   suspend fun readAsks() {
     if (_signedOutHere.value) return
     val reply = (ask(WatchRequest.Asks(now())) as? Asked.Answered)?.reply as? WatchReply.AskList ?: return
-    // tafs cloud's switch for chatting with a taf (row 13): off, a taf's chat says so before anything is recorded. Not said (an
-    // older tafs cloud), the watch learns it from a send's refusal, as before.
-    reply.tafChat?.let { _tafChatOff.value = !it }
     for (ask in reply.asks) took(ask)
     pruneDismissed("ask:", reply.asks.map { InboxItem.askId(it.id) }.toSet())
   }
@@ -1677,8 +1660,6 @@ class WatchModel(
    */
   suspend fun start(backoff: List<Long> = RETRY_BACKOFF_MS, wait: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) }) {
     if (_signedOutHere.value) return
-    // Each open tries the taf chat's switch again: tafs cloud may have turned it on since.
-    _tafChatOff.value = false
     // Coach's conversation is the app's home: opening the app opens it, so it stays kept while the app is used.
     keptWrite { all -> all[COACH_THREAD]?.let { all + (COACH_THREAD to it.copy(openedAt = now())) } ?: all }
     var tries = 0

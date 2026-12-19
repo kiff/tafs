@@ -1003,10 +1003,7 @@ class TafsCloud(
   /** The watch's asks, as tafs cloud has them: those updated after [since], or in the last day. */
   suspend fun watchAsks(since: String?): List<WatchAsk> = watchAsksRead(since).asks
 
-  /**
-   * The watch's asks, and whether chatting with a taf from the watch is on for the account (`taf_chat`, row 13): null from a tafs
-   * cloud before it, when the watch learns it from a send's refusal instead.
-   */
+  /** The watch's asks, as tafs cloud reads them (chatting with a taf from the watch is on for every account). */
   suspend fun watchAsksRead(since: String?): WatchAskList =
     KiffClient.json.decodeFromString(WatchAskList.serializer(), String(send("GET", "/v1/watch/asks" + (since?.let { "?since=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: ""))))
 
@@ -1800,7 +1797,7 @@ private data class WatchAskTaken(val ask: WatchAsk)
 private data class WatchAskFull(val text: String? = null)
 
 @kotlinx.serialization.Serializable
-data class WatchAskList(val asks: List<WatchAsk>, @kotlinx.serialization.SerialName("taf_chat") val tafChat: Boolean? = null)
+data class WatchAskList(val asks: List<WatchAsk>)
 
 /** Row 21: the watch Inbox's lines read and dismissed, by id alone, as tafs cloud keeps them. A dismissed id is never also read. */
 data class WatchInboxMarks(val read: List<String> = emptyList(), val dismissed: List<String> = emptyList())

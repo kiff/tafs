@@ -193,7 +193,6 @@ class WatchActivity : ComponentActivity() {
         val signInAsk by model.signInAsk.collectAsState()
         val calendar by model.calendar.collectAsState()
         val account by model.account.collectAsState()
-        val tafChatOff by model.tafChatOff.collectAsState()
         val wholes by model.wholes.collectAsState()
         // Words being said, typed or checked keep the screen on, so the moment isn't lost to the screen going off (row 13); if it
         // goes off anyway, the words come back as a review (WatchModel.putAway).
@@ -325,7 +324,7 @@ class WatchActivity : ComponentActivity() {
           WatchPages(shown, outcome, confirmingHaltAll, voice, result, working, ready, actions, kept = kept, timing = timing,
             // The Inbox kept on the watch, or, when it can't be (locked, no screen lock), what the phone answered now.
             probe = if (BuildConfig.TIMING) probe else null, linkTrace = if (BuildConfig.TIMING) linkTrace?.line else null, inbox = inbox.takeIf { inboxKept }, taf = taf, haltPick = haltPick,
-            signedOutHere = signedOutHere, signInAsk = signInAsk, calendar = calendar, account = account, thread = thread, answered = answered, linking = linking, tafChatOff = tafChatOff, wholes = wholes)
+            signedOutHere = signedOutHere, signInAsk = signInAsk, calendar = calendar, account = account, thread = thread, answered = answered, linking = linking, wholes = wholes)
         }
         // Open on phone, said on the watch (row 28): the platform's own confirmation, in tafs's words, then back where it was.
         val openedNow by opened.collectAsState()
