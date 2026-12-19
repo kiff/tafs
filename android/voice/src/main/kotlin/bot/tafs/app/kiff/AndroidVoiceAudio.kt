@@ -85,6 +85,82 @@ class AndroidVoiceAudio(
   private val echo = EchoGate()
   @Volatile private var loudspeaker = false
 
+  /** The output the person chose on the call screen ([useOutput]), by its device id, while it's connected. */
+  @Volatile private var chosen: Int? = null
+
+  /** The call screen's watch on the outputs ([watchOutputs]), until the call's audio stops. */
+  @Volatile private var outputsChanged: (() -> Unit)? = null
+
+  override fun watchOutputs(onChange: () -> Unit) {
+    outputsChanged = onChange
+  }
+
+  override fun outputs(): List<CallOutput> {
+    val am = audioManager ?: return emptyList()
+    if (mediaPlayback) return emptyList()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      return outputsOf(am.availableCommunicationDevices.map { Triple(it.id, it.type, it.productName?.toString()) })
+    }
+    return legacyOutputs(am)
+  }
+
+  override fun output(): CallOutput? {
+    val am = audioManager ?: return null
+    if (mediaPlayback) return null
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val d = am.communicationDevice ?: return null
+      return outputsOf(listOf(Triple(d.id, d.type, d.productName?.toString()))).firstOrNull()
+    }
+    val list = legacyOutputs(am)
+    @Suppress("DEPRECATION")
+    return if (list.size == 1) list.first() else list.firstOrNull { (it.kind == CallOutput.Kind.Speaker) == am.isSpeakerphoneOn }
+  }
+
+  override fun useOutput(id: Int) {
+    val am = audioManager ?: return
+    if (mediaPlayback) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val device = am.availableCommunicationDevices.firstOrNull { it.id == id } ?: return
+      chosen = id
+      am.setCommunicationDevice(device)
+      loudspeaker = device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+    } else {
+      if (legacyOutputs(am).none { it.id == id }) return
+      chosen = id
+      @Suppress("DEPRECATION")
+      am.isSpeakerphoneOn = id == SPEAKER_ID
+      @Suppress("DEPRECATION")
+      loudspeaker = am.isSpeakerphoneOn
+    }
+    outputsChanged?.invoke()
+  }
+
+  /** Android 11: with no headset on the call, the earpiece or loudspeaker the person chose holds; with one, the choice goes. */
+  @Suppress("DEPRECATION")
+  private fun keepLegacyChoice(am: AudioManager) {
+    val c = chosen ?: return
+    if (scoStarted || am.isWiredHeadsetOn) {
+      chosen = null
+      return
+    }
+    am.isSpeakerphoneOn = c == SPEAKER_ID
+    loudspeaker = am.isSpeakerphoneOn
+  }
+
+  /**
+   * Android 11, which has no list of the call's devices: the headset the call is on, alone, or else the phone's earpiece and
+   * loudspeaker, the two a phone call switches between.
+   */
+  @Suppress("DEPRECATION")
+  private fun legacyOutputs(am: AudioManager): List<CallOutput> {
+    if (scoStarted || am.isWiredHeadsetOn) {
+      val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { Triple(it.id, it.type, it.productName?.toString()) }
+      val type = callDevice(outs.map { it.second })
+      return outputsOf(outs.filter { it.second == type }).take(1)
+    }
+    return listOf(CallOutput(PHONE_ID, CallOutput.Kind.Phone), CallOutput(SPEAKER_ID, CallOutput.Kind.Speaker))
+  }
+
   override fun startMic(onPcm: (ByteArray, Int) -> Unit): Boolean {
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
     val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -324,14 +400,22 @@ class AndroidVoiceAudio(
    */
   private fun followDevice() {
     val am = audioManager ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      val devices = am.availableCommunicationDevices
-      val pick = callDevice(devices.map { it.type }) ?: return
-      if (am.communicationDevice?.type == pick) return
-      devices.firstOrNull { it.type == pick }?.let { am.setCommunicationDevice(it) }
-      loudspeaker = pick == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-    } else {
-      followSco(am)
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val devices = am.availableCommunicationDevices
+        // The person's choice on the call screen holds while it's connected; once it goes, the call's own order picks again.
+        if (devices.any { it.id == chosen }) return
+        chosen = null
+        val pick = callDevice(devices.map { it.type }) ?: return
+        if (am.communicationDevice?.type == pick) return
+        devices.firstOrNull { it.type == pick }?.let { am.setCommunicationDevice(it) }
+        loudspeaker = pick == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+      } else {
+        followSco(am)
+        keepLegacyChoice(am)
+      }
+    } finally {
+      outputsChanged?.invoke()
     }
   }
 
@@ -353,6 +437,8 @@ class AndroidVoiceAudio(
   }
 
   private fun leaveCall() {
+    chosen = null
+    outputsChanged = null
     val am = audioManager ?: return
     deviceCallback?.let { runCatching { am.unregisterAudioDeviceCallback(it) } }
     deviceCallback = null
@@ -376,6 +462,32 @@ class AndroidVoiceAudio(
   }
 
   companion object {
+    /** Android 11's two outputs, which have no device ids of their own: the phone's earpiece and its loudspeaker. */
+    const val PHONE_ID = -1
+    const val SPEAKER_ID = -2
+
+    /** What the call screen shows a device as; null for a device that isn't somewhere to hear the call (the phone line). */
+    fun outputKind(type: Int): CallOutput.Kind? = when (type) {
+      AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> CallOutput.Kind.Phone
+      AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE -> CallOutput.Kind.Speaker
+      AudioDeviceInfo.TYPE_BUS -> CallOutput.Kind.Car
+      AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADSET,
+      AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID,
+      AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> CallOutput.Kind.Headset
+      AudioDeviceInfo.TYPE_TELEPHONY, AudioDeviceInfo.TYPE_REMOTE_SUBMIX, AudioDeviceInfo.TYPE_BUILTIN_MIC -> null
+      else -> CallOutput.Kind.Other
+    }
+
+    /**
+     * The call's outputs from devices (id, type, the device's own name): one per device, and a name only for a device that has
+     * one of its own. The phone's earpiece and loudspeaker are named by the app, never by the phone's model.
+     */
+    fun outputsOf(devices: List<Triple<Int, Int, String?>>): List<CallOutput> = devices.mapNotNull { (id, type, name) ->
+      val kind = outputKind(type) ?: return@mapNotNull null
+      val own = name?.trim()?.takeIf { it.isNotEmpty() && kind != CallOutput.Kind.Phone && kind != CallOutput.Kind.Speaker }
+      CallOutput(id, kind, own)
+    }.distinctBy { it.id }
+
     /** The voice's playback usage: media speech on the watch ([mediaPlayback]), the call path on the phone. */
     fun playbackUsage(mediaPlayback: Boolean): Int =
       if (mediaPlayback) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_VOICE_COMMUNICATION

@@ -38,6 +38,15 @@ fun interface VoiceDialer {
   fun dial(url: String, listener: VoiceLineListener): VoiceLine
 }
 
+/**
+ * Where a call's voice can play, for the call screen's Audio button: the phone's own earpiece or loudspeaker, or a connected device
+ * (headphones, a hands-free, a car) by the name the device gives. [name] is null for the phone's own two, which have no name of
+ * their own to show (Android names both by the phone's model).
+ */
+data class CallOutput(val id: Int, val kind: Kind, val name: String? = null) {
+  enum class Kind { Phone, Speaker, Headset, Car, Other }
+}
+
 /** The phone's microphone and speaker for a call, 16-bit PCM mono at [VoiceRelay.SAMPLE_RATE]. */
 interface VoiceAudio {
   /** Starts recording and hands each recorded buffer on; false when the microphone can't be used. */
@@ -59,6 +68,18 @@ interface VoiceAudio {
    * would hear through the whole wait, and the tone counts as voice for the echo's silence.
    */
   val echoUnguarded: Boolean get() = false
+
+  /** The outputs the call can play on now; none where the audio can't say (before the call's audio starts, the watch). */
+  fun outputs(): List<CallOutput> = emptyList()
+
+  /** The output the call plays on now, one of [outputs]; null where the audio can't say. */
+  fun output(): CallOutput? = null
+
+  /** The person chose [id], one of [outputs]: the call plays there while it's connected, then the call's own order picks again. */
+  fun useOutput(id: Int) {}
+
+  /** [onChange] runs on the main thread each time the outputs or the one in use change, until the call's audio stops. */
+  fun watchOutputs(onChange: () -> Unit) {}
 }
 
 /**
