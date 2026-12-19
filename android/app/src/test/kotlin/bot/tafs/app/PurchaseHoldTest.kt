@@ -49,7 +49,7 @@ class PurchaseHoldTest {
   private fun held(purchase: String = approval.toString(), canApproveOnce: Boolean = true) =
     """{"id":"$id","subject":"a-1","action":"issue_card","title":"Buy","entity_id":"","proposal_id":"prop_1",
        "accounting_version":${vector.getValue("hold_version").jsonPrimitive.int},"can_approve_once":$canApproveOnce,
-       "next_steps":["return_first"],"breaches":[{"outcome":"per_action_exceeded"}],"created_at":"${v("signed_at")}",
+       "reason_text":"Over the Card's limit for one action","next_steps":["return_first"],"breaches":[{"outcome":"per_action_exceeded"}],"created_at":"${v("signed_at")}",
        "expires_at":"2099-01-01T00:00:00Z","purchase":$purchase}"""
 
   private suspend fun kotlinx.coroutines.test.TestScope.model(held: String = held()): AppModel {

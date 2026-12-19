@@ -94,6 +94,9 @@
     <string name="approval_ask_paused">Tento počítač zatím nemůže žádat zařízení %1$s.</string>
     <string name="approval_ask_paused_row">Pozastaveno: během hodiny byly tři jeho žádosti odmítnuty, zůstaly bez odpovědi nebo byly zrušeny.</string>
     <string name="approval_ask_paused_unnamed">Tento počítač zatím nemůže žádat váš telefon.</string>
+    <string name="approval_ask_stale">Žádost se během čekání v zařízení %1$s změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.</string>
+    <string name="approval_ask_stale_asker">Tato žádost se změnila poté, co o ni požádalo zařízení %1$s. Nic se neschválilo: požádejte znovu ze zařízení %1$s, abyste viděli novou.</string>
+    <string name="approval_ask_stale_unnamed">Žádost se během čekání ve vašem telefonu změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.</string>
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
     <string name="approval_biometry_face">odemknutí obličejem</string>
@@ -111,6 +114,7 @@
     <string name="approval_check_timed_out">Čas na ověření otisku vypršel. Zkuste to znovu.</string>
     <string name="approval_continue_without">Pokračovat bez schvalování</string>
     <string name="approval_device_can_not_approve_approve">Toto zařízení nemůže schvalovat. Schvalte na jiném zařízení přihlášeném k vašemu účtu.</string>
+    <string name="approval_device_can_not_approve_phone">Toto zařízení tohle nemůže schválit. Schvalte to v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID nebo Touch ID</string>
@@ -570,7 +574,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Každé volání se vás nejdřív zeptá</string>
     <string name="card_held_for_each">" pro každé %1$s"</string>
-    <string name="card_held_for_each_join">" pro každé "</string>
     <string name="card_held_for_item">" pro %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>

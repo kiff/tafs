@@ -19,6 +19,27 @@ const ROOT = join(here, "..", "skills", "coach");
 const MODULE = join(here, "..", "src", "coach-skills.ts");
 
 describe("Coach's skills, as files", () => {
+  // pick-a-domain: only KIFF's three standard domains, saved by slug alone, read back in KIFF's words,
+  // signed by the owner; never a currency Coach names, and none of the three fitting goes on without a domain.
+  it("has pick-a-domain offer only the three standard domains by slug, read KIFF's lines back as written, and never activate", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "pick-a-domain")!.body.replace(/\s+/g, " ");
+    for (const slug of ["`card-refund`", "`invoices`", "`support-desk`"]) expect(body).toContain(slug);
+    expect(body).toContain("save it with `kiff_domain_draft` and its slug alone. Never write YAML, a limit, an amount, a window or a currency");
+    expect(body).toContain("the owner agrees to KIFF's `lines` exactly as KIFF wrote them, in their language, never your summary or your translation.");
+    expect(body).toContain("Where KIFF answers `lines_error`, say in one sentence that it can't be shown in their language yet, and offer nothing to sign.");
+    expect(body).toContain("Never suggest or ask for a currency.");
+    expect(body).toContain("never activate it");
+    expect(body).toContain("say so in one sentence, go on with the setup without a domain, and never offer a standard domain again in this setup.");
+    // build-a-domain isn't served yet: nothing hands to it.
+    expect(body).not.toContain("build-a-domain");
+    // No tool serves KIFF's name for a domain before the save: the pick is said in plain words, and KIFF's name comes
+    // with its lines.
+    expect(body).toContain("Say the one you picked in plain words, in the owner's language (refunds, invoices, a support desk), never its slug or a name of your own for it");
+    expect(body).not.toContain("the name KIFF gives it");
+    // No other catalogue slug is ever named: the other ten stay KIFF's until the owner names more.
+    expect(body).not.toMatch(/`(?!card-refund|invoices|support-desk|kiff_domain_draft|lines|lines_error)[a-z]+(-[a-z]+)*`/);
+  });
+
   it("serves exactly what skills/coach/*/*/SKILL.md says: the generated module matches the files, and the lock their versions", () => {
     const fromFiles = readSkills(ROOT);
     expect(readFileSync(MODULE, "utf8")).toBe(render(fromFiles));
@@ -27,9 +48,10 @@ describe("Coach's skills, as files", () => {
   });
 
   // kiff/agents refuses a definition naming more skills than its cap (skill.MaxPerAgent, 16 since
-  // kiff/agents#316): #525 named ten against a cap of eight, and tafs cloud's fake never applied it.
+  // kiff/agents#316, 32 since the two domain skills, pick-a-domain and build-a-domain):
+  // #525 named ten against a cap of eight, and tafs cloud's fake never applied it.
   it("are no more than kiff/agents takes on one definition", () => {
-    const KIFF_AGENTS_MAX_SKILLS = 16;
+    const KIFF_AGENTS_MAX_SKILLS = 32;
     expect(COACH_SKILLS.length).toBeLessThanOrEqual(KIFF_AGENTS_MAX_SKILLS);
     expect(setupDefinition("taf-0123456789abcdef0123").skills?.length).toBe(COACH_SKILLS.length);
   });
@@ -60,8 +82,8 @@ describe("Coach's skills, as files", () => {
     expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
   });
 
-  it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@52", "did-this-happen@1", "draft-the-card@118", "drive-the-app@3", "halting@2", "improve-a-taf@14", "looks-ahead@1", "set-up-a-taf@29", "the-dial@15", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
+  it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@52", "did-this-happen@1", "draft-the-card@118", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@29", "the-dial@15", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -393,6 +415,15 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("Never say a money lookup can't move money: KIFF's line for it, \"May move money\", is true (its answer holds a receipt link).");
   });
 
+  it("teaches taf_resume for a schedule's restart, never taf_pause, and lists it among the tafs' tools", () => {
+    const halting = COACH_SKILLS.find((s) => s.name === "halting")!.body.replace(/\s+/g, " ");
+    expect(halting).toContain("pause a schedule with taf_pause and restart it with taf_resume");
+    expect(halting).toContain("taf_resume never lifts a halt");
+    expect(halting).not.toContain("restart a schedule with taf_pause");
+    const tafs = COACH_SKILLS.find((s) => s.name === "the-tafs")!.body.replace(/\s+/g, " ");
+    expect(tafs).toContain("taf_pause, taf_resume, taf_labels");
+  });
+
   it("writes a money lookup's notice rule as asking each time for now, with no count, and keeps a questions card to 4", () => {
     // Setup alone 49801994722: the notice and the lookup's Card disagreed; and every turn showed a questions card outside
     // 1 to 4. KIFF asks before every money-class call, so until a charge read without its receipt link runs as a read, each
@@ -447,7 +478,9 @@ describe("Coach's core", () => {
     // line for the-dial@15 names a phone number in Colombia or Ecuador: with none, Coach told the desk account's owner it
     // couldn't give the support desk a number, and never read the skill that does. Still 2,710 with the-job@2's line in place of
     // connect-for-a-taf@1's (the-job carries a setup or a change of a taf; its description is kept short for it).
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2710);
+    // 2,730 since 18 Dec: the map's line for pick-a-domain@1 (a job's standard domain, saved as a draft to sign): without
+    // it Coach never reads the skill that offers one.
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2730);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
@@ -1807,17 +1840,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@2", "set-up-a-taf@29", "the-job@2", "usage-and-plans@9"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@3", "set-up-a-taf@29", "the-job@2", "usage-and-plans@9"]);
     expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "improve-a-taf@14", "the-job@2"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@2", "set-up-a-taf@29", "the-job@2", "the-tafs@5", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@2", "improve-a-taf@14", "the-job@2", "the-tafs@5"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@3", "set-up-a-taf@29", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@2", "improve-a-taf@14", "the-job@2", "the-tafs@5"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@4", "connect-an-app@52", "draft-the-card@118", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
@@ -1826,7 +1859,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
       expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
     }
-    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@2", "the-tafs@5"]);
+    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-tafs@6"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });
 
@@ -1835,8 +1868,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // its tafs tools: a free start loaded set-up-a-taf alone, and the-tafs only came with a tool. Asked again, it read the
   // run and gave the true cause. An account with a taf has the-tafs from the start, which reads the last run first.
   it("has the tafs' procedure from the start on an account with a taf, and reads a taf's last run before asking the owner to look", () => {
-    expect(startSkills("free", { hasTaf: true })).toContain("the-tafs@5");
-    expect(startSkills("free")).not.toContain("the-tafs@5");
+    expect(startSkills("free", { hasTaf: true })).toContain("the-tafs@6");
+    expect(startSkills("free")).not.toContain("the-tafs@6");
     const body = COACH_SKILLS.find((k) => k.name === "the-tafs")!.body.replace(/\s+/g, " ");
     expect(body).toContain("When the owner asks why a taf did or didn't do something, read what it did first, before you ask them to look or say you can't see it: " +
       "its last_run in tafs_state with taf_run, then taf_check {taf}. Answer from that read.");
@@ -1873,8 +1906,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
     expect(toolSkills("taf_dial")).toEqual(["the-dial@15"]);
-    expect(toolSkills("taf_task")).toEqual(["the-tafs@5"]);
-    expect(toolSkills("taf_pause")).toEqual(["halting@2"]);
+    expect(toolSkills("taf_task")).toEqual(["the-tafs@6"]);
+    expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);
     expect(toolSkills("show")).toEqual([]);
@@ -1974,5 +2007,28 @@ describe("Coach's skills carry no figure a card could reuse", () => {
   // figures, never the owner's. An example in a skill is X and Y, never an amount in a currency.
   it("has no amount in a currency in any live skill", () => {
     for (const s of COACH_SKILLS) expect(s.body, `${s.name}@${s.version}`).not.toMatch(/[€$£]\s?\d|\d\s?([€$£]|(EUR|USD|GBP)\b|euros?\b|dollars?\b|pounds?\b)/i);
+  });
+});
+
+// A skill's description is what Coach reads, on every turn, to choose it among the others (Coach's map, SETUP_CORE). The cap
+// on an agent's skills is 32 (kiff/agents skill.MaxPerAgent), set so domain skills can each have one. What keeps them all
+// readable is each description staying short, and saying when it applies in words no other skill's description uses.
+describe("Coach's skill descriptions, as the domain skills land", () => {
+  // The longest today is connect-an-app's, at 334 bytes. A new skill's description fits under the longest there is.
+  const DESCRIPTION_MAX = 340;
+
+  it("are each at most 340 bytes, so one more skill can't crowd the others out of the map", () => {
+    for (const s of COACH_SKILLS) expect(Buffer.byteLength(s.description), s.name).toBeLessThanOrEqual(DESCRIPTION_MAX);
+  });
+
+  it("each say when they apply in words of their own: no two descriptions, or their Use clauses, are the same", () => {
+    const use = (d: string) => d.slice(d.search(/ Use (when|for|whenever) /)).trim().toLowerCase();
+    const seen = new Map<string, string>();
+    for (const s of COACH_SKILLS) {
+      for (const key of [s.description.trim().toLowerCase(), use(s.description)]) {
+        expect(seen.get(key), `${s.name} says the same as ${seen.get(key)}`).toBeUndefined();
+        seen.set(key, s.name);
+      }
+    }
   });
 });

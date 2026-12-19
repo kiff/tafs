@@ -353,7 +353,7 @@ data class DraftCard(
   val unchanged: Boolean? = null,
   /** What KIFF does with a call past a limit: "owner" holds it for the owner, "refuse" refuses it; null from a KIFF that doesn't say. */
   @SerialName("on_exceed") val onExceed: String? = null,
-  /** KIFF's own words for the Card: shown as they are when sent. The app words it only for a KIFF that doesn't send them. */
+  /** KIFF's own words for the Card, shown as they are: the only words a Card is drawn in. */
   @SerialName("lines") val kiffLines: List<String>? = null,
   /** Every holder the Card would have; none on a revision keeps the Card's, unless [subject] names another first holder. */
   val subjects: List<String>? = null,
@@ -378,75 +378,18 @@ data class DraftCard(
   /**
    * KIFF's lines as the signing screens draw them ([KiffMapping.shownLines]): no direction character, so a shop's or payee's
    * name in a line can't reorder how an amount beside it reads at the moment of signing, and a line left blank dropped. Lines
-   * that are all blank are none: the Card is then worded by the app, or refused as unworded ([AgentDraft.opensUnworded]).
+   * that are all blank are none: the Card is then refused as unworded ([AgentDraft.opensUnworded]).
    */
   val kiffShown: List<String> get() = KiffMapping.shownLines(kiffLines)
 
   val isUnchanged: Boolean get() = unchanged == true && current != null
 
   /**
-   * The lines the owner approves, in their words: "Refund a payment: up to €100.00 each", "€1,000.00 in total a day", "20 calls a day".
-   * On a Card that asks past its limits: "up to €100.00 each; more asks you first", "€1,000.00 in total a day, then it asks you",
-   * "20 calls a day, then it asks you", and a count of 0 is "Each call asks you first".
+   * The lines the owner approves: KIFF's own, as the signing screens draw them ([kiffShown]). The app never words a Card itself;
+   * a Card with terms and no line of KIFF's is unworded, and its draft is refused before anything is drawn or signed
+   * ([AgentDraft.opensUnworded]).
    */
-  val lines: List<String> get() = lines(alike(grants.orEmpty()))
-
-  /**
-   * The lines, in the app's words, only for a KIFF that sends none of its own. An amount's unit is KIFF's, or the number stays
-   * bare: never a guessed name or currency. A grant whose name is in [alike] (from every Card the owner reads together) adds its
-   * action in words when they tell it apart; the same tool through two of planque's grants (ids that differ only by planque's
-   * suffix) reads as its name, once when the terms are the same, and by its terms when they differ: never an id.
-   */
-  fun lines(alike: Set<String>): List<String> {
-    kiffShown.takeIf { it.isNotEmpty() }?.let { return it }
-    val out = mutableListOf<String>()
-    for (g in grants.orEmpty()) {
-      val name = KiffMapping.name(g.action, g.title)
-      val caps = g.perActionMax.orEmpty().map { cap ->
-        if (KiffMapping.isSum(cap.quantity)) Words.Card.Line.upToEach(amount = KiffMapping.money(cap.max, cap.unit, cap.scale).formatted) else Words.Card.Line.upToEach(amount = cap.max.toString())
-      }
-      // Two grants that read alike are told apart by their actions' words ("Write Stripe API data · create refund"), unless those
-      // only repeat the name with planque's own suffix, four letters or digits of its grant per name ("list client invoices aaa1"):
-      // then they say nothing the owner can use. Any other word after the name ("send email", "send sms") still tells them apart.
-      val words = KiffMapping.toolWords(g.action)
-      val action = if (name.lowercase() in alike && !onlyPlanqueSuffix(name, words)) "$name · $words" else name
-      val more = if (asksPastLimits) Words.Card.Line.moreAsks else ""
-      out += if (caps.isEmpty()) action else "$action: " + caps.joinToString(", ") + more
-    }
-    val then = if (asksPastLimits) Words.Card.Line.thenAsks else ""
-    for (a in aggregates.orEmpty()) {
-      val window = KiffMapping.window(a.window).label
-      out += when {
-        KiffMapping.isSum(a.quantity) -> Words.Card.Line.totalInWindow(amount = KiffMapping.money(a.limit, a.unit, a.scale).formatted, window = window, then = then)
-        asksPastLimits && a.limit == 0L -> Words.Card.Held.eachCallAsks
-        else -> Words.Card.Line.callsInWindow(count = a.limit.toInt(), window = window, then = then)
-      }
-    }
-    return out.distinct()
-  }
-
-  companion object {
-    /**
-     * Whether an action's [words] are its [name] followed only by planque's suffixes: four letters or digits of a grant's id,
-     * added once per name it gives a tool (planque's `toolKey`), so the same tool through two grants reads alike but for them.
-     */
-    fun onlyPlanqueSuffix(name: String, words: String): Boolean {
-      val n = name.lowercase().split(' ').filter { it.isNotEmpty() }
-      val w = words.lowercase().split(' ').filter { it.isNotEmpty() }
-      return w.size > n.size && w.take(n.size) == n && w.drop(n.size).all { it.length == 4 && it.all { c -> c in 'a'..'z' || c in '0'..'9' } }
-    }
-
-    /** The names, ignoring case, that more than one of these grants would read as. */
-    fun alike(grants: List<DraftGrant>): Set<String> {
-      val seen = mutableSetOf<String>()
-      val twice = mutableSetOf<String>()
-      for (g in grants) {
-        val name = KiffMapping.name(g.action, g.title).lowercase()
-        if (!seen.add(name)) twice += name
-      }
-      return twice
-    }
-  }
+  val lines: List<String> get() = kiffShown
 }
 
 /** An agent's Card confirming a draft revokes: going back to a version that didn't hold it, with its terms now. */
@@ -544,21 +487,18 @@ data class AgentDraft(
   val signedCard: Boolean get() = signed && noTools != true
 
   /**
-   * A Card that opens a category (K4: irreversible, delete, money) or is scoped to named values (`resources`: "only to: …"),
-   * and comes without KIFF's own lines: a new Card's terms, the terms in force it revises, or a Card it retires. Only KIFF's
-   * lines word an opening ("May do what can't be undone") or a scope; the app's own lines don't, so drawn here it would read
-   * as a Card that opens nothing, or that may act on anything. [KiffClient.draft] refuses such a draft before anything is
-   * drawn or signed. The name is the iPhone's and the Mac's, for the same rule.
+   * A Card with terms (grants or totals) that comes without KIFF's own lines: a new Card's terms, the terms in force it revises,
+   * or a Card it retires. Only KIFF words a Card (cardwords, in the reader's language); the app never does, so a Card KIFF sent
+   * no line for would be drawn with nothing to read. [KiffClient.draft] refuses such a draft before anything is drawn or signed
+   * (`card_words_missing`). The name is the iPhone's and the Mac's, for the same rule.
    */
   val opensUnworded: Boolean
     get() {
       // KIFF's lines as drawn: blank or direction-only lines are no words, so they never stand in for an opening's.
-      fun unworded(lines: List<String>?, grants: List<DraftGrant>?) =
-        KiffMapping.shownLines(lines).isEmpty() && grants.orEmpty().any {
-          !it.opens.isNullOrEmpty() || it.resources != null || (it.purchase != null && it.purchase !is kotlinx.serialization.json.JsonNull)
-        }
-      fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants)
-      return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants) || unworded(c.current) } ||
+      fun unworded(lines: List<String>?, grants: List<DraftGrant>?, aggregates: List<DraftAggregate>?) =
+        KiffMapping.shownLines(lines).isEmpty() && (!grants.isNullOrEmpty() || !aggregates.isNullOrEmpty())
+      fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants, t.aggregates)
+      return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants, c.aggregates) || unworded(c.current) } ||
         retires.orEmpty().any { unworded(it.current) }
     }
 
@@ -584,14 +524,11 @@ data class AgentDraft(
   fun approvedHold(id: String): Boolean = hold?.id == id && hold.status == "approved"
 
   /**
-   * Each Card's lines, as the owner reads them together before one confirmation signs them all: KIFF's own when it sends them,
-   * else the app's, where two grants that read alike add their action's words only when those tell them apart, never an id.
-   * Every place that shows a draft's Cards reads them from here.
+   * Each Card's lines, as the owner reads them together before one confirmation signs them all: KIFF's own, always. Every place
+   * that shows a draft's Cards reads them from here.
    */
   val cardLines: List<List<String>>
     get() {
-      val all = cards.orEmpty()
-      val alike = DraftCard.alike(all.flatMap { it.grants.orEmpty() })
-      return all.map { it.lines(alike) }
+      return cards.orEmpty().map { it.lines }
     }
 }

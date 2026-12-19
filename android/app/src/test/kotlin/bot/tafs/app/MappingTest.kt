@@ -61,7 +61,7 @@ class MappingTest {
 
   private val heldGateway = """
     {"exceptions":[{"id":"ce_1","subject":"refunds-k5j6m5qx","action":"create_refund","title":"Refund a payment","entity_id":"tc-bc422e3c",
-      "status":"held","breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
+      "status":"held","reason_text":"150.00 EUR is above the 100.00 EUR limit for one call","breaches":[{"outcome":"per_action_exceeded","reason":"150.00 EUR is above the 100.00 EUR limit for one call","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
       "parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},
       "arguments":{"payment_intent":"pi_3USLXh","amount":15000,"kiff_operation_id":"op_1"},
       "created_at":"2026-10-19T19:00:00.000Z","expires_at":"2026-10-19T19:10:00Z"}]}
@@ -73,7 +73,7 @@ class MappingTest {
     // The amount shows above it, and KIFF's operation id isn't the owner's.
     assertEquals(listOf("payment_intent: pi_3USLXh"), held.details)
     assertEquals(eur(15000), held.proposed.amount)
-    assertEquals("${eur(15000).formatted} is over the ${eur(10000).formatted} limit for one call", held.reason)
+    assertEquals("150.00 EUR is above the 100.00 EUR limit for one call", held.reason)
   }
 
   @Test fun aHeldCallKeepsKiffsIdsAndTimes() {
@@ -101,7 +101,9 @@ class MappingTest {
     )[0]
     val held = KiffMapping.held(e)
     assertFalse(held.approvableOnce)
-    assertEquals("${eur(30000).formatted} would go over the ${eur(25000).formatted} total", held.reason)
+    // One reason, the total's: with no `reason_text`, KIFF's outcome for the breach that decides it in the shared words, never the
+    // machine reason or a figure the app works out.
+    assertEquals(bot.tafs.app.model.Words.Card.Outcome.overTotal, held.reason)
   }
 
   @Test fun aHeldCallWithNoUnitKeepsKiffsWordsAndAShownAmountIsBare() {
@@ -114,8 +116,8 @@ class MappingTest {
     )[0]
     val held = KiffMapping.held(e)
     assertEquals(Money.bare(50), held.proposed.amount)
-    // No unit KIFF declares: the reason is KIFF's own, never worded as money.
-    assertEquals("50 is above the 30 limit for one call", held.reason)
+    // No unit KIFF declares, and no `reason_text`: the shared outcome words, never KIFF's machine reason or money words.
+    assertEquals(bot.tafs.app.model.Words.Card.Outcome.overOneAction, held.reason)
   }
 
   /** A hold over a count of calls, as KIFF keeps it: the machine's reason, and KIFF's own words when [reasonText] is sent. */
@@ -126,28 +128,58 @@ class MappingTest {
          "reason":"count limit $limit per calendar_day reached: $used used, this action draws 1"}]}]}""",
   )[0]
 
-  @Test fun aCountOfCallsReadsInTheCardsWordsNeverTheMachines() {
-    assertEquals("Each call asks you first", KiffMapping.held(countHold(0, 0)).reason)
-    assertEquals("20 calls a day: this would be the 21st", KiffMapping.held(countHold(20, 20)).reason)
-    assertEquals("1 call in any hour: this would be the 2nd", KiffMapping.held(countHold(1, 1, "rolling_1h")).reason)
-    assertEquals("12 calls in any 24 hours: this would be the 13th", KiffMapping.held(countHold(12, 12, "rolling_24h")).reason)
-    assertEquals("3 calls in total: this would be the 4th", KiffMapping.held(countHold(3, 3, "lifetime")).reason)
-    // A window KIFF adds later shows as sent, never as a day; none at all says the limit alone.
-    assertEquals("5 calls in any 7 days: this would be the 6th", KiffMapping.held(countHold(5, 5, "rolling_7d")).reason)
-    assertEquals("5 calls calendar_week: this would be the 6th", KiffMapping.held(countHold(5, 5, "calendar_week")).reason)
-    assertEquals("Over its limit of 10 calls: this would be the 11th", KiffMapping.held(countHold(10, 10, null)).reason)
-    // A total for each item apart says which: the argument it counts by, and this call's item.
-    assertEquals("1 call in any 7 days for each invoice id: this would be the 2nd for in_42",
-      KiffMapping.held(countHold(1, 1, "rolling_7d", per = "\"per\":\"invoice_id\",\"value\":\"in_42\",")).reason)
-    assertEquals("1 call in any 7 days for each invoice id: this would be the 2nd",
-      KiffMapping.held(countHold(1, 1, "rolling_7d", per = "\"per\":\"invoice_id\",")).reason)
-    // KIFF's own words come first.
+  /**
+   * Why a call is held is KIFF's own words for it (`reason_text`), else KIFF's outcome in the shared words: never KIFF's machine
+   * reason, and never the app's own wording of a count or a window. Fails when the machine reason comes back (plant: `?: e.reason`).
+   */
+  @Test fun aHeldCallsReasonIsKiffsOwnWords() {
     assertEquals("Each call asks you first, in KIFF's words", KiffMapping.held(countHold(0, 0, reasonText = "Each call asks you first, in KIFF's words")).reason)
+    assertEquals("20 calls a day: this would be the 21st", KiffMapping.held(countHold(20, 20, reasonText = "20 calls a day: this would be the 21st")).reason)
+    val bare = KiffMapping.held(countHold(20, 20)).reason
+    assertEquals(bot.tafs.app.model.Words.Card.Outcome.overTotal, bare)
+    assertFalse("never the machine reason: $bare", "count limit" in bare)
   }
 
-  @Test fun ordinalsReadAsWords() {
-    assertEquals(listOf("1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th"),
-      listOf(1L, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111).map(KiffMapping::ordinal))
+  /** A blank `reason_text` is none: the shared outcome words, and Refuse only. Fails when blank text is drawn as KIFF's words. */
+  @Test fun aBlankReasonTextCountsAsNone() {
+    val held = KiffMapping.held(countHold(20, 20, reasonText = "   "))
+    assertEquals(bot.tafs.app.model.Words.Card.Outcome.overTotal, held.reason)
+    assertTrue("no words of KIFF's: Refuse only", held.unreadable)
+    // Only direction marks or a control character: drawn, they say nothing, so they're none too.
+    for (unseen in listOf("\u200E", "\u2066\u2069", "\u0007")) {
+      val h = KiffMapping.held(countHold(20, 20, reasonText = unseen))
+      assertEquals("reason ${unseen.map { it.code }}", bot.tafs.app.model.Words.Card.Outcome.overTotal, h.reason)
+      assertTrue("reason ${unseen.map { it.code }}: Refuse only", h.unreadable)
+    }
+  }
+
+  /**
+   * The shared words for each of KIFF's outcomes, and the breach they're about: a hold that can't be approved once is about its
+   * total, its first breach that isn't one action's; else its first. Anything else, or no breach, is "outside the Card".
+   */
+  @Test fun theOutcomeWordsAreTheSharedFourForTheBreachThatDecides() {
+    val o = bot.tafs.app.model.Words.Card.Outcome
+    assertEquals(o.overOneAction, KiffMapping.outcomeText("per_action_exceeded"))
+    assertEquals(o.overTotal, KiffMapping.outcomeText("limit_reached"))
+    assertEquals(o.notAResource, KiffMapping.outcomeText("resource_not_on_card"))
+    assertEquals(o.outside, KiffMapping.outcomeText("something_new"))
+    assertEquals(o.outside, KiffMapping.outcomeText(null))
+    fun hold(once: Boolean) = exceptions(
+      """{"exceptions":[{"id":"ce_9","subject":"a","action":"create_refund","status":"held","can_approve_once":$once,"created_at":"2026-10-24T19:00:00Z",
+         "breaches":[{"outcome":"per_action_exceeded","reason":"r1"},{"outcome":"limit_reached","reason":"r2"}]}]}""",
+    )[0]
+    assertEquals("can't approve once: the total's", o.overTotal, KiffMapping.held(hold(false)).reason)
+    assertEquals("can approve once: the first breach's", o.overOneAction, KiffMapping.held(hold(true)).reason)
+  }
+
+  /**
+   * A hold KIFF sent no `reason_text` for is Refuse only, whatever else it says: approving a hold whose why the owner can't read is
+   * never offered. With KIFF's words, it's approvable as KIFF allows. Fails when the missing words stop gating Approve (plant: drop
+   * `kiffWhy == null` from `unread`).
+   */
+  @Test fun aHoldWithNoReasonTextIsRefuseOnly() {
+    assertTrue(KiffMapping.held(countHold(20, 20)).unreadable)
+    assertFalse(KiffMapping.held(countHold(20, 20, reasonText = "20 calls a day: this would be the 21st")).unreadable)
   }
 
   /**
@@ -262,9 +294,11 @@ class MappingTest {
     assertTrue(lines.none { "Owner asked" in it })
   }
 
-  @Test fun aHoldKiffsWordsAreTheLastResort() {
+  /** KIFF's machine `reason` is never drawn: with no `reason_text` and no breach, the hold is "outside the Card", Refuse only. */
+  @Test fun aHoldsMachineReasonIsNeverDrawn() {
     val e = exceptions("""{"exceptions":[{"id":"ce_7","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z","reason":"Ask first"}]}""")[0]
-    assertEquals("Ask first", KiffMapping.held(e).reason)
+    assertEquals("Outside the Card", KiffMapping.held(e).reason)
+    assertTrue(KiffMapping.held(e).unreadable)
     val none = exceptions("""{"exceptions":[{"id":"ce_8","subject":"a","action":"x","entity_id":"e","created_at":"2026-10-24T19:00:00Z"}]}""")[0]
     assertEquals("Outside the Card", KiffMapping.held(none).reason)
   }
@@ -320,6 +354,8 @@ class MappingTest {
        "work":{"status":"idle","line":" ","needs_you":0}},
       {"id":"taf_15","name":"RunOpen","kiff_agent":"open-1","color":1,"state":"working","next_run_words":"Next run Thu 19:00","card":{"ids":["c12"],"active":true},
        "work":{"status":"working","line":"Working on 2 invoices","needs_you":0}},
+      {"id":"taf_17","name":"SignedOut","kiff_agent":"signedout-1","color":1,"state":"working","next_run":"2026-10-29T18:00:00.000Z","next_run_words":"Next run Thu 19:00","card":{"ids":["c14"],"active":true},
+       "work":{"status":"idle","line":"Refunds can't reach Outlook until then.","needs_you":0,"attention":true}},
       {"id":"taf_12","name":"Later","kiff_agent":"later-1","color":1,"state":"something_new","card":{"ids":["c10"],"active":true},
        "work":{"status":"idle","line":"Last done at 09:40","needs_you":0}}],
      "others":[{"name":"Billing bot","kiff_agent":"billing-x","color":1,"state":"idle","waiting":0,"card":{"ids":["c9","c10"],"active":true}}],
@@ -328,6 +364,41 @@ class MappingTest {
 
   private val tafs by lazy { home(homeJson).tafs.map { KiffMapping.taf(it, "You") } }
   private fun named(name: String) = tafs.first { it.name == name }
+
+  /**
+   * While tafs cloud says a taf needs attention (an app it uses signed out), its line is the taf's status alone: marked so no state
+   * chip ("Ready") and no next run are drawn beside it, though tafs cloud still sends both. Fails when attention keeps the next run
+   * (plant: keep `nextRunWords` under attention) or isn't marked.
+   */
+  @Test fun aTafThatNeedsAttentionShowsTafsCloudsLineAloneWithNoNextRun() {
+    val t = named("SignedOut")
+    assertTrue(t.attention)
+    assertEquals("Refunds can't reach Outlook until then.", t.now)
+    assertNull("no next run beside it", t.nextRunWords)
+    assertFalse("a taf on its schedule isn't marked", named("OnNotRunning").attention)
+  }
+
+  /**
+   * Attention replaces only a taf at work or ready: one waiting on its owner, paused or halted keeps its own state, its chip and its
+   * line, whatever tafs cloud's `work.attention` says, so "Waiting on you" is never hidden. Fails when attention is decided before
+   * those states (plant: move the attention branch above `waiting` in `KiffMapping.taf`).
+   */
+  @Test fun waitingPausedAndHaltedKeepTheirStateUnderAttention() {
+    val work = ""","work":{"status":"idle","line":"Refunds can't reach Outlook until then.","needs_you":0,"attention":true}"""
+    fun one(state: String) = KiffMapping.taf(home("""{"tafs":[{"id":"taf_1","name":"T","kiff_agent":"t-1","color":1,"state":"$state",""" +
+      """"card":{"ids":["c1"],"active":true}$work}],"others":[],"removing":[],"doors_offered":[]}""").tafs.single(), "You")
+    for ((state, kept, line) in listOf<Triple<String, TafState, String>>(
+      Triple("waiting", TafState.waiting, bot.tafs.app.model.Words.Taf.Now.waitingOnYou),
+      Triple("paused", TafState.paused, bot.tafs.app.model.Words.Taf.State.paused),
+      Triple("halted", TafState.halted, bot.tafs.app.model.Words.Taf.Now.halted),
+    )) {
+      val t = one(state)
+      assertEquals(state, kept, t.state)
+      assertEquals(state, line, t.now)
+      assertFalse("$state isn't marked: its chip stays", t.attention)
+    }
+    assertTrue("a ready taf under attention is marked", one("idle").attention)
+  }
 
   @Test fun aTafIsKnownByItsKiffAgentAndNamedAsTafsCloudSaysIt() {
     val refunds = named("Refunds")
@@ -493,7 +564,7 @@ class MappingTest {
 
   @Test fun theHomeListHoldsRemovalsAndIgnoresWhatItDoesNotUse() {
     val h = home(homeJson)
-    assertEquals(14, h.tafs.size)
+    assertEquals(15, h.tafs.size)
     assertEquals(listOf("taf_9"), h.removing.map { it.id })
   }
 
