@@ -1,9 +1,10 @@
 // Coach's cards in its chat (docs/web.md, "Coach's cards"; the Mac's `CoachView.card`, `ApprovalLines`, `DriveAsk` and
-// `ImprovementCard`): the plan, a note, the hand-over, a new version, and what an approval, a sign-in, a drive, a choice or
-// questions ask. Nothing here answers a card: an approval, a sign-in and a drive are the phone's, and a choice or a
-// question is answered by writing in the chat.
+// `ImprovementCard`, `QuestionsCard`): the plan, a note, the hand-over, a new version, and what an approval, a sign-in, a
+// drive, a choice or questions ask. A questions card is answered here, as on the Mac; an approval, a sign-in and a drive are
+// the phone's, and a choice is answered by writing in the chat.
 
 import { h } from "./dom.js";
+import { answeredCount, OWN_MAX } from "../questions.js";
 import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced, setupShape, stepMark, grantOf } from "../coachcards.js";
 
 /** A one-line outcome, as the Mac's `outcomeLine`: its mark's tone and the words. */
@@ -29,7 +30,7 @@ function eyebrow(tone, words) {
  * list of the account's connections, as read; `planOpen` whether the plan shows every step; `openTaf(agent)` opens a
  * listed taf's page, or is null for one not listed.
  */
-export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOpen, onPlan, openTaf, tafName }) {
+export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOpen, onPlan, openTaf, tafName, questions }) {
   const kind = cardKind(card);
   // Beside the chat while "Taking shape" shows (a wide Coach), the plan is the panel's: in the chat it shows only when narrow.
   if (kind === "plan") return planView(w, card, planOpen, onPlan);
@@ -45,6 +46,8 @@ export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOp
   if (kind === "approval") return approval(w, card, cards, card.draft ? drafts[card.draft] : undefined, grantOf(card, grants));
   if (kind === "questions") {
     if (card.state === "answered") return outcome("good", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
+    // Not answered yet, every question read, and in Coach's own chat: answered here (the Mac's `QuestionsCard`).
+    if (card.state === undefined && card.asked && questions) return questionsCard(w, card, questions);
     return asking(w, card);
   }
   if (kind === "drive") return drive(w, card);
@@ -177,6 +180,59 @@ function asking(w, card) {
     waitsForPerson(card) ? waiting(w("coach.needs_you_question")) : null,
   ].filter(Boolean);
   return parts.length ? h("section", { class: "coach-card asking", "data-card": card.key }, ...parts) : null;
+}
+
+/**
+ * Several questions Coach asks at once (the Mac's `QuestionsCard`): Coach's words above, "Setup needs" and how many are
+ * answered, each question with Coach's options and "Something else…" for the person's own words, then Send answers, once
+ * every question has an answer, and Chat about this, which puts the card away while the person talks it through.
+ * `questions` is the chat's: `state(key)` → `{sel, chatting}`, `busy(key)`, `note(key)`, and what each tap does.
+ */
+function questionsCard(w, card, questions) {
+  const { sel, chatting } = questions.state(card.key);
+  if (chatting) {
+    return h("section", { class: "coach-card asking q-away", "data-card": card.key },
+      h("p", { class: "soft" }, w("coach.questions.talking"), " ",
+        h("button", { class: "link", type: "button", id: `q-again-${card.key}`, onclick: () => questions.chat(card, false) }, w("coach.questions.show_again"))));
+  }
+  const busy = questions.busy(card.key);
+  const list = card.asked;
+  const done = answeredCount(sel, list);
+  const note = questions.note(card.key);
+  return h("section", { class: "coach-card questions", "data-card": card.key, "aria-busy": busy ? "true" : "false" },
+    card.text ? h("p", { class: "cc-text" }, card.text) : null,
+    h("div", { class: "q-head" },
+      h("p", { class: "eyebrow" }, card.title ?? w("coach.setup_needs")),
+      h("p", { class: "q-count" }, w("coach.questions.answered_of", { answered: done, total: list.length }))),
+    list.map((q, i) => questionView(w, card, q, i + 1, sel, busy, questions)),
+    h("div", { class: "q-actions" },
+      h("button", { type: "button", id: `q-send-${card.key}`, disabled: busy || done < list.length, onclick: () => questions.send(card) },
+        w(busy ? "coach.answering" : "coach.questions.send")),
+      h("button", { class: "quiet", type: "button", id: `q-chat-${card.key}`, onclick: () => questions.chat(card, true) }, w("coach.questions.chat_about"))),
+    // The card's note, as the Mac's: "Your answer didn't reach Setup."
+    note ? h("p", { class: "bad small", role: "alert" }, note) : null);
+}
+
+/** One question: its number and words, Coach's options and "Something else…", its own field when open, and its note. */
+function questionView(w, card, q, number, sel, busy, questions) {
+  const picked = sel.picked[q.id] ?? [];
+  const ownOpen = sel.ownOpen.includes(q.id);
+  const id = `q-${card.key}-${q.id}`;
+  const option = (label, detail, on, onclick, key) => h("button", {
+    class: "q-option", type: "button", id: `${id}-${key}`, "aria-pressed": on ? "true" : "false", disabled: busy, onclick,
+    ...(detail ? { "aria-description": detail } : {}),
+  }, h("span", { class: "q-label" }, label), detail ? h("span", { class: "q-detail", "aria-hidden": "true" }, detail) : null);
+  return h("fieldset", { class: "q-question" },
+    h("legend", { class: "q-text" }, `${number}. ${q.text}`),
+    h("div", { class: "q-options" },
+      q.options.map((o, i) => option(o.label, o.description, picked.includes(o.value), () => questions.pick(card, q, o.value), `o${i}`)),
+      option(w("coach.questions.something_else"), undefined, ownOpen, () => questions.own(card, q), "own")),
+    ownOpen ? h("input", {
+      class: "q-own", type: "text", id: `${id}-words`, maxlength: OWN_MAX, value: sel.own[q.id] ?? "", disabled: busy,
+      placeholder: w("coach.own_answer"), "aria-label": w("coach.questions.own_answer_to", { text: q.text }),
+      oninput: (e) => questions.write(card, q, e.target.value),
+    }) : null,
+    q.note ? h("p", { class: "soft small" }, q.note) : null);
 }
 
 /** A step's mark, read out in the shared words (the Mac's `StepMark`). */

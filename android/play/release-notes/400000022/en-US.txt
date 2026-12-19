@@ -1,0 +1,2 @@
+Fixes:
+• Back from a taf's settings goes to its page.

@@ -457,6 +457,21 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .card-outcome.good .mark { background: #2ecc8f; }
 .card-outcome.bad .mark { background: var(--no); }
 .coach-card.plan { justify-items: stretch; }
+/* A questions card (the Mac's QuestionsCard): Coach's options as pills that wrap, the picked one filled, and the own field. */
+.coach-card.questions { justify-items: stretch; gap: 14px; padding: 16px; }
+.coach-card .q-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.coach-card .q-count { font: 12px/1.4 ui-monospace, monospace; color: var(--soft); }
+.coach-card .q-question { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.coach-card .q-text { padding: 0; font-size: 16px; font-weight: 600; }
+.coach-card .q-options { display: flex; flex-wrap: wrap; gap: 8px; }
+button.q-option { display: grid; gap: 2px; min-height: 44px; padding: 10px 16px; border-radius: 22px; background: var(--raised); color: var(--ink); border: 1px solid #3a3d48; font-weight: 400; text-align: start; }
+button.q-option[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
+button.q-option:disabled, .coach-card.questions button:disabled { opacity: .6; cursor: default; }
+button.q-option:focus-visible, .coach-card.questions button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.q-option .q-detail { font-size: 12px; opacity: .8; }
+.coach-card .q-own { background: var(--ground); color: var(--ink); border: 1px solid var(--ink); border-radius: 12px; padding: 12px 14px; font: inherit; }
+.coach-card .q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-top: 1px solid #2a2d38; padding-top: 14px; }
+button.link { background: transparent; color: var(--ink); padding: 0; border: 0; font-weight: 600; text-decoration: underline; }
 .plan-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: transparent; border: 0; padding: 0; color: var(--ink); }
 .plan-words { display: grid; gap: 2px; }
 .step-now { font-size: 14px; font-weight: 600; }

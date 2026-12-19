@@ -6,6 +6,7 @@
 
 import { visible, visibleText } from "./record.js";
 import { escaped } from "./cloud.js";
+import { readQuestions } from "./questions.js";
 
 /** Words that draw nothing: none, or only spaces and format characters. */
 function said(value) {
@@ -78,6 +79,9 @@ export function readCard(raw) {
     tafNote: said(taf?.note),
     // What a `questions` card asks, each in Coach's words.
     questions: (Array.isArray(c.questions) ? c.questions : []).map((q) => said(q?.text)).filter(Boolean),
+    // The same questions with their ids and Coach's options, when every one of them reads: the card is then answered here
+    // (`readQuestions`); otherwise by writing in the chat.
+    asked: c.type === "questions" ? readQuestions(c.questions) : null,
     expires: said(c.expires),
     outcome: o ? {
       failed: typeof o.failed === "string" ? o.failed : undefined,
