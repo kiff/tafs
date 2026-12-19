@@ -184,17 +184,23 @@ class MappingTest {
 
   /**
    * Allow this from now on follows KIFF's `allowable` alone: true offers it, false or missing doesn't, whatever the breach. A held
-   * call with a field that doesn't read is never allowable, even where KIFF says it is. Fails when the app goes back to a rule of
+   * call with a field that doesn't read, or with no words of KIFF's, is never allowable, even where KIFF says it is. Fails when the app goes back to a rule of
    * its own (plant: `allowable` from the breaches).
    */
   @Test fun aHeldCallIsAllowableExactlyWhenKiffSaysSo() {
     fun held(extra: String) = KiffMapping.held(exceptions(
       """{"exceptions":[{"id":"ce_a","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z",""" +
-        """"breaches":[{"outcome":"per_action_exceeded"}]$extra}]}""",
+        """"reason_text":"Over the Card's limit for one action","breaches":[{"outcome":"per_action_exceeded"}]$extra}]}""",
     )[0])
     assertTrue(held(""","allowable":true""").allowable)
     assertFalse(held(""","allowable":false""").allowable)
     assertFalse("missing is never assumed", held("").allowable)
+    // No words of KIFF's is Refuse only, so it's never allowable either, even where KIFF says it is.
+    val noWords = KiffMapping.held(exceptions(
+      """{"exceptions":[{"id":"ce_b","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z",""" +
+        """"breaches":[{"outcome":"per_action_exceeded"}],"allowable":true}]}""",
+    )[0])
+    assertFalse("no words of KIFF's", noWords.allowable)
   }
 
   @Test fun aCallWithNoArgumentsSaysWhatItIsByItsEntity() {
