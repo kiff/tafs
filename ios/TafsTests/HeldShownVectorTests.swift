@@ -13,7 +13,12 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(rows.count, 13, "the table holds every row")
         for row in rows {
             let id = row["id"] as? String ?? ""
-            let hold = try JSONSerialization.data(withJSONObject: try XCTUnwrap(row["hold"] as? [String: Any], id))
+            // The row's hold as KIFF's list serves it: KIFF always sends what it's on (`entity_id`) and its state (`status`),
+            // which this app reads as required, so a row that leaves them out gets them; nothing the row says changes.
+            var served = try XCTUnwrap(row["hold"] as? [String: Any], id)
+            if served["entity_id"] == nil { served["entity_id"] = "call_1" }
+            if served["status"] == nil { served["status"] = "held" }
+            let hold = try JSONSerialization.data(withJSONObject: served)
             let e = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: hold)
             let call = KIFFMapping.held(e, tafID: UUID())
             let expect = try XCTUnwrap(row["expect"] as? [String: Any], id)
@@ -45,7 +50,7 @@ final class HeldShownVectorTests: XCTestCase {
             XCTAssertTrue(KIFFMapping.showsNothing(none), "no words")
         }
         XCTAssertFalse(KIFFMapping.showsNothing("Over\u{200B}the limit"))
-        let hold = #"{"id":"e","subject":"a","action":"refund","created_at":"2026-11-14T18:00:00Z","reason_text":"\u200b\ufeff","breaches":[{"outcome":"limit_reached"}],"can_approve_once":true}"#
+        let hold = #"{"id":"e","subject":"a","action":"refund","entity_id":"call_1","status":"held","created_at":"2026-11-14T18:00:00Z","reason_text":"\u200b\ufeff","breaches":[{"outcome":"limit_reached"}],"can_approve_once":true}"#
         let e = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(hold.utf8))
         XCTAssertNil(e.kiffReason, "B2g: no reason of KIFF's")
         let call = KIFFMapping.held(e, tafID: UUID())
