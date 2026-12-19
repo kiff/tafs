@@ -632,7 +632,7 @@ who is signed in, and its time zone with what uses it. **Back** goes to Account.
   - **An admin's download is the whole account's** (KIFF's `account.export`): other members' chats and records. A
     browser's key isn't held to the Mac's standard (any script on the page can sign with it, and a shared computer keeps
     it), so the web never signs or sends planque's `export` proof or KIFF's `kiff_signature`.
-    For an admin the row says to start it from tafs on their phone or computer (`export.download_account_elsewhere`), and
+    For an admin the row says to start it from tafs on their phone, tablet or computer (`export.download_account_elsewhere`), and
     once it's ready, Save works here. A test scans `web/src` for any code that builds either.
   - **Preparing** is read again every 5 seconds while the page shows; a refusal for the session ends it, one for the
     right says why under the row and stops reading.

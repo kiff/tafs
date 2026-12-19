@@ -1,7 +1,7 @@
 {
   "export.device_not_saved": "Ez az eszköz ({device}) nem tudta menteni a fájlokat.",
   "export.download_about": "A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.",
-  "export.download_account_elsewhere": "A teljes fiókod letöltését a telefonodon vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.",
+  "export.download_account_elsewhere": "A teljes fiókod letöltését a telefonodon, a táblagépeden vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.",
   "export.download_failed": "Nem sikerült előkészíteni az adataidat.",
   "export.download_gone": "Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése.",
   "export.download_kept": "A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.",

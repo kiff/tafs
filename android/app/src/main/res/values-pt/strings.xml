@@ -1725,7 +1725,7 @@
     <string name="error_youre_signed_out">A sua sessão está terminada. Inicie sessão novamente.</string>
     <string name="export_device_not_saved">Este %1$s não conseguiu guardar os ficheiros.</string>
     <string name="export_download_about">Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
-    <string name="export_download_account_elsewhere">A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel ou no computador. Quando estiver pronta, pode guardá-la aqui.</string>
+    <string name="export_download_account_elsewhere">A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel, no tablet ou no computador. Quando estiver pronta, pode guardá-la aqui.</string>
     <string name="export_download_failed">Não foi possível preparar os seus dados.</string>
     <string name="export_download_gone">Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados.</string>
     <string name="export_download_kept">A transferência é guardada durante 24 horas. Uma nova substitui-a.</string>
