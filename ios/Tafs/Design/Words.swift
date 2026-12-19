@@ -195,8 +195,16 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
+        static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
+        /// The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.
+        static func askStale(device: String) -> String { Words.line("approval.ask_stale", device) }
+        /// This request changed after {device} asked. Nothing was approved: ask again from {device} to see the new one.
+        static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
+        /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
+        static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
@@ -235,6 +243,8 @@ enum Words {
         static var continueWithout: String { Words.line("approval.continue_without") }
         /// This device can't approve. Approve on another device signed in to your account.
         static var deviceCanNotApproveApprove: String { Words.line("approval.device_can_not_approve_approve") }
+        /// This device can't approve this. Approve it on your phone.
+        static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
         /// Face ID
@@ -267,6 +277,8 @@ enum Words {
         static var keyNotAccepted: String { Words.line("approval.key_not_accepted") }
         /// Still not working? Write to support@kiff.dev.
         static var keyNotAcceptedSupport: String { Words.line("approval.key_not_accepted_support") }
+        /// Let this computer ask again
+        static var letAskAgain: String { Words.line("approval.let_ask_again") }
         /// {either} is locked after too many tries. Lock this {device}, unlock it with its passcode, then check again.
         static func lockedAfterTooManyTries(either: String, device: String) -> String { Words.line("approval.locked_after_too_many_tries", either, device, Words.demonstrative(device)) }
         /// {either} is locked after too many tries. Unlock this device with its passcode, then try again.
@@ -1022,8 +1034,6 @@ enum Words {
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
             ///  for each {name}
             static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
-            ///  for each 
-            static var forEachJoin: String { Words.line("card.held.for_each_join") }
             ///  for {item}
             static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
             /// Over its limit of {count} calls: this would be the {nth}

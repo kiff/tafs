@@ -91,7 +91,11 @@
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika nosūtīts.</string>
     <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
+    <string name="approval_ask_paused_row">Apturēts: stundas laikā trīs tā lūgumi tika noraidīti, palika bez atbildes vai tika atcelti.</string>
     <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim.</string>
+    <string name="approval_ask_stale">Pieprasījums mainījās, kamēr tas gaidīja ierīcē %1$s. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.</string>
+    <string name="approval_ask_stale_asker">Šis pieprasījums mainījās pēc tam, kad ierīce %1$s to lūdza. Nekas netika apstiprināts: lūdz vēlreiz no ierīces %1$s, lai redzētu jauno.</string>
+    <string name="approval_ask_stale_unnamed">Pieprasījums mainījās, kamēr tas gaidīja tavā tālrunī. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.</string>
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>
@@ -109,6 +113,7 @@
     <string name="approval_check_timed_out">Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.</string>
     <string name="approval_continue_without">Turpināt bez apstiprinājumiem</string>
     <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts.</string>
+    <string name="approval_device_can_not_approve_phone">Šī ierīce nevar to apstiprināt. Apstiprini to savā tālrunī.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>
@@ -124,6 +129,7 @@
     <string name="approval_key_lost">Vēlreiz pieraksties ar KIFF, lai apstiprinātu no šī tālruņa.</string>
     <string name="approval_key_not_accepted">KIFF nepieņēma šīs ierīces apstiprināšanas atslēgu. Mēģini vēlreiz.</string>
     <string name="approval_key_not_accepted_support">Joprojām nedarbojas? Raksti uz support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Ļauj šim datoram atkal lūgt</string>
     <string name="approval_locked_after_too_many_tries">%1$s ir bloķēts pēc pārāk daudziem mēģinājumiem. Bloķē šo ierīci (%2$s), atbloķē to ar piekļuves kodu, tad pārbaudi vēlreiz.</string>
     <string name="approval_locked_unlock_device">%1$s ir bloķēts pēc pārāk daudziem mēģinājumiem. Atbloķē šo ierīci ar piekļuves kodu, tad mēģini vēlreiz.</string>
     <string name="approval_new_fingerprint">Ja vēlāk pievienosi vēl kādu pirksta nospiedumu, apstiprināšana šajā tālrunī apstāsies, līdz tu to vēlreiz apstiprināsi.</string>
@@ -549,7 +555,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Katrs izsaukums vispirms jautā tev</string>
     <string name="card_held_for_each">" par katru: %1$s"</string>
-    <string name="card_held_for_each_join">" par katru: "</string>
     <string name="card_held_for_item">" par: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="zero">Pārsniedz tā limitu (%1$s izsaukumi): šis būtu %2$s</item>

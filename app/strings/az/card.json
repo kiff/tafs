@@ -65,7 +65,6 @@
   },
   "card.held.each_call_asks": "Hər çağırış əvvəlcə sizdən soruşur",
   "card.held.for_each": " hər {name} üçün",
-  "card.held.for_each_join": " hər biri üçün ",
   "card.held.for_item": " bunun üçün: {item}",
   "card.held.over_count": {
     "one": "{count} çağırış limitini aşır: bu, {nth} olacaq",

@@ -150,15 +150,6 @@ final class AfterTheTestTests: XCTestCase {
         XCTAssertEqual(held.reason, "\(Money(minor: 30000, currency: "EUR", scale: 2).formatted) would go over the \(Money(minor: 25000, currency: "EUR", scale: 2).formatted) total")
     }
 
-    func testTheCardSaysWhatsLeft() {
-        var rule = CardRule(action: "create_refund", label: "Refund a payment")
-        rule.perWindow = Money(minor: 100000, currency: "EUR", scale: 2)
-        let left = rule.left(used: Money(minor: 20000, currency: "EUR", scale: 2))
-        XCTAssertEqual(left, "\(Money(minor: 80000, currency: "EUR", scale: 2).formatted) left today")
-        XCTAssertNil(rule.left(used: .bare(5)), "a use in another unit says nothing")
-        XCTAssertNil(rule.left(used: nil))
-    }
-
     func testTheRecordIsWhatKIFFRecorded() throws {
         let json = #"""
         {"calls":[
@@ -359,7 +350,7 @@ final class ToolWordsTests: XCTestCase {
         XCTAssertEqual(CardRule(action: "list", label: "Lists", countPerWindow: 1).summary, "1 call a day, then it asks you")
         rule.outside = .refuse
         XCTAssertEqual(rule.summary, "≤ \(usd(4000).formatted) each · \(usd(30000).formatted) a day · 20 calls a day")
-        let card = TafCard(id: "c", title: "Refunds", rules: [rule], total: CardTotal(limit: usd(30000), used: usd(0), window: .day))
+        let card = TafCard(id: "c", title: "Refunds", rules: [rule], total: CardTotal(limit: usd(30000), used: usd(0), window: .day, remaining: usd(30000)))
         XCTAssertEqual(card.facts, ["≤ \(usd(4000).formatted) each · refused above"])
     }
 }

@@ -93,10 +93,18 @@ export const TOOLS: ToolDef[] = [
     description: "Stops a run of a taf. Its held calls are withdrawn in KIFF, and nothing more is sent. KIFF holds each stop for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
-    name: "taf_pause", line: "Pause or resume a taf's schedule",
-    properties: { taf: TAF, action: { type: "string", enum: ["pause", "resume"] } },
-    required: ["taf", "action"],
-    description: "Pauses a taf's schedule, or resumes it. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+    name: "taf_pause", line: "Pause a taf's schedule",
+    properties: { taf: TAF, action: { type: "string", enum: ["pause"] } },
+    required: ["taf"],
+    description: "Pauses a taf's schedule: it stops starting on its own. Resuming is taf_resume, asked on its own. A taf that works from its chat has no schedule to pause. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
+  },
+  {
+    // Not a reduction: a resume restarts what runs, so it is never among Coach's own tools that KIFF adds with no new
+    // signature (KIFF's list), and the owner approves each one.
+    name: "taf_resume", line: "Resume a taf's schedule",
+    properties: { taf: TAF },
+    required: ["taf"],
+    description: "Resumes a taf's paused schedule: it starts on its own again. It never lifts a halt: a halted taf stays halted, and only the person lifts a halt, in tafs. Read tafs_state first, and tell the person, before you ask, whether the taf is halted and how much mail is held. KIFF holds each one for the owner, who approves it in tafs: say \"Waiting for your approval\" once, and never that it's done before tafs answers.",
   },
   {
     name: "taf_phone_line", line: "Propose a phone number for a taf",
@@ -326,6 +334,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   // Stopping and pausing act on a taf: each waits for the person's yes (Coach helps, the taf executes).
   { id: "coach-run-stop", actions: ["run_stop"], limit: 0, asks: true },
   { id: "coach-taf-pause", actions: ["taf_pause"], limit: 0, asks: true },
+  // A Card of its own, as every Card added later: resuming restarts what runs, so each waits for the person's yes.
+  { id: "coach-taf-resume", actions: ["taf_resume"], limit: 0, asks: true },
   { id: "coach-version-install", actions: ["version_install"], limit: 0, asks: true },
   { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
@@ -367,7 +377,7 @@ export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate",
 /** Coach's tools in the four groups the tools step shows, in TOOLS' order within each. */
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
-  { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
+  { id: "run", tools: ["taf_task", "run_stop", "taf_pause", "taf_resume"] },
   { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api", "taf_phone_line"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
@@ -397,24 +407,14 @@ export interface CoachToolsStep {
 }
 
 /**
- * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each
- * tool's limit is its Card's (COACH_CARDS), never written by hand: a Card's limit a day, counted with
- * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
- * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
+ * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
+ * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
+ * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
  */
 export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
-  const limit = (tool: string): string => {
-    const card = COACH_CARDS.find((c) => c.actions.includes(tool));
-    if (!card) return "";
-    if (card.limit === 0) return card.asks ? w.cts_always_asks : "";
-    const other = card.actions.find((a) => a !== tool);
-    if (card.asks) return w.cts_up_to_asks(n(card.limit));
-    return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
-  };
   // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
   // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
   if (opts.newOnly) {
@@ -429,7 +429,7 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
       tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
-        return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
+        return { name: word(`cts_${t}`), does: word(`cts_${t}_does`), why: word(`cts_${t}_why`),
           tool: t, card: card.id, limit: card.limit, asks: card.asks, in_draft: !opts.drafted || opts.drafted.has(card.id) };
       }),
     })),
@@ -549,64 +549,17 @@ export function coachConnect(missing: ToolDef[], mcp: string, replace: string[] 
   };
 }
 
-/** The ceiling a Card is signed with for KIFF to grow it with Coach's listed tools, with no new signature (kiff/cloud's contract.CardCeilingCoachListed). */
-export const COACH_CEILING = "coach_listed";
-
-/**
- * The one Card of Coach's signed with the ceiling: KIFF adds each listed tool newly connected to it, on its terms. One
- * only: KIFF's re-issue reads the account's Cards once and adds a new tool to every ceiling Card that allows it, so a
- * second would hold the same tool on other terms.
- */
-export const COACH_CEILING_CARD = "coach-reads";
-
-/**
- * Whether a Card may be signed with the ceiling, as KIFF's mandate.Validate checks it (validateCeiling): every action
- * on KIFF's list, of a kind the ceiling allows, and a stop or a pause (`reduce`) only on a Card that asks the owner on
- * every call (a count of 0, held for the owner).
- */
-export function ceilingAllows(card: (typeof COACH_CARDS)[number]): boolean {
-  const everyCall = card.asks && card.limit === 0;
-  return card.actions.length > 0 && card.actions.every((a) => {
-    const kind = COACH_LISTED.get(a);
-    return kind === "read" || kind === "draft" || kind === "trial" || (kind === "reduce" && everyCall);
-  });
-}
-
-/**
- * Whether Coach's draft signs this Card with the ceiling: the one Card, when KIFF would take it, behind its own switch
- * (`TAFS_COACH_CEILING=on`). Off until every app's Card step reads `ceiling` on a Card: each reads a Card on an
- * allowlist of its keys, so a Card carrying it would fail every phone's check, and nothing could be given.
- */
-export function coachCeilingOn(card: (typeof COACH_CARDS)[number]): boolean {
-  return process.env.TAFS_COACH_CEILING === "on" && card.id === COACH_CEILING_CARD && ceilingAllows(card);
-}
-
-/**
- * The listed tools Coach has on a Card signed with the ceiling, which KIFF grew it with or will (`grown`, the gateway's
- * answer to connecting them): given with no Card of their own. Only a Card for Coach in force counts, and never a tool
- * another Card for Coach held that isn't in force (revoked or ended): the owner took it away, and it stays theirs to
- * give again, as KIFF never adds it (its coach-cards `heldBefore`).
- */
-export function coachCeilingGiven(cards: readonly CardListed[], agentID: string, grown: readonly string[] = []): Set<string> {
-  const coach = cards.filter((c) => c.holders.includes(agentID));
-  const ceiling = coach.filter((c) => c.active && c.ceiling === COACH_CEILING);
-  if (!ceiling.length) return new Set();
-  const takenAway = new Set(coach.filter((c) => !c.active).flatMap((c) => c.actions ?? []));
-  return new Set([...ceiling.flatMap((c) => c.actions ?? []), ...grown].filter((a) => COACH_LISTED.has(a) && !takenAway.has(a)));
-}
-
 /**
  * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, its day's
- * count, every action it grants, and the ceiling when Coach's draft signs it with one. A Card issued before its terms
+ * count, and every action it grants. A Card issued before its terms
  * changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as given, so its draft comes back for
  * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared;
  * KIFF lists no ceiling for a Card that has none.
  */
 export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInForce): boolean {
   if (held.on_exceed !== undefined && held.on_exceed !== (card.asks ? "owner" : "refuse")) return false;
-  // A Card KIFF grew in its ceiling grants more than its own: only one missing an action of its own isn't given.
+  // Only a Card missing an action of its own isn't given.
   if (held.actions !== undefined && !card.actions.every((a) => held.actions!.includes(a))) return false;
-  if (coachCeilingOn(card) && held.ceiling !== COACH_CEILING) return false;
   if (held.aggregates !== undefined) {
     // The Card's own count a day: never KIFF's safety ceiling (origin "guard"), which KIFF adds and words itself, nor a count per value.
     const day = held.aggregates.filter((a) => a.quantity === "count" && a.window === "calendar_day" && a.origin !== "guard" && !a.per);
@@ -628,8 +581,6 @@ export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, off
     cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
       id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
-      // Signed once with the ceiling: KIFF then adds each listed tool newly connected to it, with no new signature.
-      ...(coachCeilingOn(c) ? { ceiling: COACH_CEILING } : {}),
     })),
   };
 }
