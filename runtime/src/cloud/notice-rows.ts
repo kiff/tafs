@@ -60,6 +60,20 @@ export function ruleIndexOf(card: Built, brief: Brief, rules: readonly AgreedRul
   return at;
 }
 
+/**
+ * The keys only tafs cloud sets on a rules notice (its rows, KIFF's title for them, their digest, why there are none), and
+ * Coach's `limit_lines`. Any a stored notice brings are Coach's own words, never KIFF's: they're dropped before anything is
+ * served or checked, so no app draws Coach's lines as the rows KIFF signs, and no Agree stands on a digest Coach wrote.
+ */
+export const ROW_KEYS = ["cards", "card_title", "rows_digest", "lines_error", "limit_lines"] as const;
+
+/** A notice with none of tafs cloud's row keys: what Coach wrote, less anything it can't say for KIFF. */
+export function withoutRows(notice: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...notice };
+  for (const k of ROW_KEYS) delete rest[k];
+  return rest;
+}
+
 /** The digest of the rows the owner is shown: the Agree is signed over exactly these (rulesAgreement checks it). */
 export function rowsDigest(cards: readonly unknown[]): string {
   return createHash("sha256").update(canonical(cards)).digest("hex");
@@ -67,11 +81,11 @@ export function rowsDigest(cards: readonly unknown[]): string {
 
 /**
  * The notice as served with its rows: KIFF's preview Cards, each exactly as KIFF sent it plus `rule`, in the built
- * order; KIFF's `card_title`; and the rows' digest. Any `limit_lines` it brings (Coach's) goes, as in withLine.
+ * order; KIFF's `card_title`, or none; and the rows' digest. Any row key it brings (Coach's) goes first (withoutRows).
  * A preview whose Cards aren't the built ones, by id, is no row the owner can agree to (`preview`).
  */
 export function withRows(notice: Record<string, unknown>, built: readonly Built[], brief: Brief, rules: readonly AgreedRule[], preview: { card_title?: unknown; cards: unknown[] }): Record<string, unknown> {
-  const { limit_lines: _lines, ...rest } = notice;
+  const rest = withoutRows(notice);
   const byID = new Map(preview.cards.map((c) => [(c as { id?: unknown })?.id, c as Record<string, unknown>]));
   if (byID.size !== built.length || built.some((b) => !byID.has(b.id))) return withError(notice, "preview");
   const cards = built.map((b) => {
@@ -83,6 +97,5 @@ export function withRows(notice: Record<string, unknown>, built: readonly Built[
 
 /** The notice as served with no rows to agree to, and why: no `cards`, no `limit_lines`, no Agree in the apps. */
 export function withError(notice: Record<string, unknown>, error: RowsError): Record<string, unknown> {
-  const { limit_lines: _lines, cards: _cards, card_title: _title, rows_digest: _digest, ...rest } = notice;
-  return { ...rest, lines_error: error };
+  return { ...withoutRows(notice), lines_error: error };
 }
