@@ -197,6 +197,31 @@ def block(workflow, job):
 
 
 class Wiring(unittest.TestCase):
+    def test_ios_places_test_and_the_screenshots_together_only_on_a_pull_request(self):
+        b = block("ios.yml", "mac-label")
+        self.assertIn("needs: changes", b)
+        self.assertIn('runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" --jobs "${#jobs[@]}"', b)
+        self.assertIn("mac.yml", b)
+        self.assertIn('[ "$DRAFT" != true ]', b)
+        j = block("ios.yml", "screenshots")
+        self.assertIn("runs-on: ${{ needs.mac-label.outputs.shots || 'macos-26' }}", j)
+        self.assertIn("needs: [changes, mac-label]", j)
+        self.assertIn("!cancelled() && needs.changes.result == 'success'", j)
+
+    def test_xcuitest_jobs_keep_githubs_runner(self):
+        # ipad and watch run XCUITest, which needs a console session our CI Macs don't have.
+        for job in ("ipad", "watch"):
+            self.assertIn("runs-on: macos-26", block("ios.yml", job), job)
+
+    def test_no_release_or_signing_job_is_routed(self):
+        # A release, TestFlight or signing job keeps a fixed runner: never runner_pick, however full the queue.
+        for workflow in ("mac-testflight.yml", "mac-developer-id.yml"):
+            with open(os.path.join(HERE, "..", ".github", "workflows", workflow), encoding="utf-8") as f:
+                self.assertNotIn("runner_pick", f.read(), workflow)
+        for job in ("testflight", "watch-store-shots", "cloud-mac-label"):
+            self.assertNotIn("runner_pick", block("ios.yml", job), job)
+        self.assertIn("runs-on: macos-26", block("ios.yml", "watch-store-shots"))
+
     def test_ios_overflows_only_a_pull_request(self):
         b = block("ios.yml", "mac-label")
         self.assertIn('[ "$EVENT" = pull_request ]', b)
