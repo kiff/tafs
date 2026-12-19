@@ -802,6 +802,13 @@ wrong, counts as neither.
 - Before the first list it still says "Loading your tafs…", and with the recipes listed it shows no line
   ([Home with no taf](#home-with-no-taf)).
 
+**Needs you, one entrance** (the design book's page 1; `needsYouQueue` in `Views/HomeView.swift`): on the iPhone, while
+a held call waits, the count ("2 need you.", `AppModel.needsYouWords`: tafs cloud's line when it sent one) leaves the big
+line and leads an amber block under it, with a chevron. Below the count are up to two waiting jobs in Needs you's order,
+each its taf and the action it asks, whole, never cut short. The whole block opens Needs you, and each taf's row below
+keeps its own page. The deadline and the reason stay on the call's card, one tap away. With no held call the count
+stays in the big line, and the block isn't drawn.
+
 ## Home with no taf
 
 An account with no taf sees the jobs a taf can take on Home, where tafs cloud says so
