@@ -282,8 +282,15 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
     cloud's words, where Reconnect opens Connect apps for whoever manages the taf and any other kind is its words alone;
     the next page once the list's end shows (`&cursor=`), an untitled first day carrying on the last, no call twice;
     and `end_words` under the last page. Calls that couldn't be read say so, with Try again.
-  - **Not yet:** a call's receipt sheet, a run opened, every run kept ("see all"), a request's own step card, and Ask
-    Coach from a call (they come with the Record's sheet, Needs you's step card on the taf page, and Coach mode).
+  - **A call's sheet**, as the iPad's `SourceActivityRow`: a call whose KIFF call names its taf (`actor_id`) is one button,
+    "Shows the receipt", that opens the Record's own sheet (`receiptSheet`, "A line's sheet" below) on this taf: its
+    facts, KIFF's receipt read and checked in this browser for a call that has one, Copy, and Report this payment where
+    tafs cloud offers it (the tafs and the Activity are read again once it's reported). Open the taf's chat closes it on
+    this page's Chat tab. Escape or Done closes it, and the focus goes back to the call. A call KIFF names no taf for, or
+    one that doesn't read as the Record's line, stays a plain row. The Record and the taf page share one set of the
+    sheet's actions (`receiptActions` in `app.js`).
+  - **Not yet:** a run opened, every run kept ("see all"), a request's own step card, and Ask Coach from a call (they
+    come with Needs you's step card on the taf page, and Coach mode).
 - **Card tab:** tafs cloud's words for its time zone, and in amber for a schedule kept in another; the wallet; what the
   front Card lets the taf do, as KIFF's own lines when it sent them for every Card shown, else each rule with what
   happens outside it (`card.outside_held`, `card.outside_refused`) and its limits in the shared words (held or refused

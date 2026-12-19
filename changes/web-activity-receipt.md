@@ -1,0 +1,1 @@
+- **tafs on the web: a call on a taf's Activity opens its receipt sheet**, as on the iPad: the Record's own sheet, with KIFF's receipt checked in the browser and Report this payment where offered; a call KIFF names no taf for stays a plain row (web, not yet served).
