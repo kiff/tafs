@@ -52,7 +52,6 @@
   "card.ended_on": "Përfundoi më {date}",
   "card.ends": "Përfundon",
   "card.extra_room": "+{extra} hapësirë shtesë {window}",
-  "card.extra_room_prefix": "+{formatted} hapësirë shtesë ",
   "card.extra_room_until": "+{extra} hapësirë shtesë deri më {ends}",
   "card.figure_left": "mbeten: {figure}",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "këtë muaj",
   "card.window.this_week": "këtë javë",
   "card.window.today": "sot",
-  "card.within_card": "brenda Card-it"
+  "card.within_card": "brenda Card-it",
+  "card.words_unread": "Fjalët e KIFF për këtë Card nuk u lexuan dot."
 }

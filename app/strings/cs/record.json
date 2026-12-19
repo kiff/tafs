@@ -67,6 +67,7 @@
   "record.extra_room": "Víc prostoru od vás · {at} · {summary}",
   "record.extra_room_detail": "Jeho Card dostala prostor pro tento celkový limit, dokud se nevynuluje. Pokud je volání i přes limit na jedno volání, znovu se kvůli tomu zadrží",
   "record.filter.all": "Vše",
+  "record.filter.all_activity": "Veškerá aktivita",
   "record.filter.done": "Hotovo",
   "record.filter.held": "Zadrženo",
   "record.filter.money_moved": "Převedené peníze",

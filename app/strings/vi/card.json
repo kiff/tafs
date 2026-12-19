@@ -45,7 +45,6 @@
   "card.ended_on": "Đã kết thúc {date}",
   "card.ends": "Kết thúc",
   "card.extra_room": "+{extra} dư địa thêm {window}",
-  "card.extra_room_prefix": "+{formatted} dư địa thêm ",
   "card.extra_room_until": "+{extra} dư địa thêm đến {ends}",
   "card.figure_left": "còn {figure}",
   "card.heading": {
@@ -145,5 +144,6 @@
   "card.window.this_month": "tháng này",
   "card.window.this_week": "tuần này",
   "card.window.today": "hôm nay",
-  "card.within_card": "trong phạm vi Card"
+  "card.within_card": "trong phạm vi Card",
+  "card.words_unread": "Không thể đọc lời của KIFF cho Card này."
 }

@@ -52,7 +52,6 @@
   "card.ended_on": "Beëindigd op {date}",
   "card.ends": "Eindigt",
   "card.extra_room": "+{extra} extra ruimte {window}",
-  "card.extra_room_prefix": "+{formatted} extra ruimte ",
   "card.extra_room_until": "+{extra} extra ruimte tot {ends}",
   "card.figure_left": "Nog {figure}",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "deze maand",
   "card.window.this_week": "deze week",
   "card.window.today": "vandaag",
-  "card.within_card": "binnen de Card"
+  "card.within_card": "binnen de Card",
+  "card.words_unread": "De woorden van KIFF voor deze Card konden niet worden gelezen."
 }

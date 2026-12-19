@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "הוא לא מוצא את העבודה שהוא אמור לעשות",
   "coach.improve.how_is_it_going": "איך זה מתקדם?",
   "coach.improve.why_refused": "למה משהו נדחה או הוחזק?",
+  "coach.improve_a_taf": "שיפור taf",
   "coach.improve_line": "אפשר לומר מה צריך להשתנות, או לשאול איך זה מתקדם. מצב Coach מתחיל ממה ש-{name} עשה ומה שה-Card שלו מתיר.",
   "coach.improve_no_files": "קבצים הולכים עם ההודעה הבאה שלך: קודם לשלוח את זו, ואז לצרף אותם.",
   "coach.improve_taf": "שיפור {taf}",

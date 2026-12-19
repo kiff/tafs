@@ -738,7 +738,10 @@ action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
 whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
 feed is kept, every other control and direction mark goes as anywhere else). Home's row, the watch and the Record
-keep the reason on one line. Under it,
+keep the reason on one line. With no words of KIFF's (none, blank, or only direction marks and control characters once
+drawn), the reason is KIFF's outcome in the shared words, and the call is Refuse only. The table every app reads,
+`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept, and which breach decides
+the words (`HeldShownVectorTest`). Under it,
 when KIFF kept the taf's words with the call, **The taf says** (`needs_you.taf_says`) shows them
 under their own heading:
 - `taf_about`, what the call is on, as a business reference ("Order 1042");
@@ -1404,6 +1407,9 @@ answered:
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
   The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
   Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
+  What's left is KIFF's own figure, `remaining` on each total and calls count as tafs cloud's Home passes it on, never the limit
+  minus what's used; with none (use not read), the face shows the limit and "use unavailable". Only a card the app builds itself
+  with no KIFF behind it (the sample, a draft, an older tafs cloud's lines: `TafCard.merged`) works out its own.
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1606,10 +1612,9 @@ like this one go on their own.
 
 - **The button** shows only once KIFF's `GET /v1/me` lists the `holds.allow` capability, which it
   sends once its `allow-draft` answers (`AppState.allowLive`; never assumed when missing). Then
-  it follows the app's own rule, from the held call KIFF sent, with no request
-  (`AppState.offersAllow`, `HoldAllow.allowable`): someone who manages Cards, on a hold that isn't a
-  currency mismatch (`card_unit`) or Coach's install, whose every breach is `per_action_exceeded`,
-  `limit_reached` or `resource_not_on_card`.
+  it follows KIFF's own answer on the held call, with no request (`AppState.offersAllow`): someone who
+  manages Cards, on a held call KIFF marks `allowable` and whose every field read
+  (`KiffMapping.held`). The app keeps no rule of its own for which holds a Card change can lift.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
@@ -1866,7 +1871,9 @@ the same action, never from the unpicked one. The kind, its choices and the sign
 a pick can be changed or taken back. On 14 Dec a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the
 unpicked **closed**, while KIFF served `unknown` for that pick (`ToolKindsTest.afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes`).
 Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
-grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
+grant with no class isn't drawn). The kinds a row offers are KIFF's `kind_choices` for the grant, in its order
+(`ToolKinds.choices`), never worked out here: with none served, or one with a kind the app doesn't know, the row offers no
+change. A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
 it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
 (`ToolKindRow.mayBeSaidToRead`) on a card that may still change, and "it asks you each time" otherwise, a confirmed
@@ -1891,8 +1898,11 @@ doesn't know" sits at the top. Each pick reads the draft again with the picks wr
 `?kind=<action>:<kind>`), and the approval draws KIFF's Cards from that read, its "You said…" lines included, under the line
 "KIFF doesn't know {tool}. You're saying it only reads…" for each such pick. The setup confirm carries `kinds` and each Card's
 `kinds_said` from that read, under the same fingerprint (`AppModel.kindsToConfirm`); with picks but no read for exactly them,
-or a read without the digests, it refuses before the fingerprint and asks to read the Card again. Picks are kept by draft id
-and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and `KindConfirmTest` pin it.
+or a read without the digests, it refuses before the fingerprint and asks to read the Card again. A pick the draft as read now
+doesn't serve (its grant's `kind_choices` no longer lists it, though the id and version are the same) is refused too, as on the
+computers (`servedPicks`): that pick and its preview are dropped, so the card draws what's offered now and nothing is signed
+unshown. Picks are kept by draft id and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and
+`KindConfirmTest` pin it.
 
 **Setup's reads asked again** (planque's re-ask on a connection already signed in, `Grant.setupReadsAsk`: every Setup read on it,
 in KIFF's names, and the digest the owner signs). Coach's approval for that connected grant, with no draft, draws Setup's read
@@ -2280,7 +2290,12 @@ draft over tools that aren't declared.
 
 **The Cards tafs cloud built from the agreed rules** (`built_cards`, 3.2 step 4, docs/secure-connection.md). Approve's
 `can` names `built_cards` beside `tools_and_cards`, under the same conditions (a Card's draft, the approval key held and not
-lost, not a grant in the owner's own Chrome). When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
+lost), and only for a grant that meets the built set's bar, the same on every app (`AppModel.builtOffered`), failing closed:
+this phone holds it; its digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown; it
+isn't a re-ask of Setup's reads (no `setup_reads_ask`); and its browser is none, or planque's hosted one (a browser with no
+driver). The owner's own Chrome, any other driver, a browser or a re-ask that doesn't read (the grant is dropped), a digest
+mismatch, or a digest not shown is never offered or signed, and the card's Approve signs Coach's Cards as before. A grant not
+yet in its list says nothing, so it's never offered. `PlanqueTest`'s must-not-offer rows pin each case. When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
 message and one `request`, which
 must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); anything else is never signed. The phone is the
 last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
@@ -2293,6 +2308,17 @@ has the approval key sign `kiff.request.v1` over the route and those bytes behin
 signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the id KIFF answered>}`, or `failed` with why; tafs
 cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
 approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
+
+**The built set with the tools or the key** (`built_combined`, docs/secure-connection.md). Approve's `can` names
+`built_combined` beside `tools_and_cards` (with `built_cards`, under the same conditions) and beside `key_and_cards` when the
+card has a draft and its grant is offered the built set (`builtOffered`). A combined step may then carry tafs cloud's built set in place of Coach's draft: `request` (KIFF's
+`POST /v1/me/agent-drafts`) and no `kiff`. One with both, or neither, is never signed (`AppModel.expectedApprovalMessage`). The
+built half goes through exactly the `built_cards` checks and screen first (`AppModel.builtDraftApproved`): the card's own
+draft's agent, this phone's canonical bytes, KIFF's own preview of them held by `SignCheck.draft`, KIFF's title and lines on
+their own screen; Cancel there signs nothing on either side. Its Approve has the approval key sign `kiff.requests.v1` once
+over planque's request (the approve body the card showed, or the key) and KIFF's draft request over those bytes
+(`AppModel.cardsHalf`), each sent with the one signature and the other's hash. The tools or the key go first; the built Cards
+are sent only once planque says connected (`AppModel.cardsTogether`), and the report names the draft KIFF made.
 
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed

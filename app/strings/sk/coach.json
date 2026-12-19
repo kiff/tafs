@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Nemôže nájsť prácu, ktorú má robiť",
   "coach.improve.how_is_it_going": "Ako mu to ide?",
   "coach.improve.why_refused": "Prečo bolo niečo odmietnuté alebo pozdržané?",
+  "coach.improve_a_taf": "Vylepšiť taf",
   "coach.improve_line": "Povedzte, čo sa má zmeniť, alebo sa opýtajte, ako mu to ide. Režim Coach vychádza z toho, čo {name} urobil a čo dovoľuje jeho Card.",
   "coach.improve_no_files": "Súbory idú s vašou ďalšou správou: najprv odošlite túto, potom ich priložte.",
   "coach.improve_taf": "Vylepšiť {taf}",
