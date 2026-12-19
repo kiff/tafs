@@ -45,7 +45,7 @@ class TabletScreenshots {
       val density = androidx.compose.ui.platform.LocalDensity.current
       CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, textSize)) {
       TafsTheme {
-        CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprint = true)) {
+        CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true)) {
           bot.tafs.app.views.ProvideApprovalReadiness(model.state.value.mode, bot.tafs.app.model.ApprovalReadiness.Ready, recheck = {}) {
             SignedInView(model, onSignIn = {})
           }

@@ -107,7 +107,7 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
 
   /** The app's theme, on a phone with a fingerprint set up (an S23's), named in its language as MainActivity names it. */
   @Composable private fun phoneTheme(content: @Composable () -> Unit) = TafsTheme {
-    CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprint = true), content = content)
+    CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true), content = content)
   }
 
   private fun tap(words: String) = compose.onNode(hasText(words) and hasClickAction()).performClick()
