@@ -69,5 +69,11 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(Offering.visible(" Pro "), " Pro ")
         XCTAssertNil(PlanqueClient.Grant.shown("\u{FEFF}\u{00AD}"))
         XCTAssertEqual(PlanqueClient.Grant.shown("Refunds"), "Refunds")
+        // B2i: tafs cloud's other blank characters are no words alone, and stay as sent inside real words.
+        for blank in ["\u{3164}", "\u{115F}\u{1160}", " \u{FFA0} ", "\u{2800}", "\u{034F}", "\u{FE0F}", "\u{1D173}\u{1BCA0}"] {
+            XCTAssertTrue(KIFFMapping.showsNothing(blank), "B2i: \(blank.unicodeScalars.map { String($0.value, radix: 16) })")
+        }
+        XCTAssertFalse(KIFFMapping.showsNothing("\u{2764}\u{FE0F}"), "an emoji with its variation selector shows")
+        XCTAssertEqual(KIFFMapping.shownText(" \u{2764}\u{FE0F} "), "\u{2764}\u{FE0F}", "drawn as sent, its selector kept")
     }
 }
