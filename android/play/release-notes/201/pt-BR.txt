@@ -6,4 +6,4 @@ Novidades:
 Correções:
 • Uma janela de aprovação termina após cerca de cinco minutos sem uso.
 • Uma aprovação que falha diz o motivo no seu idioma.
-• Um pedido com palavras vazias ou invisíveis nunca é oferecido.
+• Um pedido com palavras vazias ou invisíveis não pode ser aprovado.

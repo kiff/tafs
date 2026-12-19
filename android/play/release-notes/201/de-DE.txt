@@ -4,6 +4,6 @@ Neu:
 • Neues zur KI wird einmal gezeigt, und dein „Nicht jetzt“ gilt auf jedem Gerät.
 
 Korrekturen:
-• Ein Genehmigungsfenster endet nach etwa fünf Minuten ohne Nutzung.
-• Eine fehlgeschlagene Genehmigung nennt den Grund in deiner Sprache.
-• Eine Anfrage mit leeren oder unsichtbaren Worten wird nie angeboten.
+• Ein Genehmigungsfenster endet nach etwa fünf Minuten Inaktivität.
+• Eine gescheiterte Genehmigung nennt den Grund in deiner Sprache.
+• Eine Anfrage mit leeren oder unsichtbaren Worten kann nicht genehmigt werden.

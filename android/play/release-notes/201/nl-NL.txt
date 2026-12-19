@@ -6,4 +6,4 @@ Nieuw:
 Verbeteringen:
 • Een goedkeuringsvenster sluit na ongeveer vijf minuten zonder gebruik.
 • Een mislukte goedkeuring zegt waarom, in jouw taal.
-• Een verzoek met lege of onzichtbare woorden wordt nooit aangeboden.
+• Een verzoek met lege of onzichtbare woorden kan niet worden goedgekeurd.

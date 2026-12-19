@@ -6,4 +6,4 @@ Nowości:
 Poprawki:
 • Okno zatwierdzania kończy się po około pięciu minutach bez użycia.
 • Nieudane zatwierdzenie podaje powód w Twoim języku.
-• Prośba z pustymi lub niewidocznymi słowami nigdy nie jest proponowana.
+• Prośby z pustymi lub niewidocznymi słowami nie można zatwierdzić.

@@ -6,4 +6,4 @@ New:
 Fixes:
 • An approval window ends after about five minutes of no use.
 • A failed approval says why in your language.
-• A request with blank or invisible words is never offered for approval.
+• A request with blank or invisible words can't be approved.

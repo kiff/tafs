@@ -6,4 +6,4 @@ Novità:
 Correzioni:
 • Una finestra di approvazione si chiude dopo circa cinque minuti senza uso.
 • Un'approvazione non riuscita dice perché nella tua lingua.
-• Una richiesta con parole vuote o invisibili non viene mai proposta.
+• Una richiesta con parole vuote o invisibili non si può approvare.

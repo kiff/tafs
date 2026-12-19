@@ -6,4 +6,4 @@ Novedades:
 Correcciones:
 • Una ventana de aprobación termina tras unos cinco minutos sin uso.
 • Una aprobación fallida dice por qué en tu idioma.
-• Una solicitud con palabras vacías o invisibles nunca se ofrece.
+• Una solicitud con palabras vacías o invisibles no se puede aprobar.
