@@ -52,7 +52,6 @@
   "card.ended_on": "Ավարտվել է {date}",
   "card.ends": "Ավարտվում է",
   "card.extra_room": "+{extra} լրացուցիչ տարածք {window}",
-  "card.extra_room_prefix": "+{formatted} լրացուցիչ տարածք ",
   "card.extra_room_until": "+{extra} լրացուցիչ տարածք մինչև {ends}",
   "card.figure_left": "մնացել է՝ {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Յուրաքանչյուր զանգ նախ հարցնում է ձեզ",
   "card.held.for_each": " յուրաքանչյուրի համար՝ {name}",
-  "card.held.for_each_join": " յուրաքանչյուրի համար՝ ",
   "card.held.for_item": " համար՝ {item}",
   "card.held.over_count": {
     "one": "{count} զանգի սահմանաչափը գերազանցում է․ սա կլիներ {nth}-րդ զանգը",
@@ -154,5 +152,6 @@
   "card.window.this_month": "այս ամիս",
   "card.window.this_week": "այս շաբաթ",
   "card.window.today": "այսօր",
-  "card.within_card": "Card-ի շրջանակներում"
+  "card.within_card": "Card-ի շրջանակներում",
+  "card.words_unread": "KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։"
 }

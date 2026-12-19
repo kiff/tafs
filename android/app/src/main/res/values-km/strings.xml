@@ -506,7 +506,6 @@
     <string name="card_ended_on">បានបញ្ចប់ %1$s</string>
     <string name="card_ends">បញ្ចប់</string>
     <string name="card_extra_room">+%1$s កន្លែងបន្ថែម %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s កន្លែងបន្ថែម "</string>
     <string name="card_extra_room_until">+%1$s កន្លែងបន្ថែមរហូតដល់ %2$s</string>
     <string name="card_figure_left">នៅសល់ %1$s</string>
     <plurals name="card_heading">
@@ -517,7 +516,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ការហៅនីមួយៗសួរអ្នកជាមុន</string>
     <string name="card_held_for_each">" សម្រាប់ %1$s នីមួយៗ"</string>
-    <string name="card_held_for_each_join">" សម្រាប់នីមួយៗ "</string>
     <string name="card_held_for_item">" សម្រាប់ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">លើសដែនកំណត់ការហៅ %1$s របស់វា៖ នេះនឹងជា %2$s</item>
@@ -601,6 +599,7 @@
     <string name="card_window_this_week">សប្តាហ៍នេះ</string>
     <string name="card_window_today">ថ្ងៃនេះ</string>
     <string name="card_within_card">ក្នុង Card</string>
+    <string name="card_words_unread">មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ Card នេះបានទេ។</string>
     <string name="chat_answer_copy_label">ចម្លងចម្លើយនេះ</string>
     <string name="chat_answer_more">សកម្មភាពបន្ថែម</string>
     <string name="chat_answered_card_above">អ្នកបានសរសេរជំនួសវិញ</string>
@@ -945,6 +944,7 @@
     <string name="coach_improve_cant_find_work">វារកមិនឃើញការងារដែលវាគួរធ្វើ</string>
     <string name="coach_improve_how_is_it_going">តើវាដំណើរការយ៉ាងដូចម្តេច?</string>
     <string name="coach_improve_why_refused">ហេតុអ្វីបានជាមានអ្វីមួយត្រូវបានបដិសេធ ឬផ្អាកទុក?</string>
+    <string name="coach_improve_a_taf">កែលម្អ taf</string>
     <string name="coach_improve_line">ប្រាប់ពីអ្វីដែលគួរផ្លាស់ប្តូរ ឬសួរថាវាដំណើរការយ៉ាងណា។ របៀប Coach ចាប់ផ្តើមពីអ្វីដែល %1$s បានធ្វើ និងអ្វីដែល Card របស់វាអនុញ្ញាត។</string>
     <string name="coach_improve_no_files">ឯកសារទៅជាមួយសារបន្ទាប់របស់អ្នក៖ ផ្ញើសារនេះជាមុន បន្ទាប់មកភ្ជាប់ពួកវា។</string>
     <string name="coach_improve_taf">កែលម្អ %1$s</string>
@@ -2376,6 +2376,7 @@
     <string name="record_extra_room">កន្លែងបន្ថែមដោយអ្នក · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card របស់វាបានទទួលកន្លែងសម្រាប់សរុបនេះ រហូតដល់វាកំណត់ឡើងវិញ។ ប្រសិនបើលើសដែនកំណត់សម្រាប់ការហៅមួយផងដែរ ការហៅត្រូវបានផ្អាកទុកម្តងទៀតសម្រាប់នោះ</string>
     <string name="record_filter_all">ទាំងអស់</string>
+    <string name="record_filter_all_activity">សកម្មភាពទាំងអស់</string>
     <string name="record_filter_done">បានធ្វើ</string>
     <string name="record_filter_held">ផ្អាកទុក</string>
     <string name="record_filter_money_moved">លុយបានផ្លាស់ទី</string>

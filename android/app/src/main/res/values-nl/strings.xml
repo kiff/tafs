@@ -523,7 +523,6 @@
     <string name="card_ended_on">Beëindigd op %1$s</string>
     <string name="card_ends">Eindigt</string>
     <string name="card_extra_room">+%1$s extra ruimte %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra ruimte "</string>
     <string name="card_extra_room_until">+%1$s extra ruimte tot %2$s</string>
     <string name="card_figure_left">Nog %1$s</string>
     <plurals name="card_heading">
@@ -536,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Elke aanroep vraagt het je eerst</string>
     <string name="card_held_for_each">" voor elke %1$s"</string>
-    <string name="card_held_for_each_join">" voor elke "</string>
     <string name="card_held_for_item">" voor %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Boven de limiet van %1$s aanroep: dit zou de %2$s zijn</item>
@@ -626,6 +624,7 @@
     <string name="card_window_this_week">deze week</string>
     <string name="card_window_today">vandaag</string>
     <string name="card_within_card">binnen de Card</string>
+    <string name="card_words_unread">De woorden van KIFF voor deze Card konden niet worden gelezen.</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
     <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>
@@ -978,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Het vindt het werk niet dat het moet doen</string>
     <string name="coach_improve_how_is_it_going">Hoe gaat het?</string>
     <string name="coach_improve_why_refused">Waarom is iets geweigerd of vastgehouden?</string>
+    <string name="coach_improve_a_taf">Een taf verbeteren</string>
     <string name="coach_improve_line">Zeg wat er moet veranderen, of vraag hoe het gaat. De Coach-modus begint bij wat %1$s heeft gedaan en wat zijn Card toestaat.</string>
     <string name="coach_improve_no_files">Bestanden gaan mee met je volgende bericht: stuur eerst dit bericht en voeg ze daarna bij.</string>
     <string name="coach_improve_taf">%1$s verbeteren</string>
@@ -2453,6 +2453,7 @@
     <string name="record_extra_room">Extra ruimte door jou · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Zijn Card kreeg de ruimte voor dit totaal, tot het wordt gereset. Gaat de aanroep ook boven een limiet voor één aanroep, dan wordt hij daarvoor opnieuw vastgehouden</string>
     <string name="record_filter_all">Alles</string>
+    <string name="record_filter_all_activity">Alle activiteit</string>
     <string name="record_filter_done">Klaar</string>
     <string name="record_filter_held">Vastgehouden</string>
     <string name="record_filter_money_moved">Geld verplaatst</string>

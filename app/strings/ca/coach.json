@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "No troba la feina que ha de fer",
   "coach.improve.how_is_it_going": "Com va?",
   "coach.improve.why_refused": "Per què s'ha rebutjat o retingut alguna cosa?",
+  "coach.improve_a_taf": "Millora un taf",
   "coach.improve_line": "Digues què ha de canviar, o pregunta com va. El mode Coach comença pel que ha fet {name} i el que permet el seu Card.",
   "coach.improve_no_files": "Els fitxers van amb el teu missatge següent: envia primer aquest i després adjunta'ls.",
   "coach.improve_taf": "Millora {taf}",

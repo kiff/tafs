@@ -52,7 +52,6 @@
   "card.ended_on": "Sona erdi: {date}",
   "card.ends": "Sona erer",
   "card.extra_room": "{window} +{extra} ek pay",
-  "card.extra_room_prefix": "+{formatted} ek pay ",
   "card.extra_room_until": "{ends} tarihine kadar +{extra} ek pay",
   "card.figure_left": "{figure} kaldı",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Her çağrı önce size sorar",
   "card.held.for_each": " her {name} için",
-  "card.held.for_each_join": " her biri için: ",
   "card.held.for_item": " şunun için: {item}",
   "card.held.over_count": {
     "one": "{count} çağrılık sınırını aşıyor: bu, {nth} çağrı olurdu",
@@ -154,5 +152,6 @@
   "card.window.this_month": "bu ay",
   "card.window.this_week": "bu hafta",
   "card.window.today": "bugün",
-  "card.within_card": "Card içinde"
+  "card.within_card": "Card içinde",
+  "card.words_unread": "KIFF'in bu Card için sözleri okunamadı."
 }

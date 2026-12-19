@@ -523,7 +523,6 @@
     <string name="card_ended_on">დასრულდა %1$s</string>
     <string name="card_ends">მთავრდება</string>
     <string name="card_extra_room">+%1$s დამატებითი სივრცე %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s დამატებითი სივრცე "</string>
     <string name="card_extra_room_until">+%1$s დამატებითი სივრცე %2$s-მდე</string>
     <string name="card_figure_left">დარჩა: %1$s</string>
     <plurals name="card_heading">
@@ -536,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ყოველი ზარი ჯერ გეკითხებათ</string>
     <string name="card_held_for_each">" თითოეულისთვის: %1$s"</string>
-    <string name="card_held_for_each_join">" თითოეულისთვის: "</string>
     <string name="card_held_for_item">" ამისთვის: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</item>
@@ -626,6 +624,7 @@
     <string name="card_window_this_week">ამ კვირაში</string>
     <string name="card_window_today">დღეს</string>
     <string name="card_within_card">Card-ის ფარგლებში</string>
+    <string name="card_words_unread">ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა.</string>
     <string name="chat_answer_copy_label">დააკოპირეთ ეს პასუხი</string>
     <string name="chat_answer_more">მეტი მოქმედება</string>
     <string name="chat_answered_card_above">ამის ნაცვლად დაწერეთ</string>
@@ -978,6 +977,7 @@
     <string name="coach_improve_cant_find_work">ვერ პოულობს სამუშაოს, რომელიც უნდა გააკეთოს</string>
     <string name="coach_improve_how_is_it_going">როგორ მიდის?</string>
     <string name="coach_improve_why_refused">რატომ უარყვეს ან დააკავეს რამე?</string>
+    <string name="coach_improve_a_taf">გააუმჯობესეთ taf</string>
     <string name="coach_improve_line">თქვით, რა უნდა შეიცვალოს, ან ჰკითხეთ, როგორ მიდის. Coach-ის რეჟიმი იწყება იმით, რაც გააკეთა %1$s-მა და რასაც მისი Card უშვებს.</string>
     <string name="coach_improve_no_files">ფაილები მიდის თქვენს შემდეგ შეტყობინებასთან ერთად: ჯერ ეს გააგზავნეთ, შემდეგ მიამაგრეთ.</string>
     <string name="coach_improve_taf">გააუმჯობესეთ %1$s</string>
@@ -2453,6 +2453,7 @@
     <string name="record_extra_room">დამატებითი სივრცე თქვენგან · %1$s · %2$s</string>
     <string name="record_extra_room_detail">მისმა Card-მა მიიღო სივრცე ამ ჯამისთვის, განულებამდე. თუ ერთ ზარზე ლიმიტსაც აღემატება, ზარი ხელახლა იკავება ამის გამო</string>
     <string name="record_filter_all">ყველა</string>
+    <string name="record_filter_all_activity">ყველა აქტივობა</string>
     <string name="record_filter_done">შესრულებული</string>
     <string name="record_filter_held">დაკავებული</string>
     <string name="record_filter_money_moved">ფული გადავიდა</string>

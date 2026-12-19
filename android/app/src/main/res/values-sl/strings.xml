@@ -557,7 +557,6 @@
     <string name="card_ended_on">Končana %1$s</string>
     <string name="card_ends">Konča se</string>
     <string name="card_extra_room">+%1$s dodatnega prostora %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s dodatnega prostora "</string>
     <string name="card_extra_room_until">+%1$s dodatnega prostora do %2$s</string>
     <string name="card_figure_left">še %1$s</string>
     <plurals name="card_heading">
@@ -574,7 +573,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Vsak klic najprej vpraša vas</string>
     <string name="card_held_for_each">" za vsak %1$s"</string>
-    <string name="card_held_for_each_join">" za vsak "</string>
     <string name="card_held_for_item">" za %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Prek njegove omejitve %1$s klica: to bi bil %2$s</item>
@@ -676,6 +674,7 @@
     <string name="card_window_this_week">ta teden</string>
     <string name="card_window_today">danes</string>
     <string name="card_within_card">znotraj Card</string>
+    <string name="card_words_unread">Besed KIFF za to Card ni bilo mogoče prebrati.</string>
     <string name="chat_answer_copy_label">Kopiraj ta odgovor</string>
     <string name="chat_answer_more">Več dejanj</string>
     <string name="chat_answered_card_above">Namesto tega ste napisali</string>
@@ -1044,6 +1043,7 @@
     <string name="coach_improve_cant_find_work">Ne najde dela, ki naj bi ga opravil</string>
     <string name="coach_improve_how_is_it_going">Kako mu gre?</string>
     <string name="coach_improve_why_refused">Zakaj je bilo nekaj zavrnjeno ali zadržano?</string>
+    <string name="coach_improve_a_taf">Izboljšaj taf</string>
     <string name="coach_improve_line">Povejte, kaj naj se spremeni, ali vprašajte, kako mu gre. Način Coach izhaja iz tega, kar je %1$s naredil in kar dovoli njegova Card.</string>
     <string name="coach_improve_no_files">Datoteke gredo z vašim naslednjim sporočilom: najprej pošljite tega, nato jih priložite.</string>
     <string name="coach_improve_taf">Izboljšaj %1$s</string>
@@ -2607,6 +2607,7 @@
     <string name="record_extra_room">Dodaten prostor od vas · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Njegova Card je dobila prostor za to skupno vsoto, dokler se ne ponastavi. Če klic presega tudi omejitev za en klic, je zaradi tega znova zadržan</string>
     <string name="record_filter_all">Vse</string>
+    <string name="record_filter_all_activity">Vsa dejavnost</string>
     <string name="record_filter_done">Opravljeno</string>
     <string name="record_filter_held">Zadržano</string>
     <string name="record_filter_money_moved">Premaknjen denar</string>

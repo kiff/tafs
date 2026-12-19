@@ -130328,269 +130328,6 @@
         }
       }
     },
-    "card.extra_room_prefix": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ مساحة إضافية "
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ əlavə yer "
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ допълнителен лимит "
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ বাড়তি জায়গা "
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de marge addicional "
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ prostoru navíc "
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ Zusatzspielraum "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra room "
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margen extra "
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ lisaruumi "
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de marge supplémentaire "
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ מקום נוסף "
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ अतिरिक्त जगह "
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnog prostora "
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra keret "
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ լրացուցիչ տարածք "
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ruang tambahan "
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ di margine extra "
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "追加枠 +%1$@ "
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ დამატებითი სივრცე "
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ កន្លែងបន្ថែម "
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "추가 허용 +%1$@ "
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ພື້ນທີ່ເພີ່ມ "
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ papildomas rezervas "
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ papildu rezerve "
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ дополнителен простор "
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ нэмэлт зай "
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ थप ठाउँ "
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra ruimte "
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatkowego zapasu "
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margem extra "
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margem extra "
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ spațiu suplimentar "
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ priestoru navyše "
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnega prostora "
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ hapësirë shtesë "
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnog prostora "
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ พื้นที่เพิ่ม "
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ goşmaça ýer "
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ek pay "
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ اضافی جگہ "
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dư địa thêm "
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "額外額度 +%1$@ "
-          }
-        }
-      }
-    },
     "card.extra_room_until": {
       "extractionState": "manual",
       "localizations": {
@@ -132827,269 +132564,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "，每個%1$@"
-          }
-        }
-      }
-    },
-    "card.held.for_each_join": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " لكل "
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " hər biri üçün "
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " за всеки "
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " প্রতিটির জন্য "
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " per a cada "
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " pro každé "
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " pro "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " for each "
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " por cada "
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " iga "
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " pour chaque "
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " לכל "
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " हर एक के लिए "
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " za svaki: "
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " mindegyik esetén: "
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " յուրաքանչյուրի համար՝ "
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " untuk setiap "
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " per ogni "
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "・"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " თითოეულისთვის: "
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " សម្រាប់នីមួយៗ "
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · "
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " ສຳລັບແຕ່ລະ "
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " kiekvienam: "
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " par katru: "
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " за секој "
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " бүрт "
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " प्रत्येकका लागि "
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " voor elke "
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " dla każdego "
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " por cada "
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " por cada "
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " pentru fiecare "
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " pre každé "
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " za vsak "
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " për çdo: "
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " za svaki: "
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " สำหรับแต่ละ "
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " her biri üçin "
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " her biri için: "
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " ہر ایک کے لیے "
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " cho mỗi "
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "，每個"
           }
         }
       }
@@ -153749,6 +153223,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Card 範圍內"
+          }
+        }
+      }
+    },
+    "card.words_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة كلمات KIFF لهذه الـ Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-in bu Card üçün sözləri oxuna bilmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текстът на KIFF за тази Card не можа да бъде прочетен."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Card-এর জন্য KIFF-এর কথা পড়া যায়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'han pogut llegir les paraules de KIFF per a aquest Card."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slova KIFF k této Card se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFs Worte zu dieser Card konnten nicht gelesen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF's words for this Card couldn't be read."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer las palabras de KIFF para esta Card."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFi sõnu selle Cardi kohta ei õnnestunud lugeda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les textes de KIFF pour cette Card n'ont pas pu être lus."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस Card के लिए KIFF के शब्द पढ़े नहीं जा सके।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ove riječi za ovu Card nije bilo moguće pročitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata-kata KIFF untuk Card ini tidak dapat dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere le parole di KIFF per questa Card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このCardに関するKIFFの説明を読み込めませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ Card នេះបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Card에 대한 KIFF의 설명을 읽지 못했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko nuskaityti KIFF formuluotės šiai Card."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF formulējumu šai Card nevarēja nolasīt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зборовите на KIFF за оваа Card не можеа да се прочитаат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Card-д зориулсан KIFF-ийн үгийг уншиж чадсангүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Card का लागि KIFF का शब्द पढ्न सकिएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De woorden van KIFF voor deze Card konden niet worden gelezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać opisu KIFF dla tej Card."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as palavras do KIFF para este Card."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as palavras do KIFF para este Card."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textul KIFF pentru acest Card nu a putut fi citit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slová KIFF k tejto Card sa nepodarilo načítať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besed KIFF za to Card ni bilo mogoče prebrati."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjalët e KIFF për këtë Card nuk u lexuan dot."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ove reči za ovu Card nije bilo moguće pročitati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านถ้อยคำของ KIFF สำหรับ Card นี้ไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card üçin KIFF-iň sözleri okalyp bilinmedi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF'in bu Card için sözleri okunamadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể đọc lời của KIFF cho Card này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取 KIFF 針對此 Card 的文字。"
           }
         }
       }
@@ -242661,6 +242398,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "為什麼有項目被拒絕或保留？"
+          }
+        }
+      }
+    },
+    "coach.improve_a_taf": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحسين taf"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf-ı təkmilləşdirin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подобряване на taf"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি taf উন্নত করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millora un taf"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vylepšit taf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen taf verbessern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Improve a taf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejorar un taf"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täiusta tafi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Améliorer un taf"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיפור taf"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी taf को बेहतर करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poboljšajte taf"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy taf javítása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բարելավեք taf-ը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingkatkan taf"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migliora un taf"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafを改善"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გააუმჯობესეთ taf"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កែលម្អ taf"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf 개선"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປັບປຸງ taf"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tobulinti taf"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzlabot taf"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подобри taf"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf-ыг сайжруулах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एउटा taf सुधार्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een taf verbeteren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulepsz tafa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhorar um taf"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhorar um taf"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Îmbunătățiți un taf"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vylepšiť taf"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izboljšaj taf"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Përmirësoni një taf"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poboljšajte taf"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปรับปรุง taf"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf-y kämilleşdiriň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf'ı geliştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کسی taf کو بہتر بنائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cải thiện một taf"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改進 taf"
           }
         }
       }
@@ -610434,6 +610434,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部"
+          }
+        }
+      }
+    },
+    "record.filter.all_activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل النشاط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün fəaliyyət"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цялата дейност"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব কার্যকলাপ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tota l'activitat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veškerá aktivita"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Aktivitäten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda la actividad"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõik tegevused"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute l'activité"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל הפעילות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सारी गतिविधि"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sva aktivnost"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Összes tevékenység"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ամբողջ գործունեությունը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua aktivitas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutta l'attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアクティビティ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველა აქტივობა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សកម្មភាពទាំងអស់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 활동"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກິດຈະກຳທັງໝົດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa veikla"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas aktivitātes"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сета активност"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүх үйл ажиллагаа"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबै गतिविधि"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle activiteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cała aktywność"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda a atividade"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda a atividade"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toată activitatea"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetka aktivita"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vsa dejavnost"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I gjithë aktiviteti"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sva aktivnost"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กิจกรรมทั้งหมด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähli işjeňlik"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm etkinlikler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام سرگرمی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi hoạt động"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有活動"
           }
         }
       }

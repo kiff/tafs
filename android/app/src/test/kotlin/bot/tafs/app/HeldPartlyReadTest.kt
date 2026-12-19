@@ -2,7 +2,6 @@ package bot.tafs.app
 
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.KiffMapping
-import bot.tafs.app.model.HoldAllow
 import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,7 +47,7 @@ class HeldPartlyReadTest {
     shown.drop(1).forEach { call ->
       assertTrue("${call.kiffId}", call.unreadable)
       assertFalse("${call.kiffId}: never Approve once", call.approvableOnce)
-      assertFalse("${call.kiffId}: no standing rule allows it", HoldAllow.allowable(call))
+      assertFalse("${call.kiffId}: no standing rule allows it", call.allowable)
     }
     assertNotNull("the mail read; only the amount didn't", shown.first { it.kiffId == "ce_amount" }.mail)
   }

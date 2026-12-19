@@ -719,8 +719,6 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     // The provider's API: Resend's unless the secret names another (email_api_base, https only). One it names that isn't
     // a usable https URL turns the email door off, never back to Resend with the other provider's key.
     const emailBase = emailAPIBase(k.email_api_base);
-    // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
-    cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
     // Whether the owner's own door message goes to their run at work (doors/steer.ts): off unless set, some accounts or all.
     cfg.ownerSteer = doorSteerFrom(process.env);
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {
@@ -881,7 +879,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

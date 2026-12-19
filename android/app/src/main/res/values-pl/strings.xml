@@ -557,7 +557,6 @@
     <string name="card_ended_on">Zakończona %1$s</string>
     <string name="card_ends">Kończy się</string>
     <string name="card_extra_room">+%1$s dodatkowego zapasu %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s dodatkowego zapasu "</string>
     <string name="card_extra_room_until">+%1$s dodatkowego zapasu do %2$s</string>
     <string name="card_figure_left">Zostało %1$s</string>
     <plurals name="card_heading">
@@ -574,7 +573,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Każde wywołanie najpierw pyta Ciebie</string>
     <string name="card_held_for_each">" dla każdego %1$s"</string>
-    <string name="card_held_for_each_join">" dla każdego "</string>
     <string name="card_held_for_item">" dla %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Ponad limit %1$s wywołania: to byłoby %2$s</item>
@@ -676,6 +674,7 @@
     <string name="card_window_this_week">w tym tygodniu</string>
     <string name="card_window_today">dziś</string>
     <string name="card_within_card">w ramach Card</string>
+    <string name="card_words_unread">Nie udało się odczytać opisu KIFF dla tej Card.</string>
     <string name="chat_answer_copy_label">Kopiuj tę odpowiedź</string>
     <string name="chat_answer_more">Więcej akcji</string>
     <string name="chat_answered_card_above">Wiadomość zamiast odpowiedzi</string>
@@ -1044,6 +1043,7 @@
     <string name="coach_improve_cant_find_work">Nie może znaleźć pracy, którą powinien wykonać</string>
     <string name="coach_improve_how_is_it_going">Jak mu idzie?</string>
     <string name="coach_improve_why_refused">Dlaczego coś zostało odrzucone lub jest oczekujące?</string>
+    <string name="coach_improve_a_taf">Ulepsz tafa</string>
     <string name="coach_improve_line">Powiedz, co powinno się zmienić, albo zapytaj, jak idzie. Tryb Coach zaczyna od tego, co zrobił %1$s i na co pozwala jego Card.</string>
     <string name="coach_improve_no_files">Pliki trafią do następnej wiadomości: najpierw wyślij tę, a potem je załącz.</string>
     <string name="coach_improve_taf">Ulepsz %1$s</string>
@@ -2607,6 +2607,7 @@
     <string name="record_extra_room">Dodatkowy zapas od Ciebie · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jego Card dostała zapas na tę sumę, do jej wyzerowania. Jeśli przekracza też limit na jedno wywołanie, wywołanie znowu jest z tego powodu oczekujące</string>
     <string name="record_filter_all">Wszystkie</string>
+    <string name="record_filter_all_activity">Cała aktywność</string>
     <string name="record_filter_done">Gotowe</string>
     <string name="record_filter_held">Oczekujące</string>
     <string name="record_filter_money_moved">Przelane środki</string>

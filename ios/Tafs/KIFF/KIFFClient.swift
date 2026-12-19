@@ -1740,6 +1740,11 @@ final class KIFFClient {
             /// floor, and counted.
             var kindUnknownFlag: LooseBool?
             var kindUnknown: Bool { kindUnknownFlag?.value == true }
+            /// The kinds KIFF lets the person sign this grant as (`kind_choices`, kiff/cloud `kindChoices`), least strict first.
+            /// KIFF's own list, never worked out here: on a `read` floor it never offers `write`, which KIFF won't issue. Read
+            /// leniently (`LooseList`): a value that isn't a list of words is none, and so no change is offered.
+            var kindChoicesList: LooseList?
+            var kindChoices: [String]? { kindChoicesList?.values }
             /// What KIFF does with the grant's calls on its Card (`gate`: none, closed, asks, limits, open or unknown), served by
             /// KIFF (kiff/cloud handlers/card_gate.go) and never worked out here; with, for an access gate (`gate_why: access`),
             /// what the tool's other calls get (`gate_else`), the values an opening holds for in KIFF's words (`gate_when`), and
@@ -1768,6 +1773,12 @@ final class KIFFClient {
             var toolClass: String? { toolClassText?.value }
             var kindFloor: String? { kindFloorText?.value }
             /// A string, or nothing when it's of another shape.
+            /// A list of words, read without ever failing the grant: anything but a list of strings is none.
+            struct LooseList: Decodable, Equatable {
+                let values: [String]?
+                init(_ values: [String]?) { self.values = values }
+                init(from decoder: Decoder) throws { values = try? decoder.singleValueContainer().decode([String].self) }
+            }
             struct Loose: Decodable, Equatable {
                 let value: String?
                 init(_ value: String?) { self.value = value }
@@ -1778,7 +1789,7 @@ final class KIFFClient {
             }
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
-                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown"
+                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown", kindChoicesList = "kind_choices"
                 case gateText = "gate", gateWhyText = "gate_why", gateElseText = "gate_else", gateWhenText = "gate_when", gateLimitText = "gate_limit", gateFromText = "gate_from"
             }
         }

@@ -8,9 +8,9 @@ struct TafsWatchApp: App {
     // The paired iPhone, or the demo's phone of fixed answers under `-watch-demo` (`WatchDemo`, for the UI tests).
     @StateObject private var needsYou = NeedsYouModel(phone: WatchDemo.phone, lock: WatchDemo.lock)
     @StateObject private var tafs = TafsModel(phone: WatchDemo.phone, lock: WatchDemo.lock)
-    /// v2 keeps one message for later on the watch (row 8), behind its switch; v1 keeps nothing.
+    /// One message is kept for later on the watch (row 8).
     @StateObject private var coach = CoachModel(phone: WatchDemo.phone, lock: WatchDemo.lock,
-                                                drafts: WatchV2.on ? FileDraftStore() : nil,
+                                                drafts: FileDraftStore(),
                                                 account: WatchDemo.on ? nil : .shared)
     /// v2's Inbox, kept on the watch while it has a passcode (step iv). The demo keeps it in its own folder, emptied at launch.
     @StateObject private var inbox = WatchDemo.on
@@ -38,30 +38,22 @@ struct TafsWatchApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-            if WatchV2.on, signIn.signedOutHere {
+            if signIn.signedOutHere {
                 // Signed out on this watch: only that, and Sign in with your phone. Nothing is read or sent.
                 SignedOutHereScreen(signIn: signIn)
-            } else if WatchV2.on {
-                // v2 (docs/watch-app.md, "Version 2"): Coach is home, then the Inbox, Your tafs and Account.
-                WatchPagesView(needsYou: needsYou, tafs: tafs, coach: coach, inbox: inbox, signOut: signOut)
             } else {
-                // Needs you first: it's why the wrist is looked at.
-                TabView {
-                    NeedsYouScreen(model: needsYou)
-                    TafsScreen(model: tafs)
-                    CoachScreen(model: coach)
-                }
-                .tabViewStyle(.verticalPage)
+                // docs/watch-app.md, "Version 2": Coach is home, then the Inbox, Your tafs and Account.
+                WatchPagesView(needsYou: needsYou, tafs: tafs, coach: coach, inbox: inbox, signOut: signOut)
             }
             }
-            // v2 (W7): Send and the microphone in the app's orange; everything else the system's grey.
-            .tint(WatchV2.on ? WatchLook.send : nil)
+            // W7: Send and the microphone in the app's orange; everything else the system's grey.
+            .tint(WatchLook.send)
             // The complication (row 24): Coach's home, listening. Signed out on this watch, nothing opens.
             // The phone's account changed: everything kept goes, as at sign-out here (`WatchAccountMark`); heard the same,
             // what was kept is shown.
             .onAppear(perform: listenToAccount)
             .onOpenURL { url in
-                guard ComplicationLink.isAsk(url), WatchV2.on, !signIn.signedOutHere else { return }
+                guard ComplicationLink.isAsk(url), !signIn.signedOutHere else { return }
                 coach.askFromComplication()
             }
         }
@@ -72,11 +64,11 @@ struct TafsWatchApp: App {
             // the phone's mark is heard again, and each page forgets what it showed (`WatchAccountMark.phase`).
             let newOpen = WatchAccountMark.shared.phase(phase)
             // Signed out on this watch: nothing is read, and there's nothing to forget.
-            if WatchV2.on, signIn.signedOutHere { return }
+            if signIn.signedOutHere { return }
             // In memory only: what was read goes once the app leaves the screen, and is read
             // again when it's back.
-            // v2's Inbox is kept only with a passcode: checked when the app is put away and opened again.
-            if WatchV2.on, phase == .background || phase == .active {
+            // The Inbox is kept only with a passcode: checked when the app is put away and opened again.
+            if phase == .background || phase == .active {
                 inbox.checkLock()
                 // And a message kept for later, by the same rule (row 8).
                 coach.checkLock()

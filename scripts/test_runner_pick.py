@@ -1,0 +1,150 @@
+"""runner_pick.py: our runner while one is free, GitHub's once the pool is full."""
+import io
+import os
+import re
+import sys
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
+
+# Run from the repository root too (android.yml's changes job): the script sits beside this test.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import runner_pick  # noqa: E402
+from runner_pick import asks, busy, decide, waiting
+
+
+def job(status, *labels):
+    return {"status": status, "labels": list(labels)}
+
+
+MAC = "cloud-mac-0123456789abcdef0123456789abcdef"
+UI = "cloud-mac-ui-0123456789abcdef0123456789abcdef"
+REL = "release-0123456789abcdef0123456789abcdef"
+
+
+class Asks(unittest.TestCase):
+    def test_cloud_mac_counts_ci_and_release_labels(self):
+        self.assertTrue(asks(job("queued", MAC), "cloud-mac"))
+        self.assertTrue(asks(job("queued", REL), "cloud-mac"))
+
+    def test_cloud_mac_leaves_out_the_ui_host_and_github(self):
+        self.assertFalse(asks(job("queued", UI), "cloud-mac"))
+        self.assertFalse(asks(job("queued", "macos-26"), "cloud-mac"))
+        self.assertFalse(asks(job("queued", "self-hosted", "pc-ci"), "cloud-mac"))
+
+    def test_pc_ci_is_its_label(self):
+        self.assertTrue(asks(job("queued", "self-hosted", "pc-ci"), "pc-ci"))
+        self.assertFalse(asks(job("queued", "ubuntu-latest"), "pc-ci"))
+        self.assertFalse(asks(job("queued"), "pc-ci"))
+
+
+class Decide(unittest.TestCase):
+    def test_free_slot_is_ours(self):
+        jobs = [job("in_progress", MAC), job("completed", MAC), job("queued", "macos-26")]
+        self.assertEqual(busy(jobs, "cloud-mac"), 1)
+        self.assertEqual(decide(jobs, "cloud-mac", 2)[0], "own")
+
+    def test_full_pool_goes_to_github(self):
+        jobs = [job("in_progress", MAC), job("queued", REL), job("queued", MAC)]
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "github")
+        self.assertIn("3 of 3", why)
+
+    def test_a_waiting_job_sends_the_next_to_github(self):
+        # One machine is free by count, but a job already waits for ours: the next one goes to GitHub at once.
+        jobs = [job("in_progress", MAC), job("queued", MAC)]
+        self.assertEqual(waiting(jobs, "cloud-mac"), 1)
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "github")
+        self.assertIn("1 waiting", why)
+
+    def test_free_machine_and_nothing_waiting_is_ours(self):
+        jobs = [job("in_progress", MAC), job("in_progress", REL), job("queued", "macos-26")]
+        self.assertEqual(waiting(jobs, "cloud-mac"), 0)
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "own")
+        self.assertIn("none waiting", why)
+
+    def test_every_machine_running_goes_to_github(self):
+        jobs = [job("in_progress", MAC)] * 3
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "github")
+
+    def test_a_waiting_job_on_another_pool_doesnt_count(self):
+        jobs = [job("queued", "macos-26"), job("queued", UI), job("queued", "self-hosted", "pc-ci")]
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "own")
+
+    def test_one_pc(self):
+        self.assertEqual(decide([], "pc-ci", 1)[0], "own")
+        self.assertEqual(decide([job("queued", "self-hosted", "pc-ci")], "pc-ci", 1)[0], "github")
+
+    def test_finished_jobs_dont_count(self):
+        jobs = [job("completed", MAC)] * 5
+        self.assertEqual(decide(jobs, "cloud-mac", 1)[0], "own")
+
+
+class Main(unittest.TestCase):
+    def run_main(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            runner_pick.main(argv)
+        return out.getvalue().strip(), err.getvalue()
+
+    @mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "kiff/tafs", "GITHUB_RUN_ID": "7"})
+    def test_a_failed_read_keeps_our_runner(self):
+        with mock.patch.object(runner_pick, "gh", side_effect=RuntimeError("rate limited")):
+            where, why = self.run_main(["x", "cloud-mac", "2", "ios.yml"])
+        self.assertEqual(where, "own")
+        self.assertIn("couldn't read", why)
+
+    @mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "kiff/tafs", "GITHUB_RUN_ID": "7"})
+    def test_this_run_is_left_out(self):
+        asked = []
+
+        def gh(path):
+            asked.append(path)
+            if "/workflows/" in path:
+                return {"workflow_runs": [{"id": 7}, {"id": 8}] if "in_progress" in path else []}
+            return {"jobs": [job("in_progress", MAC)]}
+        with mock.patch.object(runner_pick, "gh", side_effect=gh):
+            where, why = self.run_main(["x", "cloud-mac", "2", "ios.yml"])
+        self.assertEqual(where, "own")
+        self.assertIn("1 of 2", why)  # run 8's job only; run 7 (this run) would make it 2 of 2
+        self.assertFalse([p for p in asked if "/runs/7/" in p])
+
+    def test_bad_usage_exits(self):
+        with self.assertRaises(SystemExit):
+            runner_pick.main(["x", "cloud-mac", "two", "ios.yml"])
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def block(workflow, job):
+    with open(os.path.join(HERE, "..", ".github", "workflows", workflow), encoding="utf-8") as f:
+        text = f.read()
+    # The job's lines, up to the next job (a line at two spaces' indent: a key or a comment).
+    return re.split(r"\n\n  (?=[a-z#])", text.split("\n  %s:\n" % job, 1)[1], maxsplit=1)[0]
+
+
+class Wiring(unittest.TestCase):
+    def test_ios_overflows_only_a_pull_request(self):
+        b = block("ios.yml", "mac-label")
+        self.assertIn('[ "$EVENT" = pull_request ]', b)
+        self.assertNotIn('"$EVENT" = push', b)
+        self.assertNotIn("workflow_dispatch", b.split("run: |", 1)[1])
+        self.assertIn("ref: main", b)
+
+    def test_android_pick_keeps_its_guard_and_the_pc_on_a_failed_pick(self):
+        pick = block("android.yml", "pc-pick")
+        self.assertIn("vars.PC_CI == 'on' && github.event_name == 'pull_request'", pick)
+        self.assertIn("head.repo.full_name == 'kiff/tafs'", pick)
+        self.assertIn("dependabot[bot]", pick)
+        self.assertIn("working-directory: .", pick)
+        self.assertIn("ref: main", pick)
+        rb = block("android.yml", "release-build")
+        self.assertIn("needs.pc-pick.result == 'skipped' || needs.pc-pick.outputs.where == 'github'", rb)
+
+
+if __name__ == "__main__":
+    unittest.main()

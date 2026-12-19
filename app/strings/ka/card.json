@@ -52,7 +52,6 @@
   "card.ended_on": "დასრულდა {date}",
   "card.ends": "მთავრდება",
   "card.extra_room": "+{extra} დამატებითი სივრცე {window}",
-  "card.extra_room_prefix": "+{formatted} დამატებითი სივრცე ",
   "card.extra_room_until": "+{extra} დამატებითი სივრცე {ends}-მდე",
   "card.figure_left": "დარჩა: {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "ყოველი ზარი ჯერ გეკითხებათ",
   "card.held.for_each": " თითოეულისთვის: {name}",
-  "card.held.for_each_join": " თითოეულისთვის: ",
   "card.held.for_item": " ამისთვის: {item}",
   "card.held.over_count": {
     "one": "{count} ზარის ლიმიტს ზემოთ: ეს იქნებოდა {nth} ზარი",
@@ -154,5 +152,6 @@
   "card.window.this_month": "ამ თვეში",
   "card.window.this_week": "ამ კვირაში",
   "card.window.today": "დღეს",
-  "card.within_card": "Card-ის ფარგლებში"
+  "card.within_card": "Card-ის ფარგლებში",
+  "card.words_unread": "ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა."
 }

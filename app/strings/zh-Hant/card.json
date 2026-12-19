@@ -45,7 +45,6 @@
   "card.ended_on": "{date}結束",
   "card.ends": "結束",
   "card.extra_room": "{window}額外額度 +{extra}",
-  "card.extra_room_prefix": "額外額度 +{formatted} ",
   "card.extra_room_until": "額外額度 +{extra}，至 {ends}",
   "card.figure_left": "剩餘 {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "每次呼叫都會先詢問您",
   "card.held.for_each": "，每個{name}",
-  "card.held.for_each_join": "，每個",
   "card.held.for_item": "，{item}",
   "card.held.over_count": {
     "other": "超過它 {count} 次呼叫的上限：這會是第 {nth} 次"
@@ -139,5 +137,6 @@
   "card.window.this_month": "本月",
   "card.window.this_week": "本週",
   "card.window.today": "今天",
-  "card.within_card": "在 Card 範圍內"
+  "card.within_card": "在 Card 範圍內",
+  "card.words_unread": "無法讀取 KIFF 針對此 Card 的文字。"
 }

@@ -506,7 +506,6 @@
     <string name="card_ended_on">ສິ້ນສຸດ %1$s</string>
     <string name="card_ends">ສິ້ນສຸດ</string>
     <string name="card_extra_room">+%1$s ພື້ນທີ່ເພີ່ມ %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s ພື້ນທີ່ເພີ່ມ "</string>
     <string name="card_extra_room_until">+%1$s ພື້ນທີ່ເພີ່ມຈົນເຖິງ %2$s</string>
     <string name="card_figure_left">ເຫຼືອ %1$s</string>
     <plurals name="card_heading">
@@ -517,7 +516,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ທຸກການໂທຖາມທ່ານກ່ອນ</string>
     <string name="card_held_for_each">" ສຳລັບແຕ່ລະ %1$s"</string>
-    <string name="card_held_for_each_join">" ສຳລັບແຕ່ລະ "</string>
     <string name="card_held_for_item">" ສຳລັບ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">ເກີນຂີດຈຳກັດ %1$s ການໂທ: ນີ້ຈະເປັນ%2$s</item>
@@ -601,6 +599,7 @@
     <string name="card_window_this_week">ອາທິດນີ້</string>
     <string name="card_window_today">ມື້ນີ້</string>
     <string name="card_within_card">ພາຍໃນ Card</string>
+    <string name="card_words_unread">ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້.</string>
     <string name="chat_answer_copy_label">ສຳເນົາຄຳຕອບນີ້</string>
     <string name="chat_answer_more">ການກະທຳເພີ່ມ</string>
     <string name="chat_answered_card_above">ທ່ານໄດ້ຂຽນແທນ</string>
@@ -945,6 +944,7 @@
     <string name="coach_improve_cant_find_work">ມັນຊອກວຽກທີ່ຄວນເຮັດບໍ່ເຫັນ</string>
     <string name="coach_improve_how_is_it_going">ເປັນແນວໃດແລ້ວ?</string>
     <string name="coach_improve_why_refused">ເປັນຫຍັງບາງຢ່າງຈຶ່ງຖືກປະຕິເສດ ຫຼື ພັກໄວ້?</string>
+    <string name="coach_improve_a_taf">ປັບປຸງ taf</string>
     <string name="coach_improve_line">ບອກວ່າຄວນປ່ຽນຫຍັງ ຫຼື ຖາມວ່າເປັນແນວໃດແລ້ວ. ໂໝດ Coach ເລີ່ມຈາກສິ່ງທີ່ %1$s ເຮັດ ແລະ ສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.</string>
     <string name="coach_improve_no_files">ໄຟລ໌ໄປກັບຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ: ສົ່ງອັນນີ້ກ່ອນ ແລ້ວແນບໄຟລ໌.</string>
     <string name="coach_improve_taf">ປັບປຸງ %1$s</string>
@@ -2376,6 +2376,7 @@
     <string name="record_extra_room">ທ່ານເພີ່ມພື້ນທີ່ · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card ຂອງມັນໄດ້ພື້ນທີ່ສຳລັບຍອດລວມນີ້ ຈົນກວ່າຈະຕັ້ງໃໝ່. ຖ້າເກີນຂີດຈຳກັດຕໍ່ການໂທໜຶ່ງເທື່ອນຳ ການໂທຖືກພັກໄວ້ອີກສຳລັບອັນນັ້ນ</string>
     <string name="record_filter_all">ທັງໝົດ</string>
+    <string name="record_filter_all_activity">ກິດຈະກຳທັງໝົດ</string>
     <string name="record_filter_done">ສຳເລັດ</string>
     <string name="record_filter_held">ພັກໄວ້</string>
     <string name="record_filter_money_moved">ເງິນເຄື່ອນ</string>

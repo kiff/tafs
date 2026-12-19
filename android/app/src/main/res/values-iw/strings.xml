@@ -540,7 +540,6 @@
     <string name="card_ended_on">הסתיים ב-%1$s</string>
     <string name="card_ends">מסתיים</string>
     <string name="card_extra_room">+%1$s מקום נוסף %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s מקום נוסף "</string>
     <string name="card_extra_room_until">+%1$s מקום נוסף עד %2$s</string>
     <string name="card_figure_left">נותרו %1$s</string>
     <plurals name="card_heading">
@@ -555,7 +554,6 @@
     </plurals>
     <string name="card_held_each_call_asks">כל קריאה שואלת אותך קודם</string>
     <string name="card_held_for_each">" לכל %1$s"</string>
-    <string name="card_held_for_each_join">" לכל "</string>
     <string name="card_held_for_item">" עבור %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">מעבר למגבלה של קריאה אחת: זו תהיה ה-%2$s</item>
@@ -651,6 +649,7 @@
     <string name="card_window_this_week">השבוע</string>
     <string name="card_window_today">היום</string>
     <string name="card_within_card">בתוך ה-Card</string>
+    <string name="card_words_unread">לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה.</string>
     <string name="chat_answer_copy_label">העתקת התשובה הזו</string>
     <string name="chat_answer_more">פעולות נוספות</string>
     <string name="chat_answered_card_above">נכתבה הודעה במקום זאת</string>
@@ -1011,6 +1010,7 @@
     <string name="coach_improve_cant_find_work">הוא לא מוצא את העבודה שהוא אמור לעשות</string>
     <string name="coach_improve_how_is_it_going">איך זה מתקדם?</string>
     <string name="coach_improve_why_refused">למה משהו נדחה או הוחזק?</string>
+    <string name="coach_improve_a_taf">שיפור taf</string>
     <string name="coach_improve_line">אפשר לומר מה צריך להשתנות, או לשאול איך זה מתקדם. מצב Coach מתחיל ממה ש-%1$s עשה ומה שה-Card שלו מתיר.</string>
     <string name="coach_improve_no_files">קבצים הולכים עם ההודעה הבאה שלך: קודם לשלוח את זו, ואז לצרף אותם.</string>
     <string name="coach_improve_taf">שיפור %1$s</string>
@@ -2530,6 +2530,7 @@
     <string name="record_extra_room">מקום נוסף על ידך · %1$s · %2$s</string>
     <string name="record_extra_room_detail">ה-Card שלו קיבל את המקום לסכום הכולל הזה, עד שיתאפס. אם הקריאה חורגת גם ממגבלה לקריאה אחת, היא מוחזקת שוב בגללה</string>
     <string name="record_filter_all">הכול</string>
+    <string name="record_filter_all_activity">כל הפעילות</string>
     <string name="record_filter_done">בוצע</string>
     <string name="record_filter_held">מוחזק</string>
     <string name="record_filter_money_moved">כסף הועבר</string>

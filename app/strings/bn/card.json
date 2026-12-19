@@ -52,7 +52,6 @@
   "card.ended_on": "{date} শেষ হয়েছে",
   "card.ends": "শেষ হয়",
   "card.extra_room": "+{extra} বাড়তি জায়গা {window}",
-  "card.extra_room_prefix": "+{formatted} বাড়তি জায়গা ",
   "card.extra_room_until": "+{extra} বাড়তি জায়গা {ends} পর্যন্ত",
   "card.figure_left": "{figure} বাকি",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে",
   "card.held.for_each": " প্রতিটি {name}-এর জন্য",
-  "card.held.for_each_join": " প্রতিটির জন্য ",
   "card.held.for_item": " {item}-এর জন্য",
   "card.held.over_count": {
     "one": "{count}টি কলের সীমা ছাড়িয়ে: এটি হবে {nth}",
@@ -154,5 +152,6 @@
   "card.window.this_month": "এই মাসে",
   "card.window.this_week": "এই সপ্তাহে",
   "card.window.today": "আজ",
-  "card.within_card": "Card-এর মধ্যে"
+  "card.within_card": "Card-এর মধ্যে",
+  "card.words_unread": "এই Card-এর জন্য KIFF-এর কথা পড়া যায়নি।"
 }
