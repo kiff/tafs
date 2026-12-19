@@ -60,7 +60,8 @@ test("the Record: by day, newest first, a day's reads folded under All, the chip
   assert.equal(await p.getAttribute("#record-search", "placeholder"), "Search by order, invoice, amount or action");
   const titles = await p.$$eval(".day-title", (x) => x.map((t) => t.textContent));
   assert.equal(titles.length, 3);
-  assert.match(titles[0], /^TODAY · [A-Z]{3} \d+$/);
+  // The day spent €150 (r1, Money moved, in tafs's own currency table): its heading says so, in capitals.
+  assert.match(titles[0], /^TODAY · [A-Z]{3} \d+ · €150 SPENT$/);
   assert.match(titles[1], /^YESTERDAY · [A-Z]{3} \d+$/);
   assert.match(titles[2], /^[A-Z]+DAY · [A-Z]{3} \d+$/);
   // Today's two reads fold into one line; Show draws them, Hide folds them again.

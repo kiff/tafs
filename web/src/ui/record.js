@@ -4,7 +4,9 @@
 
 import { h } from "./dom.js";
 import { FILTERS, days, dayHeading, dayTitle, keeping, only, opensSheet, pageIsEmpty, shown, tone } from "../record.js";
-import { isWaiting, line } from "../recordlines.js";
+import { isWaiting, line, spentWords } from "../recordlines.js";
+// ISO 4217's digits, tafs's one table: what a day's spent sum takes as money (never the browser's list).
+import currencies from "../../../vectors/currency-digits.json" with { type: "json" };
 import { receiptSheet } from "./receipt.js";
 
 const COLORS = 8;
@@ -89,7 +91,7 @@ function chips({ w, tafs, taf, filter, on }) {
 function dayView(day, { w, tafs, lang, timeZone, now, openReads, held, on }) {
   const open = openReads.has(day.day);
   return h("section", { class: "record-day", "data-day": day.day },
-    h("h2", { class: "day-title" }, dayHeading(dayTitle(day.day, { now, timeZone, lang, w }), undefined, lang)),
+    h("h2", { class: "day-title" }, dayHeading(dayTitle(day.day, { now, timeZone, lang, w }), spentWords([...day.entries, ...day.reads], currencies.digits, w), lang)),
     [...day.entries, ...(open ? day.reads : [])].map((e) => row(e, { w, tafs, held, on })),
     day.reads.length
       ? h("button", { class: "quiet reads", type: "button", "aria-expanded": open ? "true" : "false", onclick: () => on.reads(day.day) },

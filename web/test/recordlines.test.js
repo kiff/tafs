@@ -109,3 +109,24 @@ test("KIFF's held list, by proposal: a Card unit request isn't a held call; a li
   assert.equal(heldProposals({}), undefined);
   assert.deepEqual([...heldProposals({ exceptions: [] })], []);
 });
+
+import { spent, spentWords } from "../src/recordlines.js";
+import currencies from "../../vectors/currency-digits.json" with { type: "json" };
+test("a day's spent sum, as the Mac's: per currency in the order met, exact, only what Money moved keeps, only ISO money", async () => {
+  const en = await wordsIn("en");
+  const fr = await wordsIn("fr");
+  const moved = (value, unit, kind = "done") => entry(kind, { amount: { value, unit } });
+  const day = [moved("150.00", "EUR"), moved("20", "USD"), moved("20.5", "EUR"), moved("0.1", "EUR"), moved("999", "EUR", "refused"),
+    moved("3", "XAU"), moved("7", "calls"), moved("1e3", "EUR"), entry("done", {}, "d", { amount_text: undefined })];
+  assert.deepEqual(spent(day, currencies.digits).map((s) => [s.unit, String(s.minor), s.scale]), [["EUR", "17060", 2], ["USD", "20", 0]]);
+  const line = spentWords(day, currencies.digits, en);
+  assert.equal(line, "€170.60 + $20 spent");
+  assert.ok(line.indexOf("€") < line.indexOf("$"));
+  const french = spentWords(day, currencies.digits, fr);
+  assert.ok(french.includes("170,60") && !french.includes("spent"), french);
+  assert.equal(spentWords([], currencies.digits, en), undefined);
+  // Exact where a float isn't (0.1 + 0.2), at its parts' decimals, as the Mac writes it.
+  assert.equal(spentWords([moved("0.1", "EUR"), moved("0.2", "EUR")], currencies.digits, en), "€0.3 spent");
+  // A fund code keeps its digits; a code ISO doesn't list isn't money.
+  assert.equal(spent([moved("1.2345", "CLF"), moved("5", "HRK")], currencies.digits).map((s) => s.unit).join(), "CLF");
+});

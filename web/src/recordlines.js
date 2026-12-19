@@ -2,6 +2,9 @@
 // tool, the receipt sheet's facts, and the checks a line is held against. Every word is a Strings key's or KIFF's and tafs
 // cloud's as sent.
 
+import { keeps } from "./record.js";
+import { written } from "./overview.js";
+
 /** Who answered, in words: "you", or by KIFF's role for them ("an admin"), never who they are. */
 export function answerer(e, w) {
   if (e.answeredByYou) return w("record.answerer.you");
@@ -153,4 +156,35 @@ export function heldProposals(answer) {
     out.add(typeof c.proposal_id === "string" && c.proposal_id ? c.proposal_id : c.id);
   }
   return out;
+}
+
+/**
+ * The money a day moved, as the Mac's `Record.spent`: a sum for each currency, in the order first met, of the calls Money
+ * moved keeps, each at the larger number of decimals of its parts. A unit ISO 4217 gives no digits (a metal, the SDR, a
+ * count of anything) isn't money and isn't summed: `digits` is tafs's own table (`vectors/currency-digits.json`), never
+ * the browser's list. Sums are exact (BigInt); one past what a number writes exactly is left out, never drawn wrong.
+ */
+export function spent(entries, digits) {
+  const sums = new Map();
+  for (const e of entries) {
+    if (!keeps("money_moved", e) || !e.amount?.unit || !Object.hasOwn(digits, e.amount.unit)) continue;
+    const m = /^(-?)([0-9]{1,15})(?:\.([0-9]{1,6}))?$/.exec(e.amount.value);
+    if (!m) continue;
+    const scale = (m[3] ?? "").length;
+    const minor = BigInt(m[1] + m[2] + (m[3] ?? ""));
+    const sum = sums.get(e.amount.unit);
+    if (!sum) { sums.set(e.amount.unit, { minor, scale }); continue; }
+    const to = Math.max(sum.scale, scale);
+    const at = (x) => x.minor * 10n ** BigInt(to - x.scale);
+    sums.set(e.amount.unit, { minor: at(sum) + at({ minor, scale }), scale: to });
+  }
+  return [...sums].map(([unit, s]) => ({ unit, ...s }));
+}
+
+/** "€190.50 + $20 spent", as the Mac's `spentWords`; undefined when the day moved no money. */
+export function spentWords(entries, digits, w) {
+  const sums = spent(entries, digits)
+    .filter((s) => s.minor <= BigInt(Number.MAX_SAFE_INTEGER) && s.minor >= -BigInt(Number.MAX_SAFE_INTEGER))
+    .map((s) => written({ minor: Number(s.minor), scale: s.scale, unit: s.unit }, w.lang));
+  return sums.length ? w("record.day_spent", { amount: sums.join(" + ") }) : undefined;
 }

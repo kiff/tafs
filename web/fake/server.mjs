@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/"];
+const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/", "vectors/currency-digits.json"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
 
 /** KIFF's held calls for the fake: a refund over its Card, a purchase, and one that doesn't read. */

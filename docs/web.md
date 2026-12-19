@@ -334,7 +334,13 @@ sidebar's Record row.
     the line stays reported while the Record is open, and the sidebar is read again; a failure says nothing changed.
   - **Left out:** the receipt's Chrome step pictures ("See the page before this step"). planque's read of them needs a
     device-key signature, and the browser signs nothing beyond its reads and Refuse.
-- **Not yet:** a day's spent sum, and Export receipts.
+- **A day's spent sum** (`spentWords`, the Mac's `Record.spent`): beside the day's heading, what the day's calls
+  moved, by currency in the order first met, as "€170.60 + $20 spent" in the shared words (`record.day_spent`). Only
+  calls Money moved keeps count, summed exactly (never in floating point), each at the larger number of decimals of its
+  parts. A unit with no ISO 4217 digits in the shared `vectors/currency-digits.json` (a metal, the SDR) isn't money and
+  isn't summed, and a sum too large to write exactly is left out rather than drawn wrong. A day that moved no money
+  shows no sum.
+- **Not yet:** Export receipts.
 
 ## Chats
 
