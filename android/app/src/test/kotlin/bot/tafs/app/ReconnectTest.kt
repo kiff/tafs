@@ -93,6 +93,9 @@ class ReconnectTest {
     fun ref(entry: String) = Brief.parse("""{"decisions":[{"id":"connection:id_a-1:Outlook","question":"Outlook needs you to sign in again.","meanwhile":"Refunds waits.",
       "answers":[{"words":"Sign in again","answer":"sign_in"}],"urgent":true,"ref":{"kind":"connection","id":"Outlook","taf":"id_a-1"$entry}}],"words":{"title":"Your brief"}}""").decisions.single().ref
     assertEquals("outlook@1", ref(",\"entry\":\"outlook@1\"").entry)
+    assertEquals("g_rae", ref(",\"entry\":\"outlook@1\",\"grant\":\"g_rae\"").grant)
+    assertNull(ref(",\"grant\":\"\"").grant)
+    assertNull(ref("").grant)
     assertNull(ref(",\"entry\":\"\"").entry)
     assertNull(ref("").entry)
   }
@@ -100,7 +103,7 @@ class ReconnectTest {
   @Test fun signInAgainWithAnEntryStartsThatAppsSignInOnConnectApps() = runTest {
     val m = model(backgroundScope)
     val before = sends()
-    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
     assertEquals("Connect apps opens at once", AppRoute.AccountApps, m.state.value.requestedRoute?.route)
     assertNull("nothing starts before Connect apps lists it", m.state.value.listApproval)
     // Connect apps reads its list as it opens.
@@ -111,12 +114,32 @@ class ReconnectTest {
     assertEquals("no new connection is started", before, sends())
   }
 
+  // Two tafs on one app: the row may carry the other taf's grant. Only the grant tafs cloud names for this taf opens a sheet,
+  // and with none named nothing does: the person picks the row.
+  @Test fun signInAgainOpensOnlyTheGrantTafsCloudNamesForTheTaf() = runTest {
+    val m = model(backgroundScope)
+    val before = sends()
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", null)
+    transport.answer(apps, 200, listing())
+    m.loadConnectApps()
+    advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
+    runCurrent()
+    assertEquals(AppRoute.AccountApps, m.state.value.requestedRoute?.route)
+    assertNull("no grant named: no sheet, whatever the row carries", m.state.value.listApproval)
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_mine")
+    m.loadConnectApps()
+    advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
+    runCurrent()
+    assertNull("the row's grant is another taf's: never opened", m.state.value.listApproval)
+    assertEquals("nothing is sent", before, sends())
+  }
+
   @Test fun signInAgainWithNoEntryOpensConnectAppsAndStartsNothing() = runTest {
     val m = model(backgroundScope)
     transport.answer(apps, 200, listing())
     m.loadConnectApps()
     val before = sends()
-    m.signInAgainOnConnectApps(null, "taf_1")
+    m.signInAgainOnConnectApps(null, "taf_1", "g_out")
     advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
     runCurrent()
     assertEquals(AppRoute.AccountApps, m.state.value.requestedRoute?.route)
@@ -127,7 +150,7 @@ class ReconnectTest {
   @Test fun anEntryConnectAppsDoesntListLeavesConnectAppsAsItIs() = runTest {
     val m = model(backgroundScope)
     transport.answer(apps, 200, listing(entry = "gmail@1"))
-    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
     m.loadConnectApps()
     advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
     runCurrent()
@@ -143,7 +166,7 @@ class ReconnectTest {
   // never a new connection.
   @Test fun aRowThatNoLongerNeedsSigningInAgainNeverStartsANewConnection() = runTest {
     val m = model(backgroundScope)
-    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
     transport.answer(apps, 200, """{"apps":[{"entry":"outlook@1","vendor":"Outlook","title":"Outlook","state":"connected","grant":"g_out"}]}""")
     m.loadConnectApps()
     advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
@@ -159,7 +182,7 @@ class ReconnectTest {
     m.loadConnectApps()
     assertEquals("the earlier read says it needs signing in again", "needs_reconnect", m.state.value.connectApps?.apps?.first()?.state)
     transport.answer(apps, 200, """{"apps":[{"entry":"outlook@1","vendor":"Outlook","title":"Outlook","state":"connected","grant":"g_out"}]}""")
-    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
     runCurrent()
     advanceTimeBy(AppModel.SIGN_IN_AGAIN_WAIT_MS + 1)
     runCurrent()
@@ -169,7 +192,7 @@ class ReconnectTest {
 
   @Test fun closingConnectAppsEndsTheWaitSoNothingOpensLater() = runTest {
     val m = model(backgroundScope)
-    m.signInAgainOnConnectApps("outlook@1", "taf_1")
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
     m.endConnectAppsSignIn()
     transport.answer(apps, 200, listing())
     m.loadConnectApps()
@@ -180,14 +203,14 @@ class ReconnectTest {
   @Test fun yourBriefsSignInAgainStartsTheSignInByItsEntry() = runTest {
     val m = model(backgroundScope)
     val decision = Brief.Decision(id = "connection:taf_1:Outlook", question = "Outlook needs you to sign in again.",
-      answers = listOf(Brief.Answer(words = "Sign in again", answer = "sign_in")), ref = Brief.Ref("connection", "Outlook", "taf_1", "outlook@1"))
+      answers = listOf(Brief.Answer(words = "Sign in again", answer = "sign_in")), ref = Brief.Ref("connection", "Outlook", "taf_1", "outlook@1", "g_out"))
     m.answerBrief(decision, decision.answers[0])
     assertEquals(AppRoute.AccountApps, m.state.value.requestedRoute?.route)
     assertNull("never drawn over the brief", m.state.value.briefOpen)
     transport.answer(apps, 200, listing())
     m.loadConnectApps()
     runCurrent()
-    assertEquals("g_out", m.state.value.listApproval)
+    assertEquals("the grant the brief names", "g_out", m.state.value.listApproval)
   }
 
   @Test fun needsYousRowSaysTafsCloudsWordsAndItsButtonSignsInAgain() {
