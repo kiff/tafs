@@ -72,10 +72,8 @@ class HeldMovesTest {
     val unread = heldNoReason("""{"read":false}""")
     val nullMoves = heldNoReason("null")
     val none = heldNoReason(null)
-    // The fixture does build the parameters' figure, where KIFF sends no `moves` (absent or null).
-    assertTrue(none.reason, none.reason.contains("9,999") || none.reason.contains("9999"))
-    assertTrue(nullMoves.reason, nullMoves.reason.contains("9,999") || nullMoves.reason.contains("9999"))
-    for (call in listOf(read, unread)) assertFalse(call.reason, call.reason.contains("999"))
+    // The app works no figure out of the call's parameters for its reason, with KIFF's `moves` or without them.
+    for (call in listOf(read, unread, nullMoves, none)) assertFalse(call.reason, call.reason.contains("999"))
   }
 
   @Test fun anAmountKiffReadIsDrawnInKiffsWordsAndSaidWithItsLabel() {

@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "호출할 때마다 먼저 나에게 묻습니다",
   "card.held.for_each": " ({name}별)",
-  "card.held.for_each_join": " · ",
   "card.held.for_item": " ({item})",
   "card.held.over_count": {
     "other": "호출 {count}회 한도 초과: 이번이 {nth}번째입니다"

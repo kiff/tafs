@@ -43,13 +43,8 @@ android {
     debug {
       // The timing line on a result (listen, receipt, result), for the owner's test of the internal build.
       buildConfigField("boolean", "TIMING", "true")
-      // v2 stays off in debug builds and in the unit tests: they pass it where they need it (docs/watch-wear.md, Version 2).
-      buildConfigField("boolean", "WATCH_V2", "false")
       // The app's own recording (Play and Pause) stays off: the system's recognizer hears the watch's microphone.
       buildConfigField("boolean", "KEEP_AUDIO", "false")
-      // Coach's conversation kept on the watch across opens (docs/watch-wear.md, "What the watch keeps"): on in debug builds,
-      // whose unit tests pass a store where they need one.
-      buildConfigField("boolean", "KEEP_THREADS", "true")
     }
     release {
       // Only an internal build asks for it: a test version ("-test"), a timing version ("-timing": the timings and the link's
@@ -57,17 +52,11 @@ android {
       val name = defaultConfig.versionName.orEmpty()
       val timing = name.endsWith("-test") || name.endsWith("-timing") || System.getenv("TAFS_WATCH_TIMING") == "1" || project.hasProperty("watchTiming")
       buildConfigField("boolean", "TIMING", timing.toString())
-      // Wear v2 (docs/watch-wear.md, Version 2): on in every release build since 0.4.0, the version the owner tested on a
-      // Galaxy Watch 5 and sends to Play's review.
-      buildConfigField("boolean", "WATCH_V2", "true")
       // The app's own recording, for Play and Pause on the review: only in a test version ("-test") or with TAFS_WATCH_AUDIO=1,
       // until a watch's probe line shows the recognizer takes the app's audio. Off, the review is the words alone and the watch
       // keeps no recording (docs/watch-wear.md, "What the watch keeps").
       val audio = defaultConfig.versionName.orEmpty().endsWith("-test") || System.getenv("TAFS_WATCH_AUDIO") == "1"
       buildConfigField("boolean", "KEEP_AUDIO", audio.toString())
-      // The chats kept on the watch across opens (docs/watch-wear.md, "What the watch keeps"): on in every release build from
-      // 0.4.8, with the owner's yes and the Privacy page's line for watch threads (as the Apple Watch's kept threads).
-      buildConfigField("boolean", "KEEP_THREADS", "true")
       if (uploadKeystore != null) signingConfig = signingConfigs.getByName("upload")
       isMinifyEnabled = true
       isShrinkResources = true

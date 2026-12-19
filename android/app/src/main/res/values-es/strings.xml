@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Este ordenador no puede pedir nada a %1$s por ahora.</string>
     <string name="approval_ask_paused_row">En pausa: en una hora, tres de sus peticiones se rechazaron, quedaron sin respuesta o se cancelaron.</string>
     <string name="approval_ask_paused_unnamed">Este ordenador no puede pedir nada a tu teléfono por ahora.</string>
+    <string name="approval_ask_stale">La solicitud cambió mientras esperaba en %1$s. No se aprobó nada: vuelve a pedirla para ver la nueva.</string>
+    <string name="approval_ask_stale_asker">Esta solicitud cambió después de que %1$s la pidiera. No se aprobó nada: vuelve a pedirla desde %1$s para ver la nueva.</string>
+    <string name="approval_ask_stale_unnamed">La solicitud cambió mientras esperaba en tu teléfono. No se aprobó nada: vuelve a pedirla para ver la nueva.</string>
     <string name="approval_ask_wait_left">Confírmalo con tu cara o tu huella. Quedan %1$s.</string>
     <string name="approval_asked_from_device">Esto viene de %1$s.</string>
     <string name="approval_biometry_face">el desbloqueo facial</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">Se agotó el tiempo de la comprobación de huella. Vuelve a intentarlo.</string>
     <string name="approval_continue_without">Continuar sin aprobaciones</string>
     <string name="approval_device_can_not_approve_approve">Este dispositivo no puede aprobar. Aprueba en otro dispositivo con la sesión iniciada en tu cuenta.</string>
+    <string name="approval_device_can_not_approve_phone">Este dispositivo no puede aprobar esto. Apruébalo en tu teléfono.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s no te reconoció, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
@@ -532,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Cada llamada te pregunta primero</string>
     <string name="card_held_for_each">" por cada %1$s"</string>
-    <string name="card_held_for_each_join">" por cada "</string>
     <string name="card_held_for_item">" para %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Supera su límite de %1$s llamada: esta sería la %2$s</item>

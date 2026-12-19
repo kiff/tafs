@@ -1,0 +1,3 @@
+- **Android: "Allow this from now on" is offered where KIFF says a Card change can lift the hold.** The app no longer works it out itself; with no answer from KIFF, it isn't offered.
+- **Android: the kinds you may pick for a tool are KIFF's,** as KIFF serves them on each grant. A tool that only reads is never offered a kind KIFF wouldn't issue for it.
+- **Android: a Card shows what's left as KIFF says it,** never the limit minus what's used, so calls the tool refused and past-limit totals read as KIFF counts them.
