@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">भ्वाइस कल योजनासँगै आउँछन्। आफ्ना taf सँग कुरा गर्न एउटा योजना छान्नुहोस्।</string>
     <string name="voice_call_note_label">आवाजको टिप्पणी · तपाईंको taf लाई पठाइँदैन</string>
     <string name="voice_call_only_output">अहिलेलाई %1$s मात्र छ। यहाँ छान्न हेडफोन वा AirPods जोड्नुहोस्।</string>
+    <string name="voice_call_only_output_headphones">अहिलेलाई %1$s मात्र छ। यहाँ छान्न हेडफोन जोड्नुहोस्।</string>
     <string name="voice_call_output_phone">फोन</string>
     <string name="voice_call_output_speaker">स्पिकर</string>
     <string name="voice_call_speaking">बोल्दैछ…</string>

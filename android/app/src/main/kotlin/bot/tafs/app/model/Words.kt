@@ -3646,6 +3646,7 @@ object Words {
       val noPlan: String get() = Res.s(R.string.voice_call_no_plan)
       val noteLabel: String get() = Res.s(R.string.voice_call_note_label)
       fun onlyOutput(output: String): String = Res.s(R.string.voice_call_only_output, output)
+      fun onlyOutputHeadphones(output: String): String = Res.s(R.string.voice_call_only_output_headphones, output)
       val outputPhone: String get() = Res.s(R.string.voice_call_output_phone)
       val outputSpeaker: String get() = Res.s(R.string.voice_call_output_speaker)
       val speaking: String get() = Res.s(R.string.voice_call_speaking)

@@ -36,6 +36,7 @@
   "voice.call.no_plan": "Glasovni pozivi dolaze uz plan. Izaberite ga da biste razgovarali sa svojim tafovima.",
   "voice.call.note_label": "Beleška glasa · ne šalje se vašem tafu",
   "voice.call.only_output": "Zasad je dostupno samo {output}. Povežite slušalice ili AirPods da biste ih izabrali ovde.",
+  "voice.call.only_output_headphones": "Zasad je dostupno samo {output}. Povežite slušalice da biste ih izabrali ovde.",
   "voice.call.output_phone": "Telefon",
   "voice.call.output_speaker": "Zvučnik",
   "voice.call.speaking": "Govori…",

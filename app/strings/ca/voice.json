@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Les trucades de veu formen part d'un pla. Tria'n un per parlar amb els teus taf.",
   "voice.call.note_label": "Nota de la veu · no s'envia al teu taf",
   "voice.call.only_output": "De moment només hi ha {output}. Connecta uns auriculars o uns AirPods per triar-los aquí.",
+  "voice.call.only_output_headphones": "De moment només hi ha {output}. Connecta uns auriculars per triar-los aquí.",
   "voice.call.output_phone": "Telèfon",
   "voice.call.output_speaker": "Altaveu",
   "voice.call.speaking": "Parlant…",

@@ -3513,6 +3513,7 @@
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
     <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
     <string name="voice_call_only_output">Pagaidām ir tikai %1$s. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit.</string>
+    <string name="voice_call_only_output_headphones">Pagaidām ir tikai %1$s. Pievieno austiņas, lai tās izvēlētos šeit.</string>
     <string name="voice_call_output_phone">Tālrunis</string>
     <string name="voice_call_output_speaker">Skaļrunis</string>
     <string name="voice_call_speaking">Runā…</string>

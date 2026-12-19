@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin.</string>
     <string name="voice_call_note_label">Səsin qeydi · taf-ınıza göndərilmir</string>
     <string name="voice_call_only_output">Hələlik yalnız %1$s var. Onları burada seçmək üçün qulaqlıq və ya AirPods qoşun.</string>
+    <string name="voice_call_only_output_headphones">Hələlik yalnız %1$s var. Onları burada seçmək üçün qulaqlıq qoşun.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Dinamik</string>
     <string name="voice_call_speaking">Danışır…</string>
