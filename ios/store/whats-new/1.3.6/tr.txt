@@ -1,0 +1,33 @@
+Her gün aynı işler birikir. Gece boyunca bekletilen bir destek talebi kızgın bir müşteriye dönüşür. Bir gün bekleyen potansiyel müşteri başka yerden alır. Kimsenin bahsetmediği geciken bir kargo, iade talebine dönüşür.
+
+tafs ile bu işleri devredersiniz. İşi Coach'a kendi sözlerinizle anlatın ya da hazır bir iş seçin. tafs'taki yapay zekâ asistanı Coach, uygulamalarınızı bağlar ve bir taf oluşturur: o işi her gün yapan bir yapay zekâ ajanı ya da yapay zekâ ekip arkadaşı. Böylece zamanınızı gerçekten keyif aldığınız işe ayırırsınız.
+
+NEDEN ONA İZİN VEREBİLİRSİNİZ
+Her taf, imzaladığınız bir Card içinde çalışır: kendi başına ne yaptığı, önce size ne sorduğu ve asla ne yapmadığı. Her eylem, uygulamalarınıza ulaşmadan önce yapay zekânın dışında KIFF tarafından Card'ına göre kontrol edilir. Hiçbir e-posta hilesi ya da zekice bir istem onu sınırlarınızın ötesine itemez. Büyük her şey, Face ID ya da Touch ID ile vereceğiniz “evet”i bekler. Yanıt yoksa cevap hayırdır.
+
+BUGÜN DEVREDEBİLECEĞİNİZ İŞLER
+• Hiçbir talep beklemez: her destek talebini aynı gün yanıtlar ve para vaat eden her şeyi size iletir.
+• Yavaş yanıt yüzünden müşteri adayı kaybetmeyin: her yeni form kaydını bir fırsata dönüştürür ve bir saat içinde ilk yanıtı gönderir.
+• Müşterilere onlar sormadan haber verin: kargo geciktiğinde onları uyarır. Yeniden gönderimler “evet”inizi bekler.
+• İptal eden müşterileri tutun: Card'ınızın izin verdiğini sunar, fazlası sizi bekler.
+Daha fazlası yolda: mağazanızdan gelen sipariş sorularını yanıtlamak, yeni katılanlara uygulamalarını vermek ve ayrılanlardan kaldırmak, rezervasyonlar ve makbuzlar. Her sınırı siz değiştirebilirsiniz.
+
+NELER GÖRÜRSÜNÜZ
+• Sizi bekliyor: “evet”inizi bekleyenler.
+• Kayıt: taf'larınızın yaptığı her şey, en yenisi önce, gerçekleşen her eylem için bir makbuzla.
+• Sohbet: bir taf'a ne yaptığını sorun ya da neyi farklı yapmasını istediğinizi söyleyin ve işini ilerledikçe izleyin.
+• Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
+
+1.3.6'TEKİ YENİLİKLER
+• Bir uygulamanın giriş sayfası, paylaşım sayfası veya bir arama için tafs'tan ayrıldığınızda Face ID veya Touch ID artık sona ermiyor, böylece bir uygulamayı bağlamak iki kez değil, bir kez soruyor. Son dokunuşunuzdan yaklaşık beş dakika sonra sona erer.
+• Kendi başına onaylayamayan bir bilgisayar, bu cihazdan bir Coach bağlantısını onaylamasını isteyebilir. Bu cihaz bağlantıyı kendi okumasından gösterir ve Face ID veya Touch ID ile onaylar, yalnızca istek kendisinin göndereceği istekle tam olarak aynıysa.
+• Kabul ettiklerinizden oluşturulan Card'ları onaylarken önce her Card için KIFF'in kendi önizlemesi gösterilir, ardından oluşturulmadan önce Face ID veya Touch ID bir kez daha istenir.
+• Bir Card'da kalan, KIFF'in kendi rakamıdır, bu yüzden asla sıfırın altına düşemez.
+• "Buna bundan sonra izin ver" yalnızca KIFF, Card'da bir değişikliğin çağrının devam etmesine izin verdiğini söylediğinde sunulur.
+
+1.3.5'TEKİ YENİLİKLER
+• Coach'tan bir uygulamada oturum açmak artık yeni bir hesapta da çalışır: önce bu cihaz tek bir Face ID ya da Touch ID ile hesabınız için hazırlanır, ardından uygulamanın oturum açma ekranı açılır.
+• Coach'un ilk başlangıcı yalnızca KIFF'in tam olarak onayladığınız şey için yazdığı satırları gösterir ve yalnızca onları imzalar. Bir şey farklıysa hiçbir şey gönderilmez.
+• Bir sonuçtaki Sesli oku artık duyulur, dikteden sonra da.
+• "Yanıt süresi" bugün değilse günü de söyler.
+• Kayıtlı bir oturum açma bilgisini dolduracak bir adım artık yalnızca Reddet sunulmasının gerçek nedenini söyler: tafs kayıtlı oturum açma bilgisinin doldurulmasına izin vermez.

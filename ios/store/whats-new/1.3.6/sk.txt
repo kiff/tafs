@@ -1,0 +1,33 @@
+Každý deň sa hromadí rovnaká práca. Tiket, ktorý zostane do rána, sa zmení na nahnevaného zákazníka. Záujemca, ktorý čaká deň, nakúpi inde. Oneskorená zásielka, o ktorej nikto nič nepovie, sa zmení na žiadosť o vrátenie peňazí.
+
+S tafs túto prácu odovzdáte. Opíšte úlohu vlastnými slovami v Coach, alebo vyberte hotovú. Coach, AI asistent v tafs, prepojí vaše aplikácie a zostaví taf: AI agenta alebo AI kolegu, ktorý tú prácu robí každý deň, takže svoj čas venujete práci, ktorá vás naozaj baví.
+
+PREČO TO MÔŽETE ZVERIŤ
+Každý taf pracuje v medziach Card s vaším podpisom: čo robí sám, na čo sa vás najprv opýta a čo nerobí nikdy. Každú akciu KIFF overí voči Card tafu, mimo AI, ešte predtým, než sa dostane k vašim aplikáciám. Žiadny e-mailový trik ani šikovný prompt ho nedostane cez vaše limity. Čokoľvek veľké čaká na vaše áno, potvrdené cez Face ID alebo Touch ID. Žiadna odpoveď znamená nie.
+
+PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
+• Žiadny tiket nečaká: potvrdí každý tiket podpory ešte v ten deň a všetko, čo sľubuje peniaze, odovzdá vám.
+• Žiadny záujemca vám neujde pre pomalú odpoveď: z každého nového záznamu vo formulári vytvorí obchod a do hodiny pošle prvú odpoveď.
+• Povedzte zákazníkom skôr, než sa opýtajú: upozorní ich, keď sa zásielka oneskorí. Opätovné odoslanie čaká na vaše áno.
+• Udržte zákazníkov, ktorí rušia: ponúkne, čo vaša Card dovoľuje, a čokoľvek navyše čaká na vás.
+Ďalšie sa pripravujú: odpovede na otázky k objednávkam z vášho obchodu, prideľovanie aplikácií novým kolegom a odoberanie odchádzajúcim, rezervácie a účtenky. Každý limit môžete zmeniť.
+
+ČO VIDÍTE
+• Čaká na vás: čo čaká na vaše áno.
+• Záznam: všetko, čo vaše tafy urobili, od najnovšieho, s potvrdením ku každej akcii, ktorá prešla.
+• Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
+• O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
+
+NOVÉ VO VERZII 1.3.6
+• Face ID alebo Touch ID už nekončí, keď opustíte tafs kvôli prihlasovacej stránke aplikácie, ponuke zdieľania alebo hovoru, takže pripojenie aplikácie sa spýta raz, nie dvakrát. Končí približne päť minút po vašom poslednom dotyku.
+• Počítač, ktorý nemôže schvaľovať sám, môže požiadať toto zariadenie o schválenie pripojenia pre Coach. Toto zariadenie ho zobrazí podľa vlastného načítania a schváli ho cez Face ID alebo Touch ID, len keď je požiadavka presne tá, ktorú by samo odoslalo.
+• Pri schvaľovaní Card vytvorených podľa toho, s čím ste súhlasili, sa najprv zobrazí vlastný náhľad KIFF pre každú Card a potom sa ešte raz požiada o Face ID alebo Touch ID, než sa vytvoria.
+• Čo na Card zostáva, je vlastné číslo KIFF, takže nikdy nemôže klesnúť pod nulu.
+• „Povoliť to odteraz“ sa ponúka len tam, kde KIFF povie, že zmena Card nechá volanie pokračovať.
+
+NOVÉ VO VERZII 1.3.5
+• Prihlásenie do aplikácie z Coacha teraz funguje aj na novom účte: toto zariadenie sa najprv pripraví pre váš účet, jedným Face ID alebo Touch ID, a potom sa otvorí prihlásenie do aplikácie.
+• Prvé spustenie Coacha ukáže len riadky, ktoré KIFF napísal presne pre to, čo schvaľujete, a podpíše len ich. Ak sa čokoľvek líši, nič sa neodošle.
+• Prečítať nahlas pri výsledku teraz hovorí, aj po diktovaní.
+• „Odpovedzte do“ uvádza deň, keď to nie je dnes.
+• Krok, ktorý by vyplnil uložené prihlásenie, teraz uvádza skutočný dôvod, prečo ponúka len Odmietnuť: tafs nepovoľuje vyplniť uložené prihlásenie.
