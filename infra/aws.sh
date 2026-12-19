@@ -62,15 +62,23 @@ APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
 # On a rerun (the Infra workflow's), each is kept from the function when it isn't given.
+# TAFS_PUSH=off: a stack with no phone pushes (the test stack, kiff-test): no APNs key, id or team, no FCM, nothing granted
+# for them. Unset is on, production's behaviour. Off is refused below unless TAFS_EXPECT_ACCOUNT names the account this
+# runs in, and wherever tafs cloud already pushes, so a stray variable can't take push from production.
+PUSH=${TAFS_PUSH:-on}
+case "$PUSH" in on|off) ;; *) echo "TAFS_PUSH is on or off, not \"$PUSH\"" >&2; exit 1 ;; esac
 for v in APNS_KEY_ID APNS_TEAM_ID; do
+  [ "$PUSH" = off ] && { printf -v "$v" '%s' ""; continue; }
   if [ -z "${!v:-}" ]; then
     kept=$(command aws --region "$REGION" lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
     printf -v "$v" '%s' "$kept"
   fi
 done
-APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
-APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
+if [ "$PUSH" = on ]; then
+  APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
+  APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
+fi
 APNS_TOPIC=bot.tafs.app
 LAMBDA_ROLE=tafs-cloud-lambda
 TABLE=tafs-cloud-names
@@ -99,6 +107,12 @@ set_trust() {
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+if [ "$PUSH" = off ]; then
+  [ -n "${TAFS_EXPECT_ACCOUNT:-}" ] && [ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ] || {
+    echo "TAFS_PUSH=off runs only where TAFS_EXPECT_ACCOUNT names this account: refused, nothing changed" >&2; exit 1; }
+  pushing=$(aws lambda get-function-configuration --function-name "$FN" --query Environment.Variables.APNS_KEY_ID --output text 2>/dev/null || true)
+  case "$pushing" in ""|None) ;; *) echo "TAFS_PUSH=off: $FN here already pushes (it has an APNs key): refused, nothing changed" >&2; exit 1 ;; esac
+fi
 OIDC_ARN=arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com
 echo "account $ACCOUNT"
 
@@ -134,7 +148,7 @@ done
 
 APNS_READ=""
 APNS_ENV=""
-if [ -z "$TAFS_SECRET_ID" ]; then
+if [ -z "$TAFS_SECRET_ID" ] && [ "$PUSH" = on ]; then
   # The APNs key, as a placeholder until a person puts the .p8 in it.
   if ! APNS_SECRET_ARN=$(aws secretsmanager describe-secret --secret-id "$APNS_SECRET" --query ARN --output text 2>/dev/null); then
     APNS_SECRET_ARN=$(aws secretsmanager create-secret --name "$APNS_SECRET" --description "tafs push: APNs key $APNS_KEY_ID" \
@@ -213,6 +227,8 @@ fi
 # from tafs-cloud on a rerun like the doors' settings.
 FCM_ENV=""
 for v in FCM_PROJECT_ID FCM_SECRET_ID; do
+  # No Firebase at all with push off: no project, no secret named.
+  [ "$PUSH" = off ] && { printf -v "$v" '%s' ""; continue; }
   # With the one secret set, the Firebase key is in it: its old secret isn't named.
   if [ "$v" = FCM_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then FCM_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then
@@ -313,7 +329,10 @@ LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn -
 # The function.
 AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents --query FunctionUrl --output text)
 AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents-kiffalerts --query FunctionUrl --output text)kiff/alerts
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV,APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
+# The push settings, only with push on: a stack with TAFS_PUSH=off has none.
+PUSH_ENV=""
+[ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \
