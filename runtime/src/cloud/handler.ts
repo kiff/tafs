@@ -56,6 +56,7 @@ export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer, money } from "./allow.js";
+import { agreedNotice } from "./agreed-text.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
@@ -4463,7 +4464,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }));
   for (const r of read) {
     if (!r) continue;
-    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID) }));
+    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account) }));
     const carried = continued.get(r.session.id);
     if (carried) {
       messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
@@ -4570,7 +4571,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
         const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
         if (mine >= 0) components.splice(mine, 1);
-        const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g));
+        const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g), account);
         // A confirm says whether its Agree is taken, by the same check the answer meets: the apps draw no Agree that
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
         const served = asksAgree(shown) ? { ...shown, agreeable: !blindAgree(r.events, typeof shown.agrees === "string" ? shown.agrees : undefined, r.events.indexOf(e)) } : shown;
@@ -4869,10 +4870,10 @@ const UNMARKED_OWNER = new Set(["confirm", "questions", "approval", "sign_in", "
  * at work or the first still to do, or "Done · 6 of 6". So an app shows the plan in one line, with no
  * counting of its own. A sign-in card gets its buttons in the app's language. Any other component is as it came.
  */
-export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitles = new Map(), appOf?: (grant: unknown) => string | undefined): unknown {
+export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitles = new Map(), appOf?: (grant: unknown) => string | undefined, account?: Lang): unknown {
   const c = component as { type?: unknown; steps?: unknown; waits?: unknown; service?: unknown; grant?: unknown } | null | undefined;
   // A card from before kiff/agents marked who it waits on gets the mark here, so an app reads `waits` on every card.
-  if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf);
+  if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf, account);
   const loop = loopCardWords(component, lang, titles);
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
@@ -4882,11 +4883,9 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // sent too (withoutMoneyLines); its text keeps them. Each rule's gate is said in the text from its data (withGateWords).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    // The gates in the notice's own language (its `lang`, the owner's), as Approve checks them (approval.ts gatesUnsaidOf), so
-    // what's served is what's stored: never a second gate in the reader's app language.
-    const own = typeof given.lang === "string" ? given.lang.trim().toLowerCase() : "";
-    const gl: Lang = (LANGUAGES as readonly string[]).includes(own) ? (own as Lang) : lang;
-    return withoutMoneyLines(withGateWords(given, wordsIn(gl), (m, u) => money(m, u, gl), titles));
+    // As the owner is served it and agrees to it: the gates in the notice's own language, else the account's (never this
+    // reader's), named by tool, never by a title one path has: the same bytes rulesAgreement records and Approve checks.
+    return withoutMoneyLines(agreedNotice(given, account ?? lang));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
@@ -7848,6 +7847,16 @@ async function languageKept(tenant: string, deps: Deps): Promise<Lang> {
 }
 
 const languageKey = (tenant: string) => `${tenant}#lang`;
+
+/** The account's kept language (keepLanguage): its rules notices' gate lines are in it (agreed-text.ts), for every reader. */
+async function accountLang(tenant: string, deps: Deps, fallback: Lang): Promise<Lang> {
+  try {
+    const kept = deps.coach ? await deps.coach.get(languageKey(tenant)) : undefined;
+    return typeof kept === "string" && (LANGUAGES as readonly string[]).includes(kept) ? (kept as Lang) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 /** How long after its last message a person's chat is still the one their next message goes on in: kiff/agents' live chat. */
 export const LIVE_CHAT_MS = 30 * 60_000;
@@ -11739,7 +11748,7 @@ async function answeredStream(me: KIFFIdentity, taf: Taf, answered: Run, deps: D
   async function* body(): AsyncGenerator<string> {
     yield sse("session", { session: answered.session, new_session: false, run: answered.id });
     yield sse("taken", {});
-    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC", agreeReader(me, deps, taf));
+    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, lang));
   }
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: body() };
 }
@@ -11903,7 +11912,7 @@ async function resumeStream(event: HTTPEvent, tafID: string, runID: string, deps
   } catch (err) {
     throw agentsFailure(err);
   }
-  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf)), () => settleChats(event, me, taf, deps));
+  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event))), () => settleChats(event, me, taf, deps));
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
 }
 
@@ -12220,7 +12229,7 @@ function actionOf(sent: string | undefined): string {
 /** KIFF's tool classes (its gateway's `dev.kiff/class`): the worst class any call of the tool can take. */
 const KIFF_CLASSES: ReadonlySet<string> = new Set(["read", "write", "irreversible", "delete", "money"]);
 
-async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC", agreeOf?: AgreeReader): AsyncGenerator<string> {
+async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC", agreeOf?: AgreeReader, account?: Lang): AsyncGenerator<string> {
   const steps = new Steps(titles, lang);
   const pace = new Pace(now);
   let turns = 0; // a resumed run's model turns so far
@@ -12367,7 +12376,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "text" && typeof d.text === "string") return sse("text", { text: d.text });
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
         if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id, d.class);
-        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: served(e, withLine(d.component, lang, undefined, (g) => steps.appOf(g))) });
+        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: served(e, withLine(d.component, lang, undefined, (g) => steps.appOf(g), account)) });
         // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
         if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
         if (d.kind === "owner_message") return sse("taken", {}); // the app has the text: it wrote it
@@ -12381,7 +12390,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "tool_call" && typeof b.tool === "string") return call(b.tool, b.input, b.call_id);
         if (d.kind === "tool_result") return ended(b.call_id, b, b.not_made === true);
         if (d.kind === "agent_message" || d.kind === "report") return sse("said", {});
-        if (d.kind === "component") return sse("component", { component: served(e, withLine(d.body, lang, undefined, (g) => steps.appOf(g))) });
+        if (d.kind === "component") return sse("component", { component: served(e, withLine(d.body, lang, undefined, (g) => steps.appOf(g), account)) });
         if (d.kind === "result") { const result = checkedResult(d.body); return result && typeof d.run === "string" ? sse("result", { id: `result.${d.run}`, result }) : undefined; }
         if (d.kind === "usage") {
           // The first turn after a pause starts a part: what came before it is in the
@@ -17296,7 +17305,7 @@ async function streamAgain(event: HTTPEvent, me: KIFFIdentity, taf: Taf, run: Ru
     throw agentsFailure(err);
   }
   const opening = sse("session", { ...messageAnswer(event, run), repeat: true });
-  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf)), () => settleChats(event, me, taf, deps));
+  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event))), () => settleChats(event, me, taf, deps));
   const body = (async function* () {
     yield opening;
     yield* rest;
