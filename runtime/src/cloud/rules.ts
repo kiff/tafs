@@ -1186,9 +1186,9 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // Eval's Setup chat over the refunds taf, agents run 49720116756). KIFF also writes which of a money grant's openings run
 // within the Cards' figures while its gate asks (gate_within), read only, for the Card's lines. And the kinds the person
 // may sign it as (kind_choices), from its floor up, for the apps' kind choice: KIFF refuses a draft that carries it.
-const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
-const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
+export const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
+export const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
+export const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
 function kiffShownAside(raw: unknown): unknown {
