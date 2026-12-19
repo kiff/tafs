@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type CoachCall, newRef } from "../src/cloud/coach.js";
 import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { watchAskOn } from "../src/cloud/watch-ask.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { type Ask, checkedLine, dayTurns, LINE_MAX, shownAsk, watchCoachLine, watchKeys } from "../src/cloud/watch-ask.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -21,7 +20,7 @@ const CAL = "taf-ca100000000000000000";
 const INBOX = "taf-1b0x0000000000000000";
 const SIGNED = { "kiff-device-signature": "t=2026-11-16T19:00:00Z,v1=sig" };
 
-function world(opts: { on?: boolean | string[]; signed?: boolean } = {}) {
+function world(opts: { signed?: boolean } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -43,7 +42,7 @@ function world(opts: { on?: boolean | string[]; signed?: boolean } = {}) {
   const signs: string[] = [];
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
-    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false, watchAsk: opts.on ?? true,
+    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false,
     push: { get: async () => ({ devices, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async (d, n) => { pushed.push({ token: d.token, payload: n.payload }); return "sent" as const; } },
     forward: async () => undefined, coach, kiffBase: "https://api.test", publicURL: "https://tafs.test", now: () => clock,
@@ -90,18 +89,6 @@ function world(opts: { on?: boolean | string[]; signed?: boolean } = {}) {
 const ASK = { client_id: "c_watch_0001", text: "Move my four o'clock call to six" };
 
 describe("a request from the watch", () => {
-  it("is off until tafs cloud's switch is on", async () => {
-    const w = world({ on: false });
-    expect(await w.call("POST", "/v1/watch/asks", ASK)).toMatchObject({ status: 404, body: { code: "watch_off" } });
-    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
-  });
-
-  it("can be on for some accounts alone, as for the owner's test on a real watch", async () => {
-    expect((await world({ on: ["t_other"] }).call("POST", "/v1/watch/asks", ASK)).status).toBe(404);
-    expect((await world({ on: [T] }).call("POST", "/v1/watch/asks", ASK)).status).toBe(200);
-    expect([watchAskOn("on"), watchAskOn(""), watchAskOn(undefined), watchAskOn("off"), watchAskOn(" t_acme+t_b "), watchAskOn("t_acme")]).toEqual([true, false, false, false, ["t_acme", "t_b"], ["t_acme"]]);
-  });
-
   it("needs the phone's device signature, checked by KIFF, not the bearer alone (checks 2 and 5)", async () => {
     expect((await world().call("POST", "/v1/watch/asks", ASK, {})).status).toBe(403);
     const removed = world({ signed: false });
@@ -160,7 +147,7 @@ describe("a request from the watch", () => {
     const a = await w.call("POST", "/v1/watch/asks", ASK);
     const id = (a.body.ask as { id: string }).id;
     expect((await w.call("GET", `/v1/watch/asks/${id}`, undefined, {}, "bo")).status).toBe(404);
-    expect((await w.call("GET", "/v1/watch/asks", undefined, {}, "bo")).body).toEqual({ asks: [], taf_chat: false });
+    expect((await w.call("GET", "/v1/watch/asks", undefined, {}, "bo")).body).toEqual({ asks: [], taf_chat: true });
     expect(((await w.call("GET", "/v1/watch/asks", undefined, {})).body.asks as unknown[]).length).toBe(1);
     // A reply goes on only in one's own request's conversation.
     expect((await w.call("POST", "/v1/watch/asks", { client_id: "c_bo_reply_01", text: "and at seven", reply_to: id }, SIGNED, "bo")).status).toBe(404);
@@ -399,17 +386,9 @@ describe("a Coach answer longer than the watch's line (the owner's Watch 5 test,
   });
 });
 
-describe("whether a watch may send to a taf, read before sending (TAFS_WATCH_TAF_CHAT)", () => {
-  it("is `taf_chat` on the watch's list of requests: false where the switch is off, true where it's on for the account", async () => {
-    const off = world();
-    expect((await off.call("GET", "/v1/watch/asks", undefined, {})).body).toMatchObject({ taf_chat: false });
-    const on = world();
-    on.deps.watchTafChat = [T];
-    expect((await on.call("GET", "/v1/watch/asks", undefined, {})).body).toMatchObject({ taf_chat: true });
-    on.deps.watchTafChat = ["t_other"];
-    expect((await on.call("GET", "/v1/watch/asks", undefined, {})).body).toMatchObject({ taf_chat: false });
-    on.deps.watchTafChat = true;
-    expect((await on.call("GET", "/v1/watch/asks", undefined, {})).body).toMatchObject({ taf_chat: true });
+describe("whether a watch may send to a taf, read before sending", () => {
+  it("is `taf_chat` on the watch's list of requests: always true", async () => {
+    expect((await world().call("GET", "/v1/watch/asks", undefined, {})).body).toMatchObject({ taf_chat: true });
   });
 });
 

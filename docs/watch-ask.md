@@ -118,16 +118,14 @@ in; if Coach's turn can't be started, the taf's own two sentences, checked the s
   that was (`line_run`, never shown). It's only for the person's own request, once it's final, and only while that run is
   the account's Coach's; anything else has no `text`.
 - **Whether a watch may send to a taf** is read before any send: `GET /v1/watch/asks` answers `{asks, taf_chat}`, where
-  `taf_chat` is `TAFS_WATCH_TAF_CHAT` for the account (below). With `false`, the watches don't offer Send in a taf's chat
-  and say it's off before the person records. The 404 `watch_taf_chat_off` on a send stays as the backstop.
+  `taf_chat` is always `true` now; a watch that reads `false` doesn't offer Send in a taf's chat.
 
-## Chatting with a taf (TAFS_WATCH_TAF_CHAT)
+## Chatting with a taf
 
 A watch can also send its words to **a taf the person chose**, into that taf's own chat, without Coach routing them.
 It's the same route, signature and receipt, with `taf_id` added: `{client_id, text, reply_to?, taf_id?}`.
 
-- **Behind its own switch.** `TAFS_WATCH_TAF_CHAT` is read as `TAFS_WATCH_ASK` is, and only once that switch is on. Off for the
-  account, a request with `taf_id` is 404 `watch_taf_chat_off`, and one without it goes to Coach as before.
+- **For every account.** A request without `taf_id` goes to Coach as before.
 - **Checked in this order:**
   1. the body's shape: `taf_id` is a taf's id, and any other key is still 400;
   2. the phone's device signature, over the whole body with its `taf_id` (KIFF checks the body's sha256, so a body changed
@@ -204,10 +202,6 @@ one day at a time: `GET /v1/watch/days` and `GET /v1/watch/days/{yyyy-mm-dd}` ([
 - **Read only.** Neither route sends, approves or reopens anything; a reply goes from the watch, or from the phone in a
   Coach chat of its own.
 
-## The switch
+## Where it's served
 
-`TAFS_WATCH_ASK` in tafs cloud's environment: `on` for every account, one account id, or several joined with `+`, for those
-alone (a test on a real watch before it's on for everyone), anything else off. Never commas: `infra/aws.sh` passes the
-environment to Lambda as a comma-separated list. It's set with a rerun of `infra/aws.sh`, which keeps every other flag:
-`TAFS_WATCH_ASK=<account id> infra/aws.sh`. Off, every `/v1/watch` route, the watch days too, is 404 with `code: "watch_off"`. It goes on
-only once kiff/agents holds a session to its `only` and keeps named-only skills out of `read_skill`.
+Every `/v1/watch` route is served for every account. Where tafs cloud keeps no store, each is 404 with `code: "watch_off"`.

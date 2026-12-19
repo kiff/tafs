@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Requirement, Run } from "../src/cloud/agents.js";
-import { definition, yourStepOn } from "../src/cloud/tafdef.js";
+import { definition } from "../src/cloud/tafdef.js";
 import { requestOf, summaryOf } from "../src/cloud/work.js";
 import { linkHost, vendorReach, yourStepsOf } from "../src/cloud/yourstep.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
@@ -79,14 +79,7 @@ describe("Your step: a step a taf handed its owner", () => {
 });
 
 describe("the your_step tool on a taf's definition", () => {
-  const before = process.env.TAFS_YOUR_STEP;
-  afterEach(() => { if (before === undefined) delete process.env.TAFS_YOUR_STEP; else process.env.TAFS_YOUR_STEP = before; });
-
-  it("is off until TAFS_YOUR_STEP=on, so a definition is as before until kiff/agents offers it", () => {
-    delete process.env.TAFS_YOUR_STEP;
-    expect(yourStepOn()).toBe(false);
-    expect(definition("t_1", jobById("refunds")).your_step).toBeUndefined();
-    process.env.TAFS_YOUR_STEP = "on";
+  it("is on every taf's definition", () => {
     expect(definition("t_1", jobById("refunds")).your_step).toBe(true);
   });
 });

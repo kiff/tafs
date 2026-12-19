@@ -14,7 +14,7 @@ const ANA = "u_ana";
 const BO = "u_bo";
 const NOW = new Date("2026-11-23T23:00:00Z");
 
-function world(opts: { coach?: boolean; watchAsk?: boolean; sent?: (token: string) => "sent" | "gone" | "failed" } = {}) {
+function world(opts: { coach?: boolean; sent?: (token: string) => "sent" | "gone" | "failed" } = {}) {
   let clock = NOW;
   const coach = memoryCoach(() => clock);
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
@@ -25,7 +25,7 @@ function world(opts: { coach?: boolean; watchAsk?: boolean; sent?: (token: strin
   ];
   const deps: Deps = {
     agents: fakeAgents(() => clock).api, keys: memoryKeys(), accounts: memoryAccounts(), tafs: memoryTafs(), names: memoryNames(), slots: memorySlots(),
-    claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false, watchAsk: opts.watchAsk ?? false,
+    claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false,
     push: { get: async () => ({ devices, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: {
       send: async (d, n) => {

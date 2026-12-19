@@ -297,9 +297,20 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
-/** An install's signature, as the approving phone sends it (versionSigned): on a version's or a trial's install only. */
+/** The approving phone's signature on what it signs: a version's or a trial's install, a removal, a setup's discard. */
 function installSigned(method: string, path: string): Record<string, string> {
-  return method === "POST" && /\/versions\/\d+\/live$|\/trial\/install$/.test(path) ? { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" } : {};
+  const signs = (method === "POST" && /\/versions\/\d+\/live$|\/trial\/install$/.test(path)) || removes(method, path);
+  return signs ? { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" } : {};
+}
+
+/** A taf's removal or a setup's discard: the phone signs both (removalSigned, discardSigned). */
+function removes(method: string, path: string): boolean {
+  return (method === "POST" && /^\/v1\/home\/setting-up\/[^/]+\/discard$/.test(path)) || (method === "DELETE" && /^\/v1\/tafs\/[^/]+$/.test(path));
+}
+
+/** The phone's signature on a removal or a discard, for a test's own request. */
+function removalSig(method: string, path: string): Record<string, string> {
+  return removes(method, path) ? { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" } : {};
 }
 
 async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string>; query?: string; deps?: Deps; unsigned?: true } = {}) {
@@ -395,7 +406,7 @@ describe("tafs cloud", () => {
         if (new URL(String(url)).pathname === "/v1/tenant/members") { reads++; return members ? new Response(JSON.stringify({ members }), { status: 200 }) : new Response("{}", { status: 503 }); }
         return inner(url as never, init);
       }) as typeof fetch };
-    const read = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const read = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/tafs") } }, deps);
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     // Fail closed: KIFF can't say who's on the account, says no one is, or leaves out the reader, whose own session just
@@ -452,7 +463,7 @@ describe("tafs cloud", () => {
         if (new URL(String(url)).pathname === "/v1/me") return new Response(JSON.stringify({ ...ME, capabilities: [...fixture.answer.members[0]!.capabilities as string[], "holds.allow"] }), { status: 200 });
         return inner(url as never, init);
       }) as typeof fetch };
-    const list = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const list = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/tafs") } }, deps);
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const strip = (drop: (m: Record<string, unknown>) => Record<string, unknown>) => ({ members: fixture.answer.members.map(drop) });
@@ -557,7 +568,7 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", "/v1/recipes", { token: "ana" })).body.shown).toBe(true);
   });
 
-  it("with TAFS_PROVED_FROM_CATALOG on, the gallery lists the jobs whose apps planque's catalog marks proved; off, CONNECTS_TODAY", async () => {
+  it("lists in the gallery the jobs whose apps planque's catalog marks proved", async () => {
     const w = world();
     for (const k of [...w.tafs.held.keys()]) if (k.startsWith("t_acme#")) w.tafs.held.delete(k);
     const vendors = [...new Set(RECIPES.flatMap((r) => r.connections.flat() as string[]))];
@@ -572,22 +583,14 @@ describe("tafs cloud", () => {
         : depsOf(w).fetch!(url, init)) as Deps["fetch"] };
     const ids = async () => (JSON.parse((await handle({ rawPath: "/v1/recipes/gallery", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana" } }, deps)).body).recipes as Array<{ id: string }>).map((r) => r.id);
-    const before = await ids();
-    expect(before).toContain("ship-when-green");
-    expect(before).not.toContain("answer-questions-about-orders");
-    process.env.TAFS_PROVED_FROM_CATALOG = "on";
-    try {
-      const read = await ids();
-      expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "chase-overdue-invoices"]));
-      expect(read).not.toContain("ship-when-green");
-      // The proofs are tafs cloud's to read: Connect apps never serves them to the phones.
-      const rows = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
-      expect(rows.statusCode).toBe(200);
-      expect(JSON.parse(rows.body).apps.length).toBeGreaterThan(0);
-      expect(rows.body).not.toContain("proved");
-    } finally {
-      delete process.env.TAFS_PROVED_FROM_CATALOG;
-    }
+    const read = await ids();
+    expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "chase-overdue-invoices"]));
+    expect(read).not.toContain("ship-when-green");
+    // The proofs are tafs cloud's to read: Connect apps never serves them to the phones.
+    const rows = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/connect/apps") } }, deps);
+    expect(rows.statusCode).toBe(200);
+    expect(JSON.parse(rows.body).apps.length).toBeGreaterThan(0);
+    expect(rows.body).not.toContain("proved");
   });
 
   it("serves the gallery at any time, each job with its apps and logos from tafs cloud, and the strip under the tafs list", async () => {
@@ -720,12 +723,12 @@ describe("tafs cloud", () => {
       if (url.includes("cursor=")) return new Response(JSON.stringify({ entries: [{ entry: "stripe@3", title: "Stripe", vendor: "Stripe", how: "key" }] }), { status: 200 });
       return new Response(JSON.stringify({ entries: [{ entry: "connector:composio:gmail", title: "Gmail", how: "oauth" }], provider: "composio", next_cursor: "p2" }), { status: 200 });
     }) as Deps["fetch"] };
-    const r = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const r = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/recipes") } }, deps);
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body).filtered).toBe(true);
     expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/catalog as Bearer ana", "https://planque.test/v1/accounts/t_acme/catalog?provider=composio&cursor=p2 as Bearer ana"]);
     // A catalog with more pages than are read isn't filtered on: every recipe, and `filtered` says so.
-    const endless = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const endless = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/recipes") } },
       { ...deps, fetch: (async (url: string, init?: RequestInit) => url.startsWith("https://planque.test/")
         ? new Response(JSON.stringify({ entries: [{ entry: "stripe@3", title: "Stripe", how: "key" }], provider: "composio", next_cursor: "more" }), { status: 200 })
         : depsOf(w).fetch!(url, init)) as Deps["fetch"] });
@@ -733,18 +736,18 @@ describe("tafs cloud", () => {
     expect(JSON.parse(endless.body).filtered).toBe(false);
     expect(JSON.parse(endless.body).recipes.length).toBeGreaterThan(2);
     // A read planque says is partial isn't filtered on either.
-    const partial = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const partial = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/recipes") } },
       { ...deps, fetch: (async (url: string, init?: RequestInit) => url.startsWith("https://planque.test/")
         ? new Response(JSON.stringify({ entries: [{ entry: "stripe@3", title: "Stripe", how: "key" }], partial: true }), { status: 200 })
         : depsOf(w).fetch!(url, init)) as Deps["fetch"] });
     expect(JSON.parse(partial.body).filtered).toBe(false);
     // planque down: unfiltered, never an error, so the page is never blank for that.
-    const down = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const down = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/recipes") } },
       { ...deps, fetch: (async (url: string, init?: RequestInit) => url.startsWith("https://planque.test/") ? new Response("boom", { status: 500 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] });
     expect(down.statusCode).toBe(200);
     expect(JSON.parse(down.body).filtered).toBe(false);
     // A catalog that connects none of the recipes: no recipe, so Home doesn't lead with an empty list; it keeps its empty line.
-    const none = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const none = await handle({ rawPath: "/v1/recipes", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/recipes") } },
       { ...deps, fetch: (async (url: string, init?: RequestInit) => url.startsWith("https://planque.test/")
         ? new Response(JSON.stringify({ entries: [{ entry: "connector:composio:spotify", title: "Spotify", vendor: "Spotify", how: "oauth" }] }), { status: 200 })
         : depsOf(w).fetch!(url, init)) as Deps["fetch"] });
@@ -787,7 +790,7 @@ describe("tafs cloud", () => {
       }
       return deps.fetch!(url, init);
     }) as Deps["fetch"];
-    const r = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...deps, agents, fetch });
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/work`) } }, { ...deps, agents, fetch });
     expect(r.statusCode).toBe(200);
     expect(overlapped).toBe(true);
     expect(JSON.parse(r.body).requests[0].credits).toEqual({ credits: 34, counted: true, words: "34 credits" });
@@ -1610,7 +1613,7 @@ describe("tafs cloud", () => {
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
     const req = async (method: string, path: string, token = "ana") => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body) };
     };
     type Row = { id: string; unused?: { words: string; remove: string; confirm: { title: string; body: string } } };
@@ -1638,7 +1641,7 @@ describe("tafs cloud", () => {
     const unusedAtTap = await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`);
     expect(unusedAtTap.body).toEqual({ unused: true, grant: "g_old" });
     // With no device proof for planque, the tap reads no grants: refused, never called unused.
-    const unproved = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const unproved = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`) } }, deps);
     expect(unproved.statusCode).toBe(409);
     expect(JSON.parse(unproved.body)).not.toHaveProperty("unused");
     contract("disconnect-check", "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 200: still a connection no version uses and nothing waits on, read again at the owner's tap. It disconnects nothing.", unusedAtTap.body);
@@ -1655,9 +1658,9 @@ describe("tafs cloud", () => {
     // Switched off, as production is: no row is offered, and the tap answers in use, whatever an app's build does.
     w.account.held = w.account.held.slice(0, 1);
     const off = { ...deps, offerUnused: undefined } as Deps;
-    const offRead = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
+    const offRead = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/setup`), "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
     expect(offered((JSON.parse(offRead.body) as { connections: Row[] }).connections)).toEqual([]);
-    const offTap = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
+    const offTap = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`), "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
     expect(offTap.statusCode).toBe(409);
     expect((JSON.parse(offTap.body) as { code?: string }).code).toBe("in_use");
   });
@@ -1677,7 +1680,7 @@ describe("tafs cloud", () => {
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
     const req = async (method: string, path: string) => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path), "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body) as { connections?: Array<{ id: string; unused?: unknown }> } };
     };
     const offered = async () => ((await req("GET", `/v1/tafs/${RAE}/setup`)).body.connections ?? []).filter((c) => c.unused).map((c) => c.id);
@@ -1730,7 +1733,7 @@ describe("tafs cloud", () => {
       if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
-    const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/setup`), "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
     expect(r.statusCode).toBe(200);
     expect(await deps.coach!.get(liveSitesKey("t_acme"))).toMatchObject({ agents: { rae: ["shop-a.example", "shop-b.example"] } });
   });
@@ -1962,7 +1965,7 @@ describe("tafs cloud", () => {
       if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
-    const req = (method: string, path: string) => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const req = (method: string, path: string) => handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path) } }, deps);
     const home = async () => JSON.parse((await req("GET", "/v1/home")).body) as { sign_ins?: Array<{ kind: string; site: string; taf: { id: string }; words: { line: string; skip?: string; later?: string } }>; needs_you?: { count: number } };
     const before = await home();
     expect(before.sign_ins?.map((i) => [i.kind, i.site, i.taf.id])).toEqual([["sign_in_stopped", "shop.example", RAE], ["sign_in_soon", "portal.example", RAE]]);
@@ -2018,7 +2021,7 @@ describe("tafs cloud", () => {
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
     const req = async (method: string, path: string, token = "ana") => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}` } }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path) } }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body) as { sign_ins?: Array<{ kind: string; taf: { id: string } }>; needs_you?: { count: number } } };
     };
     return { w, BOOKS, req };
@@ -2943,7 +2946,7 @@ describe("Connect apps' rows", () => {
     const w = world();
     const asked: string[] = [];
     const rows = async (lang: string) => {
-      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co", "accept-language": lang } },
+      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("GET", "/v1/connect/apps"), "accept-language": lang } },
         { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
           if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) {
             const said = new URL(url).searchParams.get("lang");
@@ -3379,7 +3382,7 @@ describe("removing a taf", () => {
   });
 
   // A removal is the phone's act: signed by the phone, checked by KIFF. Until both apps sign it, unsigned still removes.
-  it("takes the phone's signature on a removal, and refuses an unsigned one once signing is required", async () => {
+  it("takes the phone's signature on a removal, and refuses an unsigned one", async () => {
     const asked: Array<{ method: string; uri: string; signature: string }> = [];
     const withKIFF = (w: World, signed: boolean, key = "critical") => {
       const base = depsOf(w);
@@ -3409,27 +3412,18 @@ describe("removing a taf", () => {
     const w2 = world();
     expect((await del(w2, false, sig)).statusCode).toBe(403);
     expect(w2.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
-    // Unsigned, while signing isn't required yet: still removed.
-    const w3 = world();
-    expect((await del(w3, true)).statusCode).toBe(200);
-    // Once it is: an unsigned removal is refused with its code, but one a signed DELETE began finishes unsigned.
-    const was = process.env.TAFS_SIGNED_REMOVE;
-    process.env.TAFS_SIGNED_REMOVE = "on";
-    try {
-      const w4 = world();
-      const refused = await del(w4, true);
-      expect(refused.statusCode).toBe(403);
-      expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required" });
-      expect(w4.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
-      w4.agents.fail.set("deleteAgent", new Error("timeout"));
-      expect(JSON.parse((await del(w4, true, sig)).body)).toMatchObject({ done: false });
-      w4.agents.fail.delete("deleteAgent");
-      const asks = asked.length;
-      expect(JSON.parse((await del(w4, true)).body)).toMatchObject({ done: true });
-      expect(asked.length).toBe(asks);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_SIGNED_REMOVE; else process.env.TAFS_SIGNED_REMOVE = was;
-    }
+    // Unsigned: refused with its code, but a removal a signed DELETE began finishes unsigned.
+    const w4 = world();
+    const refused = await del(w4, true);
+    expect(refused.statusCode).toBe(403);
+    expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required" });
+    expect(w4.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
+    w4.agents.fail.set("deleteAgent", new Error("timeout"));
+    expect(JSON.parse((await del(w4, true, sig)).body)).toMatchObject({ done: false });
+    w4.agents.fail.delete("deleteAgent");
+    const asks = asked.length;
+    expect(JSON.parse((await del(w4, true)).body)).toMatchObject({ done: true });
+    expect(asked.length).toBe(asks);
   });
 
   // A computer approves with its passkey, never a device key (docs/computer-passkeys.md): it sends KIFF-Passkey-Assertion, which
@@ -3477,16 +3471,6 @@ describe("removing a taf", () => {
     expect(asked.at(-1)).toMatchObject({ method: "DELETE", uri: `/v1/tafs/${RAE}`, passkey: passkey["kiff-passkey-assertion"] });
     expect(asked.at(-1)).not.toHaveProperty("signature");
     expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(false);
-    // And signing is required: a passkey counts as signed, never as the unsigned removal TAFS_SIGNED_REMOVE refuses.
-    const was = process.env.TAFS_SIGNED_REMOVE;
-    process.env.TAFS_SIGNED_REMOVE = "on";
-    try {
-      const wr = world();
-      expect((await del(wr, passkey)).statusCode).toBe(200);
-      expect(wr.tafs.held.has(`t_acme#${RAE}`)).toBe(false);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_SIGNED_REMOVE; else process.env.TAFS_SIGNED_REMOVE = was;
-    }
   });
 
   it("takes the right to manage Cards, and another account's taf answers like a missing one", async () => {
@@ -3513,7 +3497,7 @@ describe("removing a taf", () => {
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] });
     const del = async (d: Deps) => {
-      const r = await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana" } }, d);
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana", ...removalSig("DELETE", `/v1/tafs/${RAE}`) } }, d);
       return JSON.parse(r.body);
     };
     // The connection server is down: the removal stops there, the taf stays being removed, nothing after it runs.
@@ -3540,14 +3524,14 @@ describe("removing a taf", () => {
       if (url.startsWith("https://planque.test/")) { if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections: [] }), { status: 200 }); asked.push(url); return new Response("no route", { status: 404 }); }
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] };
-    const r = await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana" } }, d);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana", ...removalSig("DELETE", `/v1/tafs/${RAE}`) } }, d);
     // Not ended, so failed: nothing after it runs, the taf stays being removed, and both apps name the step left.
     expect(JSON.parse(r.body)).toEqual({ taf: RAE, name: "Rae", kiff_agent: "rae", done: false, removed: ["schedule", "history", "memory", "key"], failed: ["connections"] });
     expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/agents/rae/end"]);
     expect(w.names.held.has("t_acme#Rae")).toBe(true);
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.removing).toEqual([{ id: RAE, name: "Rae" }]);
     // Another account's taf can't be removed from here, so its agent is never asked about.
-    expect((await handle({ rawPath: `/v1/tafs/${MAX}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana" } }, d)).statusCode).toBe(404);
+    expect((await handle({ rawPath: `/v1/tafs/${MAX}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana", ...removalSig("DELETE", `/v1/tafs/${MAX}`) } }, d)).statusCode).toBe(404);
     expect(asked).toHaveLength(1);
   });
 
@@ -3569,7 +3553,7 @@ describe("removing a taf", () => {
     // Nothing to read: no words, and the apps say only that the taf goes. The taf is still there.
     expect(await get(d(() => new Response("down", { status: 503 })))).toEqual({ taf: RAE, goes: [], stays: [], words: null });
     expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
-    expect((await handle({ rawPath: `/v1/tafs/${RAE}/removal`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer viewer" } }, d(both))).statusCode).toBe(403);
+    expect((await handle({ rawPath: `/v1/tafs/${RAE}/removal`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer viewer", ...removalSig("GET", `/v1/tafs/${RAE}/removal`) } }, d(both))).statusCode).toBe(403);
   });
 
   // 13 Nov: a taf on KIFF agent `rae` was removed, but its connection had been asked under `rae-k3f9x2ab`, so the
@@ -3596,10 +3580,10 @@ describe("removing a taf", () => {
       }
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] };
-    const words = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}/removal`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, d)).body);
+    const words = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}/removal`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/removal`) } }, d)).body);
     expect(words.goes).toEqual(["Gmail"]);
     asked.length = 0;
-    const r = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana" } }, d)).body);
+    const r = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana", ...removalSig("DELETE", `/v1/tafs/${RAE}`) } }, d)).body);
     expect(r).toMatchObject({ done: true });
     expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/agents/rae/end", "https://planque.test/v1/accounts/t_acme/agents/rae-k3f9x2ab/end"]);
   });
@@ -3612,7 +3596,7 @@ describe("removing a taf", () => {
       if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ ended: [], kept: [] }), { status: 200 });
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] };
-    const r = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana" } }, d)).body);
+    const r = JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}`, requestContext: { http: { method: "DELETE" } }, headers: { Authorization: "Bearer ana", ...removalSig("DELETE", `/v1/tafs/${RAE}`) } }, d)).body);
     expect(r).toMatchObject({ done: false, failed: ["connections"] });
   });
 
@@ -3646,21 +3630,11 @@ describe("removing a taf", () => {
       if (url.startsWith("https://planque.test/")) { asked.push(url); return new Response(JSON.stringify({ ended: [{ vendor: "Gmail" }], kept: [] }), { status: 200 }); }
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] };
-    const list = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, d);
-    // Until it's turned on, the sweep ends nothing: a dry run, counted in the log.
+    const list = () => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/tafs") } }, d);
     expect((await list()).statusCode).toBe(200);
-    expect(asked).toEqual([]);
-    claimed.clear();
-    process.env.TAFS_SWEEP_LEFTOVERS = "on";
-    try {
-      expect((await list()).statusCode).toBe(200);
-    } finally {
-      delete process.env.TAFS_SWEEP_LEFTOVERS;
-    }
     expect(asked.sort()).toEqual(["https://planque.test/v1/accounts/t_acme/agents/gone-p4q8r2s7/end", "https://planque.test/v1/accounts/t_acme/agents/old-taf/end"]);
     // Within the hour, it doesn't look again.
-    process.env.TAFS_SWEEP_LEFTOVERS = "on";
-    try { await list(); } finally { delete process.env.TAFS_SWEEP_LEFTOVERS; }
+    await list();
     expect(asked).toHaveLength(2);
   });
 
@@ -4118,16 +4092,10 @@ describe("Setup (kiff/agents#91)", () => {
     const older = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
     const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
     const extra = (d: Partial<Deps>) => { (w as { extra?: Partial<Deps> }).extra = d; };
-    // Items off, or on with no configured address (never a request's Host header): Coach's tools alone.
+    // No configured address (never a request's Host header): Coach's tools alone.
     expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
-    extra({ items: { on: true } });
-    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
-    extra({ items: { on: false }, publicURL: "https://tafs.test" });
-    const off = await tools();
-    expect(names(off)).toEqual(TOOLS.map((t) => t.name));
-    expect(off.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
-    // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
-    extra({ items: { on: true }, publicURL: "https://tafs.test" });
+    // With one: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
+    extra({ publicURL: "https://tafs.test" });
     // An app that doesn't check them gets Coach's tools as before items, step and batch alike: its check would refuse the
     // whole batch, and the person couldn't give Coach anything.
     const old = await older();
@@ -4212,7 +4180,7 @@ describe("Setup (kiff/agents#91)", () => {
 
   it("gives a first start the item tools with Coach's, under one signature, only to an app that checks them", async () => {
     const w = world();
-    (w as { extra?: Partial<Deps> }).extra = { items: { on: true }, publicURL: "https://tafs.test" };
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
     const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
     process.env.TAFS_COACH_START_ONE = "on";
     try {
@@ -4225,7 +4193,7 @@ describe("Setup (kiff/agents#91)", () => {
       expect(connect.lines.slice(TOOLS.length)).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
       const group = start.coach_tools_step.groups.at(-1);
       expect(group.tools.map((t: { tool: string; in_draft: boolean }) => [t.tool, t.in_draft])).toEqual(ITEM_CONNECTIONS.map((t) => [t.name, false]));
-      contract("setup-start-items", "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
+      contract("setup-start-items", "GET /v1/setup's first start for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
       // An app that doesn't: the first start as before items, so a new account still gets Coach.
       const before = await read({});
       expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
@@ -5713,7 +5681,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     deps.agents.startRun = (async (...a: Parameters<typeof startRun>) => { started.push(a[2] as string); return startRun(...a); }) as typeof startRun;
     const message = `Make version 7 of Shopping scout with two edits only. ${"Keep every site and start page as they are. ".repeat(12)}`.slice(0, 431);
     expect(message.length).toBe(431);
-    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ text: message }) }, deps);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${RAE}/improve`) }, body: JSON.stringify({ text: message }) }, deps);
     expect(r.statusCode, r.body).toBe(200);
     const sent = started.at(-1)!;
     expect(Buffer.byteLength(sent, "utf8")).toBeLessThanOrEqual(START_TARGET);
@@ -6558,7 +6526,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       }) as typeof fetch };
     };
     const install = (headers: Record<string, string> = {}, key?: string) =>
-      handle({ rawPath: `/v1/tafs/${RAE}/versions/2/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...headers } }, signed(key));
+      handle({ rawPath: `/v1/tafs/${RAE}/versions/2/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${RAE}/versions/2/live`), ...headers } }, signed(key));
     const sig = { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" };
     // A write that can run: unsigned is refused with its code, the device key too; nothing goes live.
     w.account.mandates = [opens(20), reads] as never;
@@ -7429,7 +7397,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       return new Response(JSON.stringify({ id: "grt_d1aaQ7", status: "connected", tools }), { status: 200 });
     }) as Deps["fetch"] };
     const put = async (tool: string) => {
-      const r = await handle({ rawPath: `/v1/tafs/${RAE}/knob`, requestContext: { http: { method: "PUT" } }, headers: { Authorization: "Bearer ana" },
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}/knob`, requestContext: { http: { method: "PUT" } }, headers: { Authorization: "Bearer ana", ...removalSig("PUT", `/v1/tafs/${RAE}/knob`) },
         body: JSON.stringify({ wakes: [{ kind: "schedule", form: "daily", at: "09:00" }], check: { tool, grant: "grt_d1aaQ7", arguments: {}, items: "files", cursor: "created" } }) }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
     };
@@ -7509,7 +7477,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const deps = { ...depsOf(w), coach };
     // "ana" is the same person with no account_kind in KIFF's answer: a company's account must never pass as a person's.
     const go = async (method: string, path: string, token: string, body?: unknown) => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...installSigned(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), ...installSigned(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
     };
     const put = await go("PUT", `/v1/tafs/${RAE}/knob`, "ana_co", { wakes: [{ kind: "door" }], results: ["app"] });
@@ -7556,7 +7524,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       return new Response(JSON.stringify({ id: "grt_d1aa", status: "connected", tools: driveTools }), { status: 200 });
     }) as Deps["fetch"] };
     const go = async (method: string, path: string, body?: unknown) => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana_co", ...installSigned(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana_co", ...removalSig(method, path), ...installSigned(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
     };
     const upload = { place: "action", grant: "grt_d1aa", action: "drive_upload_file_d1aa", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
@@ -7577,7 +7545,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(none.body.error).toContain("needs a buying profile first");
     expect(none.body.error).toContain("Settings → Buying");
     expect(none.body.error).toContain("app.kiff.dev");
-    const personal = await handle({ rawPath: `/v1/tafs/${RAE}/versions/${bare}/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_me", ...installSigned("POST", `/v1/tafs/${RAE}/versions/${bare}/live`) } }, deps);
+    const personal = await handle({ rawPath: `/v1/tafs/${RAE}/versions/${bare}/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_me", ...removalSig("POST", `/v1/tafs/${RAE}/versions/${bare}/live`), ...installSigned("POST", `/v1/tafs/${RAE}/versions/${bare}/live`) } }, deps);
     expect(personal.statusCode).toBe(200);
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
       deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
@@ -7626,7 +7594,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     coach.get = get;
     // With no store to read the profile from, a buying taf is refused (never let through unchecked), and one that
     // doesn't buy goes live.
-    const noStore = async (path: string) => (await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...installSigned("POST", path) } }, { ...deps, coach: undefined })).statusCode;
+    const noStore = async (path: string) => (await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("POST", path), ...installSigned("POST", path) } }, { ...deps, coach: undefined })).statusCode;
     expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(503);
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
     expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(200);
@@ -8497,7 +8465,7 @@ describe("a schedule whose runs keep failing to start", () => {
     expect(await sweepFailingSchedules(streak.deps)).toHaveLength(1);
     expect(streak.w.pushed).toHaveLength(1);
     // One alert in all, and one failing line on its page.
-    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, streak.deps);
+    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/work`) } }, streak.deps);
     expect(JSON.parse(page.body ?? "{}").health).toEqual({ level: "failing", lines: ["Its last 4 scheduled runs couldn't start. Open one to see why."] });
   });
 
@@ -8538,7 +8506,7 @@ describe("a schedule whose runs keep failing to start", () => {
     expect(await sweepHealth(x.deps)).toEqual([]);
     expect(x.w.pushed).toHaveLength(0);
     // Its page still says it: the health counts every run.
-    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, x.deps);
+    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/work`) } }, x.deps);
     expect(JSON.parse(page.body ?? "{}").health.level).toBe("failing");
   });
 
@@ -8555,7 +8523,7 @@ describe("a schedule whose runs keep failing to start", () => {
       expect(await sweepHealth(x.deps), what).toEqual([]);
       expect(await sweepHealth(x.deps), what).toEqual([]);
       expect(x.w.pushed, what).toHaveLength(0);
-      const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, x.deps);
+      const page = await handle({ rawPath: `/v1/tafs/${RAE}/work`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${RAE}/work`) } }, x.deps);
       expect(JSON.parse(page.body ?? "{}").health, what).toEqual({ level: "healthy", lines: [] });
     }
   });
@@ -9168,7 +9136,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await note();
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", recipe: "refunds-within-a-limit" });
-    const est = await handle({ rawPath: `/v1/tafs/${NEW}/estimate`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const est = await handle({ rawPath: `/v1/tafs/${NEW}/estimate`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${NEW}/estimate`) } }, deps);
     expect(est.statusCode).toBe(503);
     const { w: w2, note: note2 } = await paused({ ...RESULT, taf: { ...RESULT.taf, recipe: "not-a-recipe" } });
     w2.agents.access.set("u_ana", { cards_manage: true });
@@ -9256,7 +9224,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const { w, note, deps } = await paused(friday);
     w.agents.access.set("u_ana", { cards_manage: true });
     // A manager opened Coach: KIFF answered the account's zone, and tafs cloud keeps it.
-    await handle({ rawPath: "/v1/setup", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
+    await handle({ rawPath: "/v1/setup", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/setup") } }, deps);
     await note();
     const made = [...w.tafs.held.values()].find((t) => t.kiffAgent === "refunds-x")!;
     const schedule = w.agents.schedules.get(`t_acme|${made.id}`)!;
@@ -9986,7 +9954,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     await note();
     const n = (answer() as { answer: { version: number } }).answer.version;
-    const send = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...installSigned("POST", path) } }, deps)).body);
+    const send = async (path: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", path), ...installSigned("POST", path) } }, deps)).body);
     const lines = async () => (await deps.coach.get(`t_acme#coach-notes#u_ana`) as Array<{ text: string; said: string; taf: string }> | undefined) ?? [];
     expect(await send(`/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
     const said = await lines();
@@ -10312,12 +10280,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const stored = w.agents.runs.find((r) => r.id === run.id)!;
     w.agents.show(stored, RESULT);
     Object.assign(stored, { status: "PAUSED", requirements: [{ call_id: "s1", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
-    const r = await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const r = await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${COACH}/conversation`) } },
       { ...depsOf(w), coach: memoryCoach(() => w.now) });
     expect(r.statusCode).toBe(200);
     expect(stored.requirements![0]!.result).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
     // The next read shows what came of it on the card, and who answered: the app only draws it.
-    const again = JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const again = JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${COACH}/conversation`) } },
       { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as { components: Array<{ component: { id: string }; answer?: unknown }> };
     expect(again.components.find((c) => c.component.id === "done")?.answer).toMatchObject({ state: "answered", words: "Refunds is set up", by: "tafs cloud", outcome: { taf_id: NEW } });
   });
@@ -10331,7 +10299,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     const read = async (path: string) => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+      const r = await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", path) } }, deps);
       expect(r.statusCode, path).toBe(200);
       return JSON.parse(r.body);
     };
@@ -10534,7 +10502,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Nothing answered, so nothing approved: the card stays unanswered, and no approval, confirm or claim was made.
     expect(stored.requirements![0]!.answered).toBeUndefined();
     expect(w.agents.calls.filter((c) => /answerCard|answerResult|claimTafDraft/.test(c))).toEqual([]);
-    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown; needs_you: { count: number } };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps)).body) as { coach_waiting?: unknown; needs_you: { count: number } };
     expect(home.coach_waiting).toBeUndefined();
     expect(home.needs_you.count).toBe(0);
     // The same set aside again (a resend): done, marked already.
@@ -10551,7 +10519,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     first.answered = w.now.toISOString();
     stored.requirements!.push({ ...first, call_id: `${first.call_id}-next`, answered: undefined,
       input: { ...(first.input as object), id: "approve-card-3" } });
-    const after = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: Array<{ session: string }>; needs_you: { count: number } };
+    const after = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps)).body) as { coach_waiting?: Array<{ session: string }>; needs_you: { count: number } };
     expect(after.coach_waiting?.map((x) => x.session)).toEqual([stored.session]);
     expect(after.needs_you.count).toBe(1);
   });
@@ -10577,7 +10545,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(ended).toEqual(["inbox-new"]);
     expect(stored.status).toBe("PAUSED");
     // Set aside, it's gone from Home, though kiff/agents keeps the run PAUSED.
-    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps)).body) as { coach_waiting?: unknown };
     expect(home.coach_waiting).toBeUndefined();
   });
 
@@ -10607,7 +10575,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("cancelRun")).length).toBe(cancels + 1);
     expect(stored.status).toBe("PAUSED");
     stored.requester = { kind: "member", id: "u_ana" };
-    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting?: unknown };
+    const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps)).body) as { coach_waiting?: unknown };
     expect(home.coach_waiting).toBeUndefined();
     // Replaced: its approval names a draft a taf already claimed.
     const replaced = await paused({ id: "a1", type: "approval", grant: "g1", draft: "drf_s1" });
@@ -10737,7 +10705,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       input: { type: "result", id: "c", text: "Ready.", taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", kickoff: "Work the queue." } } }] });
     w.account.mandates = [{ id: "card_refunds-x", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
-    const req = (method: string, path: string, token = "ana", lang = "en") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "accept-language": lang } }, deps);
+    const req = (method: string, path: string, token = "ana", lang = "en") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), "accept-language": lang } }, deps);
     const home = async (token = "ana", lang = "en") => JSON.parse((await req("GET", "/v1/home", token, lang)).body) as { setting_up: Array<Record<string, unknown>> };
     // Its starter sees Discard beside Finish, with the confirm's words, in their language.
     expect((await home()).setting_up[0]).toMatchObject({ kiff_agent: "refunds-x", discard: { words: { button: "Discard", title: "Discard this setup?", yes: "Discard", no: "Keep it" } } });
@@ -10784,7 +10752,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.setupDrafts.set("drf_s4", { tenant: "t_acme", agent: "cardless-x", name: "Cardless", requester: { kind: "member", id: "u_ana" } });
     w.account.mandates = ["day-summary-x", "unnamed-x", "made-x", "ops-bot"].map((a) => ({ id: `card_${a}`, subject: a, active: true, grants: [{ action: "lookup" }], aggregates: [] }));
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
-    const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "en" } }, deps);
+    const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), "accept-language": "en" } }, deps);
     const home = async (token = "ana") => JSON.parse((await req("GET", "/v1/home", token)).body) as { setting_up: Array<Record<string, unknown>> };
     const r = await home();
     expect(r.setting_up.map((t) => t.kiff_agent)).toEqual(["day-summary-x"]);
@@ -10823,7 +10791,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
     const fakeDrafts = w.agents.api.unclaimedDrafts;
-    const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "en" } }, deps);
+    const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), "accept-language": "en" } }, deps);
     const home = async (token = "ana") => JSON.parse((await req("GET", "/v1/home", token)).body) as { setting_up: Array<Record<string, unknown>> };
     // While its chat shows the result, it's its starter's alone: another manager gets no Discard, and is refused one.
     expect((await home()).setting_up[0]).toMatchObject({ name: "Balance", finish: expect.any(Object), discard: expect.any(Object) });
@@ -10893,14 +10861,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [{ id: "card_balance-x", subject: "balance-x", active: true, grants: [{ action: "lookup" }], aggregates: [], revoked_at: "2026-12-10T12:40:00Z" }];
     const coach = memoryCoach(() => w.now);
     await coach.put("t_acme#half-made#balance-x", { name: "Balance" }, new Date("2027-06-01T00:00:00Z"));
-    const r = await handle({ rawPath: "/v1/home/setting-up/balance-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner" } }, { ...depsOf(w), coach });
+    const r = await handle({ rawPath: "/v1/home/setting-up/balance-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner", ...removalSig("POST", "/v1/home/setting-up/balance-x/discard") } }, { ...depsOf(w), coach });
     expect(r.statusCode).toBe(404);
     expect(await coach.get("t_acme#half-made#balance-x")).toEqual({ name: "Balance" });
     // Nor its trial's agent ("<agent>~trial", the taf's own trial in KIFF), whatever name is kept for it and though KIFF lets
     // this person manage it: no revoke asked, nothing forgotten.
     w.account.access = { "balance-x": { use: true, oversee: false, manage: true }, "balance-x~trial": { use: true, oversee: false, manage: true } };
     await coach.put("t_acme#half-made#balance-x~trial", { name: "Balance" }, new Date("2027-06-01T00:00:00Z"));
-    const trial = await handle({ rawPath: "/v1/home/setting-up/balance-x~trial/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner" } }, { ...depsOf(w), coach });
+    const trial = await handle({ rawPath: "/v1/home/setting-up/balance-x~trial/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner", ...removalSig("POST", "/v1/home/setting-up/balance-x~trial/discard") } }, { ...depsOf(w), coach });
     expect(trial.statusCode).toBe(404);
     expect(await coach.get("t_acme#half-made#balance-x~trial")).toEqual({ name: "Balance" });
   });
@@ -10933,17 +10901,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(JSON.parse(both.body)).toMatchObject({ code: "signature_twice" });
     expect(asked).toEqual([]);
     expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
-    // Neither, with signed removal on: refused before anything is cancelled, as an unsigned removal is.
-    const was = process.env.TAFS_SIGNED_REMOVE;
-    process.env.TAFS_SIGNED_REMOVE = "on";
-    try {
-      const bare = await discard({});
-      expect(bare.statusCode).toBe(403);
-      expect(JSON.parse(bare.body)).toMatchObject({ code: "signature_required" });
-      expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_SIGNED_REMOVE; else process.env.TAFS_SIGNED_REMOVE = was;
-    }
+    // Neither: refused before anything is cancelled, as an unsigned removal is.
+    const bare = await discard({});
+    expect(bare.statusCode).toBe(403);
+    expect(JSON.parse(bare.body)).toMatchObject({ code: "signature_required" });
+    expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
     // The passkey: KIFF is asked by `passkey` alone, and the discard is done.
     const r = await discard({ "kiff-passkey-assertion": passkey });
     expect(r.statusCode).toBe(200);
@@ -10968,7 +10930,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The revoke lands while the discard waits to read again.
     let waits = 0;
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), sleep: async () => { waits++; w.account.mandates = [{ ...card, revoked_at: "2026-11-13T19:46:47Z" }]; } };
-    const r = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const r = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/home/setting-up/refunds-x/discard") } }, deps);
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body)).toEqual({ discarded: true, kiff_agent: "refunds-x" });
     expect(waits).toBe(1);
@@ -10984,7 +10946,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       input: { type: "result", id: "c", text: "Ready.", taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", kickoff: "Work the queue." } } }] });
     w2.account.mandates = [{ ...card, revoked_at: "2026-11-13T19:46:47Z" }];
     w2.agents.api.cancelRun = async () => { throw new AgentsError(409, "kiff/agents answered 409"); };
-    const moved = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, { ...depsOf(w2), coach: memoryCoach(() => w2.now) });
+    const moved = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/home/setting-up/refunds-x/discard") } }, { ...depsOf(w2), coach: memoryCoach(() => w2.now) });
     expect(moved.statusCode).toBe(200);
   });
 
@@ -11000,7 +10962,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "PAUSED", requirements: [{ call_id: "c", tool: "show", operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
         input: { type: "result", id: "c", text: "Ready.", taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", ...(shape === "improves" ? { improves: RAE } : {}) } } }] });
       w.account.mandates = [];
-      const r = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) });
+      const r = await handle({ rawPath: "/v1/home/setting-up/refunds-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/home/setting-up/refunds-x/discard") } }, { ...depsOf(w), coach: memoryCoach(() => w.now) });
       expect(r.statusCode, shape).toBe(404);
       expect(w.agents.calls.some((c) => c.startsWith("cancelRun")), shape).toBe(false);
     }
@@ -11146,11 +11108,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
     // A taf made before the name was known: it names no one.
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "Before" }) }, deps)).statusCode).toBe(200);
     const before = (await w.tafs.list("t_acme")).find((t) => t.name === "Before")!;
     expect(before.writesFor).toBeUndefined();
-    const r = await handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+    const r = await handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("POST", `/v1/tafs/${COACH}/messages`) },
       body: JSON.stringify({ text: "Chase overdue invoices", new_chat: true }) }, deps);
     expect(r.statusCode).toBe(200);
     const session = JSON.parse(r.body).session as string;
@@ -11171,7 +11133,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const w = world();
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
     const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
     const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
@@ -11185,7 +11147,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect([named.writesFor, named.writesForFrom]).toEqual(["Kiff Trading", "account"]);
     expect(line()).toBe("Written by an AI agent on behalf of Kiff Trading.");
     // The account's shown name changes: the taf follows it, as one made with the account's name would.
-    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown", ...removalSig("GET", "/v1/home") } }, deps)).statusCode).toBe(200);
     expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBe("Ana Lopez");
     expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
   });
@@ -11237,7 +11199,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
     // A name set in Settings reaches the account's tafs from the next Home read, without an Upgrade: only their line.
     const before = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
-    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown", ...removalSig("GET", "/v1/home") } }, deps)).statusCode).toBe(200);
     expect(await coach.get("t_acme#shown-name")).toBe("Ana Lopez");
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Ana Lopez");
     const after = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
@@ -11256,9 +11218,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const w = world();
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "ByOwner", writes_for: "Acme Retail" }) }, deps)).statusCode).toBe(200);
     const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
     const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
@@ -11276,7 +11238,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
     const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
     const id = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!.id;
     const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
@@ -11303,13 +11265,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const w = world();
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
     const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
     const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
     w.tafs.held.set(`t_acme#${id}`, older);
     expect([older.writesFor, older.writesForFrom]).toEqual([undefined, undefined]);
-    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown", ...removalSig("GET", "/v1/home") } }, deps)).statusCode).toBe(200);
     const named = w.tafs.held.get(`t_acme#${id}`)!;
     expect([named.writesFor, named.writesForFrom]).toEqual(["Ana Lopez", "account"]);
     expect(w.agents.agents.get(`t_acme|${id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
@@ -11322,7 +11284,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
     const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
-    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_shown" },
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_shown", ...removalSig("POST", "/v1/tafs") },
       body: JSON.stringify({ ...START, job: "chargebacks", name: "Solo" }) }, deps)).statusCode).toBe(200);
     const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Solo")!.id;
     const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
@@ -11542,7 +11504,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     for (const [seq, body] of [[2, { input_tokens: 2100, cache_read_tokens: 0, cost_micro_usd: 900 }], [3, { input_tokens: 300, cache_read_tokens: 2100, cache_write_tokens: 50, cost_micro_usd: 400 }]] as const) {
       list.push({ session: run.session, run: run.id, seq, time: w.now.toISOString(), kind: "usage", body: { model: "m", output_tokens: 10, ...body } });
     }
-    const r = await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } },
+    const r = await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${COACH}/conversation`) } },
       { ...depsOf(w), coach: memoryCoach(() => w.now) });
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body).usage).toEqual({ turns: 2, tokens_in: 4550, cache_read_tokens: 2100, cost_micro_usd: 1300 });
@@ -11779,7 +11741,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     }) as Deps["fetch"],
   });
   const send = async (deps: Deps, path: string, body: unknown) => {
-    const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify(body) }, deps);
+    const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", path) }, body: JSON.stringify(body) }, deps);
     expect(r.statusCode).toBe(200);
     return JSON.parse(r.body) as { session: string; run: string };
   };
@@ -11947,7 +11909,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     const coach = memoryCoach(() => w.now);
     const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
     const sendIn = async (lang: string, body: unknown) => {
-      const r = await handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": lang }, body: JSON.stringify(body) }, deps);
+      const r = await handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${COACH}/messages`), "Accept-Language": lang }, body: JSON.stringify(body) }, deps);
       expect(r.statusCode).toBe(200);
       return JSON.parse(r.body) as { session: string };
     };
@@ -11973,7 +11935,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await coach.get("t_acme#lang")).toBe("de");
     // Kept a quarter from when it was seen, as the company name is: then it's English until a Coach chat says again.
     expect(coach.held.get("t_acme#lang")!.until).toBe(w.now.getTime() + 90 * 24 * 3600_000);
-    const made = await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ ...START, name: "Lina" }) }, deps);
+    const made = await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", "/v1/tafs") }, body: JSON.stringify({ ...START, name: "Lina" }) }, deps);
     expect(made.statusCode, made.body).toBe(200);
     const id = JSON.parse(made.body).taf.id as string;
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
@@ -12018,7 +11980,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     w.account.mandates = [];
     w.account.access = { "chargebacks-k1": { use: true, oversee: false, manage: false }, bo: { use: false, oversee: false, manage: false }, rae: { use: true, oversee: true, manage: true } };
     const deps = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
-    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ text: "add disputes" }) }, deps);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", `/v1/tafs/${RAE}/improve`) }, body: JSON.stringify({ text: "add disputes" }) }, deps);
     expect(r.statusCode).toBe(200);
     const text = (await firstMessage(w, JSON.parse(r.body).session))!;
     expect(text.split("\n").slice(0, 4)).toEqual([
@@ -12405,7 +12367,7 @@ describe("the Record across the person's tafs", () => {
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     const req = async (method: string, path: string, token: string, query = "", lang = "en") => {
       const r = await handle({ rawPath: path, rawQueryString: query, requestContext: { http: { method } },
-        headers: { Authorization: `Bearer ${token}`, "Accept-Language": lang } }, deps);
+        headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path), "Accept-Language": lang } }, deps);
       return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : undefined };
     };
     const ids = (r: { body: { entries: Array<{ call: ActivityCall }> } }) => r.body.entries.map((e) => e.call.proposal_id);
@@ -12612,8 +12574,6 @@ describe("a step a taf handed its owner", () => {
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     return { w, deps };
   };
-  const before = process.env.TAFS_YOUR_STEP;
-  afterEach(() => { if (before === undefined) delete process.env.TAFS_YOUR_STEP; else process.env.TAFS_YOUR_STEP = before; });
 
   it("lists it on Home for Needs you, counted once, with tafs cloud's words and the link's host apart", async () => {
     const { w } = setUp();
@@ -12623,7 +12583,7 @@ describe("a step a taf handed its owner", () => {
       if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
       return new Response(JSON.stringify({ connections: [{ agent: rae.kiffAgent, vendor: "Example", kind: "key", api: { url: "https://app.example.com" }, status: "approved" }] }), { status: 200 });
     }) as Deps["fetch"] };
-    const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps);
     const home = { status: r.statusCode, body: JSON.parse(r.body) };
     expect(home.status).toBe(200);
     expect(home.body.your_steps).toEqual([expect.objectContaining({
@@ -12669,11 +12629,8 @@ describe("a step a taf handed its owner", () => {
     expect((await stepOf()).session).toBeUndefined();
   });
 
-  it("is said to the phones that answer once when it starts waiting, and once more after a day; never before the tool is on", async () => {
-    delete process.env.TAFS_YOUR_STEP;
+  it("is said to the phones that answer once when it starts waiting, and once more after a day", async () => {
     const { w, deps } = setUp();
-    expect(await sweepYourSteps(deps)).toEqual([]);
-    process.env.TAFS_YOUR_STEP = "on";
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: false }]);
     expect(w.pushed).toHaveLength(1);
     expect(w.pushed[0]).toMatchObject({ token: "a".repeat(64), n: { kind: "alert", payload: {
@@ -12692,7 +12649,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("says a step's fixed line in each phone's own language, never English to a phone that has its own", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     w.phones.length = 0;
     w.phones.push({ token: "d".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "", lang: "de" });
@@ -12705,7 +12661,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("reads each account once a pass, its paused runs waiting on a step, never each taf's runs", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     // A run paused on a call KIFF held, not a step: not read as one.
     w.agents.runs.unshift({ ...w.agents.runs.find((r) => r.id === "run_step")!, id: "run_held",
@@ -12721,7 +12676,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("logs an account whose paused runs can't be read, and goes on with the others", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp();
     w.agents.fail.set("pausedRuns", new Error("down"));
     expect(await sweepYourSteps(deps)).toEqual([]);
@@ -12730,7 +12684,6 @@ describe("a step a taf handed its owner", () => {
   });
 
   it("says only the reminder for a step first seen past a day, and nothing for a halted taf", async () => {
-    process.env.TAFS_YOUR_STEP = "on";
     const { w, deps } = setUp(25 * 60);
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: true }]);
     expect(w.pushed).toHaveLength(1);
@@ -12764,7 +12717,7 @@ describe("the first run", () => {
       return deps.fetch!(url, init);
     }) as Deps["fetch"];
     const send = async (method: string, path: string, headers: Record<string, string> = {}, body?: unknown) => {
-      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }, { ...deps, fetch });
+      const r = await handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }, { ...deps, fetch });
       return { status: r.statusCode, body: JSON.parse(r.body) };
     };
     return { put, send };
@@ -12980,7 +12933,7 @@ describe("Connect apps: which taf a connection goes to", () => {
   it("never offers a Setup taf, even with a recipe that names the app", async () => {
     const w = tafs();
     w.tafs.held.set(`t_acme#taf-ssss0000000000000000`, { id: "taf-ssss0000000000000000", name: "Coach setup", job: "setup", kiffAgent: "setup-x", nameClaim: "s", created: "2026-10-14T09:00:00Z", recipe: "refunds-within-a-limit" });
-    const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co" } },
+    const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("GET", "/v1/connect/apps") } },
       { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
         if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return new Response(JSON.stringify({ entries: [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" }] }), { status: 200 });
         if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
@@ -12994,7 +12947,7 @@ describe("Connect apps: which taf a connection goes to", () => {
     const w = tafs();
     const no = { use: false, oversee: false, manage: false };
     w.account.access = { chargebacks: no, desk: { ...no, use: true } };
-    const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co" } },
+    const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co", ...removalSig("GET", "/v1/connect/apps") } },
       { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
         if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return new Response(JSON.stringify({ entries: [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" }] }), { status: 200 });
         if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
@@ -13132,13 +13085,13 @@ describe("GET /v1/brief and Later", () => {
     const base = depsOf(w);
     const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
       url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
-    const get = async (lang?: string) => JSON.parse((await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
+    const get = async (lang?: string) => JSON.parse((await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/brief"), ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
     expect((await get()).decisions).toEqual([{ id: `connection:${RAE}:Gmail`, question: "Gmail needs you to sign in again", answers: [{ words: "Sign in again", answer: "sign_in", recommended: false }],
       meanwhile: "Rae can't reach Gmail until then.", urgent: true, ref: { kind: "connection", id: "Gmail", taf: RAE } }]);
     expect((await get("fr")).decisions[0]).toMatchObject({ question: "Gmail : reconnectez-vous", answers: [{ words: "Se reconnecter" }] });
     // planque down: the brief still answers, with no connection in it.
     const down = { ...deps, fetch: (async (url: string, init?: RequestInit) => url.startsWith("https://planque.test/") ? new Response("", { status: 503 }) : base.fetch!(url, init)) as Deps["fetch"] };
-    const r = await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, down);
+    const r = await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/brief") } }, down);
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body).decisions).toEqual([]);
   });
@@ -13215,14 +13168,14 @@ describe("GET /v1/brief and Later", () => {
     const base = depsOf(w);
     const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
       url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
-    const get = async (path = "/v1/brief", lang?: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
+    const get = async (path = "/v1/brief", lang?: string) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", path), ...(lang ? { "accept-language": lang } : {}) } }, deps)).body);
     // Ana reads in Paris: the first failure was Tue 09:00 there.
     expect((await get()).decisions).toEqual([{ id: `check:${RAE}`, question: "The scheduled check couldn't read Gmail 2 times in a row, since Tue 09:00",
       answers: [{ words: "Open the taf", answer: "open", recommended: false }], meanwhile: "Rae finds no new work until its check can read again.", urgent: true,
       ref: { kind: "check", id: RAE, taf: RAE } }]);
     expect((await get("/v1/brief", "de")).decisions[0]).toMatchObject({ question: "Die geplante Prüfung konnte Gmail 2-mal hintereinander nicht lesen, seit Di 09:00", answers: [{ words: "Den taf öffnen" }] });
     // Urgent: it can't be put off.
-    const later = await handle({ rawPath: `/v1/brief/decisions/check:${RAE}/later`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
+    const later = await handle({ rawPath: `/v1/brief/decisions/check:${RAE}/later`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("POST", `/v1/brief/decisions/check:${RAE}/later`) } }, deps);
     expect(later.statusCode).toBe(409);
     // Home and the taf's page say the same, with the time and the app.
     const work = await get(`/v1/tafs/${RAE}/work`);
@@ -13240,7 +13193,7 @@ describe("GET /v1/brief and Later", () => {
     expect((await get()).decisions).toEqual([]);
     // kiff/agents down: the brief still answers, with no such decision.
     w.agents.api.scheduleFirings = async () => { throw new Error("kiff/agents is down"); };
-    const r = await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
+    const r = await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/brief") } }, deps);
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body).decisions).toEqual([]);
   });
@@ -13255,7 +13208,7 @@ describe("GET /v1/brief and Later", () => {
     const deps = { ...base, coach: memoryCoach(() => w.now), fetch: (async (url: string, init?: RequestInit) => new URL(url).pathname === "/v1/me/usage/credits"
       ? (up ? new Response(JSON.stringify({ period, current: true, credits: 400, runs: 3, balance }), { status: 200 }) : new Response("{}", { status: 500 }))
       : base.fetch!(url, init)) as Deps["fetch"] };
-    const get = async () => JSON.parse((await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    const get = async () => JSON.parse((await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/brief") } }, deps)).body);
     expect((await get()).credits).toEqual({ words: balanceView(balance as never, "en").balance.words });
     expect((await get()).credits.words).toMatch(/600/);
     up = false;
@@ -13264,38 +13217,28 @@ describe("GET /v1/brief and Later", () => {
     expect(down.at).toBe("2026-10-29T07:00:00.000Z");
   });
 
-  it("pushes 'your brief is ready' at its time, once, to the phones of people who may answer, in each phone's language, behind its flag", async () => {
-    const before = process.env.TAFS_BRIEF_PUSH;
-    try {
-      const w = world();
-      const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
-      w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, lang: "fr", at: "" },
-        { token: "b".repeat(64), environment: "production", subject: "u_vic", answers: false, at: "" });
-      // No brief read yet: no zone kept, no push.
-      process.env.TAFS_BRIEF_PUSH = "on";
-      w.now = new Date("2026-10-29T07:03:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-      // A brief read in Paris keeps the account's zone.
-      await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps);
-      // 08:03 in Paris (winter): the 08:00 brief is ready, said once, to Ana's phone only, in French, with no content.
-      expect(await sweepBriefs(deps)).toEqual([{ tenant: "t_acme", at: "2026-10-29T07:00:00.000Z", sent: 1 }]);
-      expect(w.pushed).toHaveLength(1);
-      expect(w.pushed[0]!.token).toBe("a".repeat(64));
-      expect(w.pushed[0]!.n.payload).toMatchObject({ aps: { alert: { title: "Votre briefing", body: "Votre briefing de 08:00 est prêt." }, "thread-id": "brief" }, open: "brief", brief_kind: "brief", at: "2026-10-29T07:00:00.000Z" });
-      expect(fcmMessage(w.pushed[0]!.n, w.now).data).toMatchObject({ brief_kind: "brief", at: "2026-10-29T07:00:00.000Z", open: "brief" });
-      expect(await sweepBriefs(deps)).toEqual([]);
-      // Past its 10 minutes, the sweep says nothing more; the 18:00 brief goes at its time.
-      w.now = new Date("2026-10-29T07:20:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-      w.now = new Date("2026-10-29T17:01:00Z");
-      expect((await sweepBriefs(deps))[0]).toMatchObject({ at: "2026-10-29T17:00:00.000Z", sent: 1 });
-      // Flag off: none.
-      delete process.env.TAFS_BRIEF_PUSH;
-      w.now = new Date("2026-10-30T07:01:00Z");
-      expect(await sweepBriefs(deps)).toEqual([]);
-    } finally {
-      if (before === undefined) delete process.env.TAFS_BRIEF_PUSH; else process.env.TAFS_BRIEF_PUSH = before;
-    }
+  it("pushes 'your brief is ready' at its time, once, to the phones of people who may answer, in each phone's language", async () => {
+    const w = world();
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, lang: "fr", at: "" },
+      { token: "b".repeat(64), environment: "production", subject: "u_vic", answers: false, at: "" });
+    // No brief read yet: no zone kept, no push.
+    w.now = new Date("2026-10-29T07:03:00Z");
+    expect(await sweepBriefs(deps)).toEqual([]);
+    // A brief read in Paris keeps the account's zone.
+    await handle({ rawPath: "/v1/brief", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris", ...removalSig("GET", "/v1/brief") } }, deps);
+    // 08:03 in Paris (winter): the 08:00 brief is ready, said once, to Ana's phone only, in French, with no content.
+    expect(await sweepBriefs(deps)).toEqual([{ tenant: "t_acme", at: "2026-10-29T07:00:00.000Z", sent: 1 }]);
+    expect(w.pushed).toHaveLength(1);
+    expect(w.pushed[0]!.token).toBe("a".repeat(64));
+    expect(w.pushed[0]!.n.payload).toMatchObject({ aps: { alert: { title: "Votre briefing", body: "Votre briefing de 08:00 est prêt." }, "thread-id": "brief" }, open: "brief", brief_kind: "brief", at: "2026-10-29T07:00:00.000Z" });
+    expect(fcmMessage(w.pushed[0]!.n, w.now).data).toMatchObject({ brief_kind: "brief", at: "2026-10-29T07:00:00.000Z", open: "brief" });
+    expect(await sweepBriefs(deps)).toEqual([]);
+    // Past its 10 minutes, the sweep says nothing more; the 18:00 brief goes at its time.
+    w.now = new Date("2026-10-29T07:20:00Z");
+    expect(await sweepBriefs(deps)).toEqual([]);
+    w.now = new Date("2026-10-29T17:01:00Z");
+    expect((await sweepBriefs(deps))[0]).toMatchObject({ at: "2026-10-29T17:00:00.000Z", sent: 1 });
   });
 
   it("leaves out a taf being removed, with its calls and steps (M7)", async () => {
@@ -13383,8 +13326,6 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
 
 describe("Your turn in the hosted browser", () => {
   const AT = new Date("2026-11-28T05:30:00Z");
-  const before = process.env.TAFS_HOSTED_HANDS;
-  afterEach(() => { if (before === undefined) delete process.env.TAFS_HOSTED_HANDS; else process.env.TAFS_HOSTED_HANDS = before; });
   const withHands = (w: World, asked: string[], status = 200) => {
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     return { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
@@ -13398,12 +13339,11 @@ describe("Your turn in the hosted browser", () => {
     }) as Deps["fetch"] };
   };
   const home = async (deps: Deps) => {
-    const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/home") } }, deps);
     return JSON.parse(r.body);
   };
 
-  it("lists the person's own waiting hand-overs on Home, counted in Needs you, while planque offers them", async () => {
-    process.env.TAFS_HOSTED_HANDS = "on";
+  it("lists the person's own waiting hand-overs on Home, counted in Needs you", async () => {
     const w = world();
     w.now = AT;
     const asked: string[] = [];
@@ -13417,7 +13357,6 @@ describe("Your turn in the hosted browser", () => {
   });
 
   it("lists a held send apart from the Your turn hand-overs, counted in Needs you", async () => {
-    process.env.TAFS_HOSTED_HANDS = "on";
     const w = world();
     w.now = AT;
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
@@ -13435,13 +13374,9 @@ describe("Your turn in the hosted browser", () => {
     expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
   });
 
-  it("asks planque nothing while switched off, and shows none when planque can't answer", async () => {
+  it("shows none when planque can't answer", async () => {
     const w = world();
     w.now = AT;
-    const asked: string[] = [];
-    expect((await home(withHands(w, asked))).your_turns).toBeUndefined();
-    expect(asked).not.toContain("/v1/accounts/t_acme/hands");
-    process.env.TAFS_HOSTED_HANDS = "on";
     const failed = await home(withHands(w, [], 500));
     expect(failed.your_turns).toBeUndefined();
     expect(failed.tafs).toBeDefined();
@@ -13659,7 +13594,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       }
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
-    const get = async (lang?: string) => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...(lang ? { "accept-language": lang } : {}) } }, deps);
+    const get = async (lang?: string) => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/me/chromes/choices"), ...(lang ? { "accept-language": lang } : {}) } }, deps);
     const put = async (id: string, body: unknown, sign: boolean) => handle({ rawPath: `/v1/me/chromes/${id}/choices`, requestContext: { http: { method: "PUT" } },
       headers: { Authorization: "Bearer ana", ...(sign ? { "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
     return { get, put, coach, signed, planque };
@@ -13892,7 +13827,7 @@ describe("the hosted browser's choice: asking sites not to sell, the account's o
     await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
     expect((await s.planque("t_acme", "pk_wrong")).status).toBe(401);
     expect((await s.planque("t_other")).body).toEqual({ gpc: false });
-    const person = await handle({ rawPath: "/v1/planque/gpc/t_acme", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, depsOf(world()));
+    const person = await handle({ rawPath: "/v1/planque/gpc/t_acme", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", "/v1/planque/gpc/t_acme") } }, depsOf(world()));
     expect(person.statusCode).not.toBe(200);
   });
 });
@@ -13950,7 +13885,8 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
-    expect(read).toEqual(["/v1/accounts/t_acme/connections"]);
+    // Home's own reads aside (the hand-overs, the account's connections), nothing of the refusals' is read.
+    expect(read.filter((p) => !p.endsWith("/hands"))).toEqual(["/v1/accounts/t_acme/connections"]);
   });
 });
 

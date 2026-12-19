@@ -3,7 +3,7 @@ import { disclosureLine, disclosureLines, type Job, systemPrompt } from "../jobs
 import { KIFF_SKILL } from "../kiff-skill.js";
 import { ACTION_PLACES_INTRO, placesInstructions, type VendorPlace } from "./places.js";
 import { type AgentDefinition, type Effort, EVENT_KINDS, type EventKind, KEEP, type KeepRule } from "./agents.js";
-import { noteClaimsOn, TAF_WORDING } from "./taf-wording.js";
+import { TAF_WORDING } from "./taf-wording.js";
 
 /**
  * A taf as kiff/agents runs it: one stored agent definition per taf, built
@@ -303,22 +303,14 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // person its run acts for (`ask_owner`), which the run waits on, a day at most (docs/chat.md, A taf's question).
     show: true, show_types: ["ask_coach", "ask_owner"],
     // A note it says it kept is one its run wrote (taf-wording.ts): never said unbacked.
-    ...(noteClaimsOn() ? { wording: TAF_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], unless_done: [...w.unless_done] })) } : {}),
+    wording: TAF_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], unless_done: [...w.unless_done] })),
     // A file it made (a report, a table, a document) handed to the account's Files for 30 days (docs/api.md, Files).
     files: true,
     // "Your step" (yourstep.ts): it hands its owner a step it may never take, once kiff/agents offers the tool.
-    ...(yourStepOn() ? { your_step: true } : {}),
+    your_step: true,
     // The skills it carries (taf-skills.ts), chosen by tafs cloud from its record: none, as before, for most tafs.
     ...(opts.skills?.length ? { skills: opts.skills.map((s) => ({ name: s.name, version: s.version })) } : {}),
   };
-}
-
-/**
- * Whether tafs get kiff/agents' your_step tool: on once kiff/agents and KIFF serve hand-offs (TAFS_YOUR_STEP=on).
- * Off, a definition is as before, so turning it on changes each taf's definition, and the upgrade applies it.
- */
-export function yourStepOn(): boolean {
-  return process.env.TAFS_YOUR_STEP === "on";
 }
 
 /**
