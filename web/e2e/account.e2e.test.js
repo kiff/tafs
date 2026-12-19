@@ -1,6 +1,6 @@
 // Account › KIFF account, end to end against the fake: the account's name, id, who is signed in and its zone from KIFF's
 // own fields; Download my data started with the person's own proof alone, read while preparing, and saved from the
-// one-minute link of a fresh read; an admin's whole-account export left to the phone or Mac; Delete account saying where
+// one-minute link of a fresh read; an admin's whole-account export left to the phone or computer; Delete account saying where
 // it's done and sending nothing; Legal's links.
 
 import { test, before, after } from "node:test";

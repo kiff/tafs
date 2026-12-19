@@ -23,7 +23,7 @@ export function kiffAccountView({ w, me, x, size, onBack, onStart, onSave, onDel
     group(row(w("settings.time_zone_title"), me?.timeZone ?? "UTC", { id: "account-zone" })),
     foot(w("settings.time_zone.uses_this")),
   ];
-  // An admin's download is the whole account's, started on their phone or Mac; here it's read, and saved once ready.
+  // An admin's download is the whole account's, started in tafs on their phone or computer; here it's read, and saved once ready.
   if (x.data) parts.push(group(...downloadRows({ w, x, size, onStart: me?.exportsAccount ? null : onStart, onSave })));
   if (me?.mayDeleteAccount) {
     parts.push(group(

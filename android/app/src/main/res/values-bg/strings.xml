@@ -1725,7 +1725,7 @@
     <string name="error_youre_signed_out">Излезли сте. Влезте отново.</string>
     <string name="export_device_not_saved">Този %1$s не можа да запази файловете.</string>
     <string name="export_download_about">Вашите чатове и бележки, вашите одобрения и устройства и това, което ролята ви позволява да виждате от tafs, Cards и връзките на акаунта, в едно изтегляне.</string>
-    <string name="export_download_account_elsewhere">Изтеглянето за целия ви акаунт се стартира от tafs на телефона или на Mac. Когато е готово, можете да го запазите тук.</string>
+    <string name="export_download_account_elsewhere">Изтеглянето за целия ви акаунт се стартира от tafs на телефона или на компютъра. Когато е готово, можете да го запазите тук.</string>
     <string name="export_download_failed">Данните ви не можаха да бъдат подготвени.</string>
     <string name="export_download_gone">Това изтегляне вече не се пази. Започнете ново от „Изтегляне на моите данни“.</string>
     <string name="export_download_kept">Изтеглянето се пази 24 часа. Ново изтегляне го заменя.</string>
