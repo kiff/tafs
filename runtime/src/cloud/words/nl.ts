@@ -193,6 +193,8 @@ export const nl: Words = {
   version_money_write_closed: "Deze versie kan nog niet worden gebruikt: een van de tools verplaatst geld, maar de Card staat dat niet toe. Coach kan de Card opnieuw opstellen. Er is niets gewijzigd.",
   approval_rules_line_figure: (figure: string) => `De regels waarmee je akkoord ging, noemen ${figure}, maar geen enkele limiet erin is ${figure}, dus geen Card zou het aanhouden. Er is niets goedgekeurd. Coach laat de regels opnieuw zien, zodat je eerst akkoord gaat.`,
   approval_rules_unsaid: "De regels waarmee je akkoord ging, noemden niet elke limiet van deze Card. Er is niets goedgekeurd. Coach laat de regels opnieuw zien met elke limiet erin, zodat je eerst akkoord gaat.",
+  approval_rules_gates_unsaid: "De regels waarmee je akkoord ging, zeiden niet wanneer elke tool het je vraagt, doorgaat of geweigerd wordt, zoals deze Card doet. Er is niets goedgekeurd. Coach toont de regels opnieuw met dit erin, zodat je eerst akkoord gaat.",
+  approval_rules_kiff_asks: "De regels waarmee je akkoord ging, zeiden niet dat het je gevraagd wordt voor elk gebruik van een tool waarvoor KIFF het je altijd vraagt. Er is niets goedgekeurd. Coach toont de regels opnieuw met dit erin, zodat je eerst akkoord gaat.",
   approval_rules_unagreed: "Coach stelde dit op voordat je akkoord ging met de regels die hij liet zien. Er is niets goedgekeurd. Ga eerst akkoord met de regels, dan stelt Coach het opnieuw op.",
   approval_rules_required: "Coach stelde dit op zonder je de regels te laten zien om mee akkoord te gaan. Er is niets goedgekeurd. Coach laat je eerst de regels zien.",
   approval_rules_first: "Eerst de regels: ga ermee akkoord, dan laat Coach je de goedkeuring zien.",

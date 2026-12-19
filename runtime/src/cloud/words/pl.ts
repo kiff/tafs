@@ -193,6 +193,8 @@ export const pl: Words = {
   version_money_write_closed: "Tej wersji nie można jeszcze użyć: jedno z jej narzędzi przenosi pieniądze, ale jej Card na to nie pozwala. Coach może ponownie przygotować jej Card. Nic nie zostało zmienione.",
   approval_rules_line_figure: (figure: string) => `Zaakceptowane zasady mówią ${figure}, ale żaden limit w nich nie wynosi ${figure}, więc żadna Card by go nie trzymała. Nic nie zostało zatwierdzone. Coach pokaże zasady ponownie, aby najpierw je zaakceptować.`,
   approval_rules_unsaid: "Zaakceptowane zasady nie podawały każdego limitu tej Card. Nic nie zostało zatwierdzone. Coach pokaże zasady ponownie z każdym limitem, aby najpierw je zaakceptować.",
+  approval_rules_gates_unsaid: "Zasady, które zaakceptowałeś, nie mówiły, kiedy każde narzędzie pyta Cię, działa lub jest odrzucane, tak jak robi to ta Card. Nic nie zostało zatwierdzone. Coach pokazuje zasady ponownie z tą informacją, abyś najpierw je zaakceptował.",
+  approval_rules_kiff_asks: "Zasady, które zaakceptowałeś, nie mówiły, że jesteś pytany przed każdym użyciem narzędzia, o które KIFF zawsze Cię pyta. Nic nie zostało zatwierdzone. Coach pokazuje zasady ponownie z tą informacją, abyś najpierw je zaakceptował.",
   approval_rules_unagreed: "Coach przygotował to przed akceptacją pokazanych zasad. Nic nie zostało zatwierdzone. Najpierw zaakceptuj zasady, a Coach przygotuje to ponownie.",
   approval_rules_required: "Coach przygotował to, nie pokazując ci zasad do zaakceptowania. Nic nie zostało zatwierdzone. Coach najpierw pokaże ci zasady.",
   approval_rules_first: "Najpierw zasady: zaakceptuj je, a Coach pokaże ci zatwierdzenie.",

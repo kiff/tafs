@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { type AgreedRule, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -1380,6 +1380,8 @@ export function approvalWords(lang: Lang = "en") {
     rulesFigures: w.approval_rules_figures,
     rulesLineFigure: w.approval_rules_line_figure,
     rulesUnsaid: w.approval_rules_unsaid,
+    rulesGatesUnsaid: w.approval_rules_gates_unsaid,
+    rulesKiffAsks: w.approval_rules_kiff_asks,
     rulesUnagreed: w.approval_rules_unagreed,
     rulesRequired: w.approval_rules_required,
     criticalKey: w.approval_critical_key,
@@ -1704,9 +1706,13 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     const ungated = await gatesUnsaidOf(agreement, [grant, ...others], cards, ctx);
     // KIFF's classes couldn't be read, so whether a read asks can't be told: read again, never approve on a guess.
     if (ungated === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "gates_unread" };
-    if (ungated.length > 0) {
-      console.log(`approval rules: gates the notice's words don't say: ${ungated.length}`);
-      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesUnsaid, code: "rules_gates_unsaid" };
+    if (ungated.kiff.length > 0) {
+      console.log(`approval rules: rules that ask less than KIFF does: ${ungated.kiff.length}`);
+      return { outcome: "answered", answer: `failed: KIFF asks the owner before each use of ${ungated.kiff.map((t) => `"${t}"`).join(", ")}, and the rules the owner agreed don't say so. Give each its rule {tool, over: "ask"} with no figure, show the rules again as a new notice with its confirm, and draft once they tap agree.`, note: W.rulesKiffAsks, code: "rules_kiff_asks" };
+    }
+    if (ungated.unsaid.length > 0) {
+      console.log(`approval rules: gates the notice's words don't say: ${ungated.unsaid.length}`);
+      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.unsaid.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesGatesUnsaid, code: "rules_gates_unsaid" };
     }
     return undefined;
   }
@@ -1734,7 +1740,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
  * Card's `tool_class`) and a browser's fill and click. Each tool by planque's name, as the rules name it (its KIFF name less
  * its grant's suffix). None for a notice the agreement doesn't carry.
  */
-async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<string[] | undefined> {
+async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?: string }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<{ kiff: string[]; unsaid: string[] } | undefined> {
   // No notice as stored to read: nothing can be told, so nothing is signed (read again).
   const notice = agreement.body;
   if (!notice) return undefined;
@@ -1777,7 +1783,12 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, gran
       if (money || (t.read_only === true && card?.asks) || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) asks.add(fold(rule.tool));
     }
   }
-  return gatesUnsaid(notice, wordsIn(lang), (m, u) => money(m, u, lang), undefined, asks, rules);
+  // A tool KIFF asks for on every call whose agreed rule doesn't ask each call: the notice would promise less asking than KIFF
+  // does, so it's refused by its data (rules_kiff_asks), never said over by tafs cloud's words.
+  const kiff = rules.filter((r) => asks.has(fold(r.tool)) && !gatesOf(r).some((g: { gate: string }) => g.gate === "gate_ask_each")).map((r) => r.tool);
+  // The words, from the data alone, as every reader is served them (agreed-text.ts): moot once the record is the served text.
+  const text = typeof (agreement as { text?: unknown }).text === "string" ? (agreement as { text: string }).text : notice.text;
+  return { kiff, unsaid: gatesUnsaid({ ...notice, text }, wordsIn(lang), (m, u) => money(m, u, lang)) };
 }
 
 export interface DecideContext {

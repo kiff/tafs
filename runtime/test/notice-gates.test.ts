@@ -71,10 +71,10 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       const rule = rulesOf({ type: "notice", rules: [{ tool: "list_charges", over, limits: [KIFFS] }] })![0];
       expect(gatesOf(rule)).toEqual([{ gate: "gate_goes_ahead" }]);
       const shown = { type: "notice", text: "Refunds.", rules: [{ tool: "list_charges", over, limits: [KIFFS] }] };
-      // With KIFF's classes known (Approve's read: none asks), it goes ahead; serving reads no class, so it says nothing of it,
-      // since KIFF may ask for a read it classes money, and Approve asks for the line.
+      // Said from its data alone, served and checked alike (option 3): it goes ahead. A read KIFF asks for every call is refused
+      // by its data at Approve (rules_kiff_asks) until its rule asks, never said over by one reader's words.
       expect(withGateWords(shown, en, eur, undefined, new Set()).text).toBe("Refunds.\nList charges: Goes ahead without asking you.");
-      expect(withGateWords(shown, en, eur)).toBe(shown);
+      expect(withGateWords(shown, en, eur).text).toBe("Refunds.\nList charges: Goes ahead without asking you.");
     }
   });
 
@@ -197,13 +197,37 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       expect(gatesUnsaid({ ...notice, text }, w, (m, u) => money(m, u, lang))).toEqual([]);
     }
   });
+
+  // The served text as the record: only KIFF's own guard, matched whole (a count, 10,000, a calendar day, kept
+  // per nothing), loses its figure in the gate words, on any rule. Any other count, window, quantity or per keeps its figure
+  // or its own "this limit" reason.
+  it("never draws KIFF's exact guard as a figure, and keeps every other figure", () => {
+    const line = (limit: Record<string, unknown>) => (withGateWords({ type: "notice", text: "T.", rules: [{ tool: "create_invoice", over: "refuse", limits: [limit] }] }, en, eur) as { text: string }).text;
+    // Written as the owner's (over: "refuse"), as Coach wrote run 2's reads: within, then "Past this limit", never "10000".
+    const guard = { quantity: "count", window: "calendar_day", limit: 10000, over: "refuse" };
+    expect(line(guard)).toBe(`T.\nCreate invoice: ${en.gate_within} ${en.gate_refused_past}`);
+    // Written as KIFF's (no over, or "then ask"), the parser drops it as KIFF's (kiffsCountAgreed): it goes ahead, no figure.
+    for (const l of [{ ...guard, over: undefined }, { ...guard, over: "ask" }]) expect(line(l)).toBe(`T.\nCreate invoice: ${en.gate_goes_ahead}`);
+    // Not the whole guard: a figure.
+    expect(line({ ...guard, limit: 9999 })).toContain(en.gate_refused_past_figure(`9999 ${en.window_words.calendar_day!.each}`));
+    expect(line({ ...guard, limit: 10001 })).toContain("10001");
+    const amount = (withGateWords({ type: "notice", text: "T.", rules: [{ tool: "create_refund", over: "refuse", currency: "EUR", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 10000 }] }] }, en, eur) as { text: string }).text;
+    expect(amount).toContain(en.gate_refused_past_figure(`${eur(10000, "EUR")} ${en.window_words.calendar_day!.each}`));
+    // Kept per something (10,000 a day per customer, or per order over its life): "this limit" for its own reason.
+    expect(line({ ...guard, per: "customer" })).toContain(en.gate_refused_past);
+    expect(line({ quantity: "count", window: "lifetime", per: "order_id", limit: 10000 })).toContain(en.gate_refused_past);
+    // Served, recorded and checked alike: the served text leaves gatesUnsaid nothing.
+    const served = withGateWords({ type: "notice", text: "T.", rules: [{ tool: "list_orders", over: "refuse", limits: [guard] }] }, en, eur);
+    expect(gatesUnsaid(served, en, eur)).toEqual([]);
+  });
 });
 
 // 19 Dec, the Android 200 read-back: on Coach's chat the given titles are Coach's own tools', never the drafted taf's, so the
 // gate lines Approve asked for named a reads-only taf's tools by their catalog names, and Coach showed them as given:
-// "OUTLOOK QUERY EMAILS: Goes ahead without asking you", words nobody can agree to. The lines name the rule's own
-// title when no title is given, and a name written all in capitals reads as a sentence, wherever they're worded.
-describe("a gate line names its tool by the rule's title, never a catalog name in capitals", () => {
+// "OUTLOOK QUERY EMAILS: Goes ahead without asking you", words nobody can agree to. A name written all in capitals reads as a
+// sentence. And a gate line names its tool by the tool's own name in words, never by the rule's `title`: that's Coach's own
+// words, and a title like "Read an email" on a tool that sends would put a read in what the owner agrees to.
+describe("a gate line names its tool by its own name in words, never a catalog name in capitals and never Coach's title", () => {
   const reads = {
     type: "notice", id: "n9",
     text: "Finds new inbox emails each weekday at 07:00: KIFF adds it. Reads emails to summarise them: KIFF adds it.",
@@ -212,34 +236,34 @@ describe("a gate line names its tool by the rule's title, never a catalog name i
       { tool: "OUTLOOK_GET_MESSAGE", title: "Read an email", over: "refuse" },
     ],
   };
-  it("asks for each line under the rule's title, and takes the notice once it says them", () => {
+  const named = ["Outlook query emails: Goes ahead without asking you.", "Outlook get message: Goes ahead without asking you."];
+  it("asks for each line by the tool's own name, never shouted and never by the rule's title, and takes the notice once it says them", () => {
     const missing = gatesUnsaid(reads, en, eur);
-    expect(missing).toEqual(["Find new emails in the inbox: Goes ahead without asking you.", "Read an email: Goes ahead without asking you."]);
-    expect(missing.join(" ")).not.toMatch(/OUTLOOK|QUERY EMAILS|GET MESSAGE/);
+    expect(missing).toEqual(named);
+    expect(missing.join(" ")).not.toMatch(/OUTLOOK|QUERY EMAILS|GET MESSAGE|Find new emails|Read an email/);
     // Shown again with those lines, as Coach is told: nothing is missing.
     expect(gatesUnsaid({ ...reads, text: `${reads.text} ${missing.join(" ")}` }, en, eur)).toEqual([]);
+    // With or without a title, the same line.
+    expect(gatesUnsaid({ ...reads, rules: reads.rules.map(({ title: _t, ...r }) => r) }, en, eur)).toEqual(named);
   });
-  it("without a title, writes a capitals name as a sentence, never shouted", () => {
-    const untitled = { ...reads, rules: reads.rules.map(({ title: _t, ...r }) => r) };
-    expect(gatesUnsaid(untitled, en, eur)).toEqual(["Outlook query emails: Goes ahead without asking you.", "Outlook get message: Goes ahead without asking you."]);
+  it("never names a tool by a title that says something else: a send titled as a read is still a send", () => {
+    const mislabelled = { ...reads, rules: [{ tool: "OUTLOOK_SEND_EMAIL", title: "Read an email", over: "refuse" }] };
+    const served = (withGateWords(mislabelled, en, eur) as { text: string }).text;
+    expect(served).toContain("Outlook send email: ");
+    expect(served).not.toContain("Read an email: ");
+    // The lower-case name too, as before.
+    const lower = (withGateWords({ ...reads, rules: [{ tool: "send_email", title: "Read an email", over: "refuse" }] }, en, eur) as { text: string }).text;
+    expect(lower).toContain("Send email: ");
+    expect(lower).not.toContain("Read an email: ");
   });
-  it("keeps a given title over the rule's, and a title that shows nothing is no title", () => {
+  it("keeps a given title (KIFF's) over the tool's own words", () => {
     const given = new Map([["OUTLOOK_QUERY_EMAILS", "Find emails in a folder"]]);
     expect(gatesUnsaid(reads, en, eur, given)[0]).toBe("Find emails in a folder: Goes ahead without asking you.");
-    const blank = { ...reads, rules: [{ ...reads.rules[0]!, title: "\u200b" }, reads.rules[1]!] };
-    expect(gatesUnsaid(blank, en, eur)[0]).toBe("Outlook query emails: Goes ahead without asking you.");
   });
-  it("titles only a name written in capitals, and never by a title two rules share", () => {
-    // A lower-case name keeps its words as before.
-    expect(gatesUnsaid({ ...reads, rules: [{ tool: "create_refund", title: "Refunds", over: "ask" }] }, en, eur)[0]).toMatch(/^Create refund: /);
-    // Two rules with one title: each named by its own name, so no line reads as the other's.
-    const shared = { ...reads, rules: reads.rules.map((r) => ({ ...r, title: "Reads mail" })) };
-    expect(gatesUnsaid(shared, en, eur)).toEqual(["Outlook query emails: Goes ahead without asking you.", "Outlook get message: Goes ahead without asking you."]);
-  });
-  it("serves a notice's gate lines under the same title", () => {
+  it("serves a notice's gate lines under the same name it checks", () => {
     const asked = { ...reads, rules: [{ tool: "OUTLOOK_SEND", title: "Send an email", over: "ask" }] };
     const served = withGateWords(asked, en, eur) as { text: string };
-    expect(served.text).toContain("Send an email: ");
+    expect(served.text).toContain("Outlook send: ");
     expect(gatesUnsaid(served, en, eur)).toEqual([]);
   });
 });

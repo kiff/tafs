@@ -601,25 +601,28 @@ things (`runtime/src/cloud/approval.ts`):
   the owner's figures and as the Card will have them, and its confirm `agrees` with its id, with
   options Agree (value `agree`) and Change something. kiff/agents' component schema takes the
   fields; before that skill, nothing carried them, and every draft was approved as before.
-  **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23).** Each rule's gate comes
-  from its data and KIFF's class alone (`rules.ts` `gatesOf`), never from Coach's words:
-  - asks before each use (a count of 0 asked; a read KIFF classes money; a browser's fill and click);
-  - goes ahead (no figure, or only KIFF's own count);
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window
-    (a figure kept per something, such as one invoice per order, is named only as "this limit": no word says what it's
-    kept per, and "1 in total" would promise less than the Card holds; Coach's text still says its digits, `rules_unsaid`);
+  **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23; option 3, 19 Dec).** Each
+  rule's gate comes from its data alone (`rules.ts` `gatesOf`), never from Coach's words, a tool's name or KIFF's classes:
+  - asks before each use (a count of 0 asked, or a rule that asks with no figure);
+  - goes ahead (no figure, or only KIFF's own count written as KIFF's);
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window. A
+    figure kept per something (one invoice per order) and KIFF's own guard (a count of 10,000 a calendar day, kept per
+    nothing, matched whole) are named only as "this limit": no word says what a limit is kept per, "1 in total" would
+    promise less than the Card holds, and the guard is never drawn as a count, on any rule. Coach's text still says an
+    owner's own figure in digits, a write's own 10,000 a day included (`rules_unsaid`);
   - never allowed (a count of 0 refused).
 
   Each gate is a line `Tool: gate.` (`gate_*` words), named by the tool, so where it sits can't make it read as another
-  tool's. **Approve refuses a draft whose agreed notice's stored text lacks any of these lines word for word**
-  (`approval.ts` `rules_gates_unsaid`, a redraft code, so the chat's precheck tells Coach before the approval card is drawn).
-  The answer quotes the exact lines, in the notice's own language (its `lang`, else the approving request's); Coach shows
-  the rules again with them, and the owner agrees again. So the stored event, the agreement, what the apps draw and what's
-  graded hold one text, and no Card is signed on rules whose words left a gate out. KIFF's classes that can't be read are
-  never "no class": with a read-only tool no Card classes, Approve reads again (`gates_unread`) and signs nothing. Serving
-  (`withGateWords` in `withLine`) adds a missing gate line only to a notice stored without it, in the notice's language, and
-  never a "goes ahead" alone, since it reads no class and KIFF may ask for that read every call. A tool whose gate is already
-  said under its title or its own name is never said twice.
+  tool's. **The record is the text the owner was served** (`agreed-text.ts` `agreedNotice`): serving (`withLine`), the
+  agreement Approve records (`rulesAgreement`) and Approve's check read one function over the stored notice, in the notice's
+  own language (its `lang`, else the account's, never the reader's), so they are the same bytes by construction. Coach's text
+  is kept, and each rule's gate line is added after it unless the text already says a gate for that tool, under its title or
+  its own name. A notice written without its gate lines is agreed with them and signed on the first Agree. One Coach wrote
+  itself that the data contradicts is never said over, so Approve refuses it (`rules_gates_unsaid`, a redraft code), quoting
+  the exact line. A read KIFF asks for on every call (a read it classes money, KIFF's gate "asks" on the draft, a browser's
+  fill and click) whose rule doesn't ask each call is refused by its data (`rules_kiff_asks`) until the rule asks: the words
+  never promise less asking than KIFF does. KIFF's classes that can't be read are never "no class": with a read-only tool
+  no Card classes, Approve reads again (`gates_unread`) and signs nothing.
 
   **What the owner reads on a rules notice, today.** The apps draw the notice's `text`, and that text is Coach's: Setup's
   definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes the text itself
@@ -636,7 +639,8 @@ things (`runtime/src/cloud/approval.ts`):
   (`cards.ts`, `cardsFor`), never Coach's text: `cards`, KIFF's preview of those Cards
   (`POST /v1/me/agent-drafts/preview`), each as KIFF sent it plus `rule`, the index of the first rule naming a tool it
   grants (none on a Card under no rule, such as the money lookups'); `card_title`, KIFF's; and `rows_digest`, the
-  rows' digest. The Cards are built over the grants the notice's own chat asked
+  digest of exactly what every app draws (`rowsDigest`): KIFF's `card_title`, then each Card in order with its `lines`, its
+  `rule` and that rule's `title`, never a Card's id or KIFF's other fields, each string as served. The Cards are built over the grants the notice's own chat asked
   planque for (planque's answer naming each grant; in a taf's own chat, that taf's), read with the phone's proof, and
   KIFF's classes from its connection list (a tool KIFF marks `class_unknown` has none). Where they can't be, the notice
   carries `lines_error` and no rows: `money_unbuilt` (a money rule whose figures give no Card KIFF signs),

@@ -52,7 +52,7 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(cards.find((c) => c.id === lookupsCardID(AGENT))).not.toHaveProperty("rule");
     // KIFF's title, the rows' digest, and no limit_lines it brings (Coach's). Coach's text and the rules stay.
     expect(served.card_title).toBe("Refunds");
-    expect(served.rows_digest).toBe(rowsDigest(cards));
+    expect(served.rows_digest).toBe(rowsDigest(served));
     expect(served).not.toHaveProperty("limit_lines");
     expect(served.text).toBe(NOTICE.text);
     expect(served.rules).toEqual(NOTICE.rules);
@@ -91,11 +91,27 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
       type: "notice", id: "rules-1", text: NOTICE.text, rules: NOTICE.rules, lines_error: "money_unbuilt" });
   });
 
-  it("gives another digest for any change in the rows, so an Agree over older rows is asked again", () => {
-    const a = [{ id: "c1", lines: ["Up to €50 a refund"], rule: 1 }];
+  // The digest covered Card fields no app draws and left out `card_title`, which every app draws.
+  // It now covers exactly what's drawn: KIFF's title, each Card's lines in order, the rule it sits under and that rule's title.
+  it("gives another digest for any change the apps draw, and the same one for a change none draws", () => {
+    const rules = [{ tool: "list_charges", over: "refuse", title: "Reading charges" }, { tool: "create_refund", over: "refuse", title: "Refunds" }];
+    const a = { card_title: "Refunds", rules, cards: [{ id: "c1", lines: ["Up to €50 a refund"], rule: 1 }, { id: "c2", lines: ["Reads charges"] }] };
     expect(rowsDigest(a)).toBe(rowsDigest(JSON.parse(JSON.stringify(a))));
-    expect(rowsDigest([{ ...a[0], lines: ["Up to €60 a refund"] }])).not.toBe(rowsDigest(a));
-    expect(rowsDigest([{ ...a[0], rule: 0 }])).not.toBe(rowsDigest(a));
+    const drawn: Array<[string, typeof a]> = [
+      ["a line", { ...a, cards: [{ ...a.cards[0]!, lines: ["Up to €60 a refund"] }, a.cards[1]!] }],
+      ["the rule a Card sits under", { ...a, cards: [{ ...a.cards[0]!, rule: 0 }, a.cards[1]!] }],
+      ["KIFF's title", { ...a, card_title: "Refunds and reads" }],
+      ["no title", { rules: a.rules, cards: a.cards } as typeof a],
+      ["the heading's words", { ...a, rules: [rules[0]!, { ...rules[1]!, title: "Refunds, any amount" }] }],
+      ["the Cards' order", { ...a, cards: [a.cards[1]!, a.cards[0]!] }],
+      ["a character every app strips", { ...a, card_title: "Refunds\u200b" }],
+    ];
+    for (const [what, b] of drawn) expect(rowsDigest(b), what).not.toBe(rowsDigest(a));
+    // What no app draws: a Card's id, KIFF's other fields, a rule's other fields.
+    const undrawn = { ...a, cards: a.cards.map((c, i) => ({ ...c, id: `other-${i}`, kiff_only: true })), rules: rules.map((r) => ({ ...r, over: "ask" })) };
+    expect(rowsDigest(undrawn)).toBe(rowsDigest(a));
+    // A rule index the notice lacks is drawn with the loose Cards, as no rule is.
+    expect(rowsDigest({ ...a, cards: [{ ...a.cards[0]!, rule: 7 }, a.cards[1]!] })).toBe(rowsDigest({ ...a, cards: [{ id: "c1", lines: a.cards[0]!.lines }, a.cards[1]!] }));
   });
 
   // tafs cloud's own limit lines are gone, but the apps once read `limit_lines` as tafs cloud's: any a notice brings (Coach's)
@@ -105,9 +121,9 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     const served = withLine(NOTICE) as Record<string, unknown>;
     expect(served).not.toHaveProperty("limit_lines");
     expect(served.rules).toEqual(NOTICE.rules);
-    // Coach's text is kept, with each rule's gate said after it by tafs cloud (withGateWords). The read with no figure would go
-    // ahead, but serving reads no KIFF class, and KIFF may ask for it: it's left to Approve, never said as "goes ahead".
-    expect(served.text).toBe(`${NOTICE.text}\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
+    // Coach's text is kept, with each rule's gate said after it by tafs cloud from its data alone (option 3, agreedNotice): the
+    // read with no figure goes ahead, as Approve then holds it (a read KIFF asks for is refused by its data, rules_kiff_asks).
+    expect(served.text).toBe(`${NOTICE.text}\nList charges: Goes ahead without asking you.\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
     expect(served.text).not.toContain("Never allowed.");
     expect(withLine({ type: "notice", id: "n", text: "t", limit_lines: [{ tool: "x", words: "Coach's own" }] })).toEqual({ type: "notice", id: "n", text: "t" });
   });
@@ -142,7 +158,7 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(served).not.toHaveProperty("lines_error");
     expect(served).not.toHaveProperty("limit_lines");
     expect((served.cards as Array<{ lines: string[] }>).every((c) => c.lines[0]!.startsWith("KIFF's words"))).toBe(true);
-    expect(served.rows_digest).toBe(rowsDigest(served.cards as unknown[]));
+    expect(served.rows_digest).toBe(rowsDigest(served));
     expect(withRows({ ...NOTICE, ...PLANTED }, draft.body.cards, brief, RULES, previewOf(draft.body.cards)).card_title).toBe("Refunds");
     // Where there are no rows, none of Coach's either.
     const none = withError({ ...NOTICE, ...PLANTED }, "no_grants");
