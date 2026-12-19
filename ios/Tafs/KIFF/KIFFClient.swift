@@ -2005,7 +2005,9 @@ final class KIFFClient {
         guard let cards = raw as? [[String: Any]] else { return true }
         // A preview drops a Card it can't word, so its Cards would no longer line up with the body's: fewer Cards drawn
         // with lines than the body holds is refused whatever they grant, since the owner would sign Cards they didn't read.
-        let readable = drawn.filter { lines in lines.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        // A line counts only if it shows something once drawn (`KIFFMapping.showsNothing`: not blank, not only direction marks
+        // or characters that draw nothing), here and for each Card below.
+        let readable = drawn.filter { lines in lines.contains { !KIFFMapping.showsNothing($0) } }
         if readable.count < cards.count { return true }
         for (i, card) in cards.enumerated() {
             // Grants that aren't a list of objects aren't a Card KIFF drafted: never read as no grants, so never a Card
@@ -2023,7 +2025,7 @@ final class KIFFClient {
                 return !opens && !scoped
             }
             if worded { continue }
-            if i >= drawn.count || drawn[i].allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { return true }
+            if i >= drawn.count || drawn[i].allSatisfy(KIFFMapping.showsNothing) { return true }
         }
         return false
     }
