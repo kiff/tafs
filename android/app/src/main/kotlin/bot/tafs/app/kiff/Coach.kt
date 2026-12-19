@@ -967,14 +967,14 @@ fun SetupComponent.servesRows(): Boolean =
 
 /**
  * Served words on a rules notice as drawn (a row, a rule's heading, KIFF's title): direction marks and every character that draws
- * nothing ([KiffMapping.isInvisible]) out, a control a space, trimmed; none when nothing is left. The iPhone's `Handling.shown` and
- * the Mac's `Card.served`.
+ * nothing ([KiffMapping.isInvisible]) out, a control a space, trimmed; none when what's left shows nothing ([KiffMapping.shows],
+ * table B's B2i set too: a row of only U+3164 is no row). The iPhone's `Handling.shown` and the Mac's `Card.served`.
  */
 fun shownRow(text: String?): String? {
   if (text == null) return null
   val out = StringBuilder(text.length)
   KiffMapping.visible(text).codePoints().forEach { if (!KiffMapping.isInvisible(it)) out.appendCodePoint(it) }
-  return out.toString().trim().ifEmpty { null }
+  return out.toString().trim().takeIf { KiffMapping.shows(it) }
 }
 
 /** KIFF's lines for one Card as drawn ([shownRow]), a line with nothing left dropped. */
