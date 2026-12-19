@@ -408,7 +408,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
   it("the Cards a refusal prescribes pass as KIFF shows them today, with each grant's class, floor, kind mark and app", () => {
     const kiffMarks = (c: MoneyCard) => {
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
-      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe", kind_unknown: true })) };
+      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_choices: ["money"], kind_known: true, app: "stripe", kind_unknown: true })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT)).toBeUndefined();
     // A Card that lowers a kind carries KIFF's kinds_said beside its lines: set aside on the Card, where KIFF writes it.
@@ -436,7 +436,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
-    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"]) {
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within", "kind_choices"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }
