@@ -58,6 +58,9 @@ final class AllowFromNowOnTests: XCTestCase {
         XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], allowable: false)), "KIFF says no")
         XCTAssertTrue(HoldAllow.allowable(held(["something_new"])), "a breach this app doesn't know: KIFF's word stands")
         XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], kiffID: nil)), "not KIFF's")
+        var install = held(["per_action_exceeded"])
+        install.install = VersionInstall(taf: "taf1", n: 2)
+        XCTAssertFalse(HoldAllow.allowable(install), "Coach's install, which a confirm answers: never, even with KIFF's yes")
     }
 
     /// The button waits for the service to say the feature is live: `holds.allow` among the

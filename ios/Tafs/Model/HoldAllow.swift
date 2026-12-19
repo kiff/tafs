@@ -6,10 +6,11 @@ import Foundation
 /// is what was offered.
 enum HoldAllow {
     /// Offered only where KIFF says so (`HeldCall.kiffAllowable`); this phone keeps no copy of KIFF's rule. Never a
-    /// sign-in fill: a Card that let fills go on their own would allow them without a release. Never a call that isn't
-    /// KIFF's (a sample).
+    /// sign-in fill: a Card that let fills go on their own would allow them without a release. Never Coach's install,
+    /// which a confirm answers on its own: KIFF never serves yes for one, and this stays closed if that changes. Never a
+    /// call that isn't KIFF's (a sample).
     static func allowable(_ call: HeldCall) -> Bool {
-        call.kiffAllowable == true && call.needsRelease != true && call.kiffID != nil
+        call.kiffAllowable == true && call.needsRelease != true && call.install == nil && call.kiffID != nil
     }
 
     /// The device signs what the person saw. KIFF's draft is for `agent` (and, when KIFF says,
