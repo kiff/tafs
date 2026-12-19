@@ -549,7 +549,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const init = await w.rpc("initialize", { protocolVersion: "2025-06-18" });
     expect(init.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "tafs" } });
     const list = await w.rpc("tools/list");
-    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_resume", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
     for (const t of list.result?.tools ?? []) expect(t.inputSchema.required).toContain(OP_ARG);
     expect(TOOLS.map((t) => t.name)).not.toContain("hold_answer");
   });
@@ -845,6 +845,31 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("run_stop", { taf: RAE, run: run.id })).json).toMatchObject({ status: "CANCELLED" });
     expect((await w.tool("taf_pause", { taf: RAE, action: "pause" })).json).toMatchObject({ schedule: "paused" });
     expect(await w.tool("taf_pause", { taf: "nobody", action: "pause" })).toMatchObject({ isError: true, text: expect.stringContaining("no taf") });
+  });
+
+  // A resume restarts what runs, so it's its own tool and its own approval (taf_resume), and it never lifts a halt.
+  it("pauses with taf_pause only, resumes with taf_resume, and a resume leaves a halt on and says so", async () => {
+    const w = world();
+    expect((await w.tool("taf_pause", { taf: RAE })).json).toMatchObject({ schedule: "paused" });
+    expect(await w.tool("taf_pause", { taf: RAE, action: "resume" })).toMatchObject({ isError: true, text: expect.stringContaining("taf_resume") });
+    expect((await w.tool("taf_resume", { taf: RAE })).json).toEqual(expect.objectContaining({ taf: "Refunds", schedule: "on" }));
+    expect((await w.tool("taf_resume", { taf: RAE })).json).not.toHaveProperty("halted");
+    await w.agents.api.halt(T, RAE);
+    const halted = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(halted).toMatchObject({ schedule: "on", halted: true, held_count: 0, note: expect.stringContaining("still halted") });
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
+  });
+
+  // A halt that can't be read is never answered as "on" with nothing said: Coach would tell the person it runs.
+  it("a resume whose halt can't be read says so, and claims neither halted nor free", async () => {
+    const w = world();
+    await w.agents.api.halt(T, RAE);
+    const read = vi.spyOn(w.agents.api, "halted").mockRejectedValue(new Error("agents unavailable"));
+    const out = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(out).toMatchObject({ taf: "Refunds", schedule: "on", halted: "unknown", note: expect.stringContaining("couldn't be read") });
+    expect(out.note).toContain("only the person lifts a halt");
+    read.mockRestore();
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
   });
 
   it("log one line per call: the tool, how it ended, and the taf's id only when it was named by id", async () => {

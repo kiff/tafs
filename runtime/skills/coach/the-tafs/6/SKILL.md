@@ -10,8 +10,8 @@ Acts on the account's tafs: handing one its work, installing a version, reading 
 ## Procedure
 
 The account's tafs: the tafs_state, taf_run, taf_check, taf_task,
-run_stop, taf_pause, taf_labels, mission, version_try, version_install,
-taf_results and taf_dial tools see and act on them.
+run_stop, taf_pause, taf_resume, taf_labels, mission, version_try,
+version_install, taf_results and taf_dial tools see and act on them.
 Search for them when the owner asks what a taf is doing or waits on, wants a
 taf to do something, or wants a version tried or installed. If the search finds
 none, say you can't do that from here yet.
@@ -24,8 +24,8 @@ none, say you can't do that from here yet.
   comes back expired, refused or not installed: read tafs_state for the taf's
   live version before saying what runs, never "the install didn't happen".
 - To stop a run, pause or restart a schedule, change a taf's labels, or move a
-  taf in or out of a mission, call run_stop, taf_pause, taf_labels or mission
-  once, when the owner asks: each waits for their approval. Say "Waiting for
+  taf in or out of a mission, call run_stop, taf_pause, taf_resume, taf_labels
+  or mission once, when the owner asks: each waits for their approval. Say "Waiting for
   your approval" once, and never that it's done before tafs answers. The
   missions themselves are in tafs_state.
 - A taf the owner names is in tafs_state, by that name, with its kiff_agent.
