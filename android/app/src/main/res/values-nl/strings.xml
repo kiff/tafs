@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">over %1$s van %2$s + %3$s extra ruimte%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">De limiet kan nu niet vanaf hier worden verhoogd.</string>
     <string name="card_limit_raised_read_balance_again">De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s aanroep %2$s%3$s</item>
-        <item quantity="other">%1$s aanroepen %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; meer vraagt het je eerst</string>
-    <string name="card_line_then_asks">, daarna vraagt het jou</string>
-    <string name="card_line_total_in_window">%1$s in totaal %2$s%3$s</string>
-    <string name="card_line_up_to_each">tot %1$s per keer</string>
     <plurals name="card_more">
         <item quantity="one">nog %1$s</item>
         <item quantity="other">nog %1$s</item>

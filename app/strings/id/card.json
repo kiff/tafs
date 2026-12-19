@@ -84,13 +84,6 @@
   "card.left_extra_room": "sisa {current} dari {own} + {extra} ruang tambahan{until}{note}",
   "card.limit_can_not_raised_right": "Batas tidak dapat dinaikkan dari sini saat ini.",
   "card.limit_raised_read_balance_again": "Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.",
-  "card.line.calls_in_window": {
-    "other": "{count} panggilan {window}{then}"
-  },
-  "card.line.more_asks": "; selebihnya bertanya kepada Anda lebih dulu",
-  "card.line.then_asks": ", lalu ia bertanya kepada Anda",
-  "card.line.total_in_window": "{amount} total {window}{then}",
-  "card.line.up_to_each": "hingga {amount} per panggilan",
   "card.more": {
     "other": "{count} lagi"
   },

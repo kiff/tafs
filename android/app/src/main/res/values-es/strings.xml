@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">quedan %1$s de %2$s + %3$s de margen extra%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ahora mismo no se puede subir el límite desde aquí.</string>
     <string name="card_limit_raised_read_balance_again">Se subió el límite. Vuelve a leer el saldo antes de subirlo otra vez.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s llamada %2$s%3$s</item>
-        <item quantity="other">%1$s llamadas %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; si es más, te pregunta primero</string>
-    <string name="card_line_then_asks">, después te pregunta</string>
-    <string name="card_line_total_in_window">%1$s en total %2$s%3$s</string>
-    <string name="card_line_up_to_each">hasta %1$s cada vez</string>
     <plurals name="card_more">
         <item quantity="one">%1$s más</item>
         <item quantity="other">%1$s más</item>

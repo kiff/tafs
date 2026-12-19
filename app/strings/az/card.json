@@ -95,14 +95,6 @@
   "card.left_extra_room": "qalıb {current}, {own} + {extra} əlavə yerdən{until}{note}",
   "card.limit_can_not_raised_right": "Limit hazırda buradan artırıla bilmir.",
   "card.limit_raised_read_balance_again": "Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çağırış{then}",
-    "other": "{window} {count} çağırış{then}"
-  },
-  "card.line.more_asks": "; çoxu əvvəlcə sizdən soruşur",
-  "card.line.then_asks": ", sonra sizdən soruşur",
-  "card.line.total_in_window": "{window} cəmi {amount}{then}",
-  "card.line.up_to_each": "hər biri {amount}-dək",
   "card.more": {
     "one": "daha {count}",
     "other": "daha {count}"
