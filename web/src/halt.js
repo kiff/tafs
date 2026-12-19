@@ -35,6 +35,8 @@ export function readHalt(answer) {
     runtime: held("runtime"), kiff: held("kiff"), planque: held("planque"), account: held("account"),
     // Served beside the halt (`GET /v1/halt`), in a language that has its words; none otherwise.
     sheet: readSheet(answer.sheet ?? h.sheet),
+    // Resume's line on what runs first once it's resumed, in tafs cloud's words, only when something waits.
+    heldLine: typeof answer.held_line === "string" && answer.held_line.trim() ? answer.held_line.trim() : undefined,
   };
 }
 

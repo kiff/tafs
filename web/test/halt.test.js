@@ -12,7 +12,10 @@ test("a halt's path is the taf's, escaped, or the account's", () => {
 
 test("a halt reads as tafs cloud serves it; a state that doesn't read is no halt, never Running", () => {
   const h = readHalt({ halt: { state: "halting", halted_at: "2026-12-19T09:00:00Z", runtime: true, kiff: true, planque: false, account: false, stopped: 2 } });
-  assert.deepEqual(h, { state: "halting", haltedAt: "2026-12-19T09:00:00Z", runtime: true, kiff: true, planque: false, account: false, sheet: undefined });
+  assert.deepEqual(h, { state: "halting", haltedAt: "2026-12-19T09:00:00Z", runtime: true, kiff: true, planque: false, account: false, sheet: undefined, heldLine: undefined });
+  // Resume's line, beside the halt, as the iPad reads it: trimmed, and none when blank or not words.
+  assert.equal(readHalt({ halt: { state: "halted" }, held_line: " 2 messages wait. " }).heldLine, "2 messages wait.");
+  for (const odd of ["  ", 7, null]) assert.equal(readHalt({ halt: { state: "halted" }, held_line: odd }).heldLine, undefined);
   for (const bad of [undefined, {}, { halt: null }, { halt: { state: "paused" } }, { halt: { state: 1 } }]) assert.equal(readHalt(bad), undefined);
   // Who holds it reads only from true; a time that doesn't read is none.
   const loose = readHalt({ halt: { state: "halted", halted_at: "soon", runtime: "yes", kiff: 1, planque: null, account: "true" } });

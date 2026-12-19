@@ -78,6 +78,8 @@ export function haltSheet({ w, time, all, name, model, on }) {
   } else if (!(halt.account && !all)) {
     // Resuming gives authority back, so it's signed: the web never signs it, and says where it's approved.
     parts.push(h("p", { class: "dim small", id: "halt-resume-where" }, w("approval.device_can_not_approve_approve")));
+    // What runs first once it's resumed, in tafs cloud's words, as the iPad draws it under Resume.
+    if (halt.heldLine) parts.push(h("p", { class: "dim small", id: "halt-held-line" }, halt.heldLine));
   }
   if (model.notHalted) parts.push(h("p", { class: "no", role: "alert" }, model.notHalted));
   return h("div", { class: "sheet-backdrop" },

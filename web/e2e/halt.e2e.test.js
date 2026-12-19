@@ -74,6 +74,8 @@ test("a taf's Halt: its row on the Card tab, Halt now with no key, Halting… th
   assert.match(await p.textContent(".sheet.halt"), /Since .+\. Resuming starts only new work\./);
   // Resuming is signed: the web says where it's approved, and offers nothing to send.
   assert.equal(await p.textContent("#halt-resume-where"), "This device can't approve. Approve on another device signed in to your account.");
+  // What runs first once it's resumed, in tafs cloud's words, under it.
+  assert.equal(await p.textContent("#halt-held-line"), "2 messages wait: they run as soon as you resume, oldest first.");
   assert.equal(await p.locator(".sheet.halt button").count(), 1, "Done alone");
   await p.keyboard.press("Escape");
   await p.waitForSelector(".sheet.halt", { state: "detached" });

@@ -66,7 +66,7 @@ export function fakeState() {
     // Halts, as tafs cloud's `/v1/halt` and `/v1/tafs/{id}/halt` serve them, the account's under "": running until halted.
     // A halt is Halting at its POST and Halted at the next read; `haltRefused` answers a POST with its status and body.
     // `haltSheet` is Halt all's ⓘ sheet, served beside the account's halt.
-    halts: {}, haltRefused: undefined,
+    halts: {}, haltRefused: undefined, haltHeldLine: "2 messages wait: they run as soon as you resume, oldest first.",
     // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
     meCapabilities: undefined,
     haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
@@ -461,7 +461,7 @@ export function handler(state) {
         state.sent.push({ id: key, route: "halt", method: "GET" });
         // Halting at the POST, Halted once read again: every part holds it.
         if (now.state === "halting") state.halts[key] = { ...now, state: "halted", halted_at: "2026-12-19T09:00:00Z", kiff: true, planque: true };
-        return json(res, 200, { halt: now, held_count: 0, ...(key === "" && state.haltSheet ? { sheet: state.haltSheet } : {}) });
+        return json(res, 200, { halt: now, held_count: 0, ...(key === "" && state.haltSheet ? { sheet: state.haltSheet } : {}), ...(now.state === "halted" && state.haltHeldLine ? { held_line: state.haltHeldLine } : {}) });
       }
       if (req.method === "POST") {
         state.sent.push({ id: key, route: "halt", method: "POST", body: JSON.parse(raw || "{}") });

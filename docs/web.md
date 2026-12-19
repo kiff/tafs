@@ -254,7 +254,9 @@ the sidebar's Halt all.
   times. While halting: the wait and Halt again, which asks every part again. One not taken says why: tafs cloud's
   `words`, else its `error`, else its status, or that it didn't reach it (`taf.halt.not_halted`, `_all`).
 - **Resume** gives authority back, so it's signed, and the web never signs it: a halted sheet says where it's approved
-  (`approval.device_can_not_approve_approve`) and sends nothing. A taf halted with the whole account says nothing more.
+  (`approval.device_can_not_approve_approve`) and sends nothing; under it, as the iPad draws it under Resume, what runs
+  first once it's resumed, in tafs cloud's words (`held_line`, beside the halt), only when something waits. A taf halted
+  with the whole account says nothing more.
 - **Not yet:** the Mac's drawing for every taf halted (the web carries no boards yet).
 
 ## Chats
@@ -616,7 +618,7 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   the runs it kept, its calls by day with a filter, Run now's words, refusal and a run started, the next page as the
   list's end shows, a call's words drawn as text, Reconnect opening Connect apps, nothing sent to KIFF, and what couldn't
   be read with Try again); Halt (`halt.e2e.test.js`: a taf's row on its Card tab, Halt now with an empty body and no
-  key, Halting… then Halted with every part and when, where to resume with nothing to send, Escape back to its row;
+  key, Halting… then Halted with every part and when, where to resume with nothing to send and what runs first, Escape back to its row;
   Halt all in the sidebar with its ⓘ in tafs cloud's words and its row in red; a halt not taken in tafs cloud's words;
   no Halt all for someone who doesn't manage the Cards); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
