@@ -41,26 +41,26 @@ final class ReconnectsTests: XCTestCase {
         XCTAssertTrue(view.contains("model.reconnects.isEmpty"), "never \"Nothing is waiting\" while one does")
     }
 
-    /// Sign in again starts the sign-in only while the app's Connect apps row needs it: a stale row (connected by now) or
-    /// one that needs setup opens Connect apps instead.
+    /// Sign in again starts the sign-in only while the app's Connect apps row needs it, and only for the grant tafs cloud
+    /// names for this taf: a stale row (connected by now), one that needs setup, one naming another grant or none, or no
+    /// grant named at all, opens Connect apps instead, as on Android.
     func testSignInAgainStartsOnlyWhileTheRowNeedsIt() throws {
-        func app(_ state: String, connected: Bool = false) throws -> TafsCloud.ConnectApps.App {
+        func app(_ state: String, connected: Bool = false, grant: String? = "gr_inbox") throws -> TafsCloud.ConnectApps.App {
             var a = try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"microsoft-outlook"}"#.utf8))
             a.state = state
             a.connectedFlag = connected
+            a.grant = grant
             return a
         }
-        XCTAssertTrue(AppModel.startsReconnect(try app("needs_reconnect")))
-        XCTAssertFalse(AppModel.startsReconnect(try app("connected")), "signed in again elsewhere: a stale row")
-        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect", connected: true)))
-        XCTAssertFalse(AppModel.startsReconnect(try app("needs_setup")))
-        XCTAssertFalse(AppModel.startsReconnect(try app("available")))
-        // With this taf's own signed-out grant named: only a row starting that one.
-        var ours = try app("needs_reconnect")
-        ours.grant = "gr_inbox"
-        XCTAssertTrue(AppModel.startsReconnect(ours, grant: "gr_inbox"))
-        XCTAssertFalse(AppModel.startsReconnect(ours, grant: "gr_replies"), "another taf's grant: Connect apps opens instead")
-        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect"), grant: "gr_inbox"), "a row naming no grant")
+        XCTAssertTrue(AppModel.startsReconnect(try app("needs_reconnect"), grant: "gr_inbox"))
+        XCTAssertFalse(AppModel.startsReconnect(try app("connected"), grant: "gr_inbox"), "signed in again elsewhere: a stale row")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect", connected: true), grant: "gr_inbox"))
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_setup"), grant: "gr_inbox"))
+        XCTAssertFalse(AppModel.startsReconnect(try app("available"), grant: "gr_inbox"))
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect"), grant: "gr_replies"), "another taf's grant: Connect apps opens instead")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect", grant: nil), grant: "gr_inbox"), "a row naming no grant")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect"), grant: nil), "no grant named: Connect apps opens, never a guess")
+        XCTAssertFalse(AppModel.startsReconnect(try app("needs_reconnect"), grant: ""), "a blank grant is none")
     }
 
     func testAReconnectReadsTheTafsOwnGrantAndABlankOneIsNone() throws {
