@@ -12,7 +12,7 @@ const str = (v) => (typeof v === "string" && v ? v : undefined);
 // KIFF's words as drawn (tafs vectors/held-shown.json, table B, as every app reads it): the direction marks and embeddings
 // drawn words never carry, the line separators, and the characters that draw nothing (the iPhone's `Handling.hidden`).
 const DIRECTION = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu;
-const HIDDEN = /[\u00AD\u180E\u200B-\u200D\u2060-\u2064\uFEFF\u206A-\u206F\u{E0000}-\u{E007F}]/u;
+const HIDDEN = /[\u00AD\u034F\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200D\u2060-\u2064\u206A-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFB\u{110BD}\u{110CD}\u{13430}-\u{1343F}\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E007F}]/u;
 
 /** KIFF's words on one line, for lists: direction marks dropped, every control and line separator a space, spaces as sent. */
 export const oneLine = (text) => text.replace(DIRECTION, "").replace(/[\p{Cc}\u2028\u2029]/gu, " ");
