@@ -274,6 +274,10 @@ It has up to four tabs:
   moved: KIFF's `pending_text` on the total says how much, under the Card's limits and on a
   held call over that total (Android: `pendingLines`), from live, active Cards only: a test
   Card's totals aren't what the taf may do for real. The app writes no line of its own.
+  What's left on a total (`total`, `calls`) is KIFF's own `remaining`, passed on as KIFF
+  serves it on the Card's line: an app draws it, never the limit minus what's used, which
+  differs wherever KIFF counts something the use doesn't. With no `remaining` (KIFF served none,
+  or couldn't read the use), the app shows the limit and says its use is unavailable.
   **How this is counted**, a row under the limits, opens its own screen: for each tool the
   Card covers with a profile the owner approved, KIFF's words for how it's counted, the same
   lines the owner approved, under the tool's title. tafs cloud passes KIFF's `counted`

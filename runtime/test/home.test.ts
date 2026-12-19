@@ -80,6 +80,28 @@ describe("each Card on its own (kiff/tafs#211)", () => {
     expect(oneCard([cardView(buys), cardView(reads)]).cards).toBeUndefined();
   });
 
+  // What's left is KIFF's own figure (2.8, served facts): passed on as sent, never the limit minus the use, which differs
+  // where KIFF counts something the use line doesn't (refused calls still counted, extra room, a ceiling). With none served,
+  // or a use KIFF couldn't read, there's none, and an app shows the limit and says its use is unavailable.
+  it("passes on what's left as KIFF serves it, never the limit minus the use", () => {
+    const served: Mandate = { ...refunds, limits: [{ ...refunds.limits![0], remaining: 50000 }] };
+    expect(cardView(served).total?.remaining).toEqual({ minor: 50000, unit: "EUR", scale: 2 });
+    // Not 80000 − 18000: KIFF's figure, as sent.
+    expect(cardView(served).total?.remaining?.minor).not.toBe(62000);
+    const counted: Mandate = { ...reads, limits: [{ ...reads.limits![0], remaining: 170 }] };
+    expect(cardView(counted).calls?.remaining).toBe(170);
+    // None served: none passed on, never worked out here.
+    expect(cardView(refunds).total).not.toHaveProperty("remaining");
+    expect(cardView(reads).calls).not.toHaveProperty("remaining");
+    // A use KIFF couldn't read: what's left with it is none too, whatever the line says.
+    const unread: Mandate = { ...refunds, limits: [{ ...refunds.limits![0], status: "unavailable", remaining: 50000 }] };
+    expect(cardView(unread).total).not.toHaveProperty("remaining");
+    expect(cardView(unread).total?.used).toBeNull();
+    // Of another shape: none.
+    const odd: Mandate = { ...reads, limits: [{ ...reads.limits![0], remaining: "170" as unknown as number }] };
+    expect(cardView(odd).calls).not.toHaveProperty("remaining");
+  });
+
   it("gives a Card with no money total its calls and what it has used", () => {
     const v = cardView(reads);
     expect(v.total).toBeNull();

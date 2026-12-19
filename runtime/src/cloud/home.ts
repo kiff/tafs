@@ -93,6 +93,11 @@ export interface CardSummary {
 export interface Total<T> {
   limit: T;
   used: T | null;
+  /**
+   * What's left of limit now, as KIFF serves it (`remaining`), passed on as sent: an app draws it, never limit minus used.
+   * Absent when KIFF served none or couldn't read the use: the app shows the limit and says its use is unavailable.
+   */
+  remaining?: T;
   window: string;
   window_words: WindowWords;
   /** Of limit, the extra room KIFF says is active, the Card's own limit, and when the room ends; absent without any. */
@@ -177,6 +182,8 @@ export interface Mandate {
   aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null; origin?: string | null }[] | null;
   limits?: {
     quantity: string; window?: string | null; limit: number; used?: number | null; status?: string | null; unit?: string | null; scale?: number | null;
+    /** What's left of the limit now, as KIFF works it out (kiff/cloud handlers/mandates.go): never under 0. */
+    remaining?: number | null;
     /** The Card's own limit, without extra room; limit is the ceiling now. */
     base_limit?: number | null;
     /** The extra room active now, given on a held call. */
@@ -449,6 +456,8 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
       used: ok && typeof line?.used === "number" ? money(line.used, unit, scale) : null,
       ...window(agg.window, lang),
     };
+    // KIFF's own figure for what's left, passed on as sent: no app works it out from the limit and the use.
+    if (ok && typeof line?.remaining === "number") total.remaining = money(line.remaining, unit, scale);
     const r = room(line);
     if (r) {
       total.extra_room = money(r.extra, unit, scale);
@@ -473,6 +482,7 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
     const line = same.find((l) => (l.base_limit ?? l.limit) === count.limit) ?? same[0];
     const ok = line?.status === "ok";
     calls = { limit: ok && line ? line.limit : count.limit, used: ok && typeof line?.used === "number" ? line.used : null, ...window(count.window, lang) };
+    if (ok && typeof line?.remaining === "number") calls.remaining = line.remaining;
     const r = room(line);
     if (r) {
       calls.extra_room = r.extra;

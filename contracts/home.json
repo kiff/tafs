@@ -108,6 +108,11 @@
                 "window_words": {
                   "each": "a day",
                   "now": "today"
+                },
+                "remaining": {
+                  "minor": 80000,
+                  "unit": "EUR",
+                  "scale": 2
                 }
               },
               "calls": {
