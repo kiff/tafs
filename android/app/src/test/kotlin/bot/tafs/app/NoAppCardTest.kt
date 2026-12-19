@@ -105,6 +105,15 @@ class NoAppCardTest {
   }
 
   /** The card customer zero met on 163: no words to draw. It offers no fingerprint, only Decline. */
+  /** Row 20: a title, text or version that shows nothing once drawn (only U+200B) is none, so the card offers no signature. */
+  @Test fun wordsThatDrawNothingOfferNoSignature() {
+    for (extra in listOf(""","title":"\u200B","text":"$text","draft_version":"v7"""", ""","title":"$title","text":"\u2060\uFEFF","draft_version":"v7"""",
+      ""","title":"$title","text":"$text","draft_version":"\u200B"""")) {
+      assertEquals(extra, null, bot.tafs.app.app.AppModel.noAppWords(card(extra)))
+    }
+    assertEquals(title, bot.tafs.app.app.AppModel.noAppWords(card(""","title":"$title","text":"$text","draft_version":"v7""""))?.title)
+  }
+
   @Test fun withoutItsWordsItOffersNoSignature() {
     draw(card(""))
     compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
@@ -150,6 +159,13 @@ class NoAppCardTest {
     draw(KiffClient.json.decodeFromString(SetupComponent.serializer(),
       """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":false,"takes":"none","words":"$words"}}"""))
     compose.onNodeWithText(words).assertExists()
+  }
+
+  /** Row 19: sign words that show nothing once drawn (only U+200B, U+2060) are none: the card says the app's own line, never a blank. */
+  @Test fun signWordsThatDrawNothingAreNone() {
+    draw(KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":false,"takes":"none","words":"\u200B\u2060"}}"""))
+    compose.onNodeWithText(Words.Connect.approveNotRead(why = Words.Error.onOurSide)).assertExists()
   }
 
   /** Why a card isn't drawn, for the diagnostics line: the case, never an id. */

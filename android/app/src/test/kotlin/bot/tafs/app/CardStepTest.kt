@@ -58,6 +58,8 @@ class CardStepTest {
     assertTrue("the locked box's line came", start.words!!.locked.isNotBlank())
     // Without `locked`, still the Card step: the box stays locked under the app's own line, never drawn open.
     assertTrue("no locked line, still the step", start.words!!.copy(locked = "").cardStep(Words.Approval.Biometry.fingerprint))
+    // A line that shows nothing once drawn (only U+200B) is none: not the Card step, so nothing is signed under it.
+    assertFalse("a title of only U+200B", start.words!!.copy(title = "\u200B").cardStep(Words.Approval.Biometry.fingerprint))
   }
 
   @Test fun anyChangeToASignedCardFailsClosed() {
