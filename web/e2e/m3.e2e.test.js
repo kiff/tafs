@@ -32,7 +32,8 @@ test("Needs you draws KIFF's holds; Refuse asks first, signs with the device key
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold=exc_refund_1]");
   const card = p.locator("[data-hold=exc_refund_1]");
-  assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*Over the €500.*The taf says.*Order 1042.*Nothing is sent until you approve/s);
+  // The iPad's order (book page 3): the taf, KIFF's amount, the action, the taf's own words, then why it's held right above the answers.
+  assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*The taf says.*Order 1042.*Over the €500.*Nothing is sent until you approve/s);
   assert.match(await p.textContent("main"), /1 held call can't be shown here/);
   assert.equal(await p.locator("[data-hold=exc_buy_1] button.refuse").count(), 0, "a purchase isn't refused from here");
   const first = await card.locator(".clock").textContent();

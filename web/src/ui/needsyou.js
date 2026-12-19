@@ -2,6 +2,7 @@
 // in amber: the taf, the time left counting down, KIFF's amount and name for the call, KIFF's reason, the taf's own words in
 // a box of their own, "Nothing is sent until you approve.", and Refuse. This browser can't approve: it says so.
 
+import { tafAvatar } from "./brand.js";
 import { nothingWaitingArt } from "./illustration.js";
 import { h } from "./dom.js";
 
@@ -101,17 +102,22 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   for (const hold of list.holds) {
     const taf = tafs.find((t) => t.agent && t.agent === hold.agent);
     const left = hold.expiresAt ? timeLeft(hold.expiresAt, now) : undefined;
+    // The iPad's held card (`HeldCallCard`, the design book's page 3): the taf's initial and name with the time left, then
+    // KIFF's amount leading when money moves, else the action; the taf's own words in their box; why it's held in its
+    // own amber band, every line, right above the answers.
+    const leadsWithMoney = Boolean(hold.amount);
     parts.push(h("section", { class: "hold", "data-hold": hold.id },
       h("div", { class: "hold-top" },
-        h("span", {}, taf ? taf.name : w("needs_you.a_taf")),
+        taf ? tafAvatar(taf, 32) : null,
+        h("span", { class: "hold-taf" }, taf ? taf.name : w("needs_you.a_taf")),
         hold.expiresAt ? h("span", { class: "clock", "data-expires": hold.expiresAt }, left ? w("needs_you.left", { time: left }) : w("needs_you.expired")) : null),
       hold.amount?.text ? h("div", { class: "amount" }, hold.amount.text) : null,
-      hold.amount?.unread ? h("p", { class: "soft" }, w("needs_you.moves_unread")) : null,
-      h("div", { class: "hold-title" }, hold.title),
+      hold.amount?.unread ? h("p", { class: "moves-unread" }, w("needs_you.moves_unread")) : null,
+      h("div", { class: `hold-title${leadsWithMoney ? "" : " leads"}` }, hold.title),
+      hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "taf-says-head" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", { class: "about" }, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       // Why it's held: KIFF's words with their breaks, else its outcome in the shared words. A held call always says why.
-      h("span", { class: "pill why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
-      hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "eyebrow" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", {}, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
-      h("p", { class: "soft small" }, w("needs_you.nothing_sent")),
+      h("div", { class: "why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
+      h("p", { class: "soft nothing-sent" }, w("needs_you.nothing_sent")),
       askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }

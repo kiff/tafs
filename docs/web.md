@@ -762,7 +762,10 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   approve." An empty list draws the iPad's: Board 6 (nothing waiting) above "Nothing is waiting." in a panel, without the
   apps' hint about the lock screen, which isn't true here. The title is the iPad's (34, bold, rounded), with no Back: the
   sidebar stays beside it, as in the iPad's split view. Held calls KIFF listed that the page couldn't read are counted in
-  a panel edged in amber, after the held calls.
+  a panel edged in amber, after the held calls. Each held call is the iPad's card (`HeldCallCard`, the design book's page 3): the
+  panel's ground with an amber edge, the taf's initial and name (wrapped, never cut) with the time left, KIFF's amount at
+  44 when money moves and the action under it (else the action leads at 22), the taf's own words in their box, then why
+  it's held in its own amber band, every line, right above "Nothing is sent until you approve." and the answers.
 - **Why it's held, as it's shown** (`vectors/held-shown.json`, table B, as every app reads it): KIFF's `reason_text` with
   its direction marks and embeddings dropped, on one line in lists (every control and U+2028/U+2029 a space) and with its
   breaks on the card (a line feed, CR LF, a lone CR, U+2028 or U+2029 one break). Words that show nothing once drawn

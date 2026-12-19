@@ -68,14 +68,26 @@ tr.opens:hover td, tr.opens:focus td { background: var(--raised); }
 .consent-screen p { margin: 0; color: var(--soft); }
 .consent-screen .whats-new { color: var(--ink, inherit); font-weight: 600; }
 .needs-you.opens { cursor: pointer; }
-.hold { border: 1px solid var(--amber); border-radius: 18px; padding: 18px; display: grid; gap: 8px; margin-bottom: 14px; }
-.hold-top { display: flex; justify-content: space-between; gap: 12px; }
-.clock { font: 600 13px/1 ui-monospace, monospace; color: var(--amber-text); }
-.amount { font-size: 30px; font-weight: 700; }
-.hold-title { font-weight: 600; }
+/* The iPad's held card (`HeldCallCard` in a `Panel`): the panel's ground, an amber edge at 40%, rounded 18, padded 16, its
+   parts 12 apart. */
+.hold { background: var(--panel); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+.hold-top { display: flex; align-items: center; gap: 10px; }
+.hold-taf { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.clock { font: 400 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber-text); }
+.amount { font: 700 44px/1.1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.moves-unread { margin: 0; font-size: 16px; font-weight: 600; color: var(--amber-text); }
+.hold-title { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.hold-title.leads { font-size: 22px; font-weight: 700; }
+/* Why it's held: its own amber band, every line, right above the answers (book page 3). */
+.hold[data-hold] > .why { white-space: pre-line; font-size: 14px; font-weight: 500; color: var(--amber-text); background: color-mix(in srgb, var(--amber) 14%, transparent); border-radius: 12px; padding: 10px 12px; }
+.hold[data-hold] > .nothing-sent { margin: 0; font-size: 14px; }
 .pill { justify-self: start; background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber-text); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
-.taf-says { background: var(--ground); border-radius: 12px; padding: 10px 12px; }
-.taf-says p { margin: 4px 0 0; }
+/* The taf's own words, in their box: soft at 8%, rounded 10, padded 10; its heading 12 semibold soft, what it's about 15
+   semibold, its reason 14. */
+.taf-says { background: color-mix(in srgb, var(--soft) 8%, transparent); border-radius: 10px; padding: 10px; display: grid; gap: 4px; }
+.taf-says-head { font-size: 12px; font-weight: 600; color: var(--soft); }
+.taf-says p { margin: 0; font-size: 14px; color: var(--ink); }
+.taf-says p.about { font-size: 15px; font-weight: 600; }
 button.refuse { background: transparent; color: var(--no); border: 1px solid var(--no); width: 100%; }
 /* Account: grouped panels, as the Mac's. */
 .settings .group { margin: 18px 0; }
@@ -174,8 +186,8 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .art-ok-glow { filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--ok) 35%, transparent)); }
 .nothing-art { max-width: 200px; margin-bottom: 0; }
 /* The iPad's Panel: raised, rounded 16, its words stacked; an amber edge where a count still waits (`needs-you.held-unread`). */
-.panel-ipad { display: grid; gap: 6px; background: var(--raised); border-radius: 16px; padding: 16px; }
-.panel-ipad.amber-edge { border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); }
+.panel-ipad { display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.panel-ipad.amber-edge { border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
 .panel-ipad .strong { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
 .panel-ipad .soft { margin: 0; font-size: 14px; }
 .panel-ipad .ink { margin: 0; font-size: 14px; color: var(--ink); }
@@ -284,7 +296,6 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .work-rows button, .runs .run-now, .next-step { justify-self: start; padding: 6px 14px; }
 .calls { display: grid; gap: 12px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill.why { white-space: pre-line; border-radius: 12px; }
 .filters .pill { background: transparent; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-weight: 500; }
 .filters .pill.on { background: var(--raised); color: var(--ink); }
 .day { display: grid; gap: 4px; }
