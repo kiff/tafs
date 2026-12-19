@@ -243,6 +243,8 @@ targets:
       - Tafs/Localizable.xcstrings
       # Talk from the wrist (phone near): the call's relay messages and the call itself, as the iPhone's.
       - Tafs/KIFF/VoiceCall.swift
+      # VoiceCall.swift's consent guard reads the characters that draw nothing: the same set as the iPhone's.
+      - Tafs/KIFF/DrawsNothing.swift
       - Tafs/Services/VoiceSession.swift
     info:
       path: TafsWatch/Info.plist

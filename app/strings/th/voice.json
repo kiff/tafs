@@ -32,6 +32,7 @@
   "voice.call.no_plan": "การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ",
   "voice.call.note_label": "บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ",
   "voice.call.only_output": "ตอนนี้มีเพียง {output} เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่",
+  "voice.call.only_output_headphones": "ตอนนี้มีเพียง {output} เชื่อมต่อหูฟังเพื่อเลือกที่นี่",
   "voice.call.output_phone": "โทรศัพท์",
   "voice.call.output_speaker": "ลำโพง",
   "voice.call.speaking": "กำลังพูด…",

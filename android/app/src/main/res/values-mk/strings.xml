@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Сесијата е затворена. Најави се повторно.</string>
     <string name="export_device_not_saved">Овој %1$s не можеше да ги зачува датотеките.</string>
     <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
+    <string name="export_download_account_elsewhere">Преземањето за целата ваша сметка се започнува од tafs на телефонот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука.</string>
     <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
     <string name="export_download_gone">Ова преземање повеќе не се чува. Започни ново од Преземи ги моите податоци.</string>
     <string name="export_download_kept">Преземањето се чува 24 часа. Ново преземање го заменува.</string>
@@ -3418,6 +3419,7 @@
     <string name="voice_call_no_plan">Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.</string>
     <string name="voice_call_note_label">Белешка на гласот · не се испраќа до твојот taf</string>
     <string name="voice_call_only_output">Засега има само %1$s. Поврзи слушалки или AirPods за да ги избереш тука.</string>
+    <string name="voice_call_only_output_headphones">Засега има само %1$s. Поврзи слушалки за да ги избереш тука.</string>
     <string name="voice_call_output_phone">Телефон</string>
     <string name="voice_call_output_speaker">Звучник</string>
     <string name="voice_call_speaking">Зборува…</string>

@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -9,6 +10,7 @@ import bot.tafs.app.kiff.CardExceptions
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.model.Res
+import bot.tafs.app.views.HELD_ASK
 import bot.tafs.app.views.HeldCallCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,17 +66,15 @@ class HeldAskLinesTest {
     assertEquals("Send invoice 12?\nby email to a@b.example ", call.reasonLines)
   }
 
-  @Test fun aOneLineReasonHasNoLinesAndIsStillTheBadge() {
+  @Test fun aOneLineReasonHasNoLinesAndIsItsBandsOneLine() {
     val call = held("Over €50 each")
     assertNull(call.reasonLines)
     draw(call)
-    compose.onNodeWithTag("held-reason-lines").assertDoesNotExist()
-    compose.onNodeWithText("Over €50 each").assertExists()
+    compose.onNodeWithTag(HELD_ASK).assertTextEquals("Over €50 each")
   }
 
-  @Test fun theCardDrawsAThreeLineAskWholeInItsBox() {
+  @Test fun theCardDrawsAThreeLineAskWholeInItsBand() {
     draw(held(ask))
-    compose.onNodeWithTag("held-reason-lines").assertExists()
-    compose.onNodeWithText(ask).assertExists()
+    compose.onNodeWithTag(HELD_ASK).assertTextEquals(ask)
   }
 }

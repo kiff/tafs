@@ -1,0 +1,2 @@
+Corrections :
+• Retour depuis les réglages d'un taf mène à sa page.

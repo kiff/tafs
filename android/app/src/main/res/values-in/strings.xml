@@ -1664,6 +1664,7 @@
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
     <string name="export_device_not_saved">%1$s ini tidak dapat menyimpan file.</string>
     <string name="export_download_about">Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
+    <string name="export_download_account_elsewhere">Unduhan seluruh akunmu dimulai dari tafs di ponsel atau komputer. Setelah siap, kamu bisa menyimpannya di sini.</string>
     <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
     <string name="export_download_gone">Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.</string>
     <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
@@ -3323,6 +3324,7 @@
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
     <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
     <string name="voice_call_only_output">Untuk saat ini hanya ada %1$s. Hubungkan headphone atau AirPods untuk memilihnya di sini.</string>
+    <string name="voice_call_only_output_headphones">Untuk saat ini hanya ada %1$s. Hubungkan headphone untuk memilihnya di sini.</string>
     <string name="voice_call_output_phone">Ponsel</string>
     <string name="voice_call_output_speaker">Speaker</string>
     <string name="voice_call_speaking">Berbicara…</string>

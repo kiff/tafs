@@ -64,6 +64,8 @@ object Theme {
 
   /** Coach's own blue, as the iPad's (`Theme.coach`): its bar's buttons. */
   val coach: Color get() = pick(0xFF2A64F5, 0xFF7FA2FF)
+  /** Coach's own wash behind its introduction, a solid colour as the iPhone's `Theme.coachWash` (the design book's page 5). */
+  val coachWash: Color get() = pick(0xFFEEF3FF, 0xFF1A2033)
   val no: Color get() = pick(0xFFDB1F25, 0xFFFF8A73)
 
   val orange = Color(0xFFFF9A2E)

@@ -25,3 +25,22 @@ export function clientID(random = (n) => crypto.getRandomValues(new Uint8Array(n
 export function sendKind(thread, isCoach) {
   return !isCoach && thread && thread.working && thread.run ? "steer" : "message";
 }
+
+/**
+ * The thread's own messages and what's placed among them by time, as the Mac's `TafChatTimeline.placed`: an extra goes
+ * before the first message later than it, the thread's own first on a tie; a message with no time keeps its place after
+ * the one before it; extras later than every message come last. Returns `{message}` and `{extra}` slots, in order.
+ */
+export function placed(messages, extras) {
+  const when = (at) => (typeof at === "string" && !Number.isNaN(Date.parse(at)) ? Date.parse(at) : undefined);
+  const waiting = extras.map((x, i) => ({ x, i, at: when(x.at) ?? Infinity })).sort((a, b) => a.at - b.at || a.i - b.i);
+  const out = [];
+  let next = 0;
+  for (const m of messages) {
+    const at = when(m.at);
+    if (at !== undefined) while (next < waiting.length && waiting[next].at < at) out.push({ extra: waiting[next++].x });
+    out.push({ message: m });
+  }
+  while (next < waiting.length) out.push({ extra: waiting[next++].x });
+  return out;
+}

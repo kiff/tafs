@@ -7,6 +7,7 @@
  * only: the view-only KIFF session's bearer, and everything tafs cloud checks behind it, stay the checks.
  */
 
+import webRoutes from "../../../contracts/web-cloud-routes.json" with { type: "json" };
 import type { HTTPEvent, HTTPResult } from "./handler.js";
 
 /** A Chrome extension's origin: the scheme, and an id of 32 letters a to p, as Chrome makes them, with nothing after. */
@@ -31,22 +32,18 @@ const EXTENSION_ROUTES = [
 /** tafs on the web: its one address, exactly (no other subdomain, no port, no path). */
 const WEB_ORIGIN = "https://tafs.kiff.dev";
 
+/** A route of contracts/web-cloud-routes.json as a pattern: each `{name}` is one path segment, the rest as written. */
+export function routePattern(path: string): RegExp {
+  const parts = path.split("/").map((seg) => (/^\{[a-z_]+\}$/.test(seg) ? "[^/]+" : seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  return new RegExp(`^${parts.join("\\/")}$`);
+}
+
 /**
- * The routes tafs on the web calls, and no more: Home (sign-in and Home); Coach's and a taf's conversation, a message, a
- * steer and a card's answer, and the AI consent (a taf's chat), each with the methods the web uses on it, so a route it only
- * reads (Coach's start) is never posted to from it. A route goes on this list with the web's change that first calls it, so
- * none is open before it's used. Archiving and files stay the apps'.
+ * The routes tafs on the web calls, and no more, each with only the methods the web uses on it, so a route it only reads is
+ * never posted to from it: contracts/web-cloud-routes.json, which the web's fake also holds the page to (a call to a route
+ * that isn't there fails the web's e2e), so a route goes on the list with the web change that first calls it.
  */
-const WEB_ROUTES: Array<[RegExp, string]> = [
-  [/^\/v1\/home$/, "GET"],
-  [/^\/v1\/setup$/, "GET"],
-  [/^\/v1\/tafs\/[^/]+\/conversation$/, "GET"],
-  [/^\/v1\/tafs\/[^/]+\/conversation\/[^/]+$/, "GET"],
-  [/^\/v1\/tafs\/[^/]+\/messages$/, "POST"],
-  [/^\/v1\/tafs\/[^/]+\/steer$/, "POST"],
-  [/^\/v1\/tafs\/[^/]+\/components\/[^/]+\/answer$/, "POST"],
-  [/^\/v1\/me\/ai-consent$/, "GET, POST"],
-];
+const WEB_ROUTES: Array<[RegExp, string]> = webRoutes.routes.map((r) => [routePattern(r.path), r.methods.join(", ")]);
 
 /**
  * Each browser client: whose origin it is, its routes with the methods allowed on each, and the request headers its preflight

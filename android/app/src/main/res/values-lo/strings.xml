@@ -1664,6 +1664,7 @@
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="export_device_not_saved">%1$s ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້.</string>
     <string name="export_download_about">ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
+    <string name="export_download_account_elsewhere">ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ ຫຼື ຄອມພິວເຕີຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້.</string>
     <string name="export_download_failed">ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້.</string>
     <string name="export_download_gone">ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ».</string>
     <string name="export_download_kept">ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ.</string>
@@ -3323,6 +3324,7 @@
     <string name="voice_call_no_plan">ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.</string>
     <string name="voice_call_note_label">ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ</string>
     <string name="voice_call_only_output">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ຫຼື AirPods ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
+    <string name="voice_call_only_output_headphones">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
     <string name="voice_call_output_phone">ໂທລະສັບ</string>
     <string name="voice_call_output_speaker">ລຳໂພງ</string>
     <string name="voice_call_speaking">ກຳລັງເວົ້າ…</string>

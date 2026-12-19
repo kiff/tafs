@@ -398,7 +398,7 @@ fun VoiceCallScreen(
             }
           }
           if (aloneShown) {
-            val alone = Words.Voice.Call.onlyOutput(ui.output?.let(::outputName) ?: ui.outputs.firstOrNull()?.let(::outputName) ?: Words.Voice.Call.audio)
+            val alone = Words.Voice.Call.onlyOutputHeadphones(ui.output?.let(::outputName) ?: ui.outputs.firstOrNull()?.let(::outputName) ?: Words.Voice.Call.audio)
             Text(
               alone, style = scaled(13, color = CallLook.ink), textAlign = TextAlign.Center,
               modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag(CALL_ONLY_OUTPUT),

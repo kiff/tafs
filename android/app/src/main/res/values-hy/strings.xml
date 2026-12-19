@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="export_device_not_saved">Այս սարքը (%1$s) չկարողացավ պահել ֆայլերը։</string>
     <string name="export_download_about">Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։</string>
+    <string name="export_download_account_elsewhere">Ձեր ամբողջ հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում կամ համակարգչում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։</string>
     <string name="export_download_failed">Չհաջողվեց պատրաստել ձեր տվյալները։</string>
     <string name="export_download_gone">Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։</string>
     <string name="export_download_kept">Ներբեռնումը պահվում է 24 ժամ։ Նոր ներբեռնումը փոխարինում է այն։</string>
@@ -3418,6 +3419,7 @@
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
     <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
     <string name="voice_call_only_output">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։</string>
+    <string name="voice_call_only_output_headphones">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ՝ դրանք այստեղ ընտրելու համար։</string>
     <string name="voice_call_output_phone">Հեռախոս</string>
     <string name="voice_call_output_speaker">Բարձրախոս</string>
     <string name="voice_call_speaking">Խոսում է…</string>

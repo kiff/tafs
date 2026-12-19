@@ -1786,6 +1786,7 @@
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
     <string name="export_device_not_saved">ההתקן הזה (%1$s) לא הצליח לשמור את הקבצים.</string>
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
+    <string name="export_download_account_elsewhere">ההורדה של כל החשבון מתחילה מ-tafs בטלפון או במחשב. כשהיא מוכנה, אפשר לשמור אותה כאן.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
     <string name="export_download_gone">ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי».</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>
@@ -3513,6 +3514,7 @@
     <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
     <string name="voice_call_note_label">הערת הקול · לא נשלחת ל-taf</string>
     <string name="voice_call_only_output">כרגע יש רק %1$s. אפשר לחבר אוזניות או AirPods כדי לבחור בהן כאן.</string>
+    <string name="voice_call_only_output_headphones">כרגע יש רק %1$s. אפשר לחבר אוזניות כדי לבחור בהן כאן.</string>
     <string name="voice_call_output_phone">טלפון</string>
     <string name="voice_call_output_speaker">רמקול</string>
     <string name="voice_call_speaking">דיבור…</string>

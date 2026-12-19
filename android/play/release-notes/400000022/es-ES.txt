@@ -1,0 +1,2 @@
+Correcciones:
+• Atrás desde los ajustes de un taf lleva a su página.

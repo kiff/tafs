@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
     <string name="export_device_not_saved">Kjo pajisje (%1$s) nuk i ruajti dot skedarët.</string>
     <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
+    <string name="export_download_account_elsewhere">Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon ose në kompjuter. Kur të jetë gati, mund ta ruash këtu.</string>
     <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin.</string>
     <string name="export_download_gone">Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia.</string>
     <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
@@ -3418,6 +3419,7 @@
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_only_output">Për momentin ka vetëm %1$s. Lidhni kufje ose AirPods për t\'i zgjedhur këtu.</string>
+    <string name="voice_call_only_output_headphones">Për momentin ka vetëm %1$s. Lidhni kufje për t\'i zgjedhur këtu.</string>
     <string name="voice_call_output_phone">Telefoni</string>
     <string name="voice_call_output_speaker">Altoparlanti</string>
     <string name="voice_call_speaking">Po flet…</string>

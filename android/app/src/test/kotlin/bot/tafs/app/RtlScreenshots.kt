@@ -65,7 +65,7 @@ class RtlScreenshots {
     val model = testModel(clock = { java.time.Instant.now() }).also { it.showForScreenshots() }
     rtlContent {
       TafsTheme {
-        CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprint = true)) {
+        CompositionLocalProvider(LocalBiometry provides bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = true)) {
           bot.tafs.app.views.ProvideApprovalReadiness(model.state.value.mode, bot.tafs.app.model.ApprovalReadiness.Ready, recheck = {}) {
             SignedInView(model, onSignIn = {})
           }

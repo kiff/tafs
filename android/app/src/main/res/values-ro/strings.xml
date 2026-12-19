@@ -1786,6 +1786,7 @@
     <string name="error_youre_signed_out">Sesiunea este închisă. Conectați-vă din nou.</string>
     <string name="export_device_not_saved">Acest dispozitiv (%1$s) nu a putut salva fișierele.</string>
     <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
+    <string name="export_download_account_elsewhere">Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon sau de pe computer. Când e gata, o poți salva aici.</string>
     <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
     <string name="export_download_gone">Această descărcare nu mai este păstrată. Începeți una nouă din Descărcați datele mele.</string>
     <string name="export_download_kept">Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.</string>
@@ -3513,6 +3514,7 @@
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
     <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_only_output">Deocamdată este disponibil doar %1$s. Conectați căști sau AirPods pentru a le alege aici.</string>
+    <string name="voice_call_only_output_headphones">Deocamdată este disponibil doar %1$s. Conectați căști pentru a le alege aici.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Difuzor</string>
     <string name="voice_call_speaking">Vorbește…</string>

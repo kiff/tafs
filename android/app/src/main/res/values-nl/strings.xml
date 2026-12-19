@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Je bent uitgelogd. Je moet opnieuw inloggen.</string>
     <string name="export_device_not_saved">Deze %1$s kon de bestanden niet opslaan.</string>
     <string name="export_download_about">Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
+    <string name="export_download_account_elsewhere">De download van je hele account start je in tafs op je telefoon of computer. Zodra die klaar is, kun je hem hier opslaan.</string>
     <string name="export_download_failed">Je gegevens konden niet worden voorbereid.</string>
     <string name="export_download_gone">Deze download wordt niet meer bewaard. Start een nieuwe via Mijn gegevens downloaden.</string>
     <string name="export_download_kept">De download wordt 24 uur bewaard. Een nieuwe vervangt hem.</string>
@@ -3418,6 +3419,7 @@
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
     <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
     <string name="voice_call_only_output">%1$s is voorlopig de enige optie. Verbind een koptelefoon of AirPods om die hier te kiezen.</string>
+    <string name="voice_call_only_output_headphones">%1$s is voorlopig de enige optie. Verbind een koptelefoon om die hier te kiezen.</string>
     <string name="voice_call_output_phone">Telefoon</string>
     <string name="voice_call_output_speaker">Luidspreker</string>
     <string name="voice_call_speaking">Spreekt…</string>

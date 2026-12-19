@@ -36,6 +36,7 @@
     "voice.call.muted",
     "voice.call.muted_cant_hear",
     "voice.call.only_output",
+    "voice.call.only_output_headphones",
     "voice.call.output_phone",
     "voice.call.output_speaker",
     "voice.call.still_there",
