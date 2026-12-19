@@ -94,7 +94,7 @@ Later at `POST /v1/brief/decisions/{id}/later` ([api.md](api.md)).
   - It's claimed before it's sent, once per account and brief: if every phone's send fails (APNs or FCM down at that
     minute), that brief's push isn't tried again. A passive "ready" alert can live with that; the brief is still there.
   - A held call's alert, which comes at once, is `urgent`, with `decision: hold:<id>`.
-- **Held calls that can wait** (`TAFS_BRIEF_HELD_WAIT=on`, off until the owner turns it on). Fail closed: a held call
+- **Held calls that can wait** (on for every account, the owner's choice of 17 Dec). Fail closed: a held call
   goes in the brief instead of on the phones at once only when it's positively known that it can, which is all of these:
   the account's brief times are known, it expires at or after the next brief, and KIFF's alert says it may wait
   (`hold.can_wait: true`, from the operation's owner-approved profile: a read, a draft, a write or bookkeeping; never a call

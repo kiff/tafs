@@ -307,3 +307,46 @@ test("Esc while Allow is on its way does nothing: the screen stays, one consent,
   await p.unroute("**/fake/cloud/v1/me/ai-consent");
   await ctx.close();
 });
+
+test("the message box: Return sends, Shift-Return adds a line, and it grows to six lines, then scrolls", async () => {
+  const { ctx, p } = await signedIn();
+  await p.click("#ask-coach");
+  await p.waitForSelector("#message");
+  const one = await p.evaluate(() => document.getElementById("message").offsetHeight);
+  await p.click("#message");
+  await p.keyboard.type("First line");
+  await p.keyboard.press("Shift+Enter");
+  await p.keyboard.type("Second line");
+  assert.equal(await p.inputValue("#message"), "First line\nSecond line", "Shift-Return adds a line, sends nothing");
+  const two = await p.evaluate(() => document.getElementById("message").offsetHeight);
+  assert.ok(two > one, "it grows with its lines");
+  for (let i = 0; i < 10; i++) { await p.keyboard.press("Shift+Enter"); await p.keyboard.type("more"); }
+  const tall = await p.evaluate(() => { const b = document.getElementById("message"); return { h: b.offsetHeight, scrolls: b.scrollHeight > b.clientHeight }; });
+  assert.ok(tall.scrolls, "past six lines it scrolls");
+  assert.ok(tall.h < one * 6, "it stops growing at six lines");
+  const before = fake.state.sent.filter((s) => s.route === "messages").length;
+  await p.keyboard.press("Enter");
+  await p.waitForFunction((n) => true, before);
+  await p.waitForSelector(".msg.mine:last-child, .msg.mine");
+  await p.waitForTimeout(300);
+  assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, before + 1, "Return sends");
+  assert.match(fake.state.sent.filter((s) => s.route === "messages").at(-1).body.text, /^First line\nSecond line/);
+  await ctx.close();
+});
+
+test("Return that ends an input method's composition never sends", async () => {
+  const { ctx, p } = await signedIn();
+  await p.click("#ask-coach");
+  await p.waitForSelector("#message");
+  await p.fill("#message", "こんにちは");
+  const before = fake.state.sent.filter((s) => s.route === "messages").length;
+  await p.evaluate(() => {
+    const box = document.getElementById("message");
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }));
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }));
+  });
+  await p.waitForTimeout(400);
+  assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, before, "nothing sent while composing");
+  assert.equal(await p.inputValue("#message"), "こんにちは");
+  await ctx.close();
+});

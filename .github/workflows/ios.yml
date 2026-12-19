@@ -16,9 +16,9 @@ name: iOS
 # everything. A manual run can pick the
 # screenshots (none by default, key, full, languages) and leave the upload
 # off. A screenshot run never runs beside a release build: it stops at once
-# while another manual or tag run is queued or running. Internal testers ("Team") get it at once; it also goes to the
-# external group "Beta testers", after Apple's Beta App Review, unless a manual
-# run sets external to false. Its testers
+# while another manual or tag run is queued or running. Internal testers ("Team") get it at once. A tag also gives it to
+# the external group "Beta testers", after Apple's Beta App Review; a manual run does only when it sets external to
+# true. Its testers
 # are the BETA_TESTERS secret (this repository's logs are public).
 
 on:
@@ -51,9 +51,9 @@ on:
         type: string
         default: ko
       external:
-        description: Also give the build to the external Beta testers (after Apple's review). Off keeps it to Team.
+        description: Also give the build to the external Beta testers (Apple's Beta App Review first). Off, the default, keeps it to Team.
         type: boolean
-        default: true
+        default: false
       watch_shots:
         description: "Also make the Apple Watch's App Store screenshots (ios/scripts/watch-store-shots.sh), as the watch-store-shots artifact."
         type: boolean
@@ -291,19 +291,43 @@ jobs:
   mac-label:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # actions: read, for the queue (scripts/runner_pick.py); nothing else.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       ci: ${{ steps.label.outputs.ci }}
       ui: ${{ steps.label.outputs.ui }}
     steps:
+      # main's copy of the picker only, never a pull request's: it reads the queue with this job's token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts/runner_pick.py
+          sparse-checkout-cone-mode: false
+
       - name: One label per job
         id: label
         env:
           OWN: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
           CLOUD_MAC: ${{ vars.CLOUD_MAC }}
           CLOUD_MAC_UI: ${{ vars.CLOUD_MAC_UI }}
+          CLOUD_MAC_HOSTS: ${{ vars.CLOUD_MAC_HOSTS || '2' }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           one() { if [ "$OWN" = true ] && [ "$2" = on ]; then echo "$1-$(openssl rand -hex 16)"; else echo macos-26; fi; }
-          echo "ci=$(one cloud-mac "$CLOUD_MAC")" >> "$GITHUB_OUTPUT"
+          ci=$(one cloud-mac "$CLOUD_MAC")
+          # Fluid, not fixed: a pull request's tests go to GitHub's macos-26 while every cloud Mac (CLOUD_MAC_HOSTS) is
+          # taken, so they never queue behind ours while GitHub's sit free. A push to main and a dispatch always wait for
+          # a cloud Mac: a release can skip `test` on main's passed run (changes.tested), and a release's tests build with
+          # the Xcode it ships with. A failed or slow read (a minute at most) keeps the cloud Mac.
+          if [ "$ci" != macos-26 ] && [ "$EVENT" = pull_request ] && [ -f scripts/runner_pick.py ] \
+            && [ "$(timeout 60 python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" ios.yml ios-k5.yml mac-testflight.yml)" = github ]; then
+            ci=macos-26
+          fi
+          echo "ci=$ci" >> "$GITHUB_OUTPUT"
           echo "ui=$(one cloud-mac-ui "$CLOUD_MAC_UI")" >> "$GITHUB_OUTPUT"
 
   # The unit tests (TafsTests) on every change to the app. The iPhone's UI tests (TafsUITests) are the ui-tests job's,
@@ -1592,7 +1616,7 @@ jobs:
         run: WHAT_TO_TEST="$(cat ios/WhatToTest.txt)" ruby ios/scripts/asc-beta.rb
 
       - name: Give the build to Beta testers
-        # A tag always goes to them; a manual run unless it says not to.
+        # A tag always goes to them; a manual run only when it says so (`external` on): their group is Apple's review.
         if: github.event_name != 'workflow_dispatch' || inputs.external
         env:
           ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8

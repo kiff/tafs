@@ -246,8 +246,9 @@ export function appKey(a: Pick<CatalogApp, "entry" | "vendor">): string {
 }
 
 /**
- * Which route an app's row is: a connection the account already has keeps its route (connected, then one to sign in
- * again, then a sign-in no taf uses yet, as planque ranks them; our own before the managed one between two the same;
+ * Which route an app's row is: a connection the account already has keeps its route (one to sign in again first, so a
+ * row never reads as connected while one of its connections is signed out; then connected, then a sign-in no taf uses
+ * yet; our own before the managed one between two the same;
  * then the one a check proved, then a sign-in before a key). With none, a sign-in first (the owner's Connect apps,
  * 5 Dec): a key only where the app has no sign-in to offer, and what needs setting up last. Between two sign-ins, our
  * own registered app before the managed one, then the one a check proved, then planque's order.
@@ -256,9 +257,29 @@ function routeRank(a: CatalogApp): number[] {
   const own = routeKind(a.entry) === "own" ? 0 : 1;
   const proved = a.proved ? 0 : 1;
   const signIn = a.how === "oauth" ? 0 : 1;
-  const held = a.state === "connected" ? 0 : a.state === "needs_reconnect" ? 1 : a.state === "signed_in" ? 2 : -1;
+  const held = a.state === "needs_reconnect" ? 0 : a.state === "connected" ? 1 : a.state === "signed_in" ? 2 : -1;
   if (held >= 0) return [held * 2 + own, proved, signIn];
   return [a.state !== "needs_setup" ? 6 : 8, signIn, own, proved];
+}
+
+/**
+ * The catalog's entries, each one to sign in again when a live connection of a taf on it is (planque's grant
+ * `needs_reconnect`), whatever the entry's own state says: two connections to one app, one signed out, read as signed
+ * out, never as connected (the owner's findings, 18 Dec). `tafOf` names a taf from a grant's KIFF agent; a grant of no
+ * taf (a removed one's) changes nothing. Without the grants read, the entries are as planque gives them.
+ */
+export function signedOutEntries(
+  apps: CatalogApp[],
+  grants: ReadonlyArray<Pick<GrantView, "entry" | "status" | "request">> | undefined,
+  tafOf: ((agent: string) => unknown) | undefined,
+): CatalogApp[] {
+  if (!grants || !tafOf) return apps;
+  const out = new Set<string>();
+  for (const g of grants) {
+    const agent = g.request?.agent;
+    if (g.status === "needs_reconnect" && g.entry && typeof agent === "string" && tafOf(agent) !== undefined) out.add(g.entry);
+  }
+  return apps.map((a) => out.has(a.entry) && a.state !== "needs_reconnect" && a.state !== "needs_setup" ? { ...a, state: "needs_reconnect" } : a);
 }
 
 /**
@@ -331,9 +352,12 @@ export function appConnections(
     const agent = g.request?.agent;
     const taf = route && typeof g.status === "string" && !NOT_LIVE.has(g.status) && typeof agent === "string" ? tafOf(agent) : undefined;
     if (!route || !taf) continue;
+    // A sign-in in the owner's own Chrome is kept by no one but that Chrome: no holder, never the route's, which for a browser
+    // route is the hosted one's.
     const holder = g.custody === "planque" ? TAFS_KEEPER
       : g.custody === "provider" ? (g.provider && Object.hasOwn(KEEPERS, g.provider) ? KEEPERS[g.provider] : undefined)
-        : route.holder;
+        : g.custody === "chrome" ? undefined
+          : route.holder;
     const account = typeof g.account_name === "string" ? g.account_name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
     out.push({
       grant: g.id, taf, ...(account ? { account } : {}),

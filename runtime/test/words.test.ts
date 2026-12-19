@@ -265,6 +265,12 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(summaryOf([], { unscheduled: true }, "UTC", NOW).line).toBe("Works from its chat");
   });
 
+  it("tells Coach a turn with none of the person's words keeps the language of their last message", () => {
+    // A Setup Eval run, 18 Dec: an English owner's wait for an approval got "Estoy esperando a que abras Refunds …" first,
+    // then "Perdón, en tu idioma:" and the English.
+    expect(withLanguage("", "en")).toContain("Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in English.");
+  });
+
   it("tells Coach the language before the owner's words, after tafs' own opening, and the thread still shows only theirs", () => {
     // English is said too, every time: the reply follows the message, else the app, never a data source.
     expect(withLanguage("hello", "en")).toContain("[tafs language] The person writing reads English (en), from their app. Answer them in the language of their message");
@@ -406,7 +412,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       créditos: ["crédito"], hecho: ["hechas", "hecha"], aprobar: ["aprueba"], "falló": ["fallos"], llamada: ["llamará"],
       "preguntar a coach": ["pedir a coach"], reintentar: ["vuelve a intentar"],
     },
-    it: { crediti: ["credito"], fatto: ["fatte", "fatta"], trattenuta: ["trattenute"], "non riuscito": ["non riuscite", "non riuscita"], bussata: ["busserà"], "metti in pausa": ["mettere in pausa"] },
+    it: { crediti: ["credito"], fatto: ["fatte", "fatta"], trattenuta: ["trattenute"], "non riuscito": ["non riuscite", "non riuscita"], bussata: ["busserà"], "metti in pausa": ["mettere in pausa"], riprendi: ["riprendere"] },
     pt: {
       créditos: ["crédito"], concluído: ["concluídas"], aprovar: ["aprove"], falhou: ["falhas"],
       "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente mais tarde"],

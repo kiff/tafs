@@ -1,0 +1,1 @@
+- **CI:** the web checks run when any contract changes, as the Android and iOS checks already do. The web tests read `setup-start.json` and the `connect-apps` contracts, which the old path list missed. The first-start test reads 21 draft Cards, counting the Card for resuming a taf's schedule.

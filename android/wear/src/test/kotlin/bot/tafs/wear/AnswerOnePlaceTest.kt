@@ -56,7 +56,7 @@ class AnswerOnePlaceTest {
   private fun wikiChat() = mapOf(tafThread("taf_1") to KeptThread(t, sent = listOf("wa_9")))
 
   @Test fun theOpensReadOfTheAsksFilesATafsAnswerInItsChatNotTheInbox() = runTest {
-    val m = WatchModel(Phone(listOf(paris, coach)), now = { t }, unlocked = { true }, reviewFirst = true,
+    val m = WatchModel(Phone(listOf(paris, coach)), now = { t }, unlocked = { true },
       inboxStore = Inbox(), thread = Threads(wikiChat()))
     m.refresh()
     m.readAsks()
@@ -76,7 +76,7 @@ class AnswerOnePlaceTest {
 
   @Test fun aTafsAnswerAnOlderWatchFiledInTheInboxGoesAtTheReopen() = runTest {
     val filed = InboxLines.of(paris, t)!!
-    val m = WatchModel(Phone(emptyList()), now = { t }, unlocked = { true }, reviewFirst = true,
+    val m = WatchModel(Phone(emptyList()), now = { t }, unlocked = { true },
       inboxStore = Inbox(listOf(filed)), thread = Threads(wikiChat()))
     m.reload()
     assertTrue(m.inbox.value.isEmpty())
