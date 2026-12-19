@@ -8,7 +8,7 @@ import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 import { readCards } from "../coachcards.js";
-import { coachCardView } from "./coachcards.js";
+import { coachCardView, setupShapeView } from "./coachcards.js";
 
 /**
  * `held(exception)`, on a taf's page: a held call's card where the taf made it, from Needs you's list; null for one Needs you
@@ -69,6 +69,9 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
     box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
   parts.push(form);
+  // Coach's chat on a wide Coach: "Taking shape" beside it, as the Mac's and the iPad's, at 780 across or wider (a container
+  // query in app.css); there the plan is the panel's, and narrower the panel is gone and the plan is in the chat.
+  if (coachCards) return h("main", { class: "chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards)));
   return h(embedded ? "div" : "main", { class: "chat" }, parts);
 }
 

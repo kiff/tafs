@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome } from "../src/coachcards.js";
+import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome, setupShape, stepMark, waitingKey } from "../src/coachcards.js";
 import { cardsOf } from "../../chrome/src/coach.js";
 
 const card = (component, extra = {}) => readCard({ at: "2026-12-19T10:00:00Z", session: "s1", key: "s1#" + (component.id ?? "x"), component, ...extra });
@@ -82,4 +82,34 @@ test("an approval a newer one for the same connection follows is history; one wi
   assert.equal(replaced(one, cards), true);
   assert.equal(replaced(two, cards), false);
   assert.equal(replaced(bare, cards), false);
+});
+
+test("Taking shape: the plan's steps, its active step needs you while a card waits, else it's at work", () => {
+  const plan = readCard({ key: "s#p", component: { id: "p", type: "steps", title: "Connect Stripe", steps: [{ label: "a", status: "done" }, { label: "b", status: "active" }, { label: "c" }, { label: "d", status: "skipped" }, { label: "e", status: "failed" }] } });
+  const ask = readCard({ key: "s#q", component: { id: "q", type: "confirm", text: "Go?", options: [{ label: "Yes", value: "y" }], waits: "owner" } });
+  const result = readCard({ key: "s#r", component: { id: "r", type: "result", taf: { name: "Refunds", agent: "x" } } });
+  const s = setupShape([plan, ask, result], w);
+  assert.equal(s.name, "Refunds");
+  assert.equal(s.title, "Connect Stripe");
+  assert.deepEqual(s.steps.map((x) => x.state), ["done", "needs_you", "to_do", "skipped", "failed"]);
+  assert.equal(setupShape([plan], w).steps[1].state, "now", "with nothing waiting, the active step is at work");
+  assert.deepEqual(["done", "needs_you", "now", "to_do", "failed", "skipped"].map(stepMark), ["done", "active", "active", "pending", "failed", "pending"]);
+  assert.equal(setupShape([], w).empty, true);
+});
+
+test("Taking shape with no plan: what Coach asked, and where each stands; only the latest that waits needs you", () => {
+  const c = (id, component, answer) => readCard({ key: "s#" + id, component: { id, ...component }, ...(answer ? { answer } : {}) });
+  const cards = [
+    c("a1", { type: "approval", service: "Stripe", waits: "owner" }, { state: "answered", words: "Approved", answer: "approved" }),
+    c("c1", { type: "confirm", text: "Refund now?", waits: "owner" }, { state: "wrote", words: "later" }),
+    c("s1", { type: "sign_in", service: "Shippo", waits: "owner" }),
+    c("a2", { type: "approval", waits: "owner" }),
+  ];
+  assert.equal(waitingKey(cards), "s#a2");
+  assert.deepEqual(setupShape(cards, w).steps, [
+    { label: 'coach.shape.approve_named{"vendor":"Stripe"}', state: "done" },
+    { label: "Refund now?", state: "skipped" },
+    { label: 'coach.sign_in.at{"vendor":"Shippo"}', state: "to_do" },
+    { label: 'coach.shape.approve_named{"vendor":"coach.shape.the_connection{}"}', state: "needs_you" },
+  ]);
 });

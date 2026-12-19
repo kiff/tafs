@@ -446,11 +446,11 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .coach-card.no { border-color: rgba(255, 107, 107, .6); }
 .coach-card.asking { background: transparent; padding: 0; }
 .coach-card .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
-.coach-card .eyebrow.ok, .coach-card.notice.ok .card-title { color: #2ecc8f; }
-.coach-card .eyebrow.amber, .coach-card .amber, .coach-card.notice.amber .card-title { color: var(--amber); }
-.coach-card .eyebrow.no, .coach-card.notice.no .card-title { color: var(--no); }
-.coach-card .card-title { font-size: 15px; font-weight: 600; }
-.coach-card .card-big { font-size: 20px; font-weight: 700; }
+.coach-card .eyebrow.ok, .coach-card.notice.ok .cc-title { color: #2ecc8f; }
+.coach-card .eyebrow.amber, .coach-card .amber, .coach-card.notice.amber .cc-title { color: var(--amber); }
+.coach-card .eyebrow.no, .coach-card.notice.no .cc-title { color: var(--no); }
+.coach-card .cc-title { font-size: 15px; font-weight: 600; }
+.coach-card .cc-big { font-size: 20px; font-weight: 700; }
 .coach-card .small { font-size: 12px; }
 .card-outcome { display: flex; align-items: flex-start; gap: 8px; background: var(--raised); border-radius: 12px; padding: 10px 12px; color: var(--soft); font-size: 14px; max-width: 72ch; }
 .card-outcome .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--soft); }
@@ -469,3 +469,23 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .step-mark.done { background: #2ecc8f; border-color: #2ecc8f; }
 .step-mark.failed { background: var(--no); border-color: var(--no); }
 .step-mark.active { border: 2px solid var(--amber); }
+/* "Taking shape" beside Coach's chat (the Mac's SetupShapePanel), 420 wide, at 780 across or wider; the plan is then the panel's. */
+.chat.coach-shaped { container-type: inline-size; display: block; }
+.coach-split { display: grid; gap: 20px; }
+.coach-thread { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.shape-panel { display: none; }
+@container (min-width: 780px) {
+  .coach-split { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+  .shape-panel { display: grid; gap: 22px; align-content: start; position: sticky; top: 0; background: #141a2b; border-radius: 18px; padding: 20px; }
+  .messages .coach-card-slot:has(> .coach-card.plan) { display: none; }
+}
+.shape-panel p { margin: 0; }
+.shape-panel .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
+.shape-name { margin: 0; font-size: 26px; }
+.shape-plan { display: grid; gap: 10px; }
+.shape-panel .step { align-items: flex-start; }
+.step-words { display: grid; gap: 2px; }
+.step.needs_you .step-label, .step.now .step-label { font-weight: 600; }
+.step.to_do .step-label, .step.skipped .step-label { color: var(--soft); }
+.step.skipped .step-label { text-decoration: line-through; }
+.step-needs { font-size: 12px; font-weight: 600; color: var(--amber); }

@@ -4,7 +4,7 @@
 // question is answered by writing in the chat.
 
 import { h } from "./dom.js";
-import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced } from "../coachcards.js";
+import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced, setupShape, stepMark } from "../coachcards.js";
 
 /** A one-line outcome, as the Mac's `outcomeLine`: its mark's tone and the words. */
 function outcome(tone, words, key) {
@@ -30,12 +30,13 @@ function eyebrow(tone, words) {
  */
 export function coachCardView({ w, card, cards, planOpen, onPlan, openTaf }) {
   const kind = cardKind(card);
+  // Beside the chat while "Taking shape" shows (a wide Coach), the plan is the panel's: in the chat it shows only when narrow.
   if (kind === "plan") return planView(w, card, planOpen, onPlan);
   if (kind === "notice") {
     const tone = { error: "no", warning: "amber", success: "ok" }[card.tone] ?? "soft";
     return panel(`notice ${tone}`, card.key,
-      card.title ? h("p", { class: "card-title" }, card.title) : null,
-      card.text ? h("p", { class: "card-text" }, card.text) : null);
+      card.title ? h("p", { class: "cc-title" }, card.title) : null,
+      card.text ? h("p", { class: "cc-text" }, card.text) : null);
   }
   if (kind === "handover") return handOver(w, card, openTaf);
   if (kind === "improvement") return improvement(w, card);
@@ -51,7 +52,7 @@ export function coachCardView({ w, card, cards, planOpen, onPlan, openTaf }) {
     return asking(w, card);
   }
   if (kind === "elsewhere" || kind === "other") {
-    return panel("soft", card.key, h("p", { class: "card-text" }, w("coach.card_other_device")));
+    return panel("soft", card.key, h("p", { class: "cc-text" }, w("coach.card_other_device")));
   }
   return null;
 }
@@ -76,7 +77,7 @@ function handOver(w, card, openTaf) {
   const open = failed ? null : openTaf(card.tafAgent);
   return panel("ok", card.key,
     eyebrow("ok", w("coach.result.set_up", { taf: name })),
-    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    card.text ? h("p", { class: "cc-text" }, card.text) : null,
     failed ? h("p", { class: "no" }, w("coach.not_set_up", { name, why: failed })) : null,
     failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
     !failed && card.outcome?.planNeeded ? h("p", { class: "amber" }, card.outcome.planNeeded) : null,
@@ -91,7 +92,7 @@ function improvement(w, card) {
   const failed = o?.failed?.replace(/^[. ]+|[. ]+$/g, "");
   return panel("ok", card.key,
     eyebrow("ok", w("coach.result.new_version", { taf: card.tafName ?? "" })),
-    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    card.text ? h("p", { class: "cc-text" }, card.text) : null,
     card.tafNote ? h("p", { class: "soft" }, card.tafNote) : null,
     failed ? h("p", { class: "no" }, failed) : null,
     failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
@@ -108,7 +109,7 @@ function signIn(w, card) {
   }
   return panel("amber", card.key,
     eyebrow("amber", w("coach.sign_in.eyebrow")),
-    h("p", { class: "card-big" }, card.service ? w("coach.sign_in.at", { vendor: card.service }) : w("coach.sign_in.at_vendor")),
+    h("p", { class: "cc-big" }, card.service ? w("coach.sign_in.at", { vendor: card.service }) : w("coach.sign_in.at_vendor")),
     card.note ?? card.text ? h("p", { class: "soft" }, card.note ?? card.text) : null,
     h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
 }
@@ -133,8 +134,8 @@ function approval(w, card, cards) {
   const refused = failed ? approvalAnswer(card)?.refused : undefined;
   return panel(failed ? "no" : "amber", card.key,
     eyebrow(failed ? "no" : "amber", w(failed ? "coach.answer.failed_short" : "coach.needs_you_approve")),
-    card.title ? h("p", { class: "card-big" }, card.title) : null,
-    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    card.title ? h("p", { class: "cc-big" }, card.title) : null,
+    card.text ? h("p", { class: "cc-text" }, card.text) : null,
     refused ? h("p", { class: "no" }, refused) : null,
     failed ? null : h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
 }
@@ -147,17 +148,43 @@ function drive(w, card) {
   if (answer !== undefined || card.state === "answered") return outcome("ok", w("drive.coach_drove_app", { task }), card.key);
   return panel("amber", card.key,
     eyebrow("amber", w("drive.needs_you_let_coach_drive")),
-    h("p", { class: "card-big" }, task),
+    h("p", { class: "cc-big" }, task),
     h("p", { class: "soft small" }, w("approval.security_key.on_phone")));
 }
 
 /** What a choice or questions ask, as Coach wrote it, and "Needs you · a question" while it waits: answered by writing. */
 function asking(w, card) {
   const parts = [
-    card.title ? h("p", { class: "card-title" }, card.title) : null,
-    card.text ? h("p", { class: "card-text" }, card.text) : null,
-    ...(card.questions ?? []).map((q) => h("p", { class: "card-text" }, q)),
+    card.title ? h("p", { class: "cc-title" }, card.title) : null,
+    card.text ? h("p", { class: "cc-text" }, card.text) : null,
+    ...(card.questions ?? []).map((q) => h("p", { class: "cc-text" }, q)),
     waitsForPerson(card) ? waiting(w("coach.needs_you_question")) : null,
   ].filter(Boolean);
   return parts.length ? h("section", { class: "coach-card asking", "data-card": card.key }, ...parts) : null;
+}
+
+/** A step's mark, read out in the shared words (the Mac's `StepMark`). */
+const MARK_WORDS = { done: "coach.plan.step_done", failed: "coach.plan.step_failed", active: "coach.plan.step_active", pending: "coach.plan.step_pending" };
+
+/**
+ * "Taking shape", beside Coach's conversation on a wide Coach (the Mac's `SetupShapePanel`): the taf's name or the plan's
+ * title, and the plan with where each step stands; before anything, what will show here. Only what the chat holds.
+ */
+export function setupShapeView(w, cards) {
+  const shape = setupShape(cards, w);
+  const done = shape.steps.filter((s) => s.state === "done").length;
+  const heading = shape.name ?? shape.title;
+  return h("aside", { class: "shape-panel", "aria-label": w("coach.shape.taking_shape") },
+    h("p", { class: "eyebrow" }, w("coach.shape.taking_shape")),
+    heading ? h("h2", { class: "shape-name" }, heading) : null,
+    shape.empty ? h("p", { class: "soft" }, w("billing.conversation_goes_plan_tools_being")) : null,
+    shape.steps.length ? h("section", { class: "shape-plan" },
+      h("p", { class: "eyebrow" }, w("coach.plan.progress", { done, total: shape.steps.length })),
+      h("ol", { class: "plan-steps" }, shape.steps.map((s) => {
+        const mark = stepMark(s.state);
+        return h("li", { class: `step ${s.state}` },
+          h("span", { class: `step-mark ${mark}`, role: "img", "aria-label": w(s.state === "skipped" ? "coach.plan.step_skipped" : MARK_WORDS[mark]) }),
+          h("span", { class: "step-words" }, h("span", { class: "step-label" }, s.label),
+            s.state === "needs_you" ? h("span", { class: "step-needs" }, w("needs_you.title")) : null));
+      }))) : null);
 }

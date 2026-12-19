@@ -491,8 +491,16 @@ are the phone's, and a choice or a question is answered by writing in the chat, 
 | a kind no app here knows | the same line, while it waits |
 
 Each card that waits says so itself, so Coach's chat has no "Needs you · approve" line under the messages.
-Not yet on the web: a rules notice's Card rows and its Agree, the questions card's own answers, and the "Taking shape"
-panel beside the chat, which read planque's grants and KIFF's drafts.
+
+**Taking shape** (the Mac's `SetupShape` and `SetupShapePanel`): beside Coach's chat when it's 780 across or wider (a
+container query), 420 wide; narrower, it's gone. It shows the taf's name (the latest hand-over's) or the plan's title,
+and the plan with where each step stands: done, failed, skipped (struck through), to do, at work, or "Needs you" on the
+active step while a card waits for the person (the latest ask that still waits; an approval or a sign-in only while it
+needs them). With no plan shown, it lists what Coach asked and where each stands. Before anything, it says what will
+show there (`billing.conversation_goes_plan_tools_being`). While it shows, the plan is the panel's, not the chat's.
+
+Not yet on the web: the panel's tools and Card, a rules notice's Card rows and its Agree, and the questions card's own
+answers, which read planque's grants and KIFF's drafts.
 
 ### The AI-data consent
 

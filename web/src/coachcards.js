@@ -190,3 +190,62 @@ export function approvalOutcome(w, card, state) {
   if (state === "declined") return w("coach.answer.declined_title", { title: vendor });
   return w("coach.approved_signed", { vendor });
 }
+
+/** The kinds of card that ask something of the person (`SetupShape.asks`). */
+const ASKS = new Set(["confirm", "questions", "approval", "sign_in", "drive"]);
+
+/**
+ * The card that waits for the person, by key (`SetupShape.waiting`): the latest ask that still waits, an approval or a
+ * sign-in only while it needs them.
+ */
+export function waitingKey(cards) {
+  return cards.findLast((c) => {
+    if (!ASKS.has(c.type) || !waitsForPerson(c)) return false;
+    if (c.type === "approval") return approvalState(c) === "needs_you";
+    if (c.type === "sign_in") return signInState(c) === "needs_you";
+    return true;
+  })?.key;
+}
+
+/**
+ * What Coach's conversation has made so far, for the "Taking shape" panel beside it (the Mac's `SetupShape`), from its
+ * cards: the taf's name, the plan's title, and its steps, each `{label, state: done|needs_you|now|to_do|failed|skipped}`.
+ * With no plan shown, what Coach asked of the person and where each stands. planque's grants and KIFF's drafts, which
+ * add the tools and the Card, aren't read here yet.
+ */
+export function setupShape(cards, w) {
+  const waiting = waitingKey(cards);
+  const name = cards.findLast((c) => c.type === "result" && c.tafName)?.tafName;
+  const plan = cards.findLast((c) => c.type === "steps");
+  let steps;
+  if (plan) {
+    let waited = false;
+    steps = plan.plan.map((s) => {
+      if (s.status === "done") return { label: s.label, state: "done" };
+      if (s.status === "failed") return { label: s.label, state: "failed" };
+      if (s.status === "skipped") return { label: s.label, state: "skipped" };
+      if (s.status === "active") {
+        const needsYou = waiting !== undefined && !waited;
+        waited ||= needsYou;
+        return { label: s.label, state: needsYou ? "needs_you" : "now" };
+      }
+      return { label: s.label, state: "to_do" };
+    });
+  } else {
+    steps = cards.filter((c) => ASKS.has(c.type)).map((c) => {
+      const label = c.type === "approval" ? w("coach.shape.approve_named", { vendor: c.service ?? w("coach.shape.the_connection") })
+        : c.type === "sign_in" ? (c.service ? w("coach.sign_in.at", { vendor: c.service }) : w("coach.sign_in.at_vendor"))
+        : c.text ?? c.title ?? w("needs_you.answer");
+      if (c.key === waiting) return { label, state: "needs_you" };
+      if (c.type === "confirm") return { label, state: c.state === "answered" ? "done" : "skipped" };
+      const state = c.type === "approval" ? approvalState(c) : c.type === "sign_in" ? signInState(c) : "needs_you";
+      return { label, state: { done: "done", declined: "skipped", noted: "skipped", failed: "failed" }[state] ?? "to_do" };
+    });
+  }
+  return { name, title: plan?.title, steps, empty: !name && !steps.length };
+}
+
+/** A shape step's mark (`SetupShape.Step.mark`). */
+export function stepMark(state) {
+  return { done: "done", failed: "failed", needs_you: "active", now: "active" }[state] ?? "pending";
+}

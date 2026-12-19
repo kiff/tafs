@@ -56,7 +56,7 @@ async function coachOpen() {
   fake.state.chats.set("coach-1", coachChat());
   p.on("request", (r) => { if (r.method() !== "GET" && /\/fake\//.test(r.url())) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   await p.click("#side-coach");
-  await p.waitForSelector(".coach-card");
+  await p.waitForSelector(".coach-card.notice");
   return { ctx, p, problems, sent };
 }
 
@@ -84,16 +84,33 @@ test("every card where it came, drawn by its kind, with nothing to approve here"
 
 test("the plan opens to every step and folds again; See it on Rae opens Rae's page", async () => {
   const { ctx, p, problems } = await coachOpen();
+  // Narrower than Taking shape needs, so the plan is in the chat.
+  await p.setViewportSize({ width: 760, height: 900 });
   await p.click(".plan-head");
-  assert.equal(await p.locator(".plan-steps .step").count(), 3);
+  assert.equal(await p.locator(".messages .plan-steps .step").count(), 3);
   assert.equal(await p.getAttribute(".plan-head", "aria-expanded"), "true");
-  assert.equal(await p.locator(".plan-steps .step.skipped, .plan-steps .step.active").count(), 1);
+  assert.equal(await p.locator(".messages .plan-steps .step.active").count(), 1);
   assert.equal(await p.evaluate(() => document.activeElement?.classList.contains("plan-head")), true, "focus stays on the plan");
   await p.click(".plan-head");
-  assert.equal(await p.locator(".plan-steps").count(), 0);
+  assert.equal(await p.locator(".messages .plan-steps").count(), 0);
   await p.click("#see-taf-s1\\#done");
   await p.waitForSelector(".taf-name");
   assert.equal(await p.textContent(".taf-name"), "Rae");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+test("Taking shape shows beside a wide Coach, its plan the panel's; narrower, it's gone and the plan is in the chat", async () => {
+  const { ctx, p, problems } = await coachOpen();
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.waitForSelector(".shape-panel", { state: "visible" });
+  assert.match(await p.textContent(".shape-panel"), /Taking shape.*Rae.*Plan · 1 of 3/);
+  assert.deepEqual(await p.$$eval(".shape-panel .step", (s) => s.map((x) => x.className)), ["step done", "step needs_you", "step to_do"]);
+  assert.match(await p.textContent(".shape-panel .step.needs_you"), /Agree the Card.*Needs you/);
+  assert.equal(await p.isVisible('[data-key="s1#plan"]'), false, "the plan is the panel's");
+  await p.setViewportSize({ width: 760, height: 900 });
+  await p.waitForSelector(".shape-panel", { state: "hidden" });
+  assert.equal(await p.isVisible('[data-key="s1#plan"]'), true);
   assert.deepEqual(problems, []);
   await ctx.close();
 });
