@@ -556,6 +556,9 @@ object KiffMapping {
   fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
     c in 0x206A..0x206F || c in 0xE0000..0xE007F
 
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2h). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }
+
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null
     val plain = StringBuilder()

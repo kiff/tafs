@@ -725,7 +725,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
               }
             }
-            c.signs?.words?.isNotBlank() == true -> {
+            c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::shows) == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
               draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
@@ -733,7 +733,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         } else if (c.draft == null && c.signs?.card != true && done == null) {
           // An app's first sign-in has no draft yet (a Card is drafted over the tools it brings): tafs cloud's words still say a
           // Card comes next ("Its Card: you approve it next"), so the owner knows a second approval follows.
-          c.signs?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
+          c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
         }
         // A sign-in that asks for more than the job, said above the buttons, in tafs cloud's words (docs/chat.md).
         c.wider?.let { WiderLine(it) }

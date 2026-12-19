@@ -114,7 +114,7 @@ data class CheckMoved(val tool: String, val grant: String, val words: String) {
   companion object {
     /** tafs cloud's `check_moved`: `{tool, grant, words}`, each a non-blank string, or none. */
     fun of(sent: JsonElement?): CheckMoved? = (sent as? JsonObject)?.let { o ->
-      fun part(key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      fun part(key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(KiffMapping::shows)
       val tool = part("tool")
       val grant = part("grant")
       val words = part("words")
