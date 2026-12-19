@@ -6,11 +6,6 @@ import XCTest
 final class WatchPagesTests: XCTestCase {
     private let now = Date(timeIntervalSinceReferenceDate: 813_667_500)
 
-    /// On since 19 Nov, every step in and Sign out's privacy text live.
-    func testVersionTwoIsOn() {
-        XCTAssertTrue(WatchV2.on)
-    }
-
     /// Coach is home, then the Inbox, Your tafs and Account.
     func testThePagesInOrder() {
         XCTAssertEqual(WatchPage.allCases, [.coach, .inbox, .tafs, .account])

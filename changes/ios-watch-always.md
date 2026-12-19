@@ -1,0 +1,1 @@
+- Apple Watch and iPhone: no change you can see; three switches that were always on are removed: the first watch design (and its Coach screen), which no watch has shown since 19 Nov; keeping your threads on the watch; and the watch's own voice recording, both on since the privacy page said so.

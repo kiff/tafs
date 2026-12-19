@@ -17,20 +17,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * "Allow this from now on" on a held call (docs/allow-from-now-on.md). Whether to offer it is the app's own rule, from the held
- * call KIFF sent, with no request; what it offers is tafs cloud's; what's signed is KIFF's draft, which the phone reads itself and
- * signs only when it is what was offered.
+ * "Allow this from now on" on a held call (docs/allow-from-now-on.md). Whether to offer it is KIFF's, served on the held call
+ * ([HeldCall.allowable]); what it offers is tafs cloud's; what's signed is KIFF's draft, which the phone reads itself and signs
+ * only when it is what was offered.
  */
 object HoldAllow {
-  /** The breaches a Card change can lift. A "never" is refused, not held, so it never shows here. */
-  val ALLOWABLE = setOf("per_action_exceeded", "limit_reached", "resource_not_on_card")
-
-  /** A hold (not a currency mismatch, not Coach's install) whose every breach a Card change can lift. */
-  fun allowable(call: HeldCall): Boolean =
-    // A step that fills a sign-in value is always held and never allowed from the phone (docs/chrome.md): no standing rule takes it.
-    // A held purchase is answered once, never by a standing rule: buying within limits is the Card's own mode (docs/purchases.md).
-    !call.unreadable && !call.needsRelease && !call.isPurchase && call.install == null && call.kind != "card_unit" && call.breachOutcomes.isNotEmpty() && call.breachOutcomes.all { it in ALLOWABLE }
-
   /**
    * The device signs what the person saw. KIFF's draft is for [agent] (and, when KIFF says, made from held call [hold]); it retires
    * no Card and adds none; each Card it changes is one the offer names, and reads exactly as that Card in force with the offered

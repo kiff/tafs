@@ -1,0 +1,1 @@
+- **tafs cloud:** a door's cases are kept for every account, as they already were; the setting that could turn that off is gone ([doors.md](docs/doors.md)).
