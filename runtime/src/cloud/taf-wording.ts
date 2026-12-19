@@ -70,11 +70,3 @@ export const TAF_WORDING: readonly TafWording[] = [
   ], "Tego nie zapisano. Aby obowiązywało przy każdym uruchomieniu, poproś Coacha o dodanie tego do mojej konfiguracji."),
 ];
 
-/**
- * Whether tafs carry TAF_WORDING: on once kiff/agents serves unless_done and instead (TAFS_NOTE_CLAIMS=on), since
- * its registry refuses a definition with a field it doesn't know. Off, a definition is as before, so turning it on
- * changes each taf's definition, and the upgrade applies it.
- */
-export function noteClaimsOn(): boolean {
-  return process.env.TAFS_NOTE_CLAIMS === "on";
-}

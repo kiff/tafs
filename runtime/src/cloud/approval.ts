@@ -1791,7 +1791,7 @@ export interface DecideContext {
    */
   pictures?: () => Promise<boolean>;
   /**
-   * Whether the account's item tools are ready for this draft's agent (TAFS_ITEMS on, itemToolsPlan on tafs cloud's own
+   * Whether the account's item tools are ready for this draft's agent (itemToolsPlan on tafs cloud's own
    * read of KIFF's connections clean, and the agent a live taf's, never Coach's): a draft's item Cards are signed only
    * then. Unset, or a read that fails, reads as not ready.
    */

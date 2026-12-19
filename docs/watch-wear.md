@@ -775,11 +775,10 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   and puts it (`WatchResults.tafChat`). Only for a chat the watch has opened: the phone remembers those tafs by id alone, at
   most 20, across its restarts (`tafs.watch_chats`); a push for any other taf puts nothing. A tafs cloud that never sends the
   push leaves the first way only.
-- **The taf chat's switch, before sending** (row 13): `GET /v1/watch/asks` answers `taf_chat: true|false` with the asks, and the
-  phone passes it on (`AskList.taf_chat`). False, a taf's chat on the watch shows "Asking from your watch isn't on yet."
-  (`watch.ask_not_on`) where its microphone and Type would be, before anything is recorded; a tafs cloud before the field says
-  nothing, and the watch learns it from a send's 404 (`watch_taf_chat_off`, the backstop), keeping the words in Check before
-  sending either way.
+- **The taf chat, before sending** (row 13): `GET /v1/watch/asks` answers `taf_chat` with the asks, `true` for every account
+  now, and the phone passes it on (`AskList.taf_chat`). A watch that reads `false` (or an older tafs cloud's send 404,
+  `watch_taf_chat_off`) still shows "Asking from your watch isn't on yet." (`watch.ask_not_on`) where its microphone and Type
+  would be, before anything is recorded, keeping the words in Check before sending either way (docs/watch-ask.md).
 - **A cut answer, read whole.** An answer tafs cloud says goes on past its line (`more`, now a Coach answer cut at 140 too) has
   **Read more** under it in the thread and on its card: the whole, read through the phone (`ask-full`, tafs cloud's
   `GET /v1/watch/asks/{id}?full=1` → `text`), shows in place and is what **Hear** reads; with none, "The rest is on your
@@ -852,20 +851,18 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   a send is tried again only while its linking screen shows, at most about 22 times in 10 minutes; the phone puts the taf list
   only when it changes, never on a timer. None of it runs with the app put away.
 
-**Chatting with a taf, the phone's half** (behind tafs cloud's `TAFS_WATCH_TAF_CHAT`, off; the wrist's screens are below;
-docs/watch-ask.md). An `ask` with `taf_id` names the phone's taf: the phone sends that taf's tafs cloud id as
+**Chatting with a taf, the phone's half** (the wrist's screens are below; docs/watch-ask.md). An `ask` with `taf_id` names the phone's taf: the phone sends that taf's tafs cloud id as
 `taf_id`, inside the bytes its device key signs (`TafsCloud.watchAsk`), so it can't be changed after. The words go only into
-that taf's own chat. A taf the phone doesn't list sends nothing, and tafs cloud's refusals that say the phone has it (its switch
-off, `watch_taf_chat_off` or `watch_off`; `no_taf`; `coach_taf`) are Open on phone (`WatchRelay.refusedTafMessage`): never
+that taf's own chat. A taf the phone doesn't list sends nothing, and tafs cloud's refusals that say the phone has it (`watch_off`,
+or an older tafs cloud's `watch_taf_chat_off`; `no_taf`; `coach_taf`) are Open on phone (`WatchRelay.refusedTafMessage`): never
 Coach's chat. The rest are an ask's (a view-only phone's line, the AI consent, a 5xx's "may have arrived"). The receipt carries
 tafs cloud's `held` (the taf waits on the person, on the phone; the watch never approves) and `more` (the rest is on the phone),
 which an older watch ignores, and `kind: "taf"`, so the watch keeps none of a taf's chat (no Inbox line, no place in Coach's
 conversation); a phone from before refuses an `ask` with `taf_id` (an unknown field), so the words never reach
 Coach. Nothing of a taf's chat is kept on the watch (`WatchAskTest`, `WatchLinkTest.onlyAMessageToATafCarriesItsTaf`).
 
-**Chatting with a taf, the wrist** (**on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19), with no switch of
-the watch's own; tafs cloud's `TAFS_WATCH_TAF_CHAT` decides per account: where it's off, the chat says so before recording (`taf_chat`)
-and a refused message's words stay in Check before sending, never Coach's;
+**Chatting with a taf, the wrist** (**on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19), with no switch
+of the watch's own or of tafs cloud's: every account has it; a refused message's words stay in Check before sending, never Coach's;
 `TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
 `TafChatScreenTest`). **Its pages:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is
 sideways, so "one swipe below" on Apple Watch is one swipe on here). The chat shows its state, its last turns as the phone shows

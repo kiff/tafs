@@ -442,7 +442,7 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 }
 
 /**
- * What tafs cloud tells Coach when the account's item tools are ready on its own read (TAFS_ITEMS on, all four connected
+ * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
  * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
  * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
  */
