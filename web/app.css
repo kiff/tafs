@@ -334,6 +334,16 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .call-main .soft.small { font-size: 13px; }
 .call-when .dim.small { font-size: 12px; }
 .call-when p:not(.dim) { font-size: 13px; font-weight: 600; }
+/* A call that opens its sheet: the whole row is one button, its next step under it. */
+.call-row.opens { display: block; }
+.call-open { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.call-open:hover .call-title { text-decoration: underline; }
+.call-open:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+.call-row.opens .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--amber); }
+.call-row.opens .dot.ok { background: var(--ok); }
+.call-row.opens .dot.no { background: var(--no); }
+/* No dot on a KIFF account (`SourceActivityRow`), so the step sits under the title. */
+.call-step { padding-inline-start: 0; }
 .card-tab .rule { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .card-tab .rule p, .card-tab .kiff-lines p, .card-tab .unit-words p { margin: 0; }
 .card-tab .rule-label { font-weight: 600; }

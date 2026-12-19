@@ -617,11 +617,12 @@ function kiffsGuardOnly(raw: unknown, name: string): boolean {
   return totals.length > 0 && totals.every((a) => isKiffsGuard(a));
 }
 
+/** `rule`: the agreed rule's own tool, by which the owner's words name it (ruleTitle); `tool`: the tool as the connection titles it. */
 export type RulesMismatch =
-  | { kind: "on_exceed"; tool: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
-  | { kind: "mixed"; tool: string }
+  | { kind: "on_exceed"; tool: string; rule: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
+  | { kind: "mixed"; tool: string; rule: string }
   | { kind: "missing"; tool: string }
-  | { kind: "figure"; tool: string; quantity: string; window: string; per?: string; agreed: number; drafted?: number };
+  | { kind: "figure"; tool: string; rule: string; quantity: string; window: string; per?: string; agreed: number; drafted?: number };
 
 /**
  * The first tool the draft's Cards cover against the agreed rules: a Card whose `on_exceed` isn't its rule's (ask is
@@ -651,7 +652,10 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         // guard, by its data (origin "guard", isKiffsGuard), never by its number: what happens past it is KIFF's, never the
         // owner's to agree, so its on_exceed isn't theirs to match (19 Dec, the Android 200 read-back: a reads-only scheduled
         // taf refused "differently past the limit" in a loop). A figure of the owner's, or one only equal to KIFF's, still is.
-        if (rule.over === "refuse" && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
+        // A rule whose only figure was KIFF's own count (kiffsCountOnly, dropped as KIFF's) is the same, whatever its `over`:
+        // the owner read it as going ahead, and "then ask" past KIFF's count is no figure of theirs (19 Dec, the fresh French
+        // chat on Android 200: "KIFF adds it", then ask, refused the same way). One that asks each time is still matched.
+        if ((rule.over === "refuse" || kiffsCountOnly.has(rule)) && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
         // What happens past this Card's limits: the `over` of the agreed figures it carries, else the tool's. On a held
         // Card, a refused call's cap that a refusing Card covering the tool also carries, at the same figure, is that
         // Card's: KIFF needs every Card on a money tool to bound its amount, and a call past it is refused, since a
@@ -666,10 +670,10 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
           .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f) && l.limit === f.limit) ?? rule.limits?.find((l) => sameFigure(l, f)) }))
           .filter((x): x is { f: Figure; l: AgreedLimit } => x.l !== undefined && !refusedToo(x.l, x.f))
           .map(({ l }) => l.over ?? rule.over));
-        if (carried.size > 1) return { kind: "mixed", tool: shown };
+        if (carried.size > 1) return { kind: "mixed", tool: shown, rule: rule.tool };
         const over = carried.size === 1 ? [...carried][0]! : rule.over;
         const onExceed = (raw as { on_exceed?: unknown }).on_exceed === "refuse" ? "refuse" : "owner";
-        if (onExceed !== (over === "ask" ? "owner" : "refuse")) return { kind: "on_exceed", tool: shown, over, onExceed };
+        if (onExceed !== (over === "ask" ? "owner" : "refuse")) return { kind: "on_exceed", tool: shown, rule: rule.tool, over, onExceed };
       }
       for (const l of rule.limits ?? []) {
         const drafted = figuresOn(covering, name).filter((f) => sameFigure(l, f)).map((f) => f.limit);
@@ -678,8 +682,8 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         const agreed = (rule.limits ?? []).filter((x) => sameFigure(x, { quantity: l.quantity, window: l.window, per: fold(l.per) })).map((x) => x.limit);
         const other = drafted.find((d) => !agreed.includes(d));
         const per = l.per ? { per: l.per } : {};
-        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
-        if (other !== undefined) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
+        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, rule: rule.tool, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
+        if (other !== undefined) return { kind: "figure", tool: shown, rule: rule.tool, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
       }
     }
   }
@@ -1681,14 +1685,16 @@ export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
 /**
  * A gate in words. Past a figure, the figure and its window are named from the limit's data ("Past €5 each, it waits for
  * you."), so two limits never read alike: an amount in the rule's currency (`money`), a count as its number, then the
- * window's word. A limit whose window has no word reads "Past this limit".
+ * window's word. A limit whose window has no word, or kept per something (`per`), reads "Past this limit".
  */
 export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
   if (!("limit" in g)) return words[g.gate];
   const l = g.limit;
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
-  if (!when || (amount && !currency)) return words[g.gate];
+  // A limit kept per something (`per`: an order, a customer) has no word for what it's kept per, so it names no figure:
+  // "Past 1 in total" for one per order would promise the owner less than the Card holds.
+  if (!when || (amount && !currency) || l.per !== undefined) return words[g.gate];
   const figure = `${amount ? money(l.limit, currency) : String(l.limit)} ${when}`;
   return g.gate === "gate_waits_past" ? words.gate_waits_past_figure(figure) : words.gate_refused_past_figure(figure);
 }
@@ -1746,6 +1752,19 @@ export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): s
   // A name written all in capitals ("OUTLOOK_QUERY_EMAILS", as some catalogs name tools) reads as a sentence, never shouted.
   const plain = /\p{Lu}/u.test(words) && !/\p{Ll}/u.test(words) ? words.toLowerCase() : words;
   return titles?.get(tool) ?? plain.replace(/^./, (c) => c.toUpperCase());
+}
+
+/**
+ * The title an agreed notice gives a rule, as the owner read it ("Cherche les nouveaux e-mails…"), or none: what a refusal's
+ * words name it by, so the owner recognizes the rule they agreed, never a catalog title in another language. A title two
+ * rules share is none (as ruleTitled), so the words never name one rule by what also reads as another.
+ */
+export function ruleTitle(notice: Record<string, unknown> | undefined, tool: string): string | undefined {
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const given = (Array.isArray(notice?.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
+  const title = given.find((r) => fold(r?.tool) === fold(tool))?.title;
+  if (typeof title !== "string" || !showsWords(title) || title.trim().length > 120) return undefined;
+  return given.filter((r) => fold(r?.title) === fold(title)).length === 1 ? title.trim() : undefined;
 }
 
 /**

@@ -5,6 +5,7 @@
 import { tafAvatar } from "./brand.js";
 import { haltRow, haltSheet } from "./halt.js";
 import { trialBar } from "./trial.js";
+import { receiptSheet } from "./receipt.js";
 import { h } from "./dom.js";
 import { tafColorClass } from "./tafcolor.js";
 import { workRows, shownLine, needsAttention, entryTone, promiseWords, PROMISE_CHOICES, runsLine } from "../activity.js";
@@ -15,9 +16,10 @@ import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary
  * The page. `tabs`: the tabs drawn, in the iPad's order; `tab`: the one chosen; `chat`: the chat's own element, for the
  * Chat tab; `cards`: the taf's Cards as read; `front`: the Card chosen to the front; `counting`: the Card whose "How this is
  * counted" is open; `share`: who it's shared with, for whoever manages it (undefined draws no line), and whether Share was
- * clicked; `act`: the Activity as read (`activityTab`); `day(iso)` and `time(iso)`: a day and a time as the page writes them.
+ * clicked; `act`: the Activity as read (`activityTab`); `receipt`: a call's sheet open from its Activity (`{r, ctx}`, the
+ * Record's `receiptSheet`); `day(iso)` and `time(iso)`: a day and a time as the page writes them.
  */
-export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, halt, trial, day, time, on = {} }) {
+export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, halt, trial, receipt, day, time, on = {} }) {
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
@@ -39,6 +41,8 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
   if (counting) parts.push(countedSheet(w, counting, on));
   // Its halt's own sheet, over the page while it's open.
   if (halt?.open) parts.push(haltSheet({ w, time, all: false, name: taf.name, model: halt.model, on: on.haltSheet ?? {} }));
+  // A call's sheet from its Activity, the Record's own, over the page while it's open.
+  if (receipt) parts.push(receiptSheet(receipt.r, receipt.ctx));
   return h("main", { class: "taf-page" }, parts);
 }
 
@@ -289,19 +293,25 @@ function calls({ w, manages, act, on }) {
     act.activityFailure ? h("p", { class: "no small", role: "alert" }, act.activityFailure) : null);
 }
 
-/** One call (the iPad's `SourceActivityRow`): its dot, title, detail, time and amount, as sent; and its next step. */
+/**
+ * One call (the iPad's `SourceActivityRow`): its dot, title, detail, time and amount, as sent; and its next step. A call
+ * KIFF names the taf of opens its sheet, receipt or not, as on the iPad: the row is then a button, the next step under it.
+ */
 function callRow({ w, e, manages, on }) {
   const next = e.next;
   const step = !next ? null
     : next.kind === "reconnect" && manages && on.connectApps ? h("button", { class: "quiet next-step", onclick: () => on.connectApps() }, next.words)
     : h("p", { class: "soft small next-step" }, next.words);
-  return h("li", { class: "call-row", "data-call": e.id },
-    h("span", { class: `dot ${entryTone(e.kind)}`, "aria-hidden": "true" }),
-    h("div", { class: "call-main" },
-      h("p", { class: "call-title" }, e.title),
-      e.detail ? h("p", { class: "soft small" }, e.detail) : null,
-      step),
-    h("div", { class: "call-when" },
-      e.time ? h("p", { class: "dim small" }, e.time) : null,
-      e.amountText ? h("p", { class: "small" }, e.amountText) : null));
+  const dot = () => h("span", { class: `dot ${entryTone(e.kind)}`, "aria-hidden": "true" });
+  const words = () => [h("p", { class: "call-title" }, e.title), e.detail ? h("p", { class: "soft small" }, e.detail) : null];
+  const when = () => h("div", { class: "call-when" },
+    e.time ? h("p", { class: "dim small" }, e.time) : null,
+    e.amountText ? h("p", { class: "small" }, e.amountText) : null);
+  if (e.sheet && on.openReceipt) {
+    return h("li", { class: "call-row opens", "data-call": e.id },
+      h("button", { class: "call-open", type: "button", "data-call": e.id, title: w("record.shows_receipt"), onclick: () => on.openReceipt(e) },
+        dot(), h("div", { class: "call-main" }, words()), when()),
+      step ? h("div", { class: "call-step" }, step) : null);
+  }
+  return h("li", { class: "call-row", "data-call": e.id }, dot(), h("div", { class: "call-main" }, words(), step), when());
 }

@@ -39,7 +39,7 @@ describe("Setup's charge lookup, replayed", () => {
 
   it("still checks a read that isn't money as before", () => {
     const plain = { ...lookupCard, on_exceed: "owner", grants: [{ action: "get_charge_rfnd", tool_class: "read" }] };
-    expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const }])).toEqual({ kind: "on_exceed", tool: "Read one charge", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const }])).toEqual({ kind: "on_exceed", tool: "Read one charge", rule: "get_charge", over: "refuse", onExceed: "owner" });
   });
 
   it("never lets a money write step aside: its Card at owner is refused when the agreed rule refuses", () => {

@@ -173,6 +173,30 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       expect(w.gate_refused_past_figure("X"), `${lang} figure`).toContain("X");
     }
   });
+
+  // invoices-3: "1 draft invoice per order" is a count kept per order_id. Its gate line once read "Past 1 in total, it's
+  // refused", promising the owner one invoice ever while the Card holds one per order. A limit kept per something names no
+  // figure ("Past this limit"), so no line says a figure the Card doesn't hold; the digits stay Coach's to say (rules_unsaid).
+  it("never words a limit kept per something as a total or a window's figure", () => {
+    const perOrder = { quantity: "count", window: "lifetime", per: "order_id", limit: 1 };
+    const perDay = { quantity: "count", window: "calendar_day", per: "customer", limit: 2 };
+    const notice = { type: "notice", id: "n", text: "Invoices makes one draft invoice per order.", rules: [
+      { tool: "create_invoice", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }, perOrder] },
+      { tool: "send_reminder", over: "ask", limits: [{ ...perDay, over: "ask" }] },
+    ] };
+    for (const lang of ["en", "fr", "de", "ja"] as const) {
+      const w = wordsIn(lang);
+      const text = (withGateWords(notice, w, (m, u) => money(m, u, lang)) as { text: string }).text;
+      expect(text).not.toContain(` 1 ${w.window_words.lifetime!.each}`);
+      expect(text).not.toContain(` 2 ${w.window_words.calendar_day!.each}`);
+      expect(text).toContain(w.gate_refused_past);
+      expect(text).toContain(w.gate_waits_past);
+      // The figure kept for everything still reads as its figure.
+      expect(text).toContain(w.gate_refused_past_figure(`10 ${w.window_words.calendar_day!.each}`));
+      // What's served is what Approve asks for: the same lines, so the served notice leaves none unsaid.
+      expect(gatesUnsaid({ ...notice, text }, w, (m, u) => money(m, u, lang))).toEqual([]);
+    }
+  });
 });
 
 // 19 Dec, the Android 200 read-back: on Coach's chat the given titles are Coach's own tools', never the drafted taf's, so the

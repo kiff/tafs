@@ -1847,7 +1847,7 @@
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
     <string name="export_device_not_saved">Šis įrenginys (%1$s) negalėjo išsaugoti failų.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
-    <string name="export_download_account_elsewhere">Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia.</string>
+    <string name="export_download_account_elsewhere">Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone, planšetėje arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
     <string name="export_download_gone">Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“.</string>
     <string name="export_download_kept">Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.</string>
